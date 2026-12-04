@@ -1,0 +1,40 @@
+import React from "react";
+import { NativeModules, StyleSheet, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+
+const row = { width: 142, height: 46, justifyContent: "center", backgroundColor: "white" };
+export default function App() {
+  React.useEffect(() => {
+    console.log("SUBMENU_APPLE " + JSON.stringify({
+      fabric: Boolean(global.nativeFabricUIManager),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    }));
+  }, []);
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, paddingTop: 130, paddingLeft: 32 }}>
+        <Menu.Root>
+          <Menu.Trigger testID="open" style={row}>Open menu</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner side="bottom" align="start">
+              <Menu.Popup style={{ borderWidth: StyleSheet.hairlineWidth }}>
+                <Menu.SubmenuRoot>
+                  <Menu.SubmenuTrigger testID="more" style={row}>More</Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner side="right" align="start">
+                      <Menu.Popup>
+                        <Menu.Item testID="alpha" style={row}>Alpha</Menu.Item>
+                        <Menu.Item testID="beta" style={row}>Beta</Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </View>
+    </PortalHost>
+  );
+}

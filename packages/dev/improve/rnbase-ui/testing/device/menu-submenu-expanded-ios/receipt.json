@@ -1,0 +1,257 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "source": "packages/react/src/menu/submenu-trigger/MenuSubmenuTrigger.voiceOver.test.tsx",
+  "line": 94,
+  "archiveSource": "53503be2ca04d9307af014e27554f793a4ef671a",
+  "device": {
+    "kind": "simulator",
+    "model": "iPhone 17e",
+    "osVersion": "27.2"
+  },
+  "fabric": true,
+  "fixtureSha256": "5440110be18d1c839e1891afa0f82e9310098195e4cd82684e3fe55ced701c0e",
+  "bundleSha256": "3e87b382feed70ca3715b0c006e3aae265380b1622ee594596a90bea645f9c34",
+  "mapSha256": "9b27e7653a362313cb98ef4e63754d807a01a176443e3ddf7d91a253cb3fc103",
+  "packages": {
+    "react": {
+      "archiveSha256": "cecadfa8d6c6c786e5ffd2505ab073b588601f1d075437182a04f2b0e4246a70",
+      "verifiedRegularFiles": 7549,
+      "metroMatchedNativeModules": 236
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 37
+    }
+  },
+  "observations": [
+    {
+      "step": "1-closed",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "1-parent",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "value": "expanded",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "More",
+          "identifier": "more",
+          "rect": {
+            "x": 32.33333334326744,
+            "y": 176.33333334326744,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "1-child",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "value": "expanded",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "More",
+          "value": "expanded",
+          "identifier": "more",
+          "rect": {
+            "x": 32.33333334326744,
+            "y": 176.33333334326744,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "Alpha",
+          "identifier": "alpha",
+          "rect": {
+            "x": 174.3333282470703,
+            "y": 176.3333282470703,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "Beta",
+          "identifier": "beta",
+          "rect": {
+            "x": 174.3333282470703,
+            "y": 222.3333282470703,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "1-selected",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "2-closed",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "2-parent",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "value": "expanded",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "More",
+          "identifier": "more",
+          "rect": {
+            "x": 32.33333334326744,
+            "y": 176.33333334326744,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "2-child",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "value": "expanded",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "More",
+          "value": "expanded",
+          "identifier": "more",
+          "rect": {
+            "x": 32.33333334326744,
+            "y": 176.33333334326744,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "Alpha",
+          "identifier": "alpha",
+          "rect": {
+            "x": 174.3333282470703,
+            "y": 176.3333282470703,
+            "width": 142,
+            "height": 46
+          }
+        },
+        {
+          "type": "Other",
+          "label": "Beta",
+          "identifier": "beta",
+          "rect": {
+            "x": 174.3333282470703,
+            "y": 222.3333282470703,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    },
+    {
+      "step": "2-selected",
+      "targets": [
+        {
+          "type": "Button",
+          "label": "Open menu",
+          "identifier": "open",
+          "rect": {
+            "x": 32,
+            "y": 130,
+            "width": 142,
+            "height": 46
+          }
+        }
+      ]
+    }
+  ],
+  "restoredAppAndPreferencesSha256": {
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}
