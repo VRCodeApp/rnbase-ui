@@ -8,11 +8,14 @@ import * as React from "react";
 import { CheckboxGroupContext } from "../../../checkbox-group/CheckboxGroupContext";
 import { FieldItemContext } from "../../../field/item/FieldItemContext";
 import { FieldsetRootContext } from "../../../fieldset/root/FieldsetRootContext";
+import { CompositeListContext } from "../../../internals/composite/list/CompositeListContext";
+import { CompositeRootContext } from "../../../internals/composite/root/CompositeRootContext";
 import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
 import { FieldRootContext } from "../../../internals/field-root-context/FieldRootContext";
 import { FormContext } from "../../../internals/form-context/FormContext";
 import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
 import { LabelableContext } from "../../../internals/labelable-provider/LabelableContext";
+import { RadioGroupContext } from "../../../radio-group/RadioGroupContext.native";
 import { SliderRootContext } from "../../../slider/root/SliderRootContext";
 import { DialogRootContext } from "../../../dialog/root/DialogRootContext";
 import { DialogPortalContext } from "../../../dialog/portal/DialogPortalContext";
@@ -30,6 +33,8 @@ import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/P
 
 const portalContexts = [
   CheckboxGroupContext,
+  CompositeListContext,
+  CompositeRootContext,
   DirectionContext,
   FieldItemContext,
   FieldRootContext,
@@ -37,6 +42,7 @@ const portalContexts = [
   FormContext,
   NativeFormContext,
   LabelableContext,
+  RadioGroupContext,
   SliderRootContext,
   DialogRootContext,
   DialogPortalContext,

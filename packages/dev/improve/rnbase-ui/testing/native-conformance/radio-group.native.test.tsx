@@ -5,8 +5,11 @@ import { Button } from "@rnbase-ui/react/button";
 import { Field } from "@rnbase-ui/react/field";
 import { Fieldset } from "@rnbase-ui/react/fieldset";
 import { Form } from "@rnbase-ui/react/form";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { deliverPressEvent } from "#overlay-fixture";
 
 type RadioHost =
   NonNullable<React.ComponentProps<typeof Radio.Root>["inputRef"]> extends React.Ref<infer Host>
@@ -14,6 +17,65 @@ type RadioHost =
     : never;
 
 describe("<RadioGroup />", () => {
+  it.each(["radio", "group"] as const)(
+    "submits the source Form's current choice when the %s is hosted in a popup",
+    async (hosted) => {
+      const destination = React.createRef<React.ComponentRef<typeof PortalHost>>();
+      const outsideChange = jest.fn();
+      const host = await render(
+        <RadioGroup defaultValue="outside" onValueChange={outsideChange}>
+          <Radio.Root value="outside" testID="outside" />
+          <PortalHost ref={destination} />
+        </RadioGroup>,
+      );
+      const submitted = jest.fn();
+      const selected = jest.fn();
+      const popup = (child: React.ReactNode) => (
+        <Popover.Root defaultOpen modal={false}>
+          <Popover.Portal container={destination}>{child}</Popover.Portal>
+        </Popover.Root>
+      );
+      const first = <Radio.Root value="a" testID="a" />;
+      const group = (
+        <Field.Root name="choice">
+          <RadioGroup defaultValue="a" onValueChange={selected}>
+            {hosted === "radio" ? popup(first) : first}
+            <Radio.Root value="b" testID="b" />
+          </RadioGroup>
+        </Field.Root>
+      );
+      const source = await render(
+        <Form onFormSubmit={submitted}>
+          {hosted === "group" ? popup(group) : group}
+          <Button type="submit" testID="submit">
+            Submit
+          </Button>
+        </Form>,
+      );
+      const a = host.getByTestId("a");
+      const b = (hosted === "group" ? host : source).getByTestId("b");
+      const submit = source.getByTestId("submit");
+      expect(source.queryByTestId("a")).toBeNull();
+      expect(a).toBeChecked();
+      expect(a).toHaveProp("data-composite-highlighted", "");
+      expect(b).not.toHaveProp("data-composite-highlighted");
+      await fireEvent.press(submit);
+      expect(submitted.mock.lastCall?.[0]).toEqual({ choice: "a" });
+      await deliverPressEvent(b, "Click", {});
+      expect(a).not.toBeChecked();
+      expect(b).toBeChecked();
+      await fireEvent.press(submit);
+      expect(submitted.mock.lastCall?.[0]).toEqual({ choice: "b" });
+      await deliverPressEvent(a, "Click", {});
+      expect(a).toBeChecked();
+      expect(selected.mock.calls.map(([value]) => value)).toEqual(["b", "a"]);
+      await fireEvent.press(submit);
+      expect(submitted.mock.lastCall?.[0]).toEqual({ choice: "a" });
+      expect(host.getByTestId("outside")).toBeChecked();
+      expect(outsideChange).not.toHaveBeenCalled();
+    },
+  );
+
   it("points inputRef to the first radio input when nativeButton wraps a button", async () => {
     const group = React.createRef<RadioHost>();
     const first = React.createRef<RadioHost>();
