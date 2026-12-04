@@ -725,6 +725,16 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    "composite-focus-window.native.test.tsx": {
+      "mounted Android composite focus: tabs-first": 1,
+      "mounted Android composite focus: tabs-last": 1,
+      "mounted Android composite focus: tabs-disabled": 1,
+      "mounted Android composite focus: tabs-skip": 1,
+      "mounted Android composite focus: toggle-home": 1,
+      "mounted Android composite focus: toggle-end": 1,
+      "mounted Android composite focus: tabs-wrap-control": 1,
+      "mounted Android composite focus: tabs-enabled-control": 1,
+    },
     "disclosure-keyboard-fabric.native.test.tsx": {
       "routes the stock Android activation click to the %s disclosure or the next button": 4,
     },
