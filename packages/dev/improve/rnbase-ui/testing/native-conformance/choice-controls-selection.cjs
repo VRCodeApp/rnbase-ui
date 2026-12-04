@@ -571,6 +571,7 @@ const behaviorGaps = [
 const nativeContracts = {
   [field]: {
     "<CheckboxGroup /> › keeps a required checkbox in its source group when a different Form hosts the popup": 1,
+    "Hosted native choices › applies changes to %s disabled state across a popup destination": 3,
   },
   "radio-hardware-arrows.native.test.tsx": {
     "uses one selection per shifted arrow with generic Android key events enabled": 1,

@@ -6,7 +6,10 @@ export default createModule(
 
 import * as React from "react";
 import { CheckboxGroupContext } from "../../../checkbox-group/CheckboxGroupContext";
+import { FieldItemContext } from "../../../field/item/FieldItemContext";
+import { FieldsetRootContext } from "../../../fieldset/root/FieldsetRootContext";
 import { DirectionContext } from "../../../internals/direction-context/DirectionContext";
+import { FieldRootContext } from "../../../internals/field-root-context/FieldRootContext";
 import { FormContext } from "../../../internals/form-context/FormContext";
 import { NativeFormContext } from "../../../internals/form-context/NativeFormContext.native";
 import { LabelableContext } from "../../../internals/labelable-provider/LabelableContext";
@@ -28,6 +31,9 @@ import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/P
 const portalContexts = [
   CheckboxGroupContext,
   DirectionContext,
+  FieldItemContext,
+  FieldRootContext,
+  FieldsetRootContext,
   FormContext,
   NativeFormContext,
   LabelableContext,

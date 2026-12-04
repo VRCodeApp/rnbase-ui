@@ -4,6 +4,7 @@ import { Button } from "@rnbase-ui/react/button";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { CheckboxGroup } from "@rnbase-ui/react/checkbox-group";
 import { Field } from "@rnbase-ui/react/field";
+import { Fieldset } from "@rnbase-ui/react/fieldset";
 import { Form } from "@rnbase-ui/react/form";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Popover } from "@rnbase-ui/react/popover";
@@ -13,6 +14,50 @@ import { deliverPressEvent } from "#overlay-fixture";
 function submitButton(name = "Submit") {
   return screen.getByRole("button", { name });
 }
+
+describe("Hosted native choices", () => {
+  it.each(["Field.Root", "Field.Item", "Fieldset.Root"] as const)(
+    "applies changes to %s disabled state across a popup destination",
+    async (scope) => {
+      const destination = React.createRef<React.ComponentRef<typeof PortalHost>>();
+      const checkbox = React.createRef<React.ComponentRef<typeof Checkbox.Root>>();
+      const changed = jest.fn();
+      const host = await render(<PortalHost ref={destination} />);
+      const choice = (
+        <Popover.Root defaultOpen modal={false}>
+          <Popover.Portal container={destination}>
+            <Checkbox.Root testID="choice" ref={checkbox} onCheckedChange={changed} />
+          </Popover.Portal>
+        </Popover.Root>
+      );
+      function tree(disabled: boolean) {
+        if (scope === "Fieldset.Root")
+          return <Fieldset.Root disabled={disabled}>{choice}</Fieldset.Root>;
+        if (scope === "Field.Item") {
+          return (
+            <Field.Root>
+              <Field.Item disabled={disabled}>{choice}</Field.Item>
+            </Field.Root>
+          );
+        }
+        return <Field.Root disabled={disabled}>{choice}</Field.Root>;
+      }
+      const source = await render(tree(true));
+      const control = host.getByTestId("choice");
+      const firstHost = checkbox.current;
+      expect(firstHost).not.toBeNull();
+      expect(control).toBeDisabled();
+      await fireEvent.press(control);
+      expect(changed).not.toHaveBeenCalled();
+      await source.rerender(tree(false));
+      expect(checkbox.current).toBe(firstHost);
+      expect(control).toBeEnabled();
+      await deliverPressEvent(control, "Click", {});
+      expect(control).toBeChecked();
+      expect(changed).toHaveBeenCalledTimes(1);
+    },
+  );
+});
 
 function choiceCases(
   Control: typeof Checkbox.Root | typeof Switch.Root,
