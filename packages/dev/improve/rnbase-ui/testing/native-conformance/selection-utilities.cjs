@@ -238,33 +238,35 @@ function resolveRenderedIdEdits(source) {
 
 const buttonFocus = "param: focusableWhenDisabled";
 const buttonEvents = "event handlers";
-const nativeButtonBehaviorTitles = [
-  "non-native button › keyboard interactions › can be activated with $key key",
+const nativeButtonBehaviorCases = [
+  [19, "non-native button › keyboard interactions › can be activated with $key key"],
   ...[
-    "allows disabled buttons to be focused",
-    "force overrides disabled attribute when put in a composite",
-    "prevents interactions except focus and blur",
-  ].map((title) => `${buttonFocus} › ${title}`),
+    [120, "allows disabled buttons to be focused"],
+    [136, "force overrides disabled attribute when put in a composite"],
+    [170, "prevents interactions except focus and blur"],
+  ].map(([line, title]) => [line, `${buttonFocus} › ${title}`]),
   ...[
-    "key: Space fires keyup then click on non-composite buttons",
-    "key: Space fires keydown then click on composite buttons",
-    "key: Space fires keydown then click on composite links",
-    "does not click composite links when Space is prevented for text navigation",
-    "does not click composite gridcells when Space is prevented",
-    "clicks composite switches when Space is prevented",
-    "key: Space fires keydown then click on native composite buttons",
-    "does not fire duplicate clicks for Space on native composite buttons",
-    "fires a single click for nested non-native composite buttons",
-    "does not click composite buttons when keydown calls preventBaseUIHandler",
-    "does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler",
-    "key: Enter does not click non-native buttons when keydown calls preventDefault",
-    "key: Space does not click non-native buttons when keyup calls preventDefault",
-    "key: Space fires keydown then click when in composite root context",
-    "key: Space fires keydown then click on native buttons in composite root context",
-    "`composite=false` keeps keyup activation inside composite root context",
-    "key: Enter fires keydown then click on non-native buttons",
-  ].map((title) => `${buttonEvents} › ${title}`),
+    [282, "key: Space fires keyup then click on non-composite buttons"],
+    [311, "key: Space fires keydown then click on composite buttons"],
+    [345, "key: Space fires keydown then click on composite links"],
+    [368, "does not click composite links when Space is prevented for text navigation"],
+    [390, "does not click composite gridcells when Space is prevented"],
+    [412, "clicks composite switches when Space is prevented"],
+    [434, "key: Space fires keydown then click on native composite buttons"],
+    [463, "does not fire duplicate clicks for Space on native composite buttons"],
+    [483, "fires a single click for nested non-native composite buttons"],
+    [565, "does not click composite buttons when keydown calls preventBaseUIHandler"],
+    [597, "does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler"],
+    [635, "key: Enter does not click non-native buttons when keydown calls preventDefault"],
+    [662, "key: Space does not click non-native buttons when keyup calls preventDefault"],
+    [689, "key: Space fires keydown then click when in composite root context"],
+    [725, "key: Space fires keydown then click on native buttons in composite root context"],
+    [756, "`composite=false` keeps keyup activation inside composite root context"],
+    [787, "key: Enter fires keydown then click on non-native buttons"],
+  ].map(([line, title]) => [line, `${buttonEvents} › ${title}`]),
 ];
+const nativeButtonBehaviorTitles = nativeButtonBehaviorCases.map(([, title]) => title);
+const buttonActivationVariants = ["Enter", "Space"];
 
 function useButtonEdits(_source, _file, wanted) {
   const edits = [
@@ -1115,6 +1117,10 @@ const behaviorCases = {
       "../composite/root/CompositeRoot": "@rnbase-ui/react/internals/composite",
     },
     omitDeclarations: ["focusElement"],
+    exactParameterTitles: (_node, title) =>
+      title.includes("$key")
+        ? buttonActivationVariants.map((key) => title.replace("$key", key))
+        : [title],
     sourceEdits: useButtonEdits,
   },
   [useRenderElement]: {
@@ -1848,6 +1854,21 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_USE_BUTTON_EXCHANGE && {
+    "use-button-window.native.test.tsx": Object.fromEntries(
+      [
+        ...nativeButtonBehaviorCases.flatMap(([line]) =>
+          line === 19 ? buttonActivationVariants.map((key) => `19-${key}`) : [String(line)],
+        ),
+        "repeat-composite",
+        "repeat-standalone",
+        "stock-pressable",
+        "press-click-identity",
+        "press-veto",
+        "disabled-tab-exit",
+      ].map((id) => [`Android useButton ${id}`, 1]),
+    ),
+  }),
   [compositeEditorSuite]: {
     "leaves arrow keys with an unregistered stock editor inside a toolbar": 1,
   },
@@ -1986,16 +2007,18 @@ const behaviorResiduals = [
     remaining:
       "The native hook and public Progress value produce the expected server locale for both rows. The upstream hydration sequence reuses the server tree with ReactDOM. Fabric mounts a new native tree.",
   },
-  ...nativeButtonBehaviorTitles.map((title) => ({
+  ...nativeButtonBehaviorCases.map(([line, title]) => ({
     file: `src/${useButton}`,
+    line,
     title: `useButton › ${title}`,
     remaining:
-      title.includes("prevents interactions except focus and blur") ||
-      title.includes("can be activated with")
-        ? "The fixture requests native focus or blur and delivers the corresponding event. Actual system Tab traversal and hardware keyboard delivery remain unverified."
-        : title.includes("does not fire duplicate clicks")
-          ? "The fixture verifies the delivered keydown and keyup sequence. Native default click synthesis and real system focus require a hardware run."
-          : "The fixture exercises delivered key events using native host refs and simulated focus. Actual system focus and hardware key delivery remain unverified.",
+      line === 170
+        ? "The API 35 window confirms disabled key and touch suppression. Android touch mode blurs the host on contact, so keyboard-only Tab blur is checked in a separate trial. Browser focus across the click and installed Fabric delivery remain separate."
+        : line === 120 || line === 136
+          ? "The API 35 window and packed Fabric exchange exercise Android disabled focus using the shipped registration. The HTML disabled attribute, browser focus rules and installed Fabric mounting remain separate."
+          : line === 463
+            ? "The registered API 35 route emits one click on Space down and none on release. The unregistered stock View emits an additional click on release. The browser intrinsic button and installed Fabric delivery remain separate."
+            : "The API 35 window and packed Fabric exchange exercise Android input focus and activation timing with the shipped key registration. Browser host semantics and installed Fabric keyboard transport remain open. See android-focus-scope/use-button.md for the stock unregistered route.",
   })),
   {
     file: `src/${compositeListIndex}`,

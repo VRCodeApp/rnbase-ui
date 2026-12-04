@@ -1,0 +1,569 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+import type { ViewProps } from "react-native";
+
+jest.setTimeout(180_000);
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const props = {
+    RnbaseHardwareKeyScope: {
+      buttonActivation: "boolean",
+      inputTag: "number",
+      keyBindings: "Array",
+    },
+    RnbaseDisabledFocusRegistration: { targetTag: "number" },
+  };
+  const managers = Object.fromEntries(
+    Object.entries(props).map(([name, fields]) => [
+      name,
+      registry.get(name, () => {
+        const base =
+          require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+            "RCTView",
+          );
+        return {
+          ...base,
+          uiViewClassName: name,
+          validAttributes: {
+            ...base.validAttributes,
+            ...Object.fromEntries(Object.keys(fields).map((field) => [field, true])),
+          },
+        };
+      }),
+    ]),
+  );
+  return new Proxy(native, {
+    get(target, prop, receiver) {
+      if (prop === "UIManager") {
+        return {
+          ...target.UIManager,
+          hasViewManagerConfig: (name: string) =>
+            name in props || target.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name: keyof typeof props) =>
+            name in props
+              ? { NativeProps: props[name] }
+              : target.UIManager.getViewManagerConfig(name),
+        };
+      }
+      if (prop === "requireNativeComponent") {
+        return (name: string) => managers[name] ?? target.requireNativeComponent(name);
+      }
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+});
+
+const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
+  () => ({ native: false, verify: false }),
+);
+const { View, Pressable } = require("react-native") as typeof import("react-native");
+const { host } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { useButton } =
+  require("@rnbase-ui/react/internals/use-button") as typeof import("@rnbase-ui/react/internals/use-button");
+const { CompositeRoot } =
+  require("@rnbase-ui/react/internals/composite") as typeof import("@rnbase-ui/react/internals/composite");
+const { useMergedRefs } =
+  require("@rnbase-ui/utils/useMergedRefs") as typeof import("@rnbase-ui/utils/useMergedRefs");
+const { useNativeButtonKeyboard } = require(
+  join(
+    require.resolve("@rnbase-ui/react/package.json"),
+    "../dist/native/internals/NativeHardwareKeyScope.native.js",
+  ),
+) as {
+  useNativeButtonKeyboard(
+    this: void,
+    ref: React.RefObject<React.ComponentRef<typeof View> | null>,
+    enabled: boolean,
+    excludeFromTab: boolean,
+  ): { activate?: (event: React.KeyboardEvent) => void; registration: React.ReactNode };
+};
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id)!;
+const hosts = { a: host("a"), button: host("button"), div: host("div"), span: host("span") };
+const exchange = process.env.RNBASE_USE_BUTTON_EXCHANGE;
+const stock = process.env.RNBASE_USE_BUTTON_STOCK === "1";
+const genericKeys = stock || process.env.RNBASE_USE_BUTTON_GENERIC === "1";
+
+type Key = " " | "Enter" | "Tab";
+type Phase = "down" | "repeat" | "up";
+type Step = { phase: Phase; key: Key } | { phase: "focus" | "tap" | "replace" };
+type Options = {
+  tag?: keyof typeof hosts;
+  native?: boolean;
+  composite?: boolean;
+  context?: boolean;
+  nested?: boolean;
+  disabled?: boolean;
+  role?: string;
+  tabIndex?: number;
+  veto?: "down" | "up" | "base-down" | "base-both";
+  forwardRef?: boolean;
+  custom?: boolean;
+  press?: "observe" | "veto";
+};
+type Scenario = Options & {
+  id: string;
+  steps: Step[];
+  expected: string[][];
+};
+function key(phase: Phase, key: Key): Step {
+  return { phase, key };
+}
+const space = [key("down", " "), key("up", " ")];
+const enter = [key("down", "Enter"), key("up", "Enter")];
+const tab = [key("down", "Tab"), key("up", "Tab")];
+const focus: Step = { phase: "focus" };
+const duringDown = [["down", "click"], ["up"]];
+const duringUp = [["down"], ["up", "click"]];
+function row(id: string, options: Options, steps: Step[], expected: string[][]): Scenario {
+  return { id, ...options, steps: [focus, ...steps], expected: [["focus"], ...expected] };
+}
+
+const cases: Scenario[] = [
+  {
+    id: "19-Enter",
+    native: false,
+    steps: [...tab, ...enter],
+    expected: [["focus"], genericKeys ? ["up"] : [], ...duringDown],
+  },
+  {
+    id: "19-Space",
+    native: false,
+    steps: [...tab, ...space],
+    expected: [["focus"], genericKeys ? ["up"] : [], ...duringUp],
+  },
+  row("120", { tag: "button", disabled: true }, [], []),
+  row(
+    "136",
+    { tag: "button", context: true, disabled: true, forwardRef: true },
+    [{ phase: "replace" }, focus],
+    [[], ["focus"]],
+  ),
+  {
+    id: "170",
+    native: false,
+    disabled: true,
+    steps: [...tab, ...enter, ...space, { phase: "tap" }, ...tab],
+    expected: [["focus"], [], [], [], [], [], ["blur"], [], []],
+  },
+  row("282", { native: false }, space, duringUp),
+  row("311", { native: false, composite: true, tabIndex: 0 }, space, duringDown),
+  row("345", { tag: "a", native: false, composite: true }, space, duringDown),
+  row("368", { tag: "a", native: false, composite: true, role: "menuitem", veto: "down" }, space, [
+    ["down"],
+    ["up"],
+  ]),
+  row(
+    "390",
+    { tag: "div", native: false, composite: true, role: "gridcell", tabIndex: 0, veto: "down" },
+    space,
+    [["down"], ["up"]],
+  ),
+  row(
+    "412",
+    { tag: "div", native: false, composite: true, role: "switch", tabIndex: 0, veto: "down" },
+    space,
+    duringDown,
+  ),
+  row("434", { tag: "button", composite: true }, space, duringDown),
+  row("463", { tag: "button", composite: true }, space, duringDown),
+  row(
+    "483",
+    { native: false, composite: true, nested: true, tabIndex: 0 },
+    [...space, ...enter],
+    [...duringDown, ...duringDown],
+  ),
+  row("565", { native: false, composite: true, tabIndex: 0, veto: "base-down" }, space, [
+    ["down"],
+    ["up"],
+  ]),
+  row(
+    "597",
+    { native: false, tabIndex: 0, veto: "base-both" },
+    [...enter, ...space],
+    [["down"], ["up"], ["down"], ["up"]],
+  ),
+  row("635", { native: false, tabIndex: 0, veto: "down" }, enter, [["down"], ["up"]]),
+  row("662", { native: false, tabIndex: 0, veto: "up" }, space, [["down"], ["up"]]),
+  row("689", { native: false, context: true, tabIndex: 0 }, space, duringDown),
+  row("725", { tag: "button", context: true }, space, duringDown),
+  row("756", { native: false, composite: false, context: true }, space, duringUp),
+  row("787", { native: false }, enter, duringDown),
+  row(
+    "repeat-composite",
+    { native: false, composite: true, tabIndex: 0 },
+    [space[0], key("repeat", " "), space[1]],
+    [["down", "click"], ["repeat"], ["up"]],
+  ),
+  row(
+    "repeat-standalone",
+    { native: false },
+    [space[0], key("repeat", " "), space[1], enter[0], key("repeat", "Enter"), enter[1]],
+    [["down"], ["repeat"], ["up", "click"], ["down", "click"], ["repeat"], ["up"]],
+  ),
+  row(
+    "stock-pressable",
+    { native: false, custom: true },
+    [...space, ...enter],
+    [...duringUp, ...duringDown],
+  ),
+  row("press-click-identity", { native: false, press: "observe" }, space, [
+    ["down"],
+    ["up", "press", "click"],
+  ]),
+  row("press-veto", { native: false, press: "veto" }, space, [["down"], ["up", "press"]]),
+  {
+    id: "disabled-tab-exit",
+    native: false,
+    disabled: true,
+    steps: [...tab, ...enter, ...space, ...tab],
+    expected: [["focus"], [], [], [], [], [], ["blur"], []],
+  },
+];
+
+type ProbeEvent = React.SyntheticEvent<
+  React.ComponentRef<typeof View>,
+  { key?: Key; repeat?: boolean; detail?: number; target: number; rnbaseButtonKey?: boolean }
+> & { preventBaseUIHandler(): void };
+type Call = {
+  name: string;
+  targetMatches: boolean;
+  currentTargetMatches: boolean;
+  native: ProbeEvent["nativeEvent"];
+  event: ProbeEvent;
+};
+type Probe = {
+  current: React.ComponentRef<typeof View> | null;
+  calls: Call[];
+  restoredDisabled?: boolean;
+};
+
+function Fixture({
+  scenario,
+  probe,
+  revision,
+}: {
+  scenario: Scenario;
+  probe: Probe;
+  revision: number;
+}) {
+  const content = <HookButton scenario={scenario} probe={probe} revision={revision} />;
+  return (
+    <View testID="tree" collapsable={false}>
+      <View testID="before" focusable />
+      {scenario.context ? <CompositeRoot>{content}</CompositeRoot> : content}
+      <View testID="after" focusable />
+    </View>
+  );
+}
+
+function HookButton({
+  scenario,
+  probe,
+  revision,
+}: {
+  scenario: Scenario;
+  probe: Probe;
+  revision: number;
+}) {
+  const { disabled, native, composite, nested, role, veto, tabIndex, custom } = scenario;
+  const keyboardRef = React.useRef<React.ComponentRef<typeof View>>(null);
+  const keyboard = useNativeButtonKeyboard(keyboardRef, !stock && !disabled, false);
+  const keyboardOptions = { native, composite, activateKeyboardClick: keyboard.activate };
+  const button = useButton({
+    ...keyboardOptions,
+    disabled,
+    focusableWhenDisabled: disabled || undefined,
+  });
+  const inner = useButton(keyboardOptions);
+  const observe = (name: string) => (event: ProbeEvent) => {
+    probe.calls.push({
+      name: name === "down" && event.nativeEvent.repeat ? "repeat" : name,
+      targetMatches: event.target === (probe.current as unknown),
+      currentTargetMatches: event.currentTarget === probe.current,
+      native: event.nativeEvent,
+      event,
+    });
+    if ((name === "down" && veto === "down") || (name === "up" && veto === "up"))
+      event.preventDefault();
+    if (
+      (name === "down" && veto === "base-down") ||
+      ((name === "down" || name === "up") && veto === "base-both")
+    ) {
+      event.preventBaseUIHandler();
+    }
+    if (name === "press" && scenario.press === "veto") event.preventDefault();
+  };
+  const remember = React.useCallback(
+    (value: React.ComponentRef<typeof View> | null) => {
+      probe.current = value;
+    },
+    [probe],
+  );
+  const ref = useMergedRefs(keyboardRef, remember, scenario.forwardRef ? button.buttonRef : null);
+  const handlers = {
+    testID: "probe",
+    ...(tabIndex === undefined ? {} : { tabIndex }),
+    ...(role === undefined ? {} : { role }),
+    ...(scenario.tag === "a" ? { href: "#test" } : {}),
+    ...(scenario.id === "136" ? { disabled: true } : {}),
+    onKeyDown: observe("down"),
+    onKeyUp: observe("up"),
+    onClick: observe("click"),
+    ...(scenario.press && { onPress: observe("press") }),
+    onFocus: observe("focus"),
+    onBlur: observe("blur"),
+  };
+  const props = button.getButtonProps(nested ? inner.getButtonProps(handlers) : handlers);
+  if (scenario.id === "136") probe.restoredDisabled = props.disabled;
+  const Host = hosts[scenario.tag ?? "span"];
+  return (
+    <>
+      {custom ? (
+        <Pressable {...props} key={revision} ref={ref} onPress={props.onClick} />
+      ) : (
+        <Host {...props} key={revision} ref={ref} />
+      )}
+      {keyboard.registration}
+    </>
+  );
+}
+
+type Node = ReturnType<typeof find>;
+type NativeRecord = { type: string; tag: number; payload: ProbeEvent["nativeEvent"] };
+type Frame = {
+  focused: number;
+  events: NativeRecord[];
+  enabled: boolean;
+  clickable: boolean;
+  accessibilityDisabled: boolean;
+};
+const projectedProps = [
+  "testID",
+  "focusable",
+  "accessible",
+  "role",
+  "accessibilityState",
+  "inputTag",
+  "buttonActivation",
+  "keyBindings",
+  "targetTag",
+] as const;
+function project(node: Node): {
+  tag: number;
+  name: string;
+  props: Record<string, unknown>;
+  children: ReturnType<typeof project>[];
+} {
+  const props = (node.props ?? {}) as Record<string, unknown>;
+  return {
+    tag: node.tag,
+    name: node.name,
+    props: Object.fromEntries(
+      projectedProps.flatMap((key) => (props[key] === undefined ? [] : [[key, props[key]]])),
+    ),
+    children: node.children.map(project),
+  };
+}
+
+function write(name: string, value: unknown) {
+  const file = join(exchange!, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+async function read(name: string): Promise<Frame> {
+  const file = join(exchange!, name + ".json");
+  const limit = Date.now() + 150_000;
+  while (!existsSync(file) && Date.now() < limit) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+const selection = new RegExp(process.env.RNBASE_USE_BUTTON_FILTER ?? ".");
+const selected = cases.filter(({ id }) => selection.test(id));
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+(exchange ? test : test.skip).each(selected)("Android useButton $id", async (scenario) => {
+  const probe: Probe = { current: null, calls: [] };
+  const render = async (revision: number) =>
+    React.act(async () =>
+      fabric.renderer.render(
+        <Fixture scenario={scenario} probe={probe} revision={revision} />,
+        surface,
+        null,
+        true,
+      ),
+    );
+  await render(0);
+  const firstTag = find("probe").tag;
+  const props = find("probe").props as ViewProps;
+  const issues: string[] = [];
+  function check(fn: () => void) {
+    try {
+      fn();
+    } catch (error) {
+      issues.push(String(error));
+    }
+  }
+  check(() => {
+    expect(find("probe").name).toBe("RCTView");
+    expect(Boolean(props.accessibilityState?.disabled)).toBe(Boolean(scenario.disabled));
+    if (scenario.id === "136") expect(probe.restoredDisabled).toBe(false);
+    if (scenario.role)
+      expect(props.role).toBe(scenario.role === "gridcell" ? "cell" : scenario.role);
+  });
+  write(scenario.id + "-plan", {
+    tree: project(find("tree")),
+    genericKeys: genericKeys || scenario.disabled,
+    steps: scenario.steps,
+  });
+  const observations = [];
+  let focusTag = find("before").tag;
+  for (const [index, step] of scenario.steps.entries()) {
+    const prefix = scenario.id + "-" + index;
+    fabric.dispatchCommand.mockClear();
+    if (step.phase === "focus") {
+      await React.act(async () => probe.current!.focus());
+    }
+    if (step.phase === "replace") {
+      await render(1);
+      check(() => {
+        expect(find("probe").tag).not.toBe(firstTag);
+        expect(probe.restoredDisabled).toBe(false);
+      });
+    }
+    const commands = () =>
+      fabric.dispatchCommand.mock.calls.map(([node, command, args]) => ({
+        tag: node.tag,
+        command,
+        args,
+      }));
+    write(prefix + "-input", {
+      commands: commands(),
+      ...(step.phase === "replace" && { tree: project(find("tree")) }),
+    });
+    fabric.dispatchCommand.mockClear();
+    const before = await read(prefix + "-events");
+    const deliver = async (frame: Frame) => {
+      const nodes = new Map<number, Node>();
+      const walk = (node: Node) => {
+        nodes.set(node.tag, node);
+        node.children.forEach(walk);
+      };
+      walk(find("tree"));
+      for (const event of frame.events) {
+        const node = nodes.get(event.tag);
+        if (!node && step.phase === "replace") continue;
+        if (!node) throw new Error("Android event has no committed Fabric target: " + event.tag);
+        await fabric.dispatchNode(node, event.type, event.payload);
+      }
+    };
+    await deliver(before);
+    const activation = commands();
+    write(prefix + "-react", { commands: activation });
+    const settled = await read(prefix + "-settled");
+    await deliver(settled);
+
+    const calls = probe.calls.splice(0);
+    if (scenario.expected[index].includes("focus")) focusTag = find("probe").tag;
+    if (scenario.expected[index].includes("blur")) focusTag = find("after").tag;
+    if (step.phase === "replace") focusTag = find("before").tag;
+    if (step.phase === "tap") focusTag = -1; // Android enters touch mode on contact.
+    if (focusTag === -1 && "key" in step && step.key === "Tab") focusTag = find("before").tag;
+    observations.push({
+      step,
+      before,
+      commands: activation,
+      settled,
+      calls: calls.map(({ name, targetMatches, currentTargetMatches, native }) => ({
+        name,
+        targetMatches,
+        currentTargetMatches,
+        native,
+      })),
+    });
+    check(() => {
+      expect({ step, focus: settled.focused, calls: calls.map(({ name }) => name) }).toEqual({
+        step,
+        focus: focusTag,
+        calls: scenario.expected[index],
+      });
+    });
+    check(() => {
+      expect(
+        calls.every(
+          ({ targetMatches, currentTargetMatches }) => targetMatches && currentTargetMatches,
+        ),
+      ).toBe(true);
+      if (scenario.disabled) {
+        expect(settled.enabled).toBe(true);
+        expect(settled.clickable).toBe(false);
+        expect(settled.accessibilityDisabled).toBe(true);
+      }
+      if ("key" in step && step.key !== "Tab") {
+        const target = find("probe").tag;
+        const type = step.phase === "up" ? "topKeyUp" : "topKeyDown";
+        const keyEvents = before.events.filter(
+          (event) => event.tag === target && event.type === type,
+        );
+        expect(keyEvents.map(({ payload }) => payload.key)).toEqual([step.key]);
+        if (!genericKeys && !scenario.disabled) {
+          expect(keyEvents[0].payload).toMatchObject({
+            rnbaseButtonKey: true,
+            repeat: step.phase === "repeat",
+          });
+        }
+        for (const call of calls) {
+          expect(call.native.target).toBe(target);
+          expect(call.native.key).toBe(step.key);
+          if (call.name === "click" && !stock) expect(call.native.detail).toBe(0);
+        }
+        if (!stock) {
+          const expectedClick = scenario.expected[index].some(
+            (name) => name === "click" || name === "press",
+          );
+          expect(settled.events.filter(({ type }) => type === "topClick")).toHaveLength(
+            Number(expectedClick),
+          );
+          expect(activation.filter(({ command }) => command === "activateButton")).toHaveLength(
+            Number(expectedClick),
+          );
+          expect(before.events.filter(({ type }) => type === "topClick")).toHaveLength(0);
+        }
+      }
+      if (step.phase === "tap") {
+        expect(
+          before.events
+            .filter(({ tag, type }) => tag === find("probe").tag && type.startsWith("topTouch"))
+            .map(({ type }) => type),
+        ).toEqual(["topTouchStart", "topTouchEnd"]);
+      }
+      const press = calls.find(({ name }) => name === "press");
+      const click = calls.find(({ name }) => name === "click");
+      if (press && click) expect(press.event).toBe(click.event);
+    });
+  }
+  write(scenario.id + "-observations", { observations, issues });
+  expect(issues).toEqual([]);
+});

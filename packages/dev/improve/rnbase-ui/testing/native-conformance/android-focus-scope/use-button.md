@@ -1,0 +1,68 @@
+# Private useButton keyboard and focus on Android
+
+The Base UI pin is `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The pinned `useButton.test.tsx` blob is `74ea4038f1319bc34aa01dd31b718b9d6cd83eef`. The exchange covers the 19 generated partial declarations with simulated key phases or default click synthesis and the two associated Tab traversal declarations. Line 19 expands to separate Enter and Space runs, giving 22 original variants. The generated renderer tests keep their exact upstream titles. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/internals/use-button/useButton.test.tsx) · [Selection and residuals](../selection-utilities.cjs)
+
+The fixture mounts the packed private `useButton` on stock React Native View and Pressable hosts with the packed host adapter and the actual CompositeRoot context. The Android half mounts the committed tags and host props in an API 35 Robolectric Activity under React Native 0.88.1's ReactSurfaceView. Its ViewRootImpl receives Android KeyEvents. On each phase the fixture sends Android events to the matching Fabric handle and applies the resulting React commands in Android before moving to the next phase. The registered route uses the shipped `useNativeButtonKeyboard` and Android manager with generic RN key capture disabled. The focusable-disabled controls use the shipped disabled focus registration and turn on generic key capture so the suppressing hook receives actual key events. [Fabric fixture](../use-button-window.native.test.tsx) · [Android window](src/test/java/com/rnbaseui/keyboard/UseButtonWindowTest.java)
+
+| Original line       | Mounted assertion                                                                                                                                                                                                              |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 19, Enter and Space | Tab reaches the non-native host. Enter clicks once on down. Space clicks once on up.                                                                                                                                           |
+| 120                 | The disabled stock button receives an imperative focus command and one matching focus callback.                                                                                                                                |
+| 136                 | An explicit external disabled prop is overridden for focus inside CompositeRoot. The old and replacement host tags each receive a separate focus command. The Android accessibility node stays disabled.                       |
+| 170                 | Tab reaches the disabled non-native control. Enter, Space, and the touch produce zero consumer key and activation callbacks. Android enters touch mode and blurs on contact. A keyboard-only trial sees blur once on Tab exit. |
+| 282, 311, 345       | Space clicks once after keyup on the standalone button and once after keydown on the composite span and hash anchor.                                                                                                           |
+| 368, 390, 412       | A Space down veto blocks the composite menuitem link and cell. The composite switch consumes the same keydown veto and clicks once.                                                                                            |
+| 434, 463, 725       | Explicit and contextual native composites click once after Space keydown. Android produces no second click on release.                                                                                                         |
+| 483                 | Two hook instances compose on the same host. Space and Enter each issue a single native activation command and call the consumer once.                                                                                         |
+| 565, 597            | The Base UI handler veto suppresses composite Space and standalone Enter and Space. Both hardware phases are tracked.                                                                                                          |
+| 635, 662            | Default prevention on Enter down or Space up suppresses the corresponding activation.                                                                                                                                          |
+| 689, 756            | CompositeRoot context activates on Space down. An explicit `composite: false` activates on Space up inside the same context.                                                                                                   |
+| 787                 | Enter passes the original keydown to the consumer before the single click.                                                                                                                                                     |
+
+The six additional rows cover repeat on composite Space and on standalone Space and Enter, a direct stock Pressable as the custom host, the same event object at `onPress` and `onClick`, a press veto that suppresses the subsequent click callback, and disabled Tab exit without a touch. Activations expose the committed host as target and current target and the native command's payload names the same tag, key and `detail: 0`.
+
+The intrinsic HTML button and its disabled attribute, the HTML anchor's fragment default action, and the browser's Tab order remain browser assertions. The two form-default declarations at lines 507 and 536 have their own replay. Installed Fabric mounting and event transport, physical keyboard and pointer delivery, and iOS remain open. The Android window exchange replaces JNI transport and uses fixture layout frames.
+
+## Packed results
+
+The registered route passed all 28 cases. The generated behavior and server suites passed all 29 tests with exact mappings, including both line 19 variants.
+
+In the unregistered Android baseline, Enter reached the consumer as a stock click on release. That gives line 19's Enter variant its expected total of one and fails line 787's keydown checkpoint. Space emitted a stock click on release as well as the hook's activation, producing two clicks for standalone and composite controls. The extra release click also bypassed the JavaScript veto in the menuitem link and cell and in the Base UI handler and default-prevention trials. The baseline applies the same per-phase checks to the same hook and hosts with the stock React Native key dispatcher supplying both phases.
+
+With the registration and generic RN capture enabled, all 22 original variants and four additional controls passed. The two repeat controls failed. React Native 0.88.1's generic Android key payload omits the repeat flag, so a held composite Space and a held standalone Enter produce extra activations. The registered key dispatcher carries the repeat flag when generic capture is disabled.
+
+An isolated copy of the React archive changed three guards in `dist/native/internals/use-button/useButton.native.js`. The JVM exchange completed and Jest detected five expected failures. The switch and custom stock Pressable passed.
+
+| Removed guard                                              | Discriminating result                                                                              |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Text-navigation check before composite Space activation    | Lines 368 and 390 each emitted one click despite `preventDefault`.                                 |
+| `preventBaseUIHandler()` after a linked activation command | Line 483 issued two Space commands on down and received two clicks.                                |
+| `keyEvent.repeat` checks                                   | A repeated composite Space down and standalone Enter down each issued one extra command and click. |
+
+The modified React archive SHA-256 was `f692759c57a665632f0e75a29741153b5597db14c2fd3391042618c985bd5078`.
+
+## Replay
+
+Pack React and Utils from revision `1736bbc5` and extract both under `$app/node_modules/@rnbase-ui` using the [isolated package instructions](../composite-form-space.md#reproduce-with-isolated-package-archives). Supply the Android dependencies described in the [Gradle setup](README.md). The stock and registered routes used the same package bytes.
+
+| Archive | SHA-256                                                            |
+| ------- | ------------------------------------------------------------------ |
+| React   | `364815f8e21824b6588e3598032649d633765d989314a2cd38fd315172003807` |
+| Utils   | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+Create a fresh `$exchange` per run. Start Jest in one terminal and run Gradle in another. The exchange writes focused tags, event payloads, activation commands and callback order for every phase.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+RNBASE_USE_BUTTON_EXCHANGE="$exchange" SELECT_PACKAGE_STAGE="$app" \
+  SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" SELECT_PACKAGE_RESOLUTION="$exchange/resolution.jsonl" \
+  node "$fixture/__run.cjs" --testPathPattern='use-button-window\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+
+gradle --offline -p "$fixture/android-focus-scope" test --tests '*UseButtonWindowTest' \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk" \
+  -PuseButtonExchange="$exchange"
+```
+
+Set `RNBASE_USE_BUTTON_STOCK=1` on the Jest command for the unregistered stock baseline with generic key delivery. Set `RNBASE_USE_BUTTON_GENERIC=1` for the registered route with generic capture enabled. `RNBASE_USE_BUTTON_FILTER` selects scenario IDs.
