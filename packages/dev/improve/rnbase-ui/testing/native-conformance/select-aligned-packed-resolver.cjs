@@ -5,9 +5,13 @@ module.exports = (request, options) => {
   // Generated fixtures also import private contexts by their workspace dist path.
   // Load them from the same archive as the public component that provides the context.
   if (isAbsolute(request) || request.startsWith(".")) {
-    const fromPackages = relative(process.env.SELECT_PEER_ROOT, resolve(options.basedir, request))
-      .split(sep)
-      .join("/");
+    // Generated ListboxSeparator fixtures address the same dist tree through node_modules.
+    const fromDependency = /^(?:\.\.\/)+node_modules\/@rnbase-ui\/(.+)$/.exec(request)?.[1];
+    const fromPackages =
+      fromDependency ??
+      relative(process.env.SELECT_PEER_ROOT, resolve(options.basedir, request))
+        .split(sep)
+        .join("/");
     if (/^(react|utils)\/dist\/native\//.test(fromPackages)) {
       const archived = join(
         process.env.SELECT_PACKAGE_STAGE,

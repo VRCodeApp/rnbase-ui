@@ -277,15 +277,15 @@ function behaviorRows(file, source) {
 const apiClassNameResiduals = new Map([
   [
     "renderProp:prop: render › should merge the rendering element className with the custom component className",
-    "The rendered stock host receives both original tokens, directly and through a custom component. DOM class-list membership and CSS application are outside this assertion.",
+    "Both tokens reach the stock React host and drive native style in an explicit consumer, including after replacement and removal. The original classList.contains checks require a DOM class attribute on the stock host.",
   ],
   [
     "renderProp:prop: render › should merge the rendering element resolved className with the custom component className",
-    "The className callback receives component state. The rendered stock host receives both tokens, directly and through a custom component. DOM class-list membership and CSS application are outside this assertion.",
+    "The callback receives component state and its result reaches the stock React host alongside the render token, including after replacement and removal. An explicit consumer applies both through native style. The original classList.contains checks require a DOM class attribute on the stock host.",
   ],
   [
     "className:prop: className › should apply the className to the root element when passed as a string",
-    "The stock React Native renderer host receives the original test-class string as a JavaScript prop. DOM class-list membership, CSS application and device styling are outside this assertion.",
+    "The default stock React host receives the original token and reflects replacement and removal in its React props. The original toHaveClass check requires a DOM class attribute on the default host.",
   ],
 ]);
 
@@ -298,7 +298,6 @@ const apiTests = ["propForwarding", "refForwarding", "renderProp", "className"].
       helperLine: lineOf(node, source),
       title,
       hasAlternate: name === "propForwarding" || name === "renderProp",
-      browser: name === "className" || title.endsWith("component className"),
       classNameRemaining: apiClassNameResiduals.get(`${name}:${title}`),
     };
   });
@@ -322,13 +321,16 @@ function apiRows(file, source) {
         .map((test) => {
           const title = `${variant}${test.title}`;
           let classification = disposition;
-          if (test.browser) {
+          if (test.classNameRemaining) {
             classification =
-              disposition.status === "generated-api" && test.classNameRemaining
+              disposition.status === "generated-api"
                 ? {
                     ...disposition,
                     status: "generated-api-partial",
-                    remaining: test.classNameRemaining,
+                    remaining:
+                      disposition.upstreamRegistration === "skipped"
+                        ? `${test.classNameRemaining} The native fixture selects the item to mount it. The pinned upstream registration is skipped.`
+                        : test.classNameRemaining,
                   }
                 : {
                     status: "browser-only",

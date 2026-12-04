@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Image, Pressable, Text, TextInput, View } from "react-native";
-import { screen } from "@testing-library/react-native";
+import { act, screen } from "@testing-library/react-native";
 
 const hostByTag = {
   a: Pressable,
@@ -17,8 +17,30 @@ const hostByTag = {
 const extraProps = { accessibilityLanguage: "fr", accessibilityHint: "Save changes" };
 const customStyle = { opacity: 0.375 };
 
+function classTokens(className) {
+  // Match token membership rather than substring or whole-attribute equality.
+  return (className ?? "").split(/[\t\n\f\r ]+/).filter(Boolean);
+}
+
+function expectClassTokens(host, present, absent = []) {
+  const tokens = classTokens(host.props.className);
+  expect(tokens).toEqual(expect.arrayContaining(present));
+  for (const token of absent) expect(tokens).not.toContain(token);
+}
+
 export function describeNativeConformance(element, options) {
   const { render, refKind, renderTag, button, wrappingAllowed, assertDefaultRef } = options;
+
+  async function mountClassFixture(initialProps) {
+    let setProps;
+    function Fixture() {
+      const [props, update] = React.useState(initialProps);
+      setProps = update;
+      return React.cloneElement(element, props);
+    }
+    const { unmount } = await render(<Fixture />);
+    return { update: (props) => act(() => setProps(props)), unmount };
+  }
 
   function withRenderTag(tag, primary) {
     const Host = hostByTag[tag];
@@ -115,37 +137,79 @@ export function describeNativeConformance(element, options) {
         return screen.getByTestId("wrapped", { includeHiddenElements: true });
       }
 
-      async function expectClassNameMerge(className, componentToken) {
-        for (const Target of [Host, Wrapper]) {
-          const { unmount } = await render(
-            React.cloneElement(element, {
-              ...override,
-              className,
-              render: <Target className="render-prop-classname" />,
-              testID: "test-component",
-            }),
+      async function expectClassNameMerge(initialComponentToken, fromState = false) {
+        const initialRenderToken = "render-prop-classname";
+        const nextComponentToken = "next-component-classname";
+        const nextRenderToken = "next-render-prop-classname";
+        const probeStyle = { width: 18, height: 8 };
+        const tokenStyles = {
+          [initialComponentToken]: { width: 64 },
+          [nextComponentToken]: { width: 32 },
+          [initialRenderToken]: { height: 16 },
+          [nextRenderToken]: { height: 12 },
+        };
+
+        function StyledWrapper({ className, style, ...props }) {
+          return (
+            <Wrapper
+              {...props}
+              className={className}
+              style={[style, ...classTokens(className).map((token) => tokenStyles[token])]}
+            />
           );
-          const root =
+        }
+
+        for (const Target of [Host, StyledWrapper]) {
+          let componentToken = initialComponentToken;
+          const resolve = jest.fn(() => componentToken);
+          function propsFor(renderToken) {
+            return {
+              ...override,
+              className: fromState ? resolve : componentToken,
+              render: <Target className={renderToken} />,
+              testID: "test-component",
+              style: probeStyle,
+            };
+          }
+          const { update, unmount } = await mountClassFixture(propsFor(initialRenderToken));
+          const root = () =>
             Target === Host
               ? screen.getByTestId("test-component", { includeHiddenElements: true })
               : checkRenderedRoot();
-          const received = root.props.className;
-          expect(received).toEqual(expect.any(String));
-          expect(received.split(/\s+/)).toEqual(
-            expect.arrayContaining([componentToken, "render-prop-classname"]),
+          expectClassTokens(root(), [initialComponentToken, initialRenderToken]);
+          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 64, height: 16 });
+          if (fromState) expect(resolve).toHaveBeenLastCalledWith(expect.any(Object));
+
+          resolve.mockClear();
+          componentToken = nextComponentToken;
+          await update(propsFor(nextRenderToken));
+          expectClassTokens(
+            root(),
+            [nextComponentToken, nextRenderToken],
+            [initialComponentToken, initialRenderToken],
           );
+          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 12 });
+          if (fromState) expect(resolve).toHaveBeenLastCalledWith(expect.any(Object));
+
+          componentToken = undefined;
+          await update(propsFor(nextRenderToken));
+          expectClassTokens(root(), [nextRenderToken], [nextComponentToken]);
+          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 18, height: 12 });
+
+          componentToken = nextComponentToken;
+          await update(propsFor(undefined));
+          expectClassTokens(root(), [nextComponentToken], [nextRenderToken]);
+          expect(root()).toHaveStyle(Target === Host ? probeStyle : { width: 32, height: 8 });
           await unmount();
         }
       }
 
       it("should merge the rendering element className with the custom component className", async () => {
-        await expectClassNameMerge("component-classname", "component-classname");
+        await expectClassNameMerge("component-classname");
       });
 
       it("should merge the rendering element resolved className with the custom component className", async () => {
-        const resolve = jest.fn(() => "conditional-component-classname");
-        await expectClassNameMerge(resolve, "conditional-component-classname");
-        expect(resolve).toHaveBeenCalledWith(expect.any(Object));
+        await expectClassNameMerge("conditional-component-classname", true);
       });
 
       for (const { variant, custom } of [
@@ -199,9 +263,17 @@ export function describeNativeConformance(element, options) {
     if (primary) {
       describe("prop: className", () => {
         it("should apply the className to the root element when passed as a string", async () => {
-          await render(React.cloneElement(element, { className: "test-class", testID: "root" }));
-          const root = screen.getByTestId("root", { includeHiddenElements: true });
-          expect(root).toHaveProp("className", "test-class");
+          const props = { className: "test-class", testID: "root" };
+          const { update, unmount } = await mountClassFixture(props);
+          const root = () => screen.getByTestId("root", { includeHiddenElements: true });
+          expectClassTokens(root(), ["test-class"]);
+
+          await update({ ...props, className: "not-test-class\tsecond-class" });
+          expectClassTokens(root(), ["not-test-class", "second-class"], ["test-class"]);
+
+          await update({ ...props, className: undefined });
+          expectClassTokens(root(), [], ["not-test-class", "second-class"]);
+          await unmount();
         });
       });
     }

@@ -1,0 +1,145 @@
+import React from "react";
+import { Image, NativeModules, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Avatar } from "@rnbase-ui/react/avatar";
+import { Button } from "@rnbase-ui/react/button";
+import { Input } from "@rnbase-ui/react/input";
+import { Progress } from "@rnbase-ui/react/progress";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+import { Separator } from "@rnbase-ui/react/separator";
+
+const image =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6SxIAAAAASUVORK5CYII=";
+const fixtures = [
+  { element: <Separator />, name: "view", Host: View, Parent: React.Fragment },
+  { element: <Button />, name: "pressable", Host: Pressable, Parent: React.Fragment },
+  { element: <Input />, name: "input", Host: TextInput, Parent: React.Fragment },
+  { element: <Progress.Label />, name: "text", Host: Text, Parent: Progress.Root },
+  {
+    element: <Avatar.Image keepMounted src={image} />,
+    name: "image",
+    Host: Image,
+    Parent: Avatar.Root,
+  },
+  { element: <ScrollArea.Viewport />, name: "scroll", Host: ScrollView, Parent: ScrollArea.Root },
+];
+const baseStyle = { width: 18, height: 8, flexGrow: 0, flexShrink: 0, backgroundColor: "#2266aa" };
+const componentTokens = [
+  "conditional-component-classname",
+  "next-component-classname",
+  undefined,
+  "next-component-classname",
+];
+const renderTokens = [
+  "render-prop-classname",
+  "next-render-prop-classname",
+  "next-render-prop-classname",
+  undefined,
+];
+const tokenStyles = {
+  "conditional-component-classname": { width: 64 },
+  "next-component-classname": { width: 32 },
+  "render-prop-classname": { height: 16 },
+  "next-render-prop-classname": { height: 12 },
+};
+
+function withClassStyles(Host) {
+  return function ClassStyleHost({ className, style, ...props }) {
+    const tokens = (className ?? "").split(/[\t\n\f\r ]+/);
+    return <Host {...props} style={[style, ...tokens.map((token) => tokenStyles[token])]} />;
+  };
+}
+
+const subjects = fixtures.map((fixture) => ({
+  ...fixture,
+  StyledHost: withClassStyles(fixture.Host),
+}));
+const modes = ["default", "stock", "styled"];
+const log = (record) => console.log("CLASS_MEMBERSHIP " + JSON.stringify(record));
+
+export default function App() {
+  const [phase, setPhase] = React.useState(0);
+  const refs = React.useRef(new Map());
+  const componentToken = React.useRef(componentTokens[0]);
+  // Keep the className callback's identity across all four phases.
+  const resolve = React.useCallback(() => componentToken.current, []);
+  React.useEffect(() => {
+    log({
+      event: "runtime",
+      fabric: !!global.nativeFabricUIManager,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+
+  function nextPhase() {
+    const next = (phase + 1) % componentTokens.length;
+    componentToken.current = componentTokens[next];
+    setPhase(next);
+  }
+
+  async function measure() {
+    const rows = await Promise.all(
+      Array.from(refs.current, ([id, ref]) => {
+        const host = ref.getNativeScrollRef?.() ?? ref;
+        return new Promise((record) =>
+          host.measureInWindow((x, y, width, height) =>
+            record({
+              id,
+              x,
+              y,
+              width,
+              height,
+              classList: typeof host.classList?.contains === "function",
+              className: host.className ?? null,
+              classAttribute: host.getAttribute?.("class") ?? null,
+            }),
+          ),
+        );
+      }),
+    );
+    log({ event: "measure", phase, rows });
+  }
+
+  return (
+    <View style={{ paddingTop: 65, paddingHorizontal: 12 }}>
+      {subjects.map(({ name, element, Host, Parent, StyledHost }) => (
+        <View key={name} style={{ minHeight: 50 }}>
+          <Text>{name}</Text>
+          <View style={{ flexDirection: "row", alignItems: "flex-start", columnGap: 20 }}>
+            {modes.map((mode) => {
+              const id = `${name}/${mode}`;
+              const Target = mode === "stock" ? Host : StyledHost;
+              return (
+                <View key={mode} style={{ width: 84, height: 24, alignItems: "flex-start" }}>
+                  <Parent>
+                    {React.cloneElement(element, {
+                      className:
+                        mode === "default"
+                          ? phase === 0
+                            ? "test-class"
+                            : componentTokens[phase]
+                          : resolve,
+                      render:
+                        mode === "default" ? undefined : <Target className={renderTokens[phase]} />,
+                      testID: id,
+                      style: baseStyle,
+                      ref: (host) => {
+                        if (host) refs.current.set(id, host);
+                        else refs.current.delete(id);
+                      },
+                    })}
+                  </Parent>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      ))}
+      <Pressable testID="measure" onPress={measure} style={{ padding: 16 }}>
+        <Text>Measure</Text>
+      </Pressable>
+      <Pressable testID="next" onPress={nextPhase} style={{ padding: 16 }}>
+        <Text>Next phase ({phase})</Text>
+      </Pressable>
+    </View>
+  );
+}
