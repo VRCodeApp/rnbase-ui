@@ -1,5 +1,7 @@
 # Tabs and ToggleGroup hardware focus on Android
 
+The [Tabs.Root arrow replay](tabs-roving.md) extends this exchange to the three arrow layouts, roving Tab entry and exit, modifiers, controlled selection, and nested or popup-hosted tabs.
+
 The mounted API 35 JVM replay and packed RNBase UI Fabric renderer exercise 14 originals from Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The pinned blobs are `62d243eef7aafe9bc2b96371ef45cabfcbae1c65` for Tabs.List, `991f80daee5590c0de4f09adf5ca926ce7fd410d` for Tabs.Root, and `54c6a7d796e6c10c3a392bbde7530c3f590ec921` for ToggleGroup. [Packed Fabric fixture](../composite-focus-window.native.test.tsx) · [Mounted JVM fixture](src/test/java/com/rnbaseui/keyboard/CompositeFocusTest.java) · [Android receipt](composite-focus-observations.json)
 
 ## Stock RN 0.88.1 baseline

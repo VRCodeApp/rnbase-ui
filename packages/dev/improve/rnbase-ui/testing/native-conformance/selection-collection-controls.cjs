@@ -169,6 +169,52 @@ const compositeWindowResiduals = {
   "<ToggleGroup /> › keyboard interactions › End key moves focus to the last item":
     "Mounted Android Tab enters on One. Hardware End moves focus from One and then from Two to Three, with a single named down and up per press. The packed Fabric replay checks both focus requests and callbacks. HTML tabindex and installed Fabric transport remain open.",
 };
+const tabsRootTitle = "<Tabs.Root />";
+const tabsArrowSuite = `${tabsRootTitle} › keyboard navigation when focus is on a tab › when focus is on a tab element in a $name tablist`;
+const tabsArrowResult =
+  "A mounted Android window dispatches the hardware key through ReactSurfaceView. Packed Fabric verifies focus on the expected tab, selected state, and the original native event in one Tabs.List callback in LTR, RTL and vertical layouts. Installed Fabric transport and iOS hardware delivery remain open.";
+const tabsHighlightSuite = `${tabsRootTitle} › highlight synchronization on external value change relative to focus`;
+Object.assign(compositeWindowResiduals, {
+  [`${tabsArrowSuite} › modifier keys › does not move focus when modifier key: $modifierKey is pressed`]:
+    "Mounted Android Tab enters the list. All four modifiers and both arrows preserve system focus and the selected tab in all three layouts. Packed Fabric receives the original modifier and arrow events. Installed Fabric transport and iOS key delivery remain open.",
+  [`${tabsRootTitle} › prop: onValueChange › keeps a roving focus entry point when a controlled selected tab is removed`]:
+    "Mounted Android Tab enters on the first remaining tab after controlled removal. Right moves focus to the second; forward Tab exits and reverse Tab returns there. Both tabs remain unselected and the packed component emits no change. HTML tabindex values, installed Fabric transport and iOS traversal remain open.",
+  [`${tabsHighlightSuite} › keeps controlled async activation and focus aligned with activateOnFocus=%s`]:
+    "Mounted Android focus visits the disabled tab and proceeds to the third. Packed Fabric accepts the same focus event for automatic activation; manual activation waits for Android's Enter click. The controlled update selects the third tab and keeps its focus in both modes. Installed Fabric transport and iOS hardware delivery remain open.",
+  [`${tabsHighlightSuite} › when focus is inside the tablist, highlight stays put on external change and arrow keys continue from the focused tab`]:
+    "Packed Fabric keeps the first tab as the focus stop while the external value selects the third. The mounted Android replay follows Right from the first to the second. The third stays selected. HTML tabindex values, installed Fabric transport and iOS hardware delivery remain open.",
+  [`${tabsRootTitle} › nested tabs › keeps a nested root independent from the one hosting its panel`]:
+    "The mounted Android replay applies Right and Enter to the inner Tabs.List. Packed Fabric selects its second tab and preserves the outer selection. A click on the outer second tab removes the inner root. Installed Fabric transport and iOS hardware delivery remain open.",
+  ...Object.fromEntries(
+    ["Popover", "Dialog"].map((popup) => [
+      `${tabsRootTitle} › popups › works inside ${popup}`,
+      `The packed renderer opens ${popup} through its public trigger and replays the mounted Android arrow and focus events on its Tabs.List. Automatic entry focus in the installed popup, installed Fabric transport and iOS hardware delivery remain open.`,
+    ]),
+  ),
+});
+for (const [direction, item, boundary] of [
+  ["previous", "last", "first"],
+  ["next", "first", "last"],
+]) {
+  const suite = `${tabsArrowSuite} › $${direction}ItemKey`;
+  for (const [activate, activation] of [
+    ["false", "without activating it"],
+    ["true", "while activating it"],
+  ]) {
+    const mode = `${suite} › with \`activateOnFocus = ${activate}\``;
+    compositeWindowResiduals[
+      `${mode} › moves focus to the ${item} tab ${activation} if focus is on the ${boundary} tab`
+    ] = tabsArrowResult;
+    compositeWindowResiduals[`${mode} › moves focus to the ${direction} tab ${activation}`] =
+      tabsArrowResult;
+  }
+  for (const mode of ["", " › with `activateOnFocus = false`"]) {
+    compositeWindowResiduals[
+      `${suite}${mode} › moves focus to a disabled tab without activating it`
+    ] =
+      `The registered stock Android View receives and holds focus while the tab remains disabled and unselected.${direction === "next" ? " A second Android key replay advances from that disabled host to the third tab." : ""} Packed Fabric replays the stock focus events and emits no value change. Installed Fabric transport and iOS hardware delivery remain open.`;
+  }
+}
 for (const [key, endpoint] of [
   ["Home", "first"],
   ["End", "last"],
@@ -743,6 +789,28 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    "tabs-roving-window.native.test.tsx": Object.fromEntries(
+      [
+        ...["ltr", "rtl", "vertical"].flatMap((orientation) => [
+          ...[1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710].map(
+            (line) => `${line}-${orientation}`,
+          ),
+          ...["Shift", "Control", "Alt", "Meta"].map(
+            (modifier) => `1750-${modifier}-${orientation}`,
+          ),
+          `no-wrap-first-${orientation}`,
+          `no-wrap-last-${orientation}`,
+        ]),
+        "1166-removal",
+        "2386-nested",
+        "2443-popover",
+        "2487-dialog",
+        "2530-automatic",
+        "2530-manual",
+        "2609-external-value",
+        "selected-entry",
+      ].map((id) => [`Android Tabs roving focus: ${id}`, 1]),
+    ),
     "composite-focus-window.native.test.tsx": {
       "mounted Android composite focus: tabs-first": 1,
       "mounted Android composite focus: tabs-last": 1,

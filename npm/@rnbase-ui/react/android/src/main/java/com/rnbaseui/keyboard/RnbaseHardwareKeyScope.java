@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import android.graphics.Rect;
 import android.util.SparseLongArray;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -19,9 +20,12 @@ import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventCategoryDef;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.KeyDownEvent;
+import com.facebook.react.uimanager.events.KeyUpEvent;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.view.ReactViewGroup;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -44,6 +48,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private final Set<Integer> compositeEndpointTags = new HashSet<>();
+  private String compositeTabOrientation;
+  private int compositeTabStop;
   int retainedExitTabAnchor;
   private final SparseLongArray composingEscapes = new SparseLongArray();
   private final Map<Long, Long> pressed = new HashMap<>();
@@ -99,6 +105,58 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     compositeEndpointTags.clear();
     if (tags != null) {
       for (int i = 0; i < tags.size(); i++) compositeEndpointTags.add(tags.getInt(i));
+    }
+  }
+
+  void setCompositeTabOrientation(String orientation) {
+    compositeTabOrientation = orientation;
+  }
+
+  void setCompositeTabStop(int tag) {
+    compositeTabStop = tag;
+  }
+
+  private boolean managesTabs() {
+    return "horizontal".equals(compositeTabOrientation) || "vertical".equals(compositeTabOrientation);
+  }
+
+  @Override
+  public void addFocusables(ArrayList<View> views, int direction, int mode) {
+    int start = views.size();
+    super.addFocusables(views, direction, mode);
+    if (!managesTabs() || (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD)) {
+      return;
+    }
+    View focused = findFocus();
+    int stop = focused != null && compositeEndpointTags.contains(focused.getId())
+        ? focused.getId() : compositeTabStop;
+    for (int i = views.size() - 1; i >= start; i--) {
+      int tag = views.get(i).getId();
+      if (tag != stop && compositeEndpointTags.contains(tag)) views.remove(i);
+    }
+  }
+
+  @Override
+  protected boolean onRequestFocusInDescendants(int direction, Rect previous) {
+    if (!managesTabs() || compositeEndpointTags.isEmpty() || direction != View.FOCUS_DOWN
+        || previous != null || getRootView().hasFocus()) {
+      return super.onRequestFocusInDescendants(direction, previous);
+    }
+    // When no View is focused, Android restores focus in the DOWN direction.
+    for (View candidate : getFocusables(View.FOCUS_FORWARD)) {
+      if (candidate != this && candidate.requestFocus(direction, previous)) return true;
+    }
+    return false;
+  }
+
+  void focusCompositeTab(int sourceTag, int targetTag) {
+    if (!managesTabs() || !compositeEndpointTags.contains(targetTag)) return;
+    View source = findFocus();
+    if (!isCompositeTarget(source) || source.getId() != sourceTag) return;
+    View target = findViewById(targetTag);
+    if (target instanceof ReactViewGroup && target != this && target.isShown()
+        && target.isEnabled() && target.isFocusable()) {
+      target.requestFocus();
     }
   }
 
@@ -430,28 +488,36 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEventPreIme(KeyEvent event) {
-    return dispatchCompositeEndpoint(event) || comboboxKeyboard.consumeContinuation(event)
+    return dispatchCompositeKey(event) || comboboxKeyboard.consumeContinuation(event)
         || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, true)
         || super.dispatchKeyEventPreIme(event);
   }
 
-  private boolean dispatchCompositeEndpoint(KeyEvent event) {
+  private boolean dispatchCompositeKey(KeyEvent event) {
     int code = event.getKeyCode();
-    if (compositeEndpointTags.isEmpty()
-        || (code != KeyEvent.KEYCODE_MOVE_HOME && code != KeyEvent.KEYCODE_MOVE_END)
-        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+    if (compositeEndpointTags.isEmpty() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
       return false;
     }
     View focused = findFocus();
-    if (focused == null || focused == this || focused instanceof EditText
-        || !focused.isFocused() || !focused.hasWindowFocus() || !focused.isEnabled()
-        || !focused.isShown() || !compositeEndpointTags.contains(focused.getId())) {
+    if (!isCompositeTarget(focused)) return false;
+    boolean arrow = switch (code) {
+      case KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
+          "horizontal".equals(compositeTabOrientation);
+      case KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN ->
+          "vertical".equals(compositeTabOrientation);
+      default -> false;
+    };
+    boolean endpoint = code == KeyEvent.KEYCODE_MOVE_HOME || code == KeyEvent.KEYCODE_MOVE_END;
+    if (!arrow && !endpoint) {
+      if (managesTabs() && KeyEvent.isModifierKey(code) && !ReactNativeFeatureFlags.enableKeyEvents()) {
+        dispatchTabModifier(event, focused);
+      }
       return false;
     }
 
-    // RN 0.88's generic capture maps both codes to Unidentified. Consume the
-    // registered press before that capture and send one normal RN key event per phase.
+    // RN's generic capture can be disabled and cannot prevent Android's directional
+    // search. Home/End also arrive as Unidentified on RN 0.88.
     String key = keyName(event);
     long id = ((long) event.getDeviceId() << 32) | code;
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
@@ -459,13 +525,33 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.remove(id);
       return event.isCanceled() || emitViewKey(event, focused, key, "topKeyUp");
     }
-    if (event.getAction() != KeyEvent.ACTION_DOWN || !event.hasNoModifiers() || event.isCanceled()
+    if (event.getAction() != KeyEvent.ACTION_DOWN || (endpoint && !event.hasNoModifiers())
+        || event.isCanceled()
         || (event.getRepeatCount() > 0 && !tracked)) {
       return false;
     }
-    if (!emitViewKey(event, focused, key, "topKeyDown")) return false;
+    WritableMap data = viewKeyPayload(event, focused, key);
+    if (managesTabs()) data.putBoolean("rnbaseCompositeKey", true);
+    if (!emitOnView(focused, "topKeyDown", data)) return false;
     pressed.put(id, event.getDownTime());
     return true;
+  }
+
+  private boolean isCompositeTarget(View view) {
+    return view != null && view != this && !(view instanceof EditText) && view.isFocused()
+        && view.hasWindowFocus() && view.isEnabled() && view.isShown()
+        && compositeEndpointTags.contains(view.getId());
+  }
+
+  private void dispatchTabModifier(KeyEvent event, View focused) {
+    EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, focused.getId());
+    if (dispatcher == null || event.isCanceled()) return;
+    int surfaceId = UIManagerHelper.getSurfaceId(focused);
+    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+      dispatcher.dispatchEvent(new KeyDownEvent(surfaceId, focused.getId(), event));
+    } else if (event.getAction() == KeyEvent.ACTION_UP) {
+      dispatcher.dispatchEvent(new KeyUpEvent(surfaceId, focused.getId(), event));
+    }
   }
 
   @Override
@@ -669,11 +755,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean emitViewKey(KeyEvent event, View focused, String key, String name) {
+    return emitOnView(focused, name, viewKeyPayload(event, focused, key));
+  }
+
+  private static WritableMap viewKeyPayload(KeyEvent event, View focused, String key) {
     WritableMap data = keyboardPayload(event, focused, key);
     data.putInt("target", focused.getId());
     data.putString("code", key);
     data.putDouble("timestamp", event.getEventTime());
-    return emitOnView(focused, name, data);
+    return data;
   }
 
   private boolean accepts(KeyEvent event, View focused, String key) {

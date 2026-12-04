@@ -465,6 +465,19 @@ export const nativeHardwareScopeProps = NativeHardwareScopeView
   : null;
 export const hasNativeCompositeEndpointKeys =
   nativeHardwareScopeProps?.compositeEndpointTags != null;
+export const hasNativeCompositeTabs = nativeHardwareScopeProps?.compositeTabOrientation != null;
+
+const compositeCommands = codegenNativeCommands<{
+  focusCompositeTab: (ref: React.ComponentRef<typeof View>, source: number, target: number) => void;
+}>({ supportedCommands: ["focusCompositeTab"] });
+
+export function focusNativeCompositeTab(scope: HTMLElement, source: number, target: number) {
+  compositeCommands.focusCompositeTab(
+    scope as unknown as React.ComponentRef<typeof View>,
+    source,
+    target,
+  );
+}
 
 const sliderControlName = "RnbaseSliderControl";
 const SliderControlView =
@@ -620,6 +633,8 @@ function renderNativeHost(
       viewComponent = NativeHardwareScopeView;
     } else {
       delete nativeProps.compositeEndpointTags;
+      delete nativeProps.compositeTabOrientation;
+      delete nativeProps.compositeTabStop;
     }
   }
   const element =

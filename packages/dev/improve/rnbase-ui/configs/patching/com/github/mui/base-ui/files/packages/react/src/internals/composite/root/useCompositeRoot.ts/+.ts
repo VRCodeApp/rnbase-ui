@@ -10,7 +10,7 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
         `import { findNodeHandle, TextInput } from "react-native";
-import { getNativeHostDisabledState, isNativeHostLayoutHidden } from "../../../rn-host.native";
+import { focusNativeCompositeTab, getNativeHostDisabledState, isNativeHostLayoutHidden } from "../../../rn-host.native";
 import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
 
 import type { HTMLProps } from "../../types";
@@ -89,7 +89,7 @@ const highlightedIndex = externalIndex ?? internalIndex;`,
 
 const highlightedElement = React.useRef<HTMLElement | null>(null);
 
-const focusRequest = React.useRef<HTMLElement | null>(null);
+const focusRequest = React.useRef<{ target: HTMLElement; run: () => void } | null>(null);
 
 const ref = useMergedRefs(rootRef);`,
         );
@@ -154,10 +154,10 @@ const ref = useMergedRefs(rootRef);`,
         body.replace(
           "useIsoLayoutEffect ( ( )",
           `React.useLayoutEffect(() => {
-    const node = focusRequest.current;
-    if (node && node === elementsRef.current[highlightedIndex]) {
+    const request = focusRequest.current;
+    if (request && request.target === elementsRef.current[highlightedIndex]) {
       focusRequest.current = null;
-      node.focus?.();
+      request.run();
     }
   }, [highlightedIndex]);
 
@@ -277,10 +277,23 @@ const relayKeyboardEvent = useStableCallback((event: React.KeyboardEvent) => {
     const target = elements[next];
     items.current.get(target)?.onNavigationFocus?.(event);
     items.current.get(target)?.onNavigate?.(event);
+    const scope = rootRef?.current;
+    const tabCommand =
+      (keyEvent as { rnbaseCompositeKey?: boolean }).rnbaseCompositeKey &&
+      typeof nativeTarget === "number" && fromTarget >= 0 && scope
+        ? findNodeHandle(target as unknown as React.Component)
+        : null;
+    const focus = () => {
+      if (tabCommand != null && scope && typeof nativeTarget === "number") {
+        focusNativeCompositeTab(scope, nativeTarget, tabCommand);
+      } else {
+        target.focus?.();
+      }
+    };
     if (next === highlightedIndex) {
-      target.focus?.();
+      focus();
     } else {
-      focusRequest.current = target;
+      focusRequest.current = { target, run: focus };
       onHighlightedIndexChange(next);
     }
   });`,

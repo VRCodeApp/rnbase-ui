@@ -35,6 +35,16 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setCompositeEndpointTags(tags);
   }
 
+  @ReactProp(name = "compositeTabOrientation")
+  public void setCompositeTabOrientation(ReactViewGroup view, String orientation) {
+    ((RnbaseHardwareKeyScope) view).setCompositeTabOrientation(orientation);
+  }
+
+  @ReactProp(name = "compositeTabStop")
+  public void setCompositeTabStop(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).setCompositeTabStop(tag);
+  }
+
   @ReactProp(name = "menuBindings")
   public void setMenuBindings(ReactViewGroup view, ReadableArray targets) {
     ((RnbaseHardwareKeyScope) view).setMenuBindings(targets);
@@ -147,7 +157,9 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
 
   @Override
   public void receiveCommand(ReactViewGroup view, String commandId, ReadableArray args) {
-    if ("focusReadOnlyInput".equals(commandId)) {
+    if ("focusCompositeTab".equals(commandId) && args != null && args.size() == 2) {
+      ((RnbaseHardwareKeyScope) view).focusCompositeTab(args.getInt(0), args.getInt(1));
+    } else if ("focusReadOnlyInput".equals(commandId)) {
       ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
     } else if ("commitFilterKey".equals(commandId) && args != null && args.size() == 3) {
       ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));

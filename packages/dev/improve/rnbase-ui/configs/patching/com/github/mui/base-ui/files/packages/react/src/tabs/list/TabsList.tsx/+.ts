@@ -154,7 +154,7 @@ const context = React.useMemo<TabsListContext>(
         className={className}
         style={style}
         state={{ orientation, tabActivationDirection }}
-        refs={[forwardedRef]}
+        refs={[forwardedRef, listRef]}
         rootRef={listRef}
         props={[
           {
@@ -174,6 +174,7 @@ const context = React.useMemo<TabsListContext>(
         onMapChange={setTabMap}
         enableHomeAndEndKeys
         nativeEndpointKeys
+        nativeRovingTabs
         disabledIndices={EMPTY_ARRAY}
         loopFocus={loopFocus}
         orientation={orientation}

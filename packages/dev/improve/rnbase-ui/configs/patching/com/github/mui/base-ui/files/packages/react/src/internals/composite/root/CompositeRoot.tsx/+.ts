@@ -6,13 +6,14 @@ export default definePatch({
       module.before(
         "import from @base-ui/utils/empty",
         `import { findNodeHandle } from "react-native";
-import { hasNativeCompositeEndpointKeys } from "../../../rn-host";`,
+import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs } from "../../../rn-host";`,
       );
       // The native option is private to the composites opting into Android endpoint keys.
       module.before(
         "export interface CompositeRootProps",
         `interface NativeCompositeEndpointProps {
   nativeEndpointKeys?: boolean;
+  nativeRovingTabs?: boolean;
 }`,
       );
       module.signature(
@@ -25,6 +26,7 @@ import { hasNativeCompositeEndpointKeys } from "../../../rn-host";`,
       body.before(
         "const direction",
         `const nativeEndpoints = enableHomeAndEndKeys && nativeEndpointKeys && hasNativeCompositeEndpointKeys;
+const nativeTabs = nativeEndpoints && nativeRovingTabs && hasNativeCompositeTabs;
 const [endpointTags, setEndpointTags] = React.useState<number[]>([]);
 
 function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
@@ -64,15 +66,26 @@ function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
     highlightItemOnHover = false,
     tag = 'div',
     nativeEndpointKeys,
+    nativeRovingTabs,
     ...elementProps
   } = componentProps;`,
       );
       body.replace(
         "const element",
-        `const element = useRenderElement(tag, componentProps, {
+        `const highlightedTab = nativeTabs ? elementsRef.current[highlightedIndex] : null;
+const nativeProps = nativeEndpoints ? {
+  compositeEndpointTags: endpointTags,
+  ...(nativeTabs && {
+    compositeTabOrientation: orientation,
+    compositeTabStop: highlightedTab
+      ? findNodeHandle(highlightedTab as unknown as React.Component) ?? 0
+      : 0,
+  }),
+} : {};
+const element = useRenderElement(tag, componentProps, {
     state,
     ref: refs,
-    props: [defaultProps, ...props, elementProps, nativeEndpoints ? { compositeEndpointTags: endpointTags } : {}],
+    props: [defaultProps, ...props, elementProps, nativeProps],
     stateAttributesMapping,
   });`,
       );
