@@ -128,6 +128,48 @@ it("exposes Fabric host ancestry and exact native IDs independently of CSS selec
   expect(() => new constructors.Element()).toThrow("Illegal constructor");
 });
 
+it("reads borders from the current host and limits relative layout to its own surface", async () => {
+  const otherSurface = 11;
+  const parent = React.createRef<FabricHost>();
+  const child = React.createRef<FabricHost & { readonly clientLeft: number }>();
+  const other = React.createRef<FabricHost>();
+  async function draw(borderWidth: number) {
+    await React.act(async () => {
+      renderer.render(
+        <FabricView ref={parent}>
+          <FabricView ref={child} style={{ borderWidth }} />
+        </FabricView>,
+        surfaceTag,
+        null,
+        true,
+      );
+    });
+  }
+  try {
+    await draw(2);
+    await React.act(async () => {
+      renderer.render(<FabricView ref={other} />, otherSurface, null, true);
+    });
+    const host = child.current!;
+    expect(host.clientLeft).toBe(2);
+    await draw(5);
+    expect(child.current).toBe(host);
+    expect(host.clientLeft).toBe(5);
+    const success = jest.fn();
+    const failure = jest.fn();
+    host.measureLayout(parent.current!, success, failure);
+    expect(success).toHaveBeenCalledTimes(1);
+    expect(failure).not.toHaveBeenCalled();
+    host.measureLayout(other.current!, success, failure);
+    expect(success).toHaveBeenCalledTimes(1);
+    expect(failure).toHaveBeenCalledTimes(1);
+  } finally {
+    await React.act(async () => {
+      renderer.stopSurface(otherSurface);
+    });
+  }
+});
+
 it("matches native IDs and tag names through connected Fabric text ancestry", async () => {
   const { document, parent, child, paragraph } = await mount();
   const text = paragraph.firstChild!;

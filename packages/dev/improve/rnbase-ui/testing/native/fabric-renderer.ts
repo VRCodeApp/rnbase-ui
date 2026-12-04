@@ -24,7 +24,16 @@ type ShadowNode = {
   tag: number;
   surface: number;
   name: string;
-  props: { nativeID?: string; testID?: string; text?: string } | null;
+  props: {
+    nativeID?: string;
+    testID?: string;
+    text?: string;
+    borderWidth?: number;
+    borderTopWidth?: number;
+    borderRightWidth?: number;
+    borderBottomWidth?: number;
+    borderLeftWidth?: number;
+  } | null;
   handle: object;
   children: ShadowNode[];
 };
@@ -148,7 +157,7 @@ export function createFabricHarness({
         borderRightWidth,
         borderBottomWidth,
         borderLeftWidth,
-      } = node.props;
+      } = currentNode(node)?.props ?? {};
       return [
         borderTopWidth ?? borderWidth,
         borderRightWidth ?? borderWidth,
@@ -171,7 +180,12 @@ export function createFabricHarness({
     ) {
       const path = documentPath(node);
       const ancestor = documentPath(relativeTo);
-      if (!path || !ancestor || !ancestor.every((index, depth) => path[depth] === index)) {
+      if (
+        node.surface !== relativeTo.surface ||
+        !path ||
+        !ancestor ||
+        !ancestor.every((index, depth) => path[depth] === index)
+      ) {
         onFail();
         return;
       }
