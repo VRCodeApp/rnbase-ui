@@ -1,0 +1,62 @@
+import React from "react";
+import { Dimensions, NativeModules, Pressable, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+
+const families = { Select, Combobox, Autocomplete };
+const baseStyle = { width: 18, height: 8, backgroundColor: "#2266aa" };
+const styles = {
+  "component-classname": { width: 64 },
+  "conditional-component-classname": { width: 48 },
+  "render-prop-classname": { height: 16 },
+};
+const modes = ["default", "stock", "literal", "callback", "component-only", "render-only"];
+const log = (event, fields) => console.log("SEPARATOR_CLASS " + JSON.stringify({ event, ...fields }));
+
+function StyledView({ className = "", style, ...props }) {
+  return <View {...props} style={[style, ...className.split(/\s+/).map(token => styles[token])]} />;
+}
+
+export default function App() {
+  const refs = React.useRef(new Map());
+  const [orientation, setOrientation] = React.useState("horizontal");
+  React.useEffect(() => log("runtime", {
+    fabric: !!global.nativeFabricUIManager, scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    window: Dimensions.get("window"),
+  }), []);
+
+  async function measure() {
+    const rows = await Promise.all(Array.from(refs.current, ([key, host]) =>
+      new Promise(resolve => host.measureInWindow((x, y, width, height) =>
+        resolve({ key, x, y, width, height })))));
+    log("measure", { orientation, rows });
+  }
+
+  return <PortalHost style={{ flex: 1, paddingTop: 70, paddingHorizontal: 12, backgroundColor: "white" }}>
+    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+      {Object.entries(families).map(([family, { Separator }]) =>
+        <View key={family} style={{ width: 108 }}>
+          <Text>{family}</Text>
+          {modes.map(mode => {
+            const key = family + "/" + mode;
+            const className = mode === "default" ? "test-class" : mode === "render-only" ? undefined
+              : mode === "callback" ? state => state.orientation === "horizontal" ? "conditional-component-classname" : ""
+              : "component-classname";
+            const render = mode === "default" ? undefined : mode === "stock"
+              ? <View className="render-prop-classname" />
+              : <StyledView className={mode === "component-only" ? undefined : "render-prop-classname"} />;
+            return <View key={key} style={{ height: 55, paddingTop: 4 }}>
+              <Text>{mode}</Text>
+              <Separator testID={key} collapsable={false} ref={host => {
+                if (host) refs.current.set(key, host); else refs.current.delete(key);
+              }} orientation={orientation} className={className} render={render} style={baseStyle} />
+            </View>;
+          })}
+        </View>)}
+    </View>
+    <Pressable testID="measure" onPress={measure} style={{ padding: 12 }}><Text>Measure</Text></Pressable>
+    <Pressable testID="rotate" onPress={() => setOrientation("vertical")} style={{ padding: 12 }}><Text>Vertical separators</Text></Pressable>
+  </PortalHost>;
+}

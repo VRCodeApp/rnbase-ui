@@ -1,0 +1,295 @@
+{
+  "fixtureSha256": "60f87b42261dcac1962a00e37beb04db40cc58c6f9bcdcdd3fdd8a2e4bb2e464",
+  "bundleSha256": "14645db3fcf6ce1d4618302c08fa166d109e449490cb0b0e7822bbad20a0566b",
+  "mapSha256": "71c25552fe5c94890edf8eb3ef2f9aa8146a36b5a05b1220c43f42892cd1fe61",
+  "packages": {
+    "react": {
+      "archiveSha256": "77474245c7b944d6efb0963306868e9a46e79701a1e0380f9b0a476092dcb84e",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 290
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 39
+    }
+  },
+  "measurements": [
+    {
+      "event": "measure",
+      "orientation": "horizontal",
+      "rows": [
+        {
+          "key": "Select/default",
+          "x": 12,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Select/stock",
+          "x": 12,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Select/literal",
+          "x": 12,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Select/callback",
+          "x": 12,
+          "y": 273,
+          "width": 48,
+          "height": 16
+        },
+        {
+          "key": "Select/component-only",
+          "x": 12,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Select/render-only",
+          "x": 12,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Combobox/default",
+          "x": 141,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Combobox/stock",
+          "x": 141,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Combobox/literal",
+          "x": 141,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Combobox/callback",
+          "x": 141,
+          "y": 273,
+          "width": 48,
+          "height": 16
+        },
+        {
+          "key": "Combobox/component-only",
+          "x": 141,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Combobox/render-only",
+          "x": 141,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/default",
+          "x": 270,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/stock",
+          "x": 270,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/literal",
+          "x": 270,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/callback",
+          "x": 270,
+          "y": 273,
+          "width": 48,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/component-only",
+          "x": 270,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/render-only",
+          "x": 270,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "event": "measure",
+      "orientation": "vertical",
+      "rows": [
+        {
+          "key": "Select/default",
+          "x": 12,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Select/stock",
+          "x": 12,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Select/literal",
+          "x": 12,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Select/callback",
+          "x": 12,
+          "y": 273,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Select/component-only",
+          "x": 12,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Select/render-only",
+          "x": 12,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Combobox/default",
+          "x": 141,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Combobox/stock",
+          "x": 141,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Combobox/literal",
+          "x": 141,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Combobox/callback",
+          "x": 141,
+          "y": 273,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Combobox/component-only",
+          "x": 141,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Combobox/render-only",
+          "x": 141,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/default",
+          "x": 270,
+          "y": 108,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/stock",
+          "x": 270,
+          "y": 163,
+          "width": 18,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/literal",
+          "x": 270,
+          "y": 218,
+          "width": 64,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/callback",
+          "x": 270,
+          "y": 273,
+          "width": 18,
+          "height": 16
+        },
+        {
+          "key": "Autocomplete/component-only",
+          "x": 270,
+          "y": 328,
+          "width": 64,
+          "height": 8
+        },
+        {
+          "key": "Autocomplete/render-only",
+          "x": 270,
+          "y": 383,
+          "width": 18,
+          "height": 16
+        }
+      ]
+    }
+  ],
+  "window": {
+    "fontScale": 1,
+    "width": 390,
+    "height": 844,
+    "scale": 3
+  },
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}
