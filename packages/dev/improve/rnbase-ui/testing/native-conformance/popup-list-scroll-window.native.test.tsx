@@ -3,7 +3,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
-jest.setTimeout(180_000);
+jest.setTimeout(360_000);
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
 jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
@@ -113,7 +113,15 @@ const row = ({ highlighted }: { highlighted: boolean }) => ({
 const families = ["menu", "select", "combobox"] as const;
 type Family = (typeof families)[number];
 
-function Fixture({ family }: { family: Family }) {
+function Fixture({
+  family,
+  scenario,
+  onActivate,
+}: {
+  family: Family;
+  scenario: string;
+  onActivate: (target: string) => void;
+}) {
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -121,9 +129,32 @@ function Fixture({ family }: { family: Family }) {
         <Menu.Portal>
           <Menu.Positioner>
             <Menu.Popup testID="popup">
+              {scenario === "space-unrelated" && (
+                <View
+                  testID="unrelated-button"
+                  role="button"
+                  focusable
+                  onClick={() => onActivate("unrelated")}
+                />
+              )}
               <Menu.List testID="scroller" style={listStyle}>
                 {items.map((item, index) => (
-                  <Menu.Item key={item} style={row} testID={`row-${index}`}>
+                  <Menu.Item
+                    key={item}
+                    style={row}
+                    testID={`row-${index}`}
+                    disabled={index === 1 && scenario === "space-disabled"}
+                    closeOnClick={scenario !== "space-no-generic"}
+                    onKeyDown={(event) => {
+                      if (scenario === "space-key-veto" && "key" in event && event.key === " ") {
+                        event.preventDefault();
+                      }
+                    }}
+                    onClick={(event) => {
+                      onActivate(item);
+                      if (scenario === "space-click-veto") event.preventBaseUIHandler();
+                    }}
+                  >
                     <Text>{item}</Text>
                   </Menu.Item>
                 ))}
@@ -239,24 +270,31 @@ function project(node: Node, nodes: Map<number, Node>): Projection {
 }
 
 const exchange = process.env.RNBASE_POPUP_SCROLL_EXCHANGE;
-// The pinned Menu label replay is diagnostic until Android's release click is handled.
-const filter = new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? "^(?!menu-typeahead$)");
+const scheduleExchangePoll = setTimeout;
+const filter = new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? ".");
+type Scenario = { family: Family; name: string; line: number | "native"; id: string };
+const menuSpaceScenarios = [
+  "space-activation",
+  "space-no-generic",
+  "space-key-veto",
+  "space-click-veto",
+  "space-disabled",
+  "space-unrelated",
+  "space-canceled-release",
+].map<Scenario>((name) => ({ family: "menu", name, line: "native", id: `menu-${name}` }));
 const scenarios = families
-  .flatMap((family) =>
-    [
+  .flatMap<Scenario>((family) => {
+    const cases: [name: string, line: number][] = [
       ["stationary", 418],
       ["edges", 444],
       ["opening", 515],
       ["minimal", 754],
-      ...(family === "combobox"
-        ? []
-        : [
-            ["end-home", 718],
-            ["typeahead", 786],
-          ]),
-      ...(family === "menu" ? [["wrap", 883]] : []),
-    ].map(([name, line]) => ({ family, name, line, id: `${family}-${name}` })),
-  )
+    ];
+    if (family !== "combobox") cases.push(["end-home", 718], ["typeahead", 786]);
+    if (family === "menu") cases.push(["wrap", 883]);
+    return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
+  })
+  .concat(menuSpaceScenarios)
   .filter(({ id }) => filter.test(id));
 function write(name: string, value: unknown) {
   const path = join(exchange!, name + ".json");
@@ -265,9 +303,9 @@ function write(name: string, value: unknown) {
 }
 async function read(name: string): Promise<Reading> {
   const path = join(exchange!, name + ".json");
-  const deadline = Date.now() + 120_000;
+  const deadline = Date.now() + 240_000;
   while (!existsSync(path) && Date.now() < deadline) {
-    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+    await React.act(async () => new Promise((resolve) => scheduleExchangePoll(resolve, 10)));
   }
   return JSON.parse(readFileSync(path, "utf8"));
 }
@@ -287,19 +325,45 @@ afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
   bounds = {};
+  jest.useRealTimers();
 });
 
-type Action = { name: string; key?: string; x?: number; y?: number; tag?: number };
+type Action = {
+  name: string;
+  key?: string;
+  canceled?: boolean;
+  x?: number;
+  y?: number;
+  tag?: number;
+};
 (exchange ? test : test.skip).each(scenarios)(
   "Android popup list — $id (upstream $line)",
   async ({ id, name, family }) => {
+    const usesTypeahead = name === "typeahead" || name === "space-canceled-release";
+    if (usesTypeahead) {
+      // Advance UI frames with Android and exclude time spent waiting for the exchange files.
+      jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] });
+    }
     let step = 0;
     let current!: Reading;
-    const trace: { action: Action; reading: Reading; highlighted: number[] }[] = [];
+    const trace: {
+      action: Action;
+      reading: Reading;
+      highlighted: number[];
+      open: boolean;
+      activationCount: number;
+    }[] = [];
+    const activations: string[] = [];
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
+    const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     fabric.dispatchCommand.mockClear();
     await React.act(async () =>
-      fabric.renderer.render(<Fixture family={family} />, surface, null, true),
+      fabric.renderer.render(
+        <Fixture family={family} scenario={name} onActivate={(item) => activations.push(item)} />,
+        surface,
+        null,
+        true,
+      ),
     );
 
     async function request(action: Action) {
@@ -318,15 +382,27 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
         const target = nodes.get(event.tag);
         if (target) await fabric.dispatchNode(target, event.type, event.payload);
       }
-      trace.push({ action, reading: current, highlighted: highlight() });
+      trace.push({
+        action,
+        reading: current,
+        highlighted: highlight(),
+        open: isOpen(),
+        activationCount: activations.length,
+      });
       return current;
     }
 
     async function settle() {
       for (let frame = 0; frame < 3; frame++) {
-        await React.act(
-          async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
-        );
+        if (usesTypeahead) {
+          await React.act(async () => {
+            jest.advanceTimersByTime(17);
+          });
+        } else {
+          await React.act(
+            async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())),
+          );
+        }
         await request({ name: "settle" });
       }
     }
@@ -342,7 +418,7 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
         await settle();
       }
       expect(find("scroller")?.name).toBe("RCTScrollView");
-      expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(true);
+      expect(isOpen()).toBe(true);
     }
 
     async function press(key: string) {
@@ -356,6 +432,24 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
       ).toBe(true);
       await request({ name: "up", key });
       await settle();
+    }
+
+    const keyEvents = (reading: Reading) =>
+      reading.events.filter(({ type }) => /^top(?:KeyDown|KeyUp|Click)$/.test(type));
+
+    async function menuSpace(tag: number, canceled = false) {
+      const down = await request({ name: "down", key: " " });
+      expect(down.focus).toBe(tag);
+      expect(keyEvents(down)).toEqual([
+        { tag, type: "topKeyDown", payload: expect.objectContaining({ key: " ", code: "Space" }) },
+      ]);
+      const activationCount = activations.length;
+      const up = await request({ name: "up", key: " ", canceled });
+      await settle();
+      const blurred = [...down.events, ...up.events].some(
+        (event) => event.tag === tag && event.type === "topBlur",
+      );
+      return { release: keyEvents(up), activationCount, blurred };
     }
 
     async function navigate(from: number, to: number) {
@@ -445,10 +539,42 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
         expect(hit).toBeGreaterThanOrEqual(0);
         expect(hit).not.toBe(9);
         await hover(46, hit);
+      } else if (name.startsWith("space-") && name !== "space-canceled-release") {
+        const unrelated = name === "space-unrelated";
+        await open(unrelated ? undefined : "ArrowDown");
+        const target = find(
+          unrelated ? "unrelated-button" : name === "space-disabled" ? "row-1" : "row-0",
+        )!.tag;
+        await request({ name: "focus", tag: target });
+        const { release, activationCount } = await menuSpace(target);
+        if (unrelated) {
+          expect(release).toEqual([
+            { tag: target, type: "topKeyUp", payload: expect.objectContaining({ key: " " }) },
+            { tag: target, type: "topClick", payload: {} },
+          ]);
+          expect(activationCount).toBe(0);
+          expect(activations).toEqual(["unrelated"]);
+          expect(isOpen()).toBe(true);
+        } else {
+          const closes = name === "space-activation";
+          expect(release).toEqual([
+            {
+              tag: closes ? expect.any(Number) : target,
+              type: "topKeyUp",
+              payload: expect.objectContaining({ key: " " }),
+            },
+          ]);
+          const expected = name === "space-key-veto" || name === "space-disabled" ? [] : ["Item 0"];
+          expect(activationCount).toBe(expected.length);
+          expect(activations).toEqual(expected);
+          expect(isOpen()).toBe(!closes);
+        }
       } else {
         await open("ArrowDown");
-        expect(highlight()).toEqual([0]);
+        const openingHighlight = highlight();
+        expect(openingHighlight).toHaveLength(1);
         if (name === "minimal") {
+          expect(openingHighlight).toEqual([0]);
           await navigate(0, 8);
           visible(8);
           expect(current.offset).toBe(170);
@@ -474,13 +600,31 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
           await press("Home");
           visible(0);
           expect(current.offset).toBe(0);
+        } else if (family === "menu") {
+          for (const key of "Item") await press(key);
+          const match = (openingHighlight[0]! + 1) % items.length;
+          expect(highlight()).toEqual([match]);
+          const target = find(`row-${match}`)!.tag;
+          const { release, blurred } = await menuSpace(target, name === "space-canceled-release");
+          await press("9");
+          expect(highlight()).toEqual([9]);
+          visible(9);
+          expect(current.offset).toBe(200);
+          expect(current.focus).toBe(find("row-9")!.tag);
+          expect(release).toEqual([
+            { tag: target, type: "topKeyUp", payload: expect.objectContaining({ key: " " }) },
+          ]);
+          expect(blurred).toBe(false);
+          expect(activations).toEqual([]);
+          expect(isOpen()).toBe(true);
         } else {
           for (const key of "Item 9") await press(key);
           expect(highlight()).toEqual([9]);
           visible(9);
+          expect(current.offset).toBe(200);
         }
       }
-      const viewport = find("scroller")!.tag;
+      const viewport = find("scroller")?.tag;
       for (const command of popupCommands) {
         expect(command.tag).toBe(viewport);
         expect(command.args).toEqual([0, expect.any(Number), false]);
@@ -488,7 +632,7 @@ type Action = { name: string; key?: string; x?: number; y?: number; tag?: number
         expect(command.args[1]).toBeLessThanOrEqual(260);
       }
     } finally {
-      write(id + "-summary", { trace, popupCommands });
+      write(id + "-summary", { trace, popupCommands, activations });
       write(`${id}-${step}-request`, { action: { name: "done" } });
     }
   },

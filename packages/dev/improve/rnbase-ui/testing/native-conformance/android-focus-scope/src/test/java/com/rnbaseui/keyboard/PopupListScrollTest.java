@@ -81,12 +81,6 @@ public class PopupListScrollTest {
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
-    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
-    });
     Path directory = Path.of(path);
     var scenarios = new JSONArray(read(directory.resolve("scenarios.json")));
     for (int index = 0; index < scenarios.length(); index++) {
@@ -95,6 +89,13 @@ public class PopupListScrollTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean enableGenericKeys = !id.equals("menu-space-no-generic");
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return enableGenericKeys; }
+      @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableImperativeEvents() { return true; }
+    });
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -109,9 +110,11 @@ public class PopupListScrollTest {
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
       var root = new FrameLayout(activity) {
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
-          // Select uses the RN capture path. Menu typeahead has no scoped letter binding.
-          boolean genericKeys = id.startsWith("select-") ||
-              (id.endsWith("-typeahead") && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN);
+          // The opening arrow belongs to the trigger's scope. Sending it through both
+          // paths would queue competing focus commands and clear the stock View's press.
+          boolean genericMenuKeys = (id.startsWith("menu-space-") || id.equals("menu-typeahead"))
+              && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN;
+          boolean genericKeys = enableGenericKeys && (id.startsWith("select-") || genericMenuKeys);
           if (genericKeys) {
             View focused = findFocus();
             keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
@@ -148,6 +151,9 @@ public class PopupListScrollTest {
             if (name.equals("down")) held = key(action.getString("key"), SystemClock.uptimeMillis());
             assertNotNull(held);
             var event = name.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
+            if (action.optBoolean("canceled")) {
+              event = KeyEvent.changeFlags(event, event.getFlags() | KeyEvent.FLAG_CANCELED);
+            }
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
             if (name.equals("up")) held = null;
           }

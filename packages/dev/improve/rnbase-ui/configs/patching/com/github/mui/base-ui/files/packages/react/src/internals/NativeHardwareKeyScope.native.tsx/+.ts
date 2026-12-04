@@ -39,6 +39,7 @@ export type NativeHardwareKey =
   | "Shift+ArrowLeft"
   | "Shift+ArrowRight"
   | "EmptyEditor+Space"
+  | "MenuItem+Space"
   | "Mod+ArrowLeft"
   | "Mod+ArrowRight"
   | "Mod+Backspace";

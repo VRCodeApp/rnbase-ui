@@ -170,6 +170,7 @@ export function useNativeMenuPortalHardware(
         (key) => parent.type === "menu" && isCrossOrientationCloseKey(key, orientation, rtl, false),
       ),
     ];
+    const itemKeys: readonly NativeHardwareKey[] = [...keys, "MenuItem+Space"];
     const rows = store.context.itemDomElements.current.flatMap((element): NativeHardwareMenuTarget[] => {
       const item = element && nativeMenuItems.get(element);
       if (!element || !item || isUnavailableNativeMenuItem(element)) return [];
@@ -181,10 +182,10 @@ export function useNativeMenuPortalHardware(
           tag,
           keys: item.opensSubmenu
             ? [
-                ...keys,
+                ...itemKeys,
                 ...directions.filter((key) => isCrossOrientationOpenKey(key, orientation, rtl)),
               ]
-            : keys,
+            : itemKeys,
         },
       ];
     });

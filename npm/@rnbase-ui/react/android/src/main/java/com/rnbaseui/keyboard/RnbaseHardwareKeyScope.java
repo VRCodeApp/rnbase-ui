@@ -511,7 +511,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     boolean endpoint = code == KeyEvent.KEYCODE_MOVE_HOME || code == KeyEvent.KEYCODE_MOVE_END;
     if (!arrow && !endpoint) {
       if (managesTabs() && KeyEvent.isModifierKey(code) && !ReactNativeFeatureFlags.enableKeyEvents()) {
-        dispatchTabModifier(event, focused);
+        emitStockKeyPhase(event, focused);
       }
       return false;
     }
@@ -543,15 +543,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         && compositeEndpointTags.contains(view.getId());
   }
 
-  private void dispatchTabModifier(KeyEvent event, View focused) {
+  private boolean emitStockKeyPhase(KeyEvent event, View focused) {
     EventDispatcher dispatcher = UIManagerHelper.getEventDispatcherForReactTag(reactContext, focused.getId());
-    if (dispatcher == null || event.isCanceled()) return;
+    if (dispatcher == null || event.isCanceled()) return false;
     int surfaceId = UIManagerHelper.getSurfaceId(focused);
     if (event.getAction() == KeyEvent.ACTION_DOWN) {
       dispatcher.dispatchEvent(new KeyDownEvent(surfaceId, focused.getId(), event));
     } else if (event.getAction() == KeyEvent.ACTION_UP) {
       dispatcher.dispatchEvent(new KeyUpEvent(surfaceId, focused.getId(), event));
+    } else {
+      return false;
     }
+    return true;
   }
 
   @Override
@@ -657,6 +660,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (sliderThumb) {
       return handleSliderKey(event, focused, key, id, tracked);
     }
+    if (key.equals(" ") && !(focused instanceof EditText)) {
+      Set<String> menuKeys = menuBindings.get(focused.getId());
+      if (menuKeys != null && menuKeys.contains("MenuItem+Space")) {
+        // Let RN capture the key before consuming it in normal dispatch. A stock View
+        // otherwise clicks on release even when the Menu used Space for typeahead.
+        return !preIme && handleMenuSpace(event, focused, id, tracked);
+      }
+    }
     if (key.equals(" ") && focused == input && focused instanceof EditText && !buttonActivation
         && !bindings.contains(key) && (tracked || bindings.contains("EmptyEditor+Space"))
         && event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -724,6 +735,22 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (filterTrigger && menuTrigger && triggerTag == inputTag && input != null) {
       RnbaseFilterKeyboard.commit(input, editorTag, key);
     }
+  }
+
+  private boolean handleMenuSpace(KeyEvent event, View focused, long id, boolean tracked) {
+    boolean genericKeys = ReactNativeFeatureFlags.enableKeyEvents();
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      if (!genericKeys) emitStockKeyPhase(event, focused);
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()) return false;
+    if (tracked) return true;
+    if (event.getRepeatCount() != 0 || (!genericKeys && !emitStockKeyPhase(event, focused))) {
+      return false;
+    }
+    pressed.put(id, event.getDownTime());
+    return true;
   }
 
   private boolean handleSliderKey(KeyEvent event, View focused, String key, long id, boolean tracked) {

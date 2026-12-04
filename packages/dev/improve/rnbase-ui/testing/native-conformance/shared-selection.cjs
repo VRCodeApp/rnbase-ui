@@ -524,8 +524,8 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     addCases(
       part === "Menu"
         ? measuredScroll(
-            "The packed renderer reveals Item 9 with delivered keys. In the mounted Android replay, typing survives the native focus transfer and the Space keydown, then the stock row click on Space release closes the Menu before 9.",
-            "Completing Item 9 through Android window input and verifying its stock scroll bounds remain open, as do installed keyboard delivery and browser layout.",
+            "The mounted Android window and packed Menu type Item 9 across a native focus transfer and both phases of Space. The Menu stays open and Item 9 has native focus, the only highlight, and full visibility at stock offset 200.",
+            keyDelivery,
           )
         : measuredScroll(
             "The mounted Android window and packed Select type Item 9, keep the popup open through Space, and reach Item 9 at native offset 200.",
