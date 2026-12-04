@@ -1,27 +1,25 @@
 # Fabric ancestry and selector boundaries
 
-React Native 0.88.1 installs its own `Element`, `Document`, `Node` and `Text` globals. In `testing/native/shadow-dom-fabric.native.test.tsx`, the stock JavaScript Fabric renderer mounts a host, a nested text node and a sibling. The test records Fabric commits and supplies the corresponding results at the unavailable `NativeDOMCxx` boundary. The installed React Native public instances, getters and instance-handle resolution run unchanged. The separate renderer ancestry check walks the committed Fiber tree. This replay has no device or C++ renderer execution.
+The packed native `@rnbase-ui/utils/shadowDom` export uses Fabric's public node ancestry. It compiles selectors with css-select when an element lacks `matches`. Stock Fabric elements supply their native type name and ID. RNBase hosts also supply their committed semantic tag and attributes, including classes and test IDs. The browser runtime and declaration files in both archives compare byte for byte with the baseline.
 
-The test selects the real `@rnbase-ui/utils/shadowDom` native export. `parentNode` reaches the mounted parent. `Document.getElementById('match')` identifies a host with that `nativeID`. Looking up `'.match'` or an absent ID returns null. After React removes the target, the retained host still has its owner document, has no parent, and acts as its own root. The same document still resolves the mounted ancestor and sibling by ID.
+The [stock Fabric test](../native/shadow-dom-fabric.native.test.tsx) mounts a parent, text descendant, and sibling. It verifies the public node types and IDs, then looks up the nearest native type and matching ID. Its renderer replays Fabric's committed tree at the `NativeDOMCxx` boundary. The [iPhone replay](../device/closest-fabric-ios/README.md) runs the packed exports with the installed C++ renderer and Hermes.
 
-Stock Fabric has no `Element.matches` selector API. The same bridge supports exact IDs and native tag names such as `RN:View`. These APIs cannot evaluate the browser class, tag, or attribute selectors exercised by the originals. The packed baseline threw `current.matches is not a function` on both connected ancestry and a detached host. The native patch calls a matcher only when the element supplies one. It follows the parent links and returns null at their end. The published native declaration still accepts an element host and a string selector. The text-node test exercises the underlying JavaScript separately from that declaration.
+## Pinned originals
 
-## Original assertions
+The utility inventory preserves the titles from Base UI `ecd391a1`. The native replay exercises four rows through the packed export. [Pinned suite](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/utils/src/shadowDom.test.ts)
 
-The five cases in pinned `packages/utils/src/shadowDom.test.ts` remain open in the utility inventory.
+| Line | Original title                                                                   | Native coverage and residual                                                                                                                                                                                                                                                           |
+| ---: | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   10 | finds an ancestor across nested shadow roots from a non-Element node             | A Fabric text node walks through nested native hosts and selects the nearer of two matching buttons. The two ShadowRoot crossings remain browser coverage.                                                                                                                             |
+|   24 | follows the composed tree through slots                                          | A separate selector control matches a mounted `[data-testid]` ancestor. The slot-assigned path in the original remains open. Fabric exposes neither slot assignment nor ShadowRoot attachment.                                                                                         |
+|   39 | returns null for a detached node instead of falling back to the document element | The connected target finds both a `.match` app root and the actual Fabric document element by its native tag. The retained target matches neither after removal. Both roots still match when queried directly. The renderer then removes the class and checks the same app root again. |
+|   47 | preserves native selector validation                                             | An unmatched valid selector returns null and `[` throws a `SyntaxError` on the detached native element.                                                                                                                                                                                |
+|   53 | finds an interactive ancestor outside a composed event target shadow root        | Fabric delivers one descendant pointer-down to the button listener and the resolved target finds its nearest button. A simulator tap verifies the corresponding native touch path. Pointer retargeting across a ShadowRoot remains browser coverage.                                   |
 
-| Line | Native observation                                                                                                                                  | Browser assertion still open                                                                 |
-| ---: | --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-|   10 | The stock text node and its host parents resolve through the Fabric ancestry.                                                                       | A positive `button` selector match across two ShadowRoots.                                   |
-|   24 | The installed classes expose neither slot assignment nor ShadowRoot attachment.                                                                     | The `[data-testid="shadow-ancestor"]` match along a slot-assigned composed path.             |
-|   39 | An unmounted Fabric host terminates without trying to match its owner document. Exact ID controls distinguish the retained host from mounted hosts. | A detached DOM element tested against a document root that positively matches `.match`.      |
-|   47 | The stock element lacks a selector parser.                                                                                                          | The syntax error for `[` from the browser's selector matcher.                                |
-|   53 | Mounted Fabric and retained iPhone event trials identify the child along its committed ancestor path.                                               | A pointer event retargeted across a ShadowRoot and the positive match on the outer `button`. |
-
-The regression fixture sits in the native renderer suite. It does not register any new upstream titles.
+The packed `61530785` baseline failed all four new closest rows. A separate negative control added a fallback from a detached host to its document element and failed the detachment row at the native root assertion. With the repair, the packed utility replay passed 180 of 183 rows in 27 suites with 16 partial rows. The focused packed families passed 253 tests in 26 suites. The native renderer suite passed 229 tests in 21 suites.
 
 ```sh
 vp run build:rn
-vp run test:rn:native -- --runTestsByPath shadow-dom-fabric.native.test.tsx
+vp run test:rn:native --runTestsByPath shadow-dom-fabric.native.test.tsx
 vp run test:rn:native-utils
 ```

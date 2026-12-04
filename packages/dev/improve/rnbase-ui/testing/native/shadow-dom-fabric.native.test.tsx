@@ -128,12 +128,18 @@ it("exposes Fabric host ancestry and exact native IDs independently of CSS selec
   expect(() => new constructors.Element()).toThrow("Illegal constructor");
 });
 
-it("walks connected Fabric text and host ancestors without a selector matcher", async () => {
+it("matches native IDs and tag names through connected Fabric text ancestry", async () => {
   const { document, parent, child, paragraph } = await mount();
   const text = paragraph.firstChild!;
   const parents = jest.spyOn(constructors.Node.prototype, "parentNode", "get");
 
-  expect(Reflect.apply(closest, undefined, [text, "button"])).toBeNull();
+  expect(closest(text, "#match")).toBe(parent);
+  expect(parents.mock.contexts).toEqual([text, paragraph, child]);
+  parents.mockClear();
+  expect(closest(text, "rn\\:view")).toBe(child);
+  expect(parents.mock.contexts).toEqual([text, paragraph]);
+  parents.mockClear();
+  expect(closest(text, "button")).toBeNull();
   expect(parents.mock.contexts).toEqual([
     text,
     paragraph,
@@ -142,13 +148,15 @@ it("walks connected Fabric text and host ancestors without a selector matcher", 
     document.documentElement,
     document,
   ]);
-  expect(closest(child, "[")).toBeNull();
+  expect(() => closest(child, "[")).toThrow(SyntaxError);
 });
 
 it("ends the traversal at a detached Fabric host while its document still contains other nodes", async () => {
   const { child, parent, sibling, document, detachChild } = await mount();
   expect(child.isConnected).toBe(true);
   expect(document.getElementById("child")).toBe(child);
+  expect(closest(child, "#match")).toBe(parent);
+  expect(closest(child, "rn\\:root")).toBe(document.documentElement);
   await detachChild();
 
   expect(child.isConnected).toBe(false);
@@ -160,6 +168,7 @@ it("ends the traversal at a detached Fabric host while its document still contai
   expect(document.getElementById("sibling")).toBe(sibling);
 
   const parents = jest.spyOn(constructors.Node.prototype, "parentNode", "get");
-  expect(closest(child, ".match")).toBeNull();
-  expect(parents.mock.contexts).toEqual([child]);
+  expect(closest(child, "#match")).toBeNull();
+  expect(closest(child, "rn\\:root")).toBeNull();
+  expect(parents.mock.contexts).toEqual([child, child]);
 });

@@ -18,6 +18,7 @@
     "typescript-js": "npm:typescript@5.9.3"
   },
   "devDependencies": {
+    "@rnbase-ui/utils": "workspace:*",
     "@types/react": "19.3.3",
     "@types/react-native-web": "^0.19.3",
     "react": "19.3.1",

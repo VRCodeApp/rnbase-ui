@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { registerNativeHostSelectors } from "@rnbase-ui/utils/shadowDom";
 import {
   codegenNativeCommands,
   findNodeHandle,
@@ -238,6 +239,36 @@ function getDisabled(
   return disabled === true
     ? true
     : (booleanAttribute(ariaDisabled) ?? accessibilityDisabled ?? disabled);
+}
+
+function selectorAttributes(props: HostProps) {
+  const attributes = new Map<string, string>();
+  const values = {
+    id: props.id ?? props.nativeID,
+    class: props.className,
+    "data-testid": props.testID ?? props["data-testid"],
+    role: props.role ?? props.accessibilityRole,
+    href: props.href,
+    type: props.type,
+    tabindex: props.tabIndex,
+    contenteditable: props.contentEditable,
+  };
+  for (const [name, value] of Object.entries(values)) {
+    if (value != null) attributes.set(name, String(value));
+  }
+  for (const name of ["disabled", "hidden", "inert", "readOnly"]) {
+    if (props[name]) attributes.set(name.toLowerCase(), "");
+  }
+  for (const [name, value] of Object.entries(props)) {
+    if (
+      (name.startsWith("aria-") || name.startsWith("data-")) &&
+      (typeof value === "string" || typeof value === "boolean" || typeof value === "number")
+    ) {
+      if (name === "data-testid" && attributes.has(name)) continue;
+      attributes.set(name.toLowerCase(), String(value));
+    }
+  }
+  return attributes;
 }
 
 function resolveNativeHost(
@@ -651,19 +682,30 @@ export function host<Tag extends string>(
         popupTrigger,
         hasLayoutBox,
       });
+      const selectorHost = React.useRef<object | null>(null);
+      const attributes = React.useRef<ReadonlyMap<string, string>>(new Map());
       React.useInsertionEffect(() => {
         state.current.disabled = disabledState;
         state.current.popupTrigger = popupTrigger;
         state.current.hasLayoutBox = hasLayoutBox;
       }, [disabledState, popupTrigger, hasLayoutBox]);
+      React.useInsertionEffect(() => {
+        attributes.current = selectorAttributes(props);
+        if (selectorHost.current) {
+          registerNativeHostSelectors(selectorHost.current, tag, attributes.current);
+        }
+      }, [props]);
       const trackHost = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => {
           if (!node) return;
           hostStates.set(node, state.current);
+          selectorHost.current = node;
+          registerNativeHostSelectors(node, tag, attributes.current);
           const cleanup = typeof ref === "function" ? ref(node) : undefined;
           if (ref && typeof ref !== "function") ref.current = node;
           return () => {
             hostStates.delete(node);
+            selectorHost.current = null;
             if (typeof cleanup === "function") cleanup();
             else if (typeof ref === "function") ref(null);
             else if (ref) ref.current = null;

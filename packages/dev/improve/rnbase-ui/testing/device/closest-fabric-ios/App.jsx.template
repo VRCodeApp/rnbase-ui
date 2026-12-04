@@ -1,0 +1,103 @@
+import React from "react";
+import { NativeModules, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { host } from "@rnbase-ui/react/host";
+import { closest, getTarget } from "@rnbase-ui/utils/shadowDom";
+
+const Root = host("div");
+
+function record(event, value) {
+  console.log("CLOSEST_FABRIC " + JSON.stringify({ event, value }));
+}
+
+export default function App() {
+  const root = React.useRef(null);
+  const farButton = React.useRef(null);
+  const button = React.useRef(null);
+  const target = React.useRef(null);
+  const paragraph = React.useRef(null);
+  const savedTarget = React.useRef(null);
+  const [attached, setAttached] = React.useState(true);
+
+  React.useEffect(() => {
+    record("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+
+  React.useEffect(() => {
+    if (target.current) savedTarget.current = target.current;
+    const retained = savedTarget.current;
+    const document = root.current.ownerDocument;
+    const surfaceRoot = document.documentElement;
+    const surfaceSelector = surfaceRoot.tagName.replace(":", "\\:");
+    let invalidSelector = null;
+    try {
+      closest(retained, "[");
+    } catch (error) {
+      invalidSelector = error.name;
+    }
+    if (attached) {
+      const text = paragraph.current.firstChild;
+      record("attached", {
+        textNodeType: text.nodeType,
+        textNodeValue: text.nodeValue,
+        textParentIsParagraph: text.parentNode === paragraph.current,
+        nearestButton: closest(text, "button") === button.current,
+        fartherButtonMatches: closest(farButton.current, "button") === farButton.current,
+        appRootMatches: closest(retained, ".match") === root.current,
+        dataTestIdMatches: closest(text, '[data-testid="closest-root"]') === root.current,
+        wrongDataTestIdIsNull: closest(text, '[data-testid="missing"]') === null,
+        surfaceRootMatches: closest(retained, surfaceSelector) === surfaceRoot,
+        invalidSelector,
+      });
+    } else {
+      record("detached", {
+        isConnected: retained.isConnected,
+        parentIsNull: retained.parentNode === null,
+        ownerIsDocument: retained.ownerDocument === document,
+        appRootMatches: closest(root.current, ".match") === root.current,
+        surfaceRootMatches: closest(surfaceRoot, surfaceSelector) === surfaceRoot,
+        detachedClassIsNull: closest(retained, ".match") === null,
+        detachedSurfaceIsNull: closest(retained, surfaceSelector) === null,
+        invalidSelector,
+      });
+    }
+  }, [attached]);
+
+  function observeDescendant(kind, event) {
+    const source = getTarget(event);
+    record(kind, {
+      sourceIsTarget: source === target.current,
+      currentIsButton: event.currentTarget === button.current,
+      nearestButton: closest(source, "button") === button.current,
+    });
+  }
+
+  return (
+    <Root ref={root} className="match" testID="closest-root" collapsable={false}
+      style={{ paddingTop: 80, paddingHorizontal: 24 }}>
+      <Button ref={farButton} accessible={false} collapsable={false}>
+        <Button ref={button} accessible={false} collapsable={false}
+          onTouchStart={(event) => observeDescendant("touch", event)}
+          onPointerDown={(event) => observeDescendant("pointer", event)}>
+          <View collapsable={false}>
+            <View collapsable={false}>
+              {attached && (
+                <View ref={target} accessible accessibilityLabel="Target" testID="closest-target"
+                  collapsable={false} style={{ width: 180, height: 60, backgroundColor: "#5588cc" }}>
+                  <Text ref={paragraph} pointerEvents="none">target</Text>
+                </View>
+              )}
+            </View>
+          </View>
+        </Button>
+      </Button>
+      <Button testID="closest-detach" onPress={() => setAttached(false)}>
+        <Text>Detach target</Text>
+      </Button>
+    </Root>
+  );
+}

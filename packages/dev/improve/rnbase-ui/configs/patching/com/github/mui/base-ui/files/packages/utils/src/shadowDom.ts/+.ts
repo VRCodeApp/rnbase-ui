@@ -3,15 +3,27 @@ import { definePatch, editStatements, requireNode } from "#patch";
 export default definePatch({
   nativeRuntime(root) {
     return editStatements(root, (module) => {
-      module
-        .body("export function closest (")
-        .body("while ( current )")
-        .replace(
-          "if ( isElement ( current ) && current . matches",
-          `if (typeof current.matches === "function" && isElement(current) && current.matches(selector)) {
-      return current;
-    }`,
-        );
+      module.replace(
+        "import from @floating-ui/utils/dom",
+        `import { isShadowRoot } from "@floating-ui/utils/dom";
+import { compileNativeSelector } from "./native/closest.native.js";
+export { registerNativeHostSelectors } from "./native/closest.native.js";`,
+      );
+      module.replace(
+        "export function closest (",
+        `export function closest(node, selector) {
+  let matchNative;
+  for (let current = node; current; current =
+    current.assignedSlot ?? current.parentNode ?? (isShadowRoot(current) ? current.host : null)) {
+    if (current.nodeType !== 1) continue;
+    const matches = typeof current.matches === "function"
+      ? current.matches(selector)
+      : (matchNative ??= compileNativeSelector(selector))(current);
+    if (matches) return current;
+  }
+  return null;
+}`,
+      );
     });
   },
 
@@ -30,7 +42,8 @@ export default definePatch({
         "import from ../internals/nativeEventTypes.native.js",
         `import type { NativeHostRef } from './nativeHostTypes.js';
 
-type Host = NativeHostRef<'div'>;`,
+type Host = NativeHostRef<'div'>;
+type ClosestNode = { readonly nodeType: number; readonly parentNode: ClosestNode | null };`,
       );
       module.remove("import from ../rn-host.native.js");
       module.replace(
@@ -44,9 +57,16 @@ type Host = NativeHostRef<'div'>;`,
       module.replace(
         "export declare function closest < K extends keyof HTMLElementTagNameMap",
         `export declare function closest<Element extends Host = Host>(
-  node: Host | null | undefined,
+  node: ClosestNode | Host | null | undefined,
   selector: string,
-): Element | null;`,
+): Element | null;
+
+/** @internal Records the selectors' attributes for a committed RNBase host. */
+export declare function registerNativeHostSelectors(
+  host: object,
+  tag: string,
+  attributes: ReadonlyMap<string, string>,
+): void;`,
       );
       module.remove(
         "export declare function closest < K extends keyof SVGElementTagNameMap",
@@ -63,8 +83,9 @@ type Host = NativeHostRef<'div'>;`,
     return declaration.replace(
       comment.text(),
       `/**
- * Delegates selectors to an available Element.matches method while walking the ancestry.
- * Stock Fabric nodes have no selector matcher, so their ancestry yields null.
+ * Finds the nearest matching element in the Fabric node ancestry, including the starting element.
+ * RNBase hosts supply their tag and selector attributes. Other Fabric elements expose their
+ * native tag name and nativeID. A malformed selector throws once an element is encountered.
  */`,
     );
   },

@@ -15,6 +15,7 @@
     "#behavior-planning": "./behavior-planning.cjs",
     "#choice-controls-selection": "./choice-controls-selection.cjs",
     "#choice-indicator-catalog": "./choice-indicator-catalog.cjs",
+    "#closest-fabric-fixture": "./closest-fabric-fixture.tsx",
     "#collection-fixture": "./collection-fixture.jsx",
     "#collection-controls-fixture": "./collection-controls-fixture.jsx",
     "#collection-controls-source": "./collection-controls-source.cjs",

@@ -386,6 +386,115 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
   );
 }
 
+function closestSource(text) {
+  for (const title of [
+    "finds an ancestor across nested shadow roots from a non-Element node",
+    "returns null for a detached node instead of falling back to the document element",
+    "preserves native selector validation",
+    "finds an interactive ancestor outside a composed event target shadow root",
+  ]) {
+    text = replace(text, `it('${title}', () => {`, `it('${title}', async () => {`);
+  }
+  text = replace(
+    text,
+    `const button = document.createElement('button');
+      const outerHost = document.createElement('span');
+      const innerHost = document.createElement('span');
+      const target = document.createTextNode('target');
+
+      document.body.appendChild(button);
+      button.appendChild(outerHost);
+      outerHost.attachShadow({ mode: 'open' }).appendChild(innerHost);
+      innerHost.attachShadow({ mode: 'open' }).appendChild(target);`,
+    `const { root, farButton, button, outerHost, innerHost, target: container, paragraph } =
+        await mountClosestTree();
+      const target = paragraph.firstChild;
+      expect(target?.nodeType).toBe(3);
+      expect(target?.nodeValue).toBe('target');
+      expect(target?.parentNode).toBe(paragraph);
+      expect(paragraph.parentNode).toBe(container);
+      expect(container.parentNode).toBe(innerHost);
+      expect(innerHost.parentNode).toBe(outerHost);
+      expect(outerHost.parentNode).toBe(button);
+      expect(button.parentNode).toBe(farButton);
+      expect(closest(farButton, 'button')).toBe(farButton);
+      expect(closest(target, 'input')).toBeNull();
+      expect(closest(target, 'div.match[data-testid="closest-root"]')).toBe(root);
+      expect(closest(target, 'div.match[data-testid="missing"]')).toBeNull();`,
+  );
+  text = replace(
+    text,
+    `document.documentElement.classList.add('match');
+      const element = document.createElement('div');
+
+      expect(closest(element, '.match')).toBeNull();
+      document.documentElement.classList.remove('match');`,
+    String.raw`const { document, root, target: element, detachTarget, clearRootClass } =
+        await mountClosestTree();
+      const surfaceRootSelector = document.documentElement.tagName.replace(':', '\\:');
+      expect(closest(element, '.match')).toBe(root);
+      expect(closest(element, surfaceRootSelector)).toBe(document.documentElement);
+      await detachTarget();
+      expect(element.isConnected).toBe(false);
+      expect(element.parentNode).toBeNull();
+      expect(element.ownerDocument).toBe(document);
+      expect(closest(root, '.match')).toBe(root);
+      expect(closest(document.documentElement, surfaceRootSelector)).toBe(document.documentElement);
+      expect(closest(element, '.match')).toBeNull();
+      expect(closest(element, surfaceRootSelector)).toBeNull();
+      await clearRootClass();
+      expect(document.getElementById('closest-root')).toBe(root);
+      expect(closest(root, '.match')).toBeNull();`,
+  );
+  text = replace(
+    text,
+    `const element = document.createElement('div');
+
+      expect(() => closest(element, '[')).toThrow();`,
+    `const { target: element, detachTarget } = await mountClosestTree();
+      await detachTarget();
+      expect(element.isConnected).toBe(false);
+      expect(closest(element, '[data-testid="missing"]')).toBeNull();
+      expect(() => closest(element, '[')).toThrow(SyntaxError);`,
+  );
+  text = replace(
+    text,
+    `const button = document.createElement('button');
+      let matchedElement: Element | null = null;
+      const listener = vi.fn((event: PointerEvent) => {
+        matchedElement = closest(getTarget(event) as Node, 'button');
+      });
+      const host = document.createElement('span');
+      const target = document.createElement('span');
+
+      document.body.appendChild(button);
+      button.appendChild(host);
+      host.attachShadow({ mode: 'open' }).appendChild(target);
+      button.addEventListener('pointerdown', listener);
+
+      target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }));`,
+    `let matchedElement = null;
+      let source;
+      let currentTarget;
+      const listener = vi.fn((event) => {
+        source = getTarget(event);
+        currentTarget = event.currentTarget;
+        matchedElement = closest(source, 'button');
+      });
+      const { button, target, dispatchPointerDown } = await mountClosestTree(listener);
+
+      await dispatchPointerDown();
+      expect(source).toBe(target);
+      expect(currentTarget).toBe(button);`,
+  );
+  text = replace(
+    text,
+    "expect(listener).toHaveBeenCalledOnce();",
+    "expect(listener).toHaveBeenCalledTimes(1);",
+  );
+  return `import { mountClosestTree } from "#closest-fabric-fixture";\n${text}`;
+}
+
 function eventTargetSource(text) {
   text = replace(
     text,
@@ -637,6 +746,7 @@ ${text}`;
 function adaptSource(file, text) {
   if (file === "getDefaultFormSubmitter.test.ts") text = defaultSubmitterSource(text);
   if (file === "shadowDom.test.ts") text = eventTargetSource(text);
+  if (file === "shadowDom.test.ts") text = closestSource(text);
   if (file === "useId.test.tsx" || file === "useId.react17.test.tsx") text = idSource(file, text);
   if (file === "hydration.test.tsx") text = hydrationSource(text);
   if (file === "useIdleCallback.test.tsx" || file === "useIdleCallback.fallback.test.ts")

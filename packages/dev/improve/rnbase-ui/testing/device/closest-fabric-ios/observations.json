@@ -1,0 +1,164 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baselineCommit": "61530785",
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "event": "attached",
+        "value": {
+          "textNodeType": 3,
+          "textNodeValue": "target",
+          "textParentIsParagraph": true,
+          "nearestButton": false,
+          "fartherButtonMatches": false,
+          "appRootMatches": false,
+          "dataTestIdMatches": false,
+          "wrongDataTestIdIsNull": true,
+          "surfaceRootMatches": false,
+          "invalidSelector": null
+        }
+      },
+      {
+        "event": "touch",
+        "value": {
+          "sourceIsTarget": true,
+          "currentIsButton": true,
+          "nearestButton": false
+        }
+      },
+      {
+        "event": "detached",
+        "value": {
+          "isConnected": false,
+          "parentIsNull": true,
+          "ownerIsDocument": true,
+          "appRootMatches": false,
+          "surfaceRootMatches": false,
+          "detachedClassIsNull": true,
+          "detachedSurfaceIsNull": true,
+          "invalidSelector": null
+        }
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "22d3524f3ad3a2fb2c2d962c39b5fc3b6845ed07b3b27e68c5913c5de3d911de",
+      "mapSha256": "56458a5e501c6ad5d936e82f1caaf51fc4bb8b3d728b231a748ecd5c7440bc22",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "c480ff4b0dc538d844bf6914b15c53d55725af0f6f47efc1ebc3b93308daee00",
+          "verifiedRegularFiles": 7563,
+          "metroMatchedNativeModules": 32
+        },
+        "utils": {
+          "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+          "verifiedRegularFiles": 476,
+          "metroMatchedNativeModules": 12
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  },
+  "candidate": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "event": "attached",
+        "value": {
+          "textNodeType": 3,
+          "textNodeValue": "target",
+          "textParentIsParagraph": true,
+          "nearestButton": true,
+          "fartherButtonMatches": true,
+          "appRootMatches": true,
+          "dataTestIdMatches": true,
+          "wrongDataTestIdIsNull": true,
+          "surfaceRootMatches": true,
+          "invalidSelector": "SyntaxError"
+        }
+      },
+      {
+        "event": "touch",
+        "value": {
+          "sourceIsTarget": true,
+          "currentIsButton": true,
+          "nearestButton": true
+        }
+      },
+      {
+        "event": "detached",
+        "value": {
+          "isConnected": false,
+          "parentIsNull": true,
+          "ownerIsDocument": true,
+          "appRootMatches": true,
+          "surfaceRootMatches": true,
+          "detachedClassIsNull": true,
+          "detachedSurfaceIsNull": true,
+          "invalidSelector": "SyntaxError"
+        }
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "22d3524f3ad3a2fb2c2d962c39b5fc3b6845ed07b3b27e68c5913c5de3d911de",
+      "mapSha256": "fa64e910a8608ba1fbf0da40a0fa30689997e0392f621993b0920c5e340d3f1b",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "0a00a367c7196930398df990f76aaa6810102b12e3083eaebb38eb71d47bf73b",
+          "verifiedRegularFiles": 7564,
+          "metroMatchedNativeModules": 32
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 13
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  }
+}
