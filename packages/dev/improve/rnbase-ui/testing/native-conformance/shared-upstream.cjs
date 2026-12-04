@@ -411,7 +411,12 @@ async function render(
       async keyboard(sequence) {
         if (pressListTab && (sequence === "{Tab}" || sequence === "{Shift>}{Tab}{/Shift}"))
           return pressListTab(focusedPopupListHost(listRefs), sequence !== "{Tab}");
-        if (pressFilterKeys) return pressFilterKeys(sequence);
+        if (pressFilterKeys) {
+          const focused =
+            filterListFocus &&
+            latestFocusedHost(popupFocusHosts(), hostInstance, filterListFocus.focusCalls);
+          return pressFilterKeys(sequence, focused);
+        }
         if (listRefs && sequence.length === 1)
           return pressPopupListKey(listRefs, sequence, pressEditorSpace);
         if (listRefs && /^(?:\{\w+\}|\[\w+\])+$/.test(sequence)) {
@@ -452,6 +457,7 @@ function nativeSyntax(selected, helper) {
       factory.createCallExpression(factory.createIdentifier(name), undefined, args);
     function visit(node) {
       if (helper === "filterablePopupConformanceTests" && ts.isCallExpression(node)) {
+        if (callName(node.expression) === "slowExitAnimation") return call("holdFilterExit", []);
         if (callName(node.expression) === "openWithPointer") {
           return factory.createAwaitExpression(
             call("openFilterWithPointer", ts.visitNodes(node.arguments, visit)),
@@ -1364,7 +1370,14 @@ function registerSharedHelper(file, helper, components, overrides = {}) {
       helper,
     );
   }
-  const fixtureConfig = helper === "positionerConformanceTests" ? positionerConfig(config) : config;
+  const fixtureConfig = components.filterExit
+    ? {
+        ...config,
+        createComponent: (props) => config.createComponent(components.filterExit(props)),
+      }
+    : helper === "positionerConformanceTests"
+      ? positionerConfig(config)
+      : config;
   describe(`${file} › ${mappings[0].fixtureTitle}`, () => {
     beforeEach(() => expect.hasAssertions());
     run?.({ ...fixtureConfig, ...configOverrides });

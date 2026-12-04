@@ -94,10 +94,12 @@ export type { UseListNavigationProps };`,
     closeOnTab = false,
     focusOnPointerLeave,
     nativeInitialItem,
+    deferInitialNavigation = false,
     navigateUnmounted = false,
   }: Omit<UseListNavigationProps, "focusItemOnOpen"> & {
     focusItemOnOpen?: UseListNavigationProps["focusItemOnOpen"] | (() => boolean);
     focusOnPointerLeave?: (() => void) | undefined;
+    deferInitialNavigation?: boolean | undefined;
     nativeInitialItem?:
       | {
           initial: boolean;
@@ -233,14 +235,14 @@ React.useLayoutEffect(() => {
     }
     // A hosted menu may mount its rows after the positioner and the next frame.
     const unsubscribe = nativeInitialItem?.subscribe(initialize);
-    // Other lists batch registration within the content commit.
-    initialize();
+    // A Select opening with a query replaces its closed typeahead rows with the filtered rows.
+    if (!deferInitialNavigation) initialize();
     const frame = requestAnimationFrame(initialize);
     return () => {
       unsubscribe?.();
       cancelAnimationFrame(frame);
     };
-  }, [activeIndex, cancelInitialFocus, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
+  }, [activeIndex, cancelInitialFocus, deferInitialNavigation, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
 
 React.useLayoutEffect(() => {
     if (!enabled || !open || virtual || activeIndex == null) {
