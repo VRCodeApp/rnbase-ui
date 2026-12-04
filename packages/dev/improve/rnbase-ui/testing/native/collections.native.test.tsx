@@ -20,6 +20,39 @@ const keyEvent = (key: string) => ({
 });
 
 describe("native disclosures", () => {
+  it("lays out an Accordion trigger outside a text paragraph and preserves text headings", async () => {
+    await render(
+      <Accordion.Root>
+        <Accordion.Item>
+          <Accordion.Header testID="group">
+            <>
+              <Accordion.Trigger>Shipping</Accordion.Trigger>
+            </>
+          </Accordion.Header>
+          <Accordion.Panel>Shipping details</Accordion.Panel>
+          <Accordion.Header testID="plain">Plain heading</Accordion.Header>
+          <Accordion.Header testID="rich">
+            <>
+              <Text>Rich heading</Text>
+            </>
+          </Accordion.Header>
+          <Accordion.Header testID="override" render={<Text />}>
+            Custom heading
+          </Accordion.Header>
+        </Accordion.Item>
+        <View testID="stock-view" />
+        <Text testID="stock-text">Text</Text>
+      </Accordion.Root>,
+    );
+    expect(screen.getByTestId("group").type).toBe(screen.getByTestId("stock-view").type);
+    expect(screen.getByTestId("group").props.role).toBe("heading");
+    for (const id of ["plain", "rich", "override"]) {
+      expect(screen.getByTestId(id).type).toBe(screen.getByTestId("stock-text").type);
+    }
+    await userEvent.setup().press(screen.getByRole("button", { name: "Shipping" }));
+    expect(screen.getByText("Shipping details")).toBeVisible();
+  });
+
   // AccordionRoot, AccordionTrigger and AccordionPanel: expansion, ordered registration, and ARIA IDs.
   it("links expanded panels to the trigger ID, reindexes unmounted items, and switches a single open panel", async () => {
     function Example({

@@ -396,9 +396,9 @@ void test("native collection patches preserve the upstream list model and state 
 });
 
 void test("shared rules handle ordinary components without a file-specific package", () => {
-  const header = "accordion/header/AccordionHeader.tsx";
-  assert.equal(patches.has(header), false);
-  assert.equal(generalNativePatch(header), undefined);
+  const item = "accordion/item/AccordionItem.tsx";
+  assert.equal(patches.has(item), false);
+  assert.equal(generalNativePatch(item), undefined);
   const meter = "meter/indicator/MeterIndicator.tsx";
   const progress = "progress/indicator/ProgressIndicator.tsx";
   assert.ok(generalNativePatch(meter));
