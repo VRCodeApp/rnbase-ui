@@ -8,25 +8,46 @@ export default definePatch({
     nativeRenderProps("TextInput");
     importAfter(
       "../utils/otp",
-      `import { Platform } from 'react-native';
+      `import { findNodeHandle, NativeModules, Platform } from 'react-native';
 import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
-import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
+import { useStableCallback } from '@base-ui/utils/useStableCallback';
+type IOSMarkedText = {
+  watch(tag: number): boolean;
+  unwatch(tag: number): void;
+  takePhase(tag: number, eventCount: number): 'marked' | 'finish' | null;
+};
+const iosMarkedText: IOSMarkedText | undefined =
+  Platform.OS === 'ios' ? NativeModules.RnbaseOtpMarkedText : undefined;`,
     );
     replace(
       "const [composingValue, setComposingValue] = React.useState<string | null>(null);",
       `const [composingValue, setComposingValue] = React.useState<string | null>(null);
-    const composition = React.useRef<{ acceptedText: string; prevented: boolean } | null>(null);
+    const composition = React.useRef<{ acceptedText: string; preventedText?: string } | null>(null);
     const backspaceHandled = React.useRef(false);
+    const observedTag = React.useRef<number | null>(null);
     const clearComposition = useStableCallback(() => {
       if (composition.current) {
         composition.current = null;
         setComposingValue(null);
       }
-    });`,
+    });
+    const observeEditor = React.useCallback((host: HTMLInputElement | null) => {
+      if (!iosMarkedText) return;
+      const tag = findNodeHandle(host as unknown as React.Component | null);
+      if (observedTag.current === tag) return;
+      if (observedTag.current != null) {
+        iosMarkedText.unwatch(observedTag.current);
+        if (host) clearComposition();
+      }
+      observedTag.current = tag != null && iosMarkedText.watch(tag) ? tag : null;
+    }, [clearComposition]);
+    // A consumer can change its callback ref while retaining the same editor.
+    React.useLayoutEffect(() => { observeEditor(inputRef.current); });
+    React.useLayoutEffect(() => () => observeEditor(null), [observeEditor]);`,
     );
     replace(
       "const inputState = getOTPFieldInputState(state, slotValue, index);",
@@ -41,7 +62,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
       if (phase === 'start') {
         if (canCompose) {
           backspaceHandled.current = false;
-          composition.current = { acceptedText: slotValue, prevented: false };
+          composition.current = { acceptedText: slotValue };
         }
         return;
       }
@@ -49,7 +70,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
       clearComposition();
       // The editor's regular onChange owns consumer cancellation. Check its accepted text
       // before committing the bridge's final sample, including a finish with no text change.
-      if (phase === 'finish' && canCompose && pending && !pending.prevented &&
+      if (phase === 'finish' && canCompose && pending && pending.preventedText === undefined &&
           pending.acceptedText === text) {
         commitValue(text, REASONS.inputChange, event as unknown as React.SyntheticEvent<HTMLInputElement>);
       }
@@ -76,8 +97,24 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';`,
       `onChange(event: import('react-native').TextInputChangeEvent) {
       const text = event.nativeEvent.text;
       const prevented = isNativeEventPrevented(event);
+      const tag = observedTag.current;
+      const phase = tag != null && tag === event.nativeEvent.target
+        ? iosMarkedText?.takePhase(tag, event.nativeEvent.eventCount) : null;
+      if (phase === 'marked' && !canCompose) return;
+      if (phase === 'marked' && !composition.current) {
+        backspaceHandled.current = false;
+        composition.current = { acceptedText: slotValue };
+      }
+      if (phase === 'finish') {
+        const pending = composition.current;
+        clearComposition();
+        if (pending && canCompose && !prevented && pending.preventedText !== text) {
+          commitValue(text, REASONS.inputChange, event);
+        }
+        return;
+      }
       if (composition.current) {
-        composition.current.prevented = prevented;
+        composition.current.preventedText = prevented ? text : undefined;
         if (!prevented && canCompose) {
           composition.current.acceptedText = text;
           setComposingValue(text);

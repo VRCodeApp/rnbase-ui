@@ -1893,6 +1893,11 @@ const nativeContracts = {
     "<OTPField.Input /> › keeps readonly slots non-editable when hardware input is available": 1,
     "<OTPField.Root /> › Field › validates the latest complete value after focus leaves the OTP field in onBlur mode": 1,
   },
+  "otp-ios-composition.native.test.tsx": {
+    "buffers iOS marked changes until the stock editor unmarks the same text": 1,
+    "discards an iOS finish after a read-only transition and accepts the next ordinary edit": 1,
+    "preserves a vetoed marked edit and accepts a different committed replacement": 1,
+  },
   "otp-composition.native.test.tsx": {
     "native OTP composition bridge › deletes the preceding digit on the first Backspace after a keyless replacement": 1,
     "native OTP composition bridge › keeps unmarked typing, paste, and deletion immediate": 1,
