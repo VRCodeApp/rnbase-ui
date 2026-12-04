@@ -36,10 +36,12 @@ afterEach(async () => {
 });
 
 async function mount({
+  Root = Slider.Root,
   rootProps = { defaultValue: 20 },
   controlProps,
   onValueChange = jest.fn(),
 }: {
+  Root?: React.ComponentType<PublicSlider.Root.Props>;
   rootProps?: PublicSlider.Root.Props;
   controlProps?: PublicSlider.Control.Props;
   onValueChange?: jest.Mock;
@@ -50,11 +52,11 @@ async function mount({
     React.act(async () => {
       fabric.renderer.render(
         <View>
-          <Slider.Root {...props} onValueChange={onValueChange} onValueCommitted={onValueCommitted}>
+          <Root {...props} onValueChange={onValueChange} onValueCommitted={onValueCommitted}>
             <Slider.Control {...controlProps} ref={controlRef} testID="control" nativeID="control">
               <Slider.Thumb testID="thumb" />
             </Slider.Control>
-          </Slider.Root>
+          </Root>
           <View testID="outside" />
         </View>,
         surface,
@@ -98,9 +100,15 @@ function pointer(type: string, x: number, buttons: number, props?: object, targe
   });
 }
 
-function responder(type: string, x: number, identifier: number, timestamp: number) {
+function responder(
+  type: string,
+  x: number,
+  identifier: number,
+  timestamp: number,
+  target = "control",
+) {
   const touch = {
-    target: fabric.find(surface, "control")!.tag,
+    target: fabric.find(surface, target)!.tag,
     identifier,
     timestamp,
     pageX: x,
@@ -110,7 +118,7 @@ function responder(type: string, x: number, identifier: number, timestamp: numbe
   };
   const ended = type === "topTouchEnd" || type === "topTouchCancel";
   activeContact = ended ? undefined : { x, identifier, timestamp };
-  return fabric.dispatch(surface, "control", type, {
+  return fabric.dispatch(surface, target, type, {
     ...touch,
     changedTouches: [touch],
     touches: ended ? [] : [touch],
@@ -132,6 +140,102 @@ describe("<Slider.Root /> › events", () => {
     expect(slider.changes()).toEqual([1, 10]);
     expect(slider.commits()).toEqual([10]);
   });
+});
+
+describe("<Slider.Root /> › prop: onValueCommitted", () => {
+  it.each(["touch", "pen"])("commits a %s track tap", async (pointerType) => {
+    function ControlledSlider({ onValueChange, ...props }: PublicSlider.Root.Props) {
+      const [value, setValue] = React.useState(0);
+      return (
+        <Slider.Root
+          {...props}
+          value={value}
+          onValueChange={(next, details) => {
+            onValueChange?.(next, details);
+            setValue(next as number);
+          }}
+        />
+      );
+    }
+    const slider = await mount({ Root: ControlledSlider, rootProps: {} });
+    const contact = { pointerType, pointerId: 1 };
+    await pointer("topPointerDown", 50, 1, contact);
+    expect(slider.changes()).toEqual(pointerType === "pen" ? [50] : []);
+    await responder("topTouchStart", 50, 1, 100);
+    expect(slider.changes()).toEqual([50]);
+    expect(fabric.find(surface, "thumb")?.props).toMatchObject({ accessibilityValue: { now: 50 } });
+    await pointer("topPointerUp", 50, 0, contact);
+    expect(slider.commits()).toEqual(pointerType === "pen" ? [50] : []);
+    await responder("topTouchEnd", 50, 1, 110);
+    expect(slider.commits()).toEqual([50]);
+    expect(slider.onValueCommitted).toHaveBeenCalledWith(
+      50,
+      expect.objectContaining({ reason: "track-press" }),
+    );
+  });
+
+  it.each(["mouse", "pen", "touch"])(
+    "handles a touch press normally after a cancelled %s gesture",
+    async (pointerType) => {
+      const prevented: number[] = [];
+      let preventPointerDown = false;
+      const onPointerDown: NonNullable<PublicSlider.Control.Props["onPointerDown"]> = (event) => {
+        if (preventPointerDown) {
+          event.preventDefault();
+          if (event.defaultPrevented) prevented.push(event.nativeEvent.pointerId);
+        }
+      };
+      const slider = await mount({
+        rootProps: { defaultValue: 0 },
+        controlProps: { onPointerDown },
+      });
+      const first = { pointerType, pointerId: 1 };
+      await pointer("topPointerDown", 50, 1, first);
+      if (pointerType === "touch") await responder("topTouchStart", 50, 1, 100);
+      expect(slider.changes()).toEqual([50]);
+      await pointer("topPointerCancel", 50, 0, first);
+      if (pointerType === "touch") await responder("topTouchCancel", 50, 1, 110);
+      expect(slider.commits()).toEqual([50]);
+      slider.onValueCommitted.mockClear();
+
+      preventPointerDown = true;
+      const fresh = { pointerType: "touch", pointerId: 2 };
+      await pointer("topPointerDown", 30, 1, fresh);
+      expect(prevented).toEqual([2]);
+      expect(slider.changes()).toEqual([50]);
+      await responder("topTouchStart", 30, 2, 200);
+      expect(slider.changes()).toEqual([50, 30]);
+      await pointer("topPointerUp", 30, 0, fresh);
+      expect(slider.commits()).toEqual([]);
+      await responder("topTouchEnd", 30, 2, 210);
+      expect(slider.commits()).toEqual([30]);
+      expect(slider.onValueCommitted).toHaveBeenCalledWith(
+        30,
+        expect.objectContaining({ reason: "track-press" }),
+      );
+    },
+  );
+
+  it.each(["touch", "pen"])(
+    "does not change the value on a %s tap on the thumb",
+    async (pointerType) => {
+      const slider = await mount({ rootProps: { defaultValue: 100, step: 3 } });
+      await fabric.dispatch(surface, "thumb", "topLayout", {
+        layout: { x: 95, y: 0, width: 10, height: 10 },
+      });
+      const contact = { pointerType, pointerId: 1, offsetX: 5 };
+      await pointer("topPointerDown", 100, 1, contact, "thumb");
+      await responder("topTouchStart", 100, 1, 100, "thumb");
+      expect(fabric.setIsJSResponder).toHaveBeenCalledWith(slider.control, true, true);
+      await pointer("topPointerUp", 100, 0, contact, "thumb");
+      await responder("topTouchEnd", 100, 1, 110, "thumb");
+      expect(slider.changes()).toEqual([]);
+      expect(slider.commits()).toEqual([]);
+      expect(fabric.find(surface, "thumb")?.props).toMatchObject({
+        accessibilityValue: { now: 100 },
+      });
+    },
+  );
 });
 
 describe("<Slider.Control />", () => {

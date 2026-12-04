@@ -1,0 +1,403 @@
+{
+  "sourceCommit": "aac2a8dcbc334ff897b14306491e493ca20c634d",
+  "fixtureSha256": "2e17bdd2f4a77feb87bb962b0d108118fa1a76e4ecc7fc2792e61fb588f3b1a1",
+  "bundleSha256": "17da4dd48ce1118a04e662ec1f976e72d04dc45f98d06977015f5b5a6c291b39",
+  "packages": {
+    "react": {
+      "archiveSha256": "13b1e40614970a90526e1623d7e96b0339cf56ff603d611f1b3850ccbc1d7aaa",
+      "verifiedRegularFiles": 7555,
+      "metroMatchedNativeModules": 73,
+      "publicNativeExports": {
+        "@rnbase-ui/react/slider": "dist/native/@exports/slider/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "verifiedRegularFiles": 476,
+      "metroMatchedNativeModules": 24,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+        "@rnbase-ui/utils/areArraysEqual": "dist/native/areArraysEqual.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/owner": "dist/native/owner.js",
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useAnimationFrame": "dist/native/useAnimationFrame.native.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+        "@rnbase-ui/utils/reactVersion": "dist/native/reactVersion.js",
+        "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+      }
+    }
+  },
+  "trials": [
+    {
+      "trial": 1,
+      "taps": [
+        {
+          "name": "track",
+          "rect": {
+            "x": 60,
+            "y": 141,
+            "width": 200,
+            "height": 40
+          },
+          "point": [160, 161]
+        },
+        {
+          "name": "real-touch",
+          "rect": {
+            "x": 60,
+            "y": 246,
+            "width": 200,
+            "height": 20
+          },
+          "point": [160, 256]
+        },
+        {
+          "name": "endpoint thumb",
+          "rect": {
+            "x": 250,
+            "y": 331,
+            "width": 20,
+            "height": 40
+          },
+          "point": [260, 351]
+        },
+        {
+          "name": "endpoint track",
+          "rect": {
+            "x": 60,
+            "y": 331,
+            "width": 200,
+            "height": 40
+          },
+          "point": [120, 351]
+        }
+      ],
+      "events": [
+        {
+          "event": "change",
+          "name": "track",
+          "trial": 1,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "track",
+          "trial": 1,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "track",
+          "trial": 1,
+          "x": 160
+        },
+        {
+          "event": "change",
+          "name": "real-touch",
+          "trial": 1,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "real-touch",
+          "trial": 1,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "real-touch",
+          "trial": 1,
+          "x": 160
+        },
+        {
+          "event": "thumb-touch",
+          "name": "endpoint",
+          "trial": 1
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 1,
+          "x": 260
+        },
+        {
+          "event": "change",
+          "name": "endpoint",
+          "trial": 1,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "endpoint",
+          "trial": 1,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 1,
+          "x": 120
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "taps": [
+        {
+          "name": "track",
+          "rect": {
+            "x": 60,
+            "y": 141,
+            "width": 200,
+            "height": 40
+          },
+          "point": [160, 161]
+        },
+        {
+          "name": "real-touch",
+          "rect": {
+            "x": 60,
+            "y": 246,
+            "width": 200,
+            "height": 20
+          },
+          "point": [160, 256]
+        },
+        {
+          "name": "endpoint thumb",
+          "rect": {
+            "x": 250,
+            "y": 331,
+            "width": 20,
+            "height": 40
+          },
+          "point": [260, 351]
+        },
+        {
+          "name": "endpoint track",
+          "rect": {
+            "x": 60,
+            "y": 331,
+            "width": 200,
+            "height": 40
+          },
+          "point": [120, 351]
+        }
+      ],
+      "events": [
+        {
+          "event": "change",
+          "name": "track",
+          "trial": 2,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "track",
+          "trial": 2,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "track",
+          "trial": 2,
+          "x": 160
+        },
+        {
+          "event": "change",
+          "name": "real-touch",
+          "trial": 2,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "real-touch",
+          "trial": 2,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "real-touch",
+          "trial": 2,
+          "x": 160
+        },
+        {
+          "event": "thumb-touch",
+          "name": "endpoint",
+          "trial": 2
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 2,
+          "x": 260
+        },
+        {
+          "event": "change",
+          "name": "endpoint",
+          "trial": 2,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "endpoint",
+          "trial": 2,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 2,
+          "x": 120
+        }
+      ]
+    },
+    {
+      "trial": 3,
+      "taps": [
+        {
+          "name": "track",
+          "rect": {
+            "x": 60,
+            "y": 141,
+            "width": 200,
+            "height": 40
+          },
+          "point": [160, 161]
+        },
+        {
+          "name": "real-touch",
+          "rect": {
+            "x": 60,
+            "y": 246,
+            "width": 200,
+            "height": 20
+          },
+          "point": [160, 256]
+        },
+        {
+          "name": "endpoint thumb",
+          "rect": {
+            "x": 250,
+            "y": 331,
+            "width": 20,
+            "height": 40
+          },
+          "point": [260, 351]
+        },
+        {
+          "name": "endpoint track",
+          "rect": {
+            "x": 60,
+            "y": 331,
+            "width": 200,
+            "height": 40
+          },
+          "point": [120, 351]
+        }
+      ],
+      "events": [
+        {
+          "event": "change",
+          "name": "track",
+          "trial": 3,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "track",
+          "trial": 3,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "track",
+          "trial": 3,
+          "x": 160
+        },
+        {
+          "event": "change",
+          "name": "real-touch",
+          "trial": 3,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "real-touch",
+          "trial": 3,
+          "value": 50,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "real-touch",
+          "trial": 3,
+          "x": 160
+        },
+        {
+          "event": "thumb-touch",
+          "name": "endpoint",
+          "trial": 3
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 3,
+          "x": 260
+        },
+        {
+          "event": "change",
+          "name": "endpoint",
+          "trial": 3,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "commit",
+          "name": "endpoint",
+          "trial": 3,
+          "value": 30,
+          "reason": "track-press"
+        },
+        {
+          "event": "touch-end",
+          "name": "endpoint",
+          "trial": 3,
+          "x": 120
+        }
+      ]
+    }
+  ],
+  "restoredSha256": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3"
+  }
+}

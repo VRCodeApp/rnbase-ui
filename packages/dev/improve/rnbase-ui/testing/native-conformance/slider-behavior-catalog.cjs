@@ -140,11 +140,14 @@ const thumbVisibility = [
   "recomputes inset positions when the slider becomes visible (strict: $strict)",
   "recomputes range inset positions when the slider becomes visible (strict: $strict)",
 ];
-const pointerCases = [
-  "commits a %s track tap",
-  "handles a touch press normally after a cancelled %s gesture",
-  "does not change the value on a %s tap on the thumb",
-];
+const pointerCases = {
+  "commits a %s track tap":
+    "The packed Fabric renderer delivers both phases to the controlled slider in pointer-before-touch order. On iPhone a finger tap committed 50 exactly once on each of three mounts. Physical pen delivery and browser compatibility-event synthesis remain open.",
+  "handles a touch press normally after a cancelled %s gesture":
+    "The packed Fabric renderer handles pointer-only mouse and pen cancellation, and both touch cancellation phases. Each fresh touch receives a prevented pointer-down, acquires the responder and commits 30 once. OS cancellation delivery and document-level routing remain open.",
+  "does not change the value on a %s tap on the thumb":
+    "Both native pointer types reach the measured thumb through Fabric. On iPhone a finger tap on the thumb at 100 produced no change with step 3, and a subsequent track tap committed 30. Physical pen delivery and browser document routing remain open.",
+};
 const formTitles = [
   "should include the slider value",
   "should include range slider value",
@@ -225,7 +228,10 @@ const labelInDetachedRoot = path(
 
 const dedicatedCases = {
   [rootPath]: {
-    [mouseCaptureFixture]: [path(root, "events", "should hedge against a dropped mouseup event")],
+    [mouseCaptureFixture]: [
+      path(root, "events", "should hedge against a dropped mouseup event"),
+      ...inSuite(commit, Object.keys(pointerCases)),
+    ],
     [gestureAndLayoutFixture]: [
       rootAria,
       orientation,
@@ -274,7 +280,7 @@ const dedicatedCases = {
         "should support touch events",
         "should only listen to changes from the same touchpoint",
       ]),
-      ...inSuite(commit, ["single value", ...pointerCases]),
+      path(commit, "single value"),
       ...inSuite(change, [
         "keeps the original pressed thumb after a canceled swap and commits the next accepted move",
         "is not called when clicking on the thumb",
@@ -391,8 +397,6 @@ function residual(file, titles, remaining) {
 
 const renderKeyFocus =
   "The adjustable host receives native focus notifications and the original key with its modifier, values, and callback counts. The original browser Tab and Shift+Tab focus order remains browser-only. Device keyboard delivery was not exercised.";
-const pointerModalities =
-  "The fixture sends the original pointer modality markers and measured native responder events, preserving the value and commit assertions. Browser pointer-to-touch compatibility ordering and actual mouse, pen, and touch delivery were not exercised.";
 const inputDispatch =
   "React Native exposes relative accessibility actions. The fixture preserves the reported reasons and callback counts. The original absolute HTML range-input assignment to 23 has no native host event.";
 const validationState =
@@ -498,7 +502,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [path(commit, "commits a real touch track tap")],
-    "The fixture sends a tap through React Native's responder dispatcher. Device touch delivery and browser compatibility event ordering remain unverified.",
+    "The renderer checks the responder sequence. On three fresh iPhone Fabric mounts, a finger tap centered on the original 200 × 20 track committed 50 exactly once. Browser CDP transport and its event synthesis remain separate.",
   ),
   ...residual(
     rootPath,
@@ -541,7 +545,9 @@ const behaviorResiduals = [
     [path(disabled, "should not respond to drag events after becoming disabled")],
     "The native adjustable host becomes non-focusable and the live drag can neither change nor commit after disabling. Physical focus from a touch and blur delivery remain device checks.",
   ),
-  ...residual(rootPath, inSuite(commit, pointerCases), pointerModalities),
+  ...Object.entries(pointerCases).flatMap(([name, remaining]) =>
+    residual(rootPath, [path(commit, name)], remaining),
+  ),
   ...residual(
     rootPath,
     [path(root, "events", "should call handlers"), path(commit, "single value")],

@@ -1,0 +1,99 @@
+import React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Slider } from "@rnbase-ui/react/slider";
+
+function record(event, fields) {
+  console.log("SLIDER_TAPS " + JSON.stringify({ event, ...fields }));
+}
+
+function Sample({ name, initial = 0, step = 1, controlled = false, compact = false, trial }) {
+  const [value, setValue] = React.useState(initial);
+  const [commits, setCommits] = React.useState(0);
+  const control = React.useRef(null);
+  const thumb = React.useRef(null);
+  const measure = () =>
+    requestAnimationFrame(() => {
+      const rect = (host) => {
+        const { x, y, width, height } = host.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      if (control.current && thumb.current)
+        record("layout", {
+          name,
+          trial,
+          value,
+          track: rect(control.current),
+          thumb: rect(thumb.current),
+        });
+    });
+  React.useEffect(() => {
+    measure();
+  }, [value]);
+  return (
+    <View style={{ marginVertical: 24 }}>
+      <Text testID={name + "-status"}>
+        {name} {value} commits {commits}
+      </Text>
+      <Slider.Root
+        {...(controlled ? { value } : { defaultValue: initial })}
+        step={step}
+        onValueChange={(next, details) => {
+          record("change", { name, trial, value: next, reason: details.reason });
+          setValue(next);
+        }}
+        onValueCommitted={(next, details) => {
+          record("commit", { name, trial, value: next, reason: details.reason });
+          setCommits((previous) => previous + 1);
+        }}
+      >
+        <Slider.Control
+          ref={control}
+          testID={name + "-track"}
+          collapsable={false}
+          style={{ width: 200, height: compact ? 20 : 40, backgroundColor: "#d5d5d5" }}
+          onLayout={measure}
+          onTouchEnd={(event) => record("touch-end", { name, trial, x: event.nativeEvent.pageX })}
+        >
+          <Slider.Thumb
+            ref={thumb}
+            testID={name + "-thumb"}
+            accessibilityLabel={name}
+            onLayout={measure}
+            onTouchStart={() => record("thumb-touch", { name, trial })}
+            style={{
+              width: compact ? 10 : 20,
+              height: compact ? 10 : 40,
+              backgroundColor: "#455ea3",
+            }}
+          />
+        </Slider.Control>
+      </Slider.Root>
+    </View>
+  );
+}
+
+export default function App() {
+  const [trial, setTrial] = React.useState(1);
+  React.useEffect(() => {
+    record("runtime", {
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: Boolean(global.nativeFabricUIManager),
+    });
+  }, []);
+  return (
+    <View style={{ paddingTop: 100, paddingLeft: 60 }}>
+      <View key={trial}>
+        <Sample name="track" controlled trial={trial} />
+        <Sample name="real-touch" compact trial={trial} />
+        <Sample name="endpoint" initial={100} step={3} trial={trial} />
+      </View>
+      <Pressable
+        testID="reset-sliders"
+        accessibilityRole="button"
+        onPress={() => setTrial(trial + 1)}
+      >
+        <Text>Reset sliders</Text>
+      </Pressable>
+    </View>
+  );
+}
