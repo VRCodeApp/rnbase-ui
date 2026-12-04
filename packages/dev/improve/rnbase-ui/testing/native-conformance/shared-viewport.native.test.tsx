@@ -209,12 +209,15 @@ function registerNative({ createComponent, openOn }: ViewportFixture) {
           }),
         );
         await activate(1);
+        const previous = layer("current");
+        const viewport = screen.getByTestId("viewport");
         expect(layer("current")).toHaveTextContent("Content 0");
         expect(layer("current")).toBeVisible();
+        expect(viewport.props["data-activation-direction"]).toBeUndefined();
         await activate(2);
-        expect(
-          screen.getByTestId("viewport").props["data-activation-direction"].split(" "),
-        ).toEqual(["left", "up"]);
+        expect(viewport).toHaveProp("data-activation-direction", "left up");
+        expect(layer("current")).toHaveTextContent("Content 1");
+        expect(layer("previous")).toBe(previous);
       });
 
       it("creates morphing containers after a kept-mounted popup closes and reopens", async () => {
@@ -248,19 +251,66 @@ function registerNative({ createComponent, openOn }: ViewportFixture) {
         });
         await activate(1);
         await waitFor(() => expect(screen.getByText("Content 0")).toBeVisible());
+        expect(screen.getByTestId("popup")).toBe(popup);
+        const reopened = layer("current");
+        await fireEvent.layout(reopened, { x: 0, y: 0, width: 120, height: 48 });
         await activate(2);
-        expect(layer("previous")).toHaveTextContent("Content 0");
+        const previous = layer("previous");
+        expect(previous).toBe(reopened);
+        expect(previous).toHaveTextContent("Content 0");
+        expect(previous).toHaveStyle({
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: 120,
+          height: 48,
+        });
+        expect(previous).toHaveProp("pointerEvents", "none");
+        expect(isHiddenFromAccessibility(previous)).toBe(true);
         await waitFor(() => expect(screen.getByText("Content 1")).toBeVisible());
+        await act(() => jest.advanceTimersByTime(240));
+        expect(layer("previous")).toBeUndefined();
       });
 
       it("shows the latest content after rapid trigger changes", async () => {
-        await render(element(200, { firstPayload: 1 }));
+        await render(
+          element(1_000, {
+            firstPayload: 1,
+            positions: [
+              [30, 10],
+              [200, 100],
+              [10, 60],
+            ],
+          }),
+        );
         await activate(1);
-        await activate(2);
-        await activate(3);
-        await activate(1);
-        await waitFor(() => expect(screen.getByText("Content 1")).toBeVisible());
-        expect(layer("current")).toHaveTextContent("Content 1");
+        const viewport = screen.getByTestId("viewport");
+        for (const { from, to, direction, width, height } of [
+          { from: 1, to: 2, direction: "right down", width: 120, height: 48 },
+          { from: 2, to: 3, direction: "left up", width: 140, height: 56 },
+          { from: 3, to: 1, direction: "right up", width: 100, height: 40 },
+        ]) {
+          const previous = layer("current");
+          await fireEvent.layout(previous, { x: 0, y: 0, width, height });
+          await activate(to);
+          expect(layer("current")).toHaveTextContent(`Content ${to}`);
+          expect(layer("previous")).toBe(previous);
+          expect(previous).toHaveTextContent(`Content ${from}`);
+          expect(previous).toHaveStyle({ position: "absolute", left: 0, width, height });
+          expect(viewport).toHaveProp("data-activation-direction", direction);
+          expect(viewport).toHaveProp("data-transitioning", "");
+          await act(() => jest.advanceTimersByTime(350));
+          expect(layer("previous")).toBe(previous);
+        }
+        // The first superseded animation would have completed by now.
+        expect(layer("previous")).toHaveTextContent("Content 3");
+        const latest = layer("current");
+        await act(() => jest.advanceTimersByTime(700));
+        expect(layer("previous")).toBeUndefined();
+        expect(layer("current")).toBe(latest);
+        expect(latest).toHaveTextContent("Content 1");
+        expect(latest).toBeVisible();
+        expect(viewport.props["data-transitioning"]).toBeUndefined();
       });
 
       it("keeps the latest transition active during rapid trigger changes", async () => {

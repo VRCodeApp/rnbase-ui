@@ -1029,19 +1029,14 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
       ...registration,
       implementation: "native",
       remaining:
-        "Checks the native popup's position relative to a measured anchor before and after a size change on each side in both directions. The original reads CSS insets directly from the DOM popup. Device layout and paint remain unverified.",
+        "The renderer checks placement around a measured anchor at two sizes on each side in both directions. The separate iPhone Fabric transition replay samples only bottom-centered LTR placement. Literal DOM CSS inset serialization and the rest of the mounted side and direction matrix remain open.",
     },
     "Viewport conformance",
     ["anchors the popup for side=$side in $direction mode"],
     12,
   );
   addCases(
-    {
-      ...registration,
-      implementation: "native",
-      remaining:
-        "The native Viewport replays the trigger sequence with measured host refs and a timed React Native animation. Browser CSS animation discovery and device presentation remain open.",
-    },
+    { ...registration, implementation: "native" },
     "Viewport conformance › morphing containers",
     [
       "sets `data-activation-direction` from the previous to the new trigger",

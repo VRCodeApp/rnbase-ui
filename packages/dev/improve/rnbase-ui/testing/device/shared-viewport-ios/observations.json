@@ -1,0 +1,1918 @@
+{
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "4e00c3ca5ef807d9a73877b43f2abf65c17826bf2801be37e1566604af6cf8aa",
+      "mapSha256": "18542af411568b9db820356671a3e0e410fab0a9b611e6a78760b944e9128d67",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "duration": 3200
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "364815f8e21824b6588e3598032649d633765d989314a2cd38fd315172003807",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 328
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "viewportModuleSha256": "9fbf189b7f279e9903e002f3b3ddea4bb219b683cc21c741f831c216141eb196",
+    "renderer": {
+      "passed": 88,
+      "failed": 0,
+      "auditedTitles": [
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes"
+      ]
+    },
+    "families": {
+      "Menu": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2245743,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2252067,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [26, 292, 152, 86],
+              "marker": [26, 292, 152, 86]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2252518,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [98, 210, 100, 52],
+              "marker": [98, 210, 100, 52]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2252985,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [417, 450],
+        "rapidContentSampleGapsMs": [451, 467],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 417,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "50fb609b5be5a1ddb4d5cbee4dad529fa0ad024f33c9b02565a9aa5fe197d2a9",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 58,
+                  "rgb": [221, 59, 26]
+                },
+                {
+                  "frameAt15fps": 64,
+                  "rgb": [183, 117, 48]
+                },
+                {
+                  "frameAt15fps": 70,
+                  "rgb": [139, 175, 59]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 166,
+                  "rgb": [63, 27, 218]
+                },
+                {
+                  "frameAt15fps": 172,
+                  "rgb": [123, 51, 182]
+                },
+                {
+                  "frameAt15fps": 178,
+                  "rgb": [181, 60, 133]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 450,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Popover": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2262101,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2268201,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [26, 292, 152, 86],
+              "marker": [26, 292, 152, 86]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2268785,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [98, 210, 100, 52],
+              "marker": [98, 210, 100, 52]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2269141,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [564, 433],
+        "rapidContentSampleGapsMs": [583, 356],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 301,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "1ce8db3841e8509d0f9419a8362a6ea1f186e308c549437ce567215679c9d787",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 34,
+                  "rgb": [219, 60, 25]
+                },
+                {
+                  "frameAt15fps": 40,
+                  "rgb": [182, 119, 49]
+                },
+                {
+                  "frameAt15fps": 46,
+                  "rgb": [136, 179, 61]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 140,
+                  "rgb": [60, 27, 221]
+                },
+                {
+                  "frameAt15fps": 146,
+                  "rgb": [120, 49, 183]
+                },
+                {
+                  "frameAt15fps": 152,
+                  "rgb": [179, 60, 136]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 456,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "PreviewCard": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2282177,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2289042,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [26, 292, 152, 86],
+              "marker": [26, 292, 152, 86]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2289858,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [98, 210, 100, 52],
+              "marker": [98, 210, 100, 52]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2290675,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [811, 817],
+        "rapidContentSampleGapsMs": [817, 816],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 727,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "1234d3652f90a3150c1f55f9afaea433f1ab1391c6792c8cb4380771e240fdaf",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 47,
+                  "rgb": [221, 59, 26]
+                },
+                {
+                  "frameAt15fps": 53,
+                  "rgb": [183, 117, 48]
+                },
+                {
+                  "frameAt15fps": 59,
+                  "rgb": [139, 175, 59]
+                }
+              ],
+              "encodedMixedFrameCount": 77,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 175,
+                  "rgb": [65, 30, 217]
+                },
+                {
+                  "frameAt15fps": 181,
+                  "rgb": [126, 51, 180]
+                },
+                {
+                  "frameAt15fps": 187,
+                  "rgb": [183, 62, 132]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 491,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Tooltip": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2335135,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [218, 318, 116, 64],
+              "marker": [218, 318, 116, 64]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2342368,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [26, 292, 152, 86],
+              "marker": [26, 292, 152, 86]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2343301,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [98, 210, 100, 52],
+              "marker": [98, 210, 100, 52]
+            },
+            "relativePrevious": [0, 0],
+            "firstAlignedSampleMs": 2344118,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [931, 817],
+        "rapidContentSampleGapsMs": [933, 817],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 750,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "28b4f4a125cc662ec8ed2ab3dc4999ca45f6c00ba2a977f28674fcdf8b041d34",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 555,
+                  "rgb": [221, 59, 26]
+                },
+                {
+                  "frameAt15fps": 561,
+                  "rgb": [183, 117, 48]
+                },
+                {
+                  "frameAt15fps": 567,
+                  "rgb": [139, 175, 59]
+                }
+              ],
+              "encodedMixedFrameCount": 85,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 690,
+                  "rgb": [67, 31, 216]
+                },
+                {
+                  "frameAt15fps": 696,
+                  "rgb": [127, 51, 178]
+                },
+                {
+                  "frameAt15fps": 702,
+                  "rgb": [187, 62, 131]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 502,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      }
+    }
+  },
+  "geometry": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "4e00c3ca5ef807d9a73877b43f2abf65c17826bf2801be37e1566604af6cf8aa",
+      "mapSha256": "417b2b82a235933ac3817829b10c88b892de22a4d48886aa48682fdaaaacf139",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "duration": 3200
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "1e3d860b0118f2b644cbb65b91a0349f82828e7a3a109a766eebfe305baa3b79",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 328
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "viewportModuleSha256": "2ebdf3be286f2acbd7f17786089162df9a9528af71b9326b0701f8daf41332c9",
+    "renderer": {
+      "passed": 80,
+      "failed": 8,
+      "auditedTitles": [
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes"
+      ]
+    },
+    "families": {
+      "Menu": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2421490,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2429529,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [35, 292, 152, 86],
+              "marker": [35, 292, 152, 86]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2430032,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [107, 210, 100, 52],
+              "marker": [107, 210, 100, 52]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2430515,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [496, 500],
+        "rapidContentSampleGapsMs": [502, 483],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 388,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "a0dfac8a2528586124697973fb65ae3d7480ff4c4e69be20c099edc06261259a",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 41,
+                  "rgb": [219, 60, 25]
+                },
+                {
+                  "frameAt15fps": 47,
+                  "rgb": [182, 119, 49]
+                },
+                {
+                  "frameAt15fps": 53,
+                  "rgb": [136, 179, 61]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 177,
+                  "rgb": [67, 31, 216]
+                },
+                {
+                  "frameAt15fps": 183,
+                  "rgb": [127, 51, 178]
+                },
+                {
+                  "frameAt15fps": 189,
+                  "rgb": [187, 62, 131]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 455,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Popover": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2442100,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2449862,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [35, 292, 152, 86],
+              "marker": [35, 292, 152, 86]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2450435,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [107, 210, 100, 52],
+              "marker": [107, 210, 100, 52]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2451019,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [567, 567],
+        "rapidContentSampleGapsMs": [574, 583],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 451,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "2852efaff538e150c381b3ff63f9b312489a4567c1009e87388dcfe29f3f6e9d",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 44,
+                  "rgb": [219, 60, 25]
+                },
+                {
+                  "frameAt15fps": 50,
+                  "rgb": [182, 119, 49]
+                },
+                {
+                  "frameAt15fps": 56,
+                  "rgb": [136, 179, 61]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 17,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 178,
+                  "rgb": [67, 31, 216]
+                },
+                {
+                  "frameAt15fps": 184,
+                  "rgb": [127, 51, 178]
+                },
+                {
+                  "frameAt15fps": 190,
+                  "rgb": [187, 62, 131]
+                }
+              ],
+              "encodedMixedFrameCount": 71,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 466,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "PreviewCard": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2463784,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2471591,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [35, 292, 152, 86],
+              "marker": [35, 292, 152, 86]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2472550,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [107, 210, 100, 52],
+              "marker": [107, 210, 100, 52]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2473469,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [963, 884],
+        "rapidContentSampleGapsMs": [959, 918],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 835,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "7ba162d15b1ae9e64f0cc5a8caf33ceaca57e26d65f4f781d15a129b83f71b3a",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 55,
+                  "rgb": [219, 60, 25]
+                },
+                {
+                  "frameAt15fps": 61,
+                  "rgb": [182, 119, 49]
+                },
+                {
+                  "frameAt15fps": 67,
+                  "rgb": [136, 179, 61]
+                }
+              ],
+              "encodedMixedFrameCount": 86,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 200,
+                  "rgb": [63, 27, 218]
+                },
+                {
+                  "frameAt15fps": 206,
+                  "rgb": [123, 51, 182]
+                },
+                {
+                  "frameAt15fps": 212,
+                  "rgb": [181, 60, 133]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 503,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Tooltip": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 2,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2493350,
+            "pendingSamplesAtTarget": 29,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": {
+              "label": "A",
+              "host": 5,
+              "bounds": [227, 318, 116, 64],
+              "marker": [227, 318, 116, 64]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2503823,
+            "pendingSamplesAtTarget": 4,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": {
+              "label": "B",
+              "host": 6,
+              "bounds": [35, 292, 152, 86],
+              "marker": [35, 292, 152, 86]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2504761,
+            "pendingSamplesAtTarget": 3,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": {
+              "label": "C",
+              "host": 7,
+              "bounds": [107, 210, 100, 52],
+              "marker": [107, 210, 100, 52]
+            },
+            "relativePrevious": [9, 0],
+            "firstAlignedSampleMs": 2505670,
+            "pendingSamplesAtTarget": 28,
+            "preAlignmentBounds": [[26, 292, 116, 64]]
+          }
+        ],
+        "rapidTouchGapsMs": [926, 883],
+        "rapidContentSampleGapsMs": [938, 857],
+        "latestSurvivedOldDeadline": true,
+        "pendingBeyondOldDeadlineMs": 824,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "9b1083fe798095345c2464f5d37489e49382bdfa4ab849959cf34c8e5b1bb808",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 67,
+                  "rgb": [221, 59, 26]
+                },
+                {
+                  "frameAt15fps": 73,
+                  "rgb": [183, 117, 48]
+                },
+                {
+                  "frameAt15fps": 79,
+                  "rgb": [139, 175, 59]
+                }
+              ],
+              "encodedMixedFrameCount": 84,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 18,
+              "mixedExamples": [
+                {
+                  "frameAt15fps": 252,
+                  "rgb": [63, 27, 218]
+                },
+                {
+                  "frameAt15fps": 258,
+                  "rgb": [123, 51, 182]
+                },
+                {
+                  "frameAt15fps": 264,
+                  "rgb": [181, 60, 133]
+                }
+              ],
+              "encodedMixedFrameCount": 72,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 498,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      }
+    }
+  },
+  "interruption": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "4e00c3ca5ef807d9a73877b43f2abf65c17826bf2801be37e1566604af6cf8aa",
+      "mapSha256": "68fa564678bb116d70a31f7a88cf3776e27c56bf0cbb21d912d6b0fca6d335d3",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "duration": 3200
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "f501d6fd171766e7b3b832c2f3afa0196107d49a05abb134f3d314489f2fa2b4",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 328
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "viewportModuleSha256": "eda254d907b7d4b2c25f5d8b31d67f0273f8e02f073cdf24fe59dd3429eb7869",
+    "renderer": {
+      "passed": 64,
+      "failed": 24,
+      "auditedTitles": [
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/menu/viewport/MenuViewport.test.tsx \u203a <Menu.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/popover/viewport/PopoverViewport.test.tsx \u203a <Popover.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/preview-card/viewport/PreviewCardViewport.test.tsx \u203a <PreviewCard.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers sets `data-activation-direction` from the previous to the new trigger",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers creates morphing containers after a kept-mounted popup closes and reopens",
+        "src/tooltip/viewport/TooltipViewport.test.tsx \u203a <Tooltip.Viewport /> Viewport conformance morphing containers shows the latest content after rapid trigger changes"
+      ]
+    },
+    "families": {
+      "Menu": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3399451,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3404925,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3405368,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3405718,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [378, 385],
+        "rapidContentSampleGapsMs": [444, 350],
+        "latestSurvivedOldDeadline": false,
+        "pendingBeyondOldDeadlineMs": null,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "2ce9df66d743411f173149200d4c4c32f2187bcfca033cb6d54207eb8d901d36",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 11,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Popover": {
+        "activation": "press",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-press",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3413051,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3418551,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3418886,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3419351,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [399, 383],
+        "rapidContentSampleGapsMs": [335, 465],
+        "latestSurvivedOldDeadline": false,
+        "pendingBeyondOldDeadlineMs": null,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "a4845ce3e249f40104dff866a90d29feac3f28f5734ac7c0de655a8cee1af993",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 14,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "PreviewCard": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3427551,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3433698,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3434498,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3435282,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [798, 788],
+        "rapidContentSampleGapsMs": [800, 784],
+        "latestSurvivedOldDeadline": false,
+        "pendingBeyondOldDeadlineMs": null,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "b43e49a0e88a668995fffd9d0015ba2d49d54732e40f87265376eb2fed3fdd44",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [255, 0, 0],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 10,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      },
+      "Tooltip": {
+        "activation": "longpress",
+        "triggerBounds": {
+          "A": [120, 168, 72, 42],
+          "B": [258, 276, 72, 42],
+          "C": [40, 250, 72, 42]
+        },
+        "triggerReason": "trigger-hover",
+        "popupIdBeforeCloseClosedReopened": [1, 1, 1],
+        "closedBounds": [0, 0, 0, 0],
+        "switches": [
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 3,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3443551,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "A",
+            "to": "B",
+            "direction": "right down",
+            "current": {
+              "label": "B",
+              "host": 6,
+              "bounds": [218, 318, 152, 86],
+              "marker": [218, 318, 152, 86]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3449753,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "B",
+            "to": "C",
+            "direction": "left up",
+            "current": {
+              "label": "C",
+              "host": 7,
+              "bounds": [26, 292, 100, 52],
+              "marker": [26, 292, 100, 52]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3450538,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          },
+          {
+            "from": "C",
+            "to": "A",
+            "direction": "right up",
+            "current": {
+              "label": "A",
+              "host": 8,
+              "bounds": [98, 210, 116, 64],
+              "marker": [98, 210, 116, 64]
+            },
+            "previous": null,
+            "relativePrevious": null,
+            "firstAlignedSampleMs": 3451351,
+            "pendingSamplesAtTarget": 0,
+            "preAlignmentBounds": []
+          }
+        ],
+        "rapidTouchGapsMs": [790, 788],
+        "rapidContentSampleGapsMs": [785, 813],
+        "latestSurvivedOldDeadline": false,
+        "pendingBeyondOldDeadlineMs": null,
+        "settledCurrent": {
+          "label": "A",
+          "host": 8,
+          "bounds": [98, 210, 116, 64],
+          "marker": [98, 210, 116, 64]
+        },
+        "paint": {
+          "mp4Sha256": "cb33692d2d770d6af87c17d97023546b791e15acf228fd24915f2c860903a795",
+          "samples": [
+            {
+              "pixel": [294, 358],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [253, 253, 253]
+            },
+            {
+              "pixel": [156, 250],
+              "mixedFrameCount": 0,
+              "mixedExamples": [],
+              "encodedMixedFrameCount": 0,
+              "lastSampledRgb": [253, 253, 253],
+              "lastEncodedRgb": [255, 0, 0]
+            }
+          ],
+          "encodedFrames": 14,
+          "previousOriginAtEnd": {
+            "pixel": [76, 332],
+            "lastEncodedRgb": [253, 253, 253]
+          }
+        }
+      }
+    }
+  }
+}

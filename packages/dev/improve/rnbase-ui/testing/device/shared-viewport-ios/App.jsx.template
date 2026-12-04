@@ -1,0 +1,221 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Popover } from "@rnbase-ui/react/popover";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+import { closest } from "@rnbase-ui/utils/shadowDom";
+
+const families = { Menu, Popover, PreviewCard, Tooltip };
+const names = Object.keys(families);
+const buttons = [
+  { id: "A", left: 120, top: 168, width: 116, height: 64, color: "#ff0000" },
+  { id: "B", left: 258, top: 276, width: 152, height: 86, color: "#00ff00" },
+  { id: "C", left: 40, top: 250, width: 100, height: 52, color: "#0000ff" },
+];
+const duration = 3200;
+
+function record(event, value) {
+  console.log("SHARED_VIEWPORT " + JSON.stringify({ event, value }));
+}
+
+function rect(node) {
+  if (!node?.isConnected) return null;
+  const { x, y, width, height } = node.getBoundingClientRect();
+  return [x, y, width, height];
+}
+
+function Trial({ name }) {
+  const Part = families[name];
+  const [open, setOpen] = React.useState(false);
+  const trigger = React.useRef({});
+  const triggerRefs = React.useMemo(
+    () =>
+      Object.fromEntries(
+        buttons.map(({ id }) => [
+          id,
+          (node) => {
+            trigger.current[id] = node;
+          },
+        ]),
+      ),
+    [],
+  );
+  const markers = React.useRef({});
+  const positioner = React.useRef(null);
+  const popup = React.useRef(null);
+  const viewport = React.useRef(null);
+  const viewportState = React.useRef(null);
+  const identity = React.useRef(new WeakMap());
+  const nextIdentity = React.useRef(0);
+  const settled = React.useRef(null);
+
+  const identify = (node) => {
+    if (!node) return null;
+    if (!identity.current.has(node)) identity.current.set(node, ++nextIdentity.current);
+    return identity.current.get(node);
+  };
+
+  React.useEffect(() => {
+    const sample = () => {
+      const state = viewportState.current;
+      const entries = Object.values(markers.current).filter(Boolean);
+      const layers = {};
+      for (const role of ["current", "previous"]) {
+        layers[role] = entries.flatMap(({ label, node }) => {
+          const layer = closest(node, `[data-${role}]`);
+          return layer
+            ? [{ label, host: identify(layer), bounds: rect(layer), marker: rect(node) }]
+            : [];
+        });
+      }
+      const value = {
+        name,
+        open,
+        direction: state?.activationDirection ?? null,
+        transitioning: Boolean(state?.transitioning),
+        popupId: identify(popup.current),
+        positioner: rect(positioner.current),
+        popup: rect(popup.current),
+        viewport: rect(viewport.current),
+        triggers: Object.fromEntries(buttons.map(({ id }) => [id, rect(trigger.current[id])])),
+        ...layers,
+      };
+      const signature = JSON.stringify(value);
+      if (value.transitioning || settled.current !== signature) {
+        record("sample", { ...value, ms: performance.now() });
+      }
+      settled.current = signature;
+    };
+    const interval = setInterval(sample, 100);
+    return () => clearInterval(interval);
+  }, [name, open]);
+
+  function renderContent(payload) {
+    const button = buttons.find(({ id }) => id === payload);
+    if (!button) return null;
+    return <Marker button={button} nodes={markers.current} />;
+  }
+
+  return (
+    <>
+      <Part.Root
+        {...(Part === Menu && { modal: false })}
+        open={open}
+        onOpenChange={(value, details) => {
+          record("open-change", { name, value, reason: details.reason, ms: performance.now() });
+          setOpen(value);
+        }}
+      >
+        {({ payload }) => (
+          <>
+            {buttons.map(({ id, left, top }) => (
+              <Part.Trigger
+                key={id}
+                ref={triggerRefs[id]}
+                id={`trigger-${id}`}
+                testID={`trigger-${id}`}
+                payload={id}
+                {...(Part === PreviewCard && { href: "#", delay: 0 })}
+                {...(Part === Tooltip && { closeOnClick: false, delay: 0 })}
+                onTouchStart={(event) =>
+                  record("touch", {
+                    name,
+                    id,
+                    ms: performance.now(),
+                    x: event.nativeEvent.pageX,
+                    y: event.nativeEvent.pageY,
+                  })
+                }
+                style={{
+                  position: "absolute",
+                  left,
+                  top,
+                  width: 72,
+                  height: 42,
+                  backgroundColor: "#eeeeee",
+                }}
+              >
+                {`Trigger ${id}`}
+              </Part.Trigger>
+            ))}
+            <Part.Portal keepMounted>
+              <Part.Positioner
+                ref={positioner}
+                side="bottom"
+                align="center"
+                collisionAvoidance={{ side: "none", align: "none" }}
+              >
+                <Part.Popup ref={popup} testID="retained-popup">
+                  <Part.Viewport
+                    ref={viewport}
+                    transitionDuration={duration}
+                    style={(state) => {
+                      viewportState.current = state;
+                      return {};
+                    }}
+                  >
+                    {renderContent(payload)}
+                  </Part.Viewport>
+                </Part.Popup>
+              </Part.Positioner>
+            </Part.Portal>
+          </>
+        )}
+      </Part.Root>
+      <Pressable
+        testID="close-popup"
+        onPress={() => {
+          record("close", { name, ms: performance.now() });
+          setOpen(false);
+        }}
+        style={{ position: "absolute", top: 440, left: 32, padding: 16 }}
+      >
+        <Text>Close popup</Text>
+      </Pressable>
+    </>
+  );
+}
+
+function Marker({ button: { id, width, height, color }, nodes }) {
+  const token = React.useId();
+  const ref = React.useCallback(
+    (node) => {
+      if (node) nodes[token] = { label: id, node };
+      else delete nodes[token];
+    },
+    [id, nodes, token],
+  );
+  return (
+    <View ref={ref} collapsable={false} style={{ width, height, backgroundColor: color }}>
+      <Text accessibilityLabel={`Content ${id}`}>{`Content ${id}`}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(
+    () =>
+      record("ready", {
+        fabric: Boolean(global.nativeFabricUIManager),
+        hermes: Boolean(global.HermesInternal),
+        scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+        duration,
+      }),
+    [],
+  );
+  return (
+    <PortalHost style={{ flex: 1, backgroundColor: "white" }}>
+      <Trial key={index} name={names[index]} />
+      <Pressable
+        testID="next-family"
+        onPress={() => setIndex((value) => (value + 1) % names.length)}
+        style={{ position: "absolute", top: 510, left: 32, padding: 16 }}
+      >
+        <Text>{`${names[index]} ready`}</Text>
+      </Pressable>
+    </PortalHost>
+  );
+}
