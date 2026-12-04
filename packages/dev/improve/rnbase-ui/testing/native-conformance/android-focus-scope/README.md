@@ -18,6 +18,45 @@ gradle --offline --no-daemon -p packages/dev/improve/rnbase-ui/testing/native-co
 
 The JVM replay establishes dispatched focus in the mounted Android model. Physical key delivery through a Fabric Activity, native drawing and screen readers, default modal window traversal, and the browser's DOM focus guards remain separate assertions.
 
+## Initial Menu focus after a keyboard open
+
+The public native Menu replay covers both trigger arrangements for all three declarations. The fixture preserves the pinned five rows, disabled third item, and nested submenu hierarchy. It adds a local `PortalHost` and uses the trigger's public ref to request the initial focus. [Pinned originals](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L1724) · [Fabric test](../menu-opening-focus-window.native.test.tsx)
+
+| Original declaration                                        | Android window input in both variants                                                       | Highlight and native focus after release |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| focuses the first item after the menu is opened by keyboard | Enter down emits nothing. Enter up emits one stock click on Toggle.                         | Item 1                                   |
+| focuses the first item when down arrow key opens the menu   | ArrowDown down emits one event through the registered trigger scope. Release emits nothing. | Item 1                                   |
+| focuses the last item when up arrow key opens the menu      | ArrowUp down emits one event through the registered trigger scope. Release emits nothing.   | Item 5                                   |
+
+For every row, a Robolectric Android 15 Activity uses the committed Fabric tags to mount stock React Native 0.88.1 Views and the shipped keyboard scope. The window initially focuses Toggle. With the popup mounted and before the component's focus commands run, Toggle still has focus in all six trials. The commands move input focus in the Activity and emit one blur on Toggle and one focus on the expected item. The arrow releases run after the focus transfer. The ReactFabric replay uses those events and verifies the original item's highlight remains the only one, with one opening callback. [Measured keys and focus](menu-opening-focus.json)
+
+Android lists Items 1, 2, 4, and 5 as focusable in all six cases. The disabled third item is absent from that list. The original assertion that the active row has `tabIndex=0` and its siblings have `tabIndex=-1` remains open. The two runtime halves exchange events and commands at the Fabric boundary. Installed Android Fabric transport and iOS hardware delivery remain unmeasured. A control in the staged package replaces the initial-navigation `fromEnd` expression with `false`. It opens successfully but highlights Item 1 in both ArrowUp cases, failing those original assertions while the four other rows pass.
+
+The captured package source was `fb1aa83c`. The React archive SHA-256 was `572835c8ba46f4021ae6d950c1a78c0bc4528d474765b1d594b5709d02663eac` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
+Repeat with the packed archive resolver and a fresh `$exchange`. Use the Android dependency paths in the first section. Running Jest without exchange variables replays the checked-in Android samples.
+
+```sh
+export SELECT_PACKAGE_STAGE="$packed"
+export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
+export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
+export RNBASE_MENU_OPENING_EXCHANGE="$exchange"
+conformance=packages/dev/improve/rnbase-ui/testing/native-conformance
+run_menu_opening() (
+  cd "$conformance"
+  node "$(node -p 'require.resolve("jest/bin/jest")')" --config jest.config.cjs \
+    --resolver "$PWD/select-aligned-packed-resolver.cjs" --runInBand \
+    --testPathPattern='menu-opening-focus-window\.native\.test\.tsx$'
+)
+RNBASE_MENU_OPENING_CAPTURE=1 run_menu_opening
+gradle --offline --no-daemon -p "$conformance/android-focus-scope" test \
+  --tests '*MenuOpeningFocusTest' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_sdk/platforms/android-35/android.jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PmenuOpeningExchange="$exchange"
+run_menu_opening
+```
+
 ## Dialog with a display contents ancestor
 
 `DialogContentsTabTest` exercises the sequence pinned in `DialogPopup.test.tsx` at line 193. The packed renderer observes the first editor focus request and the trap registration with a stock `View` styled `display: contents`. The JVM fixture mounts the flattened hierarchy with a stock `ReactEditText` and React View button. It applies the editor focus request, dispatches Tab, Tab and Shift+Tab, and checks that the sequence stays inside the popup. Its ordinary modal control confirms that Android's unbounded focus search can reach both outside buttons. Use `--tests '*DialogContentsTabTest'` with the Gradle command above and the editor dependencies below. Fabric flattening, hardware delivery and browser form layout still require their native or browser runtime.

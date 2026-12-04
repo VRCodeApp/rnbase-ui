@@ -1,0 +1,286 @@
+{
+  "contained-ArrowDown": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 74,
+        "payload": {
+          "target": 74
+        }
+      }
+    ],
+    "down": [
+      {
+        "type": "topHardwareKey",
+        "tag": 84,
+        "payload": {
+          "shiftKey": false,
+          "focusedTag": 74,
+          "ctrlKey": false,
+          "repeat": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "ArrowDown"
+        }
+      }
+    ],
+    "up": [],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 74,
+        "payload": {
+          "target": 74
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 92,
+        "payload": {
+          "target": 92
+        }
+      }
+    ],
+    "initialFocus": 74,
+    "heldFocus": 74,
+    "withoutFocusCommand": 74,
+    "focused": 92,
+    "scope": 84,
+    "rows": [92, 98, 104, 110, 116],
+    "keyboardFocusables": [92, 98, 110, 116]
+  },
+  "contained-ArrowUp": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 142,
+        "payload": {
+          "target": 142
+        }
+      }
+    ],
+    "down": [
+      {
+        "type": "topHardwareKey",
+        "tag": 152,
+        "payload": {
+          "shiftKey": false,
+          "focusedTag": 142,
+          "ctrlKey": false,
+          "repeat": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "ArrowUp"
+        }
+      }
+    ],
+    "up": [],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 142,
+        "payload": {
+          "target": 142
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 184,
+        "payload": {
+          "target": 184
+        }
+      }
+    ],
+    "initialFocus": 142,
+    "heldFocus": 142,
+    "withoutFocusCommand": 142,
+    "focused": 184,
+    "scope": 152,
+    "rows": [160, 166, 172, 178, 184],
+    "keyboardFocusables": [160, 166, 178, 184]
+  },
+  "contained-Enter": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 6,
+        "payload": {
+          "target": 6
+        }
+      }
+    ],
+    "down": [],
+    "up": [
+      {
+        "type": "topClick",
+        "tag": 6,
+        "payload": {}
+      }
+    ],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 6,
+        "payload": {
+          "target": 6
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 24,
+        "payload": {
+          "target": 24
+        }
+      }
+    ],
+    "initialFocus": 6,
+    "heldFocus": 6,
+    "withoutFocusCommand": 6,
+    "focused": 24,
+    "scope": 16,
+    "rows": [24, 30, 36, 42, 48],
+    "keyboardFocusables": [24, 30, 42, 48]
+  },
+  "detached-ArrowDown": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 278,
+        "payload": {
+          "target": 278
+        }
+      }
+    ],
+    "down": [
+      {
+        "type": "topHardwareKey",
+        "tag": 288,
+        "payload": {
+          "shiftKey": false,
+          "focusedTag": 278,
+          "ctrlKey": false,
+          "repeat": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "ArrowDown"
+        }
+      }
+    ],
+    "up": [],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 278,
+        "payload": {
+          "target": 278
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 296,
+        "payload": {
+          "target": 296
+        }
+      }
+    ],
+    "initialFocus": 278,
+    "heldFocus": 278,
+    "withoutFocusCommand": 278,
+    "focused": 296,
+    "scope": 288,
+    "rows": [296, 302, 308, 314, 320],
+    "keyboardFocusables": [296, 302, 314, 320]
+  },
+  "detached-ArrowUp": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 346,
+        "payload": {
+          "target": 346
+        }
+      }
+    ],
+    "down": [
+      {
+        "type": "topHardwareKey",
+        "tag": 356,
+        "payload": {
+          "shiftKey": false,
+          "focusedTag": 346,
+          "ctrlKey": false,
+          "repeat": false,
+          "metaKey": false,
+          "altKey": false,
+          "key": "ArrowUp"
+        }
+      }
+    ],
+    "up": [],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 346,
+        "payload": {
+          "target": 346
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 388,
+        "payload": {
+          "target": 388
+        }
+      }
+    ],
+    "initialFocus": 346,
+    "heldFocus": 346,
+    "withoutFocusCommand": 346,
+    "focused": 388,
+    "scope": 356,
+    "rows": [364, 370, 376, 382, 388],
+    "keyboardFocusables": [364, 370, 382, 388]
+  },
+  "detached-Enter": {
+    "setup": [
+      {
+        "type": "topFocus",
+        "tag": 210,
+        "payload": {
+          "target": 210
+        }
+      }
+    ],
+    "down": [],
+    "up": [
+      {
+        "type": "topClick",
+        "tag": 210,
+        "payload": {}
+      }
+    ],
+    "focus": [
+      {
+        "type": "topBlur",
+        "tag": 210,
+        "payload": {
+          "target": 210
+        }
+      },
+      {
+        "type": "topFocus",
+        "tag": 228,
+        "payload": {
+          "target": 228
+        }
+      }
+    ],
+    "initialFocus": 210,
+    "heldFocus": 210,
+    "withoutFocusCommand": 210,
+    "focused": 228,
+    "scope": 220,
+    "rows": [228, 234, 240, 246, 252],
+    "keyboardFocusables": [228, 234, 246, 252]
+  }
+}

@@ -66,6 +66,13 @@ test {
         outputs.files(['accordion', 'accordion-view', 'collapsible', 'disabled'].collect { new File(exchange, it + '-events.json') })
         systemProperty 'rnbase.disclosureExchange', exchange.absolutePath
     }
+    if (providers.gradleProperty('menuOpeningExchange').isPresent()) {
+        def exchange = file(providers.gradleProperty('menuOpeningExchange').get())
+        def plans = fileTree(exchange) { include '*-plan.json' }
+        inputs.files(plans)
+        outputs.files(plans.files.collect { new File(exchange, it.name.replace('-plan.json', '-opening.json')) })
+        systemProperty 'rnbase.menuOpeningExchange', exchange.absolutePath
+    }
     if (providers.gradleProperty('radioArrowExchange').isPresent()) {
         def exchange = file(providers.gradleProperty('radioArrowExchange').get())
         inputs.files(fileTree(exchange) { include '*-tree.json' })

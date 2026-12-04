@@ -98,6 +98,11 @@ const menuHoverCases = [
   `${openRequests}reports a close after the parent declined a hover open without canceling it`,
   `${openRequests}does not report a close after the parent canceled a hover open`,
 ];
+const menuOpeningFocusCases = [
+  `${focusManagement}focuses the first item after the menu is opened by keyboard`,
+  `${focusManagement}focuses the first item when down arrow key opens the menu`,
+  `${focusManagement}focuses the last item when up arrow key opens the menu`,
+];
 const menuRovingCases = [
   `${typeahead}changes the highlighted item`,
   `${typeahead}skips natively disabled items in text navigation`,
@@ -105,9 +110,6 @@ const menuRovingCases = [
   nonStringifiableTypeahead,
   `${typeahead}navigate to options with diacritic characters`,
   `${typeahead}navigate to next options that begin with diacritic characters`,
-  `${focusManagement}focuses the first item after the menu is opened by keyboard`,
-  `${focusManagement}focuses the first item when down arrow key opens the menu`,
-  `${focusManagement}focuses the last item when up arrow key opens the menu`,
 ];
 const menuKeyboardCases = [
   ...menuHiddenNavigationCases,
@@ -2385,6 +2387,7 @@ module.exports = {
   initialScreenReader,
   initialTouch,
   menuRovingCases,
+  menuOpeningFocusCases,
   menuListKeyboardCases,
   menuPositionerCases,
   menuBackdropCases,

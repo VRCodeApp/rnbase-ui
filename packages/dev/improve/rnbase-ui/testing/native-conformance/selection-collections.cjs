@@ -114,6 +114,7 @@ const {
   initialScreenReader,
   initialTouch,
   menuRovingCases,
+  menuOpeningFocusCases,
   menuListKeyboardCases,
   menuPositionerCases,
   menuBackdropCases,
@@ -2155,6 +2156,11 @@ const dedicatedCases = {
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
+    "menu-opening-focus-window.native.test.tsx": menuOpeningFocusCases.map((title) => ({
+      title,
+      parameterTitles: () =>
+        ["contained triggers", "detached triggers"].map((name) => title.replace("$name", name)),
+    })),
     [menuExitFixture]: [
       {
         title: menuExitReopen,
@@ -3188,6 +3194,12 @@ behaviorResiduals.push(
   })),
 );
 behaviorResiduals.push(
+  ...menuOpeningFocusCases.map((title) => ({
+    file: "src/menu/root/MenuRoot.test.tsx",
+    title,
+    remaining:
+      "Both trigger arrangements verify the sole highlight and the mounted Android focus destination through key release. Android lists all four enabled rows as focusable. The original exclusive DOM tabindex assertion and installed Fabric keyboard delivery remain open.",
+  })),
   ...menuRovingCases.map((title) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
     title,
