@@ -1,6 +1,8 @@
 const value = "<Slider.Value /> › server-side rendering";
 const thumb = "<Slider.Thumb />";
 const combobox = "<Combobox.Root /> › server-side rendering";
+const externalWindowLabel =
+  "Combobox.createItems › integration › resolves a server-rendered defaultValue label from the external window";
 const locale = [
   `${value} › hydrates directly inside Root without a mismatch, then uses the runtime locale`,
   `${value} › hydrates inside a Suspense boundary without a mismatch, then uses the runtime locale`,
@@ -33,6 +35,9 @@ const fieldCheckboxFixture = "field-checkbox-server.native.test.tsx";
 
 module.exports = {
   dedicatedCases: {
+    "combobox/items/createItems.test.tsx": {
+      "combobox-server-accessibility.native.test.tsx": [externalWindowLabel],
+    },
     [sliderValue]: { "slider-server.native.test.tsx": locale },
     "slider/root/SliderRoot.test.tsx": {
       "slider-server.native.test.tsx": [
@@ -75,6 +80,12 @@ module.exports = {
     },
   ],
   behaviorResiduals: [
+    {
+      file: "src/combobox/items/createItems.test.tsx",
+      title: externalWindowLabel,
+      remaining:
+        "The React server dispatcher resolves the selected label for the native editor, and a fresh stock TextInput displays it. The original reads the value of an HTML input parsed from the server response.",
+    },
     {
       file: `src/${checkboxGroup}`,
       title: checkboxGroupIds,

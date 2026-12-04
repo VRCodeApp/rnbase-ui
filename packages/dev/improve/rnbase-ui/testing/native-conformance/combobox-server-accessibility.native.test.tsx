@@ -1,5 +1,5 @@
 import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { render, screen } from "@testing-library/react-native";
 import { Combobox } from "@rnbase-ui/react/combobox";
 
@@ -107,5 +107,31 @@ describe("<Combobox.Root /> › server-side rendering", () => {
     expect(screen.getByRole("combobox")).toBe(screen.getByTestId("trigger"));
     expect(screen.getByTestId("trigger").props).toMatchObject(nativeProps);
     expect(screen.getByTestId("trigger")).not.toHaveProp("aria-autocomplete", "list");
+  });
+});
+
+describe("Combobox.createItems › integration", () => {
+  it("resolves a server-rendered defaultValue label from the external window", async () => {
+    type Person = { id: string; name: string };
+    const items = Combobox.createItems([] as Person[], {
+      getValue: (person) => person.id,
+      getLabel: (person) => person.name,
+    });
+    const people = [{ id: "user-1", name: "Alice" }];
+    function field(results: Person[], server = false) {
+      return (
+        <Combobox.Root items={items} filteredItems={results} defaultValue="user-1">
+          <Combobox.Input
+            testID="input"
+            render={server ? ({ value }) => <>{value}</> : undefined}
+          />
+        </Combobox.Root>
+      );
+    }
+
+    expect(renderToString(field(people, true))).toBe("Alice");
+    expect(renderToString(field([], true))).toBe("user-1");
+    await render(field(people));
+    expect(screen.getByTestId("input")).toHaveDisplayValue("Alice");
   });
 });
