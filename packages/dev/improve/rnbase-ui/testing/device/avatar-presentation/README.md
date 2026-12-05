@@ -1,5 +1,40 @@
 # Native Avatar presentation replay
 
+## Fallback and source changes
+
+This replay targets the pinned Base UI fallback declarations at lines 204 and 244 and the `keepMounted` image declaration at line 797. The retained iPhone 17e simulator ran the public Avatar exports from the packed React Native 0.88.1 package in Fabric. Metro source-map bytes matched the archives. Each trial used a fresh URL. The server held the response until agent-device recorded the pending accessibility state. [Pending fallback test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/avatar/fallback/AvatarFallback.test.tsx#L204) · [Fallback exit test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/avatar/fallback/AvatarFallback.test.tsx#L244) · [Source-change test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/avatar/image/AvatarImage.test.tsx#L797)
+
+The reveal and replacement PNGs have a transparent strip so a retained pink fallback remains detectable through the loaded image. The tile exposes its pale background during a blank gap. The green marker shares the source change, and the native-driver clock advances during recording. The separate overlap control retains a fading fallback for a two-second native exit. The blank control hides the loaded host for 240 ms. In the public fallback exit trial, the custom host starts the same animation only when given an ending or loaded state.
+
+For line 204, check fallback pixels and accessibility exposure while the initial request is pending. The renderer and the device layout event identify a hidden one-point Image probe. For line 244, check for the fallback through the transparent strip, and check for its removal from the accessibility snapshot. For line 797, start from an opaque blue image and switch to either a purple PNG or a distinct HTTP 404. The renderer checks the loading and error attributes on the replacement request host. The device measures the old image, pending fallback and final presentation.
+
+The baseline stock `keepMounted` replacement showed the purple PNG over the pink fallback and its yellow marker in one recorded frame. The next sample, 3.33 ms later in the recording, showed the tile background through the transparent strip. Both replacement trials still exposed the pending image label in the iOS snapshot. The failed request kept exposing it after the error. The fix keeps the stock image at its requested size, sets its opacity to zero during loading and error, and explicitly hides it from accessibility in those states. The stock image becomes visible when the root commits the loaded state. An explicit `defaultSource` can still act as a native placeholder. A custom render host still owns its visual styling.
+
+| Trial on the repaired package      | Fallback samples | Overlap samples | Blank samples | Final labeled host |
+| ---------------------------------- | ---------------: | --------------: | ------------: | ------------------ |
+| Stock cold source                  |               31 |               0 |             0 | Image              |
+| Fallback configured for exit       |               24 |               0 |             0 | Image              |
+| Loaded source to delayed new image |               59 |               0 |             0 | Image              |
+| Loaded source to delayed HTTP 404  |               95 |               0 |             0 | Fallback           |
+| Deliberately retained exit         |               25 |              25 |             0 | Image              |
+| Deliberately blank handoff         |               30 |               0 |            15 | Image              |
+
+The pending snapshots exposed the fallback alone. The successful replacement used the full 96-point layout before load. In two runs, the first sampled purple frame showed the tile background through its transparent strip. The intervals across those handoffs were 30 ms and 26.67 ms, which leave intervening frames open. [Packed source identity, device snapshot results, and sampled frame data](./source-transition-observations.json)
+
+Stage the same harness with `transitions` as the sixth argument and drive its retained iOS app with the new runner.
+
+```sh
+bash "$fixture/stage.sh" "$run/app" "$SEED_APP" "$PACKED_ARCHIVES" "$SOURCE_COMMIT" "$IMAGE_PORT" transitions
+(cd "$run/app" && STIM_METRO_PORT="$METRO_PORT" STIM_METRO_CACHE="$run/metro-cache" \
+  stim start --reset-cache --wait 45 --json > "$run/metro.json")
+python3 "$fixture/capture-transitions.py" --app "$run/app" --metro "$run/metro.json" \
+  --udid "$SIMULATOR_UDID" --bundle-id "$BUNDLE_ID" --evidence "$run/evidence"
+```
+
+The runner keeps the original recordings, per-frame timestamps and pixels, device action receipts, and the request and status traces. Pass `--observe` when comparing a prior revision. The result is limited to the tested simulator and sampled presentations. DOM mount identity, CSS animation dispatch, synchronous `HTMLImageElement.complete`, unsampled display frames, and external accessibility-service delivery remain outside this replay.
+
+## Warm cache presentation
+
 This replay tests Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`, `AvatarImage.test.tsx:1133`, on the retained iPhone 17e Fabric app. The pinned jsdom test simulates a synchronously complete HTML image. Here the stock packed native Avatar runs with the real React Native 0.88.1 Image implementation. Initial cache residency comes from public `Image.prefetch` and `Image.queryCache`. The fixture uses distinct loopback PNG URLs for the control and policy cases.
 
 | Trial                | Cache before mount | First recorded mounted tile | Recorded pink frames |

@@ -132,7 +132,7 @@ function CacheExitProbe() {
   );
 }
 
-const presentation = "__AVATAR_PRESENTATION_MODE__" === "frames";
+const presentationMode = "__AVATAR_PRESENTATION_MODE__";
 const controls = "__AVATAR_LAYER_CONTROLS__";
 const androidControls = controls === "android";
 const layerControls = ["enabled", "android"].includes(controls);
@@ -483,6 +483,192 @@ function PresentationProbe() {
   );
 }
 
+const transitions = ["stock", "exit", "replace", "fail", "overlap-control", "blank-control"];
+const positionedTile = { ...styles.image, position: "absolute", top: 0, left: 0 };
+const transitionFallback = { ...positionedTile, backgroundColor: colors.pulsePink };
+
+function TransitionFallback({ ending, mark, ...props }) {
+  const opacity = React.useRef(new Animated.Value(1)).current;
+  React.useLayoutEffect(() => {
+    if (!ending) return undefined;
+    mark("exit-start");
+    const animation = Animated.timing(opacity, {
+      toValue: 0,
+      duration: 2000,
+      useNativeDriver: true,
+    });
+    animation.start(({ finished }) => mark("exit-finish", { finished }));
+    return () => animation.stop();
+  }, [ending, mark, opacity]);
+  return <Animated.View {...props} style={[props.style, { opacity }]} />;
+}
+
+function TransitionTrial({ mode, trial }) {
+  const [changed, setChanged] = React.useState(false);
+  const [status, setStatus] = React.useState("idle");
+  const [blank, setBlank] = React.useState(false);
+  const [geometry, setGeometry] = React.useState(null);
+  const lifecycle = React.useRef([]);
+  const start = React.useRef(performance.now());
+  const tileRef = React.useRef(null);
+  const commitRef = React.useRef(null);
+  const clockRef = React.useRef(null);
+  const window = useWindowDimensions();
+  const replace = mode === "replace" || mode === "fail";
+  const mark = React.useCallback((phase, details) => {
+    const entry = { phase, ...details, ms: Math.round(performance.now() - start.current) };
+    lifecycle.current.push(entry);
+    report("avatar-transition", entry);
+  }, []);
+  const trackFallback = React.useCallback(
+    (view) => {
+      mark(view ? "fallback-mounted" : "fallback-removed");
+    },
+    [mark],
+  );
+  function measure() {
+    const coordinates = {};
+    for (const [name, ref] of [
+      ["tile", tileRef],
+      ["commit", commitRef],
+      ["clock", clockRef],
+    ]) {
+      ref.current?.measureInWindow((x, y, width, height) => {
+        coordinates[name] = { x, y, width, height };
+        if (Object.keys(coordinates).length === 3) setGeometry(coordinates);
+      });
+    }
+  }
+
+  React.useEffect(() => {
+    if (mode !== "blank-control" || status !== "loaded") return undefined;
+    const timer = setTimeout(() => setBlank(false), 240);
+    return () => clearTimeout(timer);
+  }, [mode, status]);
+
+  const initialUri = `${presentationOrigin}/initial.png?run=${sampleId}-${trial}-${mode}`;
+  const nextUri = `${presentationOrigin}/${replace ? mode : "reveal"}.png?run=${sampleId}-${trial}-${mode}`;
+  const src = changed ? nextUri : replace ? initialUri : undefined;
+  const marker = changed ? colors.live : colors.waiting;
+  const fallbackChildren = (
+    <>
+      <View style={[frameStyles.fallbackDot, { position: "absolute", top: 0, left: 0 }]} />
+      <Text style={{ position: "absolute", bottom: 2, left: 2 }}>JD</Text>
+    </>
+  );
+  return (
+    <View style={{ gap: 12 }} onLayout={measure}>
+      <DisplayClock hostRef={clockRef} />
+      <View style={frameStyles.row}>
+        <View style={styles.tile} ref={tileRef} collapsable={false}>
+          {mode === "overlap-control" && (
+            <TransitionFallback ending={status === "loaded"} mark={mark} style={transitionFallback}>
+              {fallbackChildren}
+            </TransitionFallback>
+          )}
+          <Avatar.Root style={positionedTile}>
+            <Avatar.Fallback
+              ref={trackFallback}
+              testID="transition-fallback"
+              accessible
+              accessibilityLabel="Avatar fallback"
+              style={transitionFallback}
+              render={
+                mode === "exit"
+                  ? (props, state) => (
+                      <TransitionFallback
+                        {...props}
+                        ending={
+                          state.imageLoadingStatus === "loaded" || "data-ending-style" in props
+                        }
+                        mark={mark}
+                      />
+                    )
+                  : undefined
+              }
+            >
+              {fallbackChildren}
+            </Avatar.Fallback>
+            <Avatar.Image
+              testID="transition-image"
+              alt="Avatar image"
+              src={src}
+              keepMounted={replace}
+              style={[positionedTile, blank && { opacity: 0 }]}
+              onLayout={({ nativeEvent }) => mark("image-layout", nativeEvent.layout)}
+              onLoad={({ nativeEvent }) => mark("image-load", nativeEvent.source)}
+              onError={() => mark("image-error")}
+              onLoadingStatusChange={(next) => {
+                mark("status", { status: next });
+                setStatus(next);
+              }}
+            />
+          </Avatar.Root>
+        </View>
+        <View
+          ref={commitRef}
+          collapsable={false}
+          style={[frameStyles.commit, { backgroundColor: marker }]}
+        />
+      </View>
+      <Pressable
+        testID="change-transition-source"
+        style={styles.action}
+        disabled={changed || (replace && status !== "loaded")}
+        onPress={() => {
+          mark("change");
+          if (mode === "blank-control") setBlank(true);
+          setChanged(true);
+        }}
+      >
+        <Text>Change source</Text>
+      </Pressable>
+      <Text
+        testID="presentation-trace"
+        accessibilityLabel={JSON.stringify({
+          renderer: global.nativeFabricUIManager ? "Fabric" : "other",
+          bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+          mode,
+          trial,
+          changed,
+          status,
+          blank,
+          geometry,
+          initialUri,
+          nextUri,
+          lifecycle: lifecycle.current,
+          window: { width: window.width, height: window.height },
+        })}
+      >
+        {mode} {status}
+      </Text>
+    </View>
+  );
+}
+
+function TransitionsProbe() {
+  const [trial, setTrial] = React.useState({ mode: "stock", index: 0 });
+  return (
+    <View style={styles.screen}>
+      <Text>Avatar source transitions</Text>
+      <View style={frameStyles.controls}>
+        {transitions.map((mode) => (
+          <Pressable
+            key={mode}
+            testID={`case-${mode}`}
+            style={styles.action}
+            onPress={() => setTrial((previous) => ({ mode, index: previous.index + 1 }))}
+          >
+            <Text>{mode}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <TransitionTrial key={trial.index} mode={trial.mode} trial={trial.index} />
+    </View>
+  );
+}
+
 export default function App() {
-  return presentation ? <PresentationProbe /> : <CacheExitProbe />;
+  if (presentationMode === "transitions") return <TransitionsProbe />;
+  return presentationMode === "frames" ? <PresentationProbe /> : <CacheExitProbe />;
 }

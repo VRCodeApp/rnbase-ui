@@ -162,7 +162,11 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Image /> › prop: keepMounted › mounts the image while loading without preloading it",
       "<Avatar.Image /> › prop: keepMounted › loads the image without a detached preload",
       "<Avatar.Image /> › prop: keepMounted › does not override source props in a render callback",
-      "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      {
+        line: 797,
+        title:
+          "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      },
       "<Avatar.Image /> › animations › triggers enter animation via data-starting-style when mounting",
       "<Avatar.Image /> › animations › applies data-ending-style before unmount",
       "<Avatar.Image /> › animations › does not apply the not-loaded state attributes without keepMounted",
@@ -174,8 +178,16 @@ const dedicatedCases = mergeCatalog("dedicatedCases", {
       "<Avatar.Fallback /> › should not render the children if the image loaded",
       "<Avatar.Fallback /> › should render the fallback if the image fails to load",
       "<Avatar.Fallback /> › shows the fallback when a loaded image is unmounted",
-      "<Avatar.Fallback /> › keeps fallback mounted and image unmounted while the image is loading",
-      "<Avatar.Fallback /> › regression › keeps only one of image or fallback mounted when switching to image",
+      {
+        line: 204,
+        title:
+          "<Avatar.Fallback /> › keeps fallback mounted and image unmounted while the image is loading",
+      },
+      {
+        line: 244,
+        title:
+          "<Avatar.Fallback /> › regression › keeps only one of image or fallback mounted when switching to image",
+      },
       "<Avatar.Fallback /> › prop: delay › shows the fallback when the delay has elapsed",
       "<Avatar.Fallback /> › prop: delay › shows the fallback immediately when delay is 0",
       "<Avatar.Fallback /> › prop: delay › shows the fallback when delay changes to 0",
@@ -298,7 +310,7 @@ const avatarResiduals = {
     "prop: keepMounted › does not override source props in a render callback":
       "The source and srcSet survive the render prop spread and load on the same host. Native Image does not implement HTML sizes.",
     "prop: keepMounted › resets the status when the source changes to an unloaded one":
-      "The renderer verifies the complete native load-to-error status sequence, including fallback visibility during the new request. It cannot resolve a warm cache at first paint or reproduce synchronous HTMLImageElement.complete.",
+      "The renderer checks loading and error attributes and the request host's accessibility. The iOS Fabric replay replaces a visibly loaded image with a delayed new image and a distinct delayed HTTP 404. The browser's same-element complete check and initial cached status are outside the replay.",
     "animations › triggers enter animation via data-starting-style when mounting":
       "The load event reveals the same Image, and its starting state drives one React Native Animated opacity transition to completion. The HTML getAnimations inspection and actual device paint frames are outside the renderer.",
     "animations › applies data-ending-style before unmount":
@@ -310,9 +322,9 @@ const avatarResiduals = {
   },
   "fallback/AvatarFallback.test.tsx": {
     "keeps fallback mounted and image unmounted while the image is loading":
-      "The same fallback is visible and the one-point Image probe is hidden. React Native keeps that probe mounted to receive the load event.",
+      "The renderer retains the same fallback and mounts a hidden one-point Image probe. The iOS Fabric replay checks the fallback's accessibility and sampled pixels during a held network request. Literal DOM image absence remains browser coverage.",
     "regression › keeps only one of image or fallback mounted when switching to image":
-      "The renderer verifies the hidden probe becomes the visible Image and the fallback unmounts after load. It does not exercise a competing CSS fallback exit animation.",
+      "The renderer checks removal of the fallback host on load. The iOS Fabric replay measures the switch with a fallback host configured for a two-second native exit, plus a deliberately retained exit control. CSS animation and display frames between samples remain open.",
   },
 };
 

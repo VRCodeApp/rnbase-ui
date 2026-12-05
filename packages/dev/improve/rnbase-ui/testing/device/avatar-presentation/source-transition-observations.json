@@ -1,0 +1,1479 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "files": {
+      "src/avatar/fallback/AvatarFallback.test.tsx": {
+        "lines": [204, 244],
+        "sha256": "176b2309ffb83dd1669304514d1668db019454ef7794bb5011b757bce61c7d52"
+      },
+      "src/avatar/image/AvatarImage.test.tsx": {
+        "lines": [797],
+        "sha256": "7f9ca4fbbf7326ec9c1a1e8f73e041898c429c0f4dff49351678f1e6d991de54"
+      }
+    }
+  },
+  "device": {
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "sourceCommit": "a39d41201be1b4b0edae0c2b49cdd3c124adc54c",
+  "packages": {
+    "react": "df66748b8131b76652efbd81ead2749c817273a54cb4d7c316002d509700d3c1",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "cases": {
+    "replace": {
+      "initialHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 10
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 11
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "ms": 19
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/initial.png?run=1796444978043-1-replace",
+          "width": 96,
+          "height": 96,
+          "ms": 28
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 29
+        },
+        {
+          "phase": "fallback-removed",
+          "ms": 33
+        },
+        {
+          "phase": "change",
+          "ms": 5480
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 5484
+        },
+        {
+          "phase": "fallback-mounted",
+          "ms": 5489
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "ms": 5490
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/replace.png?run=1796444978043-1-replace",
+          "width": 96,
+          "height": 96,
+          "ms": 6467
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 6468
+        }
+      ],
+      "requests": [
+        {
+          "path": "/initial.png?run=1796444978043-1-replace",
+          "phase": "request",
+          "at": 1796444996.3989792
+        },
+        {
+          "path": "/initial.png?run=1796444978043-1-replace",
+          "phase": "response",
+          "at": 1796444996.3989818
+        },
+        {
+          "path": "/replace.png?run=1796444978043-1-replace",
+          "phase": "request",
+          "at": 1796445001.874222
+        },
+        {
+          "path": "/replace.png?run=1796444978043-1-replace",
+          "phase": "response",
+          "at": 1796445002.849492
+        }
+      ],
+      "frameCounts": {
+        "fallback": 59,
+        "image": 105,
+        "overlap": 0,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 77,
+        "time": 1.268333,
+        "tile": "image",
+        "tileRGB": [34, 97, 232],
+        "leftTile": "image",
+        "leftTileRGB": [34, 97, 232],
+        "centerTileRGB": [34, 97, 232],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "image",
+        "clock": 119
+      },
+      "firstAfterChange": {
+        "frame": 78,
+        "time": 1.286667,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 123
+      },
+      "last": {
+        "frame": 241,
+        "time": 4.001667,
+        "tile": "replacement",
+        "tileRGB": [138, 90, 244],
+        "leftTile": "waiting",
+        "leftTileRGB": [238, 244, 246],
+        "centerTileRGB": [138, 90, 244],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 50.5
+      },
+      "first": {
+        "fallback": {
+          "frame": 78,
+          "time": 1.286667,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 123
+        },
+        "image": {
+          "frame": 137,
+          "time": 2.281667,
+          "tile": "replacement",
+          "tileRGB": [138, 90, 244],
+          "leftTile": "waiting",
+          "leftTileRGB": [238, 244, 246],
+          "centerTileRGB": [138, 90, 244],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "waiting",
+          "clock": 119
+        },
+        "overlap": null,
+        "blank": null,
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 136,
+        "time": 2.251667,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 114.5
+      },
+      "maxSampleGapMs": 30,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "660508e3d2677328ccd193229d851f8059292d8da4d12589dabcc8a31752bbf3"
+    },
+    "fail": {
+      "initialHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 4
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 5
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "ms": 11
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/initial.png?run=1796444978043-2-fail",
+          "width": 96,
+          "height": 96,
+          "ms": 16
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 17
+        },
+        {
+          "phase": "fallback-removed",
+          "ms": 20
+        },
+        {
+          "phase": "change",
+          "ms": 3465
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 3469
+        },
+        {
+          "phase": "fallback-mounted",
+          "ms": 3473
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "ms": 3474
+        },
+        {
+          "phase": "image-error",
+          "ms": 4152
+        },
+        {
+          "phase": "status",
+          "status": "error",
+          "ms": 4153
+        }
+      ],
+      "requests": [
+        {
+          "path": "/initial.png?run=1796444978043-2-fail",
+          "phase": "request",
+          "at": 1796445020.398012
+        },
+        {
+          "path": "/initial.png?run=1796444978043-2-fail",
+          "phase": "response",
+          "at": 1796445020.398012
+        },
+        {
+          "path": "/fail.png?run=1796444978043-2-fail",
+          "phase": "request",
+          "at": 1796445023.854998
+        },
+        {
+          "path": "/fail.png?run=1796444978043-2-fail",
+          "phase": "response",
+          "at": 1796445024.53415
+        }
+      ],
+      "frameCounts": {
+        "fallback": 95,
+        "image": 0,
+        "overlap": 0,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 50,
+        "time": 0.831667,
+        "tile": "image",
+        "tileRGB": [34, 97, 232],
+        "leftTile": "image",
+        "leftTileRGB": [34, 97, 232],
+        "centerTileRGB": [34, 97, 232],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "image",
+        "clock": 119
+      },
+      "firstAfterChange": {
+        "frame": 51,
+        "time": 0.85,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 123
+      },
+      "last": {
+        "frame": 145,
+        "time": 2.416667,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 12
+      },
+      "first": {
+        "fallback": {
+          "frame": 51,
+          "time": 0.85,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 123
+        },
+        "image": null,
+        "overlap": null,
+        "blank": null,
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 50,
+        "time": 0.831667,
+        "tile": "image",
+        "tileRGB": [34, 97, 232],
+        "leftTile": "image",
+        "leftTileRGB": [34, 97, 232],
+        "centerTileRGB": [34, 97, 232],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "image",
+        "clock": 119
+      },
+      "maxSampleGapMs": 18.33,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "c0f06523a8eace9f50c35ec94e8fa8f2ed43d241fa285a3cc034fb0c73f28b7d"
+    },
+    "stock": {
+      "initialHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 4
+        },
+        {
+          "phase": "status",
+          "status": "error",
+          "ms": 4
+        },
+        {
+          "phase": "change",
+          "ms": 3115
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 3119
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "ms": 3123
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/reveal.png?run=1796444978043-3-stock",
+          "width": 3,
+          "height": 3,
+          "ms": 3631
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 3633
+        }
+      ],
+      "requests": [
+        {
+          "path": "/reveal.png?run=1796444978043-3-stock",
+          "phase": "request",
+          "at": 1796445040.638352
+        },
+        {
+          "path": "/reveal.png?run=1796444978043-3-stock",
+          "phase": "response",
+          "at": 1796445041.1454499
+        }
+      ],
+      "frameCounts": {
+        "fallback": 31,
+        "image": 41,
+        "overlap": 0,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 46,
+        "time": 0.763333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "fallback-marker",
+        "clock": 29
+      },
+      "firstAfterChange": {
+        "frame": 47,
+        "time": 0.78,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 33.5
+      },
+      "last": {
+        "frame": 118,
+        "time": 1.963333,
+        "tile": "image",
+        "tileRGB": [37, 100, 239],
+        "leftTile": "waiting",
+        "leftTileRGB": [236, 242, 246],
+        "centerTileRGB": [87, 135, 238],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 80
+      },
+      "first": {
+        "fallback": {
+          "frame": 47,
+          "time": 0.78,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 33.5
+        },
+        "image": {
+          "frame": 78,
+          "time": 1.303333,
+          "tile": "image",
+          "tileRGB": [37, 100, 239],
+          "leftTile": "waiting",
+          "leftTileRGB": [236, 242, 246],
+          "centerTileRGB": [86, 135, 238],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "waiting",
+          "clock": 165.5
+        },
+        "overlap": null,
+        "blank": null,
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 77,
+        "time": 1.28,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 161.5
+      },
+      "maxSampleGapMs": 23.33,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "b7d5fc2b0567058c4574b517dd17a49419c3e7050fe38917728384cfda47bbe4"
+    },
+    "exit": {
+      "initialHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 7
+        },
+        {
+          "phase": "status",
+          "status": "error",
+          "ms": 8
+        },
+        {
+          "phase": "change",
+          "ms": 2115
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 2118
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "ms": 2123
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/reveal.png?run=1796444978043-4-exit",
+          "width": 3,
+          "height": 3,
+          "ms": 2510
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 2512
+        }
+      ],
+      "requests": [
+        {
+          "path": "/reveal.png?run=1796444978043-4-exit",
+          "phase": "request",
+          "at": 1796445052.8717089
+        },
+        {
+          "path": "/reveal.png?run=1796444978043-4-exit",
+          "phase": "response",
+          "at": 1796445053.2588449
+        }
+      ],
+      "frameCounts": {
+        "fallback": 24,
+        "image": 25,
+        "overlap": 0,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 40,
+        "time": 0.658333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "fallback-marker",
+        "clock": 29
+      },
+      "firstAfterChange": {
+        "frame": 41,
+        "time": 0.675,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 33.5
+      },
+      "last": {
+        "frame": 89,
+        "time": 1.475,
+        "tile": "image",
+        "tileRGB": [37, 100, 239],
+        "leftTile": "waiting",
+        "leftTileRGB": [236, 242, 246],
+        "centerTileRGB": [87, 135, 238],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 238
+      },
+      "first": {
+        "fallback": {
+          "frame": 41,
+          "time": 0.675,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 33.5
+        },
+        "image": {
+          "frame": 65,
+          "time": 1.083333,
+          "tile": "image",
+          "tileRGB": [37, 100, 239],
+          "leftTile": "waiting",
+          "leftTileRGB": [236, 242, 246],
+          "centerTileRGB": [87, 135, 238],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "waiting",
+          "clock": 136
+        },
+        "overlap": null,
+        "blank": null,
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 64,
+        "time": 1.058333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 131.5
+      },
+      "maxSampleGapMs": 25,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "8780587d4fcf2aba5b61790e4c3ec2ad2c7f5e443f06848d20cc86e3b6627a5d"
+    },
+    "overlap-control": {
+      "initialHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 4
+        },
+        {
+          "phase": "status",
+          "status": "error",
+          "ms": 5
+        },
+        {
+          "phase": "change",
+          "ms": 2331
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 2335
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "ms": 2340
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/reveal.png?run=1796444978043-5-overlap-control",
+          "width": 3,
+          "height": 3,
+          "ms": 2744
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 2746
+        }
+      ],
+      "requests": [
+        {
+          "path": "/reveal.png?run=1796444978043-5-overlap-control",
+          "phase": "request",
+          "at": 1796445057.5888991
+        },
+        {
+          "path": "/reveal.png?run=1796444978043-5-overlap-control",
+          "phase": "response",
+          "at": 1796445057.992286
+        }
+      ],
+      "frameCounts": {
+        "fallback": 25,
+        "image": 25,
+        "overlap": 25,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 43,
+        "time": 0.711667,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "fallback-marker",
+        "clock": 84.5
+      },
+      "firstAfterChange": {
+        "frame": 44,
+        "time": 0.728333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 89
+      },
+      "last": {
+        "frame": 93,
+        "time": 1.546667,
+        "tile": "image",
+        "tileRGB": [37, 100, 239],
+        "leftTile": "pink",
+        "leftTileRGB": [239, 80, 109],
+        "centerTileRGB": [89, 94, 204],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 42
+      },
+      "first": {
+        "fallback": {
+          "frame": 44,
+          "time": 0.728333,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 89
+        },
+        "image": {
+          "frame": 69,
+          "time": 1.153333,
+          "tile": "image",
+          "tileRGB": [37, 100, 239],
+          "leftTile": "pink",
+          "leftTileRGB": [239, 62, 95],
+          "centerTileRGB": [88, 89, 200],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 195.5
+        },
+        "overlap": {
+          "frame": 69,
+          "time": 1.153333,
+          "tile": "image",
+          "tileRGB": [37, 100, 239],
+          "leftTile": "pink",
+          "leftTileRGB": [239, 62, 95],
+          "centerTileRGB": [88, 89, 200],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 195.5
+        },
+        "blank": null,
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 68,
+        "time": 1.128333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 191
+      },
+      "maxSampleGapMs": 25,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "d31ef7e68c5b5e8815f64f26832344eb1a41929966ae9cea6bffb5b76051706a"
+    },
+    "blank-control": {
+      "initialHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": null
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "lifecycle": [
+        {
+          "phase": "fallback-mounted",
+          "ms": 4
+        },
+        {
+          "phase": "status",
+          "status": "error",
+          "ms": 4
+        },
+        {
+          "phase": "change",
+          "ms": 2415
+        },
+        {
+          "phase": "status",
+          "status": "loading",
+          "ms": 2418
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "ms": 2424
+        },
+        {
+          "phase": "image-load",
+          "uri": "http://127.0.0.1:18987/reveal.png?run=1796444978043-6-blank-control",
+          "width": 3,
+          "height": 3,
+          "ms": 2916
+        },
+        {
+          "phase": "status",
+          "status": "loaded",
+          "ms": 2918
+        },
+        {
+          "phase": "fallback-removed",
+          "ms": 2920
+        },
+        {
+          "phase": "image-layout",
+          "x": 0,
+          "y": 0,
+          "width": 96,
+          "height": 96,
+          "ms": 2922
+        }
+      ],
+      "requests": [
+        {
+          "path": "/reveal.png?run=1796444978043-6-blank-control",
+          "phase": "request",
+          "at": 1796445063.4048991
+        },
+        {
+          "path": "/reveal.png?run=1796444978043-6-blank-control",
+          "phase": "response",
+          "at": 1796445063.8965042
+        }
+      ],
+      "frameCounts": {
+        "fallback": 30,
+        "image": 44,
+        "overlap": 0,
+        "blank": 15,
+        "previousImage": 0
+      },
+      "lastBeforeChange": {
+        "frame": 40,
+        "time": 0.661667,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "waiting",
+        "commitRGB": [238, 244, 246],
+        "statusMarker": "waiting",
+        "fallbackMarker": "fallback-marker",
+        "clock": 106
+      },
+      "firstAfterChange": {
+        "frame": 41,
+        "time": 0.678333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 110
+      },
+      "last": {
+        "frame": 129,
+        "time": 2.145,
+        "tile": "image",
+        "tileRGB": [37, 100, 239],
+        "leftTile": "waiting",
+        "leftTileRGB": [236, 242, 246],
+        "centerTileRGB": [87, 135, 238],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 229.5
+      },
+      "first": {
+        "fallback": {
+          "frame": 41,
+          "time": 0.678333,
+          "tile": "pink",
+          "tileRGB": [243, 61, 93],
+          "leftTile": "pink",
+          "leftTileRGB": [243, 61, 93],
+          "centerTileRGB": [243, 61, 93],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "fallback-marker",
+          "clock": 110
+        },
+        "image": {
+          "frame": 86,
+          "time": 1.436667,
+          "tile": "image",
+          "tileRGB": [37, 100, 239],
+          "leftTile": "waiting",
+          "leftTileRGB": [236, 242, 246],
+          "centerTileRGB": [86, 135, 238],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "waiting",
+          "clock": 46
+        },
+        "overlap": null,
+        "blank": {
+          "frame": 71,
+          "time": 1.178333,
+          "tile": "waiting",
+          "tileRGB": [238, 244, 246],
+          "leftTile": "waiting",
+          "leftTileRGB": [238, 244, 246],
+          "centerTileRGB": [238, 244, 246],
+          "commit": "live",
+          "commitRGB": [20, 161, 72],
+          "statusMarker": "live",
+          "fallbackMarker": "waiting",
+          "clock": 238
+        },
+        "previousImage": null
+      },
+      "previousAtHandoff": {
+        "frame": 85,
+        "time": 1.411667,
+        "tile": "waiting",
+        "tileRGB": [238, 244, 246],
+        "leftTile": "waiting",
+        "leftTileRGB": [238, 244, 246],
+        "centerTileRGB": [238, 244, 246],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 42
+      },
+      "maxSampleGapMs": 25,
+      "recordingBackend": "simctl recordVideo",
+      "videoSha256": "ecfc9f42c266d7b21ebdb64ec1471a589b55ca289e4b7f1ded5c4bc820b33593"
+    }
+  },
+  "reactNative": "0.88.1",
+  "images": {
+    "/initial.png": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+    "/reveal.png": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+    "/replace.png": "38d6f58b07f69156c859e3399f276ce461430bb87a82e63fc803a97584ff1e5d"
+  },
+  "metro": {
+    "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8087/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+      "avatar/image/AvatarImage.native.js": "b421dca7072aa1258483ec6378c9f64212cd67aa8745cd123a3238a2b3620427",
+      "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+      "avatar/root/AvatarRoot.native.js": "b3056a6f14916d397880785e17dd8b128b4b0c88f52d6edca5d94eb734ecdf36",
+      "rn-host.native.js": "276c2875a36cab1bd02319d46f1b11d0e3059d8457885c51ac795fc24c3e0b46",
+      "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+    },
+    "fixtureSha256": "1d6d58faf2f0f40a75d5b3a578cf19151ad27ea8c4b8e2e9d2becd266870e67c"
+  },
+  "repeat": {
+    "initialHosts": {
+      "fallback": null,
+      "image": "Avatar image"
+    },
+    "pendingHosts": {
+      "fallback": "Avatar fallback",
+      "image": null
+    },
+    "finalHosts": {
+      "fallback": null,
+      "image": "Avatar image"
+    },
+    "lifecycle": [
+      {
+        "phase": "fallback-mounted",
+        "ms": 9
+      },
+      {
+        "phase": "status",
+        "status": "loading",
+        "ms": 9
+      },
+      {
+        "phase": "image-layout",
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 96,
+        "ms": 17
+      },
+      {
+        "phase": "image-load",
+        "uri": "http://127.0.0.1:18987/initial.png?run=1796445088698-1-replace",
+        "width": 96,
+        "height": 96,
+        "ms": 27
+      },
+      {
+        "phase": "status",
+        "status": "loaded",
+        "ms": 28
+      },
+      {
+        "phase": "fallback-removed",
+        "ms": 31
+      },
+      {
+        "phase": "change",
+        "ms": 1847
+      },
+      {
+        "phase": "status",
+        "status": "loading",
+        "ms": 1851
+      },
+      {
+        "phase": "fallback-mounted",
+        "ms": 1854
+      },
+      {
+        "phase": "image-layout",
+        "x": 0,
+        "y": 0,
+        "width": 96,
+        "height": 96,
+        "ms": 1855
+      },
+      {
+        "phase": "image-load",
+        "uri": "http://127.0.0.1:18987/replace.png?run=1796445088698-1-replace",
+        "width": 96,
+        "height": 96,
+        "ms": 2210
+      },
+      {
+        "phase": "status",
+        "status": "loaded",
+        "ms": 2211
+      }
+    ],
+    "requests": [
+      {
+        "path": "/initial.png?run=1796445088698-1-replace",
+        "phase": "request",
+        "at": 1796445113.07989
+      },
+      {
+        "path": "/initial.png?run=1796445088698-1-replace",
+        "phase": "response",
+        "at": 1796445113.079892
+      },
+      {
+        "path": "/replace.png?run=1796445088698-1-replace",
+        "phase": "request",
+        "at": 1796445114.9203641
+      },
+      {
+        "path": "/replace.png?run=1796445088698-1-replace",
+        "phase": "response",
+        "at": 1796445115.2746618
+      }
+    ],
+    "frameCounts": {
+      "fallback": 22,
+      "image": 24,
+      "overlap": 0,
+      "blank": 0,
+      "previousImage": 0
+    },
+    "lastBeforeChange": {
+      "frame": 33,
+      "time": 0.541667,
+      "tile": "image",
+      "tileRGB": [34, 97, 232],
+      "leftTile": "image",
+      "leftTileRGB": [34, 97, 232],
+      "centerTileRGB": [34, 97, 232],
+      "commit": "waiting",
+      "commitRGB": [238, 244, 246],
+      "statusMarker": "waiting",
+      "fallbackMarker": "image",
+      "clock": 208
+    },
+    "firstAfterChange": {
+      "frame": 34,
+      "time": 0.558333,
+      "tile": "pink",
+      "tileRGB": [243, 61, 93],
+      "leftTile": "pink",
+      "leftTileRGB": [243, 61, 93],
+      "centerTileRGB": [243, 61, 93],
+      "commit": "live",
+      "commitRGB": [20, 161, 72],
+      "statusMarker": "live",
+      "fallbackMarker": "fallback-marker",
+      "clock": 212.5
+    },
+    "last": {
+      "frame": 79,
+      "time": 1.308333,
+      "tile": "replacement",
+      "tileRGB": [138, 90, 244],
+      "leftTile": "waiting",
+      "leftTileRGB": [238, 244, 246],
+      "centerTileRGB": [138, 90, 244],
+      "commit": "live",
+      "commitRGB": [20, 161, 72],
+      "statusMarker": "live",
+      "fallbackMarker": "waiting",
+      "clock": 148.5
+    },
+    "first": {
+      "fallback": {
+        "frame": 34,
+        "time": 0.558333,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 212.5
+      },
+      "image": {
+        "frame": 56,
+        "time": 0.935,
+        "tile": "replacement",
+        "tileRGB": [138, 90, 244],
+        "leftTile": "waiting",
+        "leftTileRGB": [238, 244, 246],
+        "centerTileRGB": [138, 90, 244],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 50.5
+      },
+      "overlap": null,
+      "blank": null,
+      "previousImage": null
+    },
+    "previousAtHandoff": {
+      "frame": 55,
+      "time": 0.908333,
+      "tile": "pink",
+      "tileRGB": [243, 61, 93],
+      "leftTile": "pink",
+      "leftTileRGB": [243, 61, 93],
+      "centerTileRGB": [243, 61, 93],
+      "commit": "live",
+      "commitRGB": [20, 161, 72],
+      "statusMarker": "live",
+      "fallbackMarker": "fallback-marker",
+      "clock": 46
+    },
+    "maxSampleGapMs": 26.67,
+    "recordingBackend": "simctl recordVideo",
+    "videoSha256": "0e41206c7e4e99e3407159ce4b8d84be34b141f6de28bf52a4474d4a76f460d2"
+  },
+  "baseline": {
+    "sourceCommit": "914f8f946de5c46453e28c0ccc1a019f27608d93",
+    "packages": {
+      "react": "c0946f8f13157048026c252275f80797129ba637b39d14b26a8a35fdc6a09c8f",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "metro": {
+      "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "sourceMap": "http://127.0.0.1:8087/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+      "modules": {
+        "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+        "avatar/image/AvatarImage.native.js": "2720b24a85b77bc8d29a21b28d370501cfdb4456e628dc46af66fd282dda9b56",
+        "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+        "avatar/root/AvatarRoot.native.js": "b3056a6f14916d397880785e17dd8b128b4b0c88f52d6edca5d94eb734ecdf36",
+        "rn-host.native.js": "276c2875a36cab1bd02319d46f1b11d0e3059d8457885c51ac795fc24c3e0b46",
+        "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+      },
+      "fixtureSha256": "b947c70fa0be7c8f88867e32149e68dcf8925b001bd217bf68f27baf9fd26db0"
+    },
+    "replace": {
+      "videoSha256": "533d85cd12e9e9fcd9135a75c188c8e3d165938f016b938788f5dc93f4f96baa",
+      "frameCounts": {
+        "fallback": 87,
+        "image": 134,
+        "overlap": 1,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": "Avatar image"
+      },
+      "finalHosts": {
+        "fallback": null,
+        "image": "Avatar image"
+      },
+      "requests": [
+        {
+          "path": "/initial.png?run=1796444212828-5-replace",
+          "phase": "request",
+          "at": 1796444383.805262
+        },
+        {
+          "path": "/initial.png?run=1796444212828-5-replace",
+          "phase": "response",
+          "at": 1796444383.805263
+        },
+        {
+          "path": "/replace.png?run=1796444212828-5-replace",
+          "phase": "request",
+          "at": 1796444409.985974
+        },
+        {
+          "path": "/replace.png?run=1796444212828-5-replace",
+          "phase": "response",
+          "at": 1796444411.4392052
+        }
+      ],
+      "before": {
+        "frame": 1406,
+        "time": 23.395,
+        "tile": "pink",
+        "tileRGB": [243, 61, 93],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [243, 61, 93],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 161.5
+      },
+      "overlap": {
+        "frame": 1407,
+        "time": 23.423333,
+        "tile": "replacement",
+        "tileRGB": [138, 90, 244],
+        "leftTile": "pink",
+        "leftTileRGB": [243, 61, 93],
+        "centerTileRGB": [138, 90, 244],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "fallback-marker",
+        "clock": 165.5
+      },
+      "after": {
+        "frame": 1408,
+        "time": 23.426667,
+        "tile": "replacement",
+        "tileRGB": [138, 90, 244],
+        "leftTile": "waiting",
+        "leftTileRGB": [238, 244, 246],
+        "centerTileRGB": [138, 90, 244],
+        "commit": "live",
+        "commitRGB": [20, 161, 72],
+        "statusMarker": "live",
+        "fallbackMarker": "waiting",
+        "clock": 170
+      }
+    },
+    "fail": {
+      "videoSha256": "192a398bd0f5d0a7aa1dc7de250d481d81b38b9612850310536536ef04162058",
+      "frameCounts": {
+        "fallback": 258,
+        "image": 0,
+        "overlap": 0,
+        "blank": 0,
+        "previousImage": 0
+      },
+      "pendingHosts": {
+        "fallback": "Avatar fallback",
+        "image": "Avatar image"
+      },
+      "finalHosts": {
+        "fallback": "Avatar fallback",
+        "image": "Avatar image"
+      },
+      "requests": [
+        {
+          "path": "/initial.png?run=1796444212828-6-fail",
+          "phase": "request",
+          "at": 1796444446.62113
+        },
+        {
+          "path": "/initial.png?run=1796444212828-6-fail",
+          "phase": "response",
+          "at": 1796444446.62113
+        },
+        {
+          "path": "/fail.png?run=1796444212828-6-fail",
+          "phase": "request",
+          "at": 1796444453.050076
+        },
+        {
+          "path": "/fail.png?run=1796444212828-6-fail",
+          "phase": "response",
+          "at": 1796444454.58406
+        }
+      ]
+    }
+  }
+}

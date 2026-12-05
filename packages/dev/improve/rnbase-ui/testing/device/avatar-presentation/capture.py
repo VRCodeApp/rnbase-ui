@@ -33,6 +33,7 @@ COLORS = {
     "waiting": (241, 245, 249),
     "pink": (244, 63, 94),
     "image": (37, 99, 235),
+    "replacement": (139, 92, 246),
     "live": (22, 163, 74),
     "control-pink": (162, 28, 175),
     "loaded-status": (234, 88, 12),
@@ -228,7 +229,7 @@ class AndroidAvatarReplay(AvatarReplay):
         return json.loads(result.stdout)["data"]
 
 
-def analyze_video(video, trace):
+def read_video_frames(video, trace, alpha=False):
     probe = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v:0", "-show_frames", "-show_streams",
         "-show_entries", "stream=width,height:frame=best_effort_timestamp_time", "-of", "json", str(video)
@@ -263,7 +264,6 @@ def analyze_video(video, trace):
     clock = layout["clock"]
     x0 = round(clock["x"] - left)
     center = round(clock["y"] + clock["height"] / 2 - top)
-    alpha = trace["mode"].endswith("alpha")
     frames = []
     for n, sample in enumerate(probe["frames"]):
         frame = memoryview(pixels)[n * size:(n + 1) * size]
@@ -283,6 +283,11 @@ def analyze_video(video, trace):
                        "statusMarker": classify(status_marker),
                        "fallbackMarker": classify(fallback_marker),
                        "clock": round(sum(indices) / len(indices) - x0, 1) if indices else None})
+    return frames
+
+
+def analyze_video(video, trace):
+    frames = read_video_frames(video, trace, alpha=trace["mode"].endswith("alpha"))
     before = next((frame["frame"] for frame in frames if frame["commit"] in ("live", "control-pink", "image")), None)
     require(before is not None and before > 0, "The recording missed the transition from idle")
     blue = next((frame["frame"] for frame in frames[before:] if frame["tile"] == "image"), None)

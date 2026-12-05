@@ -162,6 +162,127 @@ function avatarEvidence(upstreamCommit) {
   };
 }
 
+function avatarTransitionEvidence(upstreamCommit) {
+  const identity = `${avatar}/source-transition-observations.json`;
+  const { sourceCommit, upstream, reactNative, packages, metro, cases, repeat, baseline } =
+    read(identity);
+  const fallback = "src/avatar/fallback/AvatarFallback.test.tsx";
+  const image = "src/avatar/image/AvatarImage.test.tsx";
+  const declarations = [
+    {
+      file: fallback,
+      line: 204,
+      title:
+        "<Avatar.Fallback /> › keeps fallback mounted and image unmounted while the image is loading",
+      deviceSteps: ["stock"],
+      remaining: "The hidden one-point probe stays mounted to receive the native event.",
+    },
+    {
+      file: fallback,
+      line: 244,
+      title:
+        "<Avatar.Fallback /> › regression › keeps only one of image or fallback mounted when switching to image",
+      deviceSteps: ["exit", "overlap-control", "blank-control"],
+      remaining:
+        "The browser CSS exit selector and presentations between sampled frames remain outside the replay.",
+    },
+    {
+      file: image,
+      line: 797,
+      title:
+        "<Avatar.Image /> › prop: keepMounted › resets the status when the source changes to an unloaded one",
+      deviceSteps: ["replace", "fail"],
+      remaining:
+        "The browser uses synchronous complete and keeps the same HTML element. Native replaces its request host.",
+    },
+  ];
+  const sha256 = (value) => /^[0-9a-f]{64}$/.test(value);
+  const status = (step) =>
+    cases[step].lifecycle.filter(({ phase }) => phase === "status").map((event) => event.status);
+  const fallbackOnly = ({ fallback, image }) => fallback === "Avatar fallback" && image === null;
+  const imageOnly = ({ fallback, image }) => fallback === null && image === "Avatar image";
+  if (
+    upstream.commit !== upstreamCommit ||
+    reactNative !== "0.88.1" ||
+    !/^[0-9a-f]{40}$/.test(sourceCommit) ||
+    !/^[0-9a-f]{40}$/.test(baseline.sourceCommit) ||
+    baseline.sourceCommit === sourceCommit ||
+    baseline.replace.overlap.tile !== "replacement" ||
+    baseline.replace.overlap.leftTile !== "pink" ||
+    baseline.replace.overlap.fallbackMarker !== "fallback-marker" ||
+    baseline.fail.finalHosts.image !== "Avatar image" ||
+    ![packages.react, packages.utils, metro.fixtureSha256].every(sha256) ||
+    ![
+      "@exports/avatar/index.js",
+      "avatar/image/AvatarImage.native.js",
+      "avatar/fallback/AvatarFallback.js",
+      "avatar/root/AvatarRoot.native.js",
+      "avatar/root/AvatarRootContext.native.js",
+      "rn-host.native.js",
+    ].every((name) => sha256(metro.modules[name])) ||
+    !declarations.every(({ file, line }) => upstream.files[file].lines.includes(line)) ||
+    !Object.values(cases).every(
+      (trial) =>
+        sha256(trial.videoSha256) &&
+        trial.frameCounts.fallback > 0 &&
+        trial.maxSampleGapMs > 0 &&
+        fallbackOnly(trial.pendingHosts),
+    ) ||
+    cases["overlap-control"].frameCounts.overlap < 1 ||
+    cases["blank-control"].frameCounts.blank < 1 ||
+    !["stock", "exit"].every(
+      (step) =>
+        fallbackOnly(cases[step].initialHosts) &&
+        imageOnly(cases[step].finalHosts) &&
+        status(step).join(",") === "error,loading,loaded" &&
+        cases[step].lifecycle.some(
+          ({ phase, width, height }) => phase === "image-layout" && width === 1 && height === 1,
+        ),
+    ) ||
+    !["replace", "fail"].every(
+      (step) =>
+        imageOnly(cases[step].initialHosts) && cases[step].lastBeforeChange.tile === "image",
+    ) ||
+    status("replace").join(",") !== "loading,loaded,loading,loaded" ||
+    status("fail").join(",") !== "loading,loaded,loading,error" ||
+    repeat.videoSha256 === cases.replace.videoSha256 ||
+    !sha256(repeat.videoSha256) ||
+    !fallbackOnly(repeat.pendingHosts) ||
+    !imageOnly(repeat.finalHosts) ||
+    ![cases.replace, repeat].every(
+      (trial) =>
+        trial.previousAtHandoff.tile === "pink" && trial.first.image.leftTile === "waiting",
+    ) ||
+    ![cases.stock, cases.exit, cases.replace, cases.fail, repeat].every(
+      ({ frameCounts }) =>
+        frameCounts.overlap === 0 && frameCounts.blank === 0 && frameCounts.previousImage === 0,
+    ) ||
+    !imageOnly(cases.replace.finalHosts) ||
+    !fallbackOnly(cases.fail.finalHosts)
+  ) {
+    throw new Error(`Invalid iOS Avatar source transition evidence in ${identity}`);
+  }
+  return declarations.map(({ file, line, title, deviceSteps, remaining }) => ({
+    file,
+    line,
+    title,
+    rendererStatus: "dedicated-partial",
+    nativeFile: "avatar.native.test.tsx",
+    fixture: {
+      id: `ios-avatar-source-transition-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit,
+      identity,
+      deviceSteps,
+      remaining: [
+        remaining,
+        "Other native platforms and accessibility-service delivery remain open.",
+      ],
+    },
+  }));
+}
+
 function comboboxCaretEvidence(upstreamCommit) {
   const file = "src/combobox/input/ComboboxInput.test.tsx";
   const identity = "../device/combobox-android-overflow/viewport-observations.json";
@@ -377,6 +498,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
   });
   deviceCases.push(
     avatarEvidence(upstreamCommit),
+    ...avatarTransitionEvidence(upstreamCommit),
     ...comboboxCaretEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );
