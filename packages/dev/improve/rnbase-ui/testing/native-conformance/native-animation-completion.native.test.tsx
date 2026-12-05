@@ -1,8 +1,11 @@
 import * as React from "react";
 import { Checkbox } from "@rnbase-ui/react/checkbox";
 import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { useStableCallback } from "@rnbase-ui/utils/useStableCallback";
 import { act, render, screen } from "@testing-library/react-native";
 import { Animated, View, type ViewProps } from "react-native";
 import { nativeClock } from "#overlay-fixture";
@@ -25,6 +28,11 @@ type UseNativeAnimation = (
 const { useNativeAnimation } = jest.requireActual<{ useNativeAnimation: UseNativeAnimation }>(
   "../../../../../../npm/@rnbase-ui/react/dist/native/internals/useNativeAnimation.native.js",
 );
+const { useAnimationsFinished } = jest.requireActual<{
+  useAnimationsFinished: (
+    ref: React.RefObject<Host | null>,
+  ) => (complete: () => void, signal: AbortSignal) => void;
+}>("../../../../../../npm/@rnbase-ui/react/dist/native/internals/useAnimationsFinished.js");
 const hidden = { includeHiddenElements: true };
 
 function motion(
@@ -503,6 +511,13 @@ describe("native animation completion", () => {
     events.length = 0;
     await nativeClock.tickAsync(48);
     if (duration === 32) {
+      // Run the pinned assertion against the baseline and against experimental archives.
+      if (process.env.RNBASE_ANIMATION_EXPECT_COMMITTED_REOPEN === "1") {
+        expect(events).not.toContain("second completion saw open: false");
+        expect(events).toContain("commit: true, true");
+        expect(screen.getByTestId("second")).toBe(host);
+        return;
+      }
       expect(events).toEqual([
         "first Animated end",
         "first completion",
@@ -523,6 +538,324 @@ describe("native animation completion", () => {
       await nativeClock.tickAsync(duration);
       expect(second.ended.mock.calls).toEqual([[false]]);
       expect(screen.getByTestId("second")).toBe(host);
+    }
+  });
+
+  it("completes a unique synchronous default animation inline exactly once", async () => {
+    const events: string[] = [];
+    const stop = jest.fn();
+    const opacity = new Animated.Value(1);
+    const animation: NativeAnimation = (finish) => {
+      events.push("start");
+      finish();
+      events.push("returned");
+      finish();
+      return stop;
+    };
+    const tree = await render(
+      <OwnedHost
+        id="unique"
+        opacity={opacity}
+        animation={animation}
+        complete={() => events.push("finish")}
+      />,
+    );
+    expect(events).toEqual(["start", "finish", "returned"]);
+    await tree.unmount();
+    expect(stop).not.toHaveBeenCalled();
+    expect(events).toEqual(["start", "finish", "returned"]);
+  });
+
+  it("finishes the sibling if the first completion unmounts its owner in the same root", async () => {
+    const opacity = new Animated.Value(1);
+    const completions: Array<() => void> = [];
+    const finished = jest.fn<void, [string]>();
+    const animations = [0, 1].map((index): NativeAnimation => (finish) => {
+      completions[index] = finish;
+    });
+    function Pair() {
+      const [firstMounted, setFirstMounted] = React.useState(true);
+      return (
+        <>
+          {firstMounted && (
+            <OwnedHost
+              id="first"
+              opacity={opacity}
+              animation={animations[0]}
+              complete={() => {
+                finished("first");
+                setFirstMounted(false);
+              }}
+            />
+          )}
+          <OwnedHost
+            id="second"
+            opacity={opacity}
+            animation={animations[1]}
+            complete={() => finished("second")}
+          />
+        </>
+      );
+    }
+    await render(<Pair />);
+    await act(() => {
+      completions[0]!();
+      completions[1]!();
+    });
+    expect(screen.queryByTestId("first")).toBeNull();
+    expect(screen.getByTestId("second")).toBeOnTheScreen();
+    expect(finished.mock.calls).toEqual([["first"], ["second"]]);
+    await act(() => completions[0]!());
+    expect(finished).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([false, true])("completes independent roots with batch mode %s", async (batch) => {
+    const opacity = new Animated.Value(1);
+    const finishes: Array<() => void> = [];
+    const complete = jest.fn<void, [number]>();
+    const trees = [];
+    for (const index of [0, 1]) {
+      const animation: NativeAnimation = (finish) => {
+        finishes[index] = finish;
+      };
+      trees.push(
+        await render(
+          <OwnedHost
+            id={`root-${index}`}
+            batch={batch}
+            opacity={opacity}
+            animation={animation}
+            complete={() => complete(index)}
+          />,
+        ),
+      );
+    }
+    let inlineCalls = 0;
+    await act(() => {
+      finishes[0]!();
+      finishes[1]!();
+      inlineCalls = complete.mock.calls.length;
+    });
+    expect(inlineCalls).toBe(batch ? 0 : 2);
+    expect(complete.mock.calls).toEqual([[0], [1]]);
+    await trees[0]!.unmount();
+    await act(() => finishes[0]!());
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(trees[1]!.getByTestId("root-1")).toBeOnTheScreen();
+  });
+
+  it("keeps the reopened public Field.Error host when sibling exits finish in the same frame", async () => {
+    const firstOpacity = new Animated.Value(1);
+    const secondOpacity = new Animated.Value(1);
+    const events: string[] = [];
+    let reopenSecond: () => void;
+    const first = motion(firstOpacity, 0, 32, (finished, complete) => {
+      if (finished) {
+        events.push("first end");
+        reopenSecond();
+        complete();
+      }
+    });
+    const exit = motion(secondOpacity, 0, 32, (finished, complete) => {
+      if (finished) {
+        events.push("second end");
+        complete();
+      }
+    });
+    const enter = motion(secondOpacity, 1, 32);
+    function Pair({ closing }: { closing: boolean }) {
+      const [reopened, setReopened] = React.useState(false);
+      React.useLayoutEffect(() => {
+        reopenSecond = () => setReopened(true);
+      }, []);
+      return (
+        <>
+          <Presence id="first-error" open={!closing} opacity={firstOpacity} onExit={first.run} />
+          <Presence
+            id="second-error"
+            open={!closing || reopened}
+            opacity={secondOpacity}
+            onExit={exit.run}
+            onEnter={enter.run}
+          />
+        </>
+      );
+    }
+    const tree = await render(<Pair closing={false} />);
+    const second = screen.getByTestId("second-error");
+    await tree.rerender(<Pair closing />);
+    expectEnding("first-error");
+    expect(expectEnding("second-error")).toBe(second);
+    await nativeClock.tickAsync(48);
+    expect(events).toEqual(["first end", "second end"]);
+    expect(screen.queryByTestId("first-error", hidden)).toBeNull();
+    expect(screen.getByTestId("second-error")).toBe(second);
+    expect(second).not.toHaveProp("data-ending-style");
+    await nativeClock.tickAsync(48);
+    expect(enter.ended.mock.calls).toEqual([[true]]);
+    expect(second).toHaveStyle({ opacity: 1 });
+  });
+
+  it.each([
+    { name: "with a same-frame reopen", duration: 32 },
+    { name: "with a reopen in an earlier turn", duration: 160 },
+    { name: "for a unique release", duration: null },
+  ])("reports public popup close completion $name", async ({ duration }) => {
+    const firstOpacity = new Animated.Value(1);
+    const popupOpacity = new Animated.Value(1);
+    const first = motion(firstOpacity, 0, 32);
+    const exit = motion(popupOpacity, 0, duration ?? 160);
+    const onComplete = jest.fn<void, [boolean]>();
+    const actions = React.createRef<Popover.Root.Actions>();
+    const popupRef = React.createRef<React.ComponentRef<typeof Popover.Popup>>();
+    const release = () => actions.current!.unmount();
+
+    function ExitSurface({ host, ending }: { host: ViewProps; ending: boolean }) {
+      React.useLayoutEffect(() => {
+        if (ending) return exit.run(release);
+        return undefined;
+      }, [ending]);
+      return <Surface host={host} opacity={popupOpacity} />;
+    }
+    function Pair() {
+      const [open, setOpen] = React.useState(true);
+      return (
+        <PortalHost>
+          <OwnedHost
+            id="first"
+            opacity={firstOpacity}
+            animation={!open && duration !== null ? first.run : undefined}
+            complete={() => setOpen(true)}
+          />
+          <Popover.Root
+            actionsRef={actions}
+            open={open}
+            onOpenChange={(next, details) => {
+              if (!next) details.preventUnmountOnClose();
+              setOpen(next);
+            }}
+            onOpenChangeComplete={onComplete}
+          >
+            <Popover.Trigger testID="trigger" />
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup
+                  ref={popupRef}
+                  testID="popup"
+                  render={(host, state) => (
+                    <ExitSurface host={host} ending={state.transitionStatus === "ending"} />
+                  )}
+                />
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </PortalHost>
+      );
+    }
+    await render(<Pair />);
+    const popup = screen.getByTestId("popup");
+    const initialHost = popupRef.current;
+    expect(initialHost).not.toBeNull();
+    onComplete.mockClear();
+    await act(() => actions.current!.close());
+    expect(expectEnding("popup")).toBe(popup);
+    if (duration === null) {
+      let inlineCallbacks: [boolean][] = [];
+      await act(() => {
+        release();
+        inlineCallbacks = [...onComplete.mock.calls];
+      });
+      expect(screen.queryByTestId("popup", hidden)).toBeNull();
+      expect(onComplete.mock.calls).toEqual([[false]]);
+      expect(inlineCallbacks).toEqual([[false]]);
+      return;
+    }
+    await nativeClock.tickAsync(48);
+    expect(first.ended.mock.calls).toEqual([[true]]);
+    expect(exit.ended.mock.calls).toEqual(duration === 32 ? [[true]] : []);
+    const reopened = screen.getByTestId("popup");
+    const observation = {
+      sameHost: popupRef.current === initialHost,
+      sameInstance: reopened === popup,
+      callbacks: [...onComplete.mock.calls],
+    };
+    await nativeClock.tickAsync(192);
+    expect(screen.getByTestId("popup")).toBe(reopened);
+    expect(reopened).not.toHaveProp("data-ending-style");
+    expect(exit.cleanUp).toHaveBeenCalledTimes(1);
+    expect(exit.ended.mock.calls).toEqual([[true]]);
+    expect(onComplete.mock.calls).toEqual(observation.callbacks);
+    const staleRelease =
+      duration === 32 && process.env.RNBASE_ANIMATION_EXPECT_COMMITTED_REOPEN !== "1";
+    expect(observation).toEqual({
+      sameHost: !staleRelease,
+      sameInstance: !staleRelease,
+      callbacks: staleRelease ? [[false], [true]] : [[true]],
+    });
+  });
+
+  it("keeps the native discovery shim inline for the old animation scope", async () => {
+    const deferred = [0, 1].map(() => {
+      let finish!: () => void;
+      const finished = new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return { finish, getAnimations: jest.fn(() => [{ finished }]) };
+    });
+    const secondClosed = jest.fn();
+    const settings = globalThis as { BASE_UI_ANIMATIONS_DISABLED?: boolean | undefined };
+    const previousAnimationsDisabled = settings.BASE_UI_ANIMATIONS_DISABLED;
+    settings.BASE_UI_ANIMATIONS_DISABLED = false;
+
+    function Popup({
+      index,
+      open,
+      onClosed,
+    }: {
+      index: number;
+      open: boolean;
+      onClosed: () => void;
+    }) {
+      const ref = React.useRef<Host>(null);
+      const run = useAnimationsFinished(ref);
+      const complete = useStableCallback(() => {
+        if (!open) onClosed();
+      });
+      React.useLayoutEffect(() => {
+        if (ref.current)
+          Object.assign(ref.current, {
+            getAnimations: deferred[index]!.getAnimations,
+            getRootNode: () => ref.current,
+          });
+      }, [index]);
+      React.useEffect(() => {
+        const lifetime = new AbortController();
+        run(complete, lifetime.signal);
+        return () => lifetime.abort();
+      }, [complete, open, run]);
+      return <View ref={ref} />;
+    }
+    function Pair() {
+      const [secondOpen, setSecondOpen] = React.useState(false);
+      return (
+        <>
+          <Popup index={0} open={false} onClosed={() => setSecondOpen(true)} />
+          <Popup index={1} open={secondOpen} onClosed={secondClosed} />
+        </>
+      );
+    }
+    try {
+      await render(<Pair />);
+      await nativeClock.tickAsync(32);
+      expect(deferred.every(({ getAnimations }) => getAnimations.mock.calls.length > 0)).toBe(true);
+      expect(secondClosed).not.toHaveBeenCalled();
+      await act(async () => {
+        deferred.forEach(({ finish }) => finish());
+        await Promise.resolve();
+      });
+      expect(secondClosed).toHaveBeenCalledTimes(1);
+    } finally {
+      settings.BASE_UI_ANIMATIONS_DISABLED = previousAnimationsDisabled;
     }
   });
 

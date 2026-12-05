@@ -1568,7 +1568,7 @@ const nativeAnimationCases = new Map([
       declaration: "default callbacks $name",
       titles: ["default callbacks run inline in a shared animation turn"],
       remaining:
-        "Default native callbacks run inline, and React can commit them together. The same-turn replay sees stale open state. A separate-turn control commits the reopen and cancels the pending second completion. ReactDOM's synchronous per-callback commit has no native counterpart here.",
+        "Two stock Animated callbacks finish in the same frame. The first requests a reopen, the second reads closed state, and React commits the reopen request together with stale removal. The separate-turn control keeps the same reopened host. The public Popover control can replace the host and report a close during a same-frame reopen. The commit-gated prototypes change inline sequencing or lose queued work on unmount.",
     },
   ],
   [
