@@ -13,6 +13,8 @@ import { isNativeEventPrevented } from "../internals/nativeEventPrevented.native
 
 import { useNativeButtonKeyboard } from "../internals/NativeHardwareKeyScope.native";
 
+import { useCompositeRootContext } from "../internals/composite/root/CompositeRootContext";
+
 import { useButton } from "../internals/use-button";`,
       );
       module.replace(
@@ -72,14 +74,24 @@ const disabled = Boolean(disabledProp || fieldset?.disabled);`,
         );
         body.replace(
           "const { getButtonProps",
-          `const keyboardTarget = React.useRef<HTMLElement>(null);
-const keyboard = useNativeButtonKeyboard(keyboardTarget, !nativeButton && !disabled, elementProps.tabIndex === -1);
+          `const composite = useCompositeRootContext(true) !== undefined;
+const stockButton = nativeButton && !render;
+const compositeStockButton = stockButton && composite;
+const keyboardTarget = React.useRef<HTMLElement>(null);
+// A composite handles Space on keydown. Claim Android's paired stock press
+// through the linked scope so View does not independently click on release.
+const keyboard = useNativeButtonKeyboard(
+    keyboardTarget,
+    !disabled && (!nativeButton || compositeStockButton),
+    elementProps.tabIndex === -1,
+    compositeStockButton,
+  );
 const { getButtonProps, buttonRef } = useButton({
     disabled,
     focusableWhenDisabled,
     native: nativeButton,
     activateKeyboardClick: keyboard.activate,
-    androidStockSpaceClick: nativeButton && !render ? "non-composite" : undefined,
+    androidStockSpaceClick: stockButton && !keyboard.activate ? "always" : undefined,
   });`,
         );
         body.replace(

@@ -72,6 +72,9 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { View, Pressable } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { Toolbar } =
+  require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
 const { requireNativeComponent } = require("react-native") as typeof import("react-native");
 const HardwareScope = requireNativeComponent<ViewProps>("RnbaseHardwareKeyScope");
 const { host } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -124,6 +127,7 @@ type Options = {
   child?: boolean;
   scope?: boolean;
   publicButton?: "custom" | "stock";
+  formAction?: "submit" | "reset" | "veto-reset" | "ordinary";
 };
 type Scenario = Options & {
   id: string;
@@ -300,6 +304,16 @@ if (genericKeys && !stock) {
   );
 }
 
+if (!stock && (!legacy || genericKeys)) {
+  const activation = legacy ? duringUp : duringDown;
+  cases.push(
+    row("507-submit", { publicButton: "stock", formAction: "submit" }, space, activation),
+    row("536-reset", { publicButton: "stock", formAction: "reset" }, space, activation),
+    row("536-veto-reset", { publicButton: "stock", formAction: "veto-reset" }, space, activation),
+    row("536-ordinary", { publicButton: "stock", formAction: "ordinary" }, space, activation),
+  );
+}
+
 if (legacy) {
   cases.push(
     row(
@@ -334,6 +348,7 @@ type Call = {
 type Probe = {
   current: React.ComponentRef<typeof View> | null;
   calls: Call[];
+  formCalls: { type: string; targetMatches: boolean; currentTargetMatches: boolean }[];
   restoredDisabled?: boolean;
   ancestor: { phase: string; payload: ProbeEvent["nativeEvent"] }[];
 };
@@ -347,7 +362,23 @@ function Fixture({
   probe: Probe;
   revision: number;
 }) {
-  const content = <HookButton scenario={scenario} probe={probe} revision={revision} />;
+  const form = React.useRef<React.ComponentRef<typeof Form>>(null);
+  const button = <HookButton scenario={scenario} probe={probe} revision={revision} />;
+  const recordFormAction = (event: React.SyntheticEvent) => {
+    probe.formCalls.push({
+      type: event.type,
+      targetMatches: Object.is(event.target, form.current),
+      currentTargetMatches: Object.is(event.currentTarget, form.current),
+    });
+    event.preventDefault();
+  };
+  const content = scenario.formAction ? (
+    <Form ref={form} onReset={recordFormAction} onSubmit={recordFormAction}>
+      <Toolbar.Root>{button}</Toolbar.Root>
+    </Form>
+  ) : (
+    button
+  );
   const scoped = scenario.scope ? <HardwareScope>{content}</HardwareScope> : content;
   const onAncestorKey = (phase: string) => (event: ProbeEvent) => {
     probe.ancestor.push({ phase, payload: event.nativeEvent });
@@ -417,6 +448,7 @@ function HookButton({
       event.preventBaseUIHandler?.();
     }
     if (name === "press" && scenario.press === "veto") event.preventDefault();
+    if (name === "click" && scenario.formAction === "veto-reset") event.preventDefault();
   };
   const remember = React.useCallback(
     (value: React.ComponentRef<typeof View> | null) => {
@@ -438,15 +470,18 @@ function HookButton({
     },
   };
   if (scenario.publicButton) {
-    return (
+    const type = scenario.formAction === "veto-reset" ? "reset" : scenario.formAction;
+    const element = (
       <Button
         ref={remember}
         testID="probe"
+        type={type === "ordinary" ? undefined : type}
         nativeButton={scenario.publicButton === "stock"}
         render={scenario.publicButton === "custom" ? <Pressable /> : undefined}
         {...events}
       />
     );
+    return scenario.formAction ? <Toolbar.Button render={element} /> : element;
   }
   const handlers = {
     ...events,
@@ -547,7 +582,8 @@ afterEach(async () => {
 });
 
 (exchange ? test : test.skip).each(selected)("Android useButton $id", async (scenario) => {
-  const probe: Probe = { current: null, calls: [], ancestor: [] };
+  const probe: Probe = { current: null, calls: [], formCalls: [], ancestor: [] };
+  const stockActivation = scenario.publicButton === "stock" && (!scenario.formAction || legacy);
   const render = async (revision: number) =>
     React.act(async () =>
       fabric.renderer.render(
@@ -632,6 +668,7 @@ afterEach(async () => {
     await deliver(settled);
 
     const calls = probe.calls.splice(0);
+    const formCalls = probe.formCalls.splice(0);
     const ancestor = probe.ancestor.splice(0);
     if (scenario.expected[index].includes("focus")) focusTag = find("probe").tag;
     if (scenario.expected[index].includes("blur")) focusTag = find("after").tag;
@@ -645,12 +682,24 @@ afterEach(async () => {
       commands: activation,
       settled,
       ancestor,
+      formCalls,
       calls: calls.map(({ name, targetMatches, currentTargetMatches, native }) => ({
         name,
         targetMatches,
         currentTargetMatches,
         native,
       })),
+    });
+    check(() => {
+      const formAction = scenario.formAction;
+      const expectedFormAction =
+        (formAction === "reset" || formAction === "submit") &&
+        step.phase === (legacy ? "up" : "down");
+      expect(formCalls).toEqual(
+        expectedFormAction
+          ? [{ type: formAction, targetMatches: true, currentTargetMatches: true }]
+          : [],
+      );
     });
     check(() => {
       expect({ step, focus: settled.focused, calls: calls.map(({ name }) => name) }).toEqual({
@@ -679,8 +728,7 @@ afterEach(async () => {
           (event) => event.tag === target && event.type === type,
         );
         expect(keyEvents.map(({ payload }) => payload.key)).toEqual([step.key]);
-        const linked =
-          target === find("probe").tag && scenario.publicButton !== "stock" && !scenario.disabled;
+        const linked = target === find("probe").tag && !stockActivation && !scenario.disabled;
         const owned =
           linked &&
           step.key !== "Escape" &&
@@ -699,10 +747,10 @@ afterEach(async () => {
         }
         for (const call of calls) {
           expect(call.native.target).toBe(target);
-          if (call.name !== "click" || scenario.publicButton !== "stock") {
+          if (call.name !== "click" || !stockActivation) {
             expect(call.native.key).toBe(step.key);
           }
-          if (call.name === "click" && !stock && scenario.publicButton !== "stock")
+          if (call.name === "click" && !stock && !stockActivation)
             expect(call.native.detail).toBe(0);
         }
         if (scenario.ancestor) {
@@ -716,7 +764,7 @@ afterEach(async () => {
             keyEvents[0].payload,
           ]);
         }
-        if (scenario.publicButton === "stock" || targetsChild) {
+        if (stockActivation || targetsChild) {
           expect(before.events.filter(({ type }) => type === "topClick")).toHaveLength(
             Number(step.phase === "up"),
           );

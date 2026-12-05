@@ -15,6 +15,18 @@ Raw React Native TextInput and the separate state owners in Checkbox and Checkbo
 
 Renderer evidence covers the delivered key events and the composite focus marker after a requested focus. Real OS focus, physical key delivery, and HTML reset behavior remain outside this replay. A prior stock Android submit replay measured a native click at Space release and received zero JS key callbacks. [Android submit replay](../device/toolbar-form-space/README.md)
 
+## Composite Space in the Android window exchange
+
+With generic React Native key capture enabled, the parent called each Form handler twice for one Space press. Fabric synthesized a click on the generic keydown, then the stock Android View dispatched a separate click on release. The same sequence also called the consumer twice for a composite Button with no Form action.
+
+The stock composite Button now registers only Space with the existing native keyboard scope. The scope consumes both phases while the focused View is registered. On keydown the Button requests one native activation, and the activation's click carries the Form's submit or reset action. The older bridge route uses the stock release click.
+
+The API 35 window exchange projects the committed React Native 0.88.1 Views and links them to the packed Fabric renderer. It records focus, both Space phases, activation commands, RN clicks, and Form callback identity. The ordinary action and consumer click veto are controls for Form ownership. Installed Android Fabric delivery and iOS hardware input remain separate. [Window fixture](use-button-window.native.test.tsx) · [Replay setup](android-focus-scope/use-button.md#replay)
+
+Both registered runs passed all four cases with one Form callback on keydown and zero on release. With the button activation capability hidden, all four cases passed with one callback from the stock release click. The ordinary action and vetoed reset produced zero Form callbacks in each run.
+
+Set `RNBASE_USE_BUTTON_FILTER='^(507|536)-'` to run the four Form cases. Run with default and generic capture settings. With generic capture enabled, set `RNBASE_USE_BUTTON_LEGACY=1` to hide the activation capability and exercise the stock release.
+
 ## Fixture accounting
 
 The previous fixture had three checks. The exact line 507 submit test and its separate consumer-cancellation control are retained. The third check, `activates a reset-typed Button without a native Form reset route`, passed on `a176bf9d`. It expected zero reset events on Space keydown, keyup and a separate press. It recorded an unchanged edit using only the renderer's `changeText` display state. The replacement maps to line 536 and delivers both the native `change` event and the renderer's text-state update. It retains the two accepted click counts, the keyup count, the unchanged vetoed value, the absence of a default submitter, and zero submit callbacks. The new expected reset counts are one after keydown, one after keyup and two after the separate press.

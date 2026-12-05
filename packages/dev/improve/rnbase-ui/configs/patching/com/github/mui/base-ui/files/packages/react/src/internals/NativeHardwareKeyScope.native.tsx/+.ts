@@ -504,6 +504,7 @@ const escape: readonly NativeHardwareKey[] = ["Escape"];
 const none: readonly NativeHardwareKey[] = [];
 const noTargets: readonly NativeHardwareMenuTarget[] = [];
 const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
+const compositeButtonActivationKeys: readonly NativeHardwareKey[] = [" "];
 
 export function NativeHardwarePopupTrigger({
   active,
@@ -560,11 +561,12 @@ export function useNativeSliderThumbRegistration(
   ) : null;
 }
 
-/** Deliver real RN key and click events for an opted-in custom Button host. */
+/** Deliver RN key and click events for custom Buttons and stock composite Space. */
 export function useNativeButtonKeyboard(
   targetRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
   excludeFromTab: boolean,
+  spaceOnly = false,
 ) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [tag, setTag] = React.useState<number | null>(null);
@@ -584,7 +586,7 @@ export function useNativeButtonKeyboard(
         inputTag={tag}
         buttonActivation={active || undefined}
         skipKeyboardTab={skipKeyboardTab || undefined}
-        keyBindings={active ? buttonActivationKeys : none}
+        keyBindings={active ? (spaceOnly ? compositeButtonActivationKeys : buttonActivationKeys) : none}
         style={styles.registration}
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"
