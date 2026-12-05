@@ -72,6 +72,7 @@ public class PopupListOutsideMouseTest {
   private static void replay(Path directory, String id) throws Exception {
     boolean pageScroll = id.startsWith("menu-page-scroll-");
     boolean comboboxRelease = id.startsWith("combobox-7793-");
+    boolean heldMenuDialog = id.startsWith("menu-held-dialog-");
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -142,7 +143,7 @@ public class PopupListOutsideMouseTest {
               default -> {}
             }
           }
-          if (props.optString("position").equals("absolute") && props.optString("testID").isEmpty()) {
+          if (props.optString("position").equals("absolute") && (heldMenuDialog || testID.isEmpty())) {
             left = props.optInt("left", 0);
             top = props.optInt("top", 0);
             int right = props.optInt("right", 0);
@@ -166,6 +167,7 @@ public class PopupListOutsideMouseTest {
           } else {
             super.layout(view, left, top, width, height);
           }
+          if (heldMenuDialog) reportLayout(view);
         }
       };
       PopupFinalFocusTest.collectEvents(true);
@@ -225,6 +227,13 @@ public class PopupListOutsideMouseTest {
           };
           boolean heldBefore = downTime != 0;
           if (name.equals("move")) assertTrue("a held press precedes mouse movement", heldBefore);
+          if (heldMenuDialog && action.has("elapsed")) {
+            assertTrue("elapsed time refers to the held contact", heldBefore);
+            long remaining = downTime + action.getLong("elapsed") - time;
+            assertTrue("the requested mouse sample is still due", remaining >= 0);
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(remaining));
+            time = SystemClock.uptimeMillis();
+          }
           if (phase == MotionEvent.ACTION_DOWN) downTime = time;
           int[] origin = new int[2];
           root.getLocationInWindow(origin);
@@ -237,6 +246,7 @@ public class PopupListOutsideMouseTest {
           input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
               .put("buttons", motion.getButtonState()).put("source", motion.getSource())
               .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime());
+          if (heldMenuDialog) input.put("eventTime", motion.getEventTime());
           if (request.has("frames")) input.put("pointerId", motion.getPointerId(0));
           if (comboboxRelease) input.put("heldBefore", heldBefore);
           if (name.equals("wheel")) input.put("verticalWheel", motion.getAxisValue(MotionEvent.AXIS_VSCROLL));
@@ -259,7 +269,8 @@ public class PopupListOutsideMouseTest {
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
         assertTrue(id, decor.hasWindowFocus());
         assertSame(id, activity.getWindow().getCurrentFocus(), root.findFocus());
-        var result = projection.result(hit, comboboxRelease, true).put("input", input).put("hitAncestors", ancestors);
+        var result = projection.result(hit, comboboxRelease || heldMenuDialog, true)
+            .put("input", input).put("hitAncestors", ancestors);
         if (comboboxRelease && root.findFocus() instanceof ReactEditText editor) {
           assertSame("focus resolves to the projected editor", projection.mounted.get(editor.getId()), editor);
           result.put("editorText", editor.getText().toString())

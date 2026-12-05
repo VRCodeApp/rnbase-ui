@@ -86,6 +86,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_OUTSIDE_MOUSE_EXCHANGE
       ? []
       : ["/popup-list-outside-mouse-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_MENU_HELD_DIALOG_EXCHANGE
+      ? []
+      : ["/menu-held-dialog-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_COMBOBOX_HELD_RELEASE_EXCHANGE
       ? []
       : ["/combobox-held-release-window\\.native\\.test\\.tsx$"]),

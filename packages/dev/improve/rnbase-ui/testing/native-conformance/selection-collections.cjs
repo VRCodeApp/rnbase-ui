@@ -2025,10 +2025,18 @@ const menuHeldPointerCases = [
   }),
   {
     file: menuHeldPointerRoot,
+    line: 3423,
     title:
       "<Menu.Root /> › opening a dialog from an item › keeps the dialog open after a press-drag-release activation",
     remaining:
-      "A held native release closes the menu and opens the dialog, which stays open when a matching click is delivered on the common ancestor. Browser trusted CDP delivery and common-ancestor click synthesis remain unverified.",
+      "A stock Android API 35 Window emits a compatibility touch release on the trigger, pointer-up on the measured item, and a pointer-backed click on their common ancestor. The item activates once, the kept-mounted menu becomes hidden, and the mounted Dialog stays open through the trailing click. A new contact at the same point hits its backdrop and dismisses once. Blink's literal isTrusted Document click, DOM connection and installed-device delivery remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "menu-held-dialog-window.native.test.tsx",
+      receipt: "android-focus-scope/menu-held-dialog-observations.json",
+      scene: "3423",
+    },
   },
   {
     file: "menu/popup/MenuPopup.test.tsx",
@@ -3018,10 +3026,11 @@ behaviorResiduals.push(
 );
 
 behaviorResiduals.push(
-  ...menuHeldPointerCases.map(({ file, title, remaining }) => ({
+  ...menuHeldPointerCases.map(({ file, line, title, remaining, platformEvidence }) => ({
     file: `src/${file}`,
     title,
     remaining,
+    ...(line == null ? {} : { line, platformEvidence }),
   })),
 );
 

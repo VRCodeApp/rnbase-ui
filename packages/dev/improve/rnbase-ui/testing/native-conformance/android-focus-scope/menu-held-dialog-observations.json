@@ -1,0 +1,1481 @@
+{
+  "base": "3baf52c31f7b544e58482e8f7374bb58d6bea44e",
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/menu/root/MenuRoot.test.tsx",
+    "blob": "deefcfd18e3ace6ec364a706ca1005a1da0b570f",
+    "line": 3423
+  },
+  "platform": {
+    "sdk": 35,
+    "reactNative": "0.88.1",
+    "source": "SOURCE_MOUSE"
+  },
+  "archives": {
+    "base": {
+      "react": "25cd2c6642f7d4dba08d80b7db9a42a47b05739eceb2d295566c72e8c78c6145",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "final": {
+      "react": "4ac421e43b5e05a13f92c48f2751686c1ef28472657c29a16d6a42fb6c35a09e",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "no-responder-match": {
+      "react": "d380fca4bb94969684f1f6476f0d0c80c7c2c51b3019641a441fe01ef681d657",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "early-release": {
+      "react": "fbfa59e19a02fb4ee1fb0b1b26737730b36d5ac630d9d870c2b6c1749d987462",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "late-owner": {
+      "react": "08b6e848d839bf5947218a1f1b60f2bee006b7eed5791f79b72a1e4c09fda51d",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "repaired": {
+    "3423": {
+      "title": "keeps the dialog open after a press-drag-release activation",
+      "status": "passed",
+      "elapsedMs": 200,
+      "hits": {
+        "trigger": 6,
+        "item": 22,
+        "commonAncestor": 12
+      },
+      "points": {
+        "down": [136, 105],
+        "up": [136, 144]
+      },
+      "downPath": [6, 8, 12, 14, -1, 16908290, -1, -1],
+      "upPath": [22, 24, 26, 28, 30, 32, 34, 10, 12, 14, -1, 16908290, -1, -1],
+      "raw": [
+        {
+          "type": "topTouchEnd",
+          "tag": 6,
+          "pointerType": null,
+          "pointerId": 0
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 22,
+          "pointerType": "mouse",
+          "pointerId": 0
+        },
+        {
+          "type": "topClick",
+          "tag": 12,
+          "pointerType": "mouse",
+          "pointerId": 0
+        }
+      ],
+      "delivered": [
+        {
+          "type": "topTouchEnd",
+          "tag": 6,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 22,
+          "dialogBefore": false,
+          "dialogAfter": true,
+          "menuBefore": true,
+          "menuAfter": false
+        },
+        {
+          "type": "topClick",
+          "tag": 12,
+          "dialogBefore": true,
+          "dialogAfter": true,
+          "menuBefore": false,
+          "menuAfter": false
+        }
+      ],
+      "menuChanges": [
+        [true, "trigger-press", 6],
+        [false, "item-press", 22],
+        [true, "trigger-press", 6]
+      ],
+      "dialogChanges": [[false, "outside-press", 50]],
+      "itemActivations": [22],
+      "beforeCompatibility": {
+        "dialog": [110, 260, 160, 96],
+        "backdrop": [0, 0, 380, 600],
+        "menuItemAttached": true,
+        "menuItemShown": false,
+        "dialogShown": true,
+        "clickTargetAttached": true
+      },
+      "outside": {
+        "hit": 50,
+        "point": [136, 144],
+        "event": "topTouchEnd"
+      },
+      "freshTouch": {
+        "hit": 6,
+        "opened": true
+      }
+    },
+    "early": {
+      "title": "leaves the menu open when the same item receives the release at 199 ms",
+      "status": "passed",
+      "elapsedMs": 199,
+      "hits": {
+        "trigger": 82,
+        "item": 98,
+        "commonAncestor": 88
+      },
+      "points": {
+        "down": [136, 105],
+        "up": [136, 144]
+      },
+      "downPath": [82, 84, 88, 90, -1, 16908290, -1, -1],
+      "upPath": [98, 100, 102, 104, 106, 108, 110, 86, 88, 90, -1, 16908290, -1, -1],
+      "raw": [
+        {
+          "type": "topTouchEnd",
+          "tag": 82,
+          "pointerType": null,
+          "pointerId": 0
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 98,
+          "pointerType": "mouse",
+          "pointerId": 0
+        },
+        {
+          "type": "topClick",
+          "tag": 88,
+          "pointerType": "mouse",
+          "pointerId": 0
+        }
+      ],
+      "delivered": [
+        {
+          "type": "topTouchEnd",
+          "tag": 82,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 98,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        },
+        {
+          "type": "topClick",
+          "tag": 88,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        }
+      ],
+      "menuChanges": [[true, "trigger-press", 82]],
+      "dialogChanges": [],
+      "itemActivations": []
+    },
+    "ordinary": {
+      "title": "activates the ordinary menu once through the same mounted pointer path",
+      "status": "passed",
+      "elapsedMs": 200,
+      "hits": {
+        "trigger": 128,
+        "item": 144,
+        "commonAncestor": 134
+      },
+      "points": {
+        "down": [136, 105],
+        "up": [136, 144]
+      },
+      "downPath": [128, 130, 134, 136, -1, 16908290, -1, -1],
+      "upPath": [144, 146, 148, 150, 152, 154, 156, 132, 134, 136, -1, 16908290, -1, -1],
+      "raw": [
+        {
+          "type": "topTouchEnd",
+          "tag": 128,
+          "pointerType": null,
+          "pointerId": 0
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 144,
+          "pointerType": "mouse",
+          "pointerId": 0
+        },
+        {
+          "type": "topClick",
+          "tag": 134,
+          "pointerType": "mouse",
+          "pointerId": 0
+        }
+      ],
+      "delivered": [
+        {
+          "type": "topTouchEnd",
+          "tag": 128,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 144,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": false
+        },
+        {
+          "type": "topClick",
+          "tag": 134,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": false,
+          "menuAfter": false
+        }
+      ],
+      "menuChanges": [
+        [true, "trigger-press", 128],
+        [false, "item-press", 144]
+      ],
+      "dialogChanges": [],
+      "itemActivations": [144]
+    },
+    "unmounted": {
+      "title": "preserves the window click path captured before the item unmounts",
+      "status": "passed",
+      "elapsedMs": 200,
+      "hits": {
+        "trigger": 174,
+        "item": 192,
+        "commonAncestor": 180
+      },
+      "points": {
+        "down": [136, 105],
+        "up": [136, 144]
+      },
+      "downPath": [174, 176, 180, 182, -1, 16908290, -1, -1],
+      "upPath": [192, 194, 196, 198, 200, 202, 204, 178, 180, 182, -1, 16908290, -1, -1],
+      "raw": [
+        {
+          "type": "topTouchEnd",
+          "tag": 174,
+          "pointerType": null,
+          "pointerId": 0
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 192,
+          "pointerType": "mouse",
+          "pointerId": 0
+        },
+        {
+          "type": "topClick",
+          "tag": 180,
+          "pointerType": "mouse",
+          "pointerId": 0
+        }
+      ],
+      "delivered": [
+        {
+          "type": "topTouchEnd",
+          "tag": 174,
+          "dialogBefore": false,
+          "dialogAfter": false,
+          "menuBefore": true,
+          "menuAfter": true
+        },
+        {
+          "type": "topPointerUp",
+          "tag": 192,
+          "dialogBefore": false,
+          "dialogAfter": true,
+          "menuBefore": true,
+          "menuAfter": false
+        },
+        {
+          "type": "topClick",
+          "tag": 180,
+          "dialogBefore": true,
+          "dialogAfter": true,
+          "menuBefore": false,
+          "menuAfter": false
+        }
+      ],
+      "menuChanges": [
+        [true, "trigger-press", 174],
+        [false, "item-press", 192]
+      ],
+      "dialogChanges": [[false, "outside-press", 218]],
+      "itemActivations": [192],
+      "beforeCompatibility": {
+        "dialog": [110, 260, 160, 96],
+        "backdrop": [0, 0, 380, 600],
+        "menuItemAttached": false,
+        "menuItemShown": null,
+        "dialogShown": true,
+        "clickTargetAttached": true
+      },
+      "outside": {
+        "hit": 218,
+        "point": [136, 144],
+        "event": "topTouchEnd"
+      }
+    }
+  },
+  "controls": {
+    "baseline": {
+      "3423": {
+        "title": "keeps the dialog open after a press-drag-release activation",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 6,
+          "item": 22,
+          "commonAncestor": 12
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [6, 8, 12, 14, -1, 16908290, -1, -1],
+        "upPath": [22, 24, 26, 28, 30, 32, 34, 10, 12, 14, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 6],
+          [false, "trigger-press", 6]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "early": {
+        "title": "leaves the menu open when the same item receives the release at 199 ms",
+        "status": "failed",
+        "elapsedMs": 199,
+        "hits": {
+          "trigger": 52,
+          "item": 68,
+          "commonAncestor": 58
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [52, 54, 58, 60, -1, 16908290, -1, -1],
+        "upPath": [68, 70, 72, 74, 76, 78, 80, 56, 58, 60, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 52,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 68,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 58,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 52,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 68,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 58,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 52],
+          [false, "trigger-press", 52]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "ordinary": {
+        "title": "activates the ordinary menu once through the same mounted pointer path",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 98,
+          "item": 114,
+          "commonAncestor": 104
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [98, 100, 104, 106, -1, 16908290, -1, -1],
+        "upPath": [114, 116, 118, 120, 122, 124, 126, 102, 104, 106, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 98,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 114,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 104,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 98,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 114,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 104,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 98],
+          [false, "trigger-press", 98]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "unmounted": {
+        "title": "preserves the window click path captured before the item unmounts",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 144,
+          "item": 162,
+          "commonAncestor": 150
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [144, 146, 150, 152, -1, 16908290, -1, -1],
+        "upPath": [162, 164, 166, 168, 170, 172, 174, 148, 150, 152, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 162,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 162,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 144],
+          [false, "trigger-press", 144]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      }
+    },
+    "no-responder-match": {
+      "3423": {
+        "title": "keeps the dialog open after a press-drag-release activation",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 6,
+          "item": 22,
+          "commonAncestor": 12
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [6, 8, 12, 14, -1, 16908290, -1, -1],
+        "upPath": [22, 24, 26, 28, 30, 32, 34, 10, 12, 14, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 6],
+          [false, "trigger-press", 6]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "early": {
+        "title": "leaves the menu open when the same item receives the release at 199 ms",
+        "status": "failed",
+        "elapsedMs": 199,
+        "hits": {
+          "trigger": 52,
+          "item": 68,
+          "commonAncestor": 58
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [52, 54, 58, 60, -1, 16908290, -1, -1],
+        "upPath": [68, 70, 72, 74, 76, 78, 80, 56, 58, 60, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 52,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 68,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 58,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 52,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 68,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 58,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 52],
+          [false, "trigger-press", 52]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "ordinary": {
+        "title": "activates the ordinary menu once through the same mounted pointer path",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 98,
+          "item": 114,
+          "commonAncestor": 104
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [98, 100, 104, 106, -1, 16908290, -1, -1],
+        "upPath": [114, 116, 118, 120, 122, 124, 126, 102, 104, 106, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 98,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 114,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 104,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 98,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 114,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 104,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 98],
+          [false, "trigger-press", 98]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "unmounted": {
+        "title": "preserves the window click path captured before the item unmounts",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 144,
+          "item": 162,
+          "commonAncestor": 150
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [144, 146, 150, 152, -1, 16908290, -1, -1],
+        "upPath": [162, 164, 166, 168, 170, 172, 174, 148, 150, 152, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 162,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 162,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 144],
+          [false, "trigger-press", 144]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      }
+    },
+    "early-release": {
+      "3423": {
+        "title": "keeps the dialog open after a press-drag-release activation",
+        "status": "passed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 6,
+          "item": 22,
+          "commonAncestor": 12
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [6, 8, 12, 14, -1, 16908290, -1, -1],
+        "upPath": [22, 24, 26, 28, 30, 32, 34, 10, 12, 14, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "dialogBefore": false,
+            "dialogAfter": true,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "dialogBefore": true,
+            "dialogAfter": true,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 6],
+          [false, "item-press", 22],
+          [true, "trigger-press", 6]
+        ],
+        "dialogChanges": [[false, "outside-press", 50]],
+        "itemActivations": [22],
+        "beforeCompatibility": {
+          "dialog": [110, 260, 160, 96],
+          "backdrop": [0, 0, 380, 600],
+          "menuItemAttached": true,
+          "menuItemShown": false,
+          "dialogShown": true,
+          "clickTargetAttached": true
+        },
+        "outside": {
+          "hit": 50,
+          "point": [136, 144],
+          "event": "topTouchEnd"
+        },
+        "freshTouch": {
+          "hit": 6,
+          "opened": true
+        }
+      },
+      "early": {
+        "title": "leaves the menu open when the same item receives the release at 199 ms",
+        "status": "failed",
+        "elapsedMs": 199,
+        "hits": {
+          "trigger": 82,
+          "item": 98,
+          "commonAncestor": 88
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [82, 84, 88, 90, -1, 16908290, -1, -1],
+        "upPath": [98, 100, 102, 104, 106, 108, 110, 86, 88, 90, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 82,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 98,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 88,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 82,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 98,
+            "dialogBefore": false,
+            "dialogAfter": true,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 88,
+            "dialogBefore": true,
+            "dialogAfter": true,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 82],
+          [false, "item-press", 98]
+        ],
+        "dialogChanges": [],
+        "itemActivations": [98]
+      },
+      "ordinary": {
+        "title": "activates the ordinary menu once through the same mounted pointer path",
+        "status": "passed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 144,
+          "item": 160,
+          "commonAncestor": 150
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [144, 146, 150, 152, -1, 16908290, -1, -1],
+        "upPath": [160, 162, 164, 166, 168, 170, 172, 148, 150, 152, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 160,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 144,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 160,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 150,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 144],
+          [false, "item-press", 160]
+        ],
+        "dialogChanges": [],
+        "itemActivations": [160]
+      },
+      "unmounted": {
+        "title": "preserves the window click path captured before the item unmounts",
+        "status": "passed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 190,
+          "item": 208,
+          "commonAncestor": 196
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [190, 192, 196, 198, -1, 16908290, -1, -1],
+        "upPath": [208, 210, 212, 214, 216, 218, 220, 194, 196, 198, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 190,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 208,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 196,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 190,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 208,
+            "dialogBefore": false,
+            "dialogAfter": true,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 196,
+            "dialogBefore": true,
+            "dialogAfter": true,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 190],
+          [false, "item-press", 208]
+        ],
+        "dialogChanges": [[false, "outside-press", 234]],
+        "itemActivations": [208],
+        "beforeCompatibility": {
+          "dialog": [110, 260, 160, 96],
+          "backdrop": [0, 0, 380, 600],
+          "menuItemAttached": false,
+          "menuItemShown": null,
+          "dialogShown": true,
+          "clickTargetAttached": true
+        },
+        "outside": {
+          "hit": 234,
+          "point": [136, 144],
+          "event": "topTouchEnd"
+        }
+      }
+    },
+    "late-owner": {
+      "3423": {
+        "title": "keeps the dialog open after a press-drag-release activation",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 6,
+          "item": 22,
+          "commonAncestor": 12
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [6, 8, 12, 14, -1, 16908290, -1, -1],
+        "upPath": [22, 24, 26, 28, 30, 32, 34, 10, 12, 14, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 6,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 22,
+            "dialogBefore": false,
+            "dialogAfter": true,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 12,
+            "dialogBefore": true,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 6],
+          [false, "item-press", 22]
+        ],
+        "dialogChanges": [[false, "outside-press", 12]],
+        "itemActivations": [22]
+      },
+      "early": {
+        "title": "leaves the menu open when the same item receives the release at 199 ms",
+        "status": "failed",
+        "elapsedMs": 199,
+        "hits": {
+          "trigger": 70,
+          "item": 86,
+          "commonAncestor": 76
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [70, 72, 76, 78, -1, 16908290, -1, -1],
+        "upPath": [86, 88, 90, 92, 94, 96, 98, 74, 76, 78, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 70,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 86,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 76,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 70,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 86,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topClick",
+            "tag": 76,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 70],
+          [false, "outside-press", 76]
+        ],
+        "dialogChanges": [],
+        "itemActivations": []
+      },
+      "ordinary": {
+        "title": "activates the ordinary menu once through the same mounted pointer path",
+        "status": "passed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 116,
+          "item": 132,
+          "commonAncestor": 122
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [116, 118, 122, 124, -1, 16908290, -1, -1],
+        "upPath": [132, 134, 136, 138, 140, 142, 144, 120, 122, 124, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 116,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 132,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 122,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 116,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 132,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 122,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 116],
+          [false, "item-press", 132]
+        ],
+        "dialogChanges": [],
+        "itemActivations": [132]
+      },
+      "unmounted": {
+        "title": "preserves the window click path captured before the item unmounts",
+        "status": "failed",
+        "elapsedMs": 200,
+        "hits": {
+          "trigger": 162,
+          "item": 180,
+          "commonAncestor": 168
+        },
+        "points": {
+          "down": [136, 105],
+          "up": [136, 144]
+        },
+        "downPath": [162, 164, 168, 170, -1, 16908290, -1, -1],
+        "upPath": [180, 182, 184, 186, 188, 190, 192, 166, 168, 170, -1, 16908290, -1, -1],
+        "raw": [
+          {
+            "type": "topTouchEnd",
+            "tag": 162,
+            "pointerType": null,
+            "pointerId": 0
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 180,
+            "pointerType": "mouse",
+            "pointerId": 0
+          },
+          {
+            "type": "topClick",
+            "tag": 168,
+            "pointerType": "mouse",
+            "pointerId": 0
+          }
+        ],
+        "delivered": [
+          {
+            "type": "topTouchEnd",
+            "tag": 162,
+            "dialogBefore": false,
+            "dialogAfter": false,
+            "menuBefore": true,
+            "menuAfter": true
+          },
+          {
+            "type": "topPointerUp",
+            "tag": 180,
+            "dialogBefore": false,
+            "dialogAfter": true,
+            "menuBefore": true,
+            "menuAfter": false
+          },
+          {
+            "type": "topClick",
+            "tag": 168,
+            "dialogBefore": true,
+            "dialogAfter": false,
+            "menuBefore": false,
+            "menuAfter": false
+          }
+        ],
+        "menuChanges": [
+          [true, "trigger-press", 162],
+          [false, "item-press", 180]
+        ],
+        "dialogChanges": [[false, "outside-press", 168]],
+        "itemActivations": [180]
+      }
+    }
+  },
+  "neighbors": {
+    "mounted": {
+      "final-outside": 6,
+      "final-context": 5,
+      "final-ordinary": 7,
+      "final-dialog": 6,
+      "context-pointer-stock": 12,
+      "context-pointer-mac-policy": 12
+    },
+    "renderer": {
+      "passed": 57,
+      "suites": 6
+    }
+  }
+}
