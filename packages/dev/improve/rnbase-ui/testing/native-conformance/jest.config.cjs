@@ -179,6 +179,9 @@ module.exports = {
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
       ? []
       : ["/popover-tab-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_DISCLOSURE_TRIGGER_EXCHANGE
+      ? []
+      : ["/disclosure-trigger-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MENUBAR_TAB_EXCHANGE
       ? []
       : ["/menubar-tab-window\\.native\\.test\\.tsx$"]),

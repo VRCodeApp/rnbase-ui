@@ -150,6 +150,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popoverTabExchange", false, true);
   }
 
+  @Test public void dispatchDisclosureTriggerInputInTheActivity() throws Exception {
+    runExchange("rnbase.disclosureTriggerExchange", false, true);
+  }
+
   @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
   public void dispatchPopoverToolbarArrows() throws Exception {
     boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarGenericKeys", "true"));
@@ -223,7 +227,12 @@ public class PopupFinalFocusTest {
     }
     JSONArray scenarios = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150)
         .getJSONArray("ids");
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    if (property.equals("rnbase.disclosureTriggerExchange")) {
+      assertFalse(ReactFeatureFlags.dispatchPointerEvents);
+      ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");
+    } else {
+      ReactFeatureFlags.dispatchPointerEvents = true;
+    }
     try {
       for (int i = 0; i < scenarios.length(); i++) {
         exchange(directory, scenarios.getString(i), dispatchGenericKeys);
@@ -264,7 +273,7 @@ public class PopupFinalFocusTest {
         }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
-      var root = inputRoot(context, genericKeys);
+      var root = inputRoot(context, genericKeys, ReactFeatureFlags.dispatchPointerEvents);
       int focusPolicy = root.getDescendantFocusability();
       activity.setContentView(root);
       controller.windowFocusChanged(true);
@@ -329,6 +338,11 @@ public class PopupFinalFocusTest {
         }
         View before = decor.findFocus();
         View target = root.findViewById(command.optInt("target", View.NO_ID));
+        if (scenario.optBoolean("keepDisclosureTriggerEnabled")) {
+          View trigger = root.findViewById(command.getInt("trigger"));
+          assertNotNull(id + " discrimination control has the same mounted trigger", trigger);
+          trigger.setEnabled(true);
+        }
         int hit = View.NO_ID;
         boolean focusAccepted = false;
         boolean accessibilityClick = action.equals("accessibility-click");
@@ -450,8 +464,9 @@ public class PopupFinalFocusTest {
             else keyDownTime = now;
           }
           long down = code == KeyEvent.KEYCODE_SHIFT_LEFT ? shiftDown : keyDownTime;
-          dispatch(window, new KeyEvent(down, now, phase, code, 0,
-              modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD));
+          keyboardInput = new KeyEvent(down, now, phase, code, 0,
+              modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+          dispatch(window, keyboardInput);
         }
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
@@ -486,7 +501,8 @@ public class PopupFinalFocusTest {
         if (tracePopupFocus || reportFeatureFlags) {
           result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents())
               .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
-              .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents());
+              .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents())
+              .put("pointerEvents", ReactFeatureFlags.dispatchPointerEvents);
         }
         if (menuFocusOwnershipReplay || tracePopupFocus) {
           result.put("focusIdentity", focused == null ? 0 : System.identityHashCode(focused));

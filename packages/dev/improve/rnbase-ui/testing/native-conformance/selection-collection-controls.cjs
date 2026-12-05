@@ -606,6 +606,12 @@ const tabsInteractionCases = {
     "activates on focus again once a secondary-button press is cancelled",
   ].map((title) => `<Tabs.Tab /> › pointer interaction › ${title}`),
 };
+const disabledDisclosureTraversal =
+  "On the Android API 35 Activity, Tab and Shift+Tab skip the disabled custom View trigger between two enabled Buttons. Enabling it without replacing the host restores both stops and a primary click toggles its panel. Disabling it again removes both stops. Android keeps the accessible View focusable but excludes the disabled host from this traversal. The HTML disabled, aria-disabled and tabindex assertions and installed input delivery remain outside the replay.";
+const disclosureTriggerWindowEvidence = {
+  "accordion/trigger/AccordionTrigger.test.tsx": { line: 53, scene: "accordion-view" },
+  "collapsible/trigger/CollapsibleTrigger.test.tsx": { line: 65, scene: "collapsible-view" },
+};
 const disclosureCases = {
   "accordion/root/AccordionRoot.test.tsx": {
     "<Accordion.Root /> › BaseUIChangeEventDetails › onValueChange cancel() prevents closing while uncontrolled":
@@ -617,7 +623,7 @@ const disclosureCases = {
   "accordion/trigger/AccordionTrigger.test.tsx": {
     "<Accordion.Trigger /> › renders the disabled attribute when disabled": null,
     "<Accordion.Trigger /> › removes a disabled non-native trigger from the tab order":
-      "Checks the custom native host's disabled state, focus eligibility, and suppression of presses. System Tab traversal requires a hardware keyboard on the target platform.",
+      disabledDisclosureTraversal,
   },
   "accordion/panel/AccordionPanel.test.tsx": {
     "<Accordion.Panel /> › CSS transitions › keeps the closing panel visible until its exit transition completes when switching items":
@@ -632,7 +638,7 @@ const disclosureCases = {
   "collapsible/trigger/CollapsibleTrigger.test.tsx": {
     "<Collapsible.Trigger /> › renders the disabled attribute when disabled": null,
     "<Collapsible.Trigger /> › removes a disabled non-native trigger from the tab order":
-      "Checks the custom native host's disabled state, focus eligibility, and suppression of presses. System Tab traversal requires a hardware keyboard on the target platform.",
+      disabledDisclosureTraversal,
   },
   "collapsible/panel/CollapsiblePanel.test.tsx": {
     "<Collapsible.Panel /> › CSS transitions › applies data-starting-style while opening": null,
@@ -936,9 +942,27 @@ module.exports = {
         })),
     ),
     ...Object.entries(disclosureCases).flatMap(([file, titles]) =>
-      Object.entries(titles).flatMap(([title, remaining]) =>
-        remaining ? [{ file: `src/${file}`, title, remaining }] : [],
-      ),
+      Object.entries(titles).flatMap(([title, remaining]) => {
+        if (!remaining) return [];
+        const windowEvidence = disclosureTriggerWindowEvidence[file];
+        return [
+          {
+            file: `src/${file}`,
+            title,
+            remaining,
+            ...(remaining === disabledDisclosureTraversal && {
+              line: windowEvidence.line,
+              platformEvidence: {
+                platform: "android-jvm-api-35",
+                status: "passed",
+                nativeFile: "disclosure-trigger-window.native.test.tsx",
+                receipt: "android-focus-scope/disclosure-trigger-traversal.md",
+                scene: windowEvidence.scene,
+              },
+            }),
+          },
+        ];
+      }),
     ),
     ...Object.entries(disclosurePanelMotionCases).flatMap(([file, cases]) =>
       cases.map(([, title, remaining]) => ({ file: `src/${file}`, title, remaining })),

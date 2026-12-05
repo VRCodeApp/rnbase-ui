@@ -32,6 +32,7 @@ type ShadowNode = {
     onLayout?: boolean;
     text?: string;
     accessibilityState?: ViewProps["accessibilityState"];
+    focusable?: ViewProps["focusable"];
     opacity?: number;
     borderWidth?: number;
     borderTopWidth?: number;
