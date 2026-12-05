@@ -347,7 +347,7 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       {
         ...animated,
         remaining:
-          "Exercises a renderer Escape and a caller-owned React Native opacity exit. Browser CSS keyframes and physical keyboard dispatch and paint remain separate.",
+          "A stock Android API 35 window delivers Escape from the focused popup subtree. The same packed public popup remains attached after a caller-owned React Native opacity exit and reports close completion only after explicit release. Browser CSS keyframes, installed input delivery, and device paint remain unverified.",
       },
       completion,
       ["is not called on close when onOpenChange prevents unmounting after an await"],

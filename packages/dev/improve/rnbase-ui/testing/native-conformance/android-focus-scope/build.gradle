@@ -218,6 +218,10 @@ test {
         systemProperty 'rnbase.invalidSubmitExchange', file(providers.gradleProperty('invalidSubmitExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('popupRetentionExchange').isPresent()) {
+        systemProperty 'rnbase.popupRetentionExchange', file(providers.gradleProperty('popupRetentionExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

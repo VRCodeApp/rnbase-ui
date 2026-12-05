@@ -73,6 +73,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupFinalFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchPopupRetentionEscapeInTheActivity() throws Exception {
+    runExchange("rnbase.popupRetentionExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
   @Test public void dispatchFilterListFocusInTheActivity() throws Exception {
     runExchange("rnbase.filterListFocusExchange", true);
   }
