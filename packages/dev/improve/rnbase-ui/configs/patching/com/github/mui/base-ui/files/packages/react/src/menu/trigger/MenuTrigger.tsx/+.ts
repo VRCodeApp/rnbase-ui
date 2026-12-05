@@ -199,6 +199,7 @@ const inactiveTriggerStore = createNullMenuStore();`,
     after(
       prop("mouseOnly", "true"),
       `, cancelOpenOnDroppedClose: true,
+        preserveHoverOwnerOnHandoff: true,
         reopenWhileEnding: true,
         onHoverReenter() {
           hoverReentry.current = { event: store.context.openEvent, time: Date.now() };

@@ -13,6 +13,7 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
@@ -27,6 +28,8 @@ import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -87,8 +90,34 @@ public class PopupListOutsideMouseTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
 
       var projection = new PopupListScrollTest.Projection(context, root, true) {
+        private final Map<Integer, String> lastFrames = new HashMap<>();
+        private JSONObject frames;
+
+        @Override void apply(JSONObject request) throws Exception {
+          frames = request.optJSONObject("frames");
+          super.apply(request);
+        }
+
         @Override void layout(View view, int left, int top, int width, int height) throws Exception {
           JSONObject props = previous.get(view.getId());
+          if (frames != null) {
+            var frame = frames.getJSONArray(Integer.toString(view.getId()));
+            int x = frame.getInt(0);
+            int y = frame.getInt(1);
+            int w = frame.getInt(2);
+            int h = frame.getInt(3);
+            frame(view, x, y, w, h);
+            if (view instanceof ViewGroup group) {
+              for (int i = 0; i < group.getChildCount(); i++) {
+                layout(group.getChildAt(i), 0, 0, 0, 0);
+              }
+            }
+            if (props.optBoolean("onLayout") && !frame.toString().equals(lastFrames.put(view.getId(), frame.toString()))) {
+              layoutSent.remove(view.getId());
+              reportLayout(view);
+            }
+            return;
+          }
           String testID = props.optString("testID");
           if (pageScroll) {
             switch (testID) {
@@ -208,6 +237,7 @@ public class PopupListOutsideMouseTest {
           input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
               .put("buttons", motion.getButtonState()).put("source", motion.getSource())
               .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime());
+          if (request.has("frames")) input.put("pointerId", motion.getPointerId(0));
           if (comboboxRelease) input.put("heldBefore", heldBefore);
           if (name.equals("wheel")) input.put("verticalWheel", motion.getAxisValue(MotionEvent.AXIS_VSCROLL));
           ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));

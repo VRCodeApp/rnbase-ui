@@ -1,0 +1,1280 @@
+{
+  "base": "f2198b5f",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamTestBlob": "4795d5bd128c6d736a65f163fc92a646840b38ba",
+  "original": {
+    "line": 16,
+    "title": "useHoverTriggerInteraction › updates the handleClose options during render",
+    "reference": "passed",
+    "catalog": "browser-only"
+  },
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "archivesSha256": {
+    "base": {
+      "react": "de6415ee36b4680fb308e7d16f0da7b83d953480f4e3e221988a39277335cad1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "corrected": {
+      "react": "a44a7cda36ce1d54aa777b5895209eb33b9caac64b2889f355df7eec78a008e7",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "cases": {
+    "probe": {
+      "title": "probe traces the packed hover owner through stock Window input",
+      "base": "passed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "probe",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 0
+        },
+        {
+          "owner": "probe",
+          "open": false,
+          "reason": "trigger-hover",
+          "time": 80
+        }
+      ],
+      "independentClicks": [4, 4],
+      "options": [
+        {
+          "block": false,
+          "anchor": 6
+        },
+        {
+          "block": true,
+          "anchor": 6
+        },
+        {
+          "block": false,
+          "anchor": 6
+        }
+      ],
+      "inputs": [
+        {
+          "label": "open with block false",
+          "time": 0,
+          "owner": "probe",
+          "hit": 6,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 122,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "probe", 6],
+            ["topPointerMove", "probe", 6]
+          ]
+        },
+        {
+          "label": "leave through the unblocked outside while block is true",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 208,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "probe", 6],
+            ["topPointerMove", "independent", 4]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 225,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [["topPointerDown", "independent", 4]]
+        },
+        {
+          "label": "release independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 225,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 4],
+            ["topClick", "independent", 4]
+          ]
+        },
+        {
+          "label": "return to the probe and cancel close",
+          "time": 0,
+          "owner": "probe",
+          "hit": 6,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 259,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "probe", 6],
+            ["topPointerMove", "probe", 6]
+          ]
+        },
+        {
+          "label": "leave through the unblocked outside while block is false",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 293,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "probe", 6],
+            ["topPointerMove", "independent", 4]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 310,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [["topPointerDown", "independent", 4]]
+        },
+        {
+          "label": "release independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 4,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 310,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 4],
+            ["topClick", "independent", 4]
+          ]
+        }
+      ]
+    },
+    "owners": {
+      "title": "owners traces the packed hover owner through stock Window input",
+      "base": "passed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 22
+        },
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 130,
+          "trigger": 24
+        },
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 150,
+          "trigger": 22
+        },
+        {
+          "owner": "menu",
+          "open": false,
+          "reason": "outside-press",
+          "time": 150,
+          "trigger": 22
+        }
+      ],
+      "independentClicks": [20],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 22,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 367,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 22],
+            ["topPointerMove", "a", 22]
+          ]
+        },
+        {
+          "label": "enter inactive owner b",
+          "time": 20,
+          "owner": "b",
+          "hit": 24,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 436,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 22],
+            ["topPointerEnter", "b", 24],
+            ["topPointerMove", "b", 24]
+          ]
+        },
+        {
+          "label": "reverse to inactive owner a",
+          "time": 130,
+          "owner": "a",
+          "hit": 22,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 505,
+            "pointerId": 0
+          },
+          "expanded": ["b"],
+          "events": [
+            ["topPointerLeave", "b", 24],
+            ["topPointerEnter", "a", 22],
+            ["topPointerMove", "a", 22]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 150,
+          "owner": "independent",
+          "hit": 20,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 574,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "a", 22],
+            ["topPointerDown", "independent", 20]
+          ]
+        },
+        {
+          "label": "release independent",
+          "time": 150,
+          "owner": "independent",
+          "hit": 20,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 574,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 20],
+            ["topClick", "independent", 20]
+          ]
+        }
+      ]
+    },
+    "skim": {
+      "title": "skim traces the packed hover owner through stock Window input",
+      "base": "failed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 54
+        },
+        {
+          "owner": "menu",
+          "open": false,
+          "reason": "trigger-hover",
+          "time": 100,
+          "trigger": 54
+        }
+      ],
+      "independentClicks": [],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 54,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 631,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 54],
+            ["topPointerMove", "a", 54]
+          ]
+        },
+        {
+          "label": "enter inactive owner b",
+          "time": 20,
+          "owner": "b",
+          "hit": 56,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 700,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 54],
+            ["topPointerEnter", "b", 56],
+            ["topPointerMove", "b", 56]
+          ]
+        },
+        {
+          "label": "leave b before it can take over",
+          "time": 30,
+          "owner": "independent",
+          "hit": 52,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 718,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "b", 56],
+            ["topPointerMove", "independent", 52]
+          ]
+        },
+        {
+          "label": "original owner's close deadline",
+          "time": 100,
+          "hit": -1,
+          "expanded": []
+        }
+      ]
+    },
+    "late-skim": {
+      "title": "late-skim traces the packed hover owner through stock Window input",
+      "base": "failed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 86
+        },
+        {
+          "owner": "menu",
+          "open": false,
+          "reason": "trigger-hover",
+          "time": 110,
+          "trigger": 86
+        }
+      ],
+      "independentClicks": [],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 86,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 776,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 86],
+            ["topPointerMove", "a", 86]
+          ]
+        },
+        {
+          "label": "enter inactive owner b",
+          "time": 20,
+          "owner": "b",
+          "hit": 88,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 845,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 86],
+            ["topPointerEnter", "b", 88],
+            ["topPointerMove", "b", 88]
+          ]
+        },
+        {
+          "label": "leave b before it can take over",
+          "time": 110,
+          "owner": "independent",
+          "hit": 84,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 863,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "b", 88],
+            ["topPointerMove", "independent", 84]
+          ]
+        },
+        {
+          "label": "original owner's close deadline",
+          "time": 111,
+          "hit": -1,
+          "expanded": []
+        }
+      ]
+    },
+    "late-return": {
+      "title": "late-return traces the packed hover owner through stock Window input",
+      "base": "passed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 118
+        },
+        {
+          "owner": "menu",
+          "open": false,
+          "reason": "outside-press",
+          "time": 230,
+          "trigger": 118
+        }
+      ],
+      "independentClicks": [116],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 118,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 921,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 118],
+            ["topPointerMove", "a", 118]
+          ]
+        },
+        {
+          "label": "enter delayed candidate b",
+          "time": 20,
+          "owner": "b",
+          "hit": 120,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 990,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 118],
+            ["topPointerEnter", "b", 120],
+            ["topPointerMove", "b", 120]
+          ]
+        },
+        {
+          "label": "return to a after its old deadline",
+          "time": 110,
+          "owner": "a",
+          "hit": 118,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1008,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "b", 120],
+            ["topPointerEnter", "a", 118],
+            ["topPointerMove", "a", 118]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 230,
+          "owner": "independent",
+          "hit": 116,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1042,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "a", 118],
+            ["topPointerDown", "independent", 116]
+          ]
+        },
+        {
+          "label": "release independent",
+          "time": 230,
+          "owner": "independent",
+          "hit": 116,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1042,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 116],
+            ["topClick", "independent", 116]
+          ]
+        }
+      ]
+    },
+    "submenu": {
+      "title": "submenu traces the packed hover owner through stock Window input",
+      "base": "passed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 150
+        },
+        {
+          "owner": "sub",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 162
+        },
+        {
+          "owner": "sub",
+          "open": false,
+          "reason": "outside-press",
+          "time": 20,
+          "trigger": 162
+        },
+        {
+          "owner": "menu",
+          "open": false,
+          "reason": "outside-press",
+          "time": 20,
+          "trigger": 150
+        }
+      ],
+      "independentClicks": [148],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 150,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1099,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 150],
+            ["topPointerMove", "a", 150]
+          ]
+        },
+        {
+          "label": "open child on hover",
+          "time": 20,
+          "owner": "sub",
+          "hit": 162,
+          "input": {
+            "point": [110, 135],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1168,
+            "pointerId": 0
+          },
+          "expanded": ["a", "sub"],
+          "events": [
+            ["topPointerLeave", "a", 150],
+            ["topPointerEnter", "menu-popup", 168],
+            ["topPointerEnter", "sub", 162],
+            ["topPointerMove", "sub", 162]
+          ]
+        },
+        {
+          "label": "excluded sibling receives no stock move",
+          "time": 20,
+          "hit": 166,
+          "input": {
+            "point": [110, 175],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1237,
+            "pointerId": 0
+          },
+          "expanded": ["a", "sub"],
+          "events": [
+            ["topPointerLeave", "sub", 162],
+            ["topPointerMove", null, 166]
+          ],
+          "ancestry": [
+            {
+              "tag": 166,
+              "name": "RCTView"
+            },
+            {
+              "tag": 168,
+              "name": "RCTScrollView",
+              "owner": "menu-popup"
+            },
+            {
+              "tag": 170,
+              "name": "RCTView",
+              "owner": "menu-positioner"
+            },
+            {
+              "tag": 172,
+              "name": "RCTView"
+            },
+            {
+              "tag": 174,
+              "name": "RnbaseHardwareKeyScope"
+            },
+            {
+              "tag": 176,
+              "name": "RCTView"
+            },
+            {
+              "tag": 154,
+              "name": "RCTView"
+            },
+            {
+              "tag": 156,
+              "name": "RnbaseHardwareKeyScope"
+            },
+            {
+              "tag": 158,
+              "name": "RCTView",
+              "owner": "surface"
+            },
+            {
+              "tag": -1
+            },
+            {
+              "tag": 16908290
+            },
+            {
+              "tag": -1
+            },
+            {
+              "tag": -1
+            }
+          ],
+          "scope": {
+            "menu-popup": {
+              "bounds": [40, 115, 140, 120],
+              "pointerEvents": "box-none"
+            },
+            "sub": {
+              "bounds": [40, 115, 140, 40],
+              "pointerEvents": "auto"
+            },
+            "sibling": {
+              "bounds": [40, 155, 140, 40],
+              "pointerEvents": "none"
+            },
+            "sub-popup": {
+              "bounds": [200, 115, 110, 80],
+              "pointerEvents": "auto"
+            }
+          }
+        },
+        {
+          "label": "independent outside host stays reachable during the scope",
+          "time": 20,
+          "owner": "independent",
+          "hit": 148,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1254,
+            "pointerId": 0
+          },
+          "expanded": ["a", "sub"],
+          "events": [["topPointerMove", "independent", 148]]
+        },
+        {
+          "label": "land on the child item",
+          "time": 20,
+          "owner": "sub-item",
+          "hit": 178,
+          "input": {
+            "point": [255, 135],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1271,
+            "pointerId": 0
+          },
+          "expanded": ["a", "sub"],
+          "events": [
+            ["topPointerEnter", "sub-popup", 182],
+            ["topPointerEnter", "sub-item", 178],
+            ["topPointerMove", "sub-item", 178]
+          ]
+        },
+        {
+          "label": "restored sibling accepts stock pointer",
+          "time": 20,
+          "owner": "sibling",
+          "hit": 164,
+          "input": {
+            "point": [110, 175],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1305,
+            "pointerId": 0
+          },
+          "expanded": ["a", "sub"],
+          "events": [
+            ["topPointerLeave", "sub-item", 178],
+            ["topPointerEnter", "menu-popup", 168],
+            ["topPointerEnter", "sibling", 164],
+            ["topPointerMove", "sibling", 164]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 20,
+          "owner": "independent",
+          "hit": 148,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1322,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerLeave", "sibling", 164],
+            ["topPointerDown", "independent", 148]
+          ]
+        },
+        {
+          "label": "release independent",
+          "time": 20,
+          "owner": "independent",
+          "hit": 148,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1322,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 148],
+            ["topClick", "independent", 148]
+          ]
+        }
+      ]
+    },
+    "menubar": {
+      "title": "menubar traces the packed hover owner through stock Window input",
+      "base": "passed",
+      "corrected": "passed",
+      "changes": [
+        {
+          "owner": "bar-a",
+          "open": true,
+          "reason": "trigger-press",
+          "time": 0,
+          "trigger": 196
+        },
+        {
+          "owner": "bar-b",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 0,
+          "trigger": 198
+        },
+        {
+          "owner": "bar-a",
+          "open": false,
+          "reason": "sibling-open",
+          "time": 0,
+          "trigger": 196
+        },
+        {
+          "owner": "bar-a",
+          "open": true,
+          "reason": "trigger-focus",
+          "time": 0,
+          "trigger": 196
+        },
+        {
+          "owner": "bar-b",
+          "open": false,
+          "reason": "sibling-open",
+          "time": 0,
+          "trigger": 198
+        },
+        {
+          "owner": "bar-a",
+          "open": false,
+          "reason": "trigger-focus",
+          "time": 0,
+          "trigger": 196
+        }
+      ],
+      "independentClicks": [194],
+      "inputs": [
+        {
+          "label": "press bar-a",
+          "time": 0,
+          "owner": "bar-a",
+          "hit": 196,
+          "input": {
+            "point": [90, 75],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1379,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [["topPointerDown", "bar-a", 196]]
+        },
+        {
+          "label": "release bar-a",
+          "time": 0,
+          "owner": "bar-a",
+          "hit": 196,
+          "input": {
+            "point": [90, 75],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1379,
+            "pointerId": 0
+          },
+          "expanded": ["bar-a"],
+          "events": [
+            ["topPointerUp", "bar-a", 196],
+            ["topClick", "bar-a", 196]
+          ]
+        },
+        {
+          "label": "cross to inactive Menubar owner",
+          "time": 0,
+          "owner": "bar-b",
+          "hit": 198,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1465,
+            "pointerId": 0
+          },
+          "expanded": ["bar-b"],
+          "events": [
+            ["topPointerEnter", "bar-b", 198],
+            ["topPointerMove", "bar-b", 198]
+          ]
+        },
+        {
+          "label": "reverse Menubar owner",
+          "time": 0,
+          "owner": "bar-a",
+          "hit": 196,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1535,
+            "pointerId": 0
+          },
+          "expanded": ["bar-a"],
+          "events": [
+            ["topPointerLeave", "bar-b", 198],
+            ["topPointerMove", "bar-a", 196]
+          ]
+        },
+        {
+          "label": "press independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 194,
+          "input": {
+            "point": [350, 340],
+            "action": 0,
+            "buttons": 1,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1552,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [["topPointerDown", "independent", 194]]
+        },
+        {
+          "label": "release independent",
+          "time": 0,
+          "owner": "independent",
+          "hit": 194,
+          "input": {
+            "point": [350, 340],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1552,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerUp", "independent", 194],
+            ["topClick", "independent", 194]
+          ]
+        }
+      ]
+    }
+  },
+  "baseDivergences": {
+    "skim": {
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 54
+        }
+      ],
+      "independentClicks": [],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 54,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 631,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 54],
+            ["topPointerMove", "a", 54]
+          ]
+        },
+        {
+          "label": "enter inactive owner b",
+          "time": 20,
+          "owner": "b",
+          "hit": 56,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 700,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 54],
+            ["topPointerEnter", "b", 56],
+            ["topPointerMove", "b", 56]
+          ]
+        },
+        {
+          "label": "leave b before it can take over",
+          "time": 30,
+          "owner": "independent",
+          "hit": 52,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 718,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "b", 56],
+            ["topPointerMove", "independent", 52]
+          ]
+        },
+        {
+          "label": "original owner's close deadline",
+          "time": 100,
+          "hit": -1,
+          "expanded": ["a"]
+        }
+      ]
+    },
+    "late-skim": {
+      "changes": [
+        {
+          "owner": "menu",
+          "open": true,
+          "reason": "trigger-hover",
+          "time": 20,
+          "trigger": 86
+        }
+      ],
+      "independentClicks": [],
+      "inputs": [
+        {
+          "label": "enter a",
+          "time": 0,
+          "owner": "a",
+          "hit": 86,
+          "input": {
+            "point": [90, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 775,
+            "pointerId": 0
+          },
+          "expanded": [],
+          "events": [
+            ["topPointerEnter", "a", 86],
+            ["topPointerMove", "a", 86]
+          ]
+        },
+        {
+          "label": "enter inactive owner b",
+          "time": 20,
+          "owner": "b",
+          "hit": 88,
+          "input": {
+            "point": [240, 75],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 844,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "a", 86],
+            ["topPointerEnter", "b", 88],
+            ["topPointerMove", "b", 88]
+          ]
+        },
+        {
+          "label": "leave b before it can take over",
+          "time": 110,
+          "owner": "independent",
+          "hit": 84,
+          "input": {
+            "point": [350, 340],
+            "action": 7,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 862,
+            "pointerId": 0
+          },
+          "expanded": ["a"],
+          "events": [
+            ["topPointerLeave", "b", 88],
+            ["topPointerMove", "independent", 84]
+          ]
+        },
+        {
+          "label": "original owner's close deadline",
+          "time": 111,
+          "hit": -1,
+          "expanded": ["a"]
+        }
+      ]
+    }
+  },
+  "neighbors": {
+    "safePolygon": 13,
+    "ordinary": 104,
+    "tooltip-handoff": 11,
+    "outside-mouse": 6,
+    "tooltip-retained": 9
+  },
+  "rawSha256": {
+    "pinned-jsdom.json": "4a475d2eeec438e10007b173d90b002de08f4d350a46d5d241d20b367d34f370",
+    "final/recording.json": "ead630acefcf78c00eb3e660c0cee67da33732bef96c6b2129299296f5c81ada",
+    "final/jest.json": "e3cf0fbe70b0034c7438dbf97c86a7a183ddf6ff4e5cd9f8740c8ae768e53acb",
+    "final-base/recording.json": "edb2fd2bf0ccfa058d60ac385f0ea20305b72986bbb3f05c0feb3292b925713b",
+    "final-base/jest.json": "eb9e9812d78f2dca476f57758051bd7e3dd3f8d05f49b25643b0da7d9386c72f",
+    "safe-polygon/jest.json": "787bab420a797174252d115d16910fe33084cfcc13e53eb0160b80b3316ab007",
+    "neighbors.json": "469a9a9243bfc4ebdd28ca5917381bc0d6e588616c7ae99c6b0aa2c968972be1",
+    "window-neighbors.ndjson": "c24157e41cfbd58e077f93c4ac6e4a675279cfeee9cd92d998709cf3c28821d7"
+  }
+}

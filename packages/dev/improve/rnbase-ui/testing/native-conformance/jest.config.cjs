@@ -11,6 +11,9 @@ module.exports = {
       ? []
       : ["/private-typeahead-window\\.native\\.test\\.tsx$"]),
     "/node_modules/",
+    ...(process.env.RNBASE_HOVER_TRIGGER_BLOCK_EXCHANGE
+      ? []
+      : ["/hover-trigger-block-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SAFE_POLYGON_EXCHANGE
       ? []
       : ["/safe-polygon-window\\.native\\.test\\.tsx$"]),

@@ -323,7 +323,15 @@ function privatePointerDisposition(file, title) {
     return {
       status: "browser-only",
       reason:
-        "The source reads blockPointerEvents from the browser hover intent during render. Native measured hover uses registered hosts and has no DOM-wide pointer-events mutation or browser intent options object.",
+        "The original reads the render-time blockPointerEvents flag on the browser hover intent. The mounted native hook probe toggles the supplied option and keeps unrelated hit targets and clicks eligible. The public Menu replay verifies actual trigger handoff and the separate parent-menu suppression used during submenu travel. The browser intent field and document CSS restoration remain browser assertions. Installed Fabric delivery remains open.",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        scope: "public-native-counterpart",
+        nativeFile: "hover-trigger-block-window.native.test.tsx",
+        scene: "probe",
+        receipt: "android-focus-scope/hover-trigger-block-observations.json",
+      },
     };
   }
   if (
