@@ -62,10 +62,12 @@ function startNativeMenuHeldMouse(store: MenuMouseStore, event: MouseReleaseEven
   const trigger = event.currentTarget;
   const held = { store, trigger, sample, startedAt: Date.now() };
   heldMouseByTree.set(key, held);
-  store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, sample, trigger));
+  const details = createChangeEventDetails(REASONS.triggerPress, sample, trigger);
+  store.setOpen(true, details);
   if (store.context.openEvent !== sample) {
     if (heldMouseByTree.get(key) === held) heldMouseByTree.delete(key);
-    return undefined;
+    // A veto ends held-release ownership. Its compatibility click still belongs to the same press.
+    return details.isCanceled ? held : undefined;
   }
   return held;
 }
@@ -105,9 +107,10 @@ function matchesOpeningMouseResponder(
   release: MouseEvent,
 ) {
   const touch = release as unknown as Partial<TouchSample>;
+  const pointer = opening as (PointerEvent & { timestamp?: number }) | undefined;
   return Platform.OS === "android" && opening?.pointerType === "mouse" && start &&
     start.changedTouches?.length === 1 && start.touches?.length === 1 &&
-    start.identifier === opening.pointerId && start.timestamp === opening.timeStamp &&
+    start.identifier === opening.pointerId && start.timestamp === (pointer?.timestamp ?? opening.timeStamp) &&
     start.pageX === opening.pageX && start.pageY === opening.pageY &&
     touch.changedTouches?.length === 1 && touch.touches?.length === 0 &&
     touch.identifier === start.identifier && touch.target === start.target &&
@@ -257,12 +260,12 @@ export function useNativeMenuPressCancellation(
     const virtual = virtualMouseDown.current;
     virtualMouseDown.current = false;
     const sample = openingClick.current;
-    openingClick.current = undefined;
     const native = event.nativeEvent;
-    // Android can end the trigger's compatibility responder before pointer-up reaches the item.
+    // Android can end the compatibility responder and then send a pointer click for the same press.
     if (sample && matchesOpeningMouseResponder(opening.current?.sample, latestTouchStart.current, native)) {
       return false;
     }
+    openingClick.current = undefined;
     const pointerType = (native as PointerEvent).pointerType;
     // The responder activation is separate from pointer down. Keep its original payload
     // and carry the classification to MenuStore and the initial focus handler by identity.

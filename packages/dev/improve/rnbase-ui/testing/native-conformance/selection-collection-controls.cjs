@@ -850,6 +850,22 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && {
+      "popover-toolbar-window.native.test.tsx": Object.fromEntries(
+        [
+          [
+            "menu-mouse-veto-open",
+            "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › canceling changes › stays closed when onOpenChange is canceled",
+          ],
+          [
+            "select-mouse-veto-open",
+            "honors one opening veto per Android mouse gesture on a filterable Select",
+          ],
+        ]
+          .filter(([id]) => new RegExp(process.env.RNBASE_POPOVER_TOOLBAR_FILTER ?? ".").test(id))
+          .map(([, title]) => [title, 1]),
+      ),
+    }),
     "tabs-roving-window.native.test.tsx": {
       ...Object.fromEntries(
         [

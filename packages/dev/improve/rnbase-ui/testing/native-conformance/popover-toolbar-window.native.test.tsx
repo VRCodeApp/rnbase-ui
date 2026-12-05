@@ -27,6 +27,7 @@ const { Toolbar } =
 
 const directory = process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE;
 const genericKeys = process.env.RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS !== "0";
+const pointerEvents = process.env.RNBASE_POPOVER_TOOLBAR_POINTER_EVENTS !== "0";
 const surface = 1;
 const cases = [
   { id: "210", title: "does not relay composite keys from the popup to the toolbar" },
@@ -56,6 +57,15 @@ const cases = [
   { id: "select-veto-open", title: "honors a Toolbar Select opening veto" },
   { id: "select-veto-value", title: "honors a Toolbar Select value veto" },
   { id: "select-veto-close", title: "honors a Toolbar Select close veto" },
+  {
+    id: "menu-mouse-veto-open",
+    title:
+      "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › canceling changes › stays closed when onOpenChange is canceled",
+  },
+  {
+    id: "select-mouse-veto-open",
+    title: "honors one opening veto per Android mouse gesture on a filterable Select",
+  },
 ] as const;
 const filter = new RegExp(process.env.RNBASE_POPOVER_TOOLBAR_FILTER ?? ".");
 const selected = cases.filter(({ id }) => filter.test(id));
@@ -73,6 +83,14 @@ type Frame = {
   attachedTags: number[];
   hit: number;
   genericKeys: boolean;
+  pointerEvents: boolean;
+  mouseInput: {
+    action: string;
+    source: number;
+    pointerId: number;
+    buttons: number;
+    downTime: number;
+  }[];
   stockRightCandidate?: number;
   keyInput?: { action: number; keyCode: number; source: number; downTime: number };
   observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
@@ -106,21 +124,87 @@ function isListPopup(id: ID) {
   return id.startsWith("menu-") || id.startsWith("select-");
 }
 
-function ListPopup({ id, onChange }: { id: ID; onChange: (record: string) => void }) {
+function isMouseVeto(id: ID) {
+  return id === "menu-mouse-veto-open" || id === "select-mouse-veto-open";
+}
+
+type OpenAttempt = {
+  open: boolean;
+  reason: string;
+  canceled: boolean;
+  pointerType?: string;
+  pointerId?: number;
+  timestamp?: number;
+  responder: boolean;
+};
+
+function ListPopup({
+  id,
+  onChange,
+  onAttempt,
+}: {
+  id: ID;
+  onChange: (record: string) => void;
+  onAttempt: (attempt: OpenAttempt) => void;
+}) {
   const disabled = id.endsWith("-disabled");
-  const standalone = id.endsWith("-standalone");
+  const mouseVeto = isMouseVeto(id);
+  const standalone = id.endsWith("-standalone") || mouseVeto;
   const menu = id.startsWith("menu-");
-  const click = () => onChange("click");
+  const firstMouseOpenCanceled = React.useRef(false);
+  const click = mouseVeto ? undefined : () => onChange("click");
+  function handleOpen(
+    value: boolean,
+    details: { reason: string; event: object; isCanceled: boolean; cancel(): void },
+  ) {
+    onChange(`open:${value}:${details.reason}`);
+    if (mouseVeto) {
+      if (value && !firstMouseOpenCanceled.current) {
+        firstMouseOpenCanceled.current = true;
+        details.cancel();
+      }
+      const event = details.event as {
+        pointerType?: string;
+        pointerId?: number;
+        timestamp?: number;
+      };
+      onAttempt({
+        open: value,
+        reason: details.reason,
+        canceled: details.isCanceled,
+        pointerType: event.pointerType,
+        pointerId: event.pointerId,
+        timestamp: event.timestamp,
+        responder: "changedTouches" in event,
+      });
+    } else if (id === `${menu ? "menu" : "select"}-veto-${value ? "open" : "close"}`) {
+      details.cancel();
+    }
+  }
+  const menuItems = mouseVeto ? (
+    <Menu.Item testID="item-1">Rename</Menu.Item>
+  ) : (
+    <>
+      <Menu.Item testID="item-1">1</Menu.Item>
+      <Menu.Item testID="item-2">2</Menu.Item>
+      <Menu.Item testID="item-3">3</Menu.Item>
+    </>
+  );
+  const selectItems = (
+    <>
+      <Select.Item value="a" testID="item-a">
+        a
+      </Select.Item>
+      <Select.Item value="b" testID="item-b">
+        b
+      </Select.Item>
+    </>
+  );
   const popup = menu ? (
-    <Menu.Root
-      onOpenChange={(value, details) => {
-        onChange(`open:${value}:${details.reason}`);
-        if (id === (value ? "menu-veto-open" : "menu-veto-close")) details.cancel();
-      }}
-    >
+    <Menu.Root onOpenChange={handleOpen}>
       {standalone ? (
         <Menu.Trigger testID="trigger" onClick={click}>
-          Toggle
+          {mouseVeto ? "Actions" : "Toggle"}
         </Menu.Trigger>
       ) : (
         <Toolbar.Button
@@ -132,9 +216,18 @@ function ListPopup({ id, onChange }: { id: ID; onChange: (record: string) => voi
       <Menu.Portal>
         <Menu.Positioner>
           <Menu.Popup testID="popup">
-            <Menu.Item testID="item-1">1</Menu.Item>
-            <Menu.Item testID="item-2">2</Menu.Item>
-            <Menu.Item testID="item-3">3</Menu.Item>
+            {mouseVeto ? (
+              <>
+                <Menu.Input
+                  testID="editor"
+                  aria-label="Filter actions"
+                  showSoftInputOnFocus={false}
+                />
+                <Menu.List>{menuItems}</Menu.List>
+              </>
+            ) : (
+              menuItems
+            )}
           </Menu.Popup>
         </Menu.Positioner>
       </Menu.Portal>
@@ -142,10 +235,7 @@ function ListPopup({ id, onChange }: { id: ID; onChange: (record: string) => voi
   ) : (
     <Select.Root
       defaultValue="a"
-      onOpenChange={(value, details) => {
-        onChange(`open:${value}:${details.reason}`);
-        if (id === (value ? "select-veto-open" : "select-veto-close")) details.cancel();
-      }}
+      onOpenChange={handleOpen}
       onValueChange={(value, details) => {
         onChange(`value:${value}:${details.reason}`);
         if (id === "select-veto-value") details.cancel();
@@ -171,22 +261,39 @@ function ListPopup({ id, onChange }: { id: ID; onChange: (record: string) => voi
       <Select.Portal>
         <Select.Positioner>
           <Select.Popup testID="popup">
-            <Select.Item value="a" testID="item-a">
-              a
-            </Select.Item>
-            <Select.Item value="b" testID="item-b">
-              b
-            </Select.Item>
+            {mouseVeto ? (
+              <>
+                <Select.Input
+                  testID="editor"
+                  aria-label="Filter values"
+                  showSoftInputOnFocus={false}
+                />
+                <Select.List>{selectItems}</Select.List>
+              </>
+            ) : (
+              selectItems
+            )}
           </Select.Popup>
         </Select.Positioner>
       </Select.Portal>
     </Select.Root>
   );
+  const filterable = menu ? (
+    <Menu.FilterProvider>{popup}</Menu.FilterProvider>
+  ) : (
+    <Select.FilterProvider>{popup}</Select.FilterProvider>
+  );
   return (
     <View testID="surface" collapsable={false}>
       <PortalHost>
         <View testID="before" focusable />
-        {standalone ? popup : <Toolbar.Root data-testid="toolbar">{popup}</Toolbar.Root>}
+        {mouseVeto ? (
+          filterable
+        ) : standalone ? (
+          popup
+        ) : (
+          <Toolbar.Root data-testid="toolbar">{popup}</Toolbar.Root>
+        )}
       </PortalHost>
     </View>
   );
@@ -197,17 +304,19 @@ function Fixture({
   show,
   veto,
   onChange,
+  onAttempt,
   onKey,
 }: {
   id: ID;
   show: boolean;
   veto: boolean;
   onChange: (record: string) => void;
+  onAttempt: (attempt: OpenAttempt) => void;
   onKey: (host: string, key: string) => void;
 }) {
   const [open, setOpen] = React.useState(false);
   const editor = React.useRef<React.ComponentRef<typeof TextInput>>(null);
-  if (isListPopup(id)) return <ListPopup id={id} onChange={onChange} />;
+  if (isListPopup(id)) return <ListPopup id={id} onChange={onChange} onAttempt={onAttempt} />;
   if (isDialogCase(id)) {
     const modal = id.startsWith("alert-");
     const parts = modal ? AlertDialog : Dialog;
@@ -335,6 +444,7 @@ afterEach(async () => {
 (directory ? test : test.skip).each(selected)("$title", async ({ id }) => {
   const trace: unknown[] = [];
   const changes: string[] = [];
+  const attempts: OpenAttempt[] = [];
   const keys: string[] = [];
   const issues: string[] = [];
   let step = 0;
@@ -366,6 +476,7 @@ afterEach(async () => {
           show={show}
           veto={veto}
           onChange={(record) => changes.push(record)}
+          onAttempt={(attempt) => attempts.push(attempt)}
           onKey={(host, key) => keys.push(`${host}:${key}`)}
         />,
         surface,
@@ -456,7 +567,11 @@ afterEach(async () => {
     return input.settled;
   }
 
-  write(id + "-plan", { popoverToolbar: true, tracePopupFocus: true });
+  write(id + "-plan", {
+    popoverToolbar: true,
+    tracePopupFocus: true,
+    filterListReplay: isMouseVeto(id),
+  });
   try {
     await render();
     const mounted = await settle("mounted");
@@ -476,6 +591,88 @@ afterEach(async () => {
         expectClosed(mounted);
         expect(changes).toEqual([]);
       });
+      if (isMouseVeto(id)) {
+        check("the Window uses the requested pointer dispatch", () => {
+          expect(mounted.pointerEvents).toBe(pointerEvents);
+        });
+        await packet("focus trigger", "focus", "trigger");
+        const request = "open:true:trigger-press";
+        async function clickTrigger(label: string, downRequests: string[]) {
+          const down = await packet(label + " down", "mouse-down", "trigger");
+          check(label + " down is the primary Android mouse at the trigger", () => {
+            expect(down.hit).toBe(trigger);
+            expect(down.mouseInput).toEqual([
+              expect.objectContaining({
+                action: "ACTION_DOWN",
+                source: 8194,
+                buttons: 1,
+                pointerId: 0,
+              }),
+            ]);
+            expect(
+              down.events.filter(({ type }) => type === "topPointerDown").map(({ tag }) => tag),
+            ).toEqual(pointerEvents ? [trigger] : []);
+            expect(changes).toEqual(downRequests);
+          });
+          const up = await packet(label + " up", "mouse-up", "trigger");
+          check(label + " release hits the same trigger and retains the gesture identity", () => {
+            expect(up.hit).toBe(trigger);
+            expect(up.mouseInput).toEqual([
+              expect.objectContaining({ ...down.mouseInput[0], action: "ACTION_UP", buttons: 0 }),
+            ]);
+            const releases = up.events.filter(({ type }) =>
+              ["topTouchEnd", "topPointerUp", "topClick"].includes(type),
+            );
+            expect(releases.map(({ type, tag }) => [type, tag])).toEqual(
+              (pointerEvents ? ["topTouchEnd", "topPointerUp", "topClick"] : ["topTouchEnd"]).map(
+                (type) => [type, trigger],
+              ),
+            );
+          });
+          return settle(label);
+        }
+        const vetoed = await clickTrigger("first mouse gesture", pointerEvents ? [request] : []);
+        check(
+          "one canceled request leaves the mounted trigger collapsed and the editor hidden",
+          () => {
+            expect(changes).toEqual([request]);
+            expect(attempts).toMatchObject([
+              {
+                canceled: true,
+                responder: !pointerEvents,
+                pointerType: pointerEvents ? "mouse" : undefined,
+              },
+            ]);
+            expectClosed(vetoed);
+            const editor = tag("editor");
+            expect(editor == null ? undefined : vetoed.observedHosts?.[editor]?.shown).not.toBe(
+              true,
+            );
+            if (editor != null) expect(vetoed.focus).not.toBe(editor);
+            expect(tag("trigger")).toBe(trigger);
+          },
+        );
+        if (issues.length === 0) {
+          const opened = await clickTrigger(
+            "next mouse gesture",
+            pointerEvents ? [request, request] : [request],
+          );
+          check("a fresh mouse gesture opens once and mounts the editor", () => {
+            expect(changes).toEqual([request, request]);
+            expect(attempts).toMatchObject([
+              { canceled: true, responder: !pointerEvents },
+              { canceled: false, responder: !pointerEvents },
+            ]);
+            expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(true);
+            const editor = tag("editor");
+            expect(editor).toBeDefined();
+            expect(opened.observedHosts?.[editor!]).toMatchObject({ attached: true, shown: true });
+            expect(tag("trigger")).toBe(trigger);
+          });
+        }
+        expect(issues).toEqual([]);
+        return;
+      }
       await packet("focus before Toolbar", "focus", "before");
       const tabbed = await listKey("Tab");
       focused(tabbed, "trigger", "Tab focuses the composed trigger");
@@ -763,7 +960,7 @@ afterEach(async () => {
     }
   } finally {
     write(`${id}-${step}-send`, { action: "done" });
-    write(id + "-observations", { trace, issues });
+    write(id + "-observations", { trace, issues, ...(isMouseVeto(id) && { attempts }) });
   }
   expect(issues).toEqual([]);
 });

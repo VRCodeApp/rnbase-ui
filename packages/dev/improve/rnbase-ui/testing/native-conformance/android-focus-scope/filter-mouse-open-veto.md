@@ -1,0 +1,13 @@
+# One opening request per mouse gesture in Menu and Select
+
+The pinned Menu declaration at `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`, `src/menu/filter-root/MenuFilterRoot.test.tsx:4779`, is **`<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › canceling changes › stays closed when onOpenChange is canceled`**. Its click must leave the menu closed after the caller cancels the open request. The Select scenario is a native contract for the same cancellation rule. The pinned Select filter tests cover canceling a close, with no equivalent opening declaration. [Mounted replay](../popover-toolbar-window.native.test.tsx)
+
+The API 35 JVM Window sends primary mouse down and up at the same measured public trigger. The tests retain the actual hit tag, button state, source, pointer ID and common down-time. The fixture cancels only the first `onOpenChange` call. At `2a9db96a`, the pointer-enabled down requests `trigger-press` once and is vetoed. Up emits `topTouchEnd`, `topPointerUp` and `topClick` on the same tag. The compatibility responder requests `trigger-press` again and opens both popups. The default responder profile already requests once per click.
+
+The repair keeps the attempted mouse press available for matching its compatibility activation after a veto. Menu removes the held release from the menu tree immediately. Select stops drag and outside-release tracking immediately. The next mouse gesture on the original trigger remains eligible and opens once. The independent repacks restore one generated member at a time, either `useNativeMenuOpenMethod.native.js` or `nativeSelect.native.js`. Each control reintroduces its own duplicate while the other component passes on the same Utils archive.
+
+The checks use stock Android event routing into projected public Fabric hosts and replay the recorded packets to the packed components. They cover the canceled request, collapsed accessibility state, hidden popup and editor, and the editor shown after a fresh click. The pinned browser role query, installed Fabric delivery and default-responder mouse-versus-touch classification remain separate.
+
+## Reproduce
+
+Use a fresh exchange directory and the [existing Toolbar exchange](toolbar-list-popup-focus.md). Set `RNBASE_POPOVER_TOOLBAR_FILTER='^(menu|select)-mouse-veto-open$'`. For the default responder profile, set `RNBASE_POPOVER_TOOLBAR_POINTER_EVENTS=0` and `RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS=0` on Jest and `-PpopoverToolbarPointerEvents=false -PpopoverToolbarGenericKeys=false` in Gradle. Keep both pointer and generic flags on for the original duplicate. The exchange writes `menu-mouse-veto-open-observations.json` and `select-mouse-veto-open-observations.json` with the callback payload summaries and Window packets.

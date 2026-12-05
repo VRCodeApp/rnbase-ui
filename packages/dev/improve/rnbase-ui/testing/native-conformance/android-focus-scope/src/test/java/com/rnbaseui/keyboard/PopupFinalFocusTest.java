@@ -157,7 +157,8 @@ public class PopupFinalFocusTest {
   @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
   public void dispatchPopoverToolbarArrows() throws Exception {
     boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarGenericKeys", "true"));
-    runExchange("rnbase.popoverToolbarExchange", true, false, genericKeys);
+    boolean pointerEvents = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarPointerEvents", "true"));
+    runExchange("rnbase.popoverToolbarExchange", true, !pointerEvents, genericKeys);
   }
 
   @Test public void dispatchMenubarTabInTheActivity() throws Exception {
@@ -227,7 +228,9 @@ public class PopupFinalFocusTest {
     }
     JSONArray scenarios = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150)
         .getJSONArray("ids");
-    if (property.equals("rnbase.disclosureTriggerExchange")) {
+    if (property.equals("rnbase.popoverToolbarExchange") && defaultFlags) {
+      assertFalse(ReactFeatureFlags.dispatchPointerEvents);
+    } else if (property.equals("rnbase.disclosureTriggerExchange")) {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");
     } else {

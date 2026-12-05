@@ -301,6 +301,7 @@ test {
     if (providers.gradleProperty('popoverToolbarExchange').isPresent()) {
         systemProperty 'rnbase.popoverToolbarExchange', file(providers.gradleProperty('popoverToolbarExchange').get()).absolutePath
         systemProperty 'rnbase.popoverToolbarGenericKeys', providers.gradleProperty('popoverToolbarGenericKeys').getOrElse('true')
+        systemProperty 'rnbase.popoverToolbarPointerEvents', providers.gradleProperty('popoverToolbarPointerEvents').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('menubarTabExchange').isPresent()) {

@@ -4249,6 +4249,21 @@ nativeContracts["menubar-touch-scroll.native.test.tsx"] = {
   "leaves an inline menu free to scroll inside the locked menubar cutout": 1,
 };
 dedicatedCases[menuFile][anchoredTouchFile] = menuRows;
+behaviorResiduals.push({
+  file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+  line: 4779,
+  title:
+    "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › canceling changes › stays closed when onOpenChange is canceled",
+  remaining:
+    "The API 35 Window sends one trigger-press request per primary mouse gesture. The first veto keeps the trigger collapsed and the popup hidden through compatibility release, and a fresh gesture opens once. The browser role query and installed input delivery remain separate.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popover-toolbar-window.native.test.tsx",
+    scenarios: ["menu-mouse-veto-open"],
+    receipt: "android-focus-scope/filter-mouse-open-veto.md",
+  },
+});
 behaviorResiduals.push(...anchoredTouchScroll.residuals(menuFile, menuRows));
 nativeContracts[anchoredTouchFile] = {
   "does not hold a nonmodal %s trigger contact": 2,

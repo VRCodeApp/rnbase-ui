@@ -197,7 +197,11 @@ export function startNativeSelectMouse(
   });
   const details = createChangeEventDetails(REASONS.triggerPress, native, trigger);
   store.setOpen(true, details);
-  if (details.isCanceled) resetNativeSelectMouse(store);
+  if (details.isCanceled) {
+    gesture.forgetRelease?.();
+    // End drag and outside-release tracking, but retain the press for compatibility click matching.
+    gesture.capturedRelease = null;
+  }
 }
 
 export function isNativeSelectOpeningMouse(store: SelectStore, event?: PointerEvent) {
