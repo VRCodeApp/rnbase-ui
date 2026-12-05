@@ -617,7 +617,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "clears keyboard state when a tapped input redirects focus away":
       "A delivered TextInput focus invokes the consumer's native focus transfer and the prior slack clears with the IME still reported open. Real focus delivery and browser inset restoration remain open.",
     "clears keyboard state when a tapped input blurs itself":
-      "A delivered TextInput focus invokes the consumer blur, leaves no native spacer or alignment command, and preserves the original padding while the IME is reported visible. Actual tap, blur timing and browser viewport inset and scroll-padding remain open.",
+      "A real tap with the software keyboard visible makes the stock UIKit editor first responder, then the caller requests blur from its focus callback. UIKit ends editing and Drawer preserves the caller padding without stale scroll slack. The browser touch retargeting, CSS viewport inset, scroll padding and overflow anchoring remain browser-specific.",
     "realigns a tapped field in the scrollable body when the keyboard is already open for a field outside it":
       "After focus moves from the footer to the body, native alignment reveals the field in the measured squeezed area. A later layout pass remeasures the expanded body and keeps the field visible without an IME frame change. Browser centering, device focus, keyboard overlap and actual scroll delivery remain open.",
     "defers the alignment scroll until the destination stops moving":

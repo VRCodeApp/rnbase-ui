@@ -811,7 +811,17 @@ function drawerKeyboardEvidence(upstreamCommit) {
   const androidPath = `${androidDrawerKeyboard}/retained/candidate-docked`;
   const touchTargets = `${iosDrawerKeyboard}/touch-targets/observations.json`;
   const touchReceipt = read(touchTargets);
+  const inlineBlur = `${iosDrawerKeyboard}/inline-blur/observations.json`;
+  const inlineBlurReceipt = read(inlineBlur);
   const captureInfo = [
+    {
+      id: "inline-blur",
+      identity: inlineBlur,
+      verifier: `${iosDrawerKeyboard}/inline-blur/verify.py`,
+      platform: "ios",
+      record: inlineBlurReceipt,
+      steps: Object.keys(inlineBlurReceipt.matched.scenes),
+    },
     {
       id: "touch-targets",
       identity: touchTargets,

@@ -1,0 +1,3599 @@
+{
+  "sourceCommit": "73edb22307f5d03412a0ec7ade04307218597497",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "faultMember": "package/dist/native/drawer/content/useNativeDrawerKeyboardScroll.native.js",
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "84e002449d8fc9bed39e0e55b5d7f80625c825d8eeea23411c5bdb1d1d7d1a3a",
+      "mapSha256": "6bef4445e28998b029f469364b780551a931dc04ab251ad63b0b0da9403f7b5c",
+      "runtime": {
+        "at": 1796494537337,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31539/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "3fbae51152ce86fd72922f7db85e4e6e72b431b0bdbebba2698eaf494e09245a",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 149
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": [
+        "com.apple.Accessibility.plist"
+      ]
+    },
+    "hardware": {
+      "changed": true,
+      "keyboardWithOriginalSetting": false,
+      "restoredOriginal": true
+    },
+    "clipboard": {
+      "id": 1,
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "outside-blur": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "down": {
+          "ms": -84,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "after": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "durationMs": 66.67,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -82,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 71,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 77,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 78,
+            "id": "outside"
+          },
+          {
+            "event": "focus",
+            "ms": 78,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "blur-request",
+            "ms": 78,
+            "id": "target",
+            "current": false
+          },
+          {
+            "event": "keyboardWillHide",
+            "ms": 94,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          },
+          {
+            "event": "blur",
+            "ms": 99,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidHide",
+            "ms": 489,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 8,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": "outside"
+          },
+          {
+            "ms": 9,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 71,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 76,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          },
+          {
+            "ms": 94,
+            "event": "UIKeyboardWillHideNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 95,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 96,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          },
+          {
+            "ms": 489,
+            "event": "UIKeyboardDidHideNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 493,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          }
+        ]
+      },
+      "outside-keep": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "down": {
+          "ms": -77,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 214
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 218
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 214
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 218
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 214
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 218
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 214
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 218
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "outside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "after": {
+          "responder": "target",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 564,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            468,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "durationMs": 66.3,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -75,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 72,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 77,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 77,
+            "id": "outside"
+          },
+          {
+            "event": "focus",
+            "ms": 77,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "content-size",
+            "ms": 101,
+            "height": 996
+          },
+          {
+            "event": "alignment",
+            "ms": 131,
+            "args": [
+              {
+                "y": 564,
+                "animated": false
+              }
+            ]
+          },
+          {
+            "event": "offset",
+            "ms": 132,
+            "offset": 564
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 8,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": "outside"
+          },
+          {
+            "ms": 9,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 72,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 75,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          },
+          {
+            "ms": 108,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 134,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 564,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              468,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          }
+        ]
+      },
+      "inside-blur": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "down": {
+          "ms": -71,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 276
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 278
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 280
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 276
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 278
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 280
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 276
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 278
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 280
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 276
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 278
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 280
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "after": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "durationMs": 66.67,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -69,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 78,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 81,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 81,
+            "id": "inside"
+          },
+          {
+            "event": "focus",
+            "ms": 81,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "blur-request",
+            "ms": 81,
+            "id": "target",
+            "current": false
+          },
+          {
+            "event": "keyboardWillHide",
+            "ms": 100,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          },
+          {
+            "event": "content-size",
+            "ms": 105,
+            "height": 960
+          },
+          {
+            "event": "blur",
+            "ms": 105,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidHide",
+            "ms": 494,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 13,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "inside"
+          },
+          {
+            "ms": 14,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 78,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 79,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 100,
+            "event": "UIKeyboardWillHideNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 102,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 104,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          },
+          {
+            "ms": 494,
+            "event": "UIKeyboardDidHideNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 508,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          }
+        ]
+      },
+      "inside-keep": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "down": {
+          "ms": -85,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 338
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 340
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 342
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 338
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 340
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 342
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 338
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 340
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 342
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 338
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 340
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 342
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "after": {
+          "responder": "target",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 564,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            468,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "durationMs": 66.67,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -83,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 71,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 77,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 77,
+            "id": "inside"
+          },
+          {
+            "event": "focus",
+            "ms": 77,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "alignment",
+            "ms": 96,
+            "args": [
+              {
+                "y": 564,
+                "animated": false
+              }
+            ]
+          },
+          {
+            "event": "offset",
+            "ms": 97,
+            "offset": 564
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 6,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "inside"
+          },
+          {
+            "ms": 7,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 71,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 75,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 107,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 564,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              468,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          }
+        ]
+      }
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "84e002449d8fc9bed39e0e55b5d7f80625c825d8eeea23411c5bdb1d1d7d1a3a",
+      "mapSha256": "77d9c269e1ccf631ed219ea400aa9067120dabfc15c10e1be5c812792f004baf",
+      "runtime": {
+        "at": 1796494738124,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31541/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "399a09ec32c736af734cba846d249d441c413b7cf9750fa7e6a3502b792b2962",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 149
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": [
+        "com.apple.Accessibility.plist"
+      ]
+    },
+    "hardware": {
+      "changed": true,
+      "keyboardWithOriginalSetting": false,
+      "restoredOriginal": true
+    },
+    "clipboard": {
+      "id": 1,
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "inside-blur": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "down": {
+          "ms": -68,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 154
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 156
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 158
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "after": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "durationMs": 66.19,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -66,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 72,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 77,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 77,
+            "id": "inside"
+          },
+          {
+            "event": "focus",
+            "ms": 78,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "blur-request",
+            "ms": 78,
+            "id": "target",
+            "current": false
+          },
+          {
+            "event": "keyboardWillHide",
+            "ms": 94,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          },
+          {
+            "event": "blur",
+            "ms": 99,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidHide",
+            "ms": 487,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          },
+          {
+            "event": "content-size",
+            "ms": 496,
+            "height": 960
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 8,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "inside"
+          },
+          {
+            "ms": 9,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 71,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 75,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 93,
+            "event": "UIKeyboardWillHideNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 95,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 96,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 487,
+            "event": "UIKeyboardDidHideNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 508,
+            "event": "layout",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": null,
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 960,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [],
+            "padding": 20
+          }
+        ]
+      },
+      "inside-keep": {
+        "initial": {
+          "responder": null,
+          "firstResponderClass": null,
+          "keyboard": null,
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 960,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [],
+          "padding": 20
+        },
+        "before": {
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "down": {
+          "ms": -69,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 218
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 220
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 218
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 220
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "up": {
+          "ms": 0,
+          "point": [
+            186,
+            504
+          ],
+          "hit": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 218
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 220
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "delivery": [
+            {
+              "class": "RCTUITextField",
+              "id": "target",
+              "tag": 0
+            },
+            {
+              "class": "RCTTextInputComponentView",
+              "id": null,
+              "tag": 216
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "target-area",
+              "tag": 218
+            },
+            {
+              "class": "RCTViewComponentView",
+              "id": "",
+              "tag": 220
+            },
+            {
+              "class": "UIView",
+              "id": null,
+              "tag": 0
+            }
+          ],
+          "responder": "inside",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 540,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            492,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "after": {
+          "responder": "target",
+          "firstResponderClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 996,
+            "insetBottom": 0,
+            "offset": 564,
+            "viewport": 420
+          },
+          "target": [
+            16,
+            468,
+            340,
+            40
+          ],
+          "body": [
+            16,
+            132,
+            358,
+            420
+          ],
+          "tail": [
+            36
+          ],
+          "padding": 20
+        },
+        "durationMs": 65.79,
+        "events": [
+          {
+            "event": "touch-start",
+            "ms": -67,
+            "id": "target"
+          },
+          {
+            "event": "keyboardDidShow",
+            "ms": 68,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "touch-end",
+            "ms": 73,
+            "id": "target"
+          },
+          {
+            "event": "blur",
+            "ms": 73,
+            "id": "inside"
+          },
+          {
+            "event": "focus",
+            "ms": 73,
+            "id": "target",
+            "current": true
+          },
+          {
+            "event": "alignment",
+            "ms": 98,
+            "args": [
+              {
+                "y": 564,
+                "animated": false
+              }
+            ]
+          },
+          {
+            "event": "offset",
+            "ms": 99,
+            "offset": 564
+          }
+        ],
+        "timeline": [
+          {
+            "ms": 6,
+            "event": "UITextFieldTextDidEndEditingNotification",
+            "responder": null,
+            "firstResponderClass": null,
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "inside"
+          },
+          {
+            "ms": 7,
+            "event": "UITextFieldTextDidBeginEditingNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": "target"
+          },
+          {
+            "ms": 68,
+            "event": "UIKeyboardDidShowNotification",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20,
+            "editor": null
+          },
+          {
+            "ms": 71,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 540,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              492,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          },
+          {
+            "ms": 107,
+            "event": "layout",
+            "responder": "target",
+            "firstResponderClass": "UIFieldEditor",
+            "keyboard": [
+              0,
+              516,
+              390,
+              328
+            ],
+            "scroll": {
+              "class": "RCTEnhancedScrollView",
+              "height": 996,
+              "insetBottom": 0,
+              "offset": 564,
+              "viewport": 420
+            },
+            "target": [
+              16,
+              468,
+              340,
+              40
+            ],
+            "body": [
+              16,
+              132,
+              358,
+              420
+            ],
+            "tail": [
+              36
+            ],
+            "padding": 20
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+import * as React from "react";
+import { Keyboard, NativeModules, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const modes = ["outside-blur", "outside-keep", "inside-blur", "inside-keep"];
+const report = (event, value) =>
+  console.log("DRAWER_BLUR_IOS " + JSON.stringify({ event, value: { at: Date.now(), ...value } }));
+
+function Trial({ mode, trial, onSetup }) {
+  const target = React.useRef(null);
+  const record = (event, value) => report(event, { mode, trial, ...value });
+  React.useEffect(() => {
+    const events = ["keyboardWillHide", "keyboardDidShow", "keyboardDidHide"].map((name) =>
+      Keyboard.addListener(name, ({ endCoordinates }) => record(name, endCoordinates)),
+    );
+    return () => events.forEach((event) => event.remove());
+  }, []);
+  const bindBody = React.useCallback((body) => {
+    if (!body) return;
+    const scrollTo = body.scrollTo;
+    body.scrollTo = (...args) => {
+      record("alignment", { args });
+      return scrollTo.apply(body, args);
+    };
+    return () => { body.scrollTo = scrollTo; };
+  }, [trial]);
+
+  const editor = (id, style) => (
+    <View testID={id + "-area"} collapsable={false} style={style} pointerEvents="box-none">
+      <TextInput
+        ref={id === "target" ? target : undefined}
+        testID={id}
+        accessibilityLabel={id}
+        autoCorrect={false}
+        style={styles.editor}
+        onTouchStart={({ nativeEvent }) => record("touch-start", { id, nativeAt: nativeEvent.timestamp })}
+        onTouchEnd={({ nativeEvent }) => record("touch-end", { id, nativeAt: nativeEvent.timestamp })}
+        onFocus={() => {
+          record("focus", { id, current: id === "target" ? target.current.isFocused() : true });
+          if (id === "target" && mode.endsWith("-blur")) {
+            target.current.blur();
+            record("blur-request", { id, current: target.current.isFocused() });
+          }
+        }}
+        onBlur={() => record("blur", { id })}
+      />
+    </View>
+  );
+  return (
+    <>
+      <Text testID="trial-marker" accessibilityLabel={trial + ":" + mode}>{mode}</Text>
+      <Drawer.Root open modal={false}>
+        <Drawer.VirtualKeyboardProvider>
+          <Drawer.Portal>
+            <Drawer.Viewport testID="viewport" style={StyleSheet.absoluteFill}>
+              <Drawer.Popup testID="popup" initialFocus={false} style={styles.popup}>
+                <View style={{ height: 60 }}>{editor("outside", styles.outside)}</View>
+                <Drawer.Content>
+                  <ScrollView
+                    ref={bindBody}
+                    testID="body"
+                    style={{ height: 420 }}
+                    contentContainerStyle={{ paddingBottom: 20 }}
+                    contentOffset={{ x: 0, y: 540 }}
+                    automaticallyAdjustContentInsets={false}
+                    automaticallyAdjustKeyboardInsets={false}
+                    contentInsetAdjustmentBehavior="never"
+                    onContentSizeChange={(_, height) => record("content-size", { height })}
+                    onScroll={({ nativeEvent }) => record("offset", { offset: nativeEvent.contentOffset.y })}
+                  >
+                    <View testID="filler" collapsable={false} style={{ height: 900 }} />
+                    {editor("inside", styles.inside)}
+                    {editor("target", styles.target)}
+                  </ScrollView>
+                </Drawer.Content>
+              </Drawer.Popup>
+              <View style={styles.controls}>
+                {modes.map((value) => (
+                  <Pressable key={value} testID={"setup-" + value} accessibilityRole="button"
+                    style={styles.setup} onPress={() => onSetup(value)}>
+                    <Text>{value}</Text>
+                  </Pressable>
+                ))}
+              </View>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.VirtualKeyboardProvider>
+      </Drawer.Root>
+    </>
+  );
+}
+
+export default function App() {
+  const [current, setCurrent] = React.useState({ trial: 0, mode: "outside-blur" });
+  React.useEffect(() => {
+    report("ready", { fabric: Boolean(globalThis.nativeFabricUIManager), hermes: Boolean(globalThis.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={styles.app}>
+      <PortalHost>
+        <Trial key={current.trial} {...current} onSetup={(mode) =>
+          setCurrent(({ trial }) => ({ trial: trial + 1, mode }))} />
+      </PortalHost>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  app: { flex: 1, paddingTop: 15, backgroundColor: "#f5f7fb" },
+  controls: { position: "absolute", top: 39, left: 10, right: 10, flexDirection: "row", gap: 5, zIndex: 10 },
+  setup: { height: 27, backgroundColor: "#d6e6f4", paddingHorizontal: 3, justifyContent: "center" },
+  popup: { position: "absolute", top: 57, left: 16, right: 16, backgroundColor: "#ffffff" },
+  outside: { height: 40, marginTop: 8, width: 140 },
+  inside: { position: "absolute", top: 858, width: 140, height: 40 },
+  target: { width: 340, height: 40 },
+  editor: { flex: 1, borderWidth: 1, paddingHorizontal: 8, color: "#111111" },
+});

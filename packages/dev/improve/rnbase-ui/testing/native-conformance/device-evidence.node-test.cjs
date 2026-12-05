@@ -26,7 +26,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 43, knownRows: 63, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 44, knownRows: 64, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -148,6 +148,19 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     drawerTouchRows[3].remaining,
     /becomes first responder without an RN focus callback/,
   );
+  const inlineBlur = rendererPartials.find(({ deviceFixture }) =>
+    deviceFixture.identity.endsWith("/inline-blur/observations.json"),
+  );
+  assert.equal(inlineBlur.line, 2599);
+  assert.equal(inlineBlur.nativeFile, "drawer-keyboard.native.test.tsx");
+  assert.equal(inlineBlur.nativeTitle, inlineBlur.title);
+  assert.deepEqual(inlineBlur.deviceFixture.deviceSteps, [
+    "outside-blur",
+    "outside-keep",
+    "inside-blur",
+    "inside-keep",
+  ]);
+  assert.match(inlineBlur.remaining, /CSS viewport inset/);
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );

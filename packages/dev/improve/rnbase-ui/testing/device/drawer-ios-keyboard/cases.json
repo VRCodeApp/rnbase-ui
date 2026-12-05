@@ -87,6 +87,12 @@
       "steps": ["scroll-first", "scroll-next", "stock-tail-tap"]
     },
     {
+      "line": 2599,
+      "title": "<Drawer.VirtualKeyboardProvider /> › clears keyboard state when a tapped input blurs itself",
+      "capture": "inline-blur",
+      "steps": ["outside-blur", "outside-keep", "inside-blur", "inside-keep"]
+    },
+    {
       "line": 3140,
       "title": "<Drawer.VirtualKeyboardProvider /> › does not treat a small visual viewport reduction as the software keyboard",
       "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the focused field stationary through a 50-point window reduction without an IME frame",
