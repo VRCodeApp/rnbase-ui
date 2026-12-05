@@ -27,16 +27,33 @@ const find = (id: string) => {
 type Key = "F6" | "Enter" | "Tab" | "Shift+Tab" | "Escape";
 type RootState = "initial" | "hidden" | "remounted";
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
+type ToastHostProps = NonNullable<PopupWindowNode["props"]> & {
+  focusable?: boolean;
+  pointerEvents?: string | null;
+};
+const toastProps = (node: PopupWindowNode): ToastHostProps | null | undefined => node.props;
 type Android = {
   before: number;
+  beforeCommands: number;
   focus: number;
   events: NativeEvent[];
   ancestors: number[];
   delegated: [code: number, action: number, target: number][];
   genericKeys: boolean;
+  hosts?: Record<number, { identity: number; focusable: boolean; shown: boolean } | null>;
+  focusChanges?: [from: number, to: number][];
 };
 const route = ["root-0", "close-0", "action-0", "root-1", "close-1", "action-1"];
+const transactionIds = ["oldest", "middle", "newest", "added"] as const;
+type ToastId = (typeof transactionIds)[number];
+type TransactionCase =
+  | "viewport-1734"
+  | "viewport-1975"
+  | "viewport-2017"
+  | "viewport-2063"
+  | "close-control";
 type Case =
+  | TransactionCase
   | "viewport-199"
   | "viewport-219"
   | "reverse"
@@ -93,12 +110,16 @@ async function mount(id: Case) {
   const portaled = id === "root-737";
   const multipleProviders = id.startsWith("viewport-461-");
   const remount = id === "root-326";
+  const transaction = /^(viewport-(1734|1975|2017|2063)|close-control)$/.test(id);
   const primary = Toast.createToastManager();
   const secondary = Toast.createToastManager();
   const portalKeys: [string, string][] = [];
   const actionEscapes: number[] = [];
   const closed: number[] = [];
   const vetoes: number[] = [];
+  const closedToasts: ToastId[] = [];
+  const exits = new Map<string, () => void>();
+  const observedTags = new Set<number>();
   let vetoAction = false;
   let additions = 0;
   let setRootState: React.Dispatch<React.SetStateAction<RootState>>;
@@ -147,12 +168,21 @@ async function mount(id: Case) {
           {visibleToasts.map((toast, index) => (
             <Toast.Root
               key={indexKeys ? index : toast.id}
-              testID={`root-${index}`}
+              testID={transaction ? toast.id : `root-${index}`}
               nativeID={`toast-${toast.id}`}
               toast={toast}
-              onExit={indexKeys ? () => {} : undefined}
-              style={({ transitionStatus }) => ({
+              onExit={
+                transaction
+                  ? (complete) => {
+                      exits.set(toast.id, complete);
+                    }
+                  : indexKeys
+                    ? () => {}
+                    : undefined
+              }
+              style={({ transitionStatus, limited }) => ({
                 borderLeftWidth: transitionStatus === "ending" ? 2 : 0,
+                ...(transaction && { borderRightWidth: limited ? 2 : 0 }),
               })}
             >
               <Toast.Title>
@@ -180,6 +210,10 @@ async function mount(id: Case) {
                     </Button>
                   </Toast.Portal>
                 </>
+              ) : transaction ? (
+                (id === "viewport-1734" || id === "close-control") && (
+                  <Toast.Close testID={`dismiss-${toast.id}`} accessibilityLabel="Close" />
+                )
               ) : (
                 !indexKeys &&
                 !remount && (
@@ -219,7 +253,11 @@ async function mount(id: Case) {
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
-          <Toast.Provider timeout={0} toastManager={primary}>
+          <Toast.Provider
+            timeout={0}
+            limit={id === "viewport-1975" ? 2 : undefined}
+            toastManager={primary}
+          >
             <Fixture />
           </Toast.Provider>
           {multipleProviders && (
@@ -238,13 +276,38 @@ async function mount(id: Case) {
   let step = 0;
   const evidence: unknown[] = [];
   const applied: ReturnType<typeof takePopupFocusCommands> = [];
+  const focusChanges: NonNullable<Android["focusChanges"]> = [];
   async function packet(action: string, extra: { key?: Key; target?: number } = {}) {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
     const tree = projectPopupWindow(find("surface"), nodes);
+    const toasts = transaction
+      ? transactionIds.flatMap((toast) => {
+          const node = fabric.find(surface, toast);
+          if (!node) return [];
+          observedTags.add(node.tag);
+          const props = toastProps(node);
+          expect(props?.nativeID).toBe(`toast-${toast}`);
+          return [
+            {
+              toast,
+              tag: node.tag,
+              ending: props?.borderLeftWidth === 2,
+              limited: props?.borderRightWidth === 2,
+              focusable: props?.focusable === true,
+              pointerEvents: props?.pointerEvents,
+            },
+          ];
+        })
+      : undefined;
+    if (transaction && extra.target) observedTags.add(extra.target);
+    if (id === "close-control") {
+      const close = fabric.find(surface, "dismiss-middle");
+      if (close) observedTags.add(close.tag);
+    }
     const commands = takePopupFocusCommands(fabric);
     applied.push(...commands);
-    write(prefix + "-send", { action, ...extra, commands, tree });
+    write(prefix + "-send", { action, ...extra, commands, tree, observe: [...observedTags] });
     let reply!: Android;
     await React.act(async () => {
       reply = await read(prefix + "-receive");
@@ -255,7 +318,8 @@ async function mount(id: Case) {
         return node ? [{ node, type, payload }] : [];
       }),
     );
-    evidence.push({ action, ...extra, commands, reply });
+    focusChanges.push(...(reply.focusChanges ?? []));
+    evidence.push({ action, ...extra, commands, toasts, reply });
     return reply;
   }
 
@@ -311,11 +375,44 @@ async function mount(id: Case) {
     vetoes,
     portalKeys,
     actionEscapes,
+    closedToasts,
+    focusChanges,
     setActionVeto(value: boolean) {
       vetoAction = value;
     },
     expanded,
     focus,
+    packet,
+    async seedToasts() {
+      for (const toast of transactionIds.slice(0, 3)) {
+        await React.act(async () => {
+          primary.add({
+            id: toast,
+            title: toast,
+            onClose() {
+              closedToasts.push(toast);
+              if (toast === "middle" && id === "viewport-2017") primary.close("oldest");
+              if (toast === "middle" && id === "viewport-2063")
+                primary.add({ id: "added", title: "added" });
+            },
+          });
+        });
+      }
+      await settle();
+    },
+    async closeRetainedPair() {
+      await React.act(async () => {
+        primary.close("middle");
+        primary.close("newest");
+      });
+      return settle();
+    },
+    async completeExit(toast: ToastId) {
+      const complete = exits.get(toast);
+      expect(complete).toBeDefined();
+      await React.act(async () => complete!());
+      return settle();
+    },
     async changeRoot(state: Exclude<RootState, "initial">) {
       await React.act(async () => setRootState(state));
       await settle();
@@ -342,12 +439,151 @@ async function mount(id: Case) {
     },
     finish() {
       write(`${id}-${step}-send`, { action: "done" });
-      write(`${id}-summary`, { id, evidence, closed, vetoes, portalKeys, actionEscapes });
+      write(`${id}-summary`, {
+        id,
+        evidence,
+        closed,
+        closedToasts,
+        vetoes,
+        portalKeys,
+        actionEscapes,
+      });
     },
   };
 }
 
+async function checkCloseTransaction(
+  scene: Awaited<ReturnType<typeof mount>>,
+  id: TransactionCase,
+) {
+  const batch = id === "viewport-1734";
+  const control = id === "close-control";
+  const limited = id === "viewport-1975";
+  const adds = id === "viewport-2063";
+  const source = batch ? "newest" : "middle";
+  const destination = batch || adds || control ? "oldest" : "newest";
+  const closing: ToastId[] = batch
+    ? ["middle", "newest"]
+    : id === "viewport-2017"
+      ? ["middle", "oldest"]
+      : ["middle"];
+
+  await scene.focus("origin");
+  await scene.seedToasts();
+  const entry = await scene.press("F6", "origin", "viewport", true);
+  const oldest = scene.tag("oldest");
+  if (limited) {
+    expect(find("oldest").props?.borderRightWidth).toBe(2);
+    expect(entry.settled.hosts?.[oldest]).toEqual(
+      expect.objectContaining({ focusable: false, shown: false }),
+    );
+  }
+
+  let initial = batch
+    ? (await scene.press("Tab", "viewport", source, true)).settled
+    : await scene.focus(source);
+  let trigger: string = source;
+  if (control) {
+    trigger = "dismiss-middle";
+    initial = (await scene.press("Tab", source, trigger)).settled;
+  }
+  const triggerTag = scene.tag(trigger);
+  expect(initial.focus).toBe(triggerTag);
+  const target = scene.tag(destination);
+  const identity = initial.hosts?.[target]?.identity;
+  expect(identity).toBeDefined();
+  expect(initial.hosts?.[target]).toEqual({ identity, focusable: true, shown: true });
+  const tags = closing.map(scene.tag);
+  const transitionStart = scene.focusChanges.length;
+
+  let retained: Android;
+  if (batch) {
+    retained = await scene.closeRetainedPair();
+  } else {
+    const input = await scene.press(control ? "Enter" : "Escape", trigger, destination);
+    if (control) {
+      expect(input.up.events.filter(({ type }) => type === "topClick")).toEqual([
+        expect.objectContaining({ tag: triggerTag }),
+      ]);
+    }
+    retained = input.settled;
+  }
+  expect(retained.focus).toBe(target);
+  expect(scene.closedToasts).toEqual(closing);
+  expect(scene.expanded()).toBe(true);
+  for (const [index, toast] of closing.entries()) {
+    expect(scene.tag(toast)).toBe(tags[index]);
+    expect(toastProps(find(toast))).toEqual(
+      expect.objectContaining({ borderLeftWidth: 2, focusable: false, pointerEvents: "none" }),
+    );
+    expect(retained.hosts?.[tags[index]!]).toEqual(
+      expect.objectContaining({ identity: initial.hosts?.[tags[index]!]?.identity, shown: true }),
+    );
+  }
+  if (limited) {
+    expect(scene.tag("oldest")).toBe(oldest);
+    expect(find("oldest").props?.borderRightWidth).toBe(0);
+    expect(retained.hosts?.[oldest]).toEqual({
+      identity: initial.hosts?.[oldest]?.identity,
+      focusable: true,
+      shown: true,
+    });
+  }
+  if (adds) {
+    expect(initial.hosts?.[scene.tag("added")]).toBeUndefined();
+    expect(retained.hosts?.[scene.tag("added")]?.focusable).toBe(true);
+    expect(find("added").props?.borderLeftWidth).toBe(0);
+  }
+
+  function expectFocus(reply: Android) {
+    expect(reply.focus).toBe(target);
+    expect(reply.hosts?.[target]).toEqual({ identity, focusable: true, shown: true });
+    expect(reply.focusChanges).toEqual([]);
+  }
+  for (let frame = 0; frame < 3; frame++) {
+    expectFocus(await scene.packet("frame"));
+  }
+  for (const [index, toast] of closing.entries()) {
+    const ended = await scene.completeExit(toast);
+    expect(fabric.find(surface, toast)).toBeUndefined();
+    expect(ended.hosts?.[tags[index]!]).toBeNull();
+    expectFocus(ended);
+  }
+  expectFocus(await scene.packet("frame"));
+  if (!control) {
+    expect(scene.focusChanges.slice(transitionStart)).toEqual([[triggerTag, target]]);
+  }
+  expect(scene.tag(destination)).toBe(target);
+  expect(scene.closedToasts).toEqual(closing);
+}
+
 describe("<Toast.Viewport />", () => {
+  describe("focus management", () => {
+    windowCase(
+      "viewport-1734",
+      "moves focus past toasts animating out when one is closed",
+      (scene) => checkCloseTransaction(scene, "viewport-1734"),
+    );
+  });
+
+  describe("real browser input", () => {
+    windowCase(
+      "viewport-1975",
+      "moves focus to a visible toast when the next one was limited",
+      (scene) => checkCloseTransaction(scene, "viewport-1975"),
+    );
+    windowCase(
+      "viewport-2017",
+      "moves focus to a toast that stays open when onClose closes another",
+      (scene) => checkCloseTransaction(scene, "viewport-2017"),
+    );
+    windowCase(
+      "viewport-2063",
+      "moves focus to the next toast when the closed toast adds one in onClose",
+      (scene) => checkCloseTransaction(scene, "viewport-2063"),
+    );
+  });
+
   windowCase(
     "viewport-199",
     "returns focus to previous element when pressing shift+Tab on first toast",
@@ -420,6 +656,12 @@ describe("<Toast.Viewport />", () => {
 });
 
 describe("native Toast window focus", () => {
+  windowCase(
+    "close-control",
+    "hands focus to the next toast after stock Enter activates Close",
+    (scene) => checkCloseTransaction(scene, "close-control"),
+  );
+
   windowCase(
     "reverse",
     "traverses every Close and Action in reverse and returns to the captured origin",

@@ -41,6 +41,10 @@ const toastFocusRecordings = [
     receipt: "android-focus-scope/toast-focus-followup-observations.json",
     recording: require("#toast-focus-followup-observations"),
   },
+  {
+    receipt: "android-focus-scope/toast-close-transaction-observations.json",
+    recording: require("#toast-close-transaction-observations"),
+  },
 ];
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
@@ -2767,20 +2771,12 @@ const toastFocusCoverage = {
   "toast/viewport/ToastViewport.test.tsx": {
     "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport":
       "The retained exiting root and its close control become ineligible for focus while the surviving root remains eligible. Actual Tab traversal into the viewport is unverified.",
-    "<Toast.Viewport /> › focus management › moves focus past toasts animating out when one is closed":
-      "The renderer verifies that the native focus request skips retained exits in the same close transaction. Actual OS focus delivery is unverified.",
     "<Toast.Viewport /> › focus management › leaves focus alone when it is outside the viewport":
       "A delivered native blur relinquishes stack focus ownership and dismissing a toast does not request focus. Actual external OS focus retention is unverified.",
     "<Toast.Viewport /> › real browser input › returns focus to the origin when onClose adds an unmounted replacement toast":
       "The new toast mounts without receiving a focus request and the viewport relinquishes focus ownership. Native has no F6 origin-restoration path.",
     "<Toast.Viewport /> › real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus":
       "A mouse hover and native touch release without initial focus keep the timer paused through two timeout intervals. The renderer does not establish touch-to-focus transfer or browser focus-visible.",
-    "<Toast.Viewport /> › real browser input › moves focus to a visible toast when the next one was limited":
-      "The focus request goes to the already visible fallback while a limited toast becomes eligible after commit. Actual OS focus delivery is unverified.",
-    "<Toast.Viewport /> › real browser input › moves focus to a toast that stays open when onClose closes another":
-      "A reentrant onClose dismisses another toast and focus is requested only on the survivor. Actual OS focus delivery is unverified.",
-    "<Toast.Viewport /> › real browser input › moves focus to the next toast when the closed toast adds one in onClose":
-      "Adding a new head during onClose preserves focus handoff to the next already mounted toast. Actual OS focus delivery is unverified.",
     "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":
       "The consumer focus callback requests external input focus, and observed viewport blur restores its exact remaining timeout. Browser F6 and physical blur delivery are outside this fixture.",
     "<Toast.Viewport /> › timers › keeps the viewport focused when Tab is pressed without shift":

@@ -105,6 +105,10 @@ public class ToastFocusWindowTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       PopupFinalFocusTest.collectEvents(true);
 
+      var focusChanges = new JSONArray();
+      decor.getViewTreeObserver().addOnGlobalFocusChangeListener((from, to) ->
+          focusChanges.put(new JSONArray().put(tag(from)).put(tag(to))));
+      int recordedChanges = 0;
       KeyEvent pressed = null;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
@@ -113,13 +117,26 @@ public class ToastFocusWindowTest {
         if (action.equals("done")) return;
 
         projection.mount(request.getJSONObject("tree"));
+        JSONArray observed = request.optJSONArray("observe");
+        if (observed != null) {
+          for (int index = 0; index < observed.length(); index++) {
+            int tag = observed.getInt(index);
+            View view = root.findViewById(tag);
+            if (view != null) {
+              // Fabric applies Yoga display independently of ReactViewManager property updates.
+              view.setVisibility(projection.previous.get(tag).optString("display").equals("none")
+                  ? View.GONE : View.VISIBLE);
+            }
+          }
+        }
         PopupFinalFocusTest.layoutPopupWindow(root, projection);
         root.getViewTreeObserver().dispatchOnGlobalLayout();
         root.getViewTreeObserver().dispatchOnPreDraw();
         shadowOf(Looper.getMainLooper()).idle();
+        int beforeCommands = tag(decor.findFocus());
         projection.applyCommands(request.getJSONArray("commands"));
         View before = decor.findFocus();
-        var result = new JSONObject().put("before", tag(before));
+        var result = new JSONObject().put("before", tag(before)).put("beforeCommands", beforeCommands);
         switch (action) {
           case "focus" -> {
             View target = root.findViewById(request.getInt("target"));
@@ -140,6 +157,7 @@ public class ToastFocusWindowTest {
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
           }
           case "settle" -> {}
+          case "frame" -> shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16));
           default -> throw new AssertionError(action);
         }
         View focused = decor.findFocus();
@@ -153,6 +171,21 @@ public class ToastFocusWindowTest {
         for (View ancestor = focused; ancestor != null;
             ancestor = ancestor.getParent() instanceof View view ? view : null) {
           ancestors.put(ancestor.getId());
+        }
+        if (observed != null && observed.length() > 0) {
+          JSONObject hosts = new JSONObject();
+          for (int index = 0; index < observed.length(); index++) {
+            int tag = observed.getInt(index);
+            View view = root.findViewById(tag);
+            if (view != null) assertSame(packet, projection.mounted.get(tag), view);
+            hosts.put(Integer.toString(tag), view == null ? JSONObject.NULL : new JSONObject()
+                .put("identity", System.identityHashCode(view))
+                .put("focusable", view.isFocusable())
+                .put("shown", view.isShown()));
+          }
+          JSONArray moved = new JSONArray();
+          while (recordedChanges < focusChanges.length()) moved.put(focusChanges.get(recordedChanges++));
+          result.put("hosts", hosts).put("focusChanges", moved);
         }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result
             .put("focus", tag(focused))

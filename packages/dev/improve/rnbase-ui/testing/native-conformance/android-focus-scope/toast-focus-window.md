@@ -32,6 +32,21 @@ All nine exchange cases passed with generic key events off and on. Changing the 
 
 The native portal outlet covers the public focus behavior in line 737. React DOM portal bubbling and the browser `dispatchEvent` cancellation return value from line 461 remain browser assertions. Current installed Fabric and iOS delivery also remain open.
 
+## Focus during close transactions
+
+These cases use the same packed public Toast components and mounted Android API 35 window. F6 enters the viewport. The batch-close replay then uses Tab to focus the newest root. The Escape cases focus the middle root, matching the pinned setup. The independent control tabs onto the stock Close button and activates it with Enter. [Pinned Toast.Viewport tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1734)
+
+| Pinned declaration            | Close sequence and expected focus                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `ToastViewport.test.tsx:1734` | Close middle and newest in the same manager transaction. Oldest receives focus while middle and newest are retained for exit.        |
+| `ToastViewport.test.tsx:1975` | Escape closes middle under a limit of two. Newest receives focus while oldest becomes eligible.                                      |
+| `ToastViewport.test.tsx:2017` | Escape closes middle and its `onClose` closes oldest synchronously. Newest receives focus while both exits are retained.             |
+| `ToastViewport.test.tsx:2063` | Escape closes middle and its `onClose` adds a new toast at the head of the stack. Oldest receives focus and the new head stays open. |
+
+The public `onExit` callback holds each exiting View in the hierarchy until the test releases it. The window records the Fabric tag and Android View identity, then samples focus through four frames and each removal. All four pinned handoffs go directly to the original surviving View with generic key capture off and on. The rendered retained roots declare `focusable={false}` and `pointerEvents="none"`. The stock View manager can retain the Android `isFocusable` bit when the prop changes from true to false. The original browser CSS transition, `inert` and `:focus-visible` selectors, Android traversal into retained hosts, and installed Fabric and iOS keyboard delivery remain separate. [Close transaction observations](toast-close-transaction-observations.json)
+
+The Close control emits one stock click on Enter release. Android briefly focuses the preceding page button when the Close button becomes disabled, then the focus command selects the existing oldest toast on that commit. With a staged archive that accepts ending and limited candidates, the retained pair and reentrant dismissal stay on the closing root and the limited case selects the newly eligible oldest root. Reversing the search direction selects newest in the reentrant addition and the Close control. These archive controls leave React Native and the shipped Android scope identical to the regular run.
+
 ## Reproduce
 
 Stage matching React and Utils archives using the [packed resolver setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the [Android API 35 dependency paths](README.md) and a fresh exchange directory. Run Jest and Gradle in separate processes. The Gradle task starts the Activity and Jest writes the committed trees into the shared directory.
@@ -57,3 +72,5 @@ gradle --offline --no-daemon -p "$fixture/android-focus-scope" test \
 ```
 
 Use `-PtoastFocusGenericKeys=true` for the generic key run. For the two archive controls, first return `false` from `RnbaseToastKeyboard.shouldRouteTab` after its viewport-specific branch, keeping viewport entry intact. In a separate copy of the original archive, remove the call to `focusNativeOverlayTarget(next)` in `ToastNativeParts.native.js`. Run the same exchange with each archive and its extracted public package.
+
+For the close transaction controls, make two independent copies of the React archive and edit `package/dist/native/toast/utils/ToastNativeParts.native.js`. In the first copy, change the `scan` candidate predicate to `root?.ref.current`. In the second, use `scan(index - 1, -1) ?? scan(index + 1, 1)`. Stage each copy with the original Utils archive and run it in a fresh exchange directory.

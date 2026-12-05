@@ -1,0 +1,420 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/toast/viewport/ToastViewport.test.tsx": "0d86248c30fd7dc186bdc832f91e6b9dfbc2291f"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "source": "7d43437a31d35c63b13da8cbd7e862916f7f769b",
+    "react": "9473a3db874687f9629027aa4e0d38f1bd52ddf3bc1c05c83d118bf23b5f602d",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "declarations": [
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 1734,
+      "title": "<Toast.Viewport /> \u203a focus management \u203a moves focus past toasts animating out when one is closed",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-1734",
+      "remaining": "Oldest receives focus while middle and newest are both retained for exit, then keeps the same View through their removal. Installed Fabric and iOS delivery remain unverified. Browser CSS exit and Android traversal into retained hosts remain separate."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 1975,
+      "title": "<Toast.Viewport /> \u203a real browser input \u203a moves focus to a visible toast when the next one was limited",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-1975",
+      "remaining": "Escape hands focus to newest while oldest changes from hidden and limited to visible and eligible. Installed Fabric and iOS delivery remain unverified. The browser inert and :focus-visible assertions remain separate."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 2017,
+      "title": "<Toast.Viewport /> \u203a real browser input \u203a moves focus to a toast that stays open when onClose closes another",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-2017",
+      "remaining": "Escape closes middle, its onClose synchronously closes oldest, and newest keeps focus while both retained Views are removed. Installed Fabric and iOS delivery remain unverified. The browser :focus-visible selector remains separate."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 2063,
+      "title": "<Toast.Viewport /> \u203a real browser input \u203a moves focus to the next toast when the closed toast adds one in onClose",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-2063",
+      "remaining": "Escape closes middle, its onClose mounts a new head, and the existing oldest View keeps the handoff through the exit. Installed Fabric and iOS delivery remain unverified. The browser :focus-visible selector remains separate."
+    }
+  ],
+  "keyPhaseColumns": ["key", "beforeDown", "afterDown", "afterUp", "afterCommands"],
+  "hostColumns": [
+    "toastId",
+    "fabricTag",
+    "androidViewIdentity",
+    "androidShown",
+    "androidFocusable",
+    "fabricFocusable",
+    "limited",
+    "ending"
+  ],
+  "closeFocusColumns": ["beforeCommands", "afterCommands"],
+  "observations": {
+    "viewport-1734": {
+      "keyPhases": [
+        ["F6", 20, 20, 20, 8],
+        ["Tab", 8, 8, 8, 56]
+      ],
+      "beforeClose": [
+        ["oldest", 36, 260126, true, true, true, false, false],
+        ["middle", 46, 1502783162, true, true, true, false, false],
+        ["newest", 56, 347577347, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 36, 260126, true, true, true, false, false],
+        ["middle", 46, 1502783162, true, true, false, false, true],
+        ["newest", 56, 347577347, true, true, false, false, true]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [56, 36],
+      "focusChangesDuringCloseAndExit": [[56, 36]],
+      "focusAtFrames": [36, 36, 36, 36],
+      "afterExit": [["oldest", 36, 260126, true, true, true, false, false]],
+      "closed": ["middle", "newest"]
+    },
+    "viewport-1975": {
+      "keyPhases": [
+        ["F6", 78, 78, 78, 66],
+        ["Escape", 100, 100, 100, 108]
+      ],
+      "beforeClose": [
+        ["oldest", 92, 757854013, false, false, false, true, false],
+        ["middle", 100, 180784699, true, true, true, false, false],
+        ["newest", 108, 303886152, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 92, 757854013, true, true, true, false, false],
+        ["middle", 100, 180784699, true, true, false, false, true],
+        ["newest", 108, 303886152, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [100, 108],
+      "focusChangesDuringCloseAndExit": [[100, 108]],
+      "focusAtFrames": [108, 108, 108, 108],
+      "afterExit": [
+        ["oldest", 92, 757854013, true, true, true, false, false],
+        ["newest", 108, 303886152, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    },
+    "viewport-2017": {
+      "keyPhases": [
+        ["F6", 132, 132, 132, 120],
+        ["Escape", 154, 154, 154, 162]
+      ],
+      "beforeClose": [
+        ["oldest", 146, 305605303, true, true, true, false, false],
+        ["middle", 154, 955343002, true, true, true, false, false],
+        ["newest", 162, 548305890, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 146, 305605303, true, true, false, false, true],
+        ["middle", 154, 955343002, true, true, false, false, true],
+        ["newest", 162, 548305890, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [154, 162],
+      "focusChangesDuringCloseAndExit": [[154, 162]],
+      "focusAtFrames": [162, 162, 162, 162],
+      "afterExit": [["newest", 162, 548305890, true, true, true, false, false]],
+      "closed": ["middle", "oldest"]
+    },
+    "viewport-2063": {
+      "keyPhases": [
+        ["F6", 184, 184, 184, 172],
+        ["Escape", 206, 206, 206, 198]
+      ],
+      "beforeClose": [
+        ["oldest", 198, 2110126810, true, true, true, false, false],
+        ["middle", 206, 1434460318, true, true, true, false, false],
+        ["newest", 214, 1690114214, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 198, 2110126810, true, true, true, false, false],
+        ["middle", 206, 1434460318, true, true, false, false, true],
+        ["newest", 214, 1690114214, true, true, true, false, false],
+        ["added", 222, 1363045729, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["added", "newest", "middle", "oldest"],
+      "closeFocus": [206, 198],
+      "focusChangesDuringCloseAndExit": [[206, 198]],
+      "focusAtFrames": [198, 198, 198, 198],
+      "afterExit": [
+        ["oldest", 198, 2110126810, true, true, true, false, false],
+        ["newest", 214, 1690114214, true, true, true, false, false],
+        ["added", 222, 1363045729, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    },
+    "close-control": {
+      "keyPhases": [
+        ["F6", 476, 476, 476, 464],
+        ["Tab", 502, 500, 500, 500],
+        ["Enter", 500, 500, 500, 492]
+      ],
+      "beforeClose": [
+        ["oldest", 492, 620964364, true, true, true, false, false],
+        ["middle", 502, 874857179, true, true, true, false, false],
+        ["newest", 512, 1217832357, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 492, 620964364, true, true, true, false, false],
+        ["middle", 502, 874857179, true, true, false, false, true],
+        ["newest", 512, 1217832357, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [462, 492],
+      "focusChangesDuringCloseAndExit": [
+        [-1, 462],
+        [462, 492]
+      ],
+      "focusAtFrames": [492, 492, 492, 492],
+      "afterExit": [
+        ["oldest", 492, 620964364, true, true, true, false, false],
+        ["newest", 512, 1217832357, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    }
+  },
+  "genericKeyObservations": {
+    "viewport-1734": {
+      "keyPhases": [
+        ["F6", 20, 20, 20, 8],
+        ["Tab", 8, 8, 8, 56]
+      ],
+      "beforeClose": [
+        ["oldest", 36, 991415429, true, true, true, false, false],
+        ["middle", 46, 506189390, true, true, true, false, false],
+        ["newest", 56, 310211829, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 36, 991415429, true, true, true, false, false],
+        ["middle", 46, 506189390, true, true, false, false, true],
+        ["newest", 56, 310211829, true, true, false, false, true]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [56, 36],
+      "focusChangesDuringCloseAndExit": [[56, 36]],
+      "focusAtFrames": [36, 36, 36, 36],
+      "afterExit": [["oldest", 36, 991415429, true, true, true, false, false]],
+      "closed": ["middle", "newest"]
+    },
+    "viewport-1975": {
+      "keyPhases": [
+        ["F6", 78, 78, 78, 66],
+        ["Escape", 100, 100, 100, 108]
+      ],
+      "beforeClose": [
+        ["oldest", 92, 2089191699, false, false, false, true, false],
+        ["middle", 100, 2141993760, true, true, true, false, false],
+        ["newest", 108, 207291660, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 92, 2089191699, true, true, true, false, false],
+        ["middle", 100, 2141993760, true, true, false, false, true],
+        ["newest", 108, 207291660, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [100, 108],
+      "focusChangesDuringCloseAndExit": [[100, 108]],
+      "focusAtFrames": [108, 108, 108, 108],
+      "afterExit": [
+        ["oldest", 92, 2089191699, true, true, true, false, false],
+        ["newest", 108, 207291660, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    },
+    "viewport-2017": {
+      "keyPhases": [
+        ["F6", 132, 132, 132, 120],
+        ["Escape", 154, 154, 154, 162]
+      ],
+      "beforeClose": [
+        ["oldest", 146, 2118585098, true, true, true, false, false],
+        ["middle", 154, 1701654360, true, true, true, false, false],
+        ["newest", 162, 701552646, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 146, 2118585098, true, true, false, false, true],
+        ["middle", 154, 1701654360, true, true, false, false, true],
+        ["newest", 162, 701552646, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [154, 162],
+      "focusChangesDuringCloseAndExit": [[154, 162]],
+      "focusAtFrames": [162, 162, 162, 162],
+      "afterExit": [["newest", 162, 701552646, true, true, true, false, false]],
+      "closed": ["middle", "oldest"]
+    },
+    "viewport-2063": {
+      "keyPhases": [
+        ["F6", 184, 184, 184, 172],
+        ["Escape", 206, 206, 206, 198]
+      ],
+      "beforeClose": [
+        ["oldest", 198, 1880764841, true, true, true, false, false],
+        ["middle", 206, 1985163784, true, true, true, false, false],
+        ["newest", 214, 1070860396, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 198, 1880764841, true, true, true, false, false],
+        ["middle", 206, 1985163784, true, true, false, false, true],
+        ["newest", 214, 1070860396, true, true, true, false, false],
+        ["added", 222, 923502552, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["added", "newest", "middle", "oldest"],
+      "closeFocus": [206, 198],
+      "focusChangesDuringCloseAndExit": [[206, 198]],
+      "focusAtFrames": [198, 198, 198, 198],
+      "afterExit": [
+        ["oldest", 198, 1880764841, true, true, true, false, false],
+        ["newest", 214, 1070860396, true, true, true, false, false],
+        ["added", 222, 923502552, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    },
+    "close-control": {
+      "keyPhases": [
+        ["F6", 476, 476, 476, 464],
+        ["Tab", 502, 500, 500, 500],
+        ["Enter", 500, 500, 500, 492]
+      ],
+      "beforeClose": [
+        ["oldest", 492, 237262578, true, true, true, false, false],
+        ["middle", 502, 1512816522, true, true, true, false, false],
+        ["newest", 512, 245846638, true, true, true, false, false]
+      ],
+      "duringExit": [
+        ["oldest", 492, 237262578, true, true, true, false, false],
+        ["middle", 502, 1512816522, true, true, false, false, true],
+        ["newest", 512, 245846638, true, true, true, false, false]
+      ],
+      "orderDuringExit": ["newest", "middle", "oldest"],
+      "closeFocus": [462, 492],
+      "focusChangesDuringCloseAndExit": [
+        [-1, 462],
+        [462, 492]
+      ],
+      "focusAtFrames": [492, 492, 492, 492],
+      "afterExit": [
+        ["oldest", 492, 237262578, true, true, true, false, false],
+        ["newest", 512, 245846638, true, true, true, false, false]
+      ],
+      "closed": ["middle"]
+    }
+  },
+  "controls": {
+    "includeIneligible": {
+      "react": "4c3c4f539deb64fa2531ebc9c7490b68452de07d0b475feda76a907649408b0c",
+      "operation": "Allow selection of any mounted candidate even if it was limited or is ending.",
+      "failures": {
+        "viewport-1734": {
+          "expectedFocus": 36,
+          "observedFocus": 56,
+          "commands": [
+            {
+              "tag": 48,
+              "name": "focusMenuTarget",
+              "args": [46]
+            }
+          ],
+          "duringExit": [
+            ["oldest", 36, 2001051669, true, true, true, false, false],
+            ["middle", 46, 1195087983, true, true, false, false, true],
+            ["newest", 56, 1047480033, true, true, false, false, true]
+          ],
+          "closed": ["middle", "newest"]
+        },
+        "viewport-1975": {
+          "expectedFocus": 108,
+          "observedFocus": 92,
+          "commands": [
+            {
+              "tag": 92,
+              "name": "focus",
+              "args": []
+            }
+          ],
+          "duringExit": [
+            ["oldest", 92, 1728930182, true, true, true, false, false],
+            ["middle", 100, 918642600, true, true, false, false, true],
+            ["newest", 108, 1322247380, true, true, true, false, false]
+          ],
+          "closed": ["middle"]
+        },
+        "viewport-2017": {
+          "expectedFocus": 162,
+          "observedFocus": 154,
+          "commands": [
+            {
+              "tag": 148,
+              "name": "focusMenuTarget",
+              "args": [146]
+            }
+          ],
+          "duringExit": [
+            ["oldest", 146, 1296028552, true, true, false, false, true],
+            ["middle", 154, 1234361220, true, true, false, false, true],
+            ["newest", 162, 431927788, true, true, true, false, false]
+          ],
+          "closed": ["middle", "oldest"]
+        }
+      },
+      "passed": 12
+    },
+    "preferPrevious": {
+      "react": "871f93ff624883bb463c7e1da6b8895a77a839fbf239ce0b7e629c9aa3e6791d",
+      "operation": "Search toward newer toasts before searching toward older toasts.",
+      "failures": {
+        "viewport-2063": {
+          "expectedFocus": 198,
+          "observedFocus": 214,
+          "commands": [
+            {
+              "tag": 216,
+              "name": "focusMenuTarget",
+              "args": [214]
+            }
+          ],
+          "duringExit": [
+            ["oldest", 198, 1856350043, true, true, true, false, false],
+            ["middle", 206, 477807606, true, true, false, false, true],
+            ["newest", 214, 1349459482, true, true, true, false, false],
+            ["added", 222, 1661042121, true, true, true, false, false]
+          ],
+          "closed": ["middle"]
+        },
+        "close-control": {
+          "expectedFocus": 492,
+          "observedFocus": 512,
+          "commands": [
+            {
+              "tag": 514,
+              "name": "focusMenuTarget",
+              "args": [512]
+            }
+          ],
+          "duringExit": [
+            ["oldest", 492, 1047001643, true, true, true, false, false],
+            ["middle", 502, 1180134320, true, true, false, false, true],
+            ["newest", 512, 57169664, true, true, true, false, false]
+          ],
+          "closed": ["middle"]
+        }
+      },
+      "passed": 13
+    }
+  }
+}
