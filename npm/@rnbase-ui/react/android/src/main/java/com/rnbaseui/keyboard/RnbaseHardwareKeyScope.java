@@ -111,6 +111,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean observesOtpComposition;
   private boolean observesOtpBatchBackspace;
   private RnbaseOtpComposition otpComposition;
+  private boolean receivesOtpPaste;
+  private RnbaseOtpPaste otpPaste;
   private boolean pendingFocus;
   private Runnable pendingMenuFocus;
   private Runnable restoreMenuTargetFocusability;
@@ -499,6 +501,20 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     observesOtpBatchBackspace = enabled;
   }
 
+  void setOtpPaste(boolean enabled) {
+    receivesOtpPaste = enabled;
+  }
+
+  boolean emitOtpPaste(ReactEditText editor, String text) {
+    if (input != editor || !isAttachedToWindow() || !reactContext.hasActiveReactInstance()) {
+      return false;
+    }
+    WritableMap data = Arguments.createMap();
+    data.putInt("focusedTag", editor.getId());
+    data.putString("text", text);
+    return emitOnView(this, RnbaseOtpPaste.EVENT, data);
+  }
+
   void focusReadOnlyInput() {
     if (readOnlyInput != null) {
       readOnlyInput.focus();
@@ -696,12 +712,27 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     } else {
       releaseOtpComposition();
     }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && receivesOtpPaste
+        && "editable".equals(textInputMode) && input instanceof ReactEditText editor) {
+      if (otpPaste == null) {
+        otpPaste = RnbaseOtpPaste.attach(editor, this);
+      }
+    } else {
+      releaseOtpPaste();
+    }
   }
 
   private void releaseOtpComposition() {
     if (otpComposition != null) {
       otpComposition.release();
       otpComposition = null;
+    }
+  }
+
+  private void releaseOtpPaste() {
+    if (otpPaste != null) {
+      otpPaste.release();
+      otpPaste = null;
     }
   }
 
@@ -723,6 +754,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.clear();
     }
     releaseOtpComposition();
+    releaseOtpPaste();
     if (readOnlyInput != null) {
       readOnlyInput.release(null);
       readOnlyInput = null;

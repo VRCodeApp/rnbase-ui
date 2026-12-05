@@ -2137,6 +2137,83 @@ const behaviorResiduals = [
   },
   ...[
     [
+      "root",
+      231,
+      "value handling › prop: normalizeValue › composes built-in validation and custom normalization for pasted values",
+      "The clipboard text ab-12 cd! becomes AB12CD through built-in and custom normalization.",
+    ],
+    [
+      "root",
+      391,
+      "value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
+      "12a34 reports one invalid callback with input-paste before updating to 1234.",
+    ],
+    [
+      "root",
+      405,
+      "value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
+      "1209 reports one invalid callback with input-paste before custom normalization updates the value to 120.",
+    ],
+    [
+      "root",
+      440,
+      "value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
+      "123456 completes once with input-paste and selects the final slot.",
+    ],
+    [
+      "root",
+      453,
+      "value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
+      "123456, 654321 and the identical second 654321 each complete once with input-paste. The identical paste emits no duplicate value change.",
+    ],
+    [
+      "root",
+      472,
+      "value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
+      "Pasting 3456 from slot three completes 123456 once with input-paste.",
+    ],
+    [
+      "root",
+      490,
+      "value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
+      "Canceling the paste request leaves the slots blank and emits no completion.",
+    ],
+    [
+      "root",
+      829,
+      "interactions › pasting › fills consecutive slots when pasting a code",
+      "123456 fills consecutive slots and requests the value once with input-paste.",
+    ],
+    [
+      "input",
+      794,
+      "keeps focus in place when paste is canceled",
+      "Canceling 1234 leaves all slots blank and keeps the original stock editor focused.",
+    ],
+    [
+      "input",
+      815,
+      "replaces values from the middle when pasting into a later slot",
+      "The stock editor starts with its caret after 3. Pasting 99 replaces two slots without copying the old digit and selects slot five.",
+    ],
+  ].map(([part, line, title, result]) => ({
+    file:
+      part === "root"
+        ? "src/otp-field/root/OTPFieldRoot.test.tsx"
+        : "src/otp-field/input/OTPFieldInput.test.tsx",
+    line,
+    title: `${part === "root" ? "<OTPField.Root />" : "<OTPField.Input />"} › ${title}`,
+    remaining: `${result} Verified with a mounted API 35 stock ReactEditText and the packed public OTP. Installed Fabric, iOS clipboard delivery, and DOM paste behavior remain open.`,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "otp-editor-window.native.test.tsx",
+      receipt: "android-focus-scope/otp-clipboard.ndjson",
+      scene: part === "root" ? `paste-${line}` : `paste-input-${line}`,
+    },
+  })),
+  ...[
+    [
       "commits an IME composition once on compositionend instead of per intermediate change",
       "Android's stock InputConnection and the packed renderer verify the composing marks and unchanged finish. On iOS Fabric the same first editor held d, dd and ddd with zero value callbacks. UIKit unmark committed ddd once and focused slot four. Physical keyboard, installed IME and browser composition event delivery remain open.",
     ],
@@ -2208,26 +2285,6 @@ const behaviorResiduals = [
     remaining,
   })),
   ...[
-    [
-      "value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
-      "Checks rejection, normalization, and callback order. Native TextInput reports input-change without clipboard provenance.",
-    ],
-    [
-      "value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
-      "Checks original custom filtering and callback order. Native TextInput reports input-change without clipboard provenance.",
-    ],
-    [
-      "value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
-      "Checks completion and its value. Native TextInput reports input-change without clipboard provenance.",
-    ],
-    [
-      "value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
-      "Checks all original edit values, deduplication, and initial completion. The browser re-completes on each paste, which native TextInput cannot distinguish from a change.",
-    ],
-    [
-      "value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
-      "Checks the original middle-slot text and completed value. Native TextInput reports input-change without clipboard provenance.",
-    ],
     [
       "Field › associates Field.Label with the first slot",
       "Checks native label IDs, accessible name, and the first-slot focus command. HTML for and physical focus delivery remain platform assertions.",
@@ -2468,14 +2525,6 @@ const behaviorResiduals = [
     [
       "accessibility › prop: autoComplete › allows overriding the autocomplete attribute",
       "Checks the first TextInput hint override and the later slots. The browser hidden-input attribute and OS autofill delivery remain unverified.",
-    ],
-    [
-      "value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
-      "Checks cancellation through TextInput replacement text. React Native does not identify clipboard provenance in the change event.",
-    ],
-    [
-      "interactions › pasting › fills consecutive slots when pasting a code",
-      "Checks the consecutive value and callback count. React Native reports input-change and supplies no input-paste provenance.",
     ],
     [
       "interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",

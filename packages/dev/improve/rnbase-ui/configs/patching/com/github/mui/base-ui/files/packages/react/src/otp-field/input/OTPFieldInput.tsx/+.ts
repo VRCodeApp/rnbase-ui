@@ -15,7 +15,7 @@ export default definePatch({
       `import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { findNodeHandle, NativeModules, Platform, type GestureResponderEvent } from 'react-native';
 import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
-import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent, type NativeOtpPasteEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
@@ -246,6 +246,12 @@ const iosMarkedText: IOSMarkedText | undefined =
       onOtpBatchBackspace={(event) => {
         const { marked, timeStamp } = event.nativeEvent;
         markedBackspaceTime.current = marked ? timeStamp : undefined;
+      }}
+      onOtpPaste={(event: NativeOtpPasteEvent) => {
+        if (!canCompose) return;
+        backspaceHandled.current = false;
+        clearComposition();
+        commitValue(event.nativeEvent.text, REASONS.inputPaste, event as unknown as React.SyntheticEvent<HTMLInputElement>);
       }}
     >
       {element}

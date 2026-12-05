@@ -7,15 +7,20 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.SpannableStringBuilder;
+import android.view.ContentInfo;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.InputConnection;
@@ -85,6 +90,7 @@ public class OtpEditorWindowTest {
       Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       var projection = new ToolbarFocusTest.Projection(context, root, true, true);
+      ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
       PopupFinalFocusTest.collectEvents(true);
       KeyEvent pressed = null;
       InputConnection imeConnection = null;
@@ -105,6 +111,16 @@ public class OtpEditorWindowTest {
         projection.applyCommands(request.getJSONArray("commands"));
         int before = tag(decor.findFocus());
         var result = new JSONObject().put("before", before);
+        View observed = request.optBoolean("observeContent") ? decor.findFocus() : null;
+        int[] contentSource = { -1 };
+        if (observed != null) {
+          assertSame(ReactEditText.class, observed.getClass());
+          assertEquals(null, observed.getReceiveContentMimeTypes());
+          observed.setOnReceiveContentListener(new String[] {"text/plain"}, (view, payload) -> {
+            contentSource[0] = payload.getSource();
+            return payload;
+          });
+        }
         switch (action) {
           case "focus" -> {
             View target = root.findViewById(request.getInt("target"));
@@ -117,6 +133,33 @@ public class OtpEditorWindowTest {
             assertNotNull(packet, editor);
             int caret = request.getInt("caret");
             editor.setSelection(caret);
+          }
+          case "clipboard" -> {
+            clipboard.setPrimaryClip(ClipData.newPlainText("OTP window fixture", request.getString("text")));
+          }
+          case "paste-menu", "paste-shortcut", "receive-app", "accessibility-text", "native-text" -> {
+            assertTrue(packet + " has a focused stock editor", decor.findFocus() instanceof ReactEditText);
+            var editor = (ReactEditText) decor.findFocus();
+            switch (action) {
+              case "paste-menu" -> assertTrue(editor.onTextContextMenuItem(android.R.id.paste));
+              case "paste-shortcut" -> {
+                long time = SystemClock.uptimeMillis();
+                var shortcut = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_V, 0,
+                    KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON, KeyCharacterMap.VIRTUAL_KEYBOARD,
+                    0, 0, InputDevice.SOURCE_KEYBOARD);
+                assertTrue(decor.dispatchKeyShortcutEvent(shortcut));
+              }
+              case "receive-app" -> editor.performReceiveContent(new ContentInfo.Builder(
+                  ClipData.newPlainText("OTP window fixture", request.getString("text")),
+                  ContentInfo.SOURCE_APP).build());
+              case "accessibility-text" -> {
+                Bundle arguments = new Bundle();
+                arguments.putCharSequence(
+                    AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, request.getString("text"));
+                assertTrue(editor.performAccessibilityAction(AccessibilityNodeInfo.ACTION_SET_TEXT, arguments));
+              }
+              case "native-text" -> editor.setText(request.getString("text"));
+            }
           }
           case "mouse-down", "mouse-up" -> {
             View target = root.findViewById(request.getInt("target"));
@@ -178,6 +221,10 @@ public class OtpEditorWindowTest {
           default -> throw new AssertionError(packet + ": " + action);
         }
         shadowOf(Looper.getMainLooper()).idle();
+        if (observed != null) {
+          observed.setOnReceiveContentListener(null, null);
+          result.put("contentSource", contentSource[0]);
+        }
         assertTrue(packet, decor.hasWindowFocus());
         assertSame(packet, decor.findFocus(), activity.getWindow().getCurrentFocus());
         var delivered = PopupFinalFocusTest.collectEvents(true, true);
@@ -193,7 +240,8 @@ public class OtpEditorWindowTest {
               .put("composingSpan", new JSONArray()
                   .put(BaseInputConnection.getComposingSpanStart(editor.getText()))
                   .put(BaseInputConnection.getComposingSpanEnd(editor.getText())))
-              .put("enabled", editor.isEnabled()).put("hasKeyListener", editor.getKeyListener() != null));
+              .put("enabled", editor.isEnabled()).put("hasKeyListener", editor.getKeyListener() != null)
+              .put("receivesContent", editor.getReceiveContentMimeTypes() != null));
         }
         var forward = new JSONArray();
         for (View item : root.getFocusables(View.FOCUS_FORWARD)) forward.put(item.getId());

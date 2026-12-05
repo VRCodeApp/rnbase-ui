@@ -18,6 +18,7 @@ const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui
 const exchange = process.env.RNBASE_OTP_EDITOR_EXCHANGE;
 const genericKeys = process.env.RNBASE_OTP_EDITOR_GENERIC_KEYS === "true";
 const legacyBatchBridge = Boolean(process.env.RNBASE_OTP_LEGACY_BATCH_BRIDGE);
+const pasteFallback = Boolean(process.env.RNBASE_OTP_PASTE_FALLBACK);
 const filter = new RegExp(process.env.RNBASE_OTP_EDITOR_FILTER ?? ".");
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id)!;
@@ -30,6 +31,7 @@ const editorProps = [
   "readOnlyText",
   "otpComposition",
   "otpBatchBackspace",
+  "otpPaste",
   "compositeEndpointTags",
   "compositeTabOrientation",
   "compositeTabStop",
@@ -59,6 +61,7 @@ type EditorState = {
   identity: number;
   enabled: boolean;
   hasKeyListener: boolean;
+  receivesContent: boolean;
   composingSpan: [number, number];
 };
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
@@ -69,6 +72,7 @@ type Android = {
   editors: Record<number, EditorState>;
   events: NativeEvent[];
   key?: { action: number; code: number; source: number; target: number };
+  contentSource?: number;
 };
 type Settings = {
   ids?: number[];
@@ -79,7 +83,9 @@ type Settings = {
   veto?: "focus" | "blur" | "key" | "soft-key" | "value";
   vetoPress?: boolean;
   autoClear?: boolean;
-  validationType?: "alphanumeric";
+  validationType?: "numeric" | "alphanumeric";
+  normalizeValue?: (value: string) => string;
+  coldPaste?: boolean;
 };
 
 function mount(settings: Settings) {
@@ -89,6 +95,8 @@ function mount(settings: Settings) {
   const refCallbacks = new Map<number, React.RefCallback<Editor>>();
   const changes: [string, string][] = [];
   const completes: [string, string][] = [];
+  const invalids: [string, string][] = [];
+  const callbackOrder: string[] = [];
   const vetoes: string[] = [];
   const presses: { slot: number; canceled: boolean }[] = [];
   let clicks = 0;
@@ -108,18 +116,25 @@ function mount(settings: Settings) {
             testID="otp"
             length={ids.length}
             validationType={settings.validationType}
+            normalizeValue={settings.normalizeValue}
             readOnly={settings.readOnly}
             disabled={settings.disabled}
             {...(settings.controlled ? { value } : { defaultValue: settings.initial })}
             style={({ focused }) => ({ borderTopWidth: focused ? 2 : 0 })}
             onValueChange={(next, details) => {
+              callbackOrder.push("change");
               changes.push([next, details.reason]);
               if (settings.veto === "value") details.cancel();
               else if (settings.controlled) updateValue(next);
             }}
             onValueComplete={(next, details) => {
+              callbackOrder.push("complete");
               completes.push([next, details.reason]);
               if (settings.autoClear) setTimeout(() => updateValue(""), 300);
+            }}
+            onValueInvalid={(next, details) => {
+              callbackOrder.push("invalid");
+              invalids.push([next, details.reason]);
             }}
           >
             {ids.map((id) => {
@@ -192,6 +207,8 @@ function mount(settings: Settings) {
     refCallbacks,
     changes,
     completes,
+    invalids,
+    callbackOrder,
     vetoes,
     presses,
     clicks: () => clicks,
@@ -245,11 +262,22 @@ async function start(id: string, settings: Settings) {
 
   async function packet(
     action: string,
-    extras: { target?: number; key?: Key; modifiers?: number; text?: string; caret?: number } = {},
+    extras: {
+      target?: number;
+      key?: Key;
+      modifiers?: number;
+      text?: string;
+      caret?: number;
+      observeContent?: boolean;
+    } = {},
   ): Promise<Android> {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
-    const tree = projectPopupWindow(find("surface"), nodes, editorProps);
+    const tree = projectPopupWindow(
+      find("surface"),
+      nodes,
+      settings.coldPaste ? editorProps.filter((prop) => prop !== "otpPaste") : editorProps,
+    );
     for (const { name, tag } of nodes.values()) {
       if (name === "AndroidTextInput") observedEditors.add(tag);
     }
@@ -278,6 +306,8 @@ async function start(id: string, settings: Settings) {
       reply,
       changes: changes.slice(),
       completes: completes.slice(),
+      invalids: mountData.invalids.slice(),
+      callbackOrder: mountData.callbackOrder.slice(),
       vetoes: vetoes.slice(),
       presses: mountData.presses.slice(),
       ...focusedState(),
@@ -319,9 +349,9 @@ async function start(id: string, settings: Settings) {
       }
       return settle();
     },
-    async key(key: Key, from: number | string, modifiers = 0) {
-      const down = await packet("down", { key, modifiers });
-      const up = await packet("up", { key });
+    async key(key: Key, from: number | string, modifiers = 0, observeContent = false) {
+      const down = await packet("down", { key, modifiers, observeContent });
+      const up = await packet("up", { key, observeContent });
       const settled = await settle();
       expect(down.key).toEqual({ action: 0, code: keyCodes[key], source: 257, target: tag(from) });
       expect(up.key).toMatchObject({ action: 1, code: keyCodes[key], source: 257 });
@@ -353,6 +383,277 @@ const external = `${root} › interactions › external value changes`;
 const focusState = `${root} › [data-focused] without a blur event`;
 const composingTitle = `${input} › ignores keyboard commands while a composition is buffered`;
 type WindowCase = [string, string, Settings, Parameters<typeof run>[3]];
+type OtpWindow = Awaited<ReturnType<typeof start>>;
+const rootValue = `${root} › value handling`;
+const pasteReason = pasteFallback ? "input-change" : "input-paste";
+
+function expectPasteEvent(reply: Android, editor: number, text: string) {
+  const edits = reply.events.filter(({ type }) => type === "topOtpPaste" || type === "topChange");
+  expect(edits).toEqual([
+    expect.objectContaining(
+      pasteFallback
+        ? { tag: editor, type: "topChange" }
+        : { type: "topOtpPaste", payload: expect.objectContaining({ focusedTag: editor, text }) },
+    ),
+  ]);
+}
+
+async function paste(f: OtpWindow, text: string, from = 0) {
+  await f.packet("clipboard", { text });
+  const reply = await f.packet("paste-menu", { observeContent: pasteFallback });
+  if (pasteFallback) expect(reply.contentSource).toBe(1); // ContentInfo.SOURCE_CLIPBOARD
+  expectPasteEvent(reply, f.tag(from), text);
+  return f.settle();
+}
+
+const pasteCases: WindowCase[] = [
+  [
+    "paste-231",
+    `${rootValue} › prop: normalizeValue › composes built-in validation and custom normalization for pasted values`,
+    { validationType: "alphanumeric", normalizeValue: (text) => text.toUpperCase() },
+    async (f) => {
+      await f.focus(0);
+      f.expectValues(await paste(f, "ab-12 cd!"), "AB12CD");
+      expect(f.changes).toEqual([["AB12CD", pasteReason]]);
+    },
+  ],
+  ...(
+    [
+      [
+        391,
+        "fires `input-paste` when pasted text is normalized before the OTP value updates",
+        "12a34",
+        "1234",
+      ],
+      [
+        405,
+        "fires `input-paste` when custom normalization removes characters after built-in validation",
+        "1209",
+        "120",
+      ],
+    ] as const
+  ).map(([line, title, text, value]): WindowCase => [
+    `paste-${line}`,
+    `${rootValue} › prop: onValueInvalid › ${title}`,
+    line === 405
+      ? { validationType: "numeric", normalizeValue: (next) => next.replace(/[^0-3]/g, "") }
+      : {},
+    async (f) => {
+      await f.focus(0);
+      f.expectValues(await paste(f, text), value);
+      expect(f.invalids).toEqual([[text, pasteReason]]);
+      expect(f.changes).toEqual([[value, pasteReason]]);
+      expect(f.callbackOrder).toEqual(["invalid", "change"]);
+    },
+  ]),
+  [
+    "paste-440",
+    `${rootValue} › prop: onValueComplete › ${"fires `input-paste` when pasting completes the OTP"}`,
+    {},
+    async (f) => {
+      const focused = await f.focus(0);
+      expect(focused.editors[f.tag(0)]!.receivesContent).toBe(!pasteFallback);
+      const settled = await paste(f, "123456");
+      f.expectValues(settled, "123456");
+      f.expectFocus(settled, 5, [0, 1]);
+      expect(f.completes).toEqual([["123456", pasteReason]]);
+    },
+  ],
+  [
+    "paste-453",
+    `${rootValue} › prop: onValueComplete › ${"fires `input-paste` when a complete paste replaces a complete OTP"}`,
+    {},
+    async (f) => {
+      for (const text of ["123456", "654321", "654321"]) {
+        await f.focus(0);
+        f.expectValues(await paste(f, text), text);
+      }
+      expect(f.changes).toEqual([
+        ["123456", pasteReason],
+        ["654321", pasteReason],
+      ]);
+      expect(f.completes).toEqual(
+        pasteFallback
+          ? [["123456", pasteReason]]
+          : [
+              ["123456", pasteReason],
+              ["654321", pasteReason],
+              ["654321", pasteReason],
+            ],
+      );
+    },
+  ],
+  [
+    "paste-472",
+    `${rootValue} › prop: onValueComplete › ${"fires `input-paste` when pasting into a middle slot completes the OTP"}`,
+    { initial: "12" },
+    async (f) => {
+      await f.focus(2);
+      f.expectValues(await paste(f, "3456", 2), "123456");
+      expect(f.completes).toEqual([["123456", pasteReason]]);
+    },
+  ],
+  [
+    "paste-490",
+    `${rootValue} › prop: onValueComplete › does not fire when a completion-making paste is canceled`,
+    { veto: "value" },
+    async (f) => {
+      await f.focus(0);
+      const settled = await paste(f, "123456");
+      f.expectValues(settled, "");
+      f.expectFocus(settled, 0, [0, 0]);
+      expect(f.changes).toEqual([["123456", pasteReason]]);
+      expect(f.completes).toEqual([]);
+    },
+  ],
+  [
+    "paste-829",
+    `${root} › interactions › pasting › fills consecutive slots when pasting a code`,
+    {},
+    async (f) => {
+      await f.focus(0);
+      f.expectValues(await paste(f, "123456"), "123456");
+      expect(f.changes).toEqual([["123456", pasteReason]]);
+    },
+  ],
+  [
+    "paste-input-794",
+    `${input} › keeps focus in place when paste is canceled`,
+    { veto: "value" },
+    async (f) => {
+      await f.focus(0);
+      const settled = await paste(f, "1234");
+      f.expectValues(settled, "");
+      f.expectFocus(settled, 0, [0, 0]);
+      expect(f.changes).toEqual([["1234", pasteReason]]);
+    },
+  ],
+  [
+    "paste-input-815",
+    `${input} › replaces values from the middle when pasting into a later slot`,
+    { initial: "123456" },
+    async (f) => {
+      await f.focus(2);
+      // A clipboard value replaces OTP slots even when the editor caret is after its digit.
+      if (!pasteFallback) await f.packet("selection", { target: f.tag(2), caret: 1 });
+      const settled = await paste(f, "99", 2);
+      f.expectValues(settled, "129956");
+      f.expectFocus(settled, 4, [0, 1]);
+    },
+  ],
+  [
+    "paste-control-shortcut",
+    "Ctrl+V in the stock window shortcut callback invokes the Android clipboard action",
+    {},
+    async (f) => {
+      await f.focus(0);
+      await f.packet("clipboard", { text: "123456" });
+      const reply = await f.packet("paste-shortcut", { observeContent: pasteFallback });
+      if (pasteFallback) expect(reply.contentSource).toBe(1);
+      expectPasteEvent(reply, f.tag(0), "123456");
+      f.expectValues(await f.settle(), "123456");
+      expect(f.changes).toEqual([["123456", pasteReason]]);
+    },
+  ],
+  ...(["text", "accessibility-text", "native-text", "receive-app"] as const).map(
+    (action): WindowCase => [
+      `paste-control-${action}`,
+      `A ${action} operation with the same clipboard text reports input-change`,
+      {},
+      async (f) => {
+        await f.focus(0);
+        await f.packet("clipboard", { text: "123456" });
+        const edit = await f.packet(action, { text: "123456", observeContent: pasteFallback });
+        if (pasteFallback) expect(edit.contentSource).toBe(action === "receive-app" ? 0 : -1);
+        expect(edit.events.filter(({ type }) => type === "topOtpPaste")).toEqual([]);
+        expect(edit.events).toContainEqual(
+          expect.objectContaining({
+            tag: f.tag(0),
+            type: "topChange",
+            payload: expect.objectContaining({ text: "123456" }),
+          }),
+        );
+        f.expectValues(await f.settle(), "123456");
+        expect(f.changes).toEqual([["123456", "input-change"]]);
+        expect(f.completes).toEqual([["123456", "input-change"]]);
+      },
+    ],
+  ),
+  [
+    "paste-control-typing",
+    "A real key types one digit and keeps the input-change reason",
+    {},
+    async (f) => {
+      await f.focus(0);
+      await f.packet("clipboard", { text: "1" });
+      const { down, settled } = await f.key("1", 0, 0, pasteFallback);
+      if (pasteFallback) expect(down.contentSource).toBe(-1);
+      f.expectValues(settled, "1");
+      expect(f.changes).toEqual([["1", "input-change"]]);
+    },
+  ],
+  [
+    "paste-control-controlled",
+    "A controlled value update generates no editor callback",
+    { controlled: true },
+    async (f) => {
+      await f.focus(0);
+      await f.packet("clipboard", { text: "123456" });
+      await f.setValue("123456");
+      f.expectValues(await f.settle(), "123456");
+      expect(f.callbackOrder).toEqual([]);
+    },
+  ],
+  [
+    "paste-control-cold",
+    "A stock editor without a paste registration keeps its native change path",
+    { coldPaste: true },
+    async (f) => {
+      const focused = await f.focus(0);
+      expect(focused.editors[f.tag(0)]!.receivesContent).toBe(false);
+      await f.packet("clipboard", { text: "123456" });
+      const reply = await f.packet("paste-menu", { observeContent: true });
+      expect(reply.contentSource).toBe(1);
+      expect(reply.events).toContainEqual(
+        expect.objectContaining({ tag: f.tag(0), type: "topChange" }),
+      );
+      expect(reply.events.some(({ type }) => type === "topOtpPaste")).toBe(false);
+      f.expectValues(await f.settle(), "123456");
+      expect(f.changes).toEqual([["123456", "input-change"]]);
+    },
+  ],
+  [
+    "paste-control-filled-cancel",
+    "A canceled paste preserves a filled editor's caret and identity",
+    { initial: "123456", veto: "value" },
+    async (f) => {
+      const focused = await f.focus(2);
+      await f.packet("selection", { target: f.tag(2), caret: 1 });
+      const reply = await paste(f, "99", 2);
+      f.expectValues(reply, "123456");
+      f.expectFocus(reply, 2, [1, 1]);
+      expect(reply.editors[f.tag(2)]!.identity).toBe(focused.editors[f.tag(2)]!.identity);
+      expect(f.changes).toEqual([[pasteFallback ? "123996" : "129956", pasteReason]]);
+      expect(f.completes).toEqual([]);
+    },
+  ],
+  [
+    "paste-control-marked",
+    "An active stock composing span keeps the existing clipboard handling",
+    { initial: "12", validationType: "alphanumeric" },
+    async (f) => {
+      await f.focus(2);
+      const mark = await f.packet("ime-compose", { text: "a" });
+      expect(mark.editors[f.tag(2)]!.composingSpan).toEqual([0, 1]);
+      await f.packet("clipboard", { text: "99" });
+      const reply = await f.packet("paste-menu", { observeContent: pasteFallback });
+      if (pasteFallback) expect(reply.contentSource).toBe(1);
+      expect(reply.events.some(({ type }) => type === "topOtpPaste")).toBe(false);
+      expect(f.changes.every(([, reason]) => reason !== "input-paste")).toBe(true);
+      await f.settle();
+    },
+  ],
+];
 
 function expectBackspace(reply: Android, tag: number) {
   expect(reply.events).toContainEqual(
@@ -911,7 +1212,7 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
   ],
 ];
 
-const selected = cases.filter(([id]) => filter.test(id));
+const selected = [...cases, ...pasteCases].filter(([id]) => filter.test(id));
 beforeAll(() => {
   if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
 });
