@@ -50,9 +50,11 @@ public class TabsPointerWindowTest {
         ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return genericKeys; }
+      @Override public boolean enableImperativeFocus() { return Boolean.getBoolean("rnbase.tabsPointerImperative"); }
+      @Override public boolean enableImperativeEvents() { return Boolean.getBoolean("rnbase.tabsPointerImperative"); }
     });
     boolean previous = ReactFeatureFlags.dispatchPointerEvents;
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    ReactFeatureFlags.dispatchPointerEvents = Boolean.parseBoolean(System.getProperty("rnbase.tabsPointerEvents", "true"));
     try {
       var plans = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 120).getJSONArray("cases");
       assertTrue(plans.length() > 0);
@@ -70,7 +72,7 @@ public class TabsPointerWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(app, activity, "TabsPointer", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys, ReactFeatureFlags.dispatchPointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -109,17 +111,24 @@ public class TabsPointerWindowTest {
             if (action.equals("down") || action.equals("hover")) downTime = SystemClock.uptimeMillis();
             dispatch(window, motion(packet, downTime, x, y));
           }
-          case "arrow-down" -> {
+          case "arrow-down", "key-down" -> {
+            int code = switch (packet.optString("key", "ArrowRight")) {
+              case "Tab" -> KeyEvent.KEYCODE_TAB;
+              case "Enter" -> KeyEvent.KEYCODE_ENTER;
+              case "Space" -> KeyEvent.KEYCODE_SPACE;
+              case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
+              default -> throw new AssertionError(packet);
+            };
             long time = SystemClock.uptimeMillis();
-            keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT,
+            keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, code,
                 0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
             dispatch(window, keyDown);
           }
-          case "arrow-up" -> {
+          case "arrow-up", "key-up" -> {
             assertNotNull(keyDown);
             dispatch(window, KeyEvent.changeAction(keyDown, KeyEvent.ACTION_UP));
           }
-          case "settle" -> {}
+          case "settle", "ref-focus" -> {}
           default -> throw new AssertionError(action);
         }
         assertTrue(decor.hasWindowFocus());

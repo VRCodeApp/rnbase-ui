@@ -198,6 +198,8 @@ test {
     if (providers.gradleProperty('tabsPointerExchange').isPresent()) {
         systemProperty 'rnbase.tabsPointerExchange', file(providers.gradleProperty('tabsPointerExchange').get()).absolutePath
         systemProperty 'rnbase.tabsPointerGenericKeys', providers.gradleProperty('tabsPointerGenericKeys').getOrElse('false')
+        systemProperty 'rnbase.tabsPointerImperative', providers.gradleProperty('tabsPointerImperative').getOrElse('false')
+        systemProperty 'rnbase.tabsPointerEvents', providers.gradleProperty('tabsPointerEvents').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('disclosureExchange').isPresent()) {

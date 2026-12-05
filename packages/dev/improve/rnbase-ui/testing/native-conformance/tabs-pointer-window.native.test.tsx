@@ -3,6 +3,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
+jest.unmock("react-native/Libraries/Text/Text");
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
@@ -55,10 +56,11 @@ jest.mock("react-native", () => {
   });
 });
 
+const imperative = process.env.RNBASE_TABS_POINTER_IMPERATIVE === "1";
 const nativeRects = new Map<number, [number, number, number, number]>();
 const fabric = createFabricHarness({
-  viewFocus: true,
-  imperativeEvents: true,
+  viewFocus: imperative,
+  imperativeEvents: imperative,
   getBoundingClientRect: ({ tag }) => nativeRects.get(tag) ?? [0, 0, 0, 0],
 });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
@@ -71,8 +73,19 @@ const selectedCases = new RegExp(process.env.RNBASE_TABS_POINTER_FILTER ?? ".");
 const surface = 1;
 type Node = NonNullable<ReturnType<typeof fabric.find>>;
 type Target = "one" | "two";
-type Action = "focus" | "hover" | "down" | "up" | "cancel" | "arrow-down" | "arrow-up" | "settle";
-type Step = { action: Action; target?: Target };
+type Action =
+  | "focus"
+  | "hover"
+  | "down"
+  | "up"
+  | "cancel"
+  | "arrow-down"
+  | "arrow-up"
+  | "settle"
+  | "ref-focus"
+  | "key-down"
+  | "key-up";
+type Step = { action: Action; target?: Target | "before"; key?: "Tab" | "Enter" | "Space" };
 type Scenario = {
   id: string;
   title: string;
@@ -115,6 +128,38 @@ const focusTwo: Step = { action: "focus", target: "two" };
 const arrow: Step[] = [{ action: "arrow-down" }, { action: "arrow-up" }];
 const settle: Step = { action: "settle" };
 const cases: Scenario[] = [
+  ...(["Enter", "Space"] as const).flatMap((key) =>
+    (["ref", "tab", "veto"] as const).map((entry): Scenario => {
+      const veto = entry === "veto";
+      const entrySteps: Step[] =
+        entry === "tab"
+          ? [
+              { action: "key-down", key: "Tab" },
+              { action: "key-up", key: "Tab" },
+            ]
+          : [{ action: "ref-focus" }];
+      return {
+        id: `key-${entry}-${key}`,
+        ...(entry === "ref" && { line: 215 }),
+        title:
+          entry === "ref"
+            ? `<Tabs.Tab /> › keyboard activation › activates the focused tab with ${key} when \`activateOnFocus\` is false`
+            : `manual tab ${key} activation with ${entry === "tab" ? "hardware Tab entry" : "a canceled value change"}`,
+        cancelChange: veto,
+        steps: [
+          { action: "focus", target: "before" },
+          ...entrySteps,
+          ...arrow,
+          settle,
+          { action: "key-down", key },
+          { action: "key-up", key },
+          settle,
+        ],
+        changes: [["key-up", 1, "right"]],
+        selected: veto ? 0 : 1,
+      };
+    }),
+  ),
   {
     id: "automatic-down",
     line: 522,
@@ -346,10 +391,12 @@ test.each(scenarios)(
     const changes: Scenario["changes"] = [];
     const publicCalls: [Action, string, string | number | undefined][] = [];
     const value = scenario.startValue ?? 0;
+    const firstTab = React.createRef<React.ComponentRef<typeof Tabs.Tab>>();
     const find = (id: string) => fabric.find(surface, id)!;
     const renderTab = (id: Target, tabValue: number) => (
       <Tabs.Tab
         testID={id}
+        ref={id === "one" ? firstTab : undefined}
         value={tabValue}
         disabled={id === "two" && scenario.disabled}
         onFocus={() => publicCalls.push([phase, "focus", id])}
@@ -360,7 +407,9 @@ test.each(scenarios)(
           publicCalls.push([phase, "pointerUp", event.nativeEvent.pointerType])
         }
         onClick={() => publicCalls.push([phase, "click", id])}
-      />
+      >
+        {scenario.id.startsWith("key-") && (id === "one" ? "One" : "Two")}
+      </Tabs.Tab>
     );
     await React.act(async () =>
       fabric.renderer.render(
@@ -389,6 +438,7 @@ test.each(scenarios)(
     const frames: { action: Action; frame: Frame; selected: boolean[] }[] = [];
     for (const [index, step] of scenario.steps.entries()) {
       phase = step.action;
+      if (phase === "ref-focus") await React.act(async () => firstTab.current!.focus());
       const nodes = new Map<number, Node>();
       const tree = project(find("surface"), nodes);
       const commands = fabric.dispatchCommand.mock.calls.map(([host, name, args]) => ({
@@ -403,6 +453,7 @@ test.each(scenarios)(
         commands,
         tabs,
         action: phase,
+        key: step.key,
         target: step.target && find(step.target).tag,
         touch: scenario.touch,
         buttons: scenario.secondary ? 2 : 1,
@@ -433,6 +484,24 @@ test.each(scenarios)(
       scenario.selected === 0,
       scenario.selected === 1,
     ]);
+    if (scenario.id.startsWith("key-")) {
+      const entered = frames.find(({ action }) => action === "ref-focus" || action === "key-up")!;
+      const moved = frames.find(({ action }) => action === "arrow-up")!;
+      const activationDown = frames.at(-3)!;
+      const release = frames.at(-2)!;
+      expect(entered.frame.focus).toBe(tabs[0]);
+      expect(moved.frame.focus).toBe(tabs[1]);
+      expect(moved.frame.selected).toEqual([true, false]);
+      expect(activationDown.frame.focus).toBe(tabs[1]);
+      expect(activationDown.selected).toEqual([true, false]);
+      expect(release.frame.focus).toBe(tabs[1]);
+      expect(release.frame.events.filter(({ type }) => type === "topClick")).toEqual([
+        expect.objectContaining({ tag: tabs[1] }),
+      ]);
+      expect(publicCalls.filter(([, name]) => name === "click")).toEqual([
+        ["key-up", "click", "two"],
+      ]);
+    }
     if (scenario.id === "automatic-down") {
       const down = frames.find(({ action }) => action === "down")!.frame;
       expect(down.hit).toBe(tabs[1]);

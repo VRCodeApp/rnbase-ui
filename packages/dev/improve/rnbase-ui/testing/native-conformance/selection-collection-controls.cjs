@@ -285,6 +285,10 @@ function register(path, predicates, options = {}) {
     const remaining = [];
     if (
       options.keyboard &&
+      // Both Tabs.Tab key variants now check focus, native selection and cancellation
+      // on the original public refs in the mounted tabs-pointer-window fixture.
+      title !==
+        "<Tabs.Tab /> › keyboard activation › activates the focused tab with %s when `activateOnFocus` is false" &&
       (matching.some((node) => node.getText(source).includes(".toHaveFocus()")) ||
         title.includes("focusableWhenDisabled") ||
         title.includes("toolbar items can"))

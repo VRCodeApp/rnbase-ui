@@ -134,6 +134,7 @@ const metadata = React.useMemo(
           `const { getButtonProps, buttonRef } = useButton({
     disabled,
     native: nativeButton,
+    androidStockSpaceClick: nativeButton && !render ? "always" : undefined,
     focusableWhenDisabled,
     composite: false,
   });`,
@@ -143,6 +144,30 @@ const metadata = React.useMemo(
           `const layoutRevision = React.useRef(0);
 
 const pointer = React.useRef<{ id: number; button: number; activated: boolean } | null>(null);
+
+// The composite already owns a focus command for its registered stock tabs.
+React.useLayoutEffect(() => {
+    const tab = buttonRef.current;
+    if (!tab || !hasNativeCompositeTabs || index < 0 || render || !nativeButton || hidden || disabled) return;
+    const tag = findNodeHandle(tab as unknown as React.Component);
+    if (tag == null) return;
+    const original = Object.getOwnPropertyDescriptor(tab, "focus");
+    const previous = tab.focus;
+    const focus = (options?: FocusOptions) => {
+      const list = listRef.current;
+      if (list?.tagName === "RN:RnbaseHardwareKeyScope") {
+        focusNativeCompositeTab(list, -1, tag);
+      } else {
+        previous.call(tab, options);
+      }
+    };
+    Object.defineProperty(tab, "focus", { configurable: true, writable: true, value: focus });
+    return () => {
+      if (tab.focus !== focus) return;
+      if (original) Object.defineProperty(tab, "focus", original);
+      else Reflect.deleteProperty(tab, "focus");
+    };
+  }, [buttonRef, disabled, hidden, index, listRef, nativeButton, render]);
 
 React.useLayoutEffect(() => {
     if (active && !disabled && !hidden && index >= 0 && focusedTab.current == null) {

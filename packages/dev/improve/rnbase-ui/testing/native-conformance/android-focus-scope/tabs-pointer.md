@@ -37,6 +37,16 @@ TabsRoot lines 522 and 557 assert public callback counts. In the API 35 replay t
 
 React archive `0d38f0d799c1b3329e3091cc726e0c01f58c420067fd14f69da9340549e69a92` from `b51e44df` and the Utils archive above passed all 18 mounted cases in each key profile and 107 adjacent packed checks. In a separate four-case replay, disabling activation on primary down moved the value request to release and failed only line 522. Allowing a secondary click to activate made the same request on release and failed only line 557. Each control changed only the packed TabsTab module. The window and Fabric fixture exercise Android input dispatch and public callbacks. Installed-device delivery remains unmeasured.
 
+## Keyboard activation on the focused tab
+
+TabsTab line 215 sets focus through the first public tab ref, moves to the second tab with ArrowRight and then presses Enter or Space. At `e6e214f3` the ref left focus on the preceding View with imperative focus disabled. Hardware Tab reached the first tab under the same settings. With generic key events enabled, one Space release on the second tab requested the value twice.
+
+The repaired stock tab routes its public focus request through its list's existing Android focus command. Android's click on Space release now owns activation for the default tab host. The API 35 exchange confirms that the same second View has focus while the first is still selected after ArrowRight. Enter or Space produces one click and one value change on release. The next committed Android state has the first tab unselected and the second selected. Canceling the value change retains the first selection and keeps focus on the second tab.
+
+Both original variants passed with imperative focus and events on and off and generic key events on and off. The hardware Tab and cancellation controls passed in each configuration. Restoring the previous Space handling reproduced duplicate change requests only with generic key events enabled. Bypassing the composite focus command reproduced the failed ref entry with imperative focus disabled. The paired processes exercise packed Fabric callbacks and Android Window input in Robolectric. Installed keyboard transport and UIKit were outside this replay.
+
+React archive `494524dccae5b4c5253eff0a786fc1a73e5594fc81a979eaa534035ba304f21d` and Utils archive `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` passed all six keyboard cases in each of the four configurations. With pointer events enabled, all 24 pointer and keyboard cases passed in each key profile. The same archives passed 68 roving-focus cases per profile and 401 packed renderer tests in 20 suites.
+
 ## Reproduction
 
 Build and stage the packed React and Utils archives using the [Tabs window setup](tabs-roving.md#repeat-the-exchange). Set `RNBASE_TABS_POINTER_EXCHANGE` to a fresh directory and leave the packed resolver environment configured. Start the renderer, then run the JVM harness against the same React archive.
@@ -52,3 +62,5 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 ```
 
 Use `-PtabsPointerGenericKeys=true` and a fresh exchange to repeat with generic RN key dispatch. The phases, native focus and selection, public callback order and original titles are in the `*-summary.json` receipts.
+
+For the keyboard cases use `RNBASE_TABS_POINTER_FILTER=^key-` and `-PtabsPointerEvents=false`. To exercise the imperative RN configuration, set `RNBASE_TABS_POINTER_IMPERATIVE=1` and `-PtabsPointerImperative=true` together.
