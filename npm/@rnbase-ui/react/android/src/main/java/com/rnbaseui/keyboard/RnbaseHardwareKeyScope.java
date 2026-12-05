@@ -92,6 +92,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean popupTrigger;
   boolean filterTrigger;
   boolean popupViewFocus;
+  boolean focusNonTabStop;
   private boolean buttonActivation;
   private boolean choiceActivation;
   private boolean sliderThumb;
@@ -112,6 +113,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseOtpComposition otpComposition;
   private boolean pendingFocus;
   private Runnable pendingMenuFocus;
+  private Runnable restoreMenuTargetFocusability;
 
   RnbaseHardwareKeyScope(ThemedReactContext context) {
     super(context);
@@ -128,6 +130,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void setInputTag(int tag) {
+    if (inputTag != tag) releaseMenuTargetFocusability();
     inputTag = tag;
   }
 
@@ -428,15 +431,46 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
     View target = menuTrigger && tag == inputTag ? input
         : menuBindings.containsKey(tag) ? getRootView().findViewById(tag) : null;
-    if (target != null && target != this && target.isShown() && target.isFocusable()
-        && !(target instanceof EditText) && requestMouseFocus(target)) {
-      return;
+    if (target != null && target != this && target.isShown() && !(target instanceof EditText)) {
+      if (target.isFocusable() ? requestMouseFocus(target)
+          : focusNonTabStop && target == input && target.isEnabled() && focusWithoutTabStop(target)) return;
     }
     // Fabric can dispatch a command one frame before the popup's target or bindings mount.
     if (frames > 0) {
       pendingMenuFocus = () -> focusMenuTarget(tag, previousFocus, frames - 1);
       postOnAnimation(pendingMenuFocus);
     }
+  }
+
+  private boolean focusWithoutTabStop(View target) {
+    // An ordinary Tab search should only see the View while it already owns focus.
+    int original = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? target.getFocusable() : View.NOT_FOCUSABLE;
+    target.setFocusable(true);
+    if (!requestMouseFocus(target)) {
+      restoreFocusable(target, original);
+      return false;
+    }
+    var observer = target.getViewTreeObserver();
+    ViewTreeObserver.OnGlobalFocusChangeListener listener = (previous, next) -> {
+      if (next != target) releaseMenuTargetFocusability();
+    };
+    observer.addOnGlobalFocusChangeListener(listener);
+    restoreMenuTargetFocusability = () -> {
+      if (observer.isAlive()) observer.removeOnGlobalFocusChangeListener(listener);
+      restoreFocusable(target, original);
+    };
+    return true;
+  }
+
+  private static void restoreFocusable(View target, int focusable) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) target.setFocusable(focusable);
+    else target.setFocusable(focusable == View.FOCUSABLE);
+  }
+
+  private void releaseMenuTargetFocusability() {
+    Runnable restore = restoreMenuTargetFocusability;
+    restoreMenuTargetFocusability = null;
+    if (restore != null) restore.run();
   }
 
   private void cancelMenuFocus() {
@@ -599,8 +633,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
-      if ((buttonActivation || choiceActivation || sliderThumb)
-          && ReactNativeFeatureFlags.enableKeyEvents()) {
+      if (focusNonTabStop || ((buttonActivation || choiceActivation || sliderThumb)
+          && ReactNativeFeatureFlags.enableKeyEvents())) {
         viewKeyCapture = RnbaseViewKeyCapture.attach(view, reactContext.getCurrentActivity());
       }
       updateInputMode();
@@ -679,6 +713,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
+    releaseMenuTargetFocusability();
     updateComboboxOption(null);
     if (viewKeyCapture != null) {
       viewKeyCapture.detach();
@@ -757,6 +792,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
     if (owner == null) return false;
+    if (owner.focusNonTabStop) return owner.handleTargetNavigation(event, focused, keyName(event));
     if (owner.sliderThumb) {
       // Capture adjustment keys before RN emits an unidentified key or Android
       // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
@@ -1023,6 +1059,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (key == null) {
       return false;
     }
+    if (focusNonTabStop && focused == input) return handleTargetNavigation(event, focused, key);
     if (choiceActivation && focused == input && isChoiceKey(key)) {
       return handleChoiceKey(event, focused, key);
     }
@@ -1164,6 +1201,26 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     });
     data.putBoolean("rnbaseChoiceKey", true);
     return emitOnView(focused, name, data);
+  }
+
+  private boolean handleTargetNavigation(KeyEvent event, View focused, String key) {
+    if (key == null || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      if (!event.isCanceled()) emitViewKey(event, focused, key, "topKeyUp");
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !bindings.contains(key) || !focused.isFocused()
+        || !focused.isEnabled() || !focused.isShown() || event.isCanceled()
+        || (event.getRepeatCount() > 0 && !tracked)) return false;
+    // Dispatch from the stock chip before Android searches for a different focus owner.
+    // RN's generic capture also leaves Forward Delete unidentified.
+    if (!emitViewKey(event, focused, key, "topKeyDown")) return false;
+    pressed.put(id, event.getDownTime());
+    return true;
   }
 
   private void forwardSliderEnter(KeyEvent event, View focused) {

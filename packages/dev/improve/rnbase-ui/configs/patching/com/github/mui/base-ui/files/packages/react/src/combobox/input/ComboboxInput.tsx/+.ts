@@ -31,7 +31,7 @@ import { dispatchNativeHardwareEscape, NativeOverlayContext } from '../../utils/
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
-import { nativeComboboxBoundaryProps, nativeComboboxContains, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
+import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
     );
     after(
@@ -93,6 +93,14 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     replace(
       "(event.currentTarget.selectionStart ?? 0) === 0",
       "(selectionStartRef.current ?? String(inputValue).length) === 0",
+    );
+    replace(
+      "if (!comboboxChipsContext) { return undefined; }",
+      "if (!comboboxChipsContext || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) { return undefined; }",
+    );
+    replace(
+      "const nextIndex = handleKeyDown(event);",
+      "const nextIndex = handleKeyDown(nativeComboboxKeyEvent(event, key));",
     );
     after(
       find("const id = useBaseUiId(idProp ?? (!isInsidePopup ? rootId : undefined));"),

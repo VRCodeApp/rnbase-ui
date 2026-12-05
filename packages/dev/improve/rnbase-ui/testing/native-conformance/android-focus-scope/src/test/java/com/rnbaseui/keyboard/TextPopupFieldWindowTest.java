@@ -63,6 +63,7 @@ public class TextPopupFieldWindowTest {
     @Implementation protected String getString(int id) {
       // The packed fixture uses React Native's classes without its Android resource bundle.
       if (id == R.string.combobox_description) return "Combo Box";
+      if (id == R.string.toolbar_description) return "Tool Bar";
       return Shadow.directlyOn(resources, Resources.class, "getString", ClassParameter.from(int.class, id));
     }
   }
@@ -236,6 +237,11 @@ public class TextPopupFieldWindowTest {
         var result = ToolbarFocusTest.result(decor)
             .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+        if (request.optBoolean("traceChipFocus") && decor.findFocus() != null) {
+          View focused = decor.findFocus();
+          assertSame(packet + " focused object is the projected host", projection.mounted.get(focused.getId()), focused);
+          result.put("focusIdentity", System.identityHashCode(focused));
+        }
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
@@ -347,9 +353,15 @@ public class TextPopupFieldWindowTest {
     return switch (key) {
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
+      case "ArrowLeft" -> KeyEvent.KEYCODE_DPAD_LEFT;
+      case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
       case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case "Tab" -> KeyEvent.KEYCODE_TAB;
+      case "Delete" -> KeyEvent.KEYCODE_FORWARD_DEL;
+      case "Backspace" -> KeyEvent.KEYCODE_DEL;
+      case " " -> KeyEvent.KEYCODE_SPACE;
+      case "a" -> KeyEvent.KEYCODE_A;
       default -> throw new IllegalArgumentException(key);
     };
   }

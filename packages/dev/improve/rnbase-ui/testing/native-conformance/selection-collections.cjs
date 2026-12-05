@@ -3405,7 +3405,7 @@ behaviorResiduals.push(
     file: "src/combobox/chip/ComboboxChip.test.tsx",
     title: valueDerivedChipFocusTitle,
     remaining:
-      "Deleting a value-derived chip unregisters its host and requests focus on the surviving next chip. The renderer observes the exact exposed host and focus notification. Physical Delete and focus delivery remain unverified.",
+      "The packed API 35 window replay dispatches Forward Delete to the focused Banana chip, verifies the removal callback, and observes the surviving Cherry host take native focus. Installed hardware delivery and focus remain unverified.",
   },
 );
 behaviorResiduals.push({
@@ -3750,7 +3750,7 @@ behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
   remaining:
-    "The Android collection replay verifies native Tab focus and dismissal on a stock chip View with a public tab stop. The iOS replay verifies native focus and dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
+    "The packed API 35 window replay verifies that a default stock chip receives imperative focus from the editor and closes the popup once with focus-out, with no public tab stop. The earlier Android collection replay used a stock chip with an explicit tab stop. Installed delivery of the default-chip route remains open. The earlier iOS replay verifies native focus and dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
 });
 const [typingScrollCase, inlineScrollCase] =
   dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][

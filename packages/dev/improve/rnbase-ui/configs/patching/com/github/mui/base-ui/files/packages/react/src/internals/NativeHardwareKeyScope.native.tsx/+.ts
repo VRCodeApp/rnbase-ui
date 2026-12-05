@@ -153,6 +153,7 @@ interface ScopeProps extends ViewProps {
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
   popupViewFocus?: boolean | undefined;
+  focusNonTabStop?: boolean | undefined;
   contextMenuTab?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
@@ -694,14 +695,18 @@ export function NativeHardwareViewTarget({
   onKeyDown,
   menuFocus = false,
   imperativeFocus = false,
+  focusNonTabStop = false,
   filterTrigger = false,
   excludeFromTab = false,
   choiceScopeRef,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined }) {
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined }) {
   const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const scopeRef = choiceScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
+  const canFocusNonTabStop = focusNonTabStop && Platform.OS === "android" && scopeProps?.focusNonTabStop != null;
+  const usesNativeFocus = imperativeFocus || canFocusNonTabStop;
+  const viewKeys = focusNonTabStop && !canFocusNonTabStop ? none : keys;
   const target = targets[0];
   React.useLayoutEffect(() => {
     if (!hasNativeHardwareMenu) {
@@ -709,7 +714,7 @@ export function NativeHardwareViewTarget({
     }
     const element = targetRef.current as HTMLElement | null;
     // A filtered menu's closed trigger still owns the return-focus command.
-    const tag = menuFocus || imperativeFocus || choiceScopeRef || (hasNativeFilterTrigger && filterTrigger) || keys.length > 0
+    const tag = menuFocus || usesNativeFocus || choiceScopeRef || (hasNativeFilterTrigger && filterTrigger) || viewKeys.length > 0
       ? nativeHardwareMenuTag(element) : null;
     setTargets((previous) => {
       if (element == null || tag == null) {
@@ -722,10 +727,10 @@ export function NativeHardwareViewTarget({
   });
   React.useLayoutEffect(() => {
     const element = targetRef.current as HTMLElement | null;
-    if (!imperativeFocus || !menuCommands || pendingFocus.current !== element) {
+    if (!usesNativeFocus || !menuCommands || pendingFocus.current !== element) {
       pendingFocus.current = null;
     }
-    if (!imperativeFocus || !menuCommands || !element || nativeHardwareMenuTag(element) == null) {
+    if (!usesNativeFocus || !menuCommands || !element || nativeHardwareMenuTag(element) == null) {
       return;
     }
     // Stock Fabric can leave View.focus() disabled. Retain the actual host ref
@@ -770,10 +775,11 @@ export function NativeHardwareViewTarget({
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
+        focusNonTabStop={canFocusNonTabStop || undefined}
         choiceActivation={choiceScopeRef ? true : undefined}
         skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
         filterTrigger={(hasNativeFilterTrigger && filterTrigger) || undefined}
-        keyBindings={keys}
+        keyBindings={viewKeys}
         style={styles.registration}
         pointerEvents="none"
         importantForAccessibility="no-hide-descendants"

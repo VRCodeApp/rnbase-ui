@@ -122,6 +122,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;
   }
 
+  @ReactProp(name = "focusNonTabStop")
+  public void setFocusNonTabStop(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).focusNonTabStop = enabled;
+  }
+
   @ReactProp(name = "contextMenuTab")
   public void setContextMenuTab(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).setContextMenuTab(enabled);

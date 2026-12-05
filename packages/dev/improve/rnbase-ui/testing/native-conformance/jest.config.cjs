@@ -170,6 +170,9 @@ module.exports = {
     ...(process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE
       ? []
       : ["/combobox-chips-mouse-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE
+      ? []
+      : ["/combobox-chip-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MENU_FILTER_COMPOSITION_EXCHANGE
       ? []
       : ["/menu-filter-composition-window\\.native\\.test\\.tsx$"]),

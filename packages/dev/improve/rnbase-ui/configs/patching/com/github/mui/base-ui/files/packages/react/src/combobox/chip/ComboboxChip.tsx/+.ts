@@ -3,14 +3,16 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, replace, after, find, from, method, removeImports } = createComboboxesEdits(
-      root,
-      file,
-    );
+    const { edits, replace, after, find, from, method, pair, removeImports } =
+      createComboboxesEdits(root, file);
     removeImports("react-dom");
     after(
       from("react"),
-      "\nimport { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';\nimport { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';",
+      `
+import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { markNativePortalEvent } from '../../utils/popups/portal/NativePortalHost.native';
+import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "chipsRef.current[nextIndex]?.focus();",
@@ -45,6 +47,7 @@ export default definePatch({
     after(
       find("const selectedValue = store.useState('selectedValue');"),
       `
+  const chipRef = React.useRef<HTMLDivElement>(null);
   const inputElement = store.useState('inputElement');
   const focusInputOnMount = React.useRef(false);
 
@@ -63,11 +66,31 @@ export default definePatch({
       store.setOpen(true, details);
       focusInputOnMount.current = !details.isCanceled && store.context.inputRef.current == null;`,
     );
+    edits.push(
+      pair("ref", "[forwardedRef, ref]").field("value").replace("[forwardedRef, ref, chipRef]"),
+    );
+    replace(
+      "<ComboboxChipContext.Provider value={contextValue}>{element}</ComboboxChipContext.Provider>",
+      `<ComboboxChipContext.Provider value={contextValue}>
+        {render ? element : (
+          <NativeHardwareViewTarget
+            targetRef={chipRef}
+            keys={disabled || readOnly ? [] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete']}
+            focusNonTabStop
+          >
+            {element}
+          </NativeHardwareViewTarget>
+        )}
+      </ComboboxChipContext.Provider>`,
+    );
     const keyDown = method("onKeyDown");
     edits.push({
       startPos: keyDown.range().start.index,
       endPos: keyDown.range().start.index,
-      insertedText: `onFocus(event) {
+      insertedText: `onPointerDown(event) {
+          markNativePortalEvent(event, store.interactions);
+        },
+        onFocus(event) {
           if (event.target === event.currentTarget && store.state.open && !store.state.inline) {
             store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
           }
