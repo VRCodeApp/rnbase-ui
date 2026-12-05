@@ -1,0 +1,3221 @@
+{
+  "sourceCommit": "6c48eb5a208e923493516c5d6288f71cab43eec4",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "faultMember": "package/dist/native/drawer/content/NativeDrawerKeyboardScrollView.native.js",
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "5a9cb9e74840342fa1c63b2d096169378c71ad13b8face35436761a0cc2aa912",
+      "mapSha256": "77ff7fb0f760a0495055f0957be30417529d2eea7cdabc3f66e4dceaa9f15164",
+      "runtime": {
+        "at": 1796493064248,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31395/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "0728420733998d63b9712bed3a25ddc0638118fc155c13f7457b5aa2ded90de2",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 149
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "preferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "clipboard": {
+      "id": 1,
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "hardware": {
+      "changed": true,
+      "keyboardWithOriginalSetting": false,
+      "restoredOriginal": true
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "scenes": {
+      "direct/focus-editor": {
+        "points": [
+          [
+            96,
+            438
+          ],
+          [
+            96,
+            438
+          ]
+        ],
+        "durationMs": 66.0,
+        "hit": [
+          "editor",
+          "editor"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              419,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              418,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              458,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              418,
+              358,
+              426
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              419,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              418,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              458,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              418,
+              358,
+              426
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              91,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              90,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              130,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              90,
+              358,
+              754
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -71,
+            "id": "editor",
+            "target": 220
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 104,
+            "id": "editor",
+            "target": 220
+          },
+          {
+            "event": "focus",
+            "msFromLift": 104,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 482,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          }
+        ]
+      },
+      "direct/first-item-tap": {
+        "points": [
+          [
+            108,
+            150
+          ],
+          [
+            108,
+            150
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              91,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              90,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              130,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              90,
+              358,
+              754
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              91,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              90,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              130,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              90,
+              358,
+              754
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              419,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              418,
+              358,
+              40
+            ],
+            "item": [
+              16,
+              458,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              418,
+              358,
+              426
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "press-in",
+            "msFromLift": -81,
+            "id": "item"
+          },
+          {
+            "event": "activate",
+            "msFromLift": 2,
+            "id": "item",
+            "focused": true,
+            "keyboard": {
+              "width": 390,
+              "screenX": 0,
+              "height": 328,
+              "screenY": 516
+            },
+            "offset": 0,
+            "contentHeight": 0
+          },
+          {
+            "event": "blur",
+            "msFromLift": 19,
+            "id": "editor"
+          },
+          {
+            "event": "press-out",
+            "msFromLift": 65,
+            "id": "item"
+          },
+          {
+            "event": "keyboard-hide",
+            "msFromLift": 405,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          }
+        ]
+      },
+      "scroll/focus-editor": {
+        "points": [
+          [
+            96,
+            800
+          ],
+          [
+            96,
+            800
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "editor",
+          "editor"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              781,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              780,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              780,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 0,
+            "viewport": 675
+          }
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              781,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              780,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              780,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 0,
+            "viewport": 675
+          }
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -75,
+            "id": "editor",
+            "target": 288
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 33,
+            "id": "editor",
+            "target": 288
+          },
+          {
+            "event": "focus",
+            "msFromLift": 34,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 475,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "scroll-command",
+            "msFromLift": 531,
+            "args": [
+              {
+                "y": 312,
+                "animated": false
+              }
+            ]
+          }
+        ]
+      },
+      "scroll/first-item-tap": {
+        "points": [
+          [
+            268,
+            488
+          ],
+          [
+            268,
+            488
+          ]
+        ],
+        "durationMs": 65.8,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              761,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              760,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              760,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 20,
+            "viewport": 675
+          }
+        },
+        "events": [
+          {
+            "event": "press-in",
+            "msFromLift": -79,
+            "id": "item"
+          },
+          {
+            "event": "activate",
+            "msFromLift": 3,
+            "id": "item",
+            "focused": true,
+            "keyboard": {
+              "width": 390,
+              "screenX": 0,
+              "height": 328,
+              "screenY": 516
+            },
+            "offset": 312,
+            "contentHeight": 999
+          },
+          {
+            "event": "blur",
+            "msFromLift": 21,
+            "id": "editor"
+          },
+          {
+            "event": "press-out",
+            "msFromLift": 65,
+            "id": "item"
+          },
+          {
+            "event": "keyboard-hide",
+            "msFromLift": 408,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          }
+        ]
+      },
+      "lift/cross-lift": {
+        "points": [
+          [
+            174,
+            300
+          ],
+          [
+            179,
+            305
+          ]
+        ],
+        "durationMs": 133.3,
+        "hit": [
+          "editor",
+          "item"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -137,
+            "id": "editor",
+            "target": 364
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 34,
+            "id": "editor",
+            "target": 364
+          },
+          {
+            "event": "focus",
+            "msFromLift": 34,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 474,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          }
+        ]
+      },
+      "lift/fresh-neighbor-tap": {
+        "points": [
+          [
+            268,
+            300
+          ],
+          [
+            268,
+            300
+          ]
+        ],
+        "durationMs": 66.4,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "press-in",
+            "msFromLift": -71,
+            "id": "item"
+          },
+          {
+            "event": "activate",
+            "msFromLift": 1,
+            "id": "item",
+            "focused": true,
+            "keyboard": {
+              "width": 390,
+              "screenX": 0,
+              "height": 328,
+              "screenY": 516
+            },
+            "offset": 0,
+            "contentHeight": 0
+          },
+          {
+            "event": "press-out",
+            "msFromLift": 65,
+            "id": "item"
+          }
+        ]
+      },
+      "plain-lift/cross-lift": {
+        "points": [
+          [
+            174,
+            300
+          ],
+          [
+            179,
+            305
+          ]
+        ],
+        "durationMs": 133.3,
+        "hit": [
+          "editor",
+          "item"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -140,
+            "id": "editor",
+            "target": 432
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 31,
+            "id": "editor",
+            "target": 432
+          },
+          {
+            "event": "focus",
+            "msFromLift": 32,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 472,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          }
+        ]
+      },
+      "plain-lift/fresh-neighbor-tap": {
+        "points": [
+          [
+            268,
+            300
+          ],
+          [
+            268,
+            300
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              40
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "press-in",
+            "msFromLift": -71,
+            "id": "item"
+          },
+          {
+            "event": "activate",
+            "msFromLift": 2,
+            "id": "item",
+            "focused": true,
+            "keyboard": {
+              "width": 390,
+              "screenX": 0,
+              "height": 328,
+              "screenY": 516
+            },
+            "offset": 0,
+            "contentHeight": 0
+          },
+          {
+            "event": "press-out",
+            "msFromLift": 65,
+            "id": "item"
+          }
+        ]
+      },
+      "eligible-input/same-editor-tap": {
+        "points": [
+          [
+            96,
+            300
+          ],
+          [
+            96,
+            300
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "editor",
+          "editor"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1029e8a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -81,
+            "id": "editor",
+            "target": 494
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 31,
+            "id": "editor",
+            "target": 494
+          },
+          {
+            "event": "focus",
+            "msFromLift": 32,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 473,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          }
+        ]
+      },
+      "disabled-input/same-editor-tap": {
+        "points": [
+          [
+            96,
+            300
+          ],
+          [
+            96,
+            300
+          ]
+        ],
+        "durationMs": 66.2,
+        "hit": [
+          "editor-area",
+          "editor-area"
+        ],
+        "delivery": [
+          "editor-area",
+          "editor-area"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 0,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 0,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 0,
+            "identity": "0x1029e8a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -72,
+            "id": "editor",
+            "target": 562
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 1,
+            "id": "editor",
+            "target": 562
+          }
+        ]
+      },
+      "disabled-multiline/same-editor-tap": {
+        "points": [
+          [
+            96,
+            300
+          ],
+          [
+            96,
+            300
+          ]
+        ],
+        "durationMs": 65.8,
+        "hit": [
+          "editor-area",
+          "editor-area"
+        ],
+        "delivery": [
+          "editor-area",
+          "editor-area"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 0,
+            "identity": "0x11b308000"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 0,
+            "identity": "0x11b308000"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 0,
+            "identity": "0x11b308000"
+          },
+          "focus": "editor-area",
+          "focusClass": "RCTUITextView",
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -78,
+            "id": "editor",
+            "target": 630
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 4,
+            "id": "editor",
+            "target": 630
+          }
+        ]
+      },
+      "enabled-multiline/same-editor-tap": {
+        "points": [
+          [
+            96,
+            300
+          ],
+          [
+            96,
+            300
+          ]
+        ],
+        "durationMs": 66.6,
+        "hit": [
+          "editor-area",
+          "editor-area"
+        ],
+        "delivery": [
+          "editor-area",
+          "editor-area"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 1,
+            "identity": "0x11b308000"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 1,
+            "identity": "0x11b308000"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextView",
+            "editable": 1,
+            "identity": "0x11b308000"
+          },
+          "focus": "editor-area",
+          "focusClass": "RCTUITextView",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "editor": [
+              17,
+              281,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              280,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              280,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              280,
+              358,
+              564
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": null
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -69,
+            "id": "editor",
+            "target": 698
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 40,
+            "id": "editor",
+            "target": 698
+          },
+          {
+            "event": "focus",
+            "msFromLift": 41,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 482,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          }
+        ]
+      }
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "5a9cb9e74840342fa1c63b2d096169378c71ad13b8face35436761a0cc2aa912",
+      "mapSha256": "d6a396ff52e140e767ab60a679d18ac8a5a3eccbcc4d1c3833d38e1d3245719b",
+      "runtime": {
+        "at": 1796493205804,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31393/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "a0feb11cbda361ebbe9a684d8d2d6d050c6007a8b26138de5a59a55e8c235c2a",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 149
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "preferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "clipboard": {
+      "id": 1,
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "hardware": {
+      "changed": true,
+      "keyboardWithOriginalSetting": false,
+      "restoredOriginal": true
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "scenes": {
+      "scroll/focus-editor": {
+        "points": [
+          [
+            96,
+            800
+          ],
+          [
+            96,
+            800
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "editor",
+          "editor"
+        ],
+        "delivery": [
+          "editor",
+          "editor"
+        ],
+        "hitClasses": [
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTUITextField",
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              781,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              780,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              780,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 0,
+            "viewport": 675
+          }
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              781,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              780,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              780,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 0,
+            "viewport": 675
+          }
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "events": [
+          {
+            "event": "native-start",
+            "msFromLift": -79,
+            "id": "editor",
+            "target": 222
+          },
+          {
+            "event": "native-end",
+            "msFromLift": 97,
+            "id": "editor",
+            "target": 222
+          },
+          {
+            "event": "focus",
+            "msFromLift": 98,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-show",
+            "msFromLift": 477,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 516
+          },
+          {
+            "event": "scroll-command",
+            "msFromLift": 534,
+            "args": [
+              {
+                "y": 312,
+                "animated": false
+              }
+            ]
+          }
+        ]
+      },
+      "scroll/first-item-tap": {
+        "points": [
+          [
+            268,
+            488
+          ],
+          [
+            268,
+            488
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": "editor",
+          "focusClass": "UIFieldEditor",
+          "keyboard": [
+            0,
+            516,
+            390,
+            328
+          ],
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              469,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              468,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              468,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 999,
+            "insetBottom": 0,
+            "offset": 312,
+            "viewport": 675
+          }
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              761,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              760,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              760,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 20,
+            "viewport": 675
+          }
+        },
+        "events": [
+          {
+            "event": "blur",
+            "msFromLift": 19,
+            "id": "editor"
+          },
+          {
+            "event": "keyboard-hide",
+            "msFromLift": 404,
+            "width": 390,
+            "screenX": 0,
+            "height": 328,
+            "screenY": 844
+          }
+        ]
+      },
+      "scroll/second-item-tap": {
+        "points": [
+          [
+            268,
+            780
+          ],
+          [
+            268,
+            780
+          ]
+        ],
+        "durationMs": 66.7,
+        "hit": [
+          "item",
+          "item"
+        ],
+        "delivery": [
+          "item",
+          "item"
+        ],
+        "hitClasses": [
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ],
+          [
+            "RCTViewComponentView",
+            "RCTScrollViewComponentView",
+            "RCTViewComponentView",
+            "RCTViewComponentView"
+          ]
+        ],
+        "before": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              761,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              760,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              760,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 20,
+            "viewport": 675
+          }
+        },
+        "atLift": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              761,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              760,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              760,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 20,
+            "viewport": 675
+          }
+        },
+        "after": {
+          "editor": {
+            "class": "RCTUITextField",
+            "editable": 1,
+            "identity": "0x1069d0a00"
+          },
+          "focus": null,
+          "focusClass": null,
+          "keyboard": null,
+          "frames": {
+            "body": [
+              16,
+              145,
+              358,
+              675
+            ],
+            "editor": [
+              17,
+              761,
+              158,
+              38
+            ],
+            "editor-area": [
+              16,
+              760,
+              160,
+              40
+            ],
+            "item": [
+              176,
+              760,
+              185,
+              40
+            ],
+            "popup": [
+              16,
+              145,
+              358,
+              699
+            ],
+            "viewport": [
+              0,
+              58,
+              390,
+              786
+            ]
+          },
+          "scroll": {
+            "class": "RCTEnhancedScrollView",
+            "height": 695,
+            "insetBottom": 0,
+            "offset": 20,
+            "viewport": 675
+          }
+        },
+        "events": [
+          {
+            "event": "press-in",
+            "msFromLift": -70,
+            "id": "item"
+          },
+          {
+            "event": "activate",
+            "msFromLift": 2,
+            "id": "item",
+            "focused": false,
+            "keyboard": null,
+            "offset": 20,
+            "contentHeight": 695
+          },
+          {
+            "event": "press-out",
+            "msFromLift": 67,
+            "id": "item"
+          }
+        ]
+      }
+    }
+  }
+}

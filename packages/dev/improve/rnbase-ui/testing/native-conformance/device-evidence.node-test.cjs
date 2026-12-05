@@ -26,7 +26,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 39, knownRows: 59, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 43, knownRows: 63, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -135,6 +135,19 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   assert.equal(otpInvalidForm.nativeTitle, otpInvalidForm.title);
   assert.deepEqual(otpInvalidForm.deviceFixture.deviceSteps, ["invalid"]);
   assert.match(otpInvalidForm.remaining, /browser aria-invalid/);
+  const drawerTouchRows = rendererPartials.filter(({ deviceFixture }) =>
+    deviceFixture.identity.endsWith("/touch-targets/observations.json"),
+  );
+  assert.deepEqual(
+    drawerTouchRows.map(({ line, nativeFile, parameterRows }) => [line, nativeFile, parameterRows]),
+    [1023, 1270, 1389, 1434].map((line) => [line, "drawer-keyboard.native.test.tsx", 1]),
+  );
+  assert.ok(drawerTouchRows.every(({ nativeTitle, title }) => nativeTitle === title));
+  assert.match(drawerTouchRows[1].remaining, /starting editor takes stock UIKit focus/);
+  assert.match(
+    drawerTouchRows[3].remaining,
+    /becomes first responder without an RN focus callback/,
+  );
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );

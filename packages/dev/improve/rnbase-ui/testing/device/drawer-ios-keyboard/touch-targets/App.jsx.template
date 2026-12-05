@@ -1,0 +1,145 @@
+import * as React from "react";
+import { Keyboard, NativeModules, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const modes = ["direct", "scroll", "lift", "plain-lift", "disabled-input", "disabled-multiline", "enabled-multiline"];
+const log = (event, value) =>
+  console.log("DRAWER_TOUCH_IOS " + JSON.stringify({ event, value: { at: Date.now(), ...value } }));
+
+function Trial({ mode, trial, controls }) {
+  const field = React.useRef(null);
+  const scroll = React.useRef(null);
+  const offset = React.useRef(0);
+  const height = React.useRef(0);
+  const [inset, setInset] = React.useState(0);
+  const scrollBody = mode === "scroll";
+  const fixed = mode === "direct";
+  const editable = !mode.startsWith("disabled");
+  const multiline = mode.endsWith("multiline");
+  const record = (event, value) => log(event, { trial, mode, ...value });
+  React.useEffect(() => {
+    const show = Keyboard.addListener("keyboardDidShow", (event) => {
+      record("keyboard-show", event.endCoordinates);
+      if (fixed && event.endCoordinates.screenY < 844) setInset(event.endCoordinates.height);
+    });
+    const hide = Keyboard.addListener("keyboardDidHide", (event) => {
+      record("keyboard-hide", event.endCoordinates);
+      if (fixed) setInset(0);
+    });
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [fixed]);
+  const bindScroll = React.useCallback((host) => {
+    scroll.current = host;
+    if (!host) return;
+    const original = host.scrollTo;
+    host.scrollTo = (...args) => {
+      record("scroll-command", { args });
+      return original.apply(host, args);
+    };
+    return () => {
+      host.scrollTo = original;
+      scroll.current = null;
+    };
+  }, [trial]);
+
+  const editor = (
+    <View testID="editor-area" collapsable={false} pointerEvents="box-none">
+    <TextInput
+      ref={field}
+      testID="editor"
+      accessibilityLabel="Drawer editor"
+      editable={editable}
+      multiline={multiline}
+      autoCorrect={false}
+      style={styles.editor}
+      onFocus={() => record("focus", { id: "editor" })}
+      onBlur={() => record("blur", { id: "editor" })}
+      onTouchStart={({ nativeEvent }) => record("native-start", { id: "editor", target: nativeEvent.target })}
+      onTouchEnd={({ nativeEvent }) => record("native-end", { id: "editor", target: nativeEvent.target })}
+    />
+    </View>
+  );
+  const item = (
+    <Pressable testID="item" accessibilityRole="button" style={styles.item}
+      onPressIn={() => record("press-in", { id: "item" })}
+      onPressOut={() => record("press-out", { id: "item" })}
+      onPress={() => {
+        record("activate", { id: "item", focused: field.current?.isFocused(),
+          keyboard: Keyboard.metrics() ?? null, offset: offset.current, contentHeight: height.current });
+        if (fixed || scrollBody) field.current?.blur();
+      }}>
+      <Text>Select item</Text>
+    </Pressable>
+  );
+  const row = <View style={styles.row}>{editor}{item}</View>;
+  const popupStyle = [styles.popup, { top: fixed ? 360 - inset : scrollBody ? 87 : 222 }];
+  return (
+    <>
+      <Text testID="trial-marker" accessibilityLabel={`${trial}:${mode}`}>{mode}</Text>
+      {mode === "plain-lift" ? <><View testID="popup" style={popupStyle}>{row}</View>{controls}</> : (
+        <Drawer.Root open modal={false}>
+          <Drawer.VirtualKeyboardProvider>
+            <Drawer.Portal>
+              <Drawer.Viewport testID="viewport" style={StyleSheet.absoluteFill}>
+                <Drawer.Popup initialFocus={false} testID="popup" style={popupStyle}>
+                  {scrollBody ? (
+                    <Drawer.Content>
+                      <ScrollView
+                        ref={bindScroll}
+                        testID="body"
+                        style={{ height: 675 }}
+                        contentContainerStyle={{ paddingBottom: 20 }}
+                        onContentSizeChange={(_, value) => { height.current = value; }}
+                        onScroll={({ nativeEvent }) => { offset.current = nativeEvent.contentOffset.y; }}
+                      >
+                        <View style={{ height: 635 }} />
+                        {row}
+                      </ScrollView>
+                    </Drawer.Content>
+                  ) : fixed ? <>{editor}{item}</> : row}
+                </Drawer.Popup>
+                {controls}
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.VirtualKeyboardProvider>
+        </Drawer.Root>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  const [current, setCurrent] = React.useState({ trial: 0, mode: "direct" });
+  React.useEffect(() => {
+    log("ready", { fabric: Boolean(globalThis.nativeFabricUIManager),
+      hermes: Boolean(globalThis.HermesInternal), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={styles.app}>
+      <PortalHost>
+        <Trial key={current.trial} {...current} controls={<View style={styles.controls}>
+          {modes.map((mode) => (
+            <Pressable key={mode} testID={`setup-${mode}`} accessibilityRole="button" style={styles.setup}
+              onPress={() => setCurrent(({ trial }) => ({ trial: trial + 1, mode }))}>
+              <Text>{mode}</Text>
+            </Pressable>
+          ))}
+        </View>} />
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, paddingTop: 58, backgroundColor: "#f5f7fb" },
+  controls: { position: "absolute", top: 160, left: 10, right: 10, flexDirection: "row", flexWrap: "wrap", zIndex: 5 },
+  setup: { minHeight: 29, backgroundColor: "#d6e6f4", paddingHorizontal: 6, justifyContent: "center" },
+  popup: { position: "absolute", left: 16, right: 16, backgroundColor: "#ffffff" },
+  row: { flexDirection: "row" },
+  editor: { width: 160, height: 40, borderWidth: 1, paddingHorizontal: 8, color: "#111111" },
+  item: { width: 185, height: 40, backgroundColor: "#bdd6ea", justifyContent: "center", paddingHorizontal: 12 },
+});

@@ -44,6 +44,30 @@
       "steps": ["scroll-first", "scroll-next"]
     },
     {
+      "line": 1023,
+      "title": "<Drawer.VirtualKeyboardProvider /> › activates an item on the first tap while the keyboard is open",
+      "capture": "touch-targets",
+      "steps": ["direct/first-item-tap", "scroll/first-item-tap"]
+    },
+    {
+      "line": 1270,
+      "title": "<Drawer.VirtualKeyboardProvider /> › preserves native taps that lift over a neighboring interactive element",
+      "capture": "touch-targets",
+      "steps": ["lift/cross-lift", "plain-lift/cross-lift", "lift/fresh-neighbor-tap"]
+    },
+    {
+      "line": 1389,
+      "title": "<Drawer.VirtualKeyboardProvider /> › preserves native taps on disabled inputs",
+      "capture": "touch-targets",
+      "steps": ["disabled-input/same-editor-tap", "eligible-input/same-editor-tap"]
+    },
+    {
+      "line": 1434,
+      "title": "<Drawer.VirtualKeyboardProvider /> › preserves native taps on disabled textareas",
+      "capture": "touch-targets",
+      "steps": ["disabled-multiline/same-editor-tap", "enabled-multiline/same-editor-tap"]
+    },
+    {
       "line": 1745,
       "title": "<Drawer.VirtualKeyboardProvider /> › preserves native taps on an already-focused keyboard input",
       "capture": "ios",

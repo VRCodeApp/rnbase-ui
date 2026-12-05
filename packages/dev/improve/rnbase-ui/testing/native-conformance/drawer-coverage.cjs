@@ -575,7 +575,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "refocuses an already-focused keyboard input when the keyboard viewport is closed":
       "The native iOS event branch preserves focused ownership across hide and retap. A new keyboard frame moves the field once to eight points above the keyboard. Actual native IME reopening, browser VisualViewport, two DOM focus calls, and preventScroll remain open.",
     "preserves native taps that lift over a neighboring interactive element":
-      "A native touch-up delivered to its original TextInput after a five-point displacement leaves routing unprevented and requests neither focus nor synthetic activation. A separate real Pressable activation still works. The physical lift target and the browser's elementFromPoint-based retargeting remain open.",
+      "UIKit delivers release to the starting TextInput even though hit testing at the lift point finds the neighboring item. The starting editor takes stock UIKit focus in the Drawer and the plain control. The item only activates on a fresh tap. DOM elementFromPoint, touchend.defaultPrevented, focus invocation, and synthetic input click remain browser assertions.",
     "does not focus a lift-point target outside the drawer":
       "Delivered touch-up remains on the inside TextInput after crossing the supplied native host boundary and requests no focus on either input. Independent native focus reveals a covered inside field but leaves an outside field to its own host. Actual OS hit testing and the browser's elementFromPoint lookup remain open.",
     "preserves native taps on a disabled labelled control":
@@ -587,9 +587,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "focuses an unfocused keyboard input on touchend without page scroll":
       "The supplied native release permits delivered focus, preserves scale and opacity, and does not reposition a visible field. The Android trace observed touch-end and focus at the same callback timestamp. Browser pre-release swiping, synthetic click payload, preventScroll, and inline CSS transitions remain open.",
     "preserves native taps on disabled inputs":
-      "A native noneditable single-line input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+      "UIKit routes the touch over the disabled single-line editor to its enclosing surface. It leaves first responder and the keyboard unchanged, while the editable control receives focus and opens the keyboard at the same point. Browser disabled click synthesis and touchend.defaultPrevented remain open.",
     "preserves native taps on disabled textareas":
-      "A native noneditable multiline input leaves touch release unprevented and issues no edit, focus, or alignment. Browser disabled-click synthesis and Android or iOS tap delivery remain open.",
+      "The noneditable stock UIKit text view becomes first responder without an RN focus callback, keyboard, activation or Drawer alignment. The editable control opens the keyboard at the same point. The DOM-disabled textarea model, click synthesis and touchend.defaultPrevented remain browser assertions.",
     "does not focus a keyboard input on touchend without touchstart":
       "An isolated native touch-end handler preserves default routing and issues no field focus or alignment. Native touch-system delivery of an isolated release and browser default prevention remain open.",
     "does not focus a keyboard input after touchcancel":
@@ -613,7 +613,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "ignores a directly captured touch target while a closed drawer remains mounted":
       "The closed, retained viewport disables hit testing, drops the previous slack and issues no focus or alignment request when a retained field receives supplied touch samples. Browser point hit testing and device delivery remain open.",
     "activates an item on the first tap while the keyboard is open":
-      "A native scroll body configured to persist handled taps activates the item on the first press with slack still present. Delivered blur then clears the slack while the IME remains reported visible. Real hit testing, blur timing and browser compatibility clicks remain open.",
+      "UIKit hits the same item at touch down and lift with the keyboard open. Both the direct and scrolled items activate once before the consumer blurs the editor. The scroller releases its slack after blur. Browser compatibility mouse events and CSS inset reset remain literal assertions.",
     "clears keyboard state when a tapped input redirects focus away":
       "A delivered TextInput focus invokes the consumer's native focus transfer and the prior slack clears with the IME still reported open. Real focus delivery and browser inset restoration remain open.",
     "clears keyboard state when a tapped input blurs itself":

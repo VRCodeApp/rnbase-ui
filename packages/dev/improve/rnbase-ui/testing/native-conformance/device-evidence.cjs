@@ -809,7 +809,17 @@ function drawerKeyboardEvidence(upstreamCommit) {
   const geometryPath = `${iosDrawerKeyboard}/geometry-identity.json`;
   const iosPath = `${iosDrawerKeyboard}/identity.json`;
   const androidPath = `${androidDrawerKeyboard}/retained/candidate-docked`;
+  const touchTargets = `${iosDrawerKeyboard}/touch-targets/observations.json`;
+  const touchReceipt = read(touchTargets);
   const captureInfo = [
+    {
+      id: "touch-targets",
+      identity: touchTargets,
+      verifier: `${iosDrawerKeyboard}/touch-targets/verify.py`,
+      platform: "ios",
+      record: touchReceipt,
+      steps: Object.keys(touchReceipt.matched.scenes),
+    },
     {
       id: "geometry",
       identity: geometryPath,
