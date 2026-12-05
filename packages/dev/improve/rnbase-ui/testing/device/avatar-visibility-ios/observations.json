@@ -1,0 +1,2631 @@
+{
+  "runs": {
+    "baseline": {
+      "sourceCommit": "422bcb86184bb4eac1daf5eb6e4c004d7c355d03",
+      "packages": {
+        "react": "468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "cases": {
+        "placeholder-default": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 5
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 16
+            },
+            {
+              "phase": "change",
+              "ms": 11896
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 11901
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 11906
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 12824
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 12826
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796446794336-1-placeholder-default",
+            "status": 200,
+            "heldMs": 900.71
+          },
+          "colors": {
+            "placeholder-background": 55,
+            "image": 233
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 144,
+            "time": 2.391667,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 225.5
+          },
+          "firstLoaded": {
+            "frame": 199,
+            "time": 3.36,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 204
+          },
+          "beforeLoaded": {
+            "frame": 198,
+            "time": 3.29,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 200
+          },
+          "last": {
+            "frame": 431,
+            "time": 7.175,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 170
+          },
+          "videoSha256": "1c2c9322553ad6d50d705a0e41a38404692da86382ad7c599ac446bab0f973bc",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "placeholder-explicit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 6
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 14
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 17
+            },
+            {
+              "phase": "change",
+              "ms": 12562
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 12567
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 12573
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 15247
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 15248
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796446794336-2-placeholder-explicit",
+            "status": 200,
+            "heldMs": 2666.01
+          },
+          "colors": {
+            "placeholder-background": 161,
+            "image": 266
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 214,
+            "time": 3.555,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 140
+          },
+          "firstLoaded": {
+            "frame": 375,
+            "time": 6.278333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 59
+          },
+          "beforeLoaded": {
+            "frame": 374,
+            "time": 6.221667,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 55
+          },
+          "last": {
+            "frame": 640,
+            "time": 10.655,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 165.5
+          },
+          "videoSha256": "c16920f2aee2a9295d3fb0a5dc7ebc406d5f533045309d94081f228f935dfb87",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "stock-placeholder": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "change",
+              "ms": 7896
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 7900
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 7900
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 8993
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 8993
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796446794336-3-stock-placeholder",
+            "status": 200,
+            "heldMs": 1087.42
+          },
+          "colors": {
+            "placeholder-background": 65,
+            "image": 196
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 110,
+            "time": 1.823333,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 234
+          },
+          "firstLoaded": {
+            "frame": 175,
+            "time": 2.916667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 255
+          },
+          "beforeLoaded": {
+            "frame": 174,
+            "time": 2.89,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 251
+          },
+          "last": {
+            "frame": 370,
+            "time": 6.156667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 63
+          },
+          "videoSha256": "bbabf55e02b158e2c45cb2fe76a0854bce8a6c231d77c9c5dd5400f57649c9a6",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "cold-default": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 6
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 14
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 17
+            },
+            {
+              "phase": "change",
+              "ms": 10762
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 10766
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10771
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 13324
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 13325
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447043709-1-cold-default",
+            "status": 200,
+            "heldMs": 2524.48
+          },
+          "colors": {
+            "pink": 154,
+            "image": 244
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 175,
+            "time": 2.913333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 191
+          },
+          "firstLoaded": {
+            "frame": 329,
+            "time": 5.525,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 80
+          },
+          "beforeLoaded": {
+            "frame": 328,
+            "time": 5.461667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 76
+          },
+          "last": {
+            "frame": 572,
+            "time": 9.53,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 93
+          },
+          "videoSha256": "522d03acc417bb87a1ce44ab2401cfc814dbb724784a7d2e93a7a1571b7f293d",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "cold-explicit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 6
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 12
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 16
+            },
+            {
+              "phase": "change",
+              "ms": 8146
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 8151
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 8156
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 9978
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 9980
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447043709-2-cold-explicit",
+            "status": 200,
+            "heldMs": 1818.55
+          },
+          "colors": {
+            "pink": 110,
+            "image": 210
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 167,
+            "time": 2.781667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 33.5
+          },
+          "firstLoaded": {
+            "frame": 277,
+            "time": 4.661667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 247
+          },
+          "beforeLoaded": {
+            "frame": 276,
+            "time": 4.598333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 242.5
+          },
+          "last": {
+            "frame": 486,
+            "time": 8.098333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 114.5
+          },
+          "videoSha256": "9a9f713638e42509fd4ca05234acbcf19f8f1fda567ad5c3ec9b00e06dc57397",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "loaded-opacity": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 5
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 14
+            },
+            {
+              "phase": "change",
+              "ms": 4197
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 4200
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 4205
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 5687
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 5689
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447043709-3-loaded-opacity",
+            "status": 200,
+            "heldMs": 1480.72
+          },
+          "colors": {
+            "pink": 90,
+            "caller-opacity": 241
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 85,
+            "time": 1.413333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 55
+          },
+          "firstLoaded": {
+            "frame": 175,
+            "time": 2.926667,
+            "tile": "caller-opacity",
+            "tileRGB": [164, 188, 242],
+            "leftTile": "caller-opacity",
+            "leftTileRGB": [164, 188, 242],
+            "centerTileRGB": [164, 188, 242],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "caller-opacity",
+            "clock": 183
+          },
+          "beforeLoaded": {
+            "frame": 174,
+            "time": 2.896667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 178.5
+          },
+          "last": {
+            "frame": 415,
+            "time": 6.913333,
+            "tile": "caller-opacity",
+            "tileRGB": [164, 188, 242],
+            "leftTile": "caller-opacity",
+            "leftTileRGB": [164, 188, 242],
+            "centerTileRGB": [164, 188, 242],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "caller-opacity",
+            "clock": 183
+          },
+          "videoSha256": "6a9942a39a8248fae3f8d245b68c302f0ac00201a11cd081f8235160eb1e2209",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "replace": {
+          "initialHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 14
+            },
+            {
+              "phase": "change",
+              "ms": 5230
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 5233
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 5237
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 6609
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 6611
+            }
+          ],
+          "requests": {
+            "path": "/replace.png?run=1796447043709-4-replace",
+            "status": 200,
+            "heldMs": 1369.22
+          },
+          "colors": {
+            "pink": 83,
+            "replacement": 150
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 101,
+            "time": 1.673333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 63
+          },
+          "firstLoaded": {
+            "frame": 184,
+            "time": 3.065,
+            "tile": "replacement",
+            "tileRGB": [138, 90, 244],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [138, 90, 244],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 161.5
+          },
+          "beforeLoaded": {
+            "frame": 183,
+            "time": 3.04,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 157
+          },
+          "last": {
+            "frame": 333,
+            "time": 5.54,
+            "tile": "replacement",
+            "tileRGB": [138, 90, 244],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [138, 90, 244],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 29
+          },
+          "videoSha256": "56ce7ec0f704029d2a4685da2af34e2c3c4455f9f2db591e8afc5d221f4f8c17",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "fail": {
+          "initialHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 14
+            },
+            {
+              "phase": "change",
+              "ms": 5596
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 5599
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 5604
+            },
+            {
+              "phase": "image-error",
+              "error": "Failed to load http://127.0.0.1:18995/fail.png?run=1796447043709-5-fail",
+              "ms": 6948
+            },
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 6949
+            }
+          ],
+          "requests": {
+            "path": "/fail.png?run=1796447043709-5-fail",
+            "status": 404,
+            "heldMs": 1342.08
+          },
+          "colors": {
+            "pink": 291
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 113,
+            "time": 1.881667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 157
+          },
+          "firstLoaded": null,
+          "beforeLoaded": null,
+          "last": {
+            "frame": 403,
+            "time": 6.716667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 114.5
+          },
+          "videoSha256": "9d4bf92a4ea651244ea828633445bb2ab68bfedf5e53fe607d814abd0d675272",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "fallback-exit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 8
+            },
+            {
+              "phase": "change",
+              "ms": 7597
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 7601
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1,
+              "ms": 7605
+            },
+            {
+              "phase": "image-load",
+              "width": 3,
+              "height": 3,
+              "ms": 8969
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 8971
+            }
+          ],
+          "requests": {
+            "path": "/alpha.png?run=1796447043709-6-fallback-exit",
+            "status": 200,
+            "heldMs": 1360.71
+          },
+          "colors": {
+            "pink": 82,
+            "image": 137
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 138,
+            "time": 2.291667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 157
+          },
+          "firstLoaded": {
+            "frame": 220,
+            "time": 3.67,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "waiting",
+            "leftTileRGB": [236, 242, 246],
+            "centerTileRGB": [87, 135, 238],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 251
+          },
+          "beforeLoaded": {
+            "frame": 219,
+            "time": 3.641667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 247
+          },
+          "last": {
+            "frame": 356,
+            "time": 5.925,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "waiting",
+            "leftTileRGB": [236, 242, 246],
+            "centerTileRGB": [87, 135, 238],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 63
+          },
+          "videoSha256": "53df337e0392bdc9e63e37ac78d5e31c79c633f3d83e4e0a9908eeebf27d1d7e",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "placeholder-as-source": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": null,
+          "finalHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "change",
+              "ms": 5213
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 5218
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 5218
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 5218
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 5218
+            }
+          ],
+          "requests": [],
+          "colors": {
+            "placeholder-data": 133
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 99,
+            "time": 1.646667,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 59
+          },
+          "firstLoaded": {
+            "frame": 99,
+            "time": 1.646667,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 59
+          },
+          "beforeLoaded": {
+            "frame": 98,
+            "time": 1.616667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "waiting",
+            "commitRGB": [238, 244, 246],
+            "statusMarker": "waiting",
+            "fallbackMarker": "fallback-marker",
+            "clock": 55
+          },
+          "last": {
+            "frame": 231,
+            "time": 3.835,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 110
+          },
+          "videoSha256": "e55c9ca70ee3a4488956a5e669b7b15d2e069436721573713e7c14bd382458fb",
+          "recordingBackend": "simctl recordVideo"
+        }
+      },
+      "reactNative": "0.88.1",
+      "assets": {
+        "/initial.png": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+        "/solid.png": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+        "/alpha.png": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+        "/replace.png": "38d6f58b07f69156c859e3399f276ce461430bb87a82e63fc803a97584ff1e5d",
+        "defaultSource": "2ee80b22f1446b516054fb4fe595304b09ec452b08ec34a0296431ff3db70a3a"
+      },
+      "device": {
+        "model": "iPhone 17e",
+        "osVersion": "27.2",
+        "appBundleId": "dev.improve.rnbase.fabric21dff9"
+      },
+      "metro": {
+        "bundle": "http://127.0.0.1:8093/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "sourceMap": "http://127.0.0.1:8093/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "modules": {
+          "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+          "avatar/image/AvatarImage.native.js": "b421dca7072aa1258483ec6378c9f64212cd67aa8745cd123a3238a2b3620427",
+          "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+          "avatar/root/AvatarRoot.native.js": "b3056a6f14916d397880785e17dd8b128b4b0c88f52d6edca5d94eb734ecdf36",
+          "rn-host.native.js": "276c2875a36cab1bd02319d46f1b11d0e3059d8457885c51ac795fc24c3e0b46",
+          "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+        },
+        "fixtureSha256": "530de97eca6d929c22e781203ccee59f5b2cfb7809b2f1a8eed079dd083debae"
+      },
+      "runtime": {
+        "renderer": "Fabric",
+        "hermes": true
+      }
+    },
+    "repaired": {
+      "sourceCommit": "d8239f68f5d51db32a5e9352806cce6655a94140",
+      "packages": {
+        "react": "4a613ab64f6875e16a77300e79b30b065a26af96ec63218739ead21c84eed136",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "cases": {
+        "placeholder-default": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 5
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 16
+            },
+            {
+              "phase": "change",
+              "ms": 3129
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3133
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 3138
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 3825
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 3827
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-1-placeholder-default",
+            "status": 200,
+            "heldMs": 669.19
+          },
+          "colors": {
+            "placeholder-background": 41,
+            "image": 52
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 73,
+            "time": 1.206667,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 29
+          },
+          "firstLoaded": {
+            "frame": 114,
+            "time": 1.896667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 204
+          },
+          "beforeLoaded": {
+            "frame": 113,
+            "time": 1.873333,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 200
+          },
+          "last": {
+            "frame": 165,
+            "time": 2.74,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 165.5
+          },
+          "videoSha256": "f967931f19053c46db0f83016f856663650d707af8cf35afe4c64f4fe0065e01",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "placeholder-explicit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 13
+            },
+            {
+              "phase": "change",
+              "ms": 2413
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 2417
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 2421
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 2961
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 2962
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-2-placeholder-explicit",
+            "status": 200,
+            "heldMs": 529.14
+          },
+          "colors": {
+            "placeholder-background": 32,
+            "image": 39
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 42,
+            "time": 0.685,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 110
+          },
+          "firstLoaded": {
+            "frame": 74,
+            "time": 1.225,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "image",
+            "clock": 247
+          },
+          "beforeLoaded": {
+            "frame": 73,
+            "time": 1.201667,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 242.5
+          },
+          "last": {
+            "frame": 112,
+            "time": 1.851667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 153
+          },
+          "videoSha256": "c67f19704bda1156b1a4cf762bfe6551456ca76e7e1eb43a78550bfbfe3afe39",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "cold-default": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 9
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 13
+            },
+            {
+              "phase": "change",
+              "ms": 2314
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 2317
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 2322
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 2786
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 2787
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-3-cold-default",
+            "status": 200,
+            "heldMs": 464
+          },
+          "colors": {
+            "pink": 28,
+            "image": 31
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 37,
+            "time": 0.613333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 84.5
+          },
+          "firstLoaded": {
+            "frame": 65,
+            "time": 1.086667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 204
+          },
+          "beforeLoaded": {
+            "frame": 64,
+            "time": 1.063333,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 200
+          },
+          "last": {
+            "frame": 95,
+            "time": 1.58,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 76
+          },
+          "videoSha256": "7acb559e11745ff5aa63268ce18efd73cbc0b0d52def8750be31e935534a977e",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "cold-explicit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 13
+            },
+            {
+              "phase": "change",
+              "ms": 3380
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3383
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 3388
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 4023
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 4024
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-4-cold-explicit",
+            "status": 200,
+            "heldMs": 633.36
+          },
+          "colors": {
+            "pink": 38,
+            "image": 39
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 67,
+            "time": 1.11,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 101.5
+          },
+          "firstLoaded": {
+            "frame": 105,
+            "time": 1.751667,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 8
+          },
+          "beforeLoaded": {
+            "frame": 104,
+            "time": 1.726667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 3.5
+          },
+          "last": {
+            "frame": 143,
+            "time": 2.378333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 170
+          },
+          "videoSha256": "8e77031f66bc3ed2217c168e2a57420ac48d8b29661670831729018f14eaaa2e",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "loaded-opacity": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-error",
+              "error": "The file “Hello App Display Name” couldn’t be opened.",
+              "ms": 13
+            },
+            {
+              "phase": "change",
+              "ms": 2547
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 2550
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 2555
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 3111
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 3112
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-5-loaded-opacity",
+            "status": 200,
+            "heldMs": 555.1
+          },
+          "colors": {
+            "pink": 34,
+            "caller-opacity": 39
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 45,
+            "time": 0.741667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 144
+          },
+          "firstLoaded": {
+            "frame": 79,
+            "time": 1.318333,
+            "tile": "caller-opacity",
+            "tileRGB": [164, 188, 242],
+            "leftTile": "caller-opacity",
+            "leftTileRGB": [164, 188, 242],
+            "centerTileRGB": [164, 188, 242],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "caller-opacity",
+            "clock": 33.5
+          },
+          "beforeLoaded": {
+            "frame": 78,
+            "time": 1.291667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 29
+          },
+          "last": {
+            "frame": 117,
+            "time": 1.941667,
+            "tile": "caller-opacity",
+            "tileRGB": [164, 188, 242],
+            "leftTile": "caller-opacity",
+            "leftTileRGB": [164, 188, 242],
+            "centerTileRGB": [164, 188, 242],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "caller-opacity",
+            "clock": 195.5
+          },
+          "videoSha256": "ab411f459ac6d64d0a8d7231bf2b86972f186d877a23247c2d4201f37e7c841d",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "replace": {
+          "initialHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 14
+            },
+            {
+              "phase": "change",
+              "ms": 2864
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 2867
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 2871
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 3478
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 3479
+            }
+          ],
+          "requests": {
+            "path": "/replace.png?run=1796447329927-6-replace",
+            "status": 200,
+            "heldMs": 606.45
+          },
+          "colors": {
+            "pink": 37,
+            "replacement": 55
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 55,
+            "time": 0.91,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 225.5
+          },
+          "firstLoaded": {
+            "frame": 92,
+            "time": 1.535,
+            "tile": "replacement",
+            "tileRGB": [138, 90, 244],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [138, 90, 244],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 127
+          },
+          "beforeLoaded": {
+            "frame": 91,
+            "time": 1.51,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 123
+          },
+          "last": {
+            "frame": 146,
+            "time": 2.426667,
+            "tile": "replacement",
+            "tileRGB": [138, 90, 244],
+            "leftTile": "waiting",
+            "leftTileRGB": [238, 244, 246],
+            "centerTileRGB": [138, 90, 244],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 101.5
+          },
+          "videoSha256": "1863170701d49a12713bfa23d56155c93a69bb6ea5fe05f4e5c208ba1dcc42d5",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "fail": {
+          "initialHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 4
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 10
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 13
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 14
+            },
+            {
+              "phase": "change",
+              "ms": 3430
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3434
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 3438
+            },
+            {
+              "phase": "image-error",
+              "error": "Failed to load http://127.0.0.1:18995/fail.png?run=1796447329927-7-fail",
+              "ms": 4318
+            },
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 4319
+            }
+          ],
+          "requests": {
+            "path": "/fail.png?run=1796447329927-7-fail",
+            "status": 404,
+            "heldMs": 877.44
+          },
+          "colors": {
+            "pink": 109
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 67,
+            "time": 1.105,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 114.5
+          },
+          "firstLoaded": null,
+          "beforeLoaded": null,
+          "last": {
+            "frame": 175,
+            "time": 2.905,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 63
+          },
+          "videoSha256": "209b9241e3219d7a1c069be24f80a998721870084c1bf50c73f4656d19b8b042",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "fallback-exit": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "status",
+              "status": "error",
+              "ms": 6
+            },
+            {
+              "phase": "change",
+              "ms": 3047
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3051
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 1,
+              "height": 1,
+              "ms": 3055
+            },
+            {
+              "phase": "image-load",
+              "width": 3,
+              "height": 3,
+              "ms": 3671
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 3673
+            }
+          ],
+          "requests": {
+            "path": "/alpha.png?run=1796447329927-8-fallback-exit",
+            "status": 200,
+            "heldMs": 613.46
+          },
+          "colors": {
+            "pink": 37,
+            "image": 40
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 57,
+            "time": 0.95,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 16
+          },
+          "firstLoaded": {
+            "frame": 94,
+            "time": 1.573333,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "waiting",
+            "leftTileRGB": [236, 242, 246],
+            "centerTileRGB": [86, 135, 238],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 174
+          },
+          "beforeLoaded": {
+            "frame": 93,
+            "time": 1.55,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "fallback-marker",
+            "clock": 170
+          },
+          "last": {
+            "frame": 133,
+            "time": 2.216667,
+            "tile": "image",
+            "tileRGB": [37, 100, 239],
+            "leftTile": "waiting",
+            "leftTileRGB": [236, 242, 246],
+            "centerTileRGB": [87, 135, 238],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "waiting",
+            "clock": 84.5
+          },
+          "videoSha256": "fb1ed9431a9869379d6fa11c1862bd8352630ccd8afbe3515eae3959551a2d8b",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "stock-placeholder": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "finalHosts": {
+            "fallback": null,
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "change",
+              "ms": 3530
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 3533
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3534
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 4290
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 4290
+            }
+          ],
+          "requests": {
+            "path": "/solid.png?run=1796447329927-9-stock-placeholder",
+            "status": 200,
+            "heldMs": 743.93
+          },
+          "colors": {
+            "placeholder-background": 45,
+            "image": 64
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 60,
+            "time": 1,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 140
+          },
+          "firstLoaded": {
+            "frame": 105,
+            "time": 1.758333,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 76
+          },
+          "beforeLoaded": {
+            "frame": 104,
+            "time": 1.733333,
+            "tile": "placeholder-background",
+            "tileRGB": [41, 210, 189],
+            "leftTile": "placeholder-background",
+            "leftTileRGB": [41, 210, 189],
+            "centerTileRGB": [41, 210, 189],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-background",
+            "clock": 72
+          },
+          "last": {
+            "frame": 168,
+            "time": 2.8,
+            "tile": "image",
+            "tileRGB": [34, 97, 232],
+            "leftTile": "image",
+            "leftTileRGB": [34, 97, 232],
+            "centerTileRGB": [34, 97, 232],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "loaded-status",
+            "fallbackMarker": "image",
+            "clock": 89
+          },
+          "videoSha256": "800a1aabc59c4a9e4dae44687a83e8c33d233292019a3de956068dcecb3ab9b0",
+          "recordingBackend": "simctl recordVideo"
+        },
+        "placeholder-as-source": {
+          "initialHosts": {
+            "fallback": "Avatar fallback",
+            "image": null
+          },
+          "pendingHosts": null,
+          "finalHosts": {
+            "fallback": "Avatar fallback",
+            "image": "Avatar image"
+          },
+          "events": [
+            {
+              "phase": "change",
+              "ms": 3147
+            },
+            {
+              "phase": "image-layout",
+              "x": 0,
+              "y": 0,
+              "width": 96,
+              "height": 96,
+              "ms": 3151
+            },
+            {
+              "phase": "image-load",
+              "width": 96,
+              "height": 96,
+              "ms": 3151
+            },
+            {
+              "phase": "status",
+              "status": "loaded",
+              "ms": 3151
+            },
+            {
+              "phase": "status",
+              "status": "loading",
+              "ms": 3151
+            }
+          ],
+          "requests": [],
+          "colors": {
+            "placeholder-data": 113
+          },
+          "overlapSamples": 0,
+          "blankSamples": 0,
+          "previousSamples": 0,
+          "firstChanged": {
+            "frame": 54,
+            "time": 0.901667,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 42
+          },
+          "firstLoaded": {
+            "frame": 54,
+            "time": 0.901667,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 42
+          },
+          "beforeLoaded": {
+            "frame": 53,
+            "time": 0.876667,
+            "tile": "pink",
+            "tileRGB": [243, 61, 93],
+            "leftTile": "pink",
+            "leftTileRGB": [243, 61, 93],
+            "centerTileRGB": [243, 61, 93],
+            "commit": "waiting",
+            "commitRGB": [238, 244, 246],
+            "statusMarker": "waiting",
+            "fallbackMarker": "fallback-marker",
+            "clock": 37.5
+          },
+          "last": {
+            "frame": 166,
+            "time": 2.76,
+            "tile": "placeholder-data",
+            "tileRGB": [242, 155, 9],
+            "leftTile": "placeholder-data",
+            "leftTileRGB": [242, 155, 9],
+            "centerTileRGB": [242, 155, 9],
+            "commit": "live",
+            "commitRGB": [20, 161, 72],
+            "statusMarker": "live",
+            "fallbackMarker": "placeholder-data",
+            "clock": 8
+          },
+          "videoSha256": "aff9c8b3df91d97c9503fc243d814c8c7312a3ec3b342e88f722b77bcac51ddf",
+          "recordingBackend": "simctl recordVideo"
+        }
+      },
+      "reactNative": "0.88.1",
+      "assets": {
+        "/initial.png": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+        "/solid.png": "d732091a005f2d19ec6f922f4430bd9b4e5f73dd73195a8bcafab8ff798fbd78",
+        "/alpha.png": "71e2c72d515eb2891cc609f93d837a0fdf1e85dc062ae3bf40864c10bbf99486",
+        "/replace.png": "38d6f58b07f69156c859e3399f276ce461430bb87a82e63fc803a97584ff1e5d",
+        "defaultSource": "2ee80b22f1446b516054fb4fe595304b09ec452b08ec34a0296431ff3db70a3a"
+      },
+      "device": {
+        "model": "iPhone 17e",
+        "osVersion": "27.2",
+        "appBundleId": "dev.improve.rnbase.fabric21dff9"
+      },
+      "metro": {
+        "bundle": "http://127.0.0.1:8093/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "sourceMap": "http://127.0.0.1:8093/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "modules": {
+          "@exports/avatar/index.js": "7211e90c3383a96dd78a78843eeb696057eabc35ffc703826536775e45747937",
+          "avatar/image/AvatarImage.native.js": "a9e18667364eafae015d27cb2705ea63329c58e3dfc5df429d9e6f18a3dbe542",
+          "avatar/fallback/AvatarFallback.js": "6dbd15f9ff6a4a4cda41942507387d8055bbbed1afd1a53b444d54f7cd8591b3",
+          "avatar/root/AvatarRoot.native.js": "b3056a6f14916d397880785e17dd8b128b4b0c88f52d6edca5d94eb734ecdf36",
+          "rn-host.native.js": "276c2875a36cab1bd02319d46f1b11d0e3059d8457885c51ac795fc24c3e0b46",
+          "avatar/root/AvatarRootContext.native.js": "0c2685654c2f4578d8e9e0c5d7f697b9045fe878f99a3810e2abc11b170e2b90"
+        },
+        "fixtureSha256": "530de97eca6d929c22e781203ccee59f5b2cfb7809b2f1a8eed079dd083debae"
+      },
+      "runtime": {
+        "renderer": "Fabric",
+        "hermes": true
+      }
+    }
+  },
+  "archiveDiff": {
+    "react": [
+      "package/dist/avatar/image/AvatarImage.native.tsx",
+      "package/dist/native/avatar/image/AvatarImage.native.js"
+    ],
+    "utils": []
+  },
+  "apiMatrix": [
+    {
+      "package": "baseline",
+      "sourceCommit": "422bcb86184bb4eac1daf5eb6e4c004d7c355d03",
+      "fixtureCommit": "422bcb86",
+      "fixturePhase": "cold",
+      "assertion": "forwards the custom `style` attribute defined on the component",
+      "result": "failed",
+      "expectedOpacity": 0.375,
+      "observedOpacity": 0
+    },
+    {
+      "package": "repaired",
+      "sourceCommit": "d8239f68f5d51db32a5e9352806cce6655a94140",
+      "fixtureCommit": "422bcb86",
+      "fixturePhase": "cold",
+      "assertion": "forwards the custom `style` attribute defined on the component",
+      "result": "failed",
+      "expectedOpacity": 0.375,
+      "observedOpacity": 0
+    },
+    {
+      "package": "baseline",
+      "sourceCommit": "422bcb86184bb4eac1daf5eb6e4c004d7c355d03",
+      "fixtureCommit": "d8239f68",
+      "fixturePhase": "loaded",
+      "assertion": "forwards the custom `style` attribute defined on the component",
+      "result": "passed",
+      "expectedOpacity": 0.375,
+      "observedOpacity": 0.375
+    },
+    {
+      "package": "repaired",
+      "sourceCommit": "d8239f68f5d51db32a5e9352806cce6655a94140",
+      "fixtureCommit": "d8239f68",
+      "fixturePhase": "loaded",
+      "assertion": "forwards the custom `style` attribute defined on the component",
+      "result": "passed",
+      "expectedOpacity": 0.375,
+      "observedOpacity": 0.375
+    }
+  ],
+  "restored": {
+    "simulatorShutdown": true,
+    "preferencesByteIdentical": true,
+    "metroReleased": true,
+    "applicationBytesMatch": true
+  }
+}

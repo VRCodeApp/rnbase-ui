@@ -1,0 +1,178 @@
+import * as React from "react";
+import { Animated, Easing, Image, NativeModules, Pressable, Text, View, useWindowDimensions } from "react-native";
+import { Avatar } from "@rnbase-ui/react/avatar";
+
+const modes = {
+  "cold-default": {},
+  "cold-explicit": { explicit: true },
+  "placeholder-default": { placeholder: true },
+  "placeholder-explicit": { placeholder: true, explicit: true },
+  "stock-placeholder": { placeholder: true, raw: true },
+  "placeholder-as-source": { asset: true, raw: true },
+  "loaded-opacity": { opacity: 0.375 },
+  replace: { replace: true },
+  fail: { replace: true },
+  "fallback-exit": { fallbackExit: true },
+};
+const endpoint = "http://127.0.0.1:__IMAGE_PORT__";
+const placeholder = { uri: "__PLACEHOLDER_DATA_URI__", width: 96, height: 96 };
+const launchId = Date.now();
+const tile = { width: 96, height: 96, backgroundColor: "#f1f5f9" };
+const image = { width: 96, height: 96, position: "absolute", top: 0, left: 0 };
+const fallback = { ...image, backgroundColor: "#f43f5e" };
+const button = { paddingVertical: 8, paddingHorizontal: 10, backgroundColor: "#bfdbfe" };
+
+function Action({ children, ...props }) {
+  return <Pressable style={button} accessibilityRole="button" {...props}><Text>{children}</Text></Pressable>;
+}
+
+function DisplayClock({ hostRef }) {
+  const [progress] = React.useState(() => new Animated.Value(0));
+  React.useEffect(() => {
+    const animation = Animated.loop(Animated.timing(progress, {
+      toValue: 1, duration: 1000, easing: Easing.linear, useNativeDriver: true, isInteraction: false,
+    }));
+    animation.start();
+    return () => animation.stop();
+  }, [progress]);
+  return (
+    <View ref={hostRef} collapsable={false} style={{ width: 264, height: 20, backgroundColor: "black" }}>
+      <Animated.View style={{
+        width: 8, height: 20, backgroundColor: "white",
+        transform: [{ translateX: progress.interpolate({ inputRange: [0, 1], outputRange: [0, 256] }) }],
+      }} />
+    </View>
+  );
+}
+
+function ExitFallback({ hostProps, ending, mark }) {
+  const [opacity] = React.useState(() => new Animated.Value(1));
+  React.useLayoutEffect(() => {
+    if (!ending) return undefined;
+    mark("exit-start");
+    const animation = Animated.timing(opacity, { toValue: 0, duration: 2000, useNativeDriver: true });
+    animation.start(({ finished }) => mark("exit-finish", { finished }));
+    return () => animation.stop();
+  }, [ending, mark, opacity]);
+  return <Animated.View {...hostProps} style={[hostProps.style, { opacity }]} />;
+}
+
+function Trial({ mode, index }) {
+  const policy = modes[mode];
+  const [changed, setChanged] = React.useState(false);
+  const [status, setStatus] = React.useState("idle");
+  const [geometry, setGeometry] = React.useState(null);
+  const refs = React.useRef({});
+  const start = React.useRef(performance.now());
+  const events = React.useRef([]);
+  const window = useWindowDimensions();
+  const mark = React.useCallback((phase, details) => {
+    events.current.push({ phase, ...details, ms: Math.round(performance.now() - start.current) });
+  }, []);
+  const reportStatus = (next) => {
+    mark("status", { status: next });
+    setStatus(next);
+  };
+  const measure = () => {
+    const readings = {};
+    for (const name of ["tile", "commit", "clock"]) {
+      refs.current[name]?.measureInWindow((x, y, width, height) => {
+        readings[name] = { x, y, width, height };
+        if (Object.keys(readings).length === 3) setGeometry(readings);
+      });
+    }
+  };
+  const uri = (name) => endpoint + "/" + name + ".png?run=" + launchId + "-" + index + "-" + mode;
+  const nextUri = policy.asset ? placeholder.uri : uri(mode === "fallback-exit" ? "alpha" : policy.replace ? mode : "solid");
+  const active = changed ? nextUri : policy.replace ? uri("initial") : undefined;
+  const imageStyle = {
+    ...image,
+    opacity: policy.opacity,
+    // The background exposes the full-sized host even when Fabric leaves the
+    // actual defaultSource drawable empty.
+    backgroundColor: policy.placeholder ? "#2dd4bf" : undefined,
+  };
+  const imageProps = {
+    alt: "Avatar image",
+    testID: "visibility-image",
+    style: imageStyle,
+    defaultSource: policy.placeholder ? placeholder : undefined,
+    ...(policy.explicit ? { "aria-hidden": false } : {}),
+    onLayout: ({ nativeEvent }) => mark("image-layout", nativeEvent.layout),
+    onLoad: ({ nativeEvent }) => {
+      mark("image-load", { width: nativeEvent.source?.width, height: nativeEvent.source?.height });
+      if (policy.raw) reportStatus("loaded");
+    },
+    onError: ({ nativeEvent }) => {
+      mark("image-error", { error: nativeEvent.error });
+      if (policy.raw) reportStatus("error");
+    },
+  };
+  const fallbackProps = {
+    testID: "visibility-fallback", accessible: true, accessibilityLabel: "Avatar fallback", style: fallback,
+    children: <View style={{ width: 22, height: 22, backgroundColor: "#facc15" }} />,
+  };
+  return (
+    <View onLayout={measure} style={{ gap: 9 }}>
+      <DisplayClock hostRef={(view) => { refs.current.clock = view; }} />
+      <View style={{ flexDirection: "row", gap: 12 }}>
+        <View ref={(view) => { refs.current.tile = view; }} collapsable={false} style={tile}>
+          {policy.raw ? (
+            <>
+              {status !== "loaded" && <View {...fallbackProps} />}
+              {changed && <Image {...imageProps} source={{ uri: active }} onLoadStart={() => reportStatus("loading")} />}
+            </>
+          ) : (
+            <Avatar.Root style={image}>
+              <Avatar.Fallback
+                {...fallbackProps}
+                render={policy.fallbackExit ? (props, state) => (
+                  <ExitFallback hostProps={props} ending={state.imageLoadingStatus === "loaded" || "data-ending-style" in props} mark={mark} />
+                ) : undefined}
+              />
+              <Avatar.Image
+                {...imageProps}
+                src={active}
+                keepMounted={!policy.fallbackExit}
+                onLoadingStatusChange={reportStatus}
+              />
+            </Avatar.Root>
+          )}
+        </View>
+        <View
+          ref={(view) => { refs.current.commit = view; }}
+          collapsable={false}
+          style={{ width: 32, height: 32, backgroundColor: changed ? "#16a34a" : "#f1f5f9" }}
+        >
+          {status === "loaded" && <View style={{ position: "absolute", bottom: 0, width: 32, height: 8, backgroundColor: "#ea580c" }} />}
+        </View>
+      </View>
+      <Action testID="change-source" disabled={changed || (policy.replace && status !== "loaded")} onPress={() => {
+        mark("change");
+        setChanged(true);
+      }}>Change source</Action>
+      <Text testID="visibility-trace" accessibilityLabel={JSON.stringify({
+        mode, index, status, changed, geometry, events: events.current,
+        window: { width: window.width, height: window.height },
+        bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+        renderer: globalThis.nativeFabricUIManager ? "Fabric" : "other",
+        hermes: Boolean(globalThis.HermesInternal),
+      })}>{mode} {status}</Text>
+    </View>
+  );
+}
+
+export default function App() {
+  const [trial, select] = React.useState({ mode: "cold-default", index: 0 });
+  return (
+    <View style={{ flex: 1, paddingTop: 76, paddingHorizontal: 24, gap: 12, backgroundColor: "white" }}>
+      <Text>Avatar visibility replay</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 5 }}>
+        {Object.keys(modes).map((mode) => (
+          <Action testID={"case-" + mode} key={mode} onPress={() => select((old) => ({ mode, index: old.index + 1 }))}>{mode}</Action>
+        ))}
+      </View>
+      <Trial key={trial.index} {...trial} />
+    </View>
+  );
+}
