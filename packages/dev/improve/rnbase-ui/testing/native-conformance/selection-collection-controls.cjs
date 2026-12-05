@@ -19,6 +19,8 @@ const {
 } = require("#toolbar-focus-coverage");
 
 const tabArrowLines = [1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710];
+const tabAxes = ["ltr", "rtl", "vertical"];
+const tabModifiers = ["Shift", "Control", "Alt", "Meta"];
 const tabEndpointScenes = [
   "1798",
   "1826",
@@ -132,8 +134,15 @@ const behaviorCases = {
     platformEvidenceByLine: Object.fromEntries([
       ...tabArrowLines.map((line) => [
         line,
-        tabRovingEvidence(["ltr", "rtl", "vertical"].map((axis) => `${line}-${axis}`).join(", ")),
+        tabRovingEvidence(tabAxes.map((axis) => `${line}-${axis}`).join(", ")),
       ]),
+      [
+        1750,
+        tabRovingEvidence(
+          tabAxes.flatMap((axis) => tabModifiers.map((key) => `1750-${key}-${axis}`)).join(", "),
+        ),
+      ],
+      [2530, tabRovingEvidence("2530-automatic, 2530-manual")],
       ...[1798, 1826, 1855, 1888, 1916, 1945].map((line) => [
         line,
         tabRovingEvidence(
@@ -229,15 +238,10 @@ const compositeWindowResiduals = {
     "Mounted Android Tab enters on One. Hardware End moves focus from One and then from Two to Three, with a single named down and up per press. The packed Fabric replay checks both focus requests and callbacks. HTML tabindex and installed Fabric transport remain open.",
 };
 const tabsRootTitle = "<Tabs.Root />";
-const tabsArrowSuite = `${tabsRootTitle} › keyboard navigation when focus is on a tab › when focus is on a tab element in a $name tablist`;
 const tabsHighlightSuite = `${tabsRootTitle} › highlight synchronization on external value change relative to focus`;
 Object.assign(compositeWindowResiduals, {
-  [`${tabsArrowSuite} › modifier keys › does not move focus when modifier key: $modifierKey is pressed`]:
-    "Mounted Android Tab enters the list. All four modifiers and both arrows preserve system focus and the selected tab in all three layouts. Packed Fabric receives the original modifier and arrow events. Installed Fabric transport and iOS key delivery remain open.",
   [`${tabsRootTitle} › prop: onValueChange › keeps a roving focus entry point when a controlled selected tab is removed`]:
     "Mounted Android Tab enters on the first remaining tab after controlled removal. Right moves focus to the second; forward Tab exits and reverse Tab returns there. Both tabs remain unselected and the packed component emits no change. HTML tabindex values, installed Fabric transport and iOS traversal remain open.",
-  [`${tabsHighlightSuite} › keeps controlled async activation and focus aligned with activateOnFocus=%s`]:
-    "Mounted Android focus visits the disabled tab and proceeds to the third. Packed Fabric accepts the same focus event for automatic activation; manual activation waits for Android's Enter click. The controlled update selects the third tab and keeps its focus in both modes. Installed Fabric transport and iOS hardware delivery remain open.",
   [`${tabsHighlightSuite} › when focus is inside the tablist, highlight stays put on external change and arrow keys continue from the focused tab`]:
     "Packed Fabric keeps the first tab as the focus stop while the external value selects the third. The mounted Android replay follows Right from the first to the second. The third stays selected. HTML tabindex values, installed Fabric transport and iOS hardware delivery remain open.",
   [`${tabsRootTitle} › nested tabs › keeps a nested root independent from the one hosting its panel`]:
@@ -896,11 +900,9 @@ module.exports = {
     "tabs-roving-window.native.test.tsx": {
       ...Object.fromEntries(
         [
-          ...["ltr", "rtl", "vertical"].flatMap((orientation) => [
+          ...tabAxes.flatMap((orientation) => [
             ...tabArrowLines.map((line) => `${line}-${orientation}`),
-            ...["Shift", "Control", "Alt", "Meta"].map(
-              (modifier) => `1750-${modifier}-${orientation}`,
-            ),
+            ...tabModifiers.map((modifier) => `1750-${modifier}-${orientation}`),
             `no-wrap-first-${orientation}`,
             `no-wrap-last-${orientation}`,
           ]),

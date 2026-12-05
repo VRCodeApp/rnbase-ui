@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { ViewProps } from "react-native";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
+jest.unmock("react-native/Libraries/Text/Text");
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
@@ -89,7 +90,14 @@ const values = ["first", "middle", "last"] as const;
 type Tab = (typeof values)[number];
 type Host = Tab | "before" | "after";
 type Modifier = "shiftKey" | "ctrlKey" | "altKey" | "metaKey";
-type Step = { key: string; to: Host; modifier?: Modifier; cancel?: boolean; spatial?: boolean };
+type Step = {
+  key: string;
+  to: Host;
+  modifier?: Modifier;
+  hold?: boolean;
+  cancel?: boolean;
+  spatial?: boolean;
+};
 type Scenario = {
   id: string;
   line?: number;
@@ -172,9 +180,9 @@ const cases: Scenario[] = axes.flatMap(({ layout, orientation, direction, previo
       start: "before" as const,
       steps: [
         { key: "Tab", to: "first" as const },
-        { key, modifier: property as Modifier, to: "first" as const },
+        { key, modifier: property as Modifier, hold: true, to: "first" as const },
         { key: next, modifier: property as Modifier, to: "first" as const },
-        { key, modifier: property as Modifier, to: "first" as const },
+        { key, modifier: property as Modifier, hold: true, to: "first" as const },
         { key: previous, modifier: property as Modifier, to: "first" as const },
       ],
     })),
@@ -238,6 +246,7 @@ cases.push(
   {
     id: "2530-automatic",
     line: 2530,
+    publicFocus: true,
     start: "first",
     update: "async",
     activate: true,
@@ -250,6 +259,7 @@ cases.push(
   {
     id: "2530-manual",
     line: 2530,
+    publicFocus: true,
     start: "first",
     update: "async",
     disabled: "middle",
@@ -352,14 +362,23 @@ type Record = {
 };
 type StepResult = {
   before: number;
+  afterCommit: number;
   afterDown: number;
   afterCommands: number;
   after: number;
+  releasedModifier?: Record[];
+  heldMetaState?: number;
   down: Record[];
   focus: Record[];
   up: Record[];
 };
-type Result = { entryOrigin?: number; entryFocus: number; setup: Record[]; steps: StepResult[] };
+type Result = {
+  cleanup?: Record[];
+  entryOrigin?: number;
+  entryFocus: number;
+  setup: Record[];
+  steps: StepResult[];
+};
 type Projection = { before: number; after: number; initial: { tabs: { id: Tab; tag: number }[] } };
 
 const baseline = phase === "baseline";
@@ -393,6 +412,8 @@ async function replay(scenario: Scenario) {
         : values.indexOf(scenario.start as Tab);
   let expectedValue = initialValue;
   let expectedStop = values[initialValue]!;
+  const heldKeyCalls: string[] = [];
+  const asyncValues: unknown[] = [];
   let cancelKey = false;
   const keyCallback = jest.fn<void, [ListKey]>();
   const toggleKey = jest.fn<void, [ToggleKey]>();
@@ -414,6 +435,7 @@ async function replay(scenario: Scenario) {
         onValueChange={(next, details) => {
           change(next, details);
           if (scenario.update === "async") {
+            asyncValues.push(next);
             void Promise.resolve().then(() => setValue(next as number));
           }
         }}
@@ -426,6 +448,7 @@ async function replay(scenario: Scenario) {
           onKeyDown={(event) => {
             event.persist();
             keyCallback(event);
+            if (scenario.line === 1750) heldKeyCalls.push(event.nativeEvent.key);
           }}
         >
           {values.map(
@@ -446,7 +469,9 @@ async function replay(scenario: Scenario) {
                     )
                   }
                   onFocus={(event) => focusCallback(id, event.nativeEvent)}
-                />
+                >
+                  {scenario.line === 2530 && ["First", "Disabled", "Third"][index]}
+                </Tabs.Tab>
               ),
           )}
         </Tabs.List>
@@ -679,6 +704,20 @@ async function replay(scenario: Scenario) {
       expect(result.afterDown).toBe(recordedHosts.get(key === "Tab" || spatial ? to : source));
       expect(result.afterCommands).toBe(recordedHosts.get(to));
       expect(result.after).toBe(recordedHosts.get(to));
+      if (scenario.line === 1750 && index === 3) {
+        expect(result.releasedModifier?.map(({ type, payload }) => [type, payload.key])).toEqual([
+          ["topKeyUp", key],
+        ]);
+        await deliver(result.releasedModifier!);
+      } else {
+        expect(result.releasedModifier).toBeUndefined();
+      }
+      if (scenario.line === 1750 && navigation) {
+        // Android KeyEvent modifier masks. The Window compares the held key's mask
+        // with the arrow event before dispatching that arrow.
+        const masks = { shiftKey: 1, ctrlKey: 4096, altKey: 2, metaKey: 65536 };
+        expect(result.heldMetaState).toBe(masks[modifier!]);
+      }
       await deliver(result.down);
       if (ownedKey) {
         expect(
@@ -686,7 +725,7 @@ async function replay(scenario: Scenario) {
         ).toEqual([["topKeyDown", recordedHosts.get(source), key]]);
         expect(
           result.up.map(({ type, tag: target, payload }) => [type, target, payload.key]),
-        ).toEqual([["topKeyUp", recordedHosts.get(to), key]]);
+        ).toEqual(step.hold ? [] : [["topKeyUp", recordedHosts.get(to), key]]);
       }
     } else if (ownedKey) {
       await fabric.dispatch(surface, source, "topKeyDown", {
@@ -736,7 +775,7 @@ async function replay(scenario: Scenario) {
     expect(change).not.toHaveBeenCalled();
     if (result) {
       await deliver(result.focus);
-      if (!publicEntry) await deliver(result.up);
+      if (!(publicEntry && navigation)) await deliver(result.up);
     } else if (source !== to) {
       await fabric.dispatch(surface, source, "topBlur");
       await fabric.dispatch(surface, to, "topFocus");
@@ -768,7 +807,7 @@ async function replay(scenario: Scenario) {
     }
     if (to !== "before" && to !== "after") expectedStop = to;
     checkState();
-    if (publicEntry && result) {
+    if (publicEntry && navigation && result) {
       const changeCount = change.mock.calls.length;
       const focusCount = focusCallback.mock.calls.length;
       await deliver(result.up);
@@ -777,10 +816,29 @@ async function replay(scenario: Scenario) {
       expect(keyCallback).toHaveBeenCalledTimes(1);
       checkState();
     }
+    if (scenario.line === 1750 && navigation) {
+      const expected = scenario.steps.slice(1, index + 1).map((item) => item.key);
+      expect(heldKeyCalls).toEqual(expected);
+      expect(change).not.toHaveBeenCalled();
+    }
+    if (scenario.line === 2530) {
+      if (result) expect(result.afterCommit).toBe(recordedHosts.get(to));
+      expect(asyncValues).toEqual(expectedValue === 2 ? [2] : []);
+    }
     steps.push({ ...step, from: tag(source), target: tag(to), commands, list: exportList() });
     source = to;
   }
-  if (captured) expect(captured.steps).toHaveLength(steps.length);
+  if (captured) {
+    expect(captured.steps).toHaveLength(steps.length);
+    if (scenario.line === 1750) {
+      expect(
+        captured.cleanup?.map(({ type, tag: target, payload }) => [type, target, payload.key]),
+      ).toEqual([["topKeyUp", recordedHosts.get("first"), scenario.steps[1]!.key]]);
+      await deliver(captured.cleanup!);
+      expect(heldKeyCalls).toHaveLength(4);
+      expect(change).not.toHaveBeenCalled();
+    }
+  }
   if (scenario.composition === "nested") {
     const outerSelected = (id: string) =>
       (fabric.find(surface, id)?.props as ViewProps | undefined)?.accessibilityState?.selected;

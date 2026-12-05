@@ -44,6 +44,14 @@ The packed React archive from `cdebdb93` had SHA-256 `494524dccae5b4c5253eff0a78
 
 Bypassing the ref command left focus on the preceding button for all 44 variants and the six non-looping controls when imperative focus was disabled. For each generic key setting, forcing LTR direction broke the twelve RTL variants, exchanging Home and End broke all eight endpoint variants, and allowing disabled tabs to activate broke the two automatic disabled-endpoint variants. Removing keydown default prevention failed all 44 variants. Each control changed one member of the React archive. The same archives passed 469 ordinary tests across 21 suites.
 
+## Held modifiers and controlled activation
+
+TabsRoot line 1750 enters from the preceding button with hardware Tab. It holds Shift, Control, Alt or Meta while pressing the next arrow, releases and presses the same modifier again, then sends the previous arrow. In all three layouts, the same first tab stayed focused and selected. The list's public handler received two keydowns after the first chord and four after the second. Each arrow carried the Android meta-state of the modifier still held in the Window. Releasing the modifier at teardown produced one keyup and no additional keydown or value change. [Pinned modifier scripts](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx#L1750-L1793)
+
+Line 2530 begins by focusing the first tab through its public ref. The first Right press focused the disabled middle tab with the first still selected. The next Right focused the third tab. In automatic mode that focus requested value 2 once. In manual mode both arrows produced zero value requests and Enter release requested 2 once. In both modes the third Android View stayed focused after the asynchronous controlled selection reached the Window. [Pinned controlled activation scripts](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx#L2530-L2585)
+
+The React and Utils packs were byte-identical to the pair above. Each of the four key and focus configurations passed 76 mounted scenarios. For both generic-key settings, removing the modifier guard failed all twelve held-modifier variants. Suppressing focus activation failed the automatic controlled case, and suppressing the release click failed the manual case. All three unmodified arrow controls passed in each fault run. These are mounted API 35 JVM and packed Fabric observations.
+
 ## Repeat the exchange
 
 Build and stage matching React and Utils archives as in the [packed useClick staging example](../README.md#native-useclick-phases). The [Android focus fixture setup](README.md) lists the JDK, Gradle, React Android, and instrumented platform jars. Use a fresh directory for each flag setting.

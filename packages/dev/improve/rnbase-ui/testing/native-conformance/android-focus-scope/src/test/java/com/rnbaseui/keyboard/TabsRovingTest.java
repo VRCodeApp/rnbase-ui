@@ -152,6 +152,7 @@ public class TabsRovingTest {
     private final Map<Integer, ReactViewGroup> tabs = new HashMap<>();
     private ThemedReactContext context;
     private ReactViewGroup scope;
+    private KeyEvent heldModifier;
 
     MountedComposite(JSONObject tree) throws Exception {
       this.tree = tree;
@@ -230,6 +231,13 @@ public class TabsRovingTest {
         var returned = new JSONArray();
         JSONArray steps = tree.getJSONArray("steps");
         for (int i = 0; i < steps.length(); i++) returned.put(step(decor, window, steps.getJSONObject(i)));
+        if (heldModifier != null) {
+          int focused = focused(decor);
+          dispatch(window, KeyEvent.changeAction(heldModifier, KeyEvent.ACTION_UP));
+          result.put("cleanup", takeEvents());
+          assertEquals(focused, focused(decor));
+          heldModifier = null;
+        }
         return result.put("steps", returned);
       } finally {
         currentContext = null;
@@ -244,6 +252,18 @@ public class TabsRovingTest {
       int before = focused(decor);
       assertEquals("source for " + key, source, before);
       KeyEvent down = down(key, action.optString("modifier"));
+      boolean hold = action.optBoolean("hold");
+      var result = new JSONObject();
+      if (hold && heldModifier != null) {
+        assertEquals(heldModifier.getKeyCode(), down.getKeyCode());
+        dispatch(window, KeyEvent.changeAction(heldModifier, KeyEvent.ACTION_UP));
+        result.put("releasedModifier", takeEvents());
+        heldModifier = null;
+      }
+      if (heldModifier != null) {
+        assertEquals(heldModifier.getMetaState(), down.getMetaState());
+        result.put("heldMetaState", heldModifier.getMetaState());
+      }
       dispatch(window, down);
       JSONArray downEvents = takeEvents();
       // In the paired runner React commands come later. Any earlier spatial movement
@@ -258,15 +278,20 @@ public class TabsRovingTest {
       JSONArray focusEvents = takeEvents();
       int afterCommands = focused(decor);
       assertEquals("focus after " + key + " command", target, afterCommands);
-      dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
+      if (hold) {
+        assertTrue(KeyEvent.isModifierKey(down.getKeyCode()));
+        heldModifier = down;
+      } else {
+        dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
+      }
       JSONArray upEvents = takeEvents();
       int after = focused(decor);
       assertEquals("focus after " + key + " up", target, after);
-      if (navigation) assertKey(upEvents, "topKeyUp", target, key);
+      if (navigation && !hold) assertKey(upEvents, "topKeyUp", target, key);
       if (key.equals("Enter")) assertEquals("one Android activation on Enter release", 1,
           count(upEvents, "topClick"));
       updateList(action.getJSONObject("list"));
-      return new JSONObject().put("before", before).put("afterDown", afterDown)
+      return result.put("afterCommit", focused(decor)).put("before", before).put("afterDown", afterDown)
           .put("afterCommands", afterCommands).put("after", after)
           .put("down", downEvents).put("focus", focusEvents).put("up", upEvents);
     }
