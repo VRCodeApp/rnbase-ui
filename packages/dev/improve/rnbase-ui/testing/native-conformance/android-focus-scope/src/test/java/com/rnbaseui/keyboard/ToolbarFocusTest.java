@@ -261,6 +261,7 @@ public class ToolbarFocusTest {
     final RnbaseDisabledFocusManager disabledFocus = new RnbaseDisabledFocusManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
     final Map<Integer, View> mounted = new HashMap<>();
+    boolean reconcileChildOrder;
 
     Projection(ThemedReactContext context, ViewGroup container, boolean vertical) {
       this(context, container, vertical, false);
@@ -367,6 +368,10 @@ public class ToolbarFocusTest {
       }
       previous.put(tag, props);
       if (current.getParent() == null) parent.addView(current, index);
+      else if (reconcileChildOrder && parent.indexOfChild(current) != index) {
+        parent.removeView(current);
+        parent.addView(current, index);
+      }
       if (!(current instanceof ViewGroup group)) return;
       JSONArray children = spec.getJSONArray("children");
       for (int i = group.getChildCount() - 1; i >= 0; i--) {

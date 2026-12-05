@@ -13,6 +13,8 @@ jest.setTimeout(180_000);
 const fabric = createPopupWindowHarness({ viewFocus: false, imperativeEvents: false });
 const { View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Checkbox } =
+  require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
 const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
 const { Fieldset } =
   require("@rnbase-ui/react/fieldset") as typeof import("@rnbase-ui/react/fieldset");
@@ -39,10 +41,37 @@ const cases = [
   ["radios-skip-disabled", "invalid submit skips a radio that remains disabled"],
   ["radios-valid", "valid submit preserves the selected value and leaves radio focus alone"],
   ["number-no-error", "the same NumberField submit without an error leaves editor focus alone"],
+  [
+    "form-151",
+    "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
+  ],
 ] as const;
 type Scenario = (typeof cases)[number][0];
 type FormProps = React.ComponentProps<typeof Form>;
 type Calls = { submit: jest.Mock; values: jest.Mock; clicks: jest.Mock };
+
+function OrderedFields({ calls }: { calls: Calls }) {
+  const [order, setOrder] = React.useState(["a", "b"]);
+  return (
+    <View testID="surface">
+      <Button testID="reorder" onClick={() => setOrder(["b", "a"])}>
+        Reorder
+      </Button>
+      <Form onSubmit={calls.submit} onFormSubmit={calls.values}>
+        <View testID="order">
+          {order.map((name) => (
+            <Field.Root key={name} name={name} testID={`field-${name}`}>
+              <Checkbox.Root required testID={name} />
+            </Field.Root>
+          ))}
+        </View>
+        <Button testID="submit" type="submit" onClick={calls.clicks}>
+          Submit
+        </Button>
+      </Form>
+    </View>
+  );
+}
 
 function Fixture({ id, calls }: { id: Scenario; calls: Calls }) {
   const [enabled, setEnabled] = React.useState(false);
@@ -125,6 +154,7 @@ type AndroidFrame = {
   visibleTags: number[];
   rejectedCommands: unknown[];
   focusTimeline: [string, number, number][];
+  childOrder?: number[];
   events: { tag: number; type: string; payload: object }[];
 };
 
@@ -160,7 +190,12 @@ afterEach(async () => {
 });
 
 test.each(cases)("%s %s", async (id, title) => {
-  write(id + "-plan", { invalidSubmitReplay: true, tracePopupFocus: true });
+  const reorder = id === "form-151";
+  write(id + "-plan", {
+    invalidSubmitReplay: true,
+    tracePopupFocus: true,
+    reconcileChildOrder: reorder,
+  });
   const calls = { submit: jest.fn(), values: jest.fn(), clicks: jest.fn() };
   const number = id.startsWith("number-");
   const valid = id === "radios-valid" || id === "number-no-error";
@@ -170,7 +205,12 @@ test.each(cases)("%s %s", async (id, title) => {
   let index = 0;
   let nodes = new Map<number, PopupWindowNode>();
   await React.act(async () =>
-    fabric.renderer.render(<Fixture id={id} calls={calls} />, surface, null, true),
+    fabric.renderer.render(
+      reorder ? <OrderedFields calls={calls} /> : <Fixture id={id} calls={calls} />,
+      surface,
+      null,
+      true,
+    ),
   );
   const original = Object.fromEntries(
     (number ? ["number"] : radioIDs).map((name) => [name, find(name)?.tag]),
@@ -193,6 +233,7 @@ test.each(cases)("%s %s", async (id, title) => {
         : commands,
       action,
       target: target && tag(target),
+      orderHost: tag("order"),
       observeTags: tag("error") ? [tag("error")] : [],
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
@@ -214,6 +255,7 @@ test.each(cases)("%s %s", async (id, title) => {
       focusTimeline: frame.focusTimeline.map(([phase, from, to]) => [phase, name(from), name(to)]),
       hit: name(frame.hit),
       visible: frame.visibleTags.map(name),
+      childOrder: frame.childOrder?.map(name),
       value: frame.text,
       selection: frame.selection,
       suppressed,
@@ -251,6 +293,35 @@ test.each(cases)("%s %s", async (id, title) => {
     expect(initial.genericKeys).toBe(false);
     expect(initial.focus).toBe("submit");
     expect(initial.error).toBe("");
+    if (reorder) {
+      expect(initial.childOrder).toEqual(["field-a", "field-b"]);
+      expect(initial.radios.map((radio) => radio.checked)).toEqual([false, false]);
+      await click("reorder");
+      const ordered = await packet("after keyed reorder");
+      expect(ordered.childOrder).toEqual(["field-b", "field-a"]);
+      expect(
+        Object.fromEntries(Object.keys(original).map((name) => [name, find(name)?.tag])),
+      ).toEqual(original);
+      await click("submit");
+      const invalid = await packet("submit committed");
+      expect(invalid.rejectedCommands).toEqual([]);
+      expect(invalid.childOrder).toEqual(["field-b", "field-a"]);
+      expect(invalid.commands).toMatchObject([{ command: "focusMenuTarget", target: "b" }]);
+      expect(invalid.focus).toBe("b");
+      expect(invalid.focusTimeline).toContainEqual(["commands", invalid.beforeCommands, "b"]);
+      expect(invalid.submitters).toEqual([]);
+      expect(invalid.submissions).toEqual([]);
+
+      await click("b");
+      await packet("b is checked");
+      await click("submit");
+      const next = await packet("submit after checking b");
+      expect(next.radios.map((radio) => radio.checked)).toEqual([false, true]);
+      expect(next.focus).toBe("a");
+      expect(next.submitters).toEqual([]);
+      expect(next.submissions).toEqual([]);
+      return;
+    }
     expect(initial.invalid).toBe(false);
     if (!number) {
       expect(initial.radios.map((radio) => radio.disabled)).toEqual([true, true]);

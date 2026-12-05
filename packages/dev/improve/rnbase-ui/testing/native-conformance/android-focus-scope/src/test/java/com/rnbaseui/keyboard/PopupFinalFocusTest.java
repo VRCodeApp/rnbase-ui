@@ -195,6 +195,7 @@ public class PopupFinalFocusTest {
         });
       }
       var projection = new ToolbarFocusTest.Projection(context, root, true);
+      projection.reconcileChildOrder = scenario.optBoolean("reconcileChildOrder");
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       int packets = scenario.optInt("packets", Integer.MAX_VALUE);
       long pointerDown = 0;
@@ -347,6 +348,16 @@ public class PopupFinalFocusTest {
         if (tracePopupFocus) {
           result.put("windowFocused", decor.hasWindowFocus())
               .put("focusTimeline", focusTimeline[0]);
+        }
+        if (projection.reconcileChildOrder) {
+          ViewGroup orderHost = root.findViewById(command.getInt("orderHost"));
+          var childOrder = new JSONArray();
+          for (int index = 0; index < orderHost.getChildCount(); index++) {
+            View child = orderHost.getChildAt(index);
+            assertSame("retained ordered host", projection.mounted.get(child.getId()), child);
+            childOrder.put(child.getId());
+          }
+          result.put("childOrder", childOrder);
         }
         if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);

@@ -16,6 +16,12 @@ The matched repeat uses the same React and Utils archives. Withholding the focus
 
 The 79 neighboring packed tests passed, including the three mapped renderer tests. The NumberField renderer checks its `aria-invalid` prop. The window verifies input focus on the original mounted View and checks visibility of the projected error host. The NumberField window fixture mounts the editor and Submit paths from the original. Stepper and scrub interactions, installed Fabric transport, other platforms, native accessibility services and literal browser attributes remain outside this replay. The audit used no APK build or installation.
 
+## Keyed checkbox order
+
+The pinned Form test reorders two required Checkbox fields from `a, b` to `b, a` outside StrictMode, then expects the original `b` to take focus on invalid submit. The packed replay on `d8594fda` preserves both checkbox host tags. The Android Activity measures the reordered stock View children and confirms the window focuses `b`. After checking `b`, a second submit focuses `a`. Both submits remain invalid and emit zero Form callbacks. [Pinned Form source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/form/Form.test.tsx#L151-L181) · [Archives and recorded host tags](form-keyed-order.json)
+
+The control changes only the packaged `useNativeFormSubmit.native.js` to take the first invalid control in registration order. The same reorder still preserves the tags and produces `b, a` in the mounted tree. This time the window focuses `a` on the first submit. The new case fails and the preceding six scenes still pass. The baseline required no runtime change. Installed Android Fabric delivery of this scene remains open. The earlier iOS probe did not move input focus to a generic checkbox or deliver its focus event.
+
 ## Reproduce
 
 Stage the React and Utils archives using the [isolated package recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). From the repo root, run the renderer and Android commands together with a new `exchange` directory. Use the same React archive for both halves. The [API 35 setup](README.md) lists the SDK and dependency inputs.

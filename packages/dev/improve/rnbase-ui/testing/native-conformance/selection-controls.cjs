@@ -2898,7 +2898,14 @@ const behaviorResiduals = [
     title:
       "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
     remaining:
-      "A Fabric simulator confirms the actual host order and TextInput focus after keyed reorder. For the original generic checkbox hosts, the native test observes the focus request. On iOS a request to a generic checkbox did not move keyboard focus or dispatch a focus event.",
+      "A mounted Android API 35 Activity confirms that both original checkbox hosts survive the keyed reorder. Invalid submit focuses the original b, then a after b is checked. The registration-order control focuses a on the first submit. Installed Fabric delivery remains open. On iOS a request to a generic checkbox did not move keyboard focus or dispatch a focus event.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "invalid-submit-window.native.test.tsx",
+      receipt: "android-focus-scope/form-keyed-order.json",
+      scene: "form-151",
+    },
   },
   {
     file: "src/field/root/FieldRoot.test.tsx",

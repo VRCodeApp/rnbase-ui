@@ -1,0 +1,106 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/form/Form.test.tsx",
+    "lines": [151, 181],
+    "title": "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
+    "assertionLine": 180
+  },
+  "packageSource": "d8594fdae088ba709a36c101434787bebfe1b98a",
+  "scope": {
+    "renderer": "React Native 0.88.1 Fabric with substituted JNI boundary",
+    "platform": "Robolectric Android API 35, stock React Native View managers",
+    "genericKeys": false,
+    "pointerEvents": true
+  },
+  "archivesSHA256": {
+    "react": "199e9b1f30de3782ef8d32e9d056ad3a45c59e013741cbc86e876d1d778c7865",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "registrationOrderControlReact": "35933218f4ef6fde516a1eb84635341d15ef1b1d9b7f8981fa99348a1c5a64b2"
+  },
+  "changedArchiveMembers": ["package/dist/native/form/useNativeFormSubmit.native.js"],
+  "baseline": {
+    "testsPassed": 7,
+    "originalCheckboxTags": {
+      "a": 174,
+      "b": 178
+    },
+    "checkpoints": [
+      {
+        "label": "initial",
+        "childOrder": ["field-a", "field-b"],
+        "childTags": [176, 180],
+        "checked": [false, false],
+        "commandTargets": [],
+        "windowFocusTag": 188,
+        "nativeFocus": "submit",
+        "callbacks": []
+      },
+      {
+        "label": "after keyed reorder",
+        "childOrder": ["field-b", "field-a"],
+        "childTags": [180, 176],
+        "checked": [false, false],
+        "commandTargets": [],
+        "windowFocusTag": -1,
+        "nativeFocus": -1,
+        "callbacks": []
+      },
+      {
+        "label": "submit committed",
+        "childOrder": ["field-b", "field-a"],
+        "childTags": [180, 176],
+        "checked": [false, false],
+        "commandTargets": [178],
+        "windowFocusTag": 178,
+        "nativeFocus": "b",
+        "callbacks": []
+      },
+      {
+        "label": "submit after checking b",
+        "childOrder": ["field-b", "field-a"],
+        "childTags": [180, 176],
+        "checked": [false, true],
+        "commandTargets": [174],
+        "windowFocusTag": 174,
+        "nativeFocus": "a",
+        "callbacks": []
+      }
+    ]
+  },
+  "registrationOrderControl": {
+    "testsPassed": 6,
+    "testsFailed": 1,
+    "firstFailure": "focusMenuTarget expects b and receives a even though both committed native Views remain in b, a order",
+    "originalCheckboxTags": {
+      "a": 174,
+      "b": 178
+    },
+    "checkpoints": [
+      {
+        "label": "after keyed reorder",
+        "childOrder": ["field-b", "field-a"],
+        "childTags": [180, 176],
+        "checked": [false, false],
+        "commandTargets": [],
+        "windowFocusTag": -1,
+        "nativeFocus": -1,
+        "callbacks": []
+      },
+      {
+        "label": "submit committed",
+        "childOrder": ["field-b", "field-a"],
+        "childTags": [180, 176],
+        "checked": [false, false],
+        "commandTargets": [174],
+        "windowFocusTag": 174,
+        "nativeFocus": "a",
+        "callbacks": []
+      }
+    ]
+  },
+  "limits": [
+    "Installed Android Fabric transport for this exact scene",
+    "Generic checkbox input focus on iOS"
+  ]
+}
