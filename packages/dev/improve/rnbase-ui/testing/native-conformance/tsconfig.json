@@ -20,6 +20,7 @@
     "drawer-android-selection.jest.tsx",
     "drawer-android-velocity.jest.tsx",
     "accordion-android-mouse.jest.tsx",
+    "scroll-area-android-ownership.jest.tsx",
     "slider-android-contacts.jest.tsx",
     "public-types.tsx"
   ]

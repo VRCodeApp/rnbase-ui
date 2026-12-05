@@ -2652,9 +2652,10 @@ const behaviorResiduals = [
   },
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    line: 225,
     title: "<ScrollArea.Scrollbar /> › track pointer down › ignores non-primary pointer presses",
     remaining:
-      "A secondary mouse press and its matching compatibility touch leave scroll commands and native snap policy untouched in either order within a native batch. Real mouse delivery and the browser CSS scroll-snap style remain unverified here.",
+      "A mounted Android secondary mouse press leaves offset zero and native snapping intact. The provisional stock JS responder clears on up. A primary press on the same track moves the viewport. Literal CSS scroll snap and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
@@ -2674,10 +2675,11 @@ const behaviorResiduals = [
   })),
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
+    line: 261,
     title:
       "<ScrollArea.Scrollbar /> › track pointer down › does not start a track gesture without a thumb",
     remaining:
-      "The original zero-extent case and a separate overflowing case refuse the gesture and issue no native scroll command. CSS scroll-snap-style preservation remains a browser assertion.",
+      "A primary mouse press on the mounted Android track keeps the 200-point and 1,000-point content trials at offset zero with snap settings intact. Neither grants the track responder without a thumb. Literal CSS scroll snap and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
@@ -2702,23 +2704,26 @@ const behaviorResiduals = [
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 235,
     title:
       "<ScrollArea.Thumb /> › clears scrolling state on pointer cancel without releasing stale capture",
     remaining:
-      "The packed thumb clears scrolling and restores the ScrollView snap policy on responder termination or a delivered PointerCancel matched to the active contact, with no settling command. The throwing DOM releasePointerCapture spy and physical cancellation delivery remain open.",
+      "Stock Android ACTION_CANCEL ends the mouse responder, clears thumb scrolling and restores snap settings at offset 165 without a settling command or a stale Fabric capture release. The throwing DOM releasePointerCapture spy and installed-device cancellation remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 535,
     title:
       "<ScrollArea.Thumb /> › scroll snap › lets a new pointer take over when capture was silently dropped",
     remaining:
-      "A delivered native start whose active list excludes the former owner resumes the thumb from the current viewport offset. Native hardware that loses the release and sends no replacement snapshot, browser capture and CSS snap restoration remain open.",
+      "A replacement Android ACTION_DOWN whose active list contains only the new contact resumes at 100, moves to 165, and settles the mounted viewport at 200 on release. Silent browser capture loss, literal CSS snap restoration, and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 555,
     title: "<ScrollArea.Thumb /> › scroll snap › ignores non-primary pointer presses",
     remaining:
-      "Delivered secondary PointerEvents block a matching touch start or end an already granted compatibility contact before movement. Snap policy can be suspended between separately delivered touch-first and pointer events. DOM capture, CSS snap and stock hardware delivery remain open.",
+      "A mounted Android secondary mouse press preserves snap policy and offset zero and never requests Fabric pointer capture. It provisionally grants the stock JS responder in the touch-first sequence, then clears it on up. DOM capture, literal CSS snap and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
@@ -2748,10 +2753,11 @@ const behaviorResiduals = [
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 305,
     title:
       "<ScrollArea.Thumb /> › ends a drag whose release was missed instead of scrolling on hover",
     remaining:
-      "The native responder terminates for lost contact, rejects hover movement, and tracks the last offset. The browser case also detects a missed pointer release by checking buttons and restores CSS snap style.",
+      "A buttonless Android hover from the owning mouse restores snap at offset 180 and clears scrolling without waiting for a timeout or terminal event. Another mouse ID leaves the drag active, and a late release does not settle it. Silent browser capture loss, literal CSS snap restoration, and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
@@ -2762,15 +2768,17 @@ const behaviorResiduals = [
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 503,
     title: "<ScrollArea.Thumb /> › scroll snap › restores viewport scroll snap on pointer cancel",
     remaining:
-      "The mounted ScrollView suspends its snap interval for the owning scrollbar responder and restores it on termination. Browser pointer capture and CSS scroll-snap, and the platform’s final settled offset, remain open.",
+      "Android mouse down suspends interval, offsets and paging on the mounted ScrollView. ACTION_CANCEL restores all three at the unchanged offset zero and clears ownership. Browser pointer capture, literal CSS scroll snap, and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",
+    line: 517,
     title: "<ScrollArea.Thumb /> › scroll snap › ignores a second pointer while a drag is active",
     remaining:
-      "Second-contact grant and release leave native snapping disabled until the owning contact releases. Browser pointer capture and CSS snap restoration remain open.",
+      "Android pointer down and up for the second contact leave the first contact's responder active at offset 100 with snap suspended. The first contact can move to 165 and settle the viewport to 200 on release. Browser pointer capture, literal CSS snap restoration, and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/viewport/ScrollAreaViewport.test.tsx",

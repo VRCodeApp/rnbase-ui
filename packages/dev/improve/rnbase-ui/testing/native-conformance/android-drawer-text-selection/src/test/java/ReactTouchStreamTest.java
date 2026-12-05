@@ -8,6 +8,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.ChoreographerProvider;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
@@ -18,6 +19,8 @@ import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.views.scroll.ReactScrollView;
+import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.text.ReactTextViewManager;
 import com.facebook.react.views.textinput.ReactTextInputManager;
@@ -27,13 +30,16 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi",
@@ -45,6 +51,7 @@ public class ReactTouchStreamTest {
   private ReactViewManager manager;
   private ReactTextViewManager textManager;
   private ReactTextInputManager inputManager;
+  private ReactScrollViewManager scrollManager;
   private long downTime;
 
   @Test public void exchangeContacts() throws Exception {
@@ -64,6 +71,7 @@ public class ReactTouchStreamTest {
       manager = new ReactViewManager();
       textManager = new ReactTextViewManager();
       inputManager = new ReactTextInputManager();
+      scrollManager = new ReactScrollViewManager();
       ReactInputTestRoot root = null;
       for (int step = 0; ; step++) {
         var request = read(directory.resolve("request-" + step + ".json"), step == 0 ? 300 : 45);
@@ -79,6 +87,7 @@ public class ReactTouchStreamTest {
             });
           }
           root = new ReactInputTestRoot(context, 1, fabricTransport ? application : null);
+          responder.clearJSResponder();
           views.clear();
           downTime = 0;
           if (request.getBoolean("pointerEvents")) root.enablePointerEvents();
@@ -89,7 +98,7 @@ public class ReactTouchStreamTest {
         }
         mount(root, request.getJSONObject("tree"), 0, 0, 0);
         root.takeEvents();
-        var response = dispatch(root, request);
+        var response = request.has("scrollTag") ? scrollFrame(root, request) : dispatch(root, request);
         var name = "response-" + step;
         var temporary = directory.resolve(name + ".tmp");
         Files.writeString(temporary, response.toString());
@@ -105,9 +114,10 @@ public class ReactTouchStreamTest {
     int tag = node.getInt("tag");
     String name = node.getString("name");
     var view = views.computeIfAbsent(tag, key -> switch (name) {
-      case "RCTView" -> manager.createView(key, context, null, null, responder);
+      case "RCTView", "RCTScrollContentView" -> manager.createView(key, context, null, null, responder);
       case "RCTText" -> textManager.createView(key, context, null, null, responder);
       case "AndroidTextInput" -> inputManager.createView(key, context, null, null, responder);
+      case "RCTScrollView" -> scrollManager.createView(key, context, null, null, responder);
       default -> throw new IllegalArgumentException(name);
     });
     if (view.getParent() != parent || parent.indexOfChild(view) != index) {
@@ -124,6 +134,18 @@ public class ReactTouchStreamTest {
     var rect = node.getJSONArray("rect");
     int x = rect.getInt(0);
     int y = rect.getInt(1);
+    if (view instanceof ReactScrollView scroll) {
+      var snap = node.getJSONObject("snap");
+      scrollManager.setPagingEnabled(scroll, snap.getBoolean("paging"));
+      scrollManager.setSnapToInterval(scroll, snap.getInt("interval"));
+      var offsets = snap.optJSONArray("offsets");
+      var nativeOffsets = offsets == null ? null : new JavaOnlyArray();
+      if (offsets != null) for (int i = 0; i < offsets.length(); i++) nativeOffsets.pushInt(offsets.getInt(i));
+      scrollManager.setSnapToOffsets(scroll, nativeOffsets);
+      scrollManager.setScrollEventThrottle(scroll, 16);
+      view.measure(View.MeasureSpec.makeMeasureSpec(rect.getInt(2), View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(rect.getInt(3), View.MeasureSpec.EXACTLY));
+    }
     view.layout(x - parentX, y - parentY, x - parentX + rect.getInt(2), y - parentY + rect.getInt(3));
     var children = node.getJSONArray("children");
     if (view instanceof ViewGroup group) {
@@ -134,6 +156,41 @@ public class ReactTouchStreamTest {
     } else {
       assertEquals(0, children.length());
     }
+  }
+
+  private JSONObject scrollFrame(ReactInputTestRoot root, JSONObject sample) throws Exception {
+    var scroll = (ReactScrollView) views.get(sample.getInt("scrollTag"));
+    var responderChanges = sample.getJSONArray("responders");
+    for (int i = 0; i < responderChanges.length(); i++) {
+      var change = responderChanges.getJSONObject(i);
+      if (change.getBoolean("active")) {
+        var target = views.get(change.getInt("tag"));
+        responder.setJSResponder(target.getId(), change.getBoolean("block") ? target.getParent() : null);
+      } else {
+        responder.clearJSResponder();
+      }
+    }
+    var commands = sample.getJSONArray("commands");
+    for (int i = 0; i < commands.length(); i++) {
+      var command = commands.getJSONObject(i);
+      assertEquals(scroll.getId(), command.getInt("tag"));
+      var args = command.getJSONArray("args");
+      scrollManager.receiveCommand(scroll, command.getString("name"),
+          JavaOnlyArray.of(args.getDouble(0), args.getDouble(1), args.getBoolean(2)));
+    }
+    var result = sample.has("action") ? dispatch(root, sample)
+        : new JSONObject().put("events", root.takeEvents());
+    List<Integer> offsets = ReflectionHelpers.getField(scroll, "snapOffsets");
+    int interval = ReflectionHelpers.getField(scroll, "snapInterval");
+    boolean paging = ReflectionHelpers.getField(scroll, "pagingEnabled");
+    int owner = ReflectionHelpers.getField(responder, "currentJSResponder");
+    boolean blocksNative = ReflectionHelpers.getField(responder, "viewParentBlockingNativeResponder") != null;
+    return result.put("scroll", new JSONObject()
+        .put("x", scroll.getScrollX()).put("y", scroll.getScrollY())
+        .put("width", scroll.getWidth()).put("height", scroll.getHeight())
+        .put("contentHeight", scroll.getChildAt(0).getHeight()).put("interval", interval)
+        .put("offsets", offsets == null ? JSONObject.NULL : new JSONArray(offsets))
+        .put("paging", paging).put("owner", owner).put("blocksNative", blocksNative));
   }
 
   private JSONObject dispatch(ReactInputTestRoot root, JSONObject sample) throws Exception {
@@ -171,7 +228,8 @@ public class ReactTouchStreamTest {
       }
       assertEquals(now, motion.getEventTime());
       assertEquals(downTime, motion.getDownTime());
-      root.dispatchTouchEvent(motion);
+      if (motion.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE) root.dispatchGenericMotionEvent(motion);
+      else root.dispatchTouchEvent(motion);
     } finally {
       motion.recycle();
     }

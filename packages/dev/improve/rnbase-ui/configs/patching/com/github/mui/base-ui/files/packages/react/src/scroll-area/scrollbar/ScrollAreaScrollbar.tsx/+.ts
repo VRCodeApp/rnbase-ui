@@ -103,6 +103,8 @@ const [thumbInsets, setInsets] = React.useState({ start: 0, end: 0 });
 
 const dragRef = React.useRef<Drag | null>(null);
 
+const missedMouseRelease = React.useRef(false);
+
 const pointerPress = React.useRef<PointerPress | null>(null);`,
         );
         body.replace(
@@ -117,6 +119,7 @@ const pointerPress = React.useRef<PointerPress | null>(null);`,
         body.replace(
           "const direction",
           `const finish = useStableCallback(() => {
+    missedMouseRelease.current = false;
     const drag = dragRef.current;
     if (!drag) return;
     dragRef.current = null;
@@ -182,6 +185,17 @@ const onPointerCancel = useStableCallback(({ nativeEvent }: PointerEvent) => {
     if (pointer && pointer.id === nativeEvent.pointerId && pointer.type === nativeEvent.pointerType) finish();
   });
 
+const onPointerMove = useStableCallback(({ nativeEvent }: PointerEvent) => {
+    const pointer = dragRef.current?.pointer;
+    if (pointer?.type === "mouse" && nativeEvent.pointerType === pointer.type &&
+        nativeEvent.pointerId === pointer.id && typeof nativeEvent.buttons === "number" &&
+        (nativeEvent.buttons & 1) === 0) {
+      // Android can resume hover without delivering a terminal touch event for the press.
+      finish();
+      missedMouseRelease.current = true;
+    }
+  });
+
 const updateDrag = useStableCallback((drag: Drag) => {
     if (!canDrag()) {
       finish();
@@ -243,6 +257,7 @@ function start(event: GestureResponderEvent) {
       trackJump: !hitThumb, active: false,
     };
     dragRef.current = drag;
+    missedMouseRelease.current = false;
     if (pointer) pointerPress.current = null;
     // A responder start can precede PointerDown in the same native event batch.
     // Give that event a chance to reject the press before issuing a track jump.
@@ -273,6 +288,7 @@ function start(event: GestureResponderEvent) {
       root.update(axis, { track: vertical ? height : width, thickness: vertical ? width : height });
     },
     onPointerDownCapture: onPointerDown,
+    onPointerMoveCapture: onPointerMove,
     onPointerCancelCapture: onPointerCancel,
     onStartShouldSetResponder(event: GestureResponderEvent) {
       return !event || (canDrag() && (event.nativeEvent.touches?.length ?? 1) === 1 && !getPointerPress(event)?.secondary);
@@ -282,10 +298,10 @@ function start(event: GestureResponderEvent) {
       const drag = dragRef.current;
       const touch = event.nativeEvent;
       // RN retains the responder when a new contact arrives without the old contact's end.
-      if (!drag || touch.identifier === drag.start.identifier ||
+      if ((!drag && !missedMouseRelease.current) || touch.identifier === drag?.start.identifier ||
           touch.touches?.length !== 1 || touch.touches[0].identifier !== touch.identifier) return;
       finish();
-      if (event.target === drag.startTarget || event.currentTarget?.contains?.(event.target)) {
+      if (event.target === drag?.startTarget || event.currentTarget?.contains?.(event.target)) {
         start(event);
       }
     },
@@ -310,6 +326,7 @@ function start(event: GestureResponderEvent) {
       }
     },
     onResponderRelease(event: GestureResponderEvent) {
+      missedMouseRelease.current = false;
       const drag = dragRef.current;
       if (!drag || event.nativeEvent.identifier !== drag.start.identifier) return;
       if (drag.active) releaseDrag(drag);

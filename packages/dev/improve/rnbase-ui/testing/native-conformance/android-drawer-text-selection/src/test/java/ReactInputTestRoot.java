@@ -23,7 +23,6 @@ import com.facebook.react.uimanager.events.EventDispatcherProvider;
 import com.facebook.react.uimanager.events.FabricEventDispatcher;
 import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import java.lang.reflect.Proxy;
-import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.robolectric.annotation.Implementation;
@@ -110,13 +109,16 @@ public class ReactInputTestRoot extends ReactRootView {
     return result;
   }
   private static JSONObject jsonMap(ReadableMap map) {
-    // The stock single-contact transport contains only scalar values and arrays of touch maps.
     var fields = map.toHashMap();
-    for (String key : List.of("touches", "changedTouches")) {
-      if (fields.get(key) instanceof ReadableArray contacts) {
-        fields.put(key, contacts.toArrayList().stream().map(contact -> ((ReadableMap) contact).toHashMap()).toList());
-      }
-    }
+    fields.replaceAll((key, value) -> jsonValue(value));
     return new JSONObject(fields);
+  }
+
+  private static Object jsonValue(Object value) {
+    if (value instanceof ReadableMap map) return jsonMap(map);
+    if (value instanceof ReadableArray array) {
+      return new JSONArray(array.toArrayList().stream().map(ReactInputTestRoot::jsonValue).toList());
+    }
+    return value;
   }
 }
