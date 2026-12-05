@@ -34,8 +34,15 @@ function expectFabricClassTokens(host, present, absent) {
   expect(host).not.toBeNull();
   expect(host.nodeType).toBe(1);
   expect(host.isConnected).toBe(true);
-  for (const token of present) expect(closest(host, `.${token}`)).toBe(host);
-  for (const token of absent) expect(closest(host, `.${token}`)).toBeNull();
+  // Keep failures focused on the token without printing the retained Fabric instance.
+  for (const token of present) {
+    const selfMatch = closest(host, `.${token}`) === host;
+    expect({ token, selfMatch }).toEqual({ token, selfMatch: true });
+  }
+  for (const token of absent) {
+    const absentMatch = closest(host, `.${token}`) === null;
+    expect({ token, absentMatch }).toEqual({ token, absentMatch: true });
+  }
 }
 
 function recordClassRoot(type) {

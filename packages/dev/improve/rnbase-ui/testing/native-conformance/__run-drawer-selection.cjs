@@ -63,8 +63,8 @@ function readRunFile(name) {
   return JSON.parse(readFileSync(join(run, name), "utf8"));
 }
 
-function combinedInventory(platform, rendererResults) {
-  const { attachNativeResults, inventory } = require("#inventory");
+function combinedInventory(platform, rendererResults, classMembershipResults) {
+  const { attachNativeResults, classMembershipCoverage, inventory } = require("#inventory");
   const report = attachNativeResults(inventory(), rendererResults);
   if (report.upstreamCommit !== platform.upstreamCommit) throw new Error("Upstream pin changed");
   for (const gate of platform.cases) {
@@ -110,7 +110,11 @@ function combinedInventory(platform, rendererResults) {
     }
     if (row.platformResult || row.status.endsWith("-partial")) count("partial", row);
   }
-  report.rnExecution = { ...counts, missing };
+  report.rnExecution = {
+    ...counts,
+    partialClassMembership: classMembershipCoverage(report.cases, classMembershipResults),
+    missing,
+  };
   report.platform = platform;
   return report;
 }
@@ -209,28 +213,55 @@ try {
   let report = platform;
   if (combined) {
     const rendererReport = join(run, "renderer-jest.json");
-    execFileSync(
-      process.execPath,
+    const selectorReport = join(run, "class-membership-jest.json");
+    function runRenderer(args, environment) {
+      execFileSync(
+        process.execPath,
+        [
+          join(__dirname, "__run.cjs"),
+          "--resolver",
+          join(__dirname, "select-aligned-packed-resolver.cjs"),
+          ...args,
+        ],
+        {
+          cwd: __dirname,
+          stdio,
+          env: {
+            ...process.env,
+            SELECT_PACKAGE_STAGE: run,
+            SELECT_PEER_ROOT: join(root, "npm", "@rnbase-ui"),
+            ...environment,
+          },
+        },
+      );
+    }
+    runRenderer([], {
+      RNBASE_API_FABRIC: "",
+      RNBASE_CONFORMANCE_REPORT_FILE: rendererReport,
+      SELECT_PACKAGE_RESOLUTION: join(run, "renderer-modules.ndjson"),
+    });
+    runRenderer(
       [
-        join(__dirname, "__run.cjs"),
-        "--resolver",
-        join(__dirname, "select-aligned-packed-resolver.cjs"),
+        "--testPathPattern",
+        "api--",
+        "--testNamePattern",
+        "className",
+        "--json",
+        "--outputFile",
+        selectorReport,
       ],
       {
-        cwd: __dirname,
-        stdio,
-        env: {
-          ...process.env,
-          RNBASE_CONFORMANCE_REPORT_FILE: rendererReport,
-          SELECT_PACKAGE_STAGE: run,
-          SELECT_PACKAGE_RESOLUTION: join(run, "renderer-modules.ndjson"),
-          SELECT_PEER_ROOT: join(root, "npm", "@rnbase-ui"),
-        },
+        RNBASE_API_FABRIC: "1",
+        SELECT_PACKAGE_RESOLUTION: join(run, "class-membership-modules.ndjson"),
       },
     );
     assertClean(root, fixtureRevision);
     assertClean(upstream, upstreamCommit);
-    report = combinedInventory(platform, readRunFile("renderer-jest.json"));
+    report = combinedInventory(
+      platform,
+      readRunFile("renderer-jest.json"),
+      readRunFile("class-membership-jest.json"),
+    );
   }
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");
 } finally {

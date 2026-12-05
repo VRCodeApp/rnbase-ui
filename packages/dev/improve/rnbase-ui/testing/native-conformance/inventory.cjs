@@ -274,34 +274,71 @@ function behaviorRows(file, source) {
   });
 }
 
-const apiClassNameResiduals = new Map([
+const apiClassMembership = new Map([
   [
     "renderProp:prop: render › should merge the rendering element className with the custom component className",
-    "The packed Fabric replay checks both tokens with closest(ref, selector) returning the stock render ref. The React props also drive native style in an explicit consumer. The original classList.contains assertions still require the browser stock host's class list.",
+    {
+      assertions: [
+        "expect(component.classList.contains('component-classname')).toBe(true)",
+        "expect(component.classList.contains('render-prop-classname')).toBe(true)",
+      ],
+      remaining:
+        "The packed Fabric replay checks both tokens with closest(ref, selector) returning the stock render ref. The React props also drive native style in an explicit consumer. The original classList.contains assertions still require the browser stock host's class list.",
+    },
   ],
   [
     "renderProp:prop: render › should merge the rendering element resolved className with the custom component className",
-    "The stable callback receives component state and the packed Fabric replay checks its resolved token and the render token with closest(ref, selector). An explicit consumer applies both through native style. The original classList.contains assertions still require the browser stock host's class list.",
+    {
+      assertions: [
+        "expect(component.classList.contains('conditional-component-classname')).toBe(true)",
+        "expect(component.classList.contains('render-prop-classname')).toBe(true)",
+      ],
+      remaining:
+        "The stable callback receives component state and the packed Fabric replay checks its resolved token and the render token with closest(ref, selector). An explicit consumer applies both through native style. The original classList.contains assertions still require the browser stock host's class list.",
+    },
   ],
   [
     "className:prop: className › should apply the className to the root element when passed as a string",
-    "The packed Fabric replay checks the original token, replacement, and removal with closest(ref, selector) on the default root. The original toHaveClass assertion still requires the browser default host's class attribute.",
+    {
+      assertions: ["expect(screen.getByTestId('root')).toHaveClass('test-class')"],
+      remaining:
+        "The packed Fabric replay checks the original token, replacement, and removal with closest(ref, selector) on the default root. The original toHaveClass assertion still requires the browser default host's class attribute.",
+    },
   ],
 ]);
 
+const reviewedClassMembership = new Set();
 const apiTests = ["propForwarding", "refForwarding", "renderProp", "className"].flatMap((name) => {
   const source = readSource(join(upstreamReact, "test/conformanceTests", `${name}.tsx`));
   return findAll(source, isTest).map((node) => {
     const title = testName(node);
+    const key = `${name}:${title}`;
+    const classMembership = apiClassMembership.get(key);
+    if (classMembership) {
+      const assertions = findAll(
+        node,
+        (child) => ts.isCallExpression(child) && callName(child.expression) === "expect",
+      ).map((expectation) => expectation.parent.parent.getText(source));
+      if (
+        reviewedClassMembership.has(key) ||
+        JSON.stringify(assertions) !== JSON.stringify(classMembership.assertions)
+      ) {
+        throw new Error(`Unexpected pinned class membership assertions for ${key}`);
+      }
+      reviewedClassMembership.add(key);
+    }
     return {
       helper: upstreamPath(source.fileName),
       helperLine: lineOf(node, source),
       title,
       hasAlternate: name === "propForwarding" || name === "renderProp",
-      classNameRemaining: apiClassNameResiduals.get(`${name}:${title}`),
+      classMembership,
     };
   });
 });
+if (reviewedClassMembership.size !== apiClassMembership.size) {
+  throw new Error("Missing pinned class membership declaration");
+}
 
 function apiRows(file, source) {
   const path = file.replace(/^src\//, "");
@@ -321,16 +358,18 @@ function apiRows(file, source) {
         .map((test) => {
           const title = `${variant}${test.title}`;
           let classification = disposition;
-          if (test.classNameRemaining) {
+          if (test.classMembership) {
+            const { remaining, assertions } = test.classMembership;
             classification =
               disposition.status === "generated-api"
                 ? {
                     ...disposition,
                     status: "generated-api-partial",
+                    classMembershipAssertions: assertions.length,
                     remaining:
                       disposition.upstreamRegistration === "skipped"
-                        ? `${test.classNameRemaining} The native fixture selects the item to mount it. The pinned upstream registration is skipped.`
-                        : test.classNameRemaining,
+                        ? `${remaining} The native fixture selects the item to mount it. The pinned upstream registration is skipped.`
+                        : remaining,
                   }
                 : {
                     status: "browser-only",
@@ -381,6 +420,50 @@ function countBy(rows, key) {
     counts[name].declarations++;
     if (row.parameterRows === null) counts[name].unresolvedDeclarations++;
     else counts[name].knownRows += row.parameterRows;
+  }
+  return counts;
+}
+
+function classMembershipCoverage(rows, fabricResults) {
+  const counts = {
+    browserClassOnly: { declarations: 0, membershipAssertions: 0 },
+    upstreamSkippedAdapted: { declarations: 0, membershipAssertions: 0 },
+  };
+  const expected = new Map();
+  for (const row of rows) {
+    if (row.classMembershipAssertions === undefined) continue;
+    const key = `${row.nativeFile} › ${row.nativeTitle}`;
+    if (row.status !== "generated-api-partial" || row.parameterRows !== 1 || expected.has(key)) {
+      throw new Error(`Invalid class membership mapping: ${key}`);
+    }
+    const adaptedNavigationMenu =
+      row.file === "src/navigation-menu/content/NavigationMenuContent.test.tsx" &&
+      row.line === 9 &&
+      row.fixture === "NavigationMenu.Content";
+    if (adaptedNavigationMenu !== (row.upstreamRegistration === "skipped")) {
+      throw new Error(`Unreviewed skipped class membership mapping: ${key}`);
+    }
+    expected.set(key, row);
+  }
+  const matched = new Set();
+  for (const suite of fabricResults.testResults) {
+    for (const test of suite.assertionResults) {
+      const key = [basename(suite.name), ...test.ancestorTitles, test.title].join(" › ");
+      if (!expected.has(key) && test.status === "pending") continue;
+      if (!expected.has(key) || matched.has(key) || test.status !== "passed") {
+        throw new Error(`Expected exactly one passing Fabric class membership result: ${key}`);
+      }
+      matched.add(key);
+    }
+  }
+  for (const [key, row] of expected) {
+    if (!matched.has(key)) throw new Error(`Missing Fabric class membership result: ${key}`);
+    const bucket =
+      row.upstreamRegistration === "skipped"
+        ? counts.upstreamSkippedAdapted
+        : counts.browserClassOnly;
+    bucket.declarations++;
+    bucket.membershipAssertions += row.classMembershipAssertions;
   }
   return counts;
 }
@@ -799,4 +882,10 @@ function checkResults(results) {
   }
 }
 
-module.exports = { attachNativeResults, checkResults, inventory, titlePattern };
+module.exports = {
+  attachNativeResults,
+  checkResults,
+  classMembershipCoverage,
+  inventory,
+  titlePattern,
+};
