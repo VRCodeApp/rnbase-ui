@@ -39,3 +39,11 @@ The repaired archives passed all nine opening cases, all 24 scrolling and Menu S
 | React at `9fd81b17`            | `82523e309a89f9a144d39e7b56542ffe7404ccb8ddc1bef173387e3a3e59b316` |
 | React with the opening repairs | `0663091ca1446a906dd06492d59a8798fe8d3dab352a87cfcfbedd7ef9c0b319` |
 | Utils                          | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+## Opening with an existing selection
+
+The pinned registrations at lines 567, 579 and 587 start Select and Combobox with Item 8 selected among twelve 30-point rows. Both ArrowDown and ArrowUp opened each popup with Item 8 highlighted. After a stock Android mouse press and release on the trigger, only Item 8’s accessibility node was selected. The 100-point viewport scrolled to 170, placing the whole highlighted row between 70 and 100. With Item 2 selected instead, the viewport stayed at zero and only Item 2 was selected. All ten scenarios passed with React Native’s generic key capture both enabled and disabled. An earlier iPhone Fabric replay measured the same Item 8 bounds and checked its painted highlight after a finger tap. [Pinned assertions](../../../../../../../repos/com/github/mui/base-ui/packages/react/test/popupListConformanceTests.tsx#L567) · [iPhone measurements](../../device/popup-list-reveal-ios/README.md)
+
+Four independently changed React archives distinguish selection state, highlight and scroll. Forcing the shared initial navigation to index zero broke all four arrow openings while both mouse-open selection checks passed. Removing the selected accessibility state from each family broke just its two node checks. Forcing a scroll offset of zero failed both distant-row visibility checks and preserved both nearby-row and mouse selection controls.
+
+The Android replay ran against React SHA-256 `55ffcda385e5ec9e8ef9a0ebedbc2fe66920eb9df50878ecdf5c2505e3609333` and Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Use `RNBASE_POPUP_SCROLL_FILTER='-selected-'` with the paired Fabric and Gradle commands. Repeat with `-PpopupScrollGenericKeys=false` in a fresh exchange directory. The Android window and Fabric renderer exchange native events and scroll commands. The device screenshots come from the separate iPhone package identified in its report. [Android replay commands](popup-list-scroll.md#repeat-the-exchange)

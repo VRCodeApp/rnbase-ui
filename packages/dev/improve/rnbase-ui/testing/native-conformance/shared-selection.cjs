@@ -547,15 +547,9 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     ["scrolls the last item into view when opening with ArrowUp"],
   );
   if (part !== "Menu") {
-    addCases(
-      {
-        ...scrollList,
-        remaining:
-          "An iPhone Fabric touch replay verifies the actual scroll offset, the selected row's bounds and its painted highlight. The original browser mouse opening, DOM geometry and Android device delivery remain open. See testing/device/popup-list-reveal-ios.",
-      },
-      "Popup list conformance › opening",
-      ["reveals and highlights the selected item when opening"],
-    );
+    addCases(scrollList, "Popup list conformance › opening", [
+      "reveals and highlights the selected item when opening",
+    ]);
   }
   addCases(
     measuredScroll(
@@ -847,11 +841,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "marks only the selected item as selected",
     ]);
     addCases(
-      {
-        ...registration,
-        remaining:
-          "The renderer opens the popup with each arrow key and observes the selected item highlighted. OS key delivery and focus remain unverified.",
-      },
+      registration,
       "Popup list conformance › opening",
       ["opens on the selected item with %s"],
       2,

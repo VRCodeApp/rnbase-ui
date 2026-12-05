@@ -173,10 +173,14 @@ function Fixture({
     if (scenario === "keys-disabled") return index === 2;
     return scenario === "disabled-first" && index === 0;
   }
+  const selectedValue = scenario.startsWith("selected-")
+    ? items[scenario === "selected-nearby" ? 2 : 8]
+    : undefined;
   const hasOutsideButtons = scenario.startsWith("boundary-") || scenario.startsWith("commit-");
   const trackActivation =
     scenario === "hover-enter" ||
     scenario === "disabled-end-activation" ||
+    selectedValue !== undefined ||
     scenario.startsWith("a11y-") ||
     hasOutsideButtons;
   const content =
@@ -222,6 +226,7 @@ function Fixture({
       </Menu.Root>
     ) : family === "select" ? (
       <Select.Root<string>
+        defaultValue={selectedValue}
         onValueChange={trackActivation ? onSelect : undefined}
         onOpenChange={
           scenario === "commit-veto"
@@ -270,7 +275,11 @@ function Fixture({
         </Select.Portal>
       </Select.Root>
     ) : (
-      <Combobox.Root items={options} onValueChange={trackActivation ? onSelect : undefined}>
+      <Combobox.Root
+        items={options}
+        defaultValue={selectedValue}
+        onValueChange={trackActivation ? onSelect : undefined}
+      >
         <Combobox.Input
           testID="trigger"
           accessibilityLabel={activeOptionEvidence ? "Primary editor" : undefined}
@@ -465,6 +474,14 @@ const scenarios = families
       ["opening", 515],
       ["minimal", 754],
     ];
+    if (family !== "menu") {
+      cases.push(
+        ["selected-down", 567],
+        ["selected-up", 567],
+        ["selected-mark", 579],
+        ["selected-reveal", 587],
+      );
+    }
     if (family !== "combobox") {
       cases.push(
         ["commit-open-enter", 536],
@@ -504,6 +521,14 @@ const scenarios = families
       family: "select",
       name,
       id: "select-" + name,
+      line: "native",
+    })),
+  )
+  .concat(
+    (["select", "combobox"] as const).map<Scenario>((family) => ({
+      family,
+      name: "selected-nearby",
+      id: family + "-selected-nearby",
       line: "native",
     })),
   )
@@ -584,6 +609,7 @@ type Action = {
       name === "disabled-first" ||
       name === "disabled-end-activation" ||
       name === "reopening" ||
+      name.startsWith("selected-") ||
       name.startsWith("commit-") ||
       name.startsWith("a11y-") ||
       name.startsWith("boundary-") ||
@@ -902,7 +928,22 @@ type Action = {
     }
 
     try {
-      if (name.startsWith("commit-")) {
+      if (name.startsWith("selected-")) {
+        const index = name === "selected-nearby" ? 2 : 8;
+        const key =
+          name === "selected-up" ? "ArrowUp" : name === "selected-down" ? "ArrowDown" : undefined;
+        await open(key);
+        if (name === "selected-mark" || name === "selected-nearby") {
+          const selected = items.flatMap((_, position) =>
+            nativeIdentity(find(`row-${position}`)!).selected ? [position] : [],
+          );
+          expect(selected).toEqual([index]);
+        }
+        if (name !== "selected-mark") expect(highlight()).toEqual([index]);
+        if (name === "selected-reveal" || name === "selected-nearby") visible(index);
+        expect(activations).toEqual([]);
+        expect(selections).toEqual([]);
+      } else if (name.startsWith("commit-")) {
         await verifyCommit();
         expect(trace.flatMap(({ reading }) => reading.rejectedCommands)).not.toContainEqual(
           expect.objectContaining({ missingDestination: true }),
