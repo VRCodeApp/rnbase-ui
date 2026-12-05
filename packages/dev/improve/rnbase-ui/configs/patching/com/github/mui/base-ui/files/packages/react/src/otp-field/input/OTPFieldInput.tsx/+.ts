@@ -13,7 +13,7 @@ export default definePatch({
     importAfter(
       "../utils/otp",
       `import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
-import { findNodeHandle, NativeModules, Platform } from 'react-native';
+import { findNodeHandle, NativeModules, Platform, type GestureResponderEvent } from 'react-native';
 import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
@@ -33,6 +33,7 @@ const iosMarkedText: IOSMarkedText | undefined =
       `const [composingValue, setComposingValue] = React.useState<string | null>(null);
     const composition = React.useRef<{ acceptedText: string; preventedText?: string } | null>(null);
     const backspaceHandled = React.useRef(false);
+    const selectionPress = React.useRef<GestureResponderEvent['nativeEvent']['identifier'] | null>(null);
     const observedTag = React.useRef<number | null>(null);
     const clearComposition = useStableCallback(() => {
       if (composition.current) {
@@ -172,9 +173,23 @@ const iosMarkedText: IOSMarkedText | undefined =
     );
     method(
       "onMouseDown",
-      `onPressIn(event: import('react-native').GestureResponderEvent) {
-      if (!isNativeEventPrevented(event) && !disabled && index > value.length) {
+      `onPressIn(event: GestureResponderEvent) {
+      selectionPress.current = null;
+      if (isNativeEventPrevented(event) || disabled) return;
+      if (index > value.length) {
         focusInput(value.length);
+      } else if (slotValue) {
+        selectionPress.current = event.nativeEvent.identifier ?? null;
+        selectNativeOTPSlot(inputRef.current, slotValue);
+      }
+    },
+    onPress(event: GestureResponderEvent) {
+      const identifier = selectionPress.current;
+      selectionPress.current = null;
+      // The stock editor can place its caret on release even after the press selected the slot.
+      if (identifier != null && identifier === event.nativeEvent.identifier &&
+          !disabled && slotValue && !isNativeEventPrevented(event)) {
+        selectNativeOTPSlot(inputRef.current, slotValue);
       }
     }`,
     );

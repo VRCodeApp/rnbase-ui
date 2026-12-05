@@ -22,6 +22,7 @@ const surface = 1;
 const find = (id: string) => fabric.find(surface, id)!;
 const editorProps = [
   "keyboardType",
+  "onResponderGrant",
   "onSelectionChange",
   "onKeyPress",
   "textInputMode",
@@ -73,6 +74,7 @@ type Settings = {
   readOnly?: boolean;
   disabled?: boolean;
   veto?: "focus" | "blur" | "key" | "value";
+  vetoPress?: boolean;
   autoClear?: boolean;
 };
 
@@ -84,6 +86,7 @@ function mount(settings: Settings) {
   const changes: [string, string][] = [];
   const completes: [string, string][] = [];
   const vetoes: string[] = [];
+  const presses: { slot: number; canceled: boolean }[] = [];
   let clicks = 0;
 
   function Fixture() {
@@ -145,6 +148,10 @@ function mount(settings: Settings) {
                       event.preventDefault();
                     }
                   }}
+                  onPressIn={(event) => {
+                    if (settings.vetoPress) event.preventDefault();
+                    presses.push({ slot: id, canceled: event.isDefaultPrevented() });
+                  }}
                 />
               );
             })}
@@ -171,6 +178,7 @@ function mount(settings: Settings) {
     changes,
     completes,
     vetoes,
+    presses,
     clicks: () => clicks,
     async setValue(value: string, ids?: number[]) {
       const warn = console.warn;
@@ -222,7 +230,7 @@ async function start(id: string, settings: Settings) {
 
   async function packet(
     action: string,
-    extras: { target?: number; key?: Key; modifiers?: number; text?: string } = {},
+    extras: { target?: number; key?: Key; modifiers?: number; text?: string; caret?: number } = {},
   ): Promise<Android> {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
@@ -255,6 +263,7 @@ async function start(id: string, settings: Settings) {
       changes: changes.slice(),
       completes: completes.slice(),
       vetoes: vetoes.slice(),
+      presses: mountData.presses.slice(),
       ...focusedState(),
     });
     return reply;
@@ -275,6 +284,17 @@ async function start(id: string, settings: Settings) {
     packet,
     focusedState,
     settle,
+    async mouse(phase: "down" | "up", id: number) {
+      const reply = await packet(`mouse-${phase}`, { target: tag(id) });
+      expect(reply.events).toContainEqual(
+        expect.objectContaining({
+          tag: tag(id),
+          type: phase === "down" ? "topPointerDown" : "topPointerUp",
+          payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+        }),
+      );
+      return { reply, settled: await settle() };
+    },
     async focus(id: number | string, viaRef = false) {
       if (typeof id === "number" && viaRef) {
         await React.act(async () => editors.get(id)!.focus());
@@ -316,6 +336,104 @@ const root = "<OTPField.Root />";
 const external = `${root} › interactions › external value changes`;
 const focusState = `${root} › [data-focused] without a blur event`;
 const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
+  [
+    "input-93",
+    `${input} › redirects focus to the first empty slot when a later empty slot is focused`,
+    { initial: "12" },
+    async (f) => {
+      const direct = await f.focus(4, true);
+      f.expectFocus(direct, 2, [0, 0]);
+      f.expectValues(direct, "12");
+      expect(f.focusedState()).toEqual({ otpFocused: true, fieldFocused: true });
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "input-298",
+    `${input} › selects the slot value on mousedown`,
+    { initial: "1" },
+    async (f) => {
+      const seeded = await f.packet("selection", { target: f.tag(0), caret: 1 });
+      expect(seeded.editors[f.tag(0)]!.selection).toEqual([1, 1]);
+      const down = await f.mouse("down", 0);
+      const up = await f.mouse("up", 0);
+      expect(down.settled.focus).not.toBe(f.tag(0));
+      f.expectFocus(up.reply, 0);
+      f.expectFocus(up.settled, 0, [0, 1]);
+      expect(down.settled.editors[f.tag(0)]!.selection).toEqual([0, 1]);
+      f.expectValues(up.settled, "1");
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "control-populated-repress",
+    "pressing the focused populated editor reselects a collapsed caret",
+    { initial: "1" },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0, [0, 1]);
+      await f.packet("selection", { target: f.tag(0), caret: 1 });
+      const down = await f.mouse("down", 0);
+      const up = await f.mouse("up", 0);
+      f.expectFocus(down.settled, 0, [0, 1]);
+      f.expectFocus(up.reply, 0, [1, 1]);
+      f.expectFocus(up.settled, 0, [0, 1]);
+      f.expectValues(up.settled, "1");
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "control-populated-veto",
+    "a vetoed press on the focused populated editor keeps a collapsed caret",
+    { initial: "1", vetoPress: true },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0, [0, 1]);
+      const seeded = await f.packet("selection", { target: f.tag(0), caret: 1 });
+      f.expectFocus(seeded, 0, [1, 1]);
+      const down = await f.mouse("down", 0);
+      const up = await f.mouse("up", 0);
+      f.expectFocus(down.settled, 0, [1, 1]);
+      f.expectFocus(up.settled, 0, [1, 1]);
+      expect(f.presses).toEqual([{ slot: 0, canceled: true }]);
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "input-309",
+    `${input} › allows a composed mousedown handler to prevent focus`,
+    { ids: [0, 1], vetoPress: true },
+    async (f) => {
+      await f.settle();
+      const down = await f.mouse("down", 0);
+      const up = await f.mouse("up", 0);
+      expect(down.reply.focus).toBe(-1);
+      expect(down.settled.focus).toBe(-1);
+      expect(down.reply.events.some(({ type }) => type === "topFocus")).toBe(false);
+      f.expectFocus(up.reply, 0, [0, 0]);
+      f.expectFocus(up.settled, 0, [0, 0]);
+      expect(f.presses).toEqual([{ slot: 0, canceled: true }]);
+      f.expectValues(up.settled, "", [0, 1]);
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  ...([false, true] as const).map((vetoPress): (typeof cases)[number] => [
+    vetoPress ? "control-late-veto" : "control-late-press",
+    "pressing a later empty slot with a " + (vetoPress ? "vetoed" : "regular") + " press-in",
+    { initial: "1", ids: [0, 1, 2], vetoPress },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0, [0, 1]);
+      const down = await f.mouse("down", 2);
+      const up = await f.mouse("up", 2);
+      f.expectFocus(down.settled, vetoPress ? 0 : 1);
+      expect(up.reply.events).toContainEqual(
+        expect.objectContaining({ tag: f.tag(2), type: "topFocus" }),
+      );
+      f.expectFocus(up.reply, 2, [0, 0]);
+      f.expectFocus(up.settled, 1, [0, 0]);
+      expect(f.presses).toEqual([{ slot: 2, canceled: vetoPress }]);
+      f.expectValues(up.settled, "1", [0, 1, 2]);
+      expect(f.changes).toEqual([]);
+    },
+  ]),
   [
     "input-548",
     `${input} › keeps arrow and home/end navigation working in readonly mode`,
@@ -571,9 +689,9 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
     `${input} › allows a composed focus handler to prevent internal focus state`,
     { ids: [0], veto: "focus" },
     async (f) => {
-      f.expectFocus(await f.focus(0), 0);
+      f.expectFocus(await f.focus(0, true), 0, [0, 0]);
       expect(f.vetoes).toEqual(["focus"]);
-      expect(f.focusedState().otpFocused).toBe(false);
+      expect(f.focusedState()).toEqual({ otpFocused: false, fieldFocused: false });
     },
   ],
   [
@@ -581,11 +699,11 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
     `${input} › allows a composed blur handler to preserve internal focus state`,
     { ids: [0], veto: "blur" },
     async (f) => {
-      f.expectFocus(await f.focus(0), 0);
-      expect(f.focusedState().otpFocused).toBe(true);
+      f.expectFocus(await f.focus(0, true), 0, [0, 0]);
+      expect(f.focusedState()).toEqual({ otpFocused: true, fieldFocused: true });
       f.expectFocus(await f.focus("next"), "next");
       expect(f.vetoes).toEqual(["blur"]);
-      expect(f.focusedState().otpFocused).toBe(true);
+      expect(f.focusedState()).toEqual({ otpFocused: true, fieldFocused: true });
     },
   ],
   [

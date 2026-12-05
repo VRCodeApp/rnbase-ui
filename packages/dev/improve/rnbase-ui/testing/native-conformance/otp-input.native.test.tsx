@@ -320,7 +320,7 @@ describe("<OTPField.Input />", () => {
   it("selects the slot value on mousedown", async () => {
     const otp = await renderOTP({ defaultValue: "1" });
     expect(otp.selection(0)).toBeUndefined();
-    await otp.focus(0);
+    await fireEvent(otp.slot(0), "pressIn", { nativeEvent: {} });
     expect(otp.selection(0)).toEqual({ start: 0, end: 1 });
   });
 

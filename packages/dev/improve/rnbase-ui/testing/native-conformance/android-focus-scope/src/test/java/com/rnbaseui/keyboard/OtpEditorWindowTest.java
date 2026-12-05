@@ -13,11 +13,12 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
-import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -40,6 +41,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
+    PopupFinalFocusTest.MouseCursor.class,
 })
 public class OtpEditorWindowTest {
   @Test public void exchangePackedOtpEditors() throws Exception {
@@ -56,7 +58,12 @@ public class OtpEditorWindowTest {
     });
     Path directory = Path.of(path);
     JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150).getJSONArray("ids");
-    for (int index = 0; index < ids.length(); index++) replay(directory, ids.getString(index), genericKeys);
+    ReactFeatureFlags.dispatchPointerEvents = true;
+    try {
+      for (int index = 0; index < ids.length(); index++) replay(directory, ids.getString(index), genericKeys);
+    } finally {
+      ReactFeatureFlags.dispatchPointerEvents = false;
+    }
   }
 
   private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
@@ -68,9 +75,7 @@ public class OtpEditorWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "OTP editor", 1);
-      var root = genericKeys ? PopupFinalFocusTest.inputRoot(context) : new ReactRootView(context);
-      root.setIsFabric(true);
-      root.setRootViewTag(1);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -79,6 +84,7 @@ public class OtpEditorWindowTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true, true);
       PopupFinalFocusTest.collectEvents(true);
       KeyEvent pressed = null;
+      long pointerDown = 0;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
         var request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), step == 0 ? 150 : 45);
@@ -100,6 +106,21 @@ public class OtpEditorWindowTest {
             assertNotNull(packet, target);
             if (target instanceof ReactEditText editor) editor.requestFocusFromJS();
             else target.requestFocus();
+          }
+          case "selection" -> {
+            var editor = (ReactEditText) root.findViewById(request.getInt("target"));
+            assertNotNull(packet, editor);
+            int caret = request.getInt("caret");
+            editor.setSelection(caret);
+          }
+          case "mouse-down", "mouse-up" -> {
+            View target = root.findViewById(request.getInt("target"));
+            assertNotNull(packet, target);
+            assertTrue(packet, target.isShown());
+            boolean down = action.equals("mouse-down");
+            if (down) pointerDown = SystemClock.uptimeMillis();
+            PopupFinalFocusTest.pointer(window, target,
+                down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, pointerDown, MotionEvent.TOOL_TYPE_MOUSE);
           }
           case "down", "up" -> {
             if (action.equals("down")) {

@@ -357,7 +357,7 @@ public class PopupFinalFocusTest {
     return inputRoot(context, true);
   }
 
-  private static ReactRootView inputRoot(ThemedReactContext context, boolean genericKeys) {
+  static ReactRootView inputRoot(ThemedReactContext context, boolean genericKeys) {
     var events = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
     var root = new ReactRootView(context) {
       private final JSKeyDispatcher keys = new JSKeyDispatcher();

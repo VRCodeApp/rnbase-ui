@@ -2043,19 +2043,23 @@ const behaviorResiduals = [
     ],
     [
       "selects the slot value on mousedown",
-      "Checks full-slot selection after native focus is delivered. Physical mouse and selection delivery remain unverified.",
+      "A stock API 35 ReactEditText selects the filled digit after a real mouse-down and before release. A second press on an already focused editor selects its collapsed caret again. The fixture measures both native selection endpoints, retains stock release focus timing, and checks selection restoration after release. Installed Fabric transport, iOS pointer delivery and the browser mousedown remain open.",
     ],
     [
       "allows a composed mousedown handler to prevent focus",
-      "Checks that a consumer can prevent OTPField's press-in redirect without losing the event payload. Stock Android TextInput still briefly focuses the pressed empty slot, then OTPField's separate focus handler redirects to the earliest reachable slot.",
+      "The composed press-in veto keeps input focus off the empty first slot on window mouse-down. Stock Android independently focuses it on mouse-up. When pressing a later empty slot, the veto preserves the current filled slot through down and the stock release briefly focuses the pressed slot before OTP redirects to the earliest reachable slot. The browser event return value and installed input delivery remain open.",
     ],
     [
       "allows a composed focus handler to prevent internal focus state",
-      "A stock ReactEditText receives Android window focus and its Fabric focus callback vetoes the OTP focused state. Installed Fabric transport and the browser data attribute remain open.",
+      "The public Input ref focuses the stock ReactEditText in the window with caret 0–0. Its delivered focus callback vetoes both OTP and Field focus state. Installed Fabric transport and literal browser focus attributes remain open.",
     ],
     [
       "allows a composed blur handler to preserve internal focus state",
-      "Android window focus moves to the outside Pressable and the delivered blur veto preserves OTP focused state. Installed Fabric transport and the browser data attribute remain open.",
+      "The public Input ref first focuses the stock editor and sets OTP and Field focused state. Android window focus moves to the outside Pressable and the delivered blur veto preserves both states. Installed Fabric transport and literal browser focus attributes remain open.",
+    ],
+    [
+      "redirects focus to the first empty slot when a later empty slot is focused",
+      "With 12 in the field, the public fifth-slot ref briefly focuses its stock ReactEditText. The delivered native focus event redirects to the third slot with caret 0–0, unchanged digits and no value callback. Installed Fabric transport and iOS focus remain open.",
     ],
     [
       "keeps arrow and home/end navigation working in readonly mode",
