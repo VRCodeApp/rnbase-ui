@@ -12,9 +12,10 @@
     "priorReceipts": ["retained"],
     "verifier": "verify.py",
     "deviceSteps": ["drawer-hold", "plain-hold", "positive-drag"],
+    "iosObservation": "drawer-ios-text-selection/uikit/observations.json",
     "remaining": [
       "Browser document Selection rangeCount after touchStart.",
-      "An iOS regular-text range and held-touch comparison. The earlier iOS stock Text trial exposed a whole-paragraph Copy action."
+      "Regular-text range retention on iOS remains open. The retained stock paragraph exposes whole-paragraph Copy."
     ]
   },
   {
@@ -30,9 +31,10 @@
     "priorReceipts": ["retained"],
     "verifier": "verify.py",
     "deviceSteps": ["drawer-handle", "plain-handle", "positive-drag"],
+    "iosObservation": "drawer-ios-text-selection/uikit/observations.json",
     "remaining": [
       "Browser touchMove dispatch return and the corresponding DOM data-swiping assertion on that event path.",
-      "An iOS regular-text range with a draggable selection handle."
+      "The iOS stock paragraph exposes no draggable range. The UIKit TextInput handle control exercises a separate host."
     ]
   }
 ]

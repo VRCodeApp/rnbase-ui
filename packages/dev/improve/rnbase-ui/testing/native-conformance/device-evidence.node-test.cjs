@@ -139,6 +139,13 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   assert.match(avatar.remaining, /HTMLImageElement\.complete/);
   for (const { deviceFixture } of rows.filter(({ file }) => file.includes("/drawer/"))) {
     assert.equal(deviceFixture.sourceCommit, "cec2d6521372187822f0d0e6ae0aae0e1b405465");
+    assert.equal(deviceFixture.platform, "android-api-36");
+    assert.deepEqual(deviceFixture.iosObservation, {
+      platform: "ios-simulator",
+      result: "whole-paragraph-copy",
+      sourceCommit: "14d88b422777722e8de99447cb084add4221ad2c",
+      identity: "../device/drawer-ios-text-selection/uikit/observations.json",
+    });
     assert.deepEqual(deviceFixture.priorReceipts, [
       {
         sourceCommit: "d046f53b0be8007400116143d002d8f520a1d554",

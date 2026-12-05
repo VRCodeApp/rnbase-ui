@@ -872,6 +872,27 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
         return { sourceCommit: identity.sourceCommit, identity: identityPath };
       },
     );
+    let iosObservation;
+    if (entry.iosObservation) {
+      const identity = `../device/${entry.iosObservation}`;
+      const observation = read(identity);
+      const stock = observation.cases["drawer/stock-text"];
+      if (
+        observation.upstreamCommit !== upstreamCommit ||
+        observation.sourceRows[entry.line] !== entry.title ||
+        observation.device.model !== "iPhone 17e" ||
+        stock["word-long-press"].after.views["stock-paragraph"].textInputs.length !== 0 ||
+        stock.copy.clipboard !== "whole-paragraph"
+      ) {
+        throw new Error(`Invalid iOS Drawer text-selection observation for ${entry.id}`);
+      }
+      iosObservation = {
+        platform: "ios-simulator",
+        result: "whole-paragraph-copy",
+        sourceCommit: observation.sourceCommit,
+        identity,
+      };
+    }
     return {
       file: entry.file,
       line: entry.line,
@@ -887,6 +908,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
         verifier,
         deviceSteps: entry.deviceSteps,
         remaining: entry.remaining,
+        ...(iosObservation && { iosObservation }),
       },
     };
   });

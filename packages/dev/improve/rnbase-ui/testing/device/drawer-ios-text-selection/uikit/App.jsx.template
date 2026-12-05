@@ -1,0 +1,107 @@
+import * as React from "react";
+import { Drawer } from "@rnbase-ui/react/drawer";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+const paragraph = "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima";
+const modes = ["drawer", "plain", "nonselectable"];
+
+function log(event, value) {
+  console.log("DRAWER_UIKIT_SELECTION " + JSON.stringify({ event, value: { at: Date.now(), ...value } }));
+}
+
+function Panel({ mode, changeMode, trial, record, touch }) {
+  return (
+    <>
+      <Text testID="trial-marker" accessibilityLabel={`${trial}:${mode}`}>{mode}</Text>
+      <View style={styles.controls}>
+        {modes.map((name) => (
+          <Pressable key={name} testID={`setup-${name}`} style={styles.button}
+            accessibilityRole="button" onPress={() => changeMode(name)}>
+            <Text>{name}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text selectable={mode !== "nonselectable"} selectionColor="#ff9600"
+        testID="stock-paragraph" style={styles.paragraph}
+        onTextLayout={({ nativeEvent }) => record("lines", { lines: nativeEvent.lines })}
+        {...touch("paragraph")}>
+        {paragraph}
+      </Text>
+      <View testID="ordinary-surface" style={styles.surface} {...touch("surface")}>
+        <Text pointerEvents="none">Ordinary surface</Text>
+      </View>
+      <TextInput testID="readonly-control" multiline editable={false} showSoftInputOnFocus={false}
+        defaultValue={paragraph} selectionColor="#ff9600" style={styles.readonly}
+        onSelectionChange={({ nativeEvent }) => record("range", { id: "readonly-control", ...nativeEvent.selection })} />
+      <TextInput testID="editable-control" defaultValue="alpha bravo charlie delta"
+        showSoftInputOnFocus={false} selectionColor="#ff9600" style={styles.editable}
+        onSelectionChange={({ nativeEvent }) => record("range", { id: "editable-control", ...nativeEvent.selection })} />
+    </>
+  );
+}
+
+export default function App() {
+  const [{ mode, trial }, setScene] = React.useState({ mode: "drawer", trial: 0 });
+  const record = (event, fields) => log(event, { mode, trial, ...fields });
+  function touch(scope) {
+    const phase = (name) => ({ nativeEvent }) => {
+      const { pageX: x, pageY: y, timestamp, target, identifier } = nativeEvent;
+      record("touch", { scope, phase: name, x, y, timestamp, target, identifier });
+    };
+    return {
+      onTouchStart: phase("start"),
+      onTouchEnd: phase("end"),
+      onTouchCancel: phase("cancel"),
+    };
+  }
+  React.useEffect(() => {
+    log("ready", {
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: Boolean(globalThis.nativeFabricUIManager), hermes: Boolean(globalThis.HermesInternal),
+    });
+  }, []);
+  const panel = <Panel mode={mode} trial={trial} record={record} touch={touch}
+    changeMode={(name) => setScene({ mode: name, trial: trial + 1 })} />;
+  return (
+    <PortalHost testID="portal-host" style={styles.host}>
+      {mode === "drawer" ? (
+        <Drawer.Root key={trial} open swipeDirection="down" onOpenChange={(open, details) => {
+          record("open-change", { open, reason: details.reason });
+          if (!open) details.cancel();
+        }}>
+          <Drawer.Portal>
+            <Drawer.Backdrop testID="backdrop" render={(props, state) => {
+              record("backdrop", { progress: state.swipeProgress });
+              return <View {...props} />;
+            }} />
+            <Drawer.Viewport testID="viewport" {...touch("viewport")}>
+              <Drawer.Popup initialFocus={false} testID="panel" style={styles.panel}
+                {...touch("popup")} render={(props, state) => {
+                  const transform = StyleSheet.flatten(props.style)?.transform;
+                  const y = transform?.find(({ translateY }) => translateY != null)?.translateY ?? 0;
+                  record("popup", { y, swiping: state.swiping, open: state.open });
+                  return <View {...props} />;
+                }}>
+                <Drawer.Content>{panel}</Drawer.Content>
+              </Drawer.Popup>
+            </Drawer.Viewport>
+          </Drawer.Portal>
+        </Drawer.Root>
+      ) : <View key={trial} testID="panel" style={styles.panel}>{panel}</View>}
+    </PortalHost>
+  );
+}
+
+const mono = { fontFamily: "Menlo", fontSize: 20, color: "#172024" };
+const styles = StyleSheet.create({
+  host: { flex: 1, backgroundColor: "#e7eaeb" },
+  panel: { position: "absolute", left: 0, right: 0, bottom: 0, height: 445,
+    paddingHorizontal: 18, backgroundColor: "#fff" },
+  controls: { flexDirection: "row", alignItems: "center", gap: 10, height: 39 },
+  button: { padding: 8, backgroundColor: "#e5edf3" },
+  paragraph: { ...mono, lineHeight: 30 },
+  surface: { height: 54, marginTop: 12, paddingHorizontal: 12, justifyContent: "center", backgroundColor: "#d5e5ea" },
+  readonly: { ...mono, marginTop: 12, height: 95, borderWidth: 1, borderColor: "#7f979c", padding: 3 },
+  editable: { ...mono, marginTop: 12, height: 44, borderWidth: 1, borderColor: "#7f979c", padding: 4 },
+});
