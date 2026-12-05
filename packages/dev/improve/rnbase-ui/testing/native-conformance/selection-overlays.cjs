@@ -2963,7 +2963,7 @@ const tooltipRemainingCoverage = {
   },
   "tooltip/root/TooltipRoot.detached-triggers.test.tsx": {
     "<Tooltip.Root /> › handle-backed root ownership › keeps a default-open root open while a detached trigger migrates after the initial commit":
-      "An already committed native detached trigger migrates from its inert handle store to the default-open owner without an open-change request. The unwrapped browser root scheduling and its console checks are outside the renderer.",
+      "The retained iPhone also verifies the root-first same-commit case. Fabric migrated onto the original trigger before the first sampled microtask and kept the trigger, popup and handle open through 240 ms with zero close requests. The rollback closed the missing-trigger control. The original ReactDOM scheduling and console checks remain unobserved.",
     "<Tooltip.Root /> › multiple detached triggers › should close when focusing a disabled trigger while another trigger is open":
       "Delivered blur and focus across native hosts in the same handle close the tooltip without opening the disabled trigger. Physical focus eligibility and native related-target delivery remain unverified.",
   },

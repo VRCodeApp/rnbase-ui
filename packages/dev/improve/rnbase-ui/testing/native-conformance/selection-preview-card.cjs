@@ -68,7 +68,7 @@ const residuals = {
   },
   [detached]: {
     "keeps a default-open root open while a detached trigger migrates after the initial commit":
-      "The native renderer flushes mount effects in act. The browser fixture's outside-act microtask and passive-subscription interleaving is unverified.",
+      "On the retained iPhone, a root-first Fabric commit migrated onto the original detached trigger before the first sampled microtask. The trigger, popup and handle stayed open through the 240 ms checkpoint with zero close requests. The rollback closed the missing-trigger control. The original ReactDOM microtask and passive-subscription order remains unobserved.",
     "should open again after escape when focusing another trigger":
       "The renderer delivers Escape and focus notifications and verifies active trigger and popup state. OS focus and hardware Escape delivery are unverified.",
     "opens immediately when entering trigger B during trigger A close transition":

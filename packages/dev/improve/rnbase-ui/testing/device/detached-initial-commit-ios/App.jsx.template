@@ -1,0 +1,230 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { PreviewCard } from "@rnbase-ui/react/preview-card";
+import { Tooltip } from "@rnbase-ui/react/tooltip";
+
+const scenarios = ["open", "closed", "missing", "remove"];
+const cases = [
+  ...scenarios.map((scenario) => ({ family: "preview-card", scenario, parts: PreviewCard })),
+  ...scenarios.map((scenario) => ({ family: "tooltip", scenario, parts: Tooltip })),
+];
+
+function record(event, value) {
+  console.log("DETACHED_COMMIT_IOS " + JSON.stringify({ event, value }));
+}
+
+function RootWitness({ sample }) {
+  React.useLayoutEffect(() => {
+    sample("root-subtree-layout");
+  }, [sample]);
+  return null;
+}
+
+function Lane({ family, scenario, parts: Parts, remove }) {
+  const mode = family + "-" + scenario;
+  const [handle] = React.useState(() => Parts.createHandle());
+  const [witness] = React.useState(() => {
+    const tokens = new WeakMap();
+    let nextToken = 0;
+    return {
+      changes: [],
+      trigger: null,
+      popup: null,
+      triggerState: null,
+      popupState: null,
+      token(value) {
+        if (!value) return null;
+        if (!tokens.has(value)) tokens.set(value, ++nextToken);
+        return tokens.get(value);
+      },
+    };
+  });
+
+  const sample = React.useCallback(
+    (point, rendered = undefined) => {
+      // The private store is read-only diagnostic evidence alongside the public handle and refs.
+      const store = handle.store;
+      const bounds = (host) => {
+        if (!host?.isConnected) return null;
+        const rect = host.getBoundingClientRect();
+        return [rect.x, rect.y, rect.width, rect.height];
+      };
+      const observed = (host) =>
+        host
+          ? {
+              token: witness.token(host),
+              nativeTag: rendered ? null : findNodeHandle(host),
+              connected: host.isConnected,
+              bounds: point === "settled" || point === "removal-settled" ? bounds(host) : null,
+            }
+          : null;
+      record("sample", {
+        mode,
+        point,
+        rendered,
+        handleOpen: handle.isOpen,
+        storeToken: witness.token(store),
+        activeId: store?.state.activeTriggerId ?? null,
+        registeredToken: witness.token(store?.context.triggerElements.getById("trigger")),
+        activeToken: witness.token(store?.state.activeTriggerElement),
+        trigger: observed(witness.trigger),
+        popup: observed(witness.popup),
+        triggerState: witness.triggerState,
+        popupState: witness.popupState,
+        changes: witness.changes.length,
+      });
+    },
+    [handle, mode, witness],
+  );
+
+  const triggerRef = React.useCallback(
+    (host) => {
+      witness.trigger = host;
+      sample(host ? "trigger-ref" : "trigger-detach");
+    },
+    [sample, witness],
+  );
+  const popupRef = React.useCallback(
+    (host) => {
+      witness.popup = host;
+      sample(host ? "popup-ref" : "popup-detach");
+    },
+    [sample, witness],
+  );
+
+  React.useLayoutEffect(() => {
+    sample("scene-layout");
+    queueMicrotask(() => sample("layout-microtask"));
+    let following;
+    const task = setTimeout(() => {
+      sample("task-1");
+      following = setTimeout(() => sample("task-2"), 0);
+    }, 0);
+    const frame = requestAnimationFrame(() => sample("frame"));
+    const settled = setTimeout(() => sample("settled"), 240);
+    return () => {
+      clearTimeout(task);
+      clearTimeout(following);
+      clearTimeout(settled);
+      cancelAnimationFrame(frame);
+    };
+  }, [sample]);
+
+  React.useEffect(() => {
+    sample("scene-passive");
+    queueMicrotask(() => sample("passive-microtask"));
+  }, [sample]);
+
+  React.useLayoutEffect(() => {
+    if (!remove) return;
+    sample("removal-layout");
+    const timer = setTimeout(() => sample("removal-settled"), 240);
+    return () => clearTimeout(timer);
+  }, [remove, sample]);
+
+  return (
+    <>
+      <Parts.Root
+        handle={handle}
+        defaultOpen={scenario !== "closed"}
+        defaultTriggerId="trigger"
+        onOpenChange={(open, details) => {
+          witness.changes.push(open);
+          record("change", { mode, open, reason: details.reason });
+          sample("on-open-change");
+        }}
+      >
+        <RootWitness sample={sample} />
+        <Parts.Portal>
+          <Parts.Positioner>
+            <Parts.Popup
+              ref={popupRef}
+              testID="popup"
+              style={(state) => {
+                const rendered = { open: state.open, transition: state.transitionStatus ?? null };
+                witness.popupState = rendered;
+                sample("popup-style", rendered);
+                return styles.popup;
+              }}
+            >
+              Content
+            </Parts.Popup>
+          </Parts.Positioner>
+        </Parts.Portal>
+      </Parts.Root>
+      {scenario !== "missing" && !remove && (
+        <Parts.Trigger
+          {...(family === "preview-card" && { href: "#" })}
+          handle={handle}
+          id="trigger"
+          testID="trigger"
+          ref={triggerRef}
+          style={(state) => {
+            const rendered = { open: state.open };
+            witness.triggerState = rendered;
+            sample("trigger-style", rendered);
+            return styles.trigger;
+          }}
+        >
+          Trigger
+        </Parts.Trigger>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(-1);
+  const [removed, setRemoved] = React.useState(false);
+  const current = cases[index];
+  const name = current ? current.family + "-" + current.scenario : "Ready";
+  React.useEffect(() => {
+    record("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return (
+    <PortalHost style={styles.screen}>
+      <Text testID="mode" style={styles.heading}>
+        {name}
+      </Text>
+      <Pressable
+        testID="next"
+        style={styles.next}
+        onPress={() =>
+          setTimeout(() => {
+            setRemoved(false);
+            setIndex((previous) => Math.min(previous + 1, cases.length - 1));
+          }, 0)
+        }
+      >
+        <Text>Next case</Text>
+      </Pressable>
+      {current?.scenario === "remove" && (
+        <Pressable testID="remove" style={styles.remove} onPress={() => setRemoved(true)}>
+          <Text>Remove trigger</Text>
+        </Pressable>
+      )}
+      {current && <Lane key={name} {...current} remove={removed} />}
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  heading: { position: "absolute", left: 36, top: 90 },
+  next: { position: "absolute", left: 240, top: 80, padding: 10, backgroundColor: "#eee" },
+  remove: { position: "absolute", left: 240, top: 128, padding: 10, backgroundColor: "#eee" },
+  trigger: {
+    position: "absolute",
+    left: 72,
+    top: 300,
+    width: 120,
+    height: 42,
+    backgroundColor: "#eee",
+  },
+  popup: { padding: 12, backgroundColor: "#e4e9b0" },
+});
