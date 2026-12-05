@@ -6,7 +6,7 @@ export default definePatch({
     const { edits, from, after, property, pair, method } = createSelectsEdits(root, file);
     after(
       from("../internals/itemEquality"),
-      "\nimport { nativePopupItemMetadata } from '../utils/popups/interactions/nativePopupItemMetadata.native';",
+      "\nimport { nativePopupClosePressType, nativePopupItemMetadata } from '../utils/popups/interactions/nativePopupItemMetadata.native';",
     );
     after(
       property("highlightedItem"),
@@ -49,7 +49,9 @@ export default definePatch({
       method("prepareOpenChange").field("body").replace(`{
     const keyboardActivation = isNativeKeyboardActivation(eventDetails.event) ||
       (eventDetails.reason === REASONS.triggerPress &&
-        nativePopupTriggerPressType.get(eventDetails.event) === 'keyboard');
+        nativePopupTriggerPressType.get(eventDetails.event) === 'keyboard') ||
+      (eventDetails.reason === REASONS.itemPress &&
+        nativePopupClosePressType.get(eventDetails.event) === 'keyboard');
     const accessibilityActivation = eventDetails.reason === REASONS.triggerPress &&
       (eventDetails.event as (Event & { actionName?: string }) | undefined)?.actionName === 'activate';
     const keyboardPress = keyboardActivation &&

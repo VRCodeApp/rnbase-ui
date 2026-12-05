@@ -1393,15 +1393,41 @@ for (const [path, titles] of Object.entries({
 
 const selectPopupInstantPath = "select/popup/SelectPopup.test.tsx";
 const selectPopupInstantCases = [
-  'is "dismiss" when Escape closes the popup',
-  'is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup',
-  'is "click" when a keyboard press on an item closes the popup',
-  "is absent when a mouse press on an item closes the popup",
-  "is removed when a controlled `open` reopens the popup after a dismissal",
+  {
+    name: 'is "dismiss" when Escape closes the popup',
+    line: 1824,
+    observation:
+      'Escape release closes the focused popup and the first closed render reports "dismiss".',
+  },
+  {
+    name: 'is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup',
+    control: true,
+  },
+  {
+    name: 'is "click" when a keyboard press on an item closes the popup',
+    line: 1848,
+    observation:
+      'ArrowDown focuses the original option. Stock Enter release selects it once and the first closed render reports "click".',
+  },
+  {
+    name: "is absent when a mouse press on an item closes the popup",
+    line: 1864,
+    observation:
+      "A primary mouse release hits the original option and selects it once. The first closed render reports no instant type.",
+  },
+  {
+    name: "is removed when a controlled `open` reopens the popup after a dismissal",
+    line: 1904,
+    observation:
+      'An accepted Escape close hides the popup and reports "dismiss". An external primary mouse click reopens it with focus and clears the instant type on the first open render.',
+  },
   'controlled `open` prop › stays "dismiss" when the parent accepts an Escape close',
   "controlled `open` prop › is removed when the prop closes a popup that a keyboard press opened",
   "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
-].map((title) => `<Select.Popup /> › data-instant › ${title}`);
+].map((test) => {
+  const { name, ...evidence } = typeof test === "string" ? { name: test } : test;
+  return { title: `<Select.Popup /> › data-instant › ${name}`, ...evidence };
+});
 
 const comboboxPopupInstantCases = [
   'is "dismiss" when Escape closes the popup',
@@ -2344,7 +2370,7 @@ const dedicatedCases = {
     ],
   },
   [selectPopupInstantPath]: {
-    "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases,
+    "select-popup-lifecycle.native.test.tsx": selectPopupInstantCases.map(({ title }) => title),
   },
   "combobox/chip/ComboboxChip.test.tsx": {
     "combobox-editor-mounts.native.test.tsx": Object.keys(
@@ -3885,18 +3911,33 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
   }
 }
 behaviorResiduals.push(
-  ...selectPopupInstantCases.flatMap((title, index) => {
-    if (index === 1) return [];
-    return [
-      {
-        file: `src/${selectPopupInstantPath}`,
-        title,
-        remaining:
-          index < 5
-            ? "The renderer verifies the instant state and callback sequence with native host events. Platform popup focus after the mouse interaction still needs device verification."
-            : "The renderer verifies the native ending phase through public transition state and consumer-requested retention. The browser case observes this phase during a CSS keyframe animation.",
-      },
-    ];
+  ...selectPopupInstantCases.flatMap(({ title, line, observation, control }) => {
+    if (control) return [];
+    const file = `src/${selectPopupInstantPath}`;
+    return line
+      ? [
+          {
+            file,
+            title,
+            line,
+            remaining: `The Android API 35 window's primary mouse click focuses the shown popup. ${observation} Literal HTML data-open and data-instant, browser focus and event ordering, installed Fabric transport, physical input and iOS remain outside the replay.`,
+            platformEvidence: {
+              platform: "android-jvm-api-35",
+              status: "passed",
+              nativeFile: "select-focus-window.native.test.tsx",
+              receipt: "android-focus-scope/select-popup-instant-observations.json",
+              scene: `popup-${line}`,
+            },
+          },
+        ]
+      : [
+          {
+            file,
+            title,
+            remaining:
+              "The renderer verifies the native ending phase through public transition state and consumer-requested retention. The browser case observes this phase during a CSS keyframe animation.",
+          },
+        ];
   }),
 );
 behaviorResiduals.push(

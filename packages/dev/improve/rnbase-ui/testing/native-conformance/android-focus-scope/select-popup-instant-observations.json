@@ -1,0 +1,541 @@
+{
+  "testedParent": "556198aee97650eed1697637b35da8b5bcb3a979",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "packages/react/src/select/popup/SelectPopup.test.tsx",
+  "upstreamBlob": "0ad1a03ba2be971aaf267e53d2ec513c789966e6",
+  "declarations": {
+    "popup-1824": {
+      "line": 1824,
+      "status": "dedicated-partial"
+    },
+    "popup-1835": {
+      "line": 1835,
+      "status": "dedicated"
+    },
+    "popup-1848": {
+      "line": 1848,
+      "status": "dedicated-partial"
+    },
+    "popup-1864": {
+      "line": 1864,
+      "status": "dedicated-partial"
+    },
+    "popup-1904": {
+      "line": 1904,
+      "status": "dedicated-partial"
+    }
+  },
+  "runtime": {
+    "platform": "android-jvm-api-35",
+    "reactNative": "0.88.1"
+  },
+  "archives": {
+    "pick": {
+      "react": "1f7f8b95a141a5cfd88cc4777437d7fb632b1fcfbd9907e1d362a0efac6c3f90",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired": {
+      "react": "ac324257218c502f89c26c3ac53031bb280643f11d218983bc9a8608376f0377",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "no-item-binding": {
+      "react": "ba0d076ab8cbdd06ee7b3fde140c97f48e77b7521e5266c8ef702404902d4468",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "mutation": {
+    "member": "package/dist/native/select/store.native.js",
+    "change": "Skip the Select store's native close press type lookup for an item press."
+  },
+  "columns": {
+    "checkpoint": [
+      "focusView",
+      "focusTag",
+      "focusJavaIdentity",
+      "triggerExpanded",
+      "triggerFabricText"
+    ],
+    "shownPopup": ["tag", "javaIdentity", "stockClass", "shown"],
+    "inputCheckpoint": [
+      "action",
+      "keyOrTarget",
+      "focusBeforeAction",
+      "viewAfterAction",
+      "observedLifecycleCount"
+    ],
+    "pointer": ["target", "hit", "androidAction", "source", "buttons", "windowX", "windowY"],
+    "lifecycle": ["index", "kind", "openOrValue", "reasonOrInstant", "transition"]
+  },
+  "profiles": {
+    "stock": {
+      "results": {
+        "original": {
+          "passed": 4,
+          "failed": 2,
+          "failedScenes": ["popup-49", "popup-1848"]
+        },
+        "repaired": {
+          "passed": 22,
+          "failed": 1,
+          "failedScenes": ["popup-49"]
+        },
+        "no-focus": {
+          "passed": 1,
+          "failed": 1,
+          "failedScenes": ["popup-1864"]
+        },
+        "scope": {
+          "passed": 6,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "no-binding": {
+          "passed": 6,
+          "failed": 1,
+          "failedScenes": ["popup-1848"]
+        }
+      },
+      "repairedScenes": {
+        "popup-1824": {
+          "title": "<Select.Popup /> › data-instant › is \"dismiss\" when Escape closes the popup",
+          "openCheckpoint": ["popup", 614, 1216336902, true, ""],
+          "shownPopup": [614, 1216336902, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "Escape", "popup", "popup", 7],
+            ["key-up", "Escape", "popup", "popup", 12]
+          ],
+          "lastCheckpoint": ["trigger", 586, 156891591, false, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "open", false, "escape-key", null],
+            [8, "popup", false, "dismiss", null],
+            [9, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "valueChanges": []
+        },
+        "popup-1835": {
+          "title": "<Select.Popup /> › data-instant › is \"click\" on the popup and the positioner when a keyboard press on the trigger opens the popup",
+          "openCheckpoint": ["a", 652, 604269003, true, ""],
+          "shownPopup": [662, 1809041728, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["focus", "trigger", -1, "trigger", 2],
+            ["key-down", "Enter", "trigger", "trigger", 2],
+            ["key-up", "Enter", "trigger", "trigger", 9]
+          ],
+          "lastCheckpoint": ["a", 652, 604269003, true, ""],
+          "pointer": [],
+          "lifecycle": [
+            [2, "open", true, "trigger-press", null],
+            [3, "popup", true, "click", "starting"],
+            [4, "complete", true, null, null]
+          ],
+          "openChanges": [[true, "trigger-press"]],
+          "valueChanges": []
+        },
+        "popup-1848": {
+          "title": "<Select.Popup /> › data-instant › is \"click\" when a keyboard press on an item closes the popup",
+          "openCheckpoint": ["popup", 714, 741507038, true, ""],
+          "shownPopup": [714, 741507038, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "ArrowDown", "popup", "popup", 9],
+            ["key-up", "ArrowDown", "a", "a", 9],
+            ["key-down", "Enter", "a", "a", 9],
+            ["key-up", "Enter", "a", "a", 15]
+          ],
+          "lastCheckpoint": ["trigger", 686, 383407988, false, "a"],
+          "afterArrowDown": ["a", 704, 1143521768, true, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, "click", null],
+            [12, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "valueChanges": [["a", "item-press"]]
+        },
+        "popup-1864": {
+          "title": "<Select.Popup /> › data-instant › is absent when a mouse press on an item closes the popup",
+          "openCheckpoint": ["popup", 766, 1055336559, true, ""],
+          "shownPopup": [766, 1055336559, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["mouse-down", "a", "popup", -1, 7],
+            ["mouse-up", "a", -1, -1, 13]
+          ],
+          "lastCheckpoint": ["trigger", 738, 61296061, false, "a"],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24],
+            ["a", "a", "ACTION_DOWN", 8194, 1, 120, 264],
+            ["a", "a", "ACTION_UP", 8194, 0, 120, 264]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "value", "a", "item-press", null],
+            [8, "open", false, "item-press", null],
+            [9, "popup", false, null, null],
+            [10, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "valueChanges": [["a", "item-press"]]
+        },
+        "popup-1904": {
+          "title": "<Select.Popup /> › data-instant › is removed when a controlled `open` reopens the popup after a dismissal",
+          "openCheckpoint": ["popup", 818, 1995406600, true, ""],
+          "shownPopup": [818, 1995406600, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "Escape", "popup", "popup", 7],
+            ["key-up", "Escape", "popup", "popup", 12],
+            ["mouse-down", "external-open", "trigger", -1, 12],
+            ["mouse-up", "external-open", -1, -1, 18]
+          ],
+          "lastCheckpoint": ["popup", 818, 1995406600, true, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 72],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 72],
+            ["external-open", "external-open", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["external-open", "external-open", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "open", false, "escape-key", null],
+            [9, "complete", false, null, null],
+            [10, "popup", false, "dismiss", "ending"],
+            [12, "external-open", null, null, null],
+            [13, "popup", true, null, "starting"],
+            [14, "complete", true, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "valueChanges": []
+        }
+      },
+      "counterfactuals": {
+        "archiveBaseline": {
+          "firstClosedInstant": null,
+          "lastCheckpoint": ["trigger", 158, 1015122389, false, "a"],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, null, null],
+            [12, "complete", false, null, null]
+          ],
+          "values": [["a", "item-press"]]
+        },
+        "withoutItemBinding": {
+          "firstClosedInstant": null,
+          "lastCheckpoint": ["trigger", 156, 89328615, false, "a"],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, null, null],
+            [12, "complete", false, null, null]
+          ],
+          "values": [["a", "item-press"]]
+        },
+        "withoutPopupFocusCommand": {
+          "openCheckpoint": [-1, -1, 0, true, ""],
+          "popupShown": true,
+          "withheld": [
+            {
+              "tag": 60,
+              "name": "focusPopupView",
+              "args": [82]
+            }
+          ],
+          "lastCheckpoint": ["trigger", 54, 933157517, false, "a"],
+          "values": [["a", "item-press"]],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "value", "a", "item-press", null],
+            [8, "open", false, "item-press", null],
+            [9, "popup", false, null, null],
+            [10, "complete", false, null, null]
+          ]
+        }
+      }
+    },
+    "generic": {
+      "results": {
+        "original": {
+          "passed": 5,
+          "failed": 1,
+          "failedScenes": ["popup-1848"]
+        },
+        "repaired": {
+          "passed": 23,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "no-focus": {
+          "passed": 1,
+          "failed": 1,
+          "failedScenes": ["popup-1864"]
+        },
+        "scope": {
+          "passed": 6,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "no-binding": {
+          "passed": 6,
+          "failed": 1,
+          "failedScenes": ["popup-1848"]
+        }
+      },
+      "repairedScenes": {
+        "popup-1824": {
+          "title": "<Select.Popup /> › data-instant › is \"dismiss\" when Escape closes the popup",
+          "openCheckpoint": ["popup", 614, 1800322465, true, ""],
+          "shownPopup": [614, 1800322465, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "Escape", "popup", "popup", 7],
+            ["key-up", "Escape", "popup", "popup", 12]
+          ],
+          "lastCheckpoint": ["trigger", 586, 794063295, false, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "open", false, "escape-key", null],
+            [8, "popup", false, "dismiss", null],
+            [9, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "valueChanges": []
+        },
+        "popup-1835": {
+          "title": "<Select.Popup /> › data-instant › is \"click\" on the popup and the positioner when a keyboard press on the trigger opens the popup",
+          "openCheckpoint": ["a", 652, 519622767, true, ""],
+          "shownPopup": [662, 210458270, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["focus", "trigger", -1, "trigger", 2],
+            ["key-down", "Enter", "trigger", "trigger", 2],
+            ["key-up", "Enter", "trigger", "trigger", 9]
+          ],
+          "lastCheckpoint": ["a", 652, 519622767, true, ""],
+          "pointer": [],
+          "lifecycle": [
+            [2, "open", true, "trigger-press", null],
+            [3, "popup", true, "click", "starting"],
+            [4, "complete", true, null, null]
+          ],
+          "openChanges": [[true, "trigger-press"]],
+          "valueChanges": []
+        },
+        "popup-1848": {
+          "title": "<Select.Popup /> › data-instant › is \"click\" when a keyboard press on an item closes the popup",
+          "openCheckpoint": ["popup", 714, 1486258807, true, ""],
+          "shownPopup": [714, 1486258807, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "ArrowDown", "popup", "popup", 9],
+            ["key-up", "ArrowDown", "a", "a", 9],
+            ["key-down", "Enter", "a", "a", 9],
+            ["key-up", "Enter", "a", "a", 15]
+          ],
+          "lastCheckpoint": ["trigger", 686, 1232201688, false, "a"],
+          "afterArrowDown": ["a", 704, 1441107419, true, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, "click", null],
+            [12, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "valueChanges": [["a", "item-press"]]
+        },
+        "popup-1864": {
+          "title": "<Select.Popup /> › data-instant › is absent when a mouse press on an item closes the popup",
+          "openCheckpoint": ["popup", 766, 93176196, true, ""],
+          "shownPopup": [766, 93176196, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["mouse-down", "a", "popup", -1, 7],
+            ["mouse-up", "a", -1, -1, 13]
+          ],
+          "lastCheckpoint": ["trigger", 738, 1870480979, false, "a"],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 24],
+            ["a", "a", "ACTION_DOWN", 8194, 1, 120, 264],
+            ["a", "a", "ACTION_UP", 8194, 0, 120, 264]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "value", "a", "item-press", null],
+            [8, "open", false, "item-press", null],
+            [9, "popup", false, null, null],
+            [10, "complete", false, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "item-press"]
+          ],
+          "valueChanges": [["a", "item-press"]]
+        },
+        "popup-1904": {
+          "title": "<Select.Popup /> › data-instant › is removed when a controlled `open` reopens the popup after a dismissal",
+          "openCheckpoint": ["popup", 818, 1606828635, true, ""],
+          "shownPopup": [818, 1606828635, "ReactScrollView", true],
+          "inputCheckpoints": [
+            ["mouse-down", "trigger", -1, -1, 7],
+            ["mouse-up", "trigger", "popup", "popup", 7],
+            ["key-down", "Escape", "popup", "popup", 7],
+            ["key-up", "Escape", "popup", "popup", 12],
+            ["mouse-down", "external-open", "trigger", -1, 12],
+            ["mouse-up", "external-open", -1, -1, 18]
+          ],
+          "lastCheckpoint": ["popup", 818, 1606828635, true, ""],
+          "pointer": [
+            ["trigger", "trigger", "ACTION_DOWN", 8194, 1, 120, 72],
+            ["trigger", "trigger", "ACTION_UP", 8194, 0, 120, 72],
+            ["external-open", "external-open", "ACTION_DOWN", 8194, 1, 120, 24],
+            ["external-open", "external-open", "ACTION_UP", 8194, 0, 120, 24]
+          ],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "open", false, "escape-key", null],
+            [9, "complete", false, null, null],
+            [10, "popup", false, "dismiss", "ending"],
+            [12, "external-open", null, null, null],
+            [13, "popup", true, null, "starting"],
+            [14, "complete", true, null, null]
+          ],
+          "openChanges": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "valueChanges": []
+        }
+      },
+      "counterfactuals": {
+        "archiveBaseline": {
+          "firstClosedInstant": null,
+          "lastCheckpoint": ["trigger", 158, 1676594655, false, "a"],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, null, null],
+            [12, "complete", false, null, null]
+          ],
+          "values": [["a", "item-press"]]
+        },
+        "withoutItemBinding": {
+          "firstClosedInstant": null,
+          "lastCheckpoint": ["trigger", 156, 623587739, false, "a"],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [9, "value", "a", "item-press", null],
+            [10, "open", false, "item-press", null],
+            [11, "popup", false, null, null],
+            [12, "complete", false, null, null]
+          ],
+          "values": [["a", "item-press"]]
+        },
+        "withoutPopupFocusCommand": {
+          "openCheckpoint": [-1, -1, 0, true, ""],
+          "popupShown": true,
+          "withheld": [
+            {
+              "tag": 60,
+              "name": "focusPopupView",
+              "args": [82]
+            }
+          ],
+          "lastCheckpoint": ["trigger", 54, 1320774730, false, "a"],
+          "values": [["a", "item-press"]],
+          "lifecycle": [
+            [0, "open", true, "trigger-press", null],
+            [1, "popup", true, null, "starting"],
+            [2, "complete", true, null, null],
+            [7, "value", "a", "item-press", null],
+            [8, "open", false, "item-press", null],
+            [9, "popup", false, null, null],
+            [10, "complete", false, null, null]
+          ]
+        }
+      }
+    }
+  },
+  "remaining": [
+    "Literal HTML data-open and data-instant",
+    "Browser event ordering, focus and accessibility-tree behavior",
+    "Installed Fabric transport and physical input",
+    "iOS"
+  ]
+}

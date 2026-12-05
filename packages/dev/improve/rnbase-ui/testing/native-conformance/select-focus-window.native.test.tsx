@@ -158,6 +158,23 @@ const cases = [
     "popup-1734",
     "<Select.Popup /> › passes the keyboard close type of an item press to a finalFocus function",
   ],
+  ["popup-1824", '<Select.Popup /> › data-instant › is "dismiss" when Escape closes the popup'],
+  [
+    "popup-1835",
+    '<Select.Popup /> › data-instant › is "click" on the popup and the positioner when a keyboard press on the trigger opens the popup',
+  ],
+  [
+    "popup-1848",
+    '<Select.Popup /> › data-instant › is "click" when a keyboard press on an item closes the popup',
+  ],
+  [
+    "popup-1864",
+    "<Select.Popup /> › data-instant › is absent when a mouse press on an item closes the popup",
+  ],
+  [
+    "popup-1904",
+    "<Select.Popup /> › data-instant › is removed when a controlled `open` reopens the popup after a dismissal",
+  ],
   ["item-493", "<Select.Item /> › should focus the selected item upon opening the popup"],
   ["control-item-493-mouse", "reopens a selected option with a primary mouse press"],
   ["control-item-493-key", "reopens a selected option with Enter on the trigger"],
@@ -258,8 +275,97 @@ const callbacks = () => ({
   triggerState: {} as Partial<SelectTypes.Trigger.State>,
   fieldState: {} as Partial<FieldTypes.Root.State>,
   positionerSide: undefined as SelectTypes.Positioner.State["side"] | undefined,
+  positionerInstant: undefined as SelectTypes.Positioner.State["instant"],
+  lifecycle: [] as PopupLifecycle[],
   finalFocus: jest.fn(() => true as const),
 });
+
+type PopupLifecycle =
+  | { type: "popup"; open: boolean; instant: string | null; transition: string | null }
+  | { type: "open"; open: boolean; reason: string }
+  | { type: "complete"; open: boolean }
+  | { type: "value"; value: string | null; reason: string }
+  | { type: "external-open" };
+
+function popupInstantCase(id: string) {
+  return /^popup-(1824|1835|1848|1864|1904)$/.test(id);
+}
+
+function PopupInstant({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
+  const controlled = id === "popup-1904";
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {controlled && (
+          <Button
+            testID="external-open"
+            onClick={() => {
+              calls.lifecycle.push({ type: "external-open" });
+              setOpen(true);
+            }}
+          >
+            Open externally
+          </Button>
+        )}
+        <Select.Root
+          open={controlled ? open : undefined}
+          onOpenChange={(next, details) => {
+            calls.lifecycle.push({ type: "open", open: next, reason: details.reason });
+            calls.open(next, details);
+            if (controlled) setOpen(next);
+          }}
+          onValueChange={(value: string | null, details) => {
+            calls.lifecycle.push({ type: "value", value, reason: details.reason });
+            calls.value(value, details);
+          }}
+          onOpenChangeComplete={(next) => calls.lifecycle.push({ type: "complete", open: next })}
+        >
+          <Select.Trigger testID="trigger">
+            <Select.Value />
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner
+              testID="positioner"
+              alignItemWithTrigger={false}
+              className={(state) => {
+                calls.positionerInstant = state.instant;
+                return undefined;
+              }}
+            >
+              <Select.Popup
+                testID="popup"
+                className={(state) => {
+                  calls.lifecycle.push({
+                    type: "popup",
+                    open: state.open,
+                    instant: state.instant ?? null,
+                    transition: state.transitionStatus ?? null,
+                  });
+                  return undefined;
+                }}
+              >
+                {(controlled ? ["a"] : ["a", "b"]).map((value) => (
+                  <Select.Item
+                    key={value}
+                    value={value}
+                    testID={value}
+                    className={(state) => {
+                      calls.itemState.set(value, state);
+                      return undefined;
+                    }}
+                  >
+                    {value}
+                  </Select.Item>
+                ))}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+      </PortalHost>
+    </View>
+  );
+}
 
 function multipleAnchorCase(id: string) {
   return id === "root-6488" || id === "root-6529" || id.startsWith("control-multiple-");
@@ -284,7 +390,7 @@ function ControlledRemoval({ id, calls }: { id: string; calls: ReturnType<typeof
   }, [calls, options, value]);
   // The pinned fireEvent.click drives the setter without an outside press.
   // Keep the stock View click and exclude the PortalHost's native-only dismissal.
-  const scriptUpdate = (event: React.SyntheticEvent) => {
+  const scriptUpdate = (event: { preventDefault(): void }) => {
     if (!outsideClick) event.preventDefault();
   };
   const rows = options.map((option) => (
@@ -772,8 +878,9 @@ afterEach(async () => {
   const calls = callbacks();
   const multipleAnchor = multipleAnchorCase(id);
   const controlledRemoval = controlledRemovalCase(id);
-  const traceIdentities = multipleAnchor || controlledRemoval;
-  const traceMouse = multipleAnchor || id.includes("item-956");
+  const popupInstant = popupInstantCase(id);
+  const traceIdentities = multipleAnchor || controlledRemoval || popupInstant;
+  const traceMouse = multipleAnchor || popupInstant || id.includes("item-956");
   const observedIds = controlledRemoval
     ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
     : ["trigger", "popup", "a", "b", "c", "d"];
@@ -824,7 +931,19 @@ afterEach(async () => {
         if (tag !== undefined) observedTags.add(tag);
       }
     }
-    const applied = id === "control-withhold-focus" ? [] : nativeCommands;
+    const withheldPopupTag =
+      popupInstant && process.env.RNBASE_SELECT_INSTANT_WITHHOLD_MOUSE_FOCUS === "1"
+        ? find("popup")?.tag
+        : undefined;
+    const withheld = nativeCommands.filter(
+      ({ tag, args }) =>
+        withheldPopupTag !== undefined &&
+        (tag === withheldPopupTag || args[0] === withheldPopupTag),
+    );
+    const applied =
+      id === "control-withhold-focus"
+        ? []
+        : nativeCommands.filter((command) => !withheld.includes(command));
     write(prefix + "-send", {
       tree,
       commands: applied,
@@ -878,6 +997,12 @@ afterEach(async () => {
         detachedTags: Object.entries(frame.observedHosts ?? {})
           .filter(([, host]) => !host.attached)
           .map(([tag]) => Number(tag)),
+      }),
+      ...(popupInstant && {
+        triggerText: hostText(find("trigger")),
+        open: find("trigger")?.props?.accessibilityState?.expanded === true,
+        lifecycleCount: calls.lifecycle.length,
+        withheld,
       }),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
@@ -936,9 +1061,9 @@ afterEach(async () => {
     return { down, up, after: await packet() };
   }
   async function click(testID: string) {
-    await packet("mouse-down", testID);
+    const down = await packet("mouse-down", testID);
     const release = await packet("mouse-up", testID);
-    return { ...(await packet()), release };
+    return { ...(await packet()), down, release };
   }
   const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded;
   const highlighted = (value: string) =>
@@ -961,7 +1086,9 @@ afterEach(async () => {
     traceSelectFieldFocus: tracedField,
   });
   try {
-    const tree = controlledRemoval ? (
+    const tree = popupInstant ? (
+      <PopupInstant id={id} calls={calls} />
+    ) : controlledRemoval ? (
       <ControlledRemoval id={id} calls={calls} />
     ) : (
       <Fixture id={id} calls={calls} />
@@ -969,7 +1096,118 @@ afterEach(async () => {
     await React.act(async () => fabric.renderer.render(tree, surface, null, true));
     await packet();
 
-    if (controlledRemoval) {
+    if (popupInstant) {
+      const firstOpenRender = (start: number) =>
+        calls.lifecycle.slice(start).find((event) => event.type === "popup" && event.open);
+      const mouse = async (target: string) => {
+        const frames = await click(target);
+        check(() => {
+          expect(frames.down.hit).toBe(target);
+          expect(frames.release.hit).toBe(target);
+          expect(frames.down.mouseInput?.map(({ action, buttons }) => [action, buttons])).toEqual([
+            ["ACTION_DOWN", 1],
+          ]);
+          expect(
+            frames.release.mouseInput?.map(({ action, buttons }) => [action, buttons]),
+          ).toEqual([["ACTION_UP", 0]]);
+        });
+        return frames;
+      };
+      if (id === "popup-1835") {
+        expectFocus(await packet("focus", "trigger"), "trigger");
+        const openedWithKey = await key("Enter");
+        expectFocus(openedWithKey.after, "a");
+        check(() => {
+          expect(openedWithKey.after.open).toBe(true);
+          expect(firstOpenRender(0)).toMatchObject({ instant: "click" });
+          expect(calls.positionerInstant).toBe("click");
+          expect(opened()).toEqual([[true, "trigger-press"]]);
+        });
+      } else {
+        const firstOpen = await mouse("trigger");
+        expectFocus(firstOpen, "popup");
+        check(() => {
+          expect(firstOpen.open).toBe(true);
+          expect(firstOpen.observedHosts?.popup).toMatchObject({
+            attached: true,
+            shown: true,
+            identity: firstOpen.focusIdentity,
+            tag: firstOpen.focusTag,
+            nativeClass: "ReactScrollView",
+          });
+          expect(firstOpenRender(0)).toMatchObject({ instant: null });
+          expect(opened()).toEqual([[true, "trigger-press"]]);
+        });
+        if (id === "popup-1848") expectFocus((await key("ArrowDown")).after, "a");
+        const beforeClose = calls.lifecycle.length;
+        const closing =
+          id === "popup-1864"
+            ? await mouse("a")
+            : await key(id === "popup-1848" ? "Enter" : "Escape");
+        const selecting = id === "popup-1848" || id === "popup-1864";
+        const reason = selecting ? "item-press" : "escape-key";
+        const instant = id === "popup-1848" ? "click" : selecting ? null : "dismiss";
+        const release = "up" in closing ? closing.up : closing.release;
+        check(() => {
+          expect(closing.down.before).toBe(id === "popup-1848" ? "a" : "popup");
+          expect(closing.down.open).toBe(true);
+          expect(closing.down.lifecycleCount).toBe(beforeClose);
+          expect(release.open).toBe(false);
+          if (id === "popup-1848") {
+            expect(release.events.filter(({ type }) => type === "topClick")).toEqual([
+              expect.objectContaining({ target: "a", pointerType: undefined }),
+            ]);
+          }
+        });
+        const updates = calls.lifecycle.slice(beforeClose);
+        const request = updates.findIndex((event) => event.type === "open" && !event.open);
+        const render = updates.findIndex((event) => event.type === "popup" && !event.open);
+        const complete = updates.findIndex((event) => event.type === "complete" && !event.open);
+        check(() => expect(updates[render]).toMatchObject({ instant }));
+        check(() => {
+          expect(request).toBeGreaterThanOrEqual(0);
+          expect(render).toBeGreaterThan(request);
+          expect(complete).toBeGreaterThan(request);
+          if (id !== "popup-1904") expect(complete).toBeGreaterThan(render);
+          expect(opened()).toEqual([
+            [true, "trigger-press"],
+            [false, reason],
+          ]);
+          expect(values()).toEqual(selecting ? ["a"] : []);
+          if (selecting) {
+            expect(updates[0]).toEqual({ type: "value", value: "a", reason });
+            expect(calls.value.mock.calls[0]?.[1].event).toBe(calls.open.mock.calls[1]?.[1].event);
+          }
+        });
+        const closed = "after" in closing ? closing.after : closing;
+        check(() => {
+          expect(closed.open).toBe(false);
+          expect(closed.triggerText).toBe(selecting ? "a" : "");
+        });
+        expectFocus(closed, "trigger");
+        if (id === "popup-1904") {
+          check(() => expect(closed.observedHosts?.popup?.shown ?? false).toBe(false));
+          const reopening = calls.lifecycle.length;
+          const reopened = await mouse("external-open");
+          expectFocus(reopened, "popup");
+          check(() => {
+            expect(reopened.open).toBe(true);
+            expect(reopened.observedHosts?.popup).toMatchObject({ attached: true, shown: true });
+            expect(firstOpenRender(reopening)).toMatchObject({ instant: null });
+            expect(calls.lifecycle[reopening]).toEqual({ type: "external-open" });
+            expect(opened()).toEqual([
+              [true, "trigger-press"],
+              [false, "escape-key"],
+            ]);
+            expect(calls.lifecycle.filter(({ type }) => type === "complete")).toEqual([
+              { type: "complete", open: true },
+              { type: "complete", open: false },
+              { type: "complete", open: true },
+            ]);
+          });
+        }
+      }
+    } else if (controlledRemoval) {
       const activate = async (id: string) => {
         const click = await packet("activate", id);
         check(() =>
@@ -1774,6 +2012,7 @@ afterEach(async () => {
         updates: calls.update.mock.calls,
         controlledCommits: calls.controlledCommit.mock.calls,
       }),
+      ...(popupInstant && { lifecycle: calls.lifecycle }),
     });
   }
   expect(failures).toEqual([]);
