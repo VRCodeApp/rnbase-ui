@@ -1822,6 +1822,12 @@ importers:
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/root/PreviewCardRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/preview-card/store/PreviewCardStore.ts:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.overlays':
@@ -2375,6 +2381,12 @@ importers:
         version: link:../../../../../../../_lib/patch
 
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/toolbar/root/ToolbarRoot.tsx:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/tooltip/root/TooltipRoot.tsx:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
         specifier: workspace:*

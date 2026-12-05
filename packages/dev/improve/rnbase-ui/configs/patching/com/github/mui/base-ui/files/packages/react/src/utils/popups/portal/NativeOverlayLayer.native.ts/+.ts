@@ -20,13 +20,23 @@ interface Layer {
   store: PopupInteractionStore;
   parent?: PopupInteractionStore | undefined;
   inheritPortalHost?: boolean | undefined;
+  hoverEscape?: boolean | undefined;
   escape: (event?: KeyboardEvent) => "blocked" | "dismissed" | "bubble";
   outside: (event: MouseEvent | TouchEvent, modalBoundary: boolean) => boolean;
   outsideMousePhase?: () => "click" | "pointerdown";
   dismissOnTouchDrag?: boolean | undefined;
 }
 
-const layers = new Map<PopupInteractionStore, Layer>();
+type RegisteredLayer = Layer & { hoverEscapeId?: number | undefined };
+
+const layers = new Map<PopupInteractionStore, RegisteredLayer>();
+const dismissalListeners = new Set<() => void>();
+let nextHoverEscapeId = 0;
+
+export function subscribeToNativeDismissalLayer(listener: () => void) {
+  dismissalListeners.add(listener);
+  return () => { dismissalListeners.delete(listener); };
+}
 const hardwareEscapeHandlers = new WeakMap<PopupInteractionStore, React.KeyboardEventHandler>();
 const outsideTouches = new WeakSet<MouseEvent | TouchEvent>();
 let subscription: ReturnType<typeof BackHandler.addEventListener> | undefined;
@@ -166,12 +176,17 @@ export function nativeOverlayDescendantContains(
 export function registerNativeOverlay(layer: Layer) {
   const { store } = layer;
   const { events } = store.context;
-  layers.set(store, layer);
+  const registration: RegisteredLayer = {
+    ...layer,
+    hoverEscapeId: layer.hoverEscape ? ++nextHoverEscapeId : undefined,
+  };
+  layers.set(store, registration);
+  dismissalListeners.forEach((listener) => listener());
   // A close and reopen can be batched without unregistering the layer.
   // Give the next gesture a new identity while preserving registration order.
   function resetTouchOwnership(details: { open: boolean }) {
     if (!details.open) {
-      layers.set(store, { ...layer });
+      layers.set(store, { ...registration });
     }
   }
   events.on("openChange", resetTouchOwnership);
@@ -179,6 +194,7 @@ export function registerNativeOverlay(layer: Layer) {
   return () => {
     events.off("openChange", resetTouchOwnership);
     layers.delete(store);
+    dismissalListeners.forEach((listener) => listener());
     if (!layers.size) {
       subscription?.remove();
       subscription = undefined;

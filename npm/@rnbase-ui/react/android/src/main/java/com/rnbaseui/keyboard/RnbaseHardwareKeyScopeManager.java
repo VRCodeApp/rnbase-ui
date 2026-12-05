@@ -76,6 +76,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).popupTrigger = trigger;
   }
 
+  @ReactProp(name = "hoverEscapeId")
+  public void setHoverEscapeId(ReactViewGroup view, int id) {
+    ((RnbaseHardwareKeyScope) view).setHoverEscapeId(id);
+  }
+
   @ReactProp(name = "filterTrigger")
   public void setFilterTrigger(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).filterTrigger = enabled;

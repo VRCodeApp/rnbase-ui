@@ -177,6 +177,10 @@ test {
         systemProperty 'rnbase.popupFinalFocusExchange', file(providers.gradleProperty('popupFinalFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('hoverPopupEscapeExchange').isPresent()) {
+        systemProperty 'rnbase.hoverPopupEscapeExchange', file(providers.gradleProperty('hoverPopupEscapeExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('popupInitialFocusExchange').isPresent()) {
         systemProperty 'rnbase.popupInitialFocusExchange', file(providers.gradleProperty('popupInitialFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }

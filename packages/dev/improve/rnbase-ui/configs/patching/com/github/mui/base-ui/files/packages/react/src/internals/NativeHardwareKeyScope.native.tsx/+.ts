@@ -148,6 +148,7 @@ interface ScopeProps extends ViewProps {
   sliderThumb?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   popupTrigger?: boolean | undefined;
+  hoverEscapeId?: number | undefined;
   filterTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
@@ -820,8 +821,9 @@ const styles = StyleSheet.create({
 /** Uses the PortalHost's existing outer View as the bounded keyboard scope. */
 export function NativeToastKeyboardHost({
   toastShortcutsEnabled,
+  hoverEscapeId,
   ...props
-}: ViewProps & { toastShortcutsEnabled: boolean }) {
+}: ViewProps & { toastShortcutsEnabled: boolean; hoverEscapeId?: number | undefined }) {
   const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const focusPopupView = React.useCallback((target: HTMLElement) => {
     const host = currentHost.current;
@@ -963,6 +965,7 @@ export function NativeToastKeyboardHost({
           {...props}
           ref={currentHost}
           keyBindings={none}
+          hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
           popupViewFocus={popupViewFocusCommands != null || undefined}
           toastViewports={toastViewports}
           popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}

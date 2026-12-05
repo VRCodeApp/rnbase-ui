@@ -37,6 +37,7 @@ export type { UseDismissProps } from "./useDismiss.ts";
 
 type NativeDismissProps = UseDismissProps & {
   backdropOnly?: boolean | undefined;
+  hoverEscape?: boolean | undefined;
   inheritPortalHost?: boolean | undefined;
   dismissOnTouchDrag?: boolean | undefined;
 };`,
@@ -73,6 +74,7 @@ type NativeDismissProps = UseDismissProps & {
     referencePress,
     bubbles,
     backdropOnly,
+    hoverEscape,
     inheritPortalHost,
     dismissOnTouchDrag,
   } = props;`,
@@ -118,10 +120,10 @@ const outsideMousePhase = useStableCallback((): "click" | "pointerdown" => {
 
 React.useLayoutEffect(() => {
     if (enabled && open) {
-      return registerNativeOverlay({ store, parent, escape, outside, outsideMousePhase, inheritPortalHost, dismissOnTouchDrag });
+      return registerNativeOverlay({ store, parent, escape, outside, outsideMousePhase, hoverEscape, inheritPortalHost, dismissOnTouchDrag });
     }
     return undefined;
-  }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, parent, store]);
+  }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, hoverEscape, parent, store]);
 
 const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     dismissNativeKeyboardEscape(event, isScopedNativeHardwareKey(event.nativeEvent) ? store : undefined);

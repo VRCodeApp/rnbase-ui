@@ -77,6 +77,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.filterListFocusExchange", true);
   }
 
+  @Test public void dispatchHoverPopupEscapeInTheActivity() throws Exception {
+    runExchange("rnbase.hoverPopupEscapeExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
   @Test public void dispatchPopupInitialFocusInputInTheActivity() throws Exception {
     runExchange("rnbase.popupInitialFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }

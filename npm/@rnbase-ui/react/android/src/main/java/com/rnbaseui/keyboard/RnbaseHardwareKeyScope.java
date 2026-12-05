@@ -64,6 +64,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final SparseLongArray composingEscapes = new SparseLongArray();
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
+  private int hoverEscapeId;
+  private int hoverEscapeDevice;
+  private long hoverEscapeDown = -1;
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
   final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
@@ -405,6 +408,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
     toastKeyboard.attach();
+    if (hoverEscapeId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      NoFocusHoverEscape.attach(this);
+    }
     popoverFocus.attach();
   }
 
@@ -413,6 +419,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     popoverFocus.detach();
     excludedFromTab.remove(this);
     toastKeyboard.detach();
+    if (hoverEscapeId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      NoFocusHoverEscape.detach(this);
+    }
+    hoverEscapeDown = -1;
     dialogKeyboard.reset();
     menuKeyboard.reset();
     popoverKeyboard.reset();
@@ -425,6 +435,55 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     composingEscapes.clear();
     pressed.clear();
     super.onDetachedFromWindow();
+  }
+
+  void setHoverEscapeId(int id) {
+    if (hoverEscapeId == id) return;
+    if (isAttachedToWindow() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      if (hoverEscapeId == 0) NoFocusHoverEscape.attach(this);
+      if (id == 0) NoFocusHoverEscape.detach(this);
+    }
+    hoverEscapeId = id;
+    hoverEscapeDown = -1;
+  }
+
+  private boolean handleHoverEscape(KeyEvent event, View focused) {
+    if (hoverEscapeId == 0 || !hasWindowFocus() || event.getKeyCode() != KeyEvent.KEYCODE_ESCAPE
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0
+        || focused instanceof EditText
+        || (focused != null && ReactNativeFeatureFlags.enableKeyEvents())) return false;
+    boolean tracked = hoverEscapeDevice == event.getDeviceId()
+        && hoverEscapeDown == event.getDownTime();
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      hoverEscapeDown = -1;
+      if (event.isCanceled()) return true;
+      View target = focused == null ? this : focused;
+      // Start at the actual target so public handlers can veto on the React event path.
+      WritableMap data = viewKeyPayload(event, target, "Escape");
+      data.putInt("rnbaseHoverEscape", hoverEscapeId);
+      return emitOnView(target, "topKeyDown", data);
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || !event.hasNoModifiers()
+        || (event.getRepeatCount() != 0 && !tracked)) return false;
+    hoverEscapeDevice = event.getDeviceId();
+    hoverEscapeDown = event.getDownTime();
+    return true;
+  }
+
+  @android.annotation.TargetApi(Build.VERSION_CODES.P)
+  private static final class NoFocusHoverEscape {
+    private static final View.OnUnhandledKeyEventListener listener = (view, event) ->
+        view.getRootView().findFocus() == null
+            && ((RnbaseHardwareKeyScope) view).handleHoverEscape(event, null);
+
+    static void attach(RnbaseHardwareKeyScope host) {
+      host.addOnUnhandledKeyEventListener(listener);
+    }
+
+    static void detach(RnbaseHardwareKeyScope host) {
+      host.removeOnUnhandledKeyEventListener(listener);
+    }
   }
 
   private final ViewTreeObserver.OnGlobalLayoutListener connectInput = this::connectInput;
@@ -798,7 +857,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         }
       }
       if (parent == this) {
-        return false;
+        return handleHoverEscape(event, focused);
       }
     }
     return false;

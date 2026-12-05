@@ -34,12 +34,14 @@ import {
 } from "../focus/NativeOverlayFocusContext.native";
 import type { PopupInteractionStore } from "../types";
 import {
+  dismissNativeKeyboardEscape,
   dismissNativeOutside,
   getNativeDismissalLayer,
   getNativeDismissalStore,
   nativeOverlayDescendantContains,
   nativeOverlayOwnsStore,
   registerNativeMouseScope,
+  subscribeToNativeDismissalLayer,
 } from "./NativeOverlayLayer.native";
 
 const TAP_DISTANCE = 8;
@@ -411,6 +413,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onFocusCapture,
     onBlurCapture,
     onKeyDownCapture,
+    onKeyDown,
     onPointerDownCapture,
     onPointerDown,
     onPointerUpCapture,
@@ -489,6 +492,21 @@ export const PortalHost = React.forwardRef(function PortalHost(
     const hosted = destination.snapshot();
     // An inline overlay shares the portal entry of its nearest hosted ancestor.
     return getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
+  }
+
+  const hoverEscapeId = React.useSyncExternalStore(
+    subscribeToNativeDismissalLayer,
+    () => hostedLayer()?.hoverEscapeId,
+  );
+
+  function handleKeyDown(event: KeyDownEvent) {
+    onKeyDown?.(event);
+    const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & { rnbaseHoverEscape?: number };
+    if (native.rnbaseHoverEscape == null) return;
+    const layer = hostedLayer();
+    if (layer?.hoverEscapeId === native.rnbaseHoverEscape) {
+      dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, layer.store);
+    }
   }
 
   function handlePointerDownCapture(event: PointerEvent) {
@@ -745,6 +763,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
         {...props}
         {...focusEvents}
         toastShortcutsEnabled={openModal < 0}
+        hoverEscapeId={hoverEscapeId}
+        onKeyDown={handleKeyDown}
         style={[styles.root, style]}
         onPointerDownCapture={handlePointerDownCapture}
         onPointerDown={handlePointerDown}
