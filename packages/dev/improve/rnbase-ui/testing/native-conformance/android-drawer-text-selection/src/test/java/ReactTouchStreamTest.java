@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.os.SystemClock;
 import android.view.Choreographer.FrameCallback;
 import android.view.InputDevice;
+import android.view.InputEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,6 +25,7 @@ import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.text.ReactTextViewManager;
 import com.facebook.react.views.textinput.ReactTextInputManager;
+import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
@@ -40,6 +42,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi",
@@ -98,7 +101,9 @@ public class ReactTouchStreamTest {
         }
         mount(root, request.getJSONObject("tree"), 0, 0, 0);
         root.takeEvents();
-        var response = request.has("scrollTag") ? scrollFrame(root, request) : dispatch(root, request);
+        var capture = request.optJSONObject("capture");
+        var response = capture != null ? captureFrame(root, capture)
+            : request.has("scrollTag") ? scrollFrame(root, request) : dispatch(root, request);
         var name = "response-" + step;
         var temporary = directory.resolve(name + ".tmp");
         Files.writeString(temporary, response.toString());
@@ -106,6 +111,100 @@ public class ReactTouchStreamTest {
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
+    }
+  }
+
+  private JSONObject captureFrame(ReactInputTestRoot root, JSONObject probe) throws Exception {
+    var target = (ReactViewGroup) views.get(probe.getInt("target"));
+    var peer = views.get(probe.getInt("peer"));
+    assertTrue(target.isAttachedToWindow());
+    assertTrue(root.hasWindowFocus());
+    var viewRoot = ReflectionHelpers.callInstanceMethod(root, "getViewRootImpl");
+    var notices = new JSONArray();
+    var observer = new View(context) {
+      @Override public void onPointerCaptureChange(boolean captured) {
+        super.onPointerCaptureChange(captured);
+        notices.put(captured);
+      }
+    };
+    observer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    target.addView(observer);
+    boolean before = target.hasPointerCapture();
+    var input = new JSONArray();
+    String phase = probe.getString("phase");
+    try {
+      switch (phase) {
+        case "focus" -> {
+          var editor = (ReactEditText) views.get(probe.getInt("editor"));
+          editor.setShowSoftInputOnFocus(false);
+          inputManager.receiveCommand(editor, "focus", new JavaOnlyArray());
+        }
+        case "request" -> target.requestPointerCapture();
+        case "release" -> target.releasePointerCapture();
+        case "model-grant", "model-loss" ->
+          // Inject the asynchronous window notification without claiming a system grant.
+          ReflectionHelpers.callInstanceMethod(viewRoot, "dispatchPointerCaptureChanged",
+              ClassParameter.from(boolean.class, phase.equals("model-grant")));
+        case "relative-mouse", "relative-trackpad" ->
+          capturedMotion(root, viewRoot, input, phase.equals("relative-trackpad"), probe.getInt("buttons"));
+        default -> throw new IllegalArgumentException(phase);
+      }
+      DrawerSelectionTest.idle(phase.equals("request") || phase.equals("release") ? 0 : 16);
+      var focus = root.findFocus();
+      var result = new JSONObject()
+          .put("phase", phase)
+          .put("target", target.getId())
+          .put("targetClass", target.getClass().getSimpleName())
+          .put("focus", focus == null ? View.NO_ID : focus.getId())
+          .put("inputChannel", ReflectionHelpers.callInstanceMethod(viewRoot, "getInputToken") != null)
+          .put("before", before)
+          .put("targetCapture", target.hasPointerCapture())
+          .put("peerCapture", peer.hasPointerCapture())
+          .put("notices", notices)
+          .put("capturedInput", input);
+      return new JSONObject().put("capture", result).put("events", root.takeEvents());
+    } finally {
+      target.removeView(observer);
+    }
+  }
+
+  private static void capturedMotion(ReactInputTestRoot root, Object viewRoot, JSONArray input,
+      boolean trackpad, int buttons) throws Exception {
+    var focused = root.findFocus();
+    assertTrue("captured motion needs a focused native host", focused != null && focused != root);
+    var properties = new MotionEvent.PointerProperties();
+    properties.id = 1;
+    properties.toolType = trackpad ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+    var coords = new MotionEvent.PointerCoords();
+    coords.x = trackpad ? 73 : 9;
+    coords.y = trackpad ? 51 : -4;
+    if (trackpad) {
+      coords.setAxisValue(MotionEvent.AXIS_RELATIVE_X, 9);
+      coords.setAxisValue(MotionEvent.AXIS_RELATIVE_Y, -4);
+    }
+    int source = trackpad ? InputDevice.SOURCE_TOUCHPAD : InputDevice.SOURCE_MOUSE_RELATIVE;
+    long time = SystemClock.uptimeMillis();
+    var motion = MotionEvent.obtain(time, time, MotionEvent.ACTION_MOVE, 1,
+        new MotionEvent.PointerProperties[] {properties}, new MotionEvent.PointerCoords[] {coords},
+        0, buttons, 1, 1, 0, 0, source, 0);
+    focused.setOnCapturedPointerListener((view, event) -> {
+      try {
+        input.put(new JSONObject().put("target", view.getId()).put("source", event.getSource())
+            .put("tool", event.getToolType(0)).put("buttons", event.getButtonState())
+            .put("x", event.getX()).put("y", event.getY())
+            .put("relativeX", event.getAxisValue(MotionEvent.AXIS_RELATIVE_X))
+            .put("relativeY", event.getAxisValue(MotionEvent.AXIS_RELATIVE_Y)));
+      } catch (org.json.JSONException error) {
+        throw new AssertionError(error);
+      }
+      return false;
+    });
+    try {
+      ReflectionHelpers.callInstanceMethod(viewRoot, "dispatchInputEvent",
+          ClassParameter.from(InputEvent.class, motion));
+      DrawerSelectionTest.idle(16);
+    } finally {
+      focused.setOnCapturedPointerListener(null);
     }
   }
 

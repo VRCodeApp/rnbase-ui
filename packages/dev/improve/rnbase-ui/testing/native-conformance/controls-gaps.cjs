@@ -11,7 +11,7 @@ function gaps(file, titles, reason, status = "browser-only") {
 }
 
 const hiddenInput = "Requires the browser-only hidden HTML input and its native DOM events.";
-const pointerLock = "Requires the browser Pointer Lock API and a software cursor coupled to it.";
+const scrubCaptureReceipt = "See android-drawer-text-selection/number-field-capture.md.";
 const unported = "unported-behavior";
 
 const behaviorGaps = [
@@ -47,8 +47,15 @@ const behaviorGaps = [
   ),
   ...gaps(
     "number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
-    /handles pointer lock denial|does not render after a quick tap when pointer lock resolves later/,
-    pointerLock,
+    /handles pointer lock denial/,
+    "Requires a throwing Element.requestPointerLock spy and no cursor. An unacknowledged Android window capture request leaves the public absolute-pointer scrub and decorative cursor active until ordinary release. " +
+      scrubCaptureReceipt,
+  ),
+  ...gaps(
+    "number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.test.tsx",
+    /does not render after a quick tap when pointer lock resolves later/,
+    "Requires the delayed browser Pointer Lock promise and a window pointerup. A stock Android quick mouse click clears the cursor, and a later modeled window capture notice and relative packet leave it absent. " +
+      scrubCaptureReceipt,
   ),
   ...gaps(
     "number-field/scrub-area/NumberFieldScrubArea.gecko.test.tsx",
@@ -58,7 +65,8 @@ const behaviorGaps = [
   ...gaps(
     "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     /visual viewport scale.*pointer lock/,
-    pointerLock,
+    "Requires changing VisualViewport scale and removing the exact browser window listeners. A modeled Android capture loss produces no React Native lost-capture callback, and a subsequent stock pointer cancel clears the cursor and scrub state. " +
+      scrubCaptureReceipt,
   ),
   ...gaps(
     "number-field/utils/getViewportRect.test.ts",
