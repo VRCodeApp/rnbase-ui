@@ -68,6 +68,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbasePopoverKeyboard popoverKeyboard = new RnbasePopoverKeyboard();
   final RnbasePopoverFocus popoverFocus = new RnbasePopoverFocus(this);
   final RnbaseComboboxKeyboard comboboxKeyboard = new RnbaseComboboxKeyboard();
+  final RnbaseNavigationMenuKeyboard navigationMenuKeyboard = new RnbaseNavigationMenuKeyboard();
   private int inputTag;
   private boolean menuTrigger;
   boolean filterTrigger;
@@ -375,6 +376,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     menuKeyboard.reset();
     popoverKeyboard.reset();
     comboboxKeyboard.reset();
+    navigationMenuKeyboard.reset();
     stopLookingForInput();
     detachInput();
     pendingFocus = false;
@@ -589,7 +591,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   public boolean dispatchKeyEvent(KeyEvent event) {
-    return comboboxKeyboard.consumeContinuation(event) || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, false)
+    return comboboxKeyboard.consumeContinuation(event) || navigationMenuKeyboard.consumeContinuation(event)
+        || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, false)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
         || dialogKeyboard.handleTab(event) || handlePortalTab(event);
   }
@@ -618,6 +621,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (parent == this) break;
     }
     if (comboboxKeyboard.handleTab(event, this, focused)) return true;
+    if (navigationMenuKeyboard.handleTab(event, this, focused)) return true;
     return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy, destination) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
       data.putInt(legacy ? "popoverTabBinding" : "popupTabBinding", id);

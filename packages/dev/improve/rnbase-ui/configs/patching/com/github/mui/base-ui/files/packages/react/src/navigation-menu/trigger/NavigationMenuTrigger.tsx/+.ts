@@ -42,6 +42,8 @@ import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateM
         "import from ../root/NavigationMenuRootContext",
         `import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
 
+import { NativePopupViewFocusContext } from "../../internals/NativeHardwareKeyScope.native";
+
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
       module.replace(
@@ -111,9 +113,11 @@ const open = value === itemValue;
 
 const direction = useDirection();
 
+const focusPopupView = React.useContext(NativePopupViewFocusContext);
+
 const hovered = React.useRef(false);
 
-const pointerType = React.useRef<string | undefined>(undefined);
+const pressedPointer = React.useRef<React.PointerEvent["nativeEvent"] | null>(null);
 
 function updateHover(inside: boolean, event: React.SyntheticEvent) {
   if (hovered.current === inside || (inside && disabled)) {
@@ -228,12 +232,28 @@ const openContent = open
         },
         onPointerDown(event: React.PointerEvent) {
           cancelHoverPath();
-          pointerType.current = event.nativeEvent.pointerType;
+          pressedPointer.current = event.nativeEvent;
+        },
+        onPointerCancel(event: React.PointerEvent) {
+          if (pressedPointer.current?.pointerId === event.nativeEvent.pointerId) {
+            pressedPointer.current = null;
+          }
         },
         onClick(event: React.MouseEvent) {
           cancelHover();
-          const isTouch = pointerType.current === "touch";
-          pointerType.current = undefined;
+          const pressed = pressedPointer.current;
+          pressedPointer.current = null;
+          const source = event.nativeEvent as Partial<React.PointerEvent["nativeEvent"]> & {
+            identifier?: number;
+          };
+          // Stock Pressable activates from the responder release and ignores pointer-backed clicks.
+          const mouse = source.pointerType === "mouse" && source.button === 0 ||
+            (pressed?.pointerType === "mouse" && pressed.button === 0 && pressed.isPrimary &&
+              source.identifier === pressed.pointerId);
+          if (mouse && buttonRef.current && !isNativeEventPrevented(event)) {
+            focusPopupView?.(buttonRef.current);
+          }
+          const isTouch = pressed?.pointerType === "touch";
           if (
             open &&
             (!positionerElement || (!isTouch && hovered.current && shouldKeepHoverOpen(itemValue)))

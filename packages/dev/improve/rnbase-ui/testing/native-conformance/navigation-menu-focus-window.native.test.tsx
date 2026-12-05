@@ -27,6 +27,8 @@ jest.mock("react-native", () => {
       keyBindings: "Array",
       menuBindings: "Array",
       menuTrigger: "boolean",
+      navigationMenuTabBindings: "Array",
+      popupViewFocus: "boolean",
     },
   };
   const managers = Object.fromEntries(
@@ -68,7 +70,8 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, findNodeHandle } = require("react-native") as typeof import("react-native");
+const { View, Pressable, findNodeHandle } =
+  require("react-native") as typeof import("react-native");
 const { NavigationMenu } =
   require("@rnbase-ui/react/navigation-menu") as typeof import("@rnbase-ui/react/navigation-menu");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
@@ -98,6 +101,8 @@ const cases = [
   "control-no-outside-dismiss",
   "control-keyboard-escape",
   "control-keyboard-switch",
+  "control-opening-veto",
+  "control-tab-veto",
 ];
 type Id = (typeof cases)[number];
 type PublicHost = React.ComponentRef<typeof View>;
@@ -155,7 +160,8 @@ function Inline({ calls, level, deep }: { calls: Observations; level: number; de
 function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFirst: boolean }) {
   const removal = id === "list-77" || id === "control-geometric";
   const vertical = id === "list-29" || id === "trigger-167" || id === "control-ltr";
-  const single = vertical || id.startsWith("trigger-") || ["root-2031", "root-2436"].includes(id);
+  const arbitraryAction = id === "root-2436" || id === "control-tab-veto";
+  const single = vertical || id.startsWith("trigger-") || id === "root-2031" || arbitraryAction;
   const nested = id === "root-3295" || id === "root-3329";
   const holdExit = id === "root-2184";
   const items = removal
@@ -169,7 +175,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
     id,
   );
   const outsideAfter =
-    outsideBefore || ["root-2184", "root-2436", "control-no-outside-dismiss"].includes(id);
+    outsideBefore || holdExit || arbitraryAction || id === "control-no-outside-dismiss";
   // Keep the hover-open timer from racing the mounted mouse-down/up exchange.
   const hoverDelay = id === "root-1545" ? undefined : 5000;
   return (
@@ -186,6 +192,9 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
             onValueChange={(value, details) => {
               calls.values(value, details);
               if (holdExit && value === null) details.preventUnmountOnClose();
+              if (id === "control-opening-veto" || (id === "control-tab-veto" && value === null)) {
+                details.cancel();
+              }
             }}
           >
             <NavigationMenu.List
@@ -205,8 +214,8 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
                   </NavigationMenu.Trigger>
                   {!removal && id !== "list-29" && (
                     <NavigationMenu.Content testID={"content-" + value}>
-                      {id === "root-2436" ? (
-                        <Button {...hostProps(calls, "action")}>Action</Button>
+                      {arbitraryAction ? (
+                        <Pressable {...hostProps(calls, "action")} onPress={() => {}} />
                       ) : (
                         <>
                           <NavigationMenu.Link
@@ -254,6 +263,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
 }
 
 const exchange = process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE!;
+const mutation = process.env.RNBASE_NAVIGATION_FOCUS_MUTATION;
 const selected = cases.filter((id) =>
   new RegExp(process.env.RNBASE_NAVIGATION_FOCUS_FILTER ?? ".").test(id),
 );
@@ -277,6 +287,16 @@ type Frame = {
   triggerBounds?: [number, number, number, number];
   closeShown: boolean;
   events: NativeEvent[];
+  mouseInput: {
+    action: string;
+    x: number;
+    y: number;
+    deviceId: number;
+    pointerId: number;
+    source: number;
+    downTime: number;
+    buttons: number;
+  }[];
 };
 
 const hosts = new Set(["RCTView", "RnbaseHardwareKeyScope", "RnbaseDisabledFocusRegistration"]);
@@ -298,6 +318,8 @@ const properties = new Set([
   "keyBindings",
   "menuBindings",
   "menuTrigger",
+  "navigationMenuTabBindings",
+  "popupViewFocus",
   "onClick",
   "onPointerDown",
   "onPointerDownCapture",
@@ -307,7 +329,13 @@ const properties = new Set([
   "onPointerLeave",
   "onPointerMove",
 ]);
-const focusCommands = new Set(["focus", "blur", "focusTarget", "focusMenuTarget"]);
+const focusCommands = new Set([
+  "focus",
+  "blur",
+  "focusTarget",
+  "focusMenuTarget",
+  "focusPopupView",
+]);
 
 function write(name: string, value: unknown) {
   const file = join(exchange, name + ".json");
@@ -324,21 +352,6 @@ async function read(name: string, timeout: number): Promise<Frame> {
   if (!existsSync(file)) throw new Error("Android did not respond to " + name);
   return JSON.parse(readFileSync(file, "utf8"));
 }
-
-const knownResiduals: Record<string, string[]> = {
-  "root-1492": ["click-opens"],
-  "root-1520": ["click-opens", "click-keeps-trigger-focus", "outside-click-focuses-outside"],
-  "root-1567": ["click-opens", "tab-1", "tab-2"],
-  "root-1725": [
-    "click-opens",
-    "first-opens-once",
-    "right-focuses-second-trigger",
-    "second-opens-once",
-  ],
-  "root-2184": ["outside-focus-during-exit"],
-  "root-2436": ["tab-1", "tab-2"],
-  "control-no-outside-dismiss": ["focus-outside-on-closed-menu"],
-};
 
 beforeAll(() => write("scenarios", { ids: selected }));
 afterEach(async () => {
@@ -381,7 +394,11 @@ test.each(selected)("%s", async (id) => {
         tag: node.tag,
         name: node.name,
         props: Object.fromEntries(
-          Object.entries(node.props ?? {}).filter(([prop]) => properties.has(prop)),
+          Object.entries(node.props ?? {}).filter(
+            ([prop]) =>
+              properties.has(prop) &&
+              !(mutation === "drop-tab-binding" && prop === "navigationMenuTabBindings"),
+          ),
         ),
         children: node.children.filter((child) => hosts.has(child.name)).map(project),
       };
@@ -393,7 +410,12 @@ test.each(selected)("%s", async (id) => {
     fabric.dispatchCommand.mockClear();
     write(prefix + "-send", {
       tree,
-      commands: id === "control-geometric" && step > 2 ? [] : commands,
+      commands:
+        id === "control-geometric" && step > 2
+          ? []
+          : commands.filter(
+              ({ name }) => !(mutation === "drop-mouse-focus" && name === "focusPopupView"),
+            ),
       action,
       target: testID ? find(testID)?.tag : undefined,
       key,
@@ -422,6 +444,7 @@ test.each(selected)("%s", async (id) => {
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
       contentShown: frame.closeShown,
+      mouseInput: frame.mouseInput,
       events: frame.events.map(({ tag, type, payload }) => ({ target: name(tag), type, payload })),
       commands: commands.map(({ tag, name: command, args }) => ({
         target: name(tag),
@@ -456,9 +479,37 @@ test.each(selected)("%s", async (id) => {
     return { down, up, after: await packet() };
   }
   async function click(testID: string) {
-    await packet("mouse-down", testID);
+    const down = await packet("mouse-down", testID);
     const up = await packet("mouse-up", testID);
-    return { up, after: await packet() };
+    check("mouse-identity-and-position-" + testID, () => {
+      const [hover, press] = down.mouseInput;
+      const [release] = up.mouseInput;
+      expect(hover).toMatchObject({ action: "ACTION_HOVER_MOVE", buttons: 0 });
+      expect(press).toMatchObject({ ...hover, action: "ACTION_DOWN", buttons: 1 });
+      expect(release).toEqual({ ...hover, action: "ACTION_UP" });
+      for (const [frame, type, input] of [
+        [down, "topPointerDown", press],
+        [up, "topPointerUp", release],
+      ] as const) {
+        expect(frame.events).toContainEqual(
+          expect.objectContaining({
+            type,
+            target: testID,
+            payload: expect.objectContaining({
+              pointerType: "mouse",
+              pointerId: input!.pointerId,
+              buttons: input!.buttons,
+              screenX: input!.x,
+              screenY: input!.y,
+            }),
+          }),
+        );
+      }
+      expect(up.events).not.toContainEqual(
+        expect.objectContaining({ target: testID, type: "topPointerLeave" }),
+      );
+    });
+    return { down, up, after: await packet() };
   }
   const expanded = (item = "1") => find("trigger-" + item)?.props?.accessibilityState?.expanded;
   const open = (label: string, visible: boolean) =>
@@ -470,6 +521,8 @@ test.each(selected)("%s", async (id) => {
   write(id + "-plan", {
     navigationReplay: true,
     reverseNavigationList: id === "control-geometric",
+    omitMouseHover: mutation === "omit-hover",
+    hoverPointerId: mutation === "other-hover-pointer" ? 1 : 0,
   });
   try {
     await render();
@@ -572,7 +625,17 @@ test.each(selected)("%s", async (id) => {
         expect(expanded()).toBe(false);
         expect(find("popup")).toBeDefined();
       });
-      expectFocus("outside-focus-during-exit", (await click("outside")).after, "outside");
+      const outside = await click("outside");
+      check("real-trigger-blur-and-outside-activation-during-exit", () => {
+        expect(outside.down.events).toContainEqual(
+          expect.objectContaining({ target: "trigger-1", type: "topBlur" }),
+        );
+        expect(outside.after.focus).toBe(-1);
+        expect(calls.outside).toHaveBeenCalledTimes(1);
+        expect(calls.values.mock.calls.map(([value, details]) => [value, details.reason])).toEqual([
+          [null, "imperative-action"],
+        ]);
+      });
       check("outside-press-preserves-retention", () => {
         expect(find("popup")).toBeDefined();
         expect(calls.complete).not.toHaveBeenCalledWith(false);
@@ -584,22 +647,33 @@ test.each(selected)("%s", async (id) => {
         expect(calls.complete.mock.calls.filter(([value]) => !value)).toEqual([[false]]);
       });
     } else if (id === "control-no-outside-dismiss") {
-      expectFocus("focus-outside-on-closed-menu", (await click("outside")).after, "outside");
+      const outside = await click("outside");
+      check("stock-button-leaves-input-focus-empty", () => expect(outside.after.focus).toBe(-1));
       check("closed-menu-emits-no-dismissal", () => {
         expect(calls.outside).toHaveBeenCalledTimes(1);
         expect(calls.values).not.toHaveBeenCalled();
       });
+    } else if (id === "control-opening-veto") {
+      await click("trigger-1");
+      open("vetoed-click-stays-closed", false);
+      check("one-vetoed-open", () =>
+        expect(calls.values.mock.calls.map(([value, details]) => [value, details.reason])).toEqual([
+          ["1", "trigger-press"],
+        ]),
+      );
     } else {
-      expectFocus("initial-trigger-focus", await focus("trigger-1"), "trigger-1");
-      const clicked = [
+      const keyboardOpening = [
         "root-2436",
         "root-3295",
         "root-3329",
         "control-keyboard-escape",
         "control-keyboard-switch",
-      ].includes(id)
-        ? await key("Enter")
-        : await click("trigger-1");
+        "control-tab-veto",
+      ].includes(id);
+      if (keyboardOpening || id === "root-1567") {
+        expectFocus("initial-trigger-focus", await focus("trigger-1"), "trigger-1");
+      }
+      const clicked = keyboardOpening ? await key("Enter") : await click("trigger-1");
       open("click-opens", true);
       check("stock-click-on-trigger", () =>
         expect(clicked.up.events).toContainEqual(
@@ -614,9 +688,32 @@ test.each(selected)("%s", async (id) => {
         }
       } else if (id === "root-1520") {
         expectFocus("click-keeps-trigger-focus", clicked.after, "trigger-1");
-        expectFocus("outside-click-focuses-outside", (await click("outside")).after, "outside");
+        const outside = await click("outside");
+        check("outside-click-leaves-input-focus-empty", () => expect(outside.after.focus).toBe(-1));
         open("outside-click-closes", false);
         check("outside-activated-once", () => expect(calls.outside).toHaveBeenCalledTimes(1));
+        check("outside-press-closes-once", () =>
+          expect(
+            calls.values.mock.calls.map(([value, details]) => [value, details.reason]),
+          ).toEqual([
+            ["1", "trigger-press"],
+            [null, "outside-press"],
+          ]),
+        );
+      } else if (id === "control-tab-veto") {
+        expectFocus("tab-enters-action", (await key("Tab")).after, "action");
+        expectFocus("shift-tab-returns-to-trigger", (await key("Shift+Tab")).after, "trigger-1");
+        expectFocus("tab-reenters-action", (await key("Tab")).after, "action");
+        expectFocus("veto-preserves-tab-destination", (await key("Tab")).after, "outside");
+        open("veto-preserves-open-panel", true);
+        check("one-vetoed-focus-out", () =>
+          expect(
+            calls.values.mock.calls.map(([value, details]) => [value, details.reason]),
+          ).toEqual([
+            ["1", "trigger-press"],
+            [null, "focus-out"],
+          ]),
+        );
       } else if (id === "root-1567" || id === "root-2436") {
         const order =
           id === "root-1567"
@@ -624,8 +721,17 @@ test.each(selected)("%s", async (id) => {
             : ["action", "outside"];
         for (const [index, destination] of order.entries()) {
           expectFocus("tab-" + (index + 1), (await key("Tab")).after, destination);
+          if (index < order.length - 1) open("inside-tab-keeps-open-" + (index + 1), true);
         }
         open("tab-out-closes", false);
+        check("focus-out-closes-once", () =>
+          expect(
+            calls.values.mock.calls.map(([value, details]) => [value, details.reason]),
+          ).toEqual([
+            ["1", "trigger-press"],
+            [null, "focus-out"],
+          ]),
+        );
       } else if (id === "root-1725" || id === "control-keyboard-switch") {
         check("first-opens-once", () =>
           expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1"]),
@@ -667,8 +773,7 @@ test.each(selected)("%s", async (id) => {
     write(id + "-result", { results, trace });
   }
 
-  const failing = Object.keys(results).filter((name) => !results[name]!.passed);
-  const expected =
-    process.env.RNBASE_NAVIGATION_ASSERT_ORIGINALS === "1" ? [] : (knownResiduals[id] ?? []);
-  expect(failing).toEqual(expected);
+  expect(
+    Object.fromEntries(Object.entries(results).filter(([, result]) => !result.passed)),
+  ).toEqual({});
 });

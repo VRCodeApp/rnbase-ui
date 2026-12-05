@@ -119,6 +119,17 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     }
   }
 
+  @ReactProp(name = "navigationMenuTabBindings")
+  public void setNavigationMenuTabBindings(ReactViewGroup view, ReadableArray bindings) {
+    RnbaseNavigationMenuKeyboard keyboard = ((RnbaseHardwareKeyScope) view).navigationMenuKeyboard;
+    keyboard.clearBindings();
+    if (bindings == null) return;
+    for (int index = 0; index < bindings.size(); index++) {
+      ReadableMap binding = bindings.getMap(index);
+      keyboard.bind(binding.getInt("triggerTag"), binding.getInt("popupTag"));
+    }
+  }
+
   @ReactProp(name = "dialogKeyboardMode")
   public void setDialogKeyboardMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).dialogKeyboard.setMode(mode);

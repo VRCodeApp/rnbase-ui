@@ -136,6 +136,7 @@ public class PopupFinalFocusTest {
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       int packets = scenario.optInt("packets", Integer.MAX_VALUE);
       long mouseDown = 0;
+      PointF mousePosition = null;
       KeyEvent keyDown = null;
       long keyDownTime = 0;
       long shiftDown = 0;
@@ -172,22 +173,37 @@ public class PopupFinalFocusTest {
         View before = decor.findFocus();
         View target = root.findViewById(command.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
+        JSONArray mouseInput = new JSONArray();
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
           if (target != null) {
             int phase = action.equals("mouse-down") ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
-            if (phase == MotionEvent.ACTION_DOWN) mouseDown = SystemClock.uptimeMillis();
-            hit = mouse(window, root, target, phase, mouseDown);
+            PointF point = centerInWindow(target);
+            if (phase == MotionEvent.ACTION_DOWN) {
+              mouseDown = SystemClock.uptimeMillis();
+              if (navigationReplay) {
+                mousePosition = point;
+                if (!scenario.optBoolean("omitMouseHover")) {
+                  mouse(window, root, point, MotionEvent.ACTION_HOVER_MOVE, mouseDown, mouseInput,
+                      scenario.optInt("hoverPointerId"));
+                }
+              }
+            } else if (navigationReplay && mousePosition != null) {
+              point = mousePosition;
+            }
+            hit = mouse(window, root, point, phase, mouseDown, mouseInput, 0);
           }
         } else if (action.equals("hover") || action.equals("mouse-hover")) {
           if (target != null && target.isShown()) {
-            hit = mouse(window, root, target, MotionEvent.ACTION_HOVER_MOVE, SystemClock.uptimeMillis());
+            hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
+                SystemClock.uptimeMillis(), mouseInput, 0);
           }
         } else if (action.equals("focus")) {
           if (target != null) target.requestFocus();
         } else if (action.equals("key-down")) {
           long time = SystemClock.uptimeMillis();
-          keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(command.getString("key")),
-              0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+          String key = command.getString("key");
+          keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(key),
+              0, key.equals("Shift+Tab") ? KeyEvent.META_SHIFT_ON : 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
           dispatch(window, keyDown);
         } else if (action.equals("key-up")) {
           assertTrue(id + " key release has a matching press", keyDown != null);
@@ -232,6 +248,7 @@ public class PopupFinalFocusTest {
             .put("visibleTags", visibleTags(root, command.optJSONArray("observeTags")))
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
+        if (navigationReplay) result.put("mouseInput", mouseInput);
         if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);
           if (focused != null) {
@@ -288,7 +305,7 @@ public class PopupFinalFocusTest {
 
   private static int keyCode(String key) {
     return switch (key) {
-      case "Tab" -> KeyEvent.KEYCODE_TAB;
+      case "Tab", "Shift+Tab" -> KeyEvent.KEYCODE_TAB;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
       case " " -> KeyEvent.KEYCODE_SPACE;
       case "PageDown" -> KeyEvent.KEYCODE_PAGE_DOWN;
@@ -401,28 +418,34 @@ public class PopupFinalFocusTest {
     return records;
   }
 
-  private static int mouse(Object window, ReactRootView root, View target, int action, long downTime) {
-    PointF point = centerInWindow(target);
-    int[] origin = new int[2];
-    root.getLocationInWindow(origin);
-    int hit = TouchTargetHelper.findTargetTagForTouch(point.x - origin[0], point.y - origin[1], root);
-    pointer(window, point, action, downTime, MotionEvent.TOOL_TYPE_MOUSE);
-    return hit;
-  }
-
-  static void pointer(Object window, View target, int action, long downTime, int toolType) {
-    pointer(window, centerInWindow(target), action, downTime, toolType);
-  }
-
   private static PointF centerInWindow(View target) {
     int[] location = new int[2];
     target.getLocationInWindow(location);
     return new PointF(location[0] + target.getWidth() / 2f, location[1] + target.getHeight() / 2f);
   }
 
-  private static void pointer(Object window, PointF point, int action, long downTime, int toolType) {
+  private static int mouse(Object window, ReactRootView root, PointF point, int action,
+      long downTime, JSONArray input, int pointerId) throws Exception {
+    int[] origin = new int[2];
+    root.getLocationInWindow(origin);
+    int hit = TouchTargetHelper.findTargetTagForTouch(point.x - origin[0], point.y - origin[1], root);
+    MotionEvent event = pointerEvent(point, action, downTime, MotionEvent.TOOL_TYPE_MOUSE, pointerId);
+    input.put(new JSONObject().put("action", MotionEvent.actionToString(action))
+        .put("x", event.getX()).put("y", event.getY()).put("deviceId", event.getDeviceId())
+        .put("pointerId", event.getPointerId(0)).put("buttons", event.getButtonState())
+        .put("source", event.getSource()).put("downTime", event.getDownTime()));
+    dispatch(window, event);
+    return hit;
+  }
+
+  static void pointer(Object window, View target, int action, long downTime, int toolType) {
+    dispatch(window, pointerEvent(centerInWindow(target), action, downTime, toolType, 0));
+  }
+
+  private static MotionEvent pointerEvent(PointF point, int action, long downTime, int toolType,
+      int pointerId) {
     var pointer = new MotionEvent.PointerProperties();
-    pointer.id = 0;
+    pointer.id = pointerId;
     pointer.toolType = toolType;
     var coords = new MotionEvent.PointerCoords();
     coords.x = point.x;
@@ -431,10 +454,9 @@ public class PopupFinalFocusTest {
     boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
     int buttons = mouse && action == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;
     long time = SystemClock.uptimeMillis();
-    MotionEvent event = MotionEvent.obtain(downTime, time, action, 1,
+    return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{pointer}, new MotionEvent.PointerCoords[]{coords},
         0, buttons, 1, 1, 0, 0, mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN, 0);
-    dispatch(window, event);
   }
 
   private static void dispatch(Object window, InputEvent event) {

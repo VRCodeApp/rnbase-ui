@@ -118,6 +118,12 @@ export const NativeComboboxTabContext = React.createContext<
   ((binding: ComboboxTabBinding) => () => void) | null
 >(null);
 
+type NavigationMenuTabBinding = Pick<PopoverTabBinding, "popupTag" | "triggerTag">;
+
+export const NativeNavigationMenuTabContext = React.createContext<
+  ((binding: NavigationMenuTabBinding) => () => void) | null
+>(null);
+
 export const NativeToastKeyboardContext = React.createContext<{
   update: (entry: ToastViewportRegistration) => void;
   remove: (tag: number) => void;
@@ -131,6 +137,7 @@ interface ScopeProps extends ViewProps {
   popupViewFocus?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
+  navigationMenuTabBindings?: readonly NavigationMenuTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
@@ -184,6 +191,7 @@ const controlledPopupTabCommands = scopeProps?.controlledPopupTabBindings != nul
     }>({ supportedCommands: ["focusControlledPopupTabTarget"] })
   : null;
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
+const hasNativeNavigationMenuTab = scopeProps?.navigationMenuTabBindings != null;
 const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
 const popoverFocusCommands = scopeProps?.popoverFocusTag != null
   ? codegenNativeCommands<{
@@ -774,6 +782,11 @@ export function NativeToastKeyboardHost({
     setComboboxTabBindings((bindings) => [...bindings, binding]);
     return () => setComboboxTabBindings((bindings) => bindings.filter((entry) => entry !== binding));
   }, []);
+  const [navigationMenuTabBindings, setNavigationMenuTabBindings] = React.useState<NavigationMenuTabBinding[]>([]);
+  const registerNavigationMenuTab = React.useCallback((binding: NavigationMenuTabBinding) => {
+    setNavigationMenuTabBindings((bindings) => [...bindings, binding]);
+    return () => setNavigationMenuTabBindings((bindings) => bindings.filter((entry) => entry !== binding));
+  }, []);
   const popupTabRegistry = React.useMemo(() => {
     if (!(menuTabCommands && (hasNativePopupTab || hasNativePopoverTab)) &&
         !controlledPopupTabCommands) return null;
@@ -879,11 +892,12 @@ export function NativeToastKeyboardHost({
       }
     }, controlledExit);
   }
-  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !popupViewFocusCommands)) {
+  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !hasNativeNavigationMenuTab && !popupViewFocusCommands)) {
     return <View {...props} />;
   }
   return (
     <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
+    <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
     <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
       <NativeToastKeyboardContext.Provider value={registry}>
         <NativePopupTabContext.Provider value={toastShortcutsEnabled ? popupTabRegistry : null}>
@@ -897,6 +911,7 @@ export function NativeToastKeyboardHost({
           popupTabBindings={toastShortcutsEnabled ? popupTabBindings : undefined}
           controlledPopupTabBindings={toastShortcutsEnabled ? controlledPopupTabBindings : undefined}
           comboboxTabBindings={hasNativeComboboxTab && toastShortcutsEnabled ? comboboxTabBindings : undefined}
+          navigationMenuTabBindings={hasNativeNavigationMenuTab ? navigationMenuTabBindings : undefined}
           onHardwareKey={popupTabRegistry ? handlePopupTab : undefined}
           onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
             if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
@@ -917,6 +932,7 @@ export function NativeToastKeyboardHost({
         </NativePopupTabContext.Provider>
       </NativeToastKeyboardContext.Provider>
     </NativeComboboxTabContext.Provider>
+    </NativeNavigationMenuTabContext.Provider>
     </NativePopupViewFocusContext.Provider>
   );
 }

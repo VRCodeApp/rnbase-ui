@@ -32,6 +32,8 @@ import { useDirection } from "../../internals/direction-context/DirectionContext
 
 import { PATIENT_CLICK_THRESHOLD } from "../../internals/constants";
 
+import { NativeNavigationMenuTabContext, nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
+
 import { useNativeAnimation, type NativeAnimation } from "../../internals/useNativeAnimation.native";
 
 import { useTransitionStatus } from "../../internals/useTransitionStatus";`,
@@ -278,6 +280,14 @@ const [popupId, setPopupId] = React.useState<string>();`,
 const popupFocused = React.useRef(false);
 
 const activeTrigger = triggers.get(displayedValue) ?? null;
+
+const registerTab = React.useContext(NativeNavigationMenuTabContext);
+React.useLayoutEffect(() => {
+    if (!open || !positionerElement || !registerTab) return;
+    const triggerTag = nativeHardwareMenuTag(activeTrigger);
+    const popupTag = nativeHardwareMenuTag(viewport ?? popupElement);
+    if (triggerTag != null && popupTag != null) return registerTab({ triggerTag, popupTag });
+  }, [activeTrigger, open, popupElement, positionerElement, registerTab, viewport]);
 
 if (open && lastOpenValue !== value) {
     setLastOpenValue(() => value);
