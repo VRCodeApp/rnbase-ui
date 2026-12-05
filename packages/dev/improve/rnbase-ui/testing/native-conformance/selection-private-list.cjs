@@ -163,15 +163,19 @@ const dedicatedCases = {
   [typeaheadFile]: { "private-typeahead.native.test.tsx": typeaheadTitles },
 };
 
-const typeaheadFocus =
-  "The renderer delivers input to the relevant native host and checks the matching item. OS focus ownership and hardware event routing require a device.";
 const behaviorResiduals = [
   [
     "capslock characters continue to match",
-    "Checks that CapsLock is ignored and an uppercase native character matches. Physical modifier state is a device observation.",
+    "The packed API 35 window passes CapsLock down and up with the modeled Android lock bit and verifies uppercase and lowercase matches through generic and registered key delivery. Physical keyboard lock state and installed delivery remain open.",
   ],
-  ["matches when focus is within reference", typeaheadFocus],
-  ["matches when focus is within floating", typeaheadFocus],
+  [
+    "matches when focus is within reference",
+    "The packed API 35 window verifies that a key from the focused read-only editor reaches the reference with generic key delivery enabled. Generic-off verifies the registered non-editor reference route. The read-only editor receives no printable key event in that older configuration.",
+  ],
+  [
+    "matches when focus is within floating",
+    "The packed API 35 window verifies editor-to-row focus and the retained query across native blur in generic and registered key delivery. The highlighted row advances while its original focused sibling retains native focus. Installed delivery and browser focus semantics remain open.",
+  ],
   [
     "skips visibility:hidden items when matching with elementsRef",
     "Checks a registered hidden native item that still has a layout slot. React Native styles do not have CSS visibility semantics.",

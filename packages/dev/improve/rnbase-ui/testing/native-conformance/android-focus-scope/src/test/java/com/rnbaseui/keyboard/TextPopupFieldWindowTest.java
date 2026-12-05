@@ -34,6 +34,8 @@ import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -46,6 +48,7 @@ import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
 import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowKeyCharacterMap;
 import org.robolectric.shadows.ShadowResources;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
@@ -54,8 +57,22 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp", shadows = {
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
     PopupFinalFocusTest.MouseCursor.class, TextPopupFieldWindowTest.ReactStrings.class,
+    TextPopupFieldWindowTest.LockingKeyCharacterMap.class,
 })
 public class TextPopupFieldWindowTest {
+  @Implements(KeyCharacterMap.class)
+  public static class LockingKeyCharacterMap extends ShadowKeyCharacterMap {
+    @Implementation
+    protected static char nativeGetCharacter(long map, int code, int modifiers) {
+      // Robolectric's virtual map handles Shift but omits the Latin CapsLock mapping.
+      if ((modifiers & KeyEvent.META_CAPS_LOCK_ON) != 0
+          && code >= KeyEvent.KEYCODE_A && code <= KeyEvent.KEYCODE_Z) {
+        modifiers ^= KeyEvent.META_SHIFT_ON;
+      }
+      return ShadowKeyCharacterMap.nativeGetCharacter(map, code, modifiers);
+    }
+  }
+
   @Implements(Resources.class)
   public static class ReactStrings extends ShadowResources {
     @RealObject private Resources resources;
@@ -116,6 +133,7 @@ public class TextPopupFieldWindowTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       PopupFinalFocusTest.collectEvents(true);
       KeyEvent pressed = null;
+      var typeaheadKeys = new TypeaheadKeys();
       View mouseTarget = null;
       long mouseDown = 0;
       ReactEditText composingEditor = null;
@@ -140,6 +158,7 @@ public class TextPopupFieldWindowTest {
         int beforeInput = tag(decor.findFocus());
         View target = root.findViewById(request.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
+        KeyEvent typeaheadKey = null;
         switch (action) {
           case "focus" -> {
             assertNotNull(packet + " focus target", target);
@@ -187,6 +206,10 @@ public class TextPopupFieldWindowTest {
             assertNotNull(packet + " preceding key press", pressed);
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
             pressed = null;
+          }
+          case "typeahead-key-down", "typeahead-key-up" -> {
+            typeaheadKey = typeaheadKeys.event(request.getString("key"), action.endsWith("down"));
+            dispatch(window, typeaheadKey);
           }
           case "text", "replace-text", "select-text" -> {
             assertTrue(packet + " focused editor", decor.findFocus() instanceof ReactEditText);
@@ -245,10 +268,17 @@ public class TextPopupFieldWindowTest {
         var result = ToolbarFocusTest.result(decor)
             .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
-        if (request.optBoolean("traceChipFocus") && decor.findFocus() != null) {
+        if ((request.optBoolean("traceChipFocus") || request.optBoolean("traceTypeahead"))
+            && decor.findFocus() != null) {
           View focused = decor.findFocus();
           assertSame(packet + " focused object is the projected host", projection.mounted.get(focused.getId()), focused);
           result.put("focusIdentity", System.identityHashCode(focused));
+        }
+        if (typeaheadKey != null) {
+          result.put("inputKey", new JSONObject().put("keyCode", typeaheadKey.getKeyCode())
+              .put("action", typeaheadKey.getAction()).put("metaState", typeaheadKey.getMetaState())
+              .put("capsLock", typeaheadKey.isCapsLockOn()).put("shift", typeaheadKey.isShiftPressed())
+              .put("ctrl", typeaheadKey.isCtrlPressed()).put("unicode", typeaheadKey.getUnicodeChar()));
         }
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
@@ -372,6 +402,36 @@ public class TextPopupFieldWindowTest {
       case "a" -> KeyEvent.KEYCODE_A;
       default -> throw new IllegalArgumentException(key);
     };
+  }
+
+  private static final class TypeaheadKeys {
+    private final Map<Integer, Long> downTimes = new HashMap<>();
+    private int modifiers;
+
+    KeyEvent event(String key, boolean down) {
+      int code = switch (key) {
+        case "CapsLock" -> KeyEvent.KEYCODE_CAPS_LOCK;
+        case "ControlLeft" -> KeyEvent.KEYCODE_CTRL_LEFT;
+        case "ShiftLeft" -> KeyEvent.KEYCODE_SHIFT_LEFT;
+        case "t" -> KeyEvent.KEYCODE_T;
+        case "h" -> KeyEvent.KEYCODE_H;
+        case "i" -> KeyEvent.KEYCODE_I;
+        default -> throw new IllegalArgumentException(key);
+      };
+      int held = switch (code) {
+        case KeyEvent.KEYCODE_SHIFT_LEFT -> KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+        case KeyEvent.KEYCODE_CTRL_LEFT -> KeyEvent.META_CTRL_ON | KeyEvent.META_CTRL_LEFT_ON;
+        default -> 0;
+      };
+      // The input reader supplies the lock state before events reach the window.
+      if (code == KeyEvent.KEYCODE_CAPS_LOCK && down) modifiers ^= KeyEvent.META_CAPS_LOCK_ON;
+      modifiers = down ? modifiers | held : modifiers & ~held;
+      long now = SystemClock.uptimeMillis();
+      Long started = down ? downTimes.put(code, now) : downTimes.remove(code);
+      assertTrue("one down and up for " + key, down == (started == null));
+      return new KeyEvent(down ? now : started, now, down ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP,
+          code, 0, modifiers, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+    }
   }
 
   private static int layout(View view, int top, ToolbarFocusTest.Projection projection) {

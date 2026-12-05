@@ -7,6 +7,9 @@ module.exports = {
   testResultsProcessor: require.resolve("#jest-results"),
   rootDir: __dirname,
   testPathIgnorePatterns: [
+    ...(process.env.RNBASE_TYPEAHEAD_EXCHANGE
+      ? []
+      : ["/private-typeahead-window\\.native\\.test\\.tsx$"]),
     "/node_modules/",
     ...(process.env.RNBASE_SAFE_POLYGON_EXCHANGE
       ? []
