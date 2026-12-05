@@ -35,6 +35,12 @@ On parent `1c7e366c`, the empty-space click never reached the inline popup's out
 
 The matched React archive has SHA-256 `e0e23ee85602a1cacf3fae5a94eb598a7656b898cdcbf23d0a387c16725422b3`. Utils matches the reference press repair. Each pointer profile passed all 27 Window cases. Removing inline host discovery lost outside dismissal. Accepting a layer from any host broke the sibling-host control. Removing the positioner lookup made an editor press reach the outside handler. Omitting the anchor rectangle check broke only the disabled reference in the pointer control.
 
+## Clicks inside nested inline popups
+
+At line 540, each popup starts open. The original clicks the child and then the parent in four arrangements. The two focus managers are both modal, only the parent is modal, only the child is modal, or the parent is modal and the child has no manager. The Android replay mounts the two positioners inline without an explicit popup tree. An Activity mouse contact hits the child's positioner, then a second contact hits the parent's own background. The first contact keeps both original hosts and produces no close request. The second emits exactly one `outside-press` from the child. The child's native bounds disappear, and the parent retains its Android View identity. [Upstream nested popup case](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L540)
+
+On parent `bd09211a`, the child click closed the inline parent. With a portaled parent, clicking the inline child closed the child itself. Both failures reproduced with Android pointer events off and on. The repaired React archive has SHA-256 `5147833d43225112e0a3a2e48eee7f323cb2a1753ab6086749423d227e70a079`. The Utils archive matches the reference press repair. Each profile passed all 30 mounted cases. Reverting only `NativeOverlayLayer.native.js` lost the inline original and the control without a focus manager. Reverting only `NativePortalHost.native.js` lost the portaled-parent control. These runs measure the native equivalent on API 35 through the JVM Window exchange. Installed Fabric input delivery remains unmeasured.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.

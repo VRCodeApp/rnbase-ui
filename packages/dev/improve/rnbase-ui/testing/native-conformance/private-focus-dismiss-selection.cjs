@@ -10,6 +10,7 @@ const referenceWindowCases = [
   [403, "dismisses with reference press"],
   [409, "dismisses with native click"],
   [415, "outsidePress function guard"],
+  [540, "outsidePress not ignored for nested floating elements"],
   [656, "does not dismiss with outside press"],
   [662, "does not dismiss with reference pointer down"],
   [668, "does not dismiss when clicking portaled children"],
@@ -21,6 +22,13 @@ const referenceWindowScenes = new Map(
     line,
   ]),
 );
+function mapReferenceWindowCase([title, remaining]) {
+  const line = referenceWindowScenes.get(title);
+  return line && !remaining
+    ? { line, title, platformEvidence: referenceWindowEvidence(line) }
+    : title;
+}
+
 function referenceWindowEvidence(line) {
   return {
     platform: "android-jvm-api-35",
@@ -374,10 +382,7 @@ const dismissInteractionCases = new Map([
     strictOwnerTitle,
     "In both original StrictMode settings, an inside press on the old portaled layer does not suppress a fresh outside touch after the interaction owner unmounts and remounts. The browser's document inside marker remains separate.",
   ],
-  [
-    "useDismiss › default options › outsidePress not ignored for nested floating elements",
-    "All four pinned modality configurations leave both native layers open on a child press, then close only the child on a press inside the parent. DOM mouse dispatch remains separate.",
-  ],
+  ["useDismiss › default options › outsidePress not ignored for nested floating elements"],
   [
     "useDismiss › outsidePressEvent: intentional › an outside click stopped before its target does not close on a later click inside",
     "The renderer stops a delivered outside touch end before it reaches PortalHost, then verifies the next touch inside keeps the popup open. The browser's document capture order remains separate.",
@@ -433,16 +438,11 @@ const dedicatedCases = {
     ...focusReplay.dedicatedCases,
   },
   [dismissPath]: {
-    [dismissFile]: [...dismissCases].map(([title, remaining]) => {
-      const line = referenceWindowScenes.get(title);
-      return line && !remaining
-        ? { line, title, platformEvidence: referenceWindowEvidence(line) }
-        : title;
-    }),
+    [dismissFile]: [...dismissCases].map(mapReferenceWindowCase),
     [hostFile]: [...dismissHostCases.keys()],
     [captureFile]: [...captureCases.keys()],
     [layerFile]: [...dismissLayerCases.keys()],
-    [interactionsFile]: [...dismissInteractionCases.keys()],
+    [interactionsFile]: [...dismissInteractionCases].map(mapReferenceWindowCase),
   },
 };
 
@@ -508,6 +508,8 @@ const nativeContracts = {
     [referenceWindowFile]: Object.fromEntries(
       [
         ...referenceWindowCases,
+        ["unmanaged-parent", "preserves nested inline popups without a focus manager"],
+        ["hosted-parent", "presses an inline child inside a portaled parent"],
         ["outside-host", "ignores mouse contact in a sibling PortalHost"],
         ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
         ["nested-portal", "preserves the inline owner through a second storeless portal"],

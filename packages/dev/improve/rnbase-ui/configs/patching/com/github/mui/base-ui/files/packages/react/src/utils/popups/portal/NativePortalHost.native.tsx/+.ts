@@ -457,8 +457,12 @@ function matchesTouchStart(sample: PointerEvent["nativeEvent"], x: number, y: nu
     (!("timestamp" in sample) || sample.timestamp === time);
 }
 
-function pressOwner(event: { nativeEvent: object; target: unknown }) {
-  return portalEvents.get(event.nativeEvent) ?? getNativePositionerStore(event.target);
+function pressOwner(event: { nativeEvent: object; target: unknown }, sample = event.nativeEvent) {
+  const portaled = portalEvents.get(sample);
+  const inline = getNativePositionerStore(event.target);
+  // A portal marks its whole surface. Its inline child owns hits within the
+  // child's positioner, including when the physical target is the positioner.
+  return portaled && !nativeOverlayOwnsStore(portaled, inline) ? portaled : inline;
 }
 
 function isAnchorTarget(
@@ -754,7 +758,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         (mousePointer && layer.outsideMousePhase?.() !== (stoppedDown ? "pointerdown" : "click")) ||
         isAnchorTarget(layer, event.target, sample)) return;
     const dismissEvent = stoppedDown ?? event.nativeEvent;
-    const owner = portalEvents.get(dismissEvent) ?? getNativePositionerStore(event.target);
+    const owner = pressOwner(event, dismissEvent);
     // A click on the enclosing surface can dismiss a modal. A control whose
     // click merely bubbles through this surface still needs the owning backdrop.
     const enclosingSurface = !mousePointer && event.target != null && event.target === event.currentTarget;

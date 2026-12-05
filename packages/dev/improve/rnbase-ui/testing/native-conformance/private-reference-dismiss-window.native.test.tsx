@@ -78,12 +78,15 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { FloatingPortal } = require("#private-floating-portal");
-const { useFloatingRootStore, useDismiss } =
+const { useFloatingRootStore, useDismiss, FloatingFocusManager } =
   require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
 const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
 const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
 const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
 const scenarios = [
+  ["540", "outsidePress not ignored for nested floating elements"],
+  ["unmanaged-parent", "preserves nested inline popups without a focus manager"],
+  ["hosted-parent", "presses an inline child inside a portaled parent"],
   ["332", "dismisses with outside pointer press"],
   ["415", "outsidePress function guard"],
   ["656", "does not dismiss with outside press"],
@@ -121,6 +124,68 @@ const outsideStyle = { position: "absolute" as const, left: 280, top: 280, width
 const props = ["position", "left", "top", "width", "height"] as const;
 const find = (id: string) => fabric.find(surface, id);
 const tag = (id: string) => find(id)?.tag;
+
+type NestProps = {
+  inner?: boolean;
+  modal: boolean | null;
+  portal?: boolean;
+  onClose: (name: string, reason: string) => void;
+  children?: React.ReactNode;
+};
+
+function NestedPopup({ inner = false, modal, portal, onClose, children }: NestProps) {
+  const name = inner ? "child" : "popup";
+  const [open, setOpen] = React.useState(true);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      if (!next) onClose(name, details.reason);
+      setOpen(next);
+    },
+  });
+  const dismiss = useDismiss(store);
+  const anchor = React.useCallback(
+    (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
+    [store],
+  );
+  const positioner = React.useCallback(
+    (node: React.ComponentRef<typeof View> | null) => store.update({ positionerElement: node }),
+    [store],
+  );
+  const body = (
+    <View
+      {...dismiss.floating}
+      testID={name}
+      ref={positioner}
+      style={
+        inner
+          ? { ...popupStyle, left: 30, top: 100, width: 110, height: 48 }
+          : { ...popupStyle, left: 10, top: 110, width: 330, height: 300 }
+      }
+    >
+      {children}
+    </View>
+  );
+  const managed =
+    modal === null ? (
+      body
+    ) : (
+      <FloatingFocusManager store={store} modal={modal}>
+        {body}
+      </FloatingFocusManager>
+    );
+  return (
+    <>
+      <Button
+        {...dismiss.reference}
+        ref={anchor}
+        data-testid={name + "-anchor"}
+        style={anchorStyle}
+      />
+      {open && (portal ? <FloatingPortal store={store}>{managed}</FloatingPortal> : managed)}
+    </>
+  );
+}
 
 function write(name: string, data: unknown) {
   const path = join(exchange, name + ".json");
@@ -373,9 +438,13 @@ describe("useDismiss reference and portal in an Android Window", () => {
         return [left + width / 2, top + height / 2];
       }
 
-      async function contact(name: string, device: Device, end: "up" | "cancel" = "up") {
+      async function contact(
+        name: string,
+        device: Device,
+        end: "up" | "cancel" = "up",
+        point = center(name),
+      ) {
         const target = tag(name);
-        const point = center(name);
         const down = await request({ name: "down", device, point, elapsed: 0 });
         const afterDown = { open: Boolean(find("popup")), changes: changes.length };
         const up = await request({ name: end, device, point, elapsed: 40 });
@@ -432,6 +501,62 @@ describe("useDismiss reference and portal in an Android Window", () => {
       }
 
       try {
+        if (id === "540" || id === "hosted-parent" || id === "unmanaged-parent") {
+          const arrangements: [boolean | null, boolean | null][] =
+            id === "540"
+              ? [
+                  [true, true],
+                  [true, false],
+                  [false, true],
+                  [true, null],
+                ]
+              : [[id === "unmanaged-parent" ? null : false, null]];
+          for (const [outerModal, innerModal] of arrangements) {
+            const calls: { name: string; reason: string }[] = [];
+            const onClose = (name: string, reason: string) => {
+              calls.push({ name, reason });
+              trace.push({ outerModal, innerModal, name, reason });
+            };
+            await React.act(async () =>
+              fabric.renderer.render(
+                <View testID="surface">
+                  <PortalHost>
+                    <NestedPopup
+                      key={String(outerModal) + String(innerModal)}
+                      modal={outerModal}
+                      portal={id === "hosted-parent"}
+                      onClose={onClose}
+                    >
+                      <NestedPopup inner modal={innerModal} onClose={onClose} />
+                    </NestedPopup>
+                  </PortalHost>
+                </View>,
+                surface,
+                null,
+                true,
+              ),
+            );
+            popupTag = tag("popup");
+            const child = tag("child");
+            const initial = await request({ name: "settle" });
+            expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+            expect(child).toBeDefined();
+            const inner = await contact("child", "primary");
+            expect(inner.down.hitPath).toContain(popupTag);
+            expect(tag("child")).toBe(child);
+            expect(tag("popup")).toBe(popupTag);
+            expect(calls).toEqual([]);
+            const [x, y, width, height] = bounds[popupTag!];
+            await contact("popup", "primary", "up", [x + width - 12, y + height - 12]);
+            expect(calls).toEqual([{ name: "child", reason: "outside-press" }]);
+            expect(tag("child")).toBeUndefined();
+            expect(tag("popup")).toBe(popupTag);
+            const settled = await request({ name: "settle" });
+            expect(settled.observed).toEqual(initial.observed);
+            expect(settled.bounds[child!]).toBeUndefined();
+          }
+          return;
+        }
         await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
         popupTag = tag("popup");
         const initial = await request({ name: "settle" });

@@ -50,7 +50,17 @@ let subscription: ReturnType<typeof BackHandler.addEventListener> | undefined;
 function getTopLayer() {
   const openLayers = Array.from(layers.values()).filter(({ store }) => store.select("open"));
   const parents = new Set(openLayers.map((layer) => layer.parent));
-  return openLayers.findLast((layer) => !parents.has(layer.store));
+  const leaves = openLayers.filter((layer) => !parents.has(layer.store));
+  if (leaves.length < 2) return leaves[0];
+  // Inline popups can nest without a portal or popup tree. A parent's layout
+  // effect can register after its child even though the child is on top.
+  for (const { store, parent } of openLayers) {
+    if (!parent) {
+      const enclosing = getNativePositionerStore(store.select("positionerElement")?.parentElement);
+      if (enclosing) parents.add(enclosing);
+    }
+  }
+  return leaves.findLast((layer) => !parents.has(layer.store));
 }
 
 // Fabric surfaces with imperative events enabled can dispatch a standalone mouse
