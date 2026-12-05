@@ -2,6 +2,7 @@ import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import type { GestureResponderEvent, PointerEvent, ViewStyle } from "react-native";
 import {
   createPopupWindowHarness,
   projectPopupWindow,
@@ -97,6 +98,18 @@ afterEach(async () => {
 const find = (id: string) => fabric.find(surface, id);
 const frame = () => React.act(async () => jest.advanceTimersByTimeAsync(17));
 
+function readTranslation(transform: ViewStyle["transform"]): Point {
+  if (typeof transform === "string") {
+    throw new Error("Expected Toast to commit native transform entries");
+  }
+  const x = transform?.find((entry) => entry?.translateX !== undefined)?.translateX ?? 0;
+  const y = transform?.find((entry) => entry?.translateY !== undefined)?.translateY ?? 0;
+  if (typeof x !== "number" || typeof y !== "number") {
+    throw new Error("Expected Toast to commit numeric translations");
+  }
+  return [x, y];
+}
+
 it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
   const { id, device, next, veto } = { next: undefined, veto: false, ...scenario };
   const manager = Toast.createToastManager();
@@ -106,9 +119,13 @@ it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
   let toastTag: number | undefined;
   let lastContact = -1;
 
-  function remember(name: string, event: React.SyntheticEvent) {
-    const native = event.nativeEvent as { target?: number; button?: number };
-    calls.push({ name, target: native.target, button: native.button });
+  function remember(name: string, { nativeEvent }: GestureResponderEvent | PointerEvent) {
+    const target =
+      "target" in nativeEvent && typeof nativeEvent.target === "number"
+        ? nativeEvent.target
+        : undefined;
+    const button = "button" in nativeEvent ? nativeEvent.button : undefined;
+    calls.push({ name, target, button });
   }
 
   function Fixture() {
@@ -176,16 +193,7 @@ it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
     ]);
     const prefix = id + "-" + step++;
     const root = find("toast-root");
-    const transform = root?.props?.transform as
-      | Array<{
-          translateX?: number;
-          translateY?: number;
-        }>
-      | undefined;
-    const translation = root && [
-      transform?.find((entry) => entry.translateX !== undefined)?.translateX ?? 0,
-      transform?.find((entry) => entry.translateY !== undefined)?.translateY ?? 0,
-    ];
+    const translation = root && readTranslation(root.props?.transform);
     write(prefix + "-send", {
       action,
       tree,

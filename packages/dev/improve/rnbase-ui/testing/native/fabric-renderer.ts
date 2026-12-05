@@ -4,6 +4,7 @@ import type {
   MeasureOnSuccessCallback,
   View,
   ViewProps,
+  ViewStyle,
 } from "react-native";
 
 type FabricNode = {
@@ -37,6 +38,7 @@ type ShadowNode = {
     borderRightWidth?: number;
     borderBottomWidth?: number;
     borderLeftWidth?: number;
+    transform?: ViewStyle["transform"];
   } | null;
   handle: object;
   children: ShadowNode[];
