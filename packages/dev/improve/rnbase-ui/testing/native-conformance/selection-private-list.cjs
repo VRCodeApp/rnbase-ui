@@ -113,6 +113,8 @@ const listNavigationTitles = [
 const scrollTitle = listNavigationTitle(
   "prop: selectedIndex › scrolls the selected item into view on open",
 );
+const selectionFocusTitle = listNavigationTitle("selectedIndex changing does not steal focus");
+const selectionWindowSuite = "private-list-selection-window.native.test.tsx";
 
 // Exact declarations exercised by the mounted Android exchange in android-focus-scope.
 const windowNavigationLines = {
@@ -286,6 +288,21 @@ for (const [scene, { title, status }] of Object.entries(mouseWindow.upstream.map
     },
   });
 }
+navigationResiduals.delete(selectionFocusTitle);
+behaviorResiduals.push({
+  file: `src/${navigationFile}`,
+  title: selectionFocusTitle,
+  line: 1398,
+  remaining:
+    "The open private list starts with native focus on Blueberry and active index one. In both API 35 key profiles a stock reference focus and click select index one without a new focus request. The same mounted reference holds focus through another selection, and an already focused item also keeps focus when only selection changes. Browser click and animation-frame sequencing and installed React Native delivery remain separate.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: selectionWindowSuite,
+    receipt: "android-focus-scope/private-list-selection.md",
+    scene: "1398",
+  },
+});
 for (const [title, remaining] of navigationResiduals) {
   behaviorResiduals.push({ file: `src/${navigationFile}`, title, remaining });
 }
@@ -341,6 +358,12 @@ module.exports = {
   privateListApiImport,
   privateListDisposition,
   nativeContracts: {
+    ...(process.env.RNBASE_PRIVATE_LIST_SELECTION_EXCHANGE && {
+      [selectionWindowSuite]: {
+        [selectionFocusTitle]: 1,
+        [listNavigationTitle("moves real item focus on ArrowDown without changing selection")]: 1,
+      },
+    }),
     "private-list-navigation-window.native.test.tsx": Object.fromEntries(
       Object.entries(windowNavigationLines).flatMap(([line, title]) =>
         (title.includes("$rtl") ? [`${line}-false`, `${line}-true`] : [line]).map((id) => [

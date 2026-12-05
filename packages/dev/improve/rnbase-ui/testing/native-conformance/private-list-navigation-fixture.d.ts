@@ -48,3 +48,9 @@ export function WindowNavigationFixture(
     disabledIndices?: number[];
   },
 ): JSX.Element;
+
+export function SelectionNavigationFixture(props: {
+  mounted: boolean;
+  selectedOverride?: number | null;
+  onNavigate: (index: number | null, event?: SyntheticEvent) => void;
+}): JSX.Element;

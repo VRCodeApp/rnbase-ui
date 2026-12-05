@@ -19,6 +19,10 @@ FAULTS = {
         "",
     ),
     "hover": (r"onPointerMove: focusItemOnHover \? onPointerMove : undefined,", "onPointerMove,"),
+    "refocus-on-selection-change": (
+        r"\[activeIndex, cancelInitialFocus, enabled, focusItemOnHover, focusListItem, listRef, open, store, virtual\]",
+        "[activeIndex, cancelInitialFocus, enabled, focusItemOnHover, focusListItem, listRef, open, selectedIndex, store, virtual]",
+    ),
 }
 
 pattern, replacement = FAULTS[sys.argv[1]]

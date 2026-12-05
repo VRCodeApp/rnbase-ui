@@ -477,3 +477,82 @@ export function WindowNavigationFixture({
     </NativeHardwarePopup>
   );
 }
+
+export function SelectionNavigationFixture({ mounted, ...props }) {
+  return (
+    <NativeToastKeyboardHost toastShortcutsEnabled={false}>
+      {mounted && <SelectionNavigation {...props} />}
+    </NativeToastKeyboardHost>
+  );
+}
+
+function SelectionNavigation({ selectedOverride, onNavigate }) {
+  const [store] = React.useState(() => createPrivateListStore(true));
+  const [activeIndex, setActiveIndex] = React.useState(1);
+  const [selection, setSelection] = React.useState(null);
+  const [targets, setTargets] = React.useState([]);
+  const listRef = React.useRef([]);
+  const popup = React.useRef(null);
+  const focusPopupView = React.useContext(NativePopupViewFocusContext);
+  const selectedIndex = selectedOverride === undefined ? selection : selectedOverride;
+  const navigation = useListNavigation(store, {
+    listRef,
+    activeIndex,
+    selectedIndex,
+    focusItemOnHover: false,
+    focusItemFallback: focusPopupView ?? undefined,
+    onNavigate(index, event) {
+      setActiveIndex(index);
+      onNavigate(index, event);
+    },
+  });
+  const registerPopup = React.useCallback(
+    (element) => {
+      popup.current = element;
+      store.update({ positionerElement: element });
+    },
+    [store],
+  );
+  React.useLayoutEffect(() => {
+    setTargets(
+      listRef.current.flatMap((element) =>
+        element ? [{ element, tag: findNodeHandle(element), keys: verticalKeys }] : [],
+      ),
+    );
+  }, []);
+  return (
+    <NativeHardwarePopup
+      open
+      menuTargets={targets}
+      onKeyDown={(event, tag) => {
+        const source = targets.find((target) => target.tag === tag)?.element;
+        if (source) {
+          navigation.floating.onKeyDown(
+            nativeKeyboardEvent(event, event.key, source, popup.current),
+          );
+        }
+      }}
+    >
+      <View testID="indices" nativeID={JSON.stringify([activeIndex, selectedIndex])}>
+        <View testID="reference" role="button" focusable onClick={() => setSelection(1)} />
+        <View {...navigation.floating} ref={registerPopup} role="listbox" testID="floating">
+          {["Apple", "Blueberry", "Watermelon", "Banana"].map((label, index) => (
+            <View
+              {...navigation.item}
+              key={label}
+              testID={`item-${index}`}
+              role="option"
+              accessibilityLabel={label}
+              accessibilityState={{ selected: index === activeIndex && index === selectedIndex }}
+              focusable
+              ref={(host) => {
+                listRef.current[index] = host;
+              }}
+              onClick={() => setSelection(index)}
+            />
+          ))}
+        </View>
+      </View>
+    </NativeHardwarePopup>
+  );
+}

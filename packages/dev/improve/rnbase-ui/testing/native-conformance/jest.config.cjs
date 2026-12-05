@@ -89,6 +89,9 @@ module.exports = {
     ...(process.env.RNBASE_PRIVATE_LIST_MOUSE_EXCHANGE
       ? []
       : ["/private-list-mouse-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_PRIVATE_LIST_SELECTION_EXCHANGE
+      ? []
+      : ["/private-list-selection-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_OUTSIDE_MOUSE_EXCHANGE
       ? []
       : ["/popup-list-outside-mouse-window\\.native\\.test\\.tsx$"]),
