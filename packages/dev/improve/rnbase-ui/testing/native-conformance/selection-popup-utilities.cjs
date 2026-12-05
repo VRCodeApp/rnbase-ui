@@ -569,12 +569,6 @@ const behaviorResiduals = [
     remaining:
       "The packed public Menu and Popover renderer cases exercise pointer opening, focus events, and the same popup host retained by the animation-completion path. Android JVM key dispatch on stock React hosts checks the following control holds actual focus during exit and after removal. The renderer supplies the resulting native focus event. Browser focus guards and CSS animation, installed Android Fabric delivery, iOS hardware traversal, and platform animation integration remain unverified.",
   },
-  ...registryHostCases.map((title) => ({
-    file: `src/${pathPrefix}${registryPath}`,
-    title,
-    remaining:
-      "The packed registry queries mounted View and Pressable hosts. Where a Jest ref lacks contains(), the fixture supplies ancestry from the rendered host tree. Platform containment remains a separate assertion.",
-  })),
   ...safePolygonCases.map(([title, remaining]) => ({
     file: `src/${pathPrefix}${safePolygonPath}`,
     title: `safePolygon › ${title}`,
@@ -610,6 +604,9 @@ const nativeContracts = {
   ),
   "private-floating-delay-group.native.test.tsx": {
     "native delay group inputs › uses updated close and open delays across the instant-phase timeout": 1,
+  },
+  "private-popup-tree-registry.native.test.tsx": {
+    "PopupTreeRegistry › uses current Fabric ancestry when popup and trigger refs are retargeted": 1,
   },
   "preview-card-hover-intent.native.test.tsx": Object.fromEntries(
     [
