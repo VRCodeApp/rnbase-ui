@@ -139,6 +139,7 @@ type NativeEvent = {
   };
 };
 type Frame = {
+  uptimeMs: number;
   focus: number;
   editorName?: string;
   editorStateDescription?: string | null;
@@ -231,7 +232,7 @@ afterEach(async () => {
         })),
       };
     }
-    async function packet(action?: string, targetId?: string) {
+    async function packet(action?: string, targetId?: string, delayMs?: number) {
       const prefix = id + "-" + index++;
       const previous = nodes;
       nodes = new Map();
@@ -243,6 +244,7 @@ afterEach(async () => {
         tree,
         commands,
         action,
+        delayMs,
         target: target?.tag,
         editor: find("editor")?.tag,
       });
@@ -266,12 +268,19 @@ afterEach(async () => {
         : undefined;
       const entry = describeFrame(frame, commands, name, action, targetId);
       trace.push(entry);
-      await fabric.dispatchBatch(
-        frame.events.flatMap(({ tag, type, payload }) => {
-          const node = nodes.get(tag) ?? previous.get(tag);
-          return node ? [{ node, type, payload }] : [];
-        }),
-      );
+      // The stock focus window runs on Android uptime. IPC between Gradle and
+      // Jest can exceed the entire 150 ms touch grace period on a busy host.
+      const clock = jest.spyOn(performance, "now").mockReturnValue(frame.uptimeMs);
+      try {
+        await fabric.dispatchBatch(
+          frame.events.flatMap(({ tag, type, payload }) => {
+            const node = nodes.get(tag) ?? previous.get(tag);
+            return node ? [{ node, type, payload }] : [];
+          }),
+        );
+      } finally {
+        clock.mockRestore();
+      }
       await wait(25);
       return entry;
     }
@@ -330,7 +339,7 @@ afterEach(async () => {
       const restored = pressed ? await packet() : null;
       const release = pointer ? await packet(`${pointer}-up`, "label") : null;
       if (pointer === "touch") await packet("delay");
-      if (id === "menu-expired") await wait(180);
+      if (id === "menu-expired") await packet("delay", undefined, 180);
       const requested = await packet(rawScrollRequest ? "focus-from-touch" : "focus-list", "list");
       const settled = await packet();
 
@@ -356,6 +365,9 @@ afterEach(async () => {
             pointerType: "touch",
           });
           expect(requested.before).toBe("editor");
+          const elapsed = requested.uptimeMs - release.uptimeMs;
+          if (id === "menu-expired") expect(elapsed).toBeGreaterThanOrEqual(180);
+          else expect(elapsed).toBeLessThan(150);
         }
       }
       if (pressed) {

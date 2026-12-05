@@ -435,7 +435,7 @@ public class PopupFinalFocusTest {
         } else if (action.equals("resume-default-focus")) {
           root.setDescendantFocusability(focusPolicy);
         } else if (action.equals("delay")) {
-          shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20));
+          shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(command.optInt("delayMs", 20)));
         } else if (action.equals("key-down")) {
           long time = SystemClock.uptimeMillis();
           String key = command.getString("key");
@@ -611,6 +611,7 @@ public class PopupFinalFocusTest {
               .put("targetShown", target.isShown());
         }
         if (filterListReplay) {
+          result.put("uptimeMs", SystemClock.uptimeMillis());
           result.put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
         }
