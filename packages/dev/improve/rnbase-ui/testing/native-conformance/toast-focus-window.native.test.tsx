@@ -25,6 +25,7 @@ const find = (id: string) => {
 };
 
 type Key = "F6" | "Enter" | "Tab" | "Shift+Tab" | "Escape";
+type RootState = "initial" | "hidden" | "remounted";
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Android = {
   before: number;
@@ -40,6 +41,7 @@ type Case =
   | "viewport-219"
   | "reverse"
   | "veto"
+  | "root-326"
   | "root-648"
   | "root-737"
   | "viewport-461-entry"
@@ -90,6 +92,7 @@ async function mount(id: Case) {
   const indexKeys = id === "root-648";
   const portaled = id === "root-737";
   const multipleProviders = id.startsWith("viewport-461-");
+  const remount = id === "root-326";
   const primary = Toast.createToastManager();
   const secondary = Toast.createToastManager();
   const portalKeys: [string, string][] = [];
@@ -98,8 +101,12 @@ async function mount(id: Case) {
   const vetoes: number[] = [];
   let vetoAction = false;
   let additions = 0;
+  let setRootState: React.Dispatch<React.SetStateAction<RootState>>;
   function Fixture() {
     const { add, toasts } = Toast.useToastManager();
+    const [root, setRoot] = React.useState<RootState>("initial");
+    setRootState = setRoot;
+    const visibleToasts = root === "hidden" ? [] : toasts;
     const origin = (
       <Button
         testID="origin"
@@ -137,7 +144,7 @@ async function mount(id: Case) {
             }
           }}
         >
-          {toasts.map((toast, index) => (
+          {visibleToasts.map((toast, index) => (
             <Toast.Root
               key={indexKeys ? index : toast.id}
               testID={`root-${index}`}
@@ -148,7 +155,9 @@ async function mount(id: Case) {
                 borderLeftWidth: transitionStatus === "ending" ? 2 : 0,
               })}
             >
-              <Toast.Title />
+              <Toast.Title>
+                {root === "remounted" ? "This title is much longer than before" : undefined}
+              </Toast.Title>
               {portaled ? (
                 <>
                   <Toast.Action
@@ -172,7 +181,8 @@ async function mount(id: Case) {
                   </Toast.Portal>
                 </>
               ) : (
-                !indexKeys && (
+                !indexKeys &&
+                !remount && (
                   <>
                     <Toast.Description />
                     <Toast.Close testID={`close-${index}`} accessibilityLabel="Close" />
@@ -306,6 +316,10 @@ async function mount(id: Case) {
     },
     expanded,
     focus,
+    async changeRoot(state: Exclude<RootState, "initial">) {
+      await React.act(async () => setRootState(state));
+      await settle();
+    },
     async addSecond() {
       await React.act(async () => {
         secondary.add({ id: "other", title: "Other" });
@@ -454,6 +468,29 @@ describe("native Toast window focus", () => {
 });
 
 describe("<Toast.Root />", () => {
+  windowCase(
+    "root-326",
+    "focuses the newly mounted host of an active toast after F6 and Tab",
+    async (scene) => {
+      await scene.add();
+      const original = scene.tag("root-0");
+      expect(find("root-0").props?.nativeID).toBe("toast-1");
+      await scene.enter();
+      await scene.press("F6", "root-0", "origin", true);
+
+      await scene.changeRoot("hidden");
+      expect(fabric.find(surface, "root-0")).toBeUndefined();
+      await scene.press("F6", "origin", "viewport", true);
+      await scene.press("Tab", "viewport", "origin", true);
+
+      await scene.changeRoot("remounted");
+      expect(scene.tag("root-0")).not.toBe(original);
+      expect(find("root-0").props?.nativeID).toBe("toast-1");
+      await scene.enter();
+      await scene.press("F6", "root-0", "origin", true);
+    },
+  );
+
   windowCase(
     "root-648",
     "moves focus to the next toast when closing in an index-keyed list",

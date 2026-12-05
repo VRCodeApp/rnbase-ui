@@ -1,0 +1,75 @@
+{
+  "source": "914f8f946de5c46453e28c0ccc1a019f27608d93",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "reactNative": "0.88.1",
+  "ios": {
+    "model": "iPhone 17e",
+    "version": "27.2",
+    "build": "24B8117",
+    "fabric": true,
+    "app": "dev.improve.rnbase.fabric21dff9",
+    "executableSha256": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+    "fixtureCaptureSha256": "0ed9a8fb6a599c6d32683ffc6fb5ae74dc3c272eb25d3ddbf2d2b89878696fda",
+    "fixtureSourceSha256": "a463c7ea865474d53e008c413b574111f68874e00aee0eb0d8a58857f0d3a326",
+    "publicNativeExports": {
+      "@rnbase-ui/react/toast": "@exports/toast/index.js",
+      "@rnbase-ui/react/host": "@exports/host/index.js"
+    }
+  },
+  "android": {
+    "api": 35,
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "react": {
+      "baseline": "c0946f8f13157048026c252275f80797129ba637b39d14b26a8a35fdc6a09c8f",
+      "candidate": "c02c2158e27a560031d3fd55474a7288c0b988b16753b9f56cdaef05f8a7513f",
+      "no-offset": "a0d07e345adc526973832908919b6bb2459a5e5c0202ceb5f6a33efc720678a5",
+      "no-resize": "f53a1854e9833f79faae43a32f12d3020ba4fcf58d59f7d8319e928329b1519d",
+      "no-restore": "581b9f7e5df5588a1333d6448dac80a290cdd751e8e78d8c7deca6d5c6e047d6",
+      "visible-index": "4a0fb62da40a132dc41b883edc00fe20fc587abdec1315dc8bf26a61325b1b1b",
+      "stale-focus": "78c416becfc73dddf1607123b228de55a842839b6d6f4637166c35e8d3e37f14"
+    }
+  },
+  "focus": {
+    "scoped": [
+      {
+        "origin": 426,
+        "root": 440,
+        "destination": 440
+      },
+      {
+        "destination": 426
+      },
+      {
+        "origin": 426,
+        "root": 448,
+        "destination": 448,
+        "returned": 426
+      }
+    ],
+    "generic": [
+      {
+        "origin": 426,
+        "root": 440,
+        "destination": 440
+      },
+      {
+        "destination": 426
+      },
+      {
+        "origin": 426,
+        "root": 448,
+        "destination": 448,
+        "returned": 426
+      }
+    ],
+    "stale-focus": {
+      "initialRoot": 440,
+      "origin": 426,
+      "destination": 426,
+      "expectedRoot": 448
+    }
+  }
+}

@@ -275,12 +275,13 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           }
         },
         onLayout(event: LayoutChangeEvent) {
-          if (inactive) {
+          if (hidden) {
             return;
           }
           const { height } = event.nativeEvent.layout;
+          // A retained exit can resize without another layout event on reopen.
           measuredHeight.current = height;
-          if (height !== toast.height) {
+          if (!ending && height !== toast.height) {
             store.updateToastInternal(toast.id, { height });
           }
         },

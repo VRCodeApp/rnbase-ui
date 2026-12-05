@@ -842,15 +842,6 @@ function toastNativeSourceEdits(source, path, wanted, { swipe = false } = {}) {
           "\nawait nativeLayout(screen.getByTestId('toast-t1'), 180, 36);",
         ]);
       } else if (
-        title.includes("re-adding an ending toast") &&
-        /getPropertyValue\('--toast-height'\)\)\.toBe\(''\)/.test(statement.getText())
-      ) {
-        edits.push([
-          statement.getEnd(),
-          statement.getEnd(),
-          '\nawait nativeLayout(toastRoot, 180, 0);\nexpect(toastFixtureValue(toastRoot, "height")).toBe("");',
-        ]);
-      } else if (
         title.includes("registers an active toast") &&
         /user\.keyboard/.test(statement.getText())
       ) {

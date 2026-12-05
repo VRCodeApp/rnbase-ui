@@ -1,8 +1,11 @@
 import * as React from "react";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { Toast } from "@rnbase-ui/react/toast";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo, Platform, Pressable, Text, View } from "react-native";
+import type { LayoutRectangle } from "react-native";
 import { nativeBubble, pointerHover, renderUnderPortalHost, toastClock } from "#overlay-fixture";
 
 function Toasts({ portaled = false }: { portaled?: boolean }) {
@@ -77,6 +80,74 @@ describe("<Toast.Root />", () => {
     expect(first).toHaveStyle({ top: 48 });
     await fireEvent.press(screen.getByLabelText("Close second"));
     expect(first).toHaveStyle({ top: 0 });
+  });
+
+  it("restores a height measured during a retained exit without another layout event", async () => {
+    type LayoutSample = {
+      run: string;
+      checkpoint: string;
+      rows: { id: string; layout: LayoutRectangle }[];
+    };
+    const samples = readFileSync(join(__dirname, "../device/toast-layout/layout.ndjson"), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as LayoutSample);
+    function measuredLayout(checkpoint: string) {
+      const layout = samples
+        .find((sample) => sample.run === "candidate" && sample.checkpoint === checkpoint)
+        ?.rows.find(({ id }) => id === "save")?.layout;
+      if (!layout) throw new Error(`Missing native layout at ${checkpoint}`);
+      return layout;
+    }
+
+    const manager = Toast.createToastManager();
+    const options = { id: "save", title: "Saved" };
+    function Stack() {
+      const { toasts } = Toast.useToastManager();
+      return toasts.map((toast) => (
+        <Toast.Root
+          key={toast.id}
+          toast={toast}
+          testID={toast.id}
+          onExit={() => {}}
+          style={({ height, offsetY }) => ({ minHeight: height, top: offsetY })}
+        >
+          <Toast.Title />
+        </Toast.Root>
+      ));
+    }
+
+    await render(
+      <Toast.Provider toastManager={manager} timeout={0}>
+        <Toast.Viewport>
+          <Stack />
+        </Toast.Viewport>
+      </Toast.Provider>,
+    );
+    await act(() => {
+      manager.add({ id: "older", title: "Earlier" });
+      manager.add(options);
+    });
+    const host = screen.getByTestId("save");
+    const older = screen.getByTestId("older");
+    const initial = measuredLayout("add");
+    const resized = measuredLayout("resize-during-exit");
+    await fireEvent.layout(host, initial);
+    expect(older).toHaveStyle({ top: initial.height });
+
+    await act(() => manager.close("save"));
+    await fireEvent.layout(host, resized);
+    expect(host).toHaveStyle({ minHeight: undefined });
+    expect(older).toHaveStyle({ top: 0 });
+
+    await act(() => {
+      manager.add(options);
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("save")).toBe(host);
+      expect(host).toHaveStyle({ minHeight: resized.height });
+      expect(older).toHaveStyle({ top: resized.height });
+    });
   });
 
   it("closes when pressing escape", async () => {

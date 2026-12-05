@@ -1693,13 +1693,27 @@ for (const [title, remaining] of Object.entries(keyboardNativeResiduals)) {
   });
 }
 
+const toastRootLayout = {
+  "recalculates height when content mutates": {
+    line: 172,
+    scene: "grow",
+    remaining:
+      "On iPhone Fabric both the title and description wrap across five lines after an update. The same root grows to the measured height, publishes it through style state, and shrinks again on the inverse update. DOM wrapping and CSS custom-property serialization remain browser assertions.",
+  },
+  "clears the starting state and restores the height when re-adding an ending toast": {
+    line: 254,
+    scene: "reopen",
+    remaining:
+      "iPhone Fabric retains the same root through onExit, hides its public height during exit, and restores measured height after starting clears without another native layout notification. A second reopen also restores a new height measured during exit. CSS opacity transitions and custom-property serialization remain browser assertions.",
+  },
+  "registers an active toast after its root remounts": {
+    line: 326,
+    scene: "remount",
+    remaining:
+      "iPhone Fabric remounts the active toast under a new tag and publishes the increased height of its multiline title. The mounted Android Activity dispatches F6 and Tab to the new tag and restores the original Add button on F6. Installed Android and iOS hardware traversal and browser focus and CSS assertions remain open.",
+  },
+};
 const toastRootLifecycle = {
-  "recalculates height when content mutates":
-    "Browser wraps updated text and observes the resulting DOM height through --toast-height. Native verifies the rendered content update and commits the corresponding RN onLayout measurement into public render/style state. This Jest fixture does not run Yoga text wrapping.",
-  "clears the starting state and restores the height when re-adding an ending toast":
-    "The browser holds the element with a CSS opacity transition and serializes --toast-height. Native holds the same root through onExit and verifies its ending, starting, and measured numeric height state without a second layout event.",
-  "registers an active toast after its root remounts":
-    "The browser measures actual wrapping and traverses to the remounted toast with F6 then Tab. Native checks the remounted host and longer content, and publishes the new RN layout height. Browser keyboard traversal and actual text wrapping are outside the Jest fixture.",
   "keeps stacking intact when re-adding an ending toast among other toasts":
     "The browser holds exit with an opacity transition and serializes --toast-index and --toast-height. Native checks the same retained stack order, measured height and behind state with onExit and numeric render/style state.",
   "clears swipe state when re-adding a swipe-dismissed toast":
@@ -1724,15 +1738,40 @@ const toastInterruptResiduals = {
     "Browser document-level pointercancel and CSS transition and variable serialization remain browser checks. Native responder termination returns both translations to rest, clears styling and leaves the same toast open.",
 };
 const toastRootFile = "toast/root/ToastRoot.test.tsx";
+const toastLayoutReceipt = "../device/toast-layout/observations.json";
+function recordToastLayout(file, title, line, scene, remaining) {
+  behaviorResiduals.push({
+    file: `src/${file}`,
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "ios-fabric-27.2",
+      status: "passed",
+      nativeFile: "toast-layout-device-fixture.jsx",
+      receipt: toastLayoutReceipt,
+      scene,
+      ...(line === 326 && {
+        focus: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toast-focus-window.native.test.tsx",
+          scene: "root-326",
+        },
+      }),
+    },
+  });
+}
 const toastPointerSuite = "<Toast.Root /> › swipe behavior";
 const toastSecondaryPointer = `${toastPointerSuite} › does not start a swipe from a non-primary pointer button`;
 dedicatedCases[toastRootFile]["toast-pointer-swipe.native.test.tsx"] = [toastSecondaryPointer];
-behaviorResiduals.push({
-  file: `src/${toastRootFile}`,
-  title: "<Toast.Root /> › sets the vertical offset CSS variable",
-  remaining:
-    "The public native style callback exposes the vertical stack offset in layout points on add, measurement, resize and removal. The original reads a CSS custom property from a DOM element.",
-});
+recordToastLayout(
+  toastRootFile,
+  "<Toast.Root /> › sets the vertical offset CSS variable",
+  97,
+  "add",
+  "The iPhone Fabric style callback gives the newest toast zero offset and the older toast the actual height of its predecessor. Applying that offset places the older native view at the measured distance on resize, reopen and removal. CSS custom-property serialization remains a browser assertion.",
+);
 behaviorResiduals.push({
   file: `src/${toastRootFile}`,
   title: toastSecondaryPointer,
@@ -1764,6 +1803,7 @@ extendBehaviorCases(
         "<Toast.Root />",
         "keeps dynamic title and description ids synchronized with mounted label parts",
         "maps the active swipe direction to its data attribute",
+        ...Object.keys(toastRootLayout),
         ...Object.keys(toastRootLifecycle),
       ),
       ...cases(
@@ -1824,6 +1864,9 @@ extendBehaviorCases(
     "toast/utils/useToastLabelPart.test.tsx": { sourceEdits: toastLabelSourceEdits },
   },
 );
+for (const [title, { line, scene, remaining }] of Object.entries(toastRootLayout)) {
+  recordToastLayout(toastRootFile, `<Toast.Root /> › ${title}`, line, scene, remaining);
+}
 for (const [suite, residuals] of [
   ["<Toast.Root />", toastRootLifecycle],
   ["<Toast.Root /> › swipe behavior", toastSwipeResiduals],
@@ -1838,12 +1881,13 @@ for (const [suite, residuals] of [
     })),
   );
 }
-behaviorResiduals.push({
-  file: `src/${toastPositionerFile}`,
-  title: toastPositionerIndexTitle,
-  remaining:
-    "The browser uses a CSS transition and --toast-index serialization. Native holds exit with onExit and verifies the same numeric ordering of both toasts.",
-});
+recordToastLayout(
+  toastPositionerFile,
+  toastPositionerIndexTitle,
+  139,
+  "close",
+  "iPhone Fabric keeps the positioner tag and index zero on the retained exiting toast. The same older positioner moves from index one to zero. CSS animation and --toast-index serialization remain browser assertions.",
+);
 
 extendBehaviorCases(
   {
@@ -2989,6 +3033,7 @@ nativeContracts["toast-hardware.native.test.tsx"] = {
 };
 
 nativeContracts["toast-public-contracts.native.test.tsx"] = {
+  "<Toast.Root /> › restores a height measured during a retained exit without another layout event": 1,
   "native Toast announcement requests › queues a normal toast and requests an immediate announcement when its priority changes": 1,
 };
 
