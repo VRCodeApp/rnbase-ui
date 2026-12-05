@@ -51,39 +51,71 @@ final class RnbaseNavigationMenuKeyboard {
   }
 
   private View destination(ViewGroup host, View focused, boolean backward) {
-    Integer popupTag = popupsByTrigger.get(focused.getId());
-    if (popupTag != null) {
-      View popup = host.findViewById(popupTag);
-      return !backward && popup instanceof ViewGroup panel && panel.isShown()
-          ? findNext(panel, null, View.FOCUS_FORWARD, null) : null;
+    ViewGroup enclosing = enclosingPanel(host, focused);
+    if (backward) {
+      if (enclosing != null && focused == findNext(enclosing, null, View.FOCUS_FORWARD)) {
+        return anchor(host, enclosing);
+      }
+      View previous = findNext(enclosing == null ? host : enclosing, focused, View.FOCUS_BACKWARD);
+      View last = lastInPanel(host, previous);
+      // Outside the registered panels, keep stock traversal when there is no panel to reenter.
+      return last != previous || enclosing != null ? last : null;
     }
 
-    for (View view = focused; view != null && view != host; view = parent(view)) {
-      Integer triggerTag = triggersByPopup.get(view.getId());
-      if (triggerTag == null || !(view instanceof ViewGroup panel)) continue;
-      View trigger = host.findViewById(triggerTag);
-      if (!eligible(trigger)) return null;
-      int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
-      int opposite = backward ? View.FOCUS_FORWARD : View.FOCUS_BACKWARD;
-      if (focused != findNext(panel, null, opposite, null)) {
-        return findNext(panel, focused, direction, null);
-      }
-      if (backward) return trigger;
-      // Continue from the trigger's committed position to the actual next control.
-      return findNext(host, trigger, direction, panel);
+    ViewGroup opened = panelForTrigger(host, focused);
+    View first = opened == null ? null : findNext(opened, null, View.FOCUS_FORWARD);
+    if (first != null) return first;
+    if (enclosing == null) return null;
+
+    // Continue from the trigger in its parent panel. An inline menu whose
+    // trigger is last can fall through more than one boundary on the same Tab.
+    View position = focused;
+    while (enclosing != null && position == findNext(enclosing, null, View.FOCUS_BACKWARD)) {
+      position = anchor(host, enclosing);
+      if (position == null) return null;
+      enclosing = enclosingPanel(host, position);
+    }
+    return findNext(enclosing == null ? host : enclosing, position, View.FOCUS_FORWARD);
+  }
+
+  private View lastInPanel(ViewGroup host, View control) {
+    View last = control;
+    for (ViewGroup panel = panelForTrigger(host, last); panel != null;
+        panel = panelForTrigger(host, last)) {
+      View next = findNext(panel, null, View.FOCUS_BACKWARD);
+      if (next == null) break;
+      last = next;
+    }
+    return last;
+  }
+
+  private ViewGroup panelForTrigger(ViewGroup host, View trigger) {
+    if (trigger == null) return null;
+    Integer popupTag = popupsByTrigger.get(trigger.getId());
+    View popup = popupTag == null ? null : host.findViewById(popupTag);
+    return popup instanceof ViewGroup panel && panel.isShown() ? panel : null;
+  }
+
+  private View anchor(ViewGroup host, ViewGroup panel) {
+    View trigger = host.findViewById(triggersByPopup.get(panel.getId()));
+    return eligible(trigger) ? trigger : null;
+  }
+
+  private ViewGroup enclosingPanel(ViewGroup group, View control) {
+    for (View view = control; view != null && view != group; view = parent(view)) {
+      if (view instanceof ViewGroup panel && triggersByPopup.containsKey(view.getId())) return panel;
     }
     return null;
   }
 
-  private static View findNext(ViewGroup group, View from, int direction, View excluded) {
+  private View findNext(ViewGroup group, View from, int direction) {
     FocusFinder finder = FocusFinder.getInstance();
     Set<View> visited = new HashSet<>();
     visited.add(from);
     for (View next = finder.findNextFocus(group, from, direction);
         next != null && visited.add(next);
         next = finder.findNextFocus(group, next, direction)) {
-      if (next == group || !eligible(next) || RnbaseHardwareKeyScope.skipsKeyboardTab(next)) continue;
-      if (excluded == null || !contains(excluded, next)) return next;
+      if (isTabStop(group, next)) return next;
     }
     if (from == null) {
       // Android's relative FocusFinder returns null for a single focusable child.
@@ -91,10 +123,15 @@ final class RnbaseNavigationMenuKeyboard {
       group.addFocusables(candidates, direction);
       if (candidates.size() == 1) {
         View only = candidates.get(0);
-        if (only != group && eligible(only) && !RnbaseHardwareKeyScope.skipsKeyboardTab(only)) return only;
+        if (isTabStop(group, only)) return only;
       }
     }
     return null;
+  }
+
+  private boolean isTabStop(ViewGroup group, View control) {
+    return control != group && eligible(control) && !RnbaseHardwareKeyScope.skipsKeyboardTab(control)
+        && enclosingPanel(group, control) == null;
   }
 
   private static boolean eligible(View view) {
@@ -106,10 +143,4 @@ final class RnbaseNavigationMenuKeyboard {
     return parent instanceof View ancestor ? ancestor : null;
   }
 
-  private static boolean contains(View ancestor, View view) {
-    for (View current = view; current != null; current = parent(current)) {
-      if (current == ancestor) return true;
-    }
-    return false;
-  }
 }

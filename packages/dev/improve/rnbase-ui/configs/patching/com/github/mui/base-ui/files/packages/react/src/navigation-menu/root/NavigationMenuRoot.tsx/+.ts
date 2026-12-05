@@ -55,7 +55,7 @@ import {
   NativeOverlayContext,
 } from "../../utils/popups/portal/NativeOverlayLayer.native";
 
-import { markNativePortalTouch, nativePortalContains, NativePortalDestinationContext, useAcceptedNativePortalFocusOut } from "../../utils/popups/portal/NativePortalHost.native";
+import { markNativePortalEvent, markNativePortalTouch, nativePortalContains, NativePortalDestinationContext, useAcceptedNativePortalFocusOut } from "../../utils/popups/portal/NativePortalHost.native";
 
 import {
   NavigationMenuRootContext,
@@ -283,11 +283,11 @@ const activeTrigger = triggers.get(displayedValue) ?? null;
 
 const registerTab = React.useContext(NativeNavigationMenuTabContext);
 React.useLayoutEffect(() => {
-    if (!open || !positionerElement || !registerTab) return;
+    if (!open || !registerTab) return;
     const triggerTag = nativeHardwareMenuTag(activeTrigger);
     const popupTag = nativeHardwareMenuTag(viewport ?? popupElement);
     if (triggerTag != null && popupTag != null) return registerTab({ triggerTag, popupTag });
-  }, [activeTrigger, open, popupElement, positionerElement, registerTab, viewport]);
+  }, [activeTrigger, open, popupElement, registerTab, viewport]);
 
 if (open && lastOpenValue !== value) {
     setLastOpenValue(() => value);
@@ -677,6 +677,9 @@ const element = useRenderElement("nav", componentProps, {
         onBlur: handleBlur,
         onPointerMove(event: React.PointerEvent) {
           hoverPath.current?.move(event.nativeEvent);
+        },
+        onClickCapture(event: React.MouseEvent) {
+          markNativePortalEvent(event, store, true);
         },
         onTouchStart: markTouch,
         onTouchEnd: markTouch,

@@ -89,9 +89,16 @@ const cases = [
   "root-1725",
   "root-2031",
   "root-2184",
+  "root-2367",
+  "root-2411",
   "root-2436",
+  "root-2504",
+  "root-2534",
   "root-3295",
   "root-3329",
+  "root-4216",
+  "root-4234",
+  "root-4265",
   "trigger-167",
   "trigger-200-ArrowDown",
   "trigger-200-Enter",
@@ -103,6 +110,7 @@ const cases = [
   "control-keyboard-switch",
   "control-opening-veto",
   "control-tab-veto",
+  "control-tab-retained-panels",
 ];
 type Id = (typeof cases)[number];
 type PublicHost = React.ComponentRef<typeof View>;
@@ -111,6 +119,7 @@ function observations() {
   return {
     refs: new Map<string, PublicHost>(),
     values: jest.fn<void, [unknown, NavigationMenuTypes.Root.ChangeEventDetails]>(),
+    nestedValues: jest.fn<void, [unknown, NavigationMenuTypes.Root.ChangeEventDetails]>(),
     complete: jest.fn<void, [boolean]>(),
     parentKey: jest.fn<void, [string]>(),
     outside: jest.fn(),
@@ -157,6 +166,58 @@ function Inline({ calls, level, deep }: { calls: Observations; level: number; de
   );
 }
 
+const topLevelTabs = new Set([
+  "root-2367",
+  "root-2411",
+  "root-2504",
+  "root-2534",
+  "control-tab-retained-panels",
+]);
+const inlineTabs = new Set(["root-4216", "root-4234", "root-4265"]);
+const retainedTabs = "control-tab-retained-panels";
+
+const nestedBoundaryItems = [
+  { value: "1", label: "Engineering Leads", links: ["releases"] },
+  { value: "2", label: "Startups", links: ["quick-start", "menu", "last-link"] },
+];
+const nestedFlowItems = [
+  { value: "developers", label: "Developers", links: ["get-started", "composition"] },
+  { value: "design-systems", label: "Design Systems", links: ["styling", "accessibility"] },
+  { value: "engineering-leads", label: "Engineering Leads", links: ["releases"] },
+];
+
+function InlineTabs({ calls, boundary }: { calls: Observations; boundary: boolean }) {
+  return (
+    <NavigationMenu.Root
+      defaultValue={boundary ? "2" : "developers"}
+      orientation={boundary ? "horizontal" : "vertical"}
+      onValueChange={calls.nestedValues}
+    >
+      <NavigationMenu.List>
+        {(boundary ? nestedBoundaryItems : nestedFlowItems).map(({ value, label, links }) => (
+          <NavigationMenu.Item key={value} value={value}>
+            <NavigationMenu.Trigger {...hostProps(calls, "nested-trigger-" + value)}>
+              {label}
+            </NavigationMenu.Trigger>
+            <NavigationMenu.Content testID={"nested-popup-" + value}>
+              {links.map((link) => (
+                <NavigationMenu.Link
+                  key={link}
+                  href={"#" + link}
+                  {...hostProps(calls, "nested-" + link)}
+                >
+                  {link}
+                </NavigationMenu.Link>
+              ))}
+            </NavigationMenu.Content>
+          </NavigationMenu.Item>
+        ))}
+      </NavigationMenu.List>
+      <NavigationMenu.Viewport />
+    </NavigationMenu.Root>
+  );
+}
+
 function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFirst: boolean }) {
   const removal = id === "list-77" || id === "control-geometric";
   const vertical = id === "list-29" || id === "trigger-167" || id === "control-ltr";
@@ -171,11 +232,14 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
     : single
       ? ["1"]
       : ["1", "2"];
-  const outsideBefore = ["root-1492", "root-1520", "root-1545", "root-1567", "root-2031"].includes(
-    id,
-  );
+  const outsideBefore =
+    ["root-1492", "root-1520", "root-1545", "root-1567", "root-2031"].includes(id) ||
+    topLevelTabs.has(id);
   const outsideAfter =
-    outsideBefore || holdExit || arbitraryAction || id === "control-no-outside-dismiss";
+    (outsideBefore && id !== "root-2367" && id !== "root-2534") ||
+    holdExit ||
+    arbitraryAction ||
+    id === "control-no-outside-dismiss";
   // Keep the hover-open timer from racing the mounted mouse-down/up exchange.
   const hoverDelay = id === "root-1545" ? undefined : 5000;
   return (
@@ -213,9 +277,14 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
                     Item {value}
                   </NavigationMenu.Trigger>
                   {!removal && id !== "list-29" && (
-                    <NavigationMenu.Content testID={"content-" + value}>
+                    <NavigationMenu.Content
+                      testID={"content-" + value}
+                      keepMounted={id === retainedTabs || undefined}
+                    >
                       {arbitraryAction ? (
                         <Pressable {...hostProps(calls, "action")} onPress={() => {}} />
+                      ) : inlineTabs.has(id) && value === "1" ? (
+                        <InlineTabs calls={calls} boundary={id === "root-4216"} />
                       ) : (
                         <>
                           <NavigationMenu.Link
@@ -286,6 +355,8 @@ type Frame = {
   rejectedCommands: { tag: number; name: string; error: string }[];
   triggerBounds?: [number, number, number, number];
   closeShown: boolean;
+  visibleTags: number[];
+  focusAncestors: number[];
   events: NativeEvent[];
   mouseInput: {
     action: string;
@@ -362,6 +433,19 @@ afterEach(async () => {
 
 test.each(selected)("%s", async (id) => {
   const calls = observations();
+  const panelTriggers: [content: string, trigger: string][] =
+    topLevelTabs.has(id) || inlineTabs.has(id)
+      ? [
+          ["content-1", "trigger-1"],
+          ["content-2", "trigger-2"],
+        ]
+      : [];
+  if (inlineTabs.has(id)) {
+    const items = id === "root-4216" ? nestedBoundaryItems : nestedFlowItems;
+    for (const { value } of items) {
+      panelTriggers.push(["nested-popup-" + value, "nested-trigger-" + value]);
+    }
+  }
   let step = 0;
   let nodes = new Map<number, Node>();
   const trace: unknown[] = [];
@@ -388,6 +472,10 @@ test.each(selected)("%s", async (id) => {
     const prefix = id + "-" + step++;
     const previous = nodes;
     nodes = new Map();
+    const showInactive =
+      mutation === "show-retained-panel" &&
+      id === retainedTabs &&
+      find("trigger-2")?.props?.accessibilityState?.expanded === true;
     function project(node: Node): ProjectedNode {
       nodes.set(node.tag, node);
       return {
@@ -397,6 +485,7 @@ test.each(selected)("%s", async (id) => {
           Object.entries(node.props ?? {}).filter(
             ([prop]) =>
               properties.has(prop) &&
+              !(showInactive && prop === "display" && node.props?.testID === "content-1") &&
               !(mutation === "drop-tab-binding" && prop === "navigationMenuTabBindings"),
           ),
         ),
@@ -404,6 +493,11 @@ test.each(selected)("%s", async (id) => {
       };
     }
     const tree = project(find("surface")!);
+    const panels = panelTriggers.map(([content, trigger]) => ({
+      content,
+      tag: find(content)?.tag,
+      expanded: find(trigger)?.props?.accessibilityState?.expanded === true,
+    }));
     const commands = fabric.dispatchCommand.mock.calls
       .filter(([, command]) => focusCommands.has(command))
       .map(([node, name, args]) => ({ tag: node.tag, name, args }));
@@ -421,6 +515,7 @@ test.each(selected)("%s", async (id) => {
       key,
       trigger: find("trigger-1")?.tag,
       closeTag: find("content-1")?.tag,
+      observeTags: panels.flatMap(({ tag }) => (tag == null ? [] : [tag])),
     });
     const frame = await read(prefix + "-receive", timeout);
     anchor = frame.triggerBounds ?? anchor;
@@ -444,6 +539,13 @@ test.each(selected)("%s", async (id) => {
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
       contentShown: frame.closeShown,
+      panels: panels.map(({ content, tag, expanded }) => ({
+        content,
+        tag,
+        expanded,
+        shown: tag != null && frame.visibleTags.includes(tag),
+      })),
+      focusAncestors: frame.focusAncestors.map(name),
       mouseInput: frame.mouseInput,
       events: frame.events.map(({ tag, type, payload }) => ({ target: name(tag), type, payload })),
       commands: commands.map(({ tag, name: command, args }) => ({
@@ -454,6 +556,10 @@ test.each(selected)("%s", async (id) => {
       rejected: frame.rejectedCommands,
       expanded: find("trigger-1")?.props?.accessibilityState?.expanded,
       values: calls.values.mock.calls.map(([value, details]) => [value, details.reason]),
+      nestedValues: calls.nestedValues.mock.calls.map(([value, details]) => [
+        value,
+        details.reason,
+      ]),
     };
     trace.push(result);
     return result;
@@ -476,6 +582,14 @@ test.each(selected)("%s", async (id) => {
   async function key(value: string) {
     const down = await packet("key-down", undefined, value);
     const up = await packet("key-up", undefined, value);
+    return { down, up, after: await packet() };
+  }
+  async function tab(backward: boolean) {
+    if (!backward) return key("Tab");
+    await packet("shift-down");
+    const down = await packet("shift-tab-down", undefined, "Shift+Tab");
+    const up = await packet("shift-tab-up", undefined, "Shift+Tab");
+    await packet("shift-up");
     return { down, up, after: await packet() };
   }
   async function click(testID: string) {
@@ -517,6 +631,43 @@ test.each(selected)("%s", async (id) => {
       expect(expanded()).toBe(visible);
       expect(Boolean(find("content-1") && find("content-1")?.props?.opacity !== 0)).toBe(visible);
     });
+  function expectPanels(
+    label: string,
+    frame: Awaited<ReturnType<typeof packet>>,
+    expected: string[],
+  ) {
+    check(label, () => {
+      expect(frame.panels.filter(({ shown }) => shown).map(({ content }) => content)).toEqual(
+        expected,
+      );
+      expect(frame.panels.filter(({ expanded }) => expanded).map(({ content }) => content)).toEqual(
+        expected,
+      );
+      if (id !== retainedTabs) {
+        expect(frame.panels.filter(({ tag }) => tag != null).map(({ content }) => content)).toEqual(
+          expected,
+        );
+      }
+    });
+  }
+  let tabNumber = 0;
+  async function tabTo(
+    destination: string,
+    panels: string[],
+    backward = false,
+    previousPanels = panels,
+  ) {
+    const label = "tab-" + ++tabNumber;
+    const { down, up, after } = await tab(backward);
+    expectFocus(label + "-down", down, destination);
+    expectFocus(label + "-up", up, destination);
+    expectFocus(label + "-settled", after, destination);
+    expectPanels(label + "-before-commit", down, previousPanels);
+    expectPanels(label + "-after-commit", after, panels);
+    check(label + "-uses-window-focus", () => {
+      expect([...down.commands, ...up.commands, ...after.commands]).toEqual([]);
+    });
+  }
 
   write(id + "-plan", {
     navigationReplay: true,
@@ -528,7 +679,92 @@ test.each(selected)("%s", async (id) => {
     await render();
     await packet();
 
-    if (id === "list-29") {
+    if (topLevelTabs.has(id)) {
+      const panel = ["content-1"];
+      expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
+      await packet("view-click", "trigger-1");
+      const first = await packet();
+      expectFocus("opening-keeps-trigger", first, "trigger-1");
+      expectPanels("first-panel-open", first, panel);
+      await tabTo("link-1-1", panel);
+      if (id === "root-2534") {
+        await tabTo("trigger-1", panel, true);
+        await tabTo("before", [], true, panel);
+      } else {
+        await tabTo("link-1-2", panel);
+        await tabTo("trigger-2", panel);
+        if (id === "root-2411") {
+          await tabTo("outside", [], false, panel);
+        } else if (id === "root-2504") {
+          await tabTo("link-1-2", panel, true);
+        } else {
+          const secondPanel = ["content-2"];
+          await packet("view-click", "trigger-2");
+          const second = await packet();
+          expectFocus("switch-keeps-second-trigger", second, "trigger-2");
+          expectPanels("second-panel-open", second, secondPanel);
+          if (id === retainedTabs) {
+            check("retained-first-panel-hidden", () => {
+              expect(second.panels[0]).toMatchObject({ tag: expect.any(Number), shown: false });
+            });
+          }
+          await tabTo("link-2-1", secondPanel);
+          await tabTo("link-2-2", secondPanel);
+          await tabTo("link-2-1", secondPanel, true);
+          await tabTo("trigger-2", secondPanel, true);
+          await tabTo("trigger-1", secondPanel, true);
+          if (id === retainedTabs) {
+            await packet("view-click", "outside");
+            const afterOutside = await packet();
+            expectPanels("outside-activation-closes", afterOutside, []);
+            check("outside-activated-once", () => expect(calls.outside).toHaveBeenCalledTimes(1));
+          }
+        }
+      }
+      check("only-expected-top-level-changes", () => {
+        const expected: [string | null, string][] = [["1", "trigger-press"]];
+        if (id === "root-2367" || id === retainedTabs) expected.push(["2", "trigger-press"]);
+        if (id === "root-2411" || id === "root-2534") expected.push([null, "focus-out"]);
+        if (id === retainedTabs) expected.push([null, "outside-press"]);
+        expect(calls.values.mock.calls.map(([value, details]) => [value, details.reason])).toEqual(
+          expected,
+        );
+      });
+    } else if (inlineTabs.has(id)) {
+      const panel = [
+        "content-1",
+        id === "root-4216" ? "nested-popup-2" : "nested-popup-developers",
+      ];
+      const clicked = await click("trigger-1");
+      expectFocus("opening-keeps-trigger", clicked.after, "trigger-1");
+      expectPanels("inline-panel-open", clicked.after, panel);
+      if (id === "root-4216") {
+        expectFocus(
+          "nested-last-link-focused",
+          await focus("nested-last-link"),
+          "nested-last-link",
+        );
+        await tabTo("trigger-2", panel);
+      } else {
+        const developers = "nested-trigger-developers";
+        if (id === "root-4234") {
+          expectFocus("developers-focused", await focus(developers), developers);
+          await tabTo("nested-get-started", panel);
+          await tabTo(developers, panel, true);
+        } else {
+          await tabTo(developers, panel);
+        }
+        await tabTo("nested-get-started", panel);
+        await tabTo("nested-composition", panel);
+        await tabTo("nested-trigger-design-systems", panel);
+        if (id === "root-4234") await tabTo("nested-trigger-engineering-leads", panel);
+        else await tabTo("nested-composition", panel, true);
+      }
+      check("tab-does-not-change-nested-value", () => {
+        expect(calls.nestedValues).not.toHaveBeenCalled();
+        expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1"]);
+      });
+    } else if (id === "list-29") {
       expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
       calls.parentKey.mockClear();
       await key("ArrowUp");

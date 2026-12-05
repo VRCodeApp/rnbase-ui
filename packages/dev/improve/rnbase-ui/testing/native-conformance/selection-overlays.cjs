@@ -1589,7 +1589,7 @@ for (const { file, titles, remaining } of [
     file: "root/NavigationMenuRoot.test.tsx",
     titles: navigationTabCases,
     remaining:
-      "The renderer delivers the focus sequence and checks menu ownership and visibility. Physical Tab and Shift+Tab traversal still need device verification.",
+      "A packed API 35 Android window verifies each Tab and Shift+Tab destination and panel visibility against stock Android hosts. Browser focus guards, installed Fabric input delivery, and iOS traversal remain unverified.",
   },
   {
     file: "root/NavigationMenuRoot.test.tsx",
