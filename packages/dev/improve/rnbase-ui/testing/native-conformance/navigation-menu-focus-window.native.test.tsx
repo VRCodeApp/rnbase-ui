@@ -365,6 +365,8 @@ type AccessibilityReading = {
 };
 type Frame = {
   focus: number;
+  focusIdentity?: number;
+  genericKeys?: boolean;
   before: number;
   beforeCommands: number;
   targetEnabled?: boolean;
@@ -377,7 +379,15 @@ type Frame = {
   events: NativeEvent[];
   accessibility?: Record<number, AccessibilityReading>;
   hit: number;
-  keyInput?: { action: number; keyCode: number; source: number; downTime: number };
+  keyInput?: {
+    action: number;
+    keyCode: number;
+    source: number;
+    downTime: number;
+    metaState: number;
+    canceled: boolean;
+  };
+  observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
   mouseInput: {
     action: string;
     x: number;
@@ -459,6 +469,9 @@ afterEach(async () => {
 test.each(selected)("%s", async (id) => {
   const calls = observations();
   const mouseSwitch = isMouseSwitch(id);
+  const activationKey =
+    id === "trigger-200-Enter" ? "Enter" : id === "trigger-200-Space" ? " " : null;
+  const traceActivation = activationKey !== null || id === "control-opening-veto";
   const triggers = ["trigger-1", "trigger-2"] as const;
   const panelTriggers: [content: string, trigger: string][] =
     mouseSwitch || topLevelTabs.has(id) || inlineTabs.has(id)
@@ -520,6 +533,8 @@ test.each(selected)("%s", async (id) => {
       };
     }
     const tree = project(find("surface")!);
+    const popup = traceActivation ? find("popup")?.tag : undefined;
+    const link = traceActivation ? find("link-1-1")?.tag : undefined;
     const panels = panelTriggers.map(([content, trigger]) => ({
       content,
       tag: find(content)?.tag,
@@ -543,6 +558,7 @@ test.each(selected)("%s", async (id) => {
       trigger: find("trigger-1")?.tag,
       closeTag: find("content-1")?.tag,
       observeTags: panels.flatMap(({ tag }) => (tag == null ? [] : [tag])),
+      observeHosts: traceActivation ? [popup, link].filter((tag) => tag != null) : undefined,
       observeAccessibility: mouseSwitch ? triggers.map((trigger) => find(trigger)!.tag) : undefined,
     });
     const frame = await read(prefix + "-receive", timeout, mouseSwitch);
@@ -576,6 +592,13 @@ test.each(selected)("%s", async (id) => {
       })),
       focusAncestors: frame.focusAncestors.map(name),
       mouseInput: frame.mouseInput,
+      ...(traceActivation && {
+        genericKeys: frame.genericKeys,
+        keyInput: frame.keyInput,
+        focusIdentity: frame.focusIdentity,
+        popup: popup == null ? undefined : { tag: popup, ...frame.observedHosts?.[popup] },
+        link: link == null ? undefined : { tag: link, ...frame.observedHosts?.[link] },
+      }),
       ...(mouseSwitch && {
         hit: name(frame.hit),
         keyInput: frame.keyInput,
@@ -620,6 +643,58 @@ test.each(selected)("%s", async (id) => {
     const down = await packet("key-down", undefined, value);
     const up = await packet("key-up", undefined, value);
     return { down, up, after: await packet() };
+  }
+  async function stockActivation(value: "Enter" | " ", before: Awaited<ReturnType<typeof packet>>) {
+    const label = value === " " ? "Space" : value;
+    const { down, up, after } = await key(value);
+    check(label + "-window-key-pair", () => {
+      expect(before.genericKeys).toBe(!stockKeys);
+      expect(down.keyInput).toMatchObject({
+        action: 0,
+        keyCode: value === " " ? 62 : 66,
+        source: 257,
+        metaState: 0,
+        canceled: false,
+        downTime: expect.any(Number),
+      });
+      expect(up.keyInput).toEqual({ ...down.keyInput, action: 1 });
+    });
+    check(label + "-stock-click-on-release", () => {
+      const activationEvents = (frame: typeof down) =>
+        frame.events.filter(({ type }) => ["topKeyDown", "topKeyUp", "topClick"].includes(type));
+      const keyEvent = (type: string) => ({
+        target: "trigger-1",
+        type,
+        payload: expect.objectContaining({ key: value, code: label, target: before.focusTag }),
+      });
+      expect(activationEvents(down)).toEqual(stockKeys ? [] : [keyEvent("topKeyDown")]);
+      expect(activationEvents(up)).toEqual([
+        ...(stockKeys ? [] : [keyEvent("topKeyUp")]),
+        expect.objectContaining({ target: "trigger-1", type: "topClick" }),
+      ]);
+      expect(activationEvents(after)).toEqual([]);
+    });
+    check(label + "-one-request-after-key-down", () => {
+      expect(before.expanded).toBe(false);
+      expect(down.expanded).toBe(false);
+      expect(down.contentShown).toBe(false);
+      expect(down.values).toEqual(before.values);
+      expect(up.values).toEqual([...before.values, ["1", "trigger-press"]]);
+      expect(after.values).toEqual(up.values);
+    });
+    for (const [phase, frame] of [
+      ["down", down],
+      ["up", up],
+      ["settled", after],
+    ] as const) {
+      expectFocus(label + "-trigger-focused-" + phase, frame, "trigger-1");
+      check(label + "-same-native-trigger-" + phase, () => {
+        expect(before.focusIdentity).toEqual(expect.any(Number));
+        expect(before.focusIdentity).not.toBe(0);
+        expect(frame.focusIdentity).toBe(before.focusIdentity);
+      });
+    }
+    return after;
   }
   async function tab(backward: boolean) {
     if (!backward) return key("Tab");
@@ -727,7 +802,7 @@ test.each(selected)("%s", async (id) => {
 
   write(id + "-plan", {
     navigationReplay: true,
-    tracePopupFocus: mouseSwitch,
+    tracePopupFocus: mouseSwitch || traceActivation,
     reverseNavigationList: id === "control-geometric",
     omitMouseHover: mutation === "omit-hover",
     hoverPointerId: mutation === "other-hover-pointer" ? 1 : 0,
@@ -859,6 +934,35 @@ test.each(selected)("%s", async (id) => {
           expect(calls.refs.get("trigger-middle")).toBe(middle),
         );
       }
+    } else if (activationKey != null) {
+      const before = await focus("trigger-1");
+      expectFocus("initial-focus", before, "trigger-1");
+      check("starts-closed", () => {
+        expect(before.values).toEqual([]);
+        expect(before.popup?.shown).not.toBe(true);
+      });
+      const opened = await stockActivation(activationKey, before);
+      const settled = await packet();
+      check("same-popup-and-visible-link", () => {
+        expect(opened.contentShown).toBe(true);
+        expect(opened.expanded).toBe(true);
+        expect(opened.popup).toMatchObject({
+          tag: find("popup")?.tag,
+          identity: expect.any(Number),
+          attached: true,
+          shown: true,
+        });
+        expect(opened.link).toMatchObject({
+          tag: find("link-1-1")?.tag,
+          identity: expect.any(Number),
+          attached: true,
+          shown: true,
+        });
+        expect(settled.popup).toEqual(opened.popup);
+        expect(settled.link).toEqual(opened.link);
+        expect(settled.values).toEqual([["1", "trigger-press"]]);
+      });
+      expectFocus("trigger-keeps-focus-after-popup-settles", settled, "trigger-1");
     } else if (id.startsWith("trigger-") || id === "control-ltr") {
       expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
       const rtl = id === "trigger-167";
@@ -867,13 +971,7 @@ test.each(selected)("%s", async (id) => {
         await key(rtl ? "ArrowRight" : "ArrowLeft");
         open("wrong-direction-stays-closed", false);
       }
-      const openingKey = rtl
-        ? "ArrowLeft"
-        : id === "control-ltr"
-          ? "ArrowRight"
-          : suffix === "Space"
-            ? " "
-            : suffix!;
+      const openingKey = rtl ? "ArrowLeft" : id === "control-ltr" ? "ArrowRight" : suffix!;
       const entered = await key(openingKey);
       open("opens-panel", true);
       check("native-panel-shown", () => expect(entered.after.contentShown).toBe(true));
@@ -957,6 +1055,17 @@ test.each(selected)("%s", async (id) => {
           ["1", "trigger-press"],
         ]),
       );
+      const before = await focus("trigger-1");
+      const enter = await stockActivation("Enter", before);
+      const space = await stockActivation(" ", enter);
+      check("vetoed-keys-keep-popup-closed", () => {
+        for (const frame of [enter, space]) {
+          expect(frame.expanded).toBe(false);
+          expect(frame.contentShown).toBe(false);
+          expect(frame.popup?.shown).not.toBe(true);
+        }
+        expect(space.values).toEqual(Array.from({ length: 3 }, () => ["1", "trigger-press"]));
+      });
     } else if (mouseSwitch) {
       expectTriggerStates("closed-native-accessibility", initial, null);
       const firstRef = calls.refs.get("trigger-1");
