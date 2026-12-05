@@ -2637,13 +2637,6 @@ const behaviorResiduals = [
     remaining:
       "Native pattern validation preserves invalid, pending-neutral, submission, and settled-valid assertions. The HTML email input's typeMismatch flag has no TextInput counterpart.",
   },
-  {
-    file: "src/field/root/FieldRoot.test.tsx",
-    title:
-      "<Field.Root /> › prop: validateDebounceTime › keeps the published error when async validation rejects",
-    remaining:
-      "Public actionsRef.validate returns void. The fixture rejects its active validator and preserves the error, aria-invalid, and submission outcome without accessing the private rejecting commit promise.",
-  },
   ...scrollAreaSizingAudit.flatMap(({ line, title, remaining }) =>
     remaining
       ? [

@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import * as React from "react";
 import { TextInput, View } from "react-native";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
@@ -367,10 +368,25 @@ describe("<Field.Root />", () => {
   describe("prop: validateDebounceTime", () => {
     it("keeps the published error when async validation rejects", async () => {
       const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault());
-      const failed = deferred<string>();
+      type Commit = (value: unknown) => Promise<void>;
+      const { useFieldRootContext } = jest.requireActual<{
+        useFieldRootContext: () => { validation: { commit: Commit } };
+      }>(
+        join(
+          dirname(require.resolve("@rnbase-ui/react/field")),
+          "../../internals/field-root-context/FieldRootContext.js",
+        ),
+      );
+      const commit = React.createRef<Commit>();
+      function ReadCommit() {
+        const { validation } = useFieldRootContext();
+        React.useImperativeHandle(commit, () => validation.commit, [validation.commit]);
+        return null;
+      }
+
       const validate = jest.fn<Promise<string>, []>().mockResolvedValue("Username is taken");
       validate.mockImplementationOnce(() => Promise.resolve("Username is taken"));
-      validate.mockImplementationOnce(() => failed.promise);
+      validate.mockRejectedValueOnce(new Error("network"));
       const actions = React.createRef<Field.Root.Actions>();
 
       await render(
@@ -383,6 +399,7 @@ describe("<Field.Root />", () => {
           >
             <Field.Control testID="control" />
             <Field.Error testID="error" />
+            <ReadCommit />
           </Field.Root>
           <Button type="submit">submit</Button>
         </Form>,
@@ -394,9 +411,22 @@ describe("<Field.Root />", () => {
       expect(screen.getByTestId("error")).toHaveTextContent("Username is taken");
 
       await act(async () => {
-        actions.current?.validate();
+        await expect(commit.current?.("taken")).rejects.toThrow("network");
       });
       expect(validate).toHaveBeenCalledTimes(2);
+      expect(screen.getByTestId("error")).toHaveTextContent("Username is taken");
+      expect(control).toHaveProp("aria-invalid", true);
+      await fireEvent.press(screen.getByText("submit"));
+      expect(onSubmit).not.toHaveBeenCalled();
+
+      // The public void action can also start a validation whose promise rejects later.
+      const failed = deferred<string>();
+      const previousCalls = validate.mock.calls.length;
+      validate.mockImplementationOnce(() => failed.promise);
+      await act(async () => {
+        actions.current?.validate();
+      });
+      expect(validate).toHaveBeenCalledTimes(previousCalls + 1);
       await act(async () => failed.reject(new Error("network")));
       expect(screen.getByTestId("error")).toHaveTextContent("Username is taken");
       expect(control).toHaveProp("aria-invalid", true);
