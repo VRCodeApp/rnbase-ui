@@ -32,6 +32,7 @@ import { getTabTranslation } from "../indicator/tabsLayoutMeasurements.native";`
       module.before(
         "import from ../../internals/reasons",
         `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { getNativeMouseModifiers, isNativeNonPrimaryMousePress, isNativeNonPrimaryMouseRelease } from "../../internals/nativeMouseModifiers.native";
 import { focusNativeCompositeTab, hasNativeCompositeTabs } from "../../rn-host.native";`,
       );
       module.before(
@@ -144,6 +145,8 @@ const metadata = React.useMemo(
           `const layoutRevision = React.useRef(0);
 
 const pointer = React.useRef<{ id: number; button: number; activated: boolean } | null>(null);
+const heldNonPrimaryTouch = React.useRef<number | undefined>(undefined);
+const mouse = getNativeMouseModifiers();
 
 // The composite already owns a focus command for its registered stock tabs.
 React.useLayoutEffect(() => {
@@ -202,6 +205,11 @@ React.useLayoutEffect(
     return false;
   }
 
+function releaseResponder(event: React.TouchEvent<HTMLElement>) {
+    const id = (event.nativeEvent as { identifier?: number }).identifier;
+    if (heldNonPrimaryTouch.current === id) heldNonPrimaryTouch.current = undefined;
+  }
+
 function releasePointer(event: React.PointerEvent<HTMLElement>) {
     if (pointer.current?.id === event.nativeEvent.pointerId) {
       pointer.current = null;
@@ -230,10 +238,19 @@ function releasePointer(event: React.PointerEvent<HTMLElement>) {
           const button = (event.nativeEvent as Partial<React.MouseEvent>).button;
           const gesture = pointer.current;
           pointer.current = null;
-          if ((button == null || button === 0) && !gesture?.activated && !gesture?.button) {
+          if ((button == null || button === 0) && !gesture?.activated && !gesture?.button && !isNativeNonPrimaryMouseRelease(mouse, event)) {
             activate(event);
           }
         },
+        ...(mouse?.isNonPrimaryPress && {
+          onTouchStart(event: React.TouchEvent<HTMLElement>) {
+            if (isNativeNonPrimaryMousePress(mouse, event)) {
+              heldNonPrimaryTouch.current = (event.nativeEvent as { identifier?: number }).identifier;
+            }
+          },
+          onTouchEnd: releaseResponder,
+          onTouchCancel: releaseResponder,
+        }),
         onPointerDown(event: React.PointerEvent<HTMLElement>) {
           const { button, pointerId, pointerType } = event.nativeEvent;
           if (pointerType !== "mouse") return;
@@ -273,7 +290,7 @@ function releasePointer(event: React.PointerEvent<HTMLElement>) {
         },
         onFocus(event: React.FocusEvent<HTMLElement>) {
           focusedTab.current = value;
-          if (activateOnFocus && !pointer.current) {
+          if (activateOnFocus && !pointer.current && heldNonPrimaryTouch.current === undefined) {
             activate(event);
           }
         },

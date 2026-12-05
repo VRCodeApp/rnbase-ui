@@ -654,18 +654,29 @@ const tabsPointerCallbacks = [
   "<Tabs.Root /> › prop: onValueChange › when `activateOnFocus = true` should call onValueChange on pointerdown",
   "<Tabs.Root /> › prop: onValueChange › should not call onValueChange on non-main button clicks",
 ];
+const tabsPointerFocusCases = [
+  [147, "disabled", "does not activate a disabled tab that is pressed and focused"],
+  [164, "secondary-held", "does not activate a tab focused by a held secondary-button press"],
+  [178, "secondary-up", "activates on focus again once a secondary-button press has ended"],
+  [196, "secondary-cancel", "activates on focus again once a secondary-button press is cancelled"],
+].map(([line, scene, name]) => ({
+  line,
+  title: `<Tabs.Tab /> › pointer interaction › ${name}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "tabs-pointer-window.native.test.tsx",
+    receipt: "android-focus-scope/tabs-pointer.md",
+    scene,
+  },
+}));
 const tabsInteractionCases = {
   "tabs/list/TabsList.test.tsx": ["<Tabs.List /> › can be named via `aria-labelledby`"],
   "tabs/panel/TabsPanel.test.tsx": [
     "<Tabs.Panel /> › Suspense integration › renders a panel that suspends when opened with the boundary outside the root",
   ],
   "tabs/root/TabsRoot.test.tsx": tabsPointerCallbacks,
-  "tabs/tab/TabsTab.test.tsx": [
-    "does not activate a disabled tab that is pressed and focused",
-    "does not activate a tab focused by a held secondary-button press",
-    "activates on focus again once a secondary-button press has ended",
-    "activates on focus again once a secondary-button press is cancelled",
-  ].map((title) => `<Tabs.Tab /> › pointer interaction › ${title}`),
+  "tabs/tab/TabsTab.test.tsx": tabsPointerFocusCases,
 };
 const disabledDisclosureTraversal =
   "On the Android API 35 Activity, Tab and Shift+Tab skip the disabled custom View trigger between two enabled Buttons. Enabling it without replacing the host restores both stops and a primary click toggles its panel. Disabling it again removes both stops. Android keeps the accessible View focusable but excludes the disabled host from this traversal. The HTML disabled, aria-disabled and tabindex assertions and installed input delivery remain outside the replay.";
@@ -885,6 +896,22 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    ...(process.env.RNBASE_TABS_POINTER_EXCHANGE && {
+      "tabs-pointer-window.native.test.tsx": Object.fromEntries(
+        [
+          ...tabsPointerFocusCases.map(({ platformEvidence, title }) => [
+            platformEvidence.scene,
+            title,
+          ]),
+          [
+            "finger-held-ref",
+            "a public focus request during a held finger press can activate the tab",
+          ],
+        ]
+          .filter(([id]) => new RegExp(process.env.RNBASE_TABS_POINTER_FILTER ?? ".").test(id))
+          .map(([, title]) => [title, 1]),
+      ),
+    }),
     ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && {
       "popover-toolbar-window.native.test.tsx": Object.fromEntries(
         [
@@ -1017,21 +1044,12 @@ module.exports = {
               : "The renderer exercises native handler delivery and state. Real mouse targeting and focus arbitration need a mouse on a device or emulator.",
         })),
     ),
-    ...Object.entries(tabsInteractionCases).flatMap(([file, titles]) =>
-      titles
-        .filter(
-          (title) =>
-            file !== "tabs/panel/TabsPanel.test.tsx" && !tabsPointerCallbacks.includes(title),
-        )
-        .map((title) => ({
-          file: `src/${file}`,
-          title,
-          remaining:
-            file === "tabs/list/TabsList.test.tsx"
-              ? "The label reference resolves to an existing nativeID in the renderer. Confirm the name announced by the platform accessibility service."
-              : "A mounted Android API 35 window sends the stock mouse phases through packed public Tabs. The replay observes native focus and the selected tab after each phase. Installed Fabric transport and physical mouse input remain unverified. See android-focus-scope/tabs-pointer.md.",
-        })),
-    ),
+    {
+      file: "src/tabs/list/TabsList.test.tsx",
+      title: tabsInteractionCases["tabs/list/TabsList.test.tsx"][0],
+      remaining:
+        "The label reference resolves to an existing nativeID in the renderer. Confirm the name announced by the platform accessibility service.",
+    },
     ...Object.entries(disclosureCases).flatMap(([file, titles]) =>
       Object.entries(titles).flatMap(([title, remaining]) => {
         if (!remaining) return [];

@@ -14,8 +14,6 @@ import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
-import com.facebook.react.bridge.BridgeReactContext;
-import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
@@ -65,12 +63,14 @@ public class TabsPointerWindowTest {
   }
 
   private static void replay(Path exchange, JSONObject plan, boolean genericKeys) throws Exception {
+    RnbaseMouseModifiers mouse = null;
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       var activity = controller.get();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var app = new BridgeReactContext(activity) {
-        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
-      };
+      var app = new ContextMenuReleaseTest.ReleaseContext(activity);
+      mouse = new RnbaseMouseModifiers(app);
+      mouse.initialize();
+      var pressProbe = ContextMenuReleaseTest.mousePressProbe("isNonPrimaryPress");
       var context = new ThemedReactContext(app, activity, "TabsPointer", 1);
       var root = PopupFinalFocusTest.inputRoot(context, genericKeys, ReactFeatureFlags.dispatchPointerEvents);
       activity.setContentView(root);
@@ -144,12 +144,16 @@ public class TabsPointerWindowTest {
           tab.getLocationInWindow(location);
           rects.put(new JSONArray().put(location[0]).put(location[1]).put(tab.getWidth()).put(tab.getHeight()));
         }
-        ToolbarFocusTest.write(exchange.resolve(name + "-receive.json"), new JSONObject()
+        var result = new JSONObject()
             .put("before", before).put("focus", focused(decor)).put("touchMode", decor.isInTouchMode())
             .put("hit", hit).put("selected", selected).put("rects", rects)
-            .put("events", PopupFinalFocusTest.collectEvents(true)));
+            .put("events", PopupFinalFocusTest.collectEvents(true));
+        ContextMenuReleaseTest.recordPressOwnership(result, mouse, pressProbe, "nonPrimaryPress", false);
+        ContextMenuReleaseTest.recordReleaseOwnership(result, mouse);
+        ToolbarFocusTest.write(exchange.resolve(name + "-receive.json"), result);
       }
     } finally {
+      if (mouse != null) mouse.invalidate();
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
     }
   }

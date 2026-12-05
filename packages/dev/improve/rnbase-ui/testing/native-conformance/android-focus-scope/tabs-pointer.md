@@ -47,6 +47,16 @@ Both original variants passed with imperative focus and events on and off and ge
 
 React archive `494524dccae5b4c5253eff0a786fc1a73e5594fc81a979eaa534035ba304f21d` and Utils archive `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` passed all six keyboard cases in each of the four configurations. With pointer events enabled, all 24 pointer and keyboard cases passed in each key profile. The same archives passed 68 roving-focus cases per profile and 401 packed renderer tests in 20 suites.
 
+## Public tab focus during a mouse press
+
+TabsTab lines 147, 164, 178 and 196 start on a preceding View and use the public tab ref for the original focus request. The Android Window reports the focused View and selected state. A disabled second tab accepts focus after a primary click and stays unselected. Focusing an enabled tab during a held secondary press leaves the first tab selected. After secondary release or cancellation, focusing the first tab and pressing ArrowRight selects the second exactly once.
+
+With pointer dispatch off, the parent at `ee8ca9f4` selected the second tab when the ref focused it during a secondary press. It also selected on the responder click after release, before ArrowRight. The tab now recognizes secondary responder events through the Android mouse module using the event surface, target, contact ID and timestamp. It clears the held contact on its own end or cancel. A finger held on the same tab still allows ref focus to select it. With an older bridge lacking the mouse methods, the two parent behaviors remain reproducible when pointer dispatch is off.
+
+All four originals and the finger control passed in five configurations covering pointer dispatch, imperative focus and generic keys. All 25 mounted cases passed with pointer dispatch on in both key modes. Five separate changes to the packed TabsTab module independently removed the held-focus guard, allowed the secondary responder click, retained the contact past release or cancellation, or misclassified a finger. Each failed only its corresponding case. The same React and Utils archives passed 425 ordinary tests and eight mounted Popover and Dialog checks. These results measure the Android API 35 Window and packed Fabric replay. Installed input delivery and UIKit mouse focus remain unmeasured.
+
+React SHA-256 was `7cf74a0db0904bd881c6705b65a6377855387a4af923f34c4c9be857dec806a1`. Utils SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Use `RNBASE_TABS_POINTER_FILTER='^(disabled|secondary-(held|up|cancel)|finger-held-ref)$'` and set `tabsPointerEvents` for each pointer configuration.
+
 ## Reproduction
 
 Build and stage the packed React and Utils archives using the [Tabs window setup](tabs-roving.md#repeat-the-exchange). Set `RNBASE_TABS_POINTER_EXCHANGE` to a fresh directory and leave the packed resolver environment configured. Start the renderer, then run the JVM harness against the same React archive.

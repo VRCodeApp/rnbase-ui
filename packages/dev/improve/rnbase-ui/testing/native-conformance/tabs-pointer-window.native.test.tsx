@@ -66,7 +66,23 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View } = require("react-native") as typeof import("react-native");
+const { NativeModules, View } = require("react-native") as typeof import("react-native");
+let nonPrimaryPress: number[] | undefined;
+let nonPrimaryRelease: number[] | undefined;
+const matchesMouseEvent = (observed: number[] | undefined, identity: number[]) =>
+  observed !== undefined &&
+  identity.length === observed.length &&
+  identity.every((value, index) => observed[index] === value);
+if (process.env.RNBASE_TABS_POINTER_MOUSE_MODULE !== "legacy") {
+  Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+    configurable: true,
+    value: {
+      isNonPrimaryPress: (...identity: number[]) => matchesMouseEvent(nonPrimaryPress, identity),
+      isNonPrimaryRelease: (...identity: number[]) =>
+        matchesMouseEvent(nonPrimaryRelease, identity),
+    },
+  });
+}
 const { Tabs } = require("@rnbase-ui/react/tabs") as typeof import("@rnbase-ui/react/tabs");
 const exchange = process.env.RNBASE_TABS_POINTER_EXCHANGE!;
 const selectedCases = new RegExp(process.env.RNBASE_TABS_POINTER_FILTER ?? ".");
@@ -111,7 +127,17 @@ type Frame = {
   events: {
     tag: number;
     type: string;
-    payload: { button?: number; buttons?: number; pointerType?: string };
+    nonPrimaryPress?: boolean;
+    nonPrimaryMouse?: boolean;
+    payload: {
+      button?: number;
+      buttons?: number;
+      pointerType?: string;
+      targetSurface?: number;
+      target?: number;
+      identifier?: number;
+      timestamp?: number;
+    };
   }[];
 };
 
@@ -124,7 +150,9 @@ const primary = (target: Target, release: Action = "up"): Step[] => [
   { action: release, target },
 ];
 const focusOne: Step = { action: "focus", target: "one" };
-const focusTwo: Step = { action: "focus", target: "two" };
+const before: Step = { action: "focus", target: "before" };
+const refOne: Step = { action: "ref-focus", target: "one" };
+const refTwo: Step = { action: "ref-focus", target: "two" };
 const arrow: Step[] = [{ action: "arrow-down" }, { action: "arrow-up" }];
 const settle: Step = { action: "settle" };
 const cases: Scenario[] = [
@@ -137,7 +165,7 @@ const cases: Scenario[] = [
               { action: "key-down", key: "Tab" },
               { action: "key-up", key: "Tab" },
             ]
-          : [{ action: "ref-focus" }];
+          : [refOne];
       return {
         id: `key-${entry}-${key}`,
         ...(entry === "ref" && { line: 215 }),
@@ -245,7 +273,7 @@ const cases: Scenario[] = [
     title: tab + "does not activate a disabled tab that is pressed and focused",
     activate: true,
     disabled: true,
-    steps: [focusOne, ...primary("two"), focusTwo, settle],
+    steps: [before, ...primary("two"), refTwo, settle],
     changes: [],
     selected: 0,
   },
@@ -255,20 +283,36 @@ const cases: Scenario[] = [
     title: tab + "does not activate a tab focused by a held secondary-button press",
     activate: true,
     secondary: true,
-    steps: [focusOne, ...primary("two").slice(0, 2), focusTwo, settle],
+    steps: [before, ...primary("two").slice(0, 2), refTwo, settle],
     changes: [],
     selected: 0,
+  },
+  {
+    id: "finger-held-ref",
+    title: "a public focus request during a held finger press can activate the tab",
+    activate: true,
+    touch: true,
+    steps: [
+      before,
+      { action: "down", target: "two" },
+      refTwo,
+      settle,
+      { action: "up", target: "two" },
+      settle,
+    ],
+    changes: [["ref-focus", 1, "right"]],
+    selected: 1,
   },
   ...(["up", "cancel"] as const).map((release) => ({
     id: "secondary-" + release,
     line: release === "up" ? 178 : 196,
     title:
       tab +
-      "activates on focus again once a secondary-button press has " +
-      (release === "up" ? "ended" : "been cancelled"),
+      "activates on focus again once a secondary-button press " +
+      (release === "up" ? "has ended" : "is cancelled"),
     activate: true,
     secondary: true,
-    steps: [focusOne, ...primary("two", release), focusOne, ...arrow, settle],
+    steps: [before, ...primary("two", release), refOne, ...arrow, settle],
     changes: [["arrow-up", 1, "right"]] as Scenario["changes"],
     selected: 1,
   })),
@@ -391,12 +435,15 @@ test.each(scenarios)(
     const changes: Scenario["changes"] = [];
     const publicCalls: [Action, string, string | number | undefined][] = [];
     const value = scenario.startValue ?? 0;
-    const firstTab = React.createRef<React.ComponentRef<typeof Tabs.Tab>>();
+    const tabRefs = {
+      one: React.createRef<React.ComponentRef<typeof Tabs.Tab>>(),
+      two: React.createRef<React.ComponentRef<typeof Tabs.Tab>>(),
+    };
     const find = (id: string) => fabric.find(surface, id)!;
     const renderTab = (id: Target, tabValue: number) => (
       <Tabs.Tab
         testID={id}
-        ref={id === "one" ? firstTab : undefined}
+        ref={tabRefs[id]}
         value={tabValue}
         disabled={id === "two" && scenario.disabled}
         onFocus={() => publicCalls.push([phase, "focus", id])}
@@ -408,7 +455,8 @@ test.each(scenarios)(
         }
         onClick={() => publicCalls.push([phase, "click", id])}
       >
-        {scenario.id.startsWith("key-") && (id === "one" ? "One" : "Two")}
+        {(scenario.id.startsWith("key-") || [147, 164, 178, 196].includes(scenario.line ?? 0)) &&
+          (id === "one" ? "One" : "Two")}
       </Tabs.Tab>
     );
     await React.act(async () =>
@@ -438,7 +486,10 @@ test.each(scenarios)(
     const frames: { action: Action; frame: Frame; selected: boolean[] }[] = [];
     for (const [index, step] of scenario.steps.entries()) {
       phase = step.action;
-      if (phase === "ref-focus") await React.act(async () => firstTab.current!.focus());
+      if (phase === "ref-focus") {
+        const tab = step.target === "two" ? tabRefs.two : tabRefs.one;
+        await React.act(async () => tab.current!.focus());
+      }
       const nodes = new Map<number, Node>();
       const tree = project(find("surface"), nodes);
       const commands = fabric.dispatchCommand.mock.calls.map(([host, name, args]) => ({
@@ -459,6 +510,15 @@ test.each(scenarios)(
         buttons: scenario.secondary ? 2 : 1,
       });
       const frame = await receive(prefix);
+      const identity = (event: Frame["events"][number] | undefined) =>
+        event && [
+          event.payload.targetSurface!,
+          event.payload.target!,
+          event.payload.identifier!,
+          event.payload.timestamp!,
+        ];
+      nonPrimaryPress = identity(frame.events.find((event) => event.nonPrimaryPress));
+      nonPrimaryRelease = identity(frame.events.find((event) => event.nonPrimaryMouse));
       tabs.forEach((tag, index) => nativeRects.set(tag, frame.rects[index]!));
       await fabric.dispatchBatch(
         frame.events.flatMap(({ tag, type, payload }) => {
@@ -484,6 +544,16 @@ test.each(scenarios)(
       scenario.selected === 0,
       scenario.selected === 1,
     ]);
+    if ([147, 164, 178, 196].includes(scenario.line ?? 0) || scenario.id === "finger-held-ref") {
+      const focusStep = scenario.steps.find((step) => step.action === "ref-focus")!;
+      const requested = frames.find((step) => step.action === "ref-focus")!;
+      expect(requested.frame.focus).toBe(find(focusStep.target!).tag);
+      const down = frames.find((step) => step.action === "down")!;
+      expect(down.frame.hit).toBe(tabs[1]);
+      expect(down.frame.events.find((e) => e.type === "topTouchStart")?.nonPrimaryPress).toBe(
+        Boolean(scenario.secondary),
+      );
+    }
     if (scenario.id.startsWith("key-")) {
       const entered = frames.find(({ action }) => action === "ref-focus" || action === "key-up")!;
       const moved = frames.find(({ action }) => action === "arrow-up")!;

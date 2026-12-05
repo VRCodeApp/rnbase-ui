@@ -303,7 +303,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static void recordReleaseOwnership(JSONObject result, RnbaseMouseModifiers mouse) throws Exception {
+  static void recordReleaseOwnership(JSONObject result, RnbaseMouseModifiers mouse) throws Exception {
     result.put("pointerEvents", ReactFeatureFlags.dispatchPointerEvents);
     JSONArray events = result.getJSONArray("events");
     for (int i = 0; i < events.length(); i++) {
