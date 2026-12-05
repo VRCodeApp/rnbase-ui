@@ -225,6 +225,9 @@ module.exports = {
     ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE
       ? []
       : ["/text-popup-field-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_EXCHANGE
+      ? []
+      : ["/autocomplete-highlight-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_EXCHANGE
       ? []
       : ["/combobox-closed-trigger-window\\.native\\.test\\.tsx$"]),

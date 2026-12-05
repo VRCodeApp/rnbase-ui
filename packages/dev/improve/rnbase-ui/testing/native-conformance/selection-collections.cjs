@@ -2779,6 +2779,23 @@ const nativeContracts = {
         .map(([, title]) => [title, 1]),
     ),
   }),
+  ...(process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_EXCHANGE && {
+    "autocomplete-highlight-window.native.test.tsx": Object.fromEntries(
+      [
+        ["626", "keeps a keyboard highlight out of the read-only editor"],
+        ["626-editable", "fills the editable editor using the same two ArrowDown presses"],
+        ["910", "highlights only after the focused editor receives an arrow"],
+        ["910-mouse", "highlights on the first arrow after a real editor click"],
+        ["1244-true", "discards pending input-change highlighting after native blur"],
+        ["1244-always", "highlights late results with always after native blur"],
+        ["1218-focused", "applies pending input-change highlighting while focus stays"],
+      ]
+        .filter(([id]) =>
+          new RegExp(process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_FILTER ?? ".").test(id),
+        )
+        .map(([id, title]) => [id + " " + title, 1]),
+    ),
+  }),
   "autocomplete-form-ownership.native.test.tsx": {
     "<Autocomplete.Root /> › Form › submits the highlighted item when the List directly receives Enter": 1,
   },
@@ -3816,21 +3833,45 @@ behaviorResiduals.push(
       "The native pointer move and leave handlers pass their original nativeEvent objects. Physical mouse delivery remains unverified.",
     ],
     [
-      "prop: autoHighlight › does not highlight on open via click or when pressing arrow keys initially",
-      "The native fixture delivers an isolated press and sends the initial keys to the focused sibling before a full editor press. Physical input focus and key delivery remain unverified.",
-    ],
-    [
       'prop: autoHighlight › keeps the latest pointer highlight on outside blur when behavior is "always"',
       "The renderer dispatches pointer movement and transfers focus between mounted native refs. Platform pointer and focus delivery remain unverified.",
-    ],
-    [
-      "prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
-      "Both rows update the items after a renderer-delivered blur. Physical blur from the editor remains unverified.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
     title: `<Autocomplete.Root /> › ${title}`,
     remaining,
+  })),
+);
+behaviorResiduals.push(
+  ...[
+    {
+      line: 910,
+      title:
+        "prop: autoHighlight › does not highlight on open via click or when pressing arrow keys initially",
+      remaining:
+        "The native adapter invokes the first isolated press handler to preserve the scripted click's absence of focus. Stock Android API 35 delivers the early keys outside the editor and the final Up to the mouse-focused editor. The browser's scripted click and DOM active-descendant relationship remain distinct from the stock mouse control and Android's active option state description. Installed Fabric delivery and physical input remain open.",
+      scene: "910",
+    },
+    {
+      line: 1244,
+      title:
+        "prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
+      remaining:
+        "Both variants commit 32 through the stock Android input connection and receive a real editor blur after a mouse click and the sibling's explicit focus request. The list stays mounted, and only always highlights and exposes the option in the Android editor state description. Implicit HTML button focus, DOM active-descendant identity, installed Fabric delivery, physical input and iOS remain separate.",
+      scenes: ["1244-true", "1244-always"],
+    },
+  ].map(({ line, title, remaining, ...scene }) => ({
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    line,
+    title: `<Autocomplete.Root /> › ${title}`,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "autocomplete-highlight-window.native.test.tsx",
+      receipt: "android-focus-scope/autocomplete-highlight-window.md",
+      ...scene,
+    },
   })),
 );
 behaviorResiduals.push(

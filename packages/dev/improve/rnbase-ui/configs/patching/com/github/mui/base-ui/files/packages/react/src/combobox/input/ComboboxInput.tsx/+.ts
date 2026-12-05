@@ -113,7 +113,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       pair("aria-labelledby", "fieldLabelId"),
-      ",\n        ...nativeComboboxBoundaryProps(store),\n        ...touchScrollLockProps,\n        'aria-label': hasPositionerParent ? undefined : accessibilityLabel",
+      ",\n        ...nativeComboboxBoundaryProps(store),\n        ...touchScrollLockProps,\n        ...(readOnlyEditor && !render && { __nativeReadOnlyFocusable: true }),\n        'aria-label': hasPositionerParent ? undefined : accessibilityLabel",
     );
     removeProperty(method("onCompositionStart"));
     removeProperty(method("onCompositionEnd"));
@@ -228,8 +228,18 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       "\n  const grid = store.useState('grid');\n  const activeIndex = store.useState('activeIndex');\n  const activeItemLabel = store.useState('activeItemLabel');",
     );
     const renderedInput = find("const renderedInput = $INPUT;");
+    const element = find("const element = useRenderElement($$$ARGS);");
+    edits.push({
+      startPos: element.range().start.index,
+      endPos: element.range().start.index,
+      insertedText: `const textInput = Platform.OS === 'android'
+    ? getNativeHardwareTextInput(inputValue, readOnly, disabled, componentProps)
+    : undefined;
+  const readOnlyEditor = hasNativeReadOnlyInput && textInput?.readOnly && !textInput.disabled;
+  `,
+    });
     after(
-      find("const element = useRenderElement($$$ARGS);"),
+      element,
       "\n  const accessibleInput = nativeComboboxInputAccessibility(element, open || inline);",
     );
     const renderedEditors = renderedInput.findAll({
@@ -245,10 +255,6 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       renderedInput,
       `
   const multiline = Boolean((element?.props as { multiline?: boolean } | undefined)?.multiline);
-  const textInput = Platform.OS === 'android'
-    ? getNativeHardwareTextInput(inputValue, readOnly, disabled, componentProps)
-    : undefined;
-  const readOnlyEditor = hasNativeReadOnlyInput && textInput?.readOnly && !textInput.disabled;
   const comboboxChipStartKey = hasNativeComboboxChipStartKey && !render && textInput &&
     !textInput.readOnly && !textInput.disabled && comboboxChipsContext &&
     Array.isArray(selectedValue) && selectedValue.length > 0 && !(grid && open && activeIndex != null)

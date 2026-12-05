@@ -267,10 +267,18 @@ comboboxEditorResiduals.push(
   })),
   {
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    line: 626,
     title:
       "<Autocomplete.Root /> › does not fill the input with the highlighted item when readOnly",
     remaining:
-      "The renderer delivers focus and keyboard events to the read-only TextInput handlers. Platform focus and key delivery still need device verification.",
+      "Stock Android API 35 focuses the noneditable ReactEditText without a pointer. Two Down presses open and highlight alpha while its native text remains empty. The editable control completes alpha. Literal DOM state, installed Fabric delivery, physical hardware and iOS remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "autocomplete-highlight-window.native.test.tsx",
+      receipt: "android-focus-scope/autocomplete-highlight-window.md",
+      scene: "626",
+    },
   },
 );
 comboboxEditorResiduals.push(

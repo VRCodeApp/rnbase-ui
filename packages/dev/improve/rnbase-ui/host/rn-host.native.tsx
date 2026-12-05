@@ -276,6 +276,7 @@ function resolveNativeHost(
   props: HostProps,
 ): { component: React.JSXElementConstructor<HostProps>; props: HostProps } {
   const {
+    __nativeReadOnlyFocusable,
     accessibilityElementsHidden,
     accessibilityLabel,
     accessibilityLabelledBy,
@@ -338,10 +339,15 @@ function resolveNativeHost(
     ...accessibilityState,
     busy: booleanAttribute(busy) ?? accessibilityState?.busy,
     checked: checkedAttribute(checked) ?? checkedAttribute(pressed) ?? accessibilityState?.checked,
-    // Android applies accessibilityState.disabled to View.enabled, which is also
-    // how TextInput applies editable. Keep the two native props in agreement.
+    // A registered read-only editor already blocks native edits. Reapplying a disabled
+    // accessibility state as the popup expands would take focus from its stock View.
     disabled:
-      Platform.OS === "android" && isTextInput && inputEditable === false ? true : isDisabled,
+      Platform.OS === "android" &&
+      isTextInput &&
+      inputEditable === false &&
+      !__nativeReadOnlyFocusable
+        ? true
+        : isDisabled,
     expanded: booleanAttribute(expanded) ?? accessibilityState?.expanded,
     selected: booleanAttribute(selected) ?? accessibilityState?.selected,
   };
