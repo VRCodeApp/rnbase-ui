@@ -15,6 +15,8 @@ The observer reads the stock field's `textWasPasted` property when Fabric dispat
 
 A separate test-only delegate handled UIKit's final paste callback. It set the supplied range as the selection and called `insertText:` on the same stock field. The change arrived during that callback. This also let `07` through a field with `maxLength={1}` and produced a value callback for pasting an empty string at the caret. The stock NumberField suppressed both numeric callbacks. The receipt includes both runs against the same React and Utils package bytes.
 
+The per-editor action and delegate replay measured when UIKit produced the Fabric change and compared the edit menu's Paste action with an ordinary keystroke after a length-limit rejection. [Scoped UIKit replay](scope/README.md)
+
 ## Replay
 
 Run `python3 verify.py` from this directory for the recorded checks. The fixture and source observer hashes are verified against the recorded package revision.

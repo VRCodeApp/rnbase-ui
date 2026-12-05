@@ -1,0 +1,1479 @@
+{
+  "simulator": "iPhone 17e",
+  "iOS": "27.2",
+  "react": "19.3.1",
+  "reactNative": "0.88.1",
+  "identity": {
+    "upstream": {
+      "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+      "file": "packages/react/src/number-field/root/NumberFieldRoot.test.tsx",
+      "sha256": "06dc181414291f3649bf52b13f22b91cb507991459b8ec9a4483bd3391f612cb",
+      "declaration": 2686,
+      "assertions": [2700, 2701, 2702],
+      "cases": {
+        "Persian": "۱۲۳",
+        "Arabic-Indic": "١٢٣",
+        "fullwidth": "１２３",
+        "Han": "一二三"
+      }
+    },
+    "sourceCommit": "4f19410fe9d36a35c9114ccf73afde2a4f5152f2",
+    "probeSourceSha256": "294ce574aaeeec92ccd5dc56f5dba7f0d5051c1e5f0fbc776686d07e2379414a",
+    "probeDylibSha256": "227755f6cc3f8bd28808257e4a5246df231585190701a6dfb458aae417a7809c",
+    "fixtureSha256": "3fc7608974a41bad6e06fda4652420a8e1081cb5b5b5289e9b755997daa3321b",
+    "bootstrapSha256": "26660d4cc3456e211b4b81e77fc01574686941f3038abf3dcc517bf4a08b7418",
+    "bundleSha256": "667f5def723509e46a56f81569d8b0414786e58913b6cd461a69eb2537c69976",
+    "sourceMapSha256": "2dc4df92514aa8012e26f267f9fc9a0c5d09b1d4047da24f382ad66d9bc8f90d",
+    "packages": {
+      "react": {
+        "archiveSha256": "f807dd5dbc58d3e958a9cb95079bc364ddaa1ae7db94f03e6cd296f4b2d6abb6",
+        "verifiedRegularFiles": 7563,
+        "metroMatchedNativeModules": 71,
+        "publicNativeExports": {
+          "@rnbase-ui/react/number-field": "dist/native/@exports/number-field/index.js"
+        },
+        "number-fieldAndOverlaySourceHashes": {
+          "dist/native/number-field/index.js": "a36ca09af94858d5a922d15a1fd910c2c8d8d3c7da407313c5e119c3e471d9a4",
+          "dist/native/number-field/index.parts.js": "e93fdf3dd9945293fb264fa0d12c295f85638a4b1207ed3e12d11924ac467f89",
+          "dist/native/number-field/decrement/NumberFieldDecrement.js": "422c0af982671825b0708336f3c76161af38a06f4afd18db44afb3ceb8c9574d",
+          "dist/native/number-field/root/useNumberFieldStepperButton.native.js": "7b78ad4295e4237ca14ae81747ec190ba1ebca78009bc5729689ca5344975d2d",
+          "dist/native/number-field/root/NumberFieldRootContext.native.js": "b6561a474776e9406ac88af7767d505ee415515a4fa0d1a4a25b733b30367618",
+          "dist/native/number-field/root/useNativeNumberFieldStep.native.js": "fff679a666c1156fb194a94db7f14b46ddbee2fe19af7853998e4db1c8b1c38b",
+          "dist/native/number-field/utils/parse.native.js": "798950f952a15c15b32b799811f0e4267a7540a7ae3679c773969bf2a4ed952c",
+          "dist/native/number-field/utils/stateAttributesMapping.js": "95b08321b6aa8970a78bc30953c9fc4d8cbfb283f9ba0288ef2c84fc1a3118b6",
+          "dist/native/number-field/group/NumberFieldGroup.js": "9f33cd2b524135372dde9204af5f238f4cfd6c430201b850466a96f56fecd36e",
+          "dist/native/number-field/increment/NumberFieldIncrement.js": "c2f17c712ea3ae3b09d5aefde1904e09d5c9f3eb18d126da3e532b2099b7b547",
+          "dist/native/number-field/input/NumberFieldInput.native.js": "16f3810367258d064c14ed7eced86af6efc2c49002419c003f35419b1345962f",
+          "dist/native/number-field/input/useNativeNumberFieldInput.native.js": "05a96ddb7dbddee00976668119347f8bbf398d8d4ca8d2da045a0856424999de",
+          "dist/native/number-field/utils/validate.js": "38013f9d43928f0644971fbf92cca2064fc477b5994523a3dd7c1f708b3d45b6",
+          "dist/native/number-field/root/NumberFieldRoot.native.js": "481a3c9ed8ec968f0126795cc738c77d6a285cd29a7dad0d637f17d90057c844",
+          "dist/native/number-field/root/nativeNumberInput.native.js": "5ca2ebc72a1631421cd283e87a412aeedf91c05b48afaf9f29c7bc402085da2c",
+          "dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js": "3e9e22c3b96a7c8105716885cf7fc9c4326c2d956df607f816be52cee0b66ca3",
+          "dist/native/number-field/utils/getViewportRect.native.js": "ce0a9c8c976222557be976d46e4bcfb65d44cfaba32cce489c3f5ccb7bf85ccb",
+          "dist/native/number-field/scrub-area/NumberFieldScrubAreaContext.native.js": "73279dc95d7564cdac6a0d1f360f0a5be5419ef6262e2b9dfe5bc73d186d6d52",
+          "dist/native/number-field/scrub-area-cursor/NumberFieldScrubAreaCursor.native.js": "2c63cb0678cbf378a4c470204487dafa84e878e1cc57f38be7f95b2f0fdf78ed",
+          "dist/native/number-field/root/NumberFieldRootDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/group/NumberFieldGroupDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/increment/NumberFieldIncrementDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/decrement/NumberFieldDecrementDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/input/NumberFieldInputDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/scrub-area/NumberFieldScrubAreaDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e",
+          "dist/native/number-field/scrub-area-cursor/NumberFieldScrubAreaCursorDataAttributes.js": "7bfaa17610192397b6e5c4702cb54001150dfe66d3f455f7d85ffeefa0edd12e"
+        }
+      },
+      "utils": {
+        "archiveSha256": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+        "verifiedRegularFiles": 476,
+        "metroMatchedNativeModules": 24,
+        "publicNativeExports": {
+          "@rnbase-ui/utils/formatNumber": "dist/native/formatNumber.js",
+          "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+          "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+          "@rnbase-ui/utils/useValueAsRef": "dist/native/useValueAsRef.js",
+          "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+          "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js",
+          "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+          "@rnbase-ui/utils/empty": "dist/native/empty.js",
+          "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+          "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+          "@rnbase-ui/utils/warn": "dist/native/warn.js",
+          "@rnbase-ui/utils/useTimeout": "dist/native/useTimeout.js",
+          "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+          "@rnbase-ui/utils/clamp": "dist/native/clamp.js",
+          "@rnbase-ui/utils/owner": "dist/native/owner.js",
+          "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+          "@rnbase-ui/utils/useId": "dist/native/useId.js",
+          "@rnbase-ui/utils/hydration": "dist/native/hydration.js"
+        },
+        "number-fieldAndOverlaySourceHashes": {}
+      }
+    },
+    "shellSha256": {
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "Frameworks/React.framework/React": "fcac69f536be1f7a30ee2e4e4983f4bedfbf41ecb734ff655f3234dc6c1379a7",
+      "Frameworks/ReactNativeDependencies.framework/ReactNativeDependencies": "69a77fdc156c187217e08aef4641fe6ea847ecda8235d3e2845f7bd0685320b6",
+      "Frameworks/hermesvm.framework/hermesvm": "f5b8cd13afe201a7ecd26c1fc9708ca7b4fc926459d3a1d4b2356f5c09884696"
+    },
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "trials": [
+    {
+      "mode": "stock",
+      "name": "Persian",
+      "tag": 26,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["۱۲۳", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 26,
+          "eventCount": 1,
+          "text": "۱۲۳",
+          "origin": null
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "Arabic-Indic",
+      "tag": 60,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["١٢٣", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 60,
+          "eventCount": 1,
+          "text": "١٢٣",
+          "origin": null
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "fullwidth",
+      "tag": 94,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["１２３", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 94,
+          "eventCount": 1,
+          "text": "１２３",
+          "origin": null
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "Han",
+      "tag": 128,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["一二三", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 128,
+          "eventCount": 1,
+          "text": "一二三",
+          "origin": null
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "at-limit",
+      "tag": 162,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 162,
+          "eventCount": 1,
+          "text": "4",
+          "origin": null
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "empty",
+      "tag": 196,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 196,
+          "eventCount": 1,
+          "text": "0 ",
+          "origin": null
+        },
+        {
+          "field": "number",
+          "target": 196,
+          "eventCount": 2,
+          "text": "4",
+          "origin": null
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "empty-board",
+      "tag": 230,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 230,
+          "eventCount": 1,
+          "text": "4",
+          "origin": null
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "stock",
+      "name": "same",
+      "tag": 264,
+      "watching": false,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {},
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 264,
+          "eventCount": 1,
+          "text": "0",
+          "origin": null
+        },
+        {
+          "field": "number",
+          "target": 264,
+          "eventCount": 2,
+          "text": "4",
+          "origin": null
+        }
+      ],
+      "callbacks": [
+        [0, "input-change"],
+        [4, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "bracket",
+      "name": "fullwidth",
+      "tag": 298,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["１２３", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "paste-exit", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 298,
+          "eventCount": 1,
+          "text": "１２３",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "bracket",
+      "name": "at-limit",
+      "tag": 332,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "paste-exit"],
+        "typed": ["paste-enter", "paste-exit", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 332,
+          "eventCount": 1,
+          "text": "4",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "bracket",
+      "name": "changed-source",
+      "tag": 366,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["7", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "second-paste": ["8", 1, 1, true],
+        "blurred": ["8", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "paste-exit", "change"],
+        "typed": ["paste-enter", "paste-exit", "change", "change"],
+        "second-paste": [
+          "paste-enter",
+          "paste-exit",
+          "change",
+          "change",
+          "paste-enter",
+          "paste-exit",
+          "change"
+        ]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 366,
+          "eventCount": 1,
+          "text": "7",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 366,
+          "eventCount": 2,
+          "text": "4",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 366,
+          "eventCount": 3,
+          "text": "8",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [
+        [7, "input-change"],
+        [4, "input-change"],
+        [8, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "Persian",
+      "tag": 400,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["۱۲۳", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 400,
+          "eventCount": 1,
+          "text": "۱۲۳",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "Arabic-Indic",
+      "tag": 434,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["١٢٣", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 434,
+          "eventCount": 1,
+          "text": "١٢٣",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "fullwidth",
+      "tag": 468,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["１２３", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 468,
+          "eventCount": 1,
+          "text": "１２３",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "Han",
+      "tag": 502,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["一二三", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 502,
+          "eventCount": 1,
+          "text": "一二三",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "at-limit",
+      "tag": 536,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire"],
+        "typed": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 536,
+          "eventCount": 1,
+          "text": "4",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "empty",
+      "tag": 570,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire"],
+        "typed": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 570,
+          "eventCount": 1,
+          "text": "4",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "empty-board",
+      "tag": 604,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 1, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "typed": ["change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 604,
+          "eventCount": 1,
+          "text": "4",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "same",
+      "tag": 638,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["0", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"],
+        "typed": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 638,
+          "eventCount": 1,
+          "text": "0",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 638,
+          "eventCount": 2,
+          "text": "4",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [
+        [0, "input-change"],
+        [4, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "changed-source",
+      "tag": 672,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["7", 1, 1, true],
+        "typed": ["4", 1, 1, true],
+        "second-paste": ["8", 1, 1, true],
+        "blurred": ["8", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"],
+        "typed": [
+          "paste-enter",
+          "transform",
+          "paste-exit",
+          "combine",
+          "expire",
+          "change",
+          "change"
+        ],
+        "second-paste": [
+          "paste-enter",
+          "transform",
+          "paste-exit",
+          "combine",
+          "expire",
+          "change",
+          "change",
+          "paste-enter",
+          "transform",
+          "paste-exit",
+          "combine",
+          "expire",
+          "change"
+        ]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 672,
+          "eventCount": 1,
+          "text": "7",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 672,
+          "eventCount": 2,
+          "text": "4",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 672,
+          "eventCount": 3,
+          "text": "8",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [
+        [7, "input-change"],
+        [4, "input-change"],
+        [8, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "bulk-type",
+      "tag": 706,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["１２３", 3, 3, true],
+        "blurred": ["123", 3, 3, false]
+      },
+      "traces": {
+        "pasted": ["change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 706,
+          "eventCount": 1,
+          "text": "１２３",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[123, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "invalid",
+      "tag": 740,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["12", 0, 2, true],
+        "pasted": ["12", 2, 2, true],
+        "typed": ["4", 1, 1, true],
+        "blurred": ["4", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"],
+        "typed": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change", "change"]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 740,
+          "eventCount": 1,
+          "text": "abc",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 740,
+          "eventCount": 2,
+          "text": "4",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [[4, "input-change"]],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "cleanup",
+      "tag": 774,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["7", 1, 1, true],
+        "detached-paste": ["8", 1, 1, true],
+        "blurred": ["8", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"],
+        "detached-paste": []
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["１２３", 3, 3, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 774,
+          "eventCount": 1,
+          "text": "7",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 774,
+          "eventCount": 2,
+          "text": "8",
+          "origin": null
+        },
+        {
+          "field": "outside",
+          "target": 778,
+          "eventCount": 1,
+          "text": "１２３",
+          "origin": null
+        }
+      ],
+      "callbacks": [
+        [7, "input-change"],
+        [8, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        },
+        {
+          "detached": false,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    },
+    {
+      "mode": "combine",
+      "name": "menu",
+      "tag": 808,
+      "watching": true,
+      "module": true,
+      "fabric": true,
+      "hermes": true,
+      "attachment": {
+        "kind": "RnbasePasteProbe_RCTUITextField",
+        "delegate": true,
+        "defaultPerformer": false
+      },
+      "snapshots": {
+        "before": ["0", 0, 1, true],
+        "pasted": ["4", 1, 1, true],
+        "provider": ["8", 1, 1, true],
+        "blurred": ["8", 1, 1, false]
+      },
+      "traces": {
+        "pasted": ["paste-enter", "transform", "paste-exit", "combine", "expire", "change"],
+        "provider": [
+          "paste-enter",
+          "transform",
+          "paste-exit",
+          "combine",
+          "expire",
+          "change",
+          "providers-enter",
+          "transform",
+          "providers-exit",
+          "combine",
+          "expire",
+          "change"
+        ]
+      },
+      "outside": {
+        "kind": "RCTUITextField",
+        "delegate": false,
+        "defaultPerformer": false,
+        "snapshot": ["0", 1, 1, true]
+      },
+      "edits": [
+        {
+          "field": "number",
+          "target": 808,
+          "eventCount": 1,
+          "text": "4",
+          "origin": {
+            "cached": true,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        },
+        {
+          "field": "number",
+          "target": 808,
+          "eventCount": 2,
+          "text": "8",
+          "origin": {
+            "cached": false,
+            "combine": 0,
+            "providers": 0,
+            "action": 0
+          }
+        }
+      ],
+      "callbacks": [
+        [4, "input-change"],
+        [8, "input-change"]
+      ],
+      "detach": [
+        {
+          "detached": true,
+          "kind": "RCTUITextField",
+          "delegate": false,
+          "defaultPerformer": false
+        }
+      ]
+    }
+  ]
+}

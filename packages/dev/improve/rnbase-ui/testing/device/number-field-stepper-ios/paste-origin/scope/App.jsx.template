@@ -1,0 +1,82 @@
+import React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const probe = NativeModules.RnbaseNumberFieldPasteScope;
+const scenarios = [
+  ["stock", "Persian"], ["stock", "Arabic-Indic"], ["stock", "fullwidth"], ["stock", "Han"],
+  ["stock", "at-limit"], ["stock", "empty"], ["stock", "empty-board"], ["stock", "same"],
+  ["bracket", "fullwidth"], ["bracket", "at-limit"], ["bracket", "changed-source"],
+  ["combine", "Persian"], ["combine", "Arabic-Indic"], ["combine", "fullwidth"], ["combine", "Han"],
+  ["combine", "at-limit"], ["combine", "empty"], ["combine", "empty-board"], ["combine", "same"],
+  ["combine", "changed-source"], ["combine", "bulk-type"], ["combine", "invalid"],
+  ["combine", "cleanup"], ["combine", "menu"],
+];
+const box = { minHeight: 44, borderWidth: 1, marginBottom: 8, padding: 8 };
+const log = (payload) => console.log("PASTE_SCOPE " + JSON.stringify(payload));
+
+function Trial({ index, next }) {
+  const [mode, name] = scenarios[index];
+  const input = React.useRef(null);
+  const outside = React.useRef(null);
+  const [ready, setReady] = React.useState(false);
+  const record = (event, details = {}) => log({ index, mode, name, event, ...details });
+  const tag = () => findNodeHandle(input.current);
+
+  React.useEffect(() => {
+    const editor = tag();
+    const attach = async () => {
+      const watching = mode === "stock" ? false : await probe.watch(editor, mode);
+      record("ready", {
+        tag: editor, watching, module: !!probe, fabric: !!global.nativeFabricUIManager,
+        hermes: !!global.HermesInternal, scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+        editor: await probe.snapshot(editor), outside: await probe.snapshot(findNodeHandle(outside.current)),
+      });
+      setReady(true);
+    };
+    void attach();
+  }, []);
+
+  async function snapshot() {
+    record("snapshot", {
+      editor: await probe.snapshot(tag()), outside: await probe.snapshot(findNodeHandle(outside.current)),
+    });
+  }
+  async function detach() {
+    const detached = await probe.unwatch(tag());
+    record("detach", { detached, editor: await probe.snapshot(tag()) });
+  }
+  function onChange(event, field) {
+    const { target, eventCount, text } = event.nativeEvent;
+    record("edit", { field, target, eventCount, text, origin: probe.take(target, eventCount) });
+  }
+
+  return (
+    <View style={{ paddingTop: 68, paddingHorizontal: 20 }}>
+      <Text>{mode} {name}</Text>
+      <NumberField.Root
+        defaultValue={name === "invalid" ? 12 : 0}
+        onValueChange={(value, details) => record("change", { value, reason: details.reason })}
+      >
+        <NumberField.Input
+          ref={input} testID="number" style={box} maxLength={name === "at-limit" ? 1 : undefined}
+          onChange={(event) => onChange(event, "number")}
+        />
+      </NumberField.Root>
+      <TextInput
+        ref={outside} testID="outside" placeholder="Outside" style={box} defaultValue="0"
+        onChange={(event) => onChange(event, "outside")}
+      />
+      <Pressable testID="snapshot" style={box} onPress={snapshot}><Text>Snapshot</Text></Pressable>
+      <Pressable testID="detach" style={box} onPress={detach}><Text>Detach</Text></Pressable>
+      <Pressable testID="next" style={box} disabled={!ready} onPress={async () => { await detach(); next(); }}>
+        <Text>Next case</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  return <Trial key={index} index={index} next={() => setIndex((index + 1) % scenarios.length)} />;
+}
