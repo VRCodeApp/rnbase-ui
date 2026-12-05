@@ -23,6 +23,8 @@ type HostProps = Pick<
   | "accessible"
   | "accessibilityRole"
   | "accessibilityActions"
+  | "accessibilityLabel"
+  | "accessibilityHint"
   | "accessibilityState"
   | "accessibilityValue"
 > & {
@@ -30,6 +32,7 @@ type HostProps = Pick<
   sliderThumb?: boolean;
   sliderTabOnly?: boolean;
   skipKeyboardTab?: boolean;
+  sliderAccessibilityRange?: boolean;
 };
 type Tree = { name: string; tag: number; props: HostProps; children: Tree[] };
 type FocusEvent = { type: "topBlur" | "topFocus"; target: string };
@@ -42,6 +45,7 @@ type Action =
   | { kind: "tab"; target: string | null; shiftKey: boolean }
   | { kind: "adjust"; target: string; actionName: "increment" | "decrement"; value: number }
   | { kind: "render"; target: string | null; tree: Tree; commands?: Command[] }
+  | { kind: "inspect"; target: string; tree: Tree }
   | { kind: "enter"; target: string; phase: "down" | "repeat" | "up" | "cancel" }
   | {
       kind: "key";
@@ -70,6 +74,16 @@ type Trial = {
     type: string;
     payload: KeyPayload | { actionName: string } | { target: number };
   }[];
+  node?: {
+    className: string;
+    description: string | null;
+    text: string | null;
+    hint: string | null;
+    range: { type: number; min: number; max: number; now: number } | null;
+    enabled: boolean;
+    selected: boolean;
+    actions: { id: number; label: string | null }[];
+  };
 };
 
 let plan:
@@ -95,12 +109,15 @@ function readTree(host: Host): Tree {
     accessible,
     accessibilityRole,
     accessibilityActions,
+    accessibilityLabel,
+    accessibilityHint,
     accessibilityState,
     accessibilityValue,
     inputTag,
     sliderThumb,
     sliderTabOnly,
     skipKeyboardTab,
+    sliderAccessibilityRange,
   } = host.props as HostProps;
   return {
     name: host.name,
@@ -111,12 +128,15 @@ function readTree(host: Host): Tree {
       accessible,
       accessibilityRole,
       accessibilityActions,
+      accessibilityLabel,
+      accessibilityHint,
       accessibilityState,
       accessibilityValue,
       inputTag,
       sliderThumb,
       sliderTabOnly,
       skipKeyboardTab,
+      sliderAccessibilityRange,
     },
     children: host.children.map(readTree),
   };
@@ -205,21 +225,46 @@ async function moveFocus(action: Extract<Action, { kind: "tab" | "focus" }>) {
     await replayFocus(trial, action.target, changes);
     return;
   }
-  if (trial) {
-    expect(trial.events).toEqual([]);
-    expect(trial.after).toBe(action.target);
-  }
+  const origin = focused;
   const next = trial?.after ?? action.target;
-  if (next === focused) return;
-  if (focused) {
-    await fabric.dispatch(surface, focused, "topBlur", { relatedTarget: next && find(next).tag });
+  const genericTab = trial && genericSliderKeys && action.kind === "tab";
+  if (trial) {
+    expect(trial.after).toBe(action.target);
+    if (genericTab && action.kind === "tab") {
+      const phases = [
+        ...(origin ? [{ id: origin, type: "topKeyDown" }] : []),
+        ...(next ? [{ id: next, type: "topKeyUp" }] : []),
+      ];
+      expect(trial.events).toHaveLength(phases.length);
+      phases.forEach(({ id, type }, index) => {
+        const tag = find(id).tag;
+        expect(trial.events[index]).toMatchObject({
+          tag,
+          type,
+          payload: { key: "Tab", target: tag, shiftKey: action.shiftKey },
+        });
+      });
+      if (origin) {
+        await fabric.dispatch(surface, origin, "topKeyDown", trial.events[0]!.payload);
+      }
+    } else {
+      expect(trial.events).toEqual([]);
+    }
   }
-  if (next) {
-    await fabric.dispatch(surface, next, "topFocus", {
-      relatedTarget: focused && find(focused).tag,
-    });
+  if (next !== origin) {
+    if (origin) {
+      await fabric.dispatch(surface, origin, "topBlur", { relatedTarget: next && find(next).tag });
+    }
+    if (next) {
+      await fabric.dispatch(surface, next, "topFocus", {
+        relatedTarget: origin && find(origin).tag,
+      });
+    }
+    focused = next;
   }
-  focused = next;
+  if (genericTab && next) {
+    await fabric.dispatch(surface, next, "topKeyUp", trial.events.at(-1)!.payload);
+  }
 }
 
 export function tabTo(target: string | null, shiftKey = false) {
@@ -313,6 +358,20 @@ export async function updateSlider(
   }
 }
 
+export function inspectThumb(
+  target: string,
+  value: ViewProps["accessibilityValue"],
+  node: Partial<NonNullable<Trial["node"]>> = {},
+) {
+  expect((find(target).props as HostProps).accessibilityValue).toEqual(value);
+  const trial = observe({ kind: "inspect", target, tree: readTree(find("surface")) });
+  if (trial) {
+    expect(trial.after).toBe(focused);
+    expect(trial.events).toEqual([]);
+    expect(trial.node).toMatchObject(node);
+  }
+}
+
 export async function adjustThumb(
   target: string,
   actionName: "increment" | "decrement",
@@ -321,6 +380,7 @@ export async function adjustThumb(
   const trial = observe({ kind: "adjust", target, actionName, value });
   if (trial) {
     expect(trial.after).toBe(focused);
+    expect(trial.node?.range?.now).toBe(Math.fround(value));
     expect(trial.events).toEqual([
       { tag: find(target).tag, type: "topAccessibilityAction", payload: { actionName } },
     ]);

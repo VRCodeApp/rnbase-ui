@@ -570,7 +570,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [fractionalIncrement, keyCorrection],
-    "Android dispatches the original key to the focused stock View and Fabric preserves the exact decimal value and transition. Android 35's stock React Native accessibility delegate exposes integer RangeInfo, so the exact fractional value is missing from the native accessibility node.",
+    "The packed Android API 35 replay verifies the original hardware keys, exact Fabric numbers, and fractional RangeInfo on the stock adjustable View with the linked Slider registration. See android-focus-scope/slider-decimal-range.md. Installed Fabric delivery and accessibility service behavior remain unverified.",
   ),
   ...residual(
     indicatorPath,

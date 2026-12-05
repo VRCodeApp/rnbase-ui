@@ -37,6 +37,7 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.After;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -384,5 +385,58 @@ public class SliderHardwareKeyTest {
     assertEquals("android.widget.SeekBar", info.getClassName().toString());
     assertEquals(1f, info.getRangeInfo().getMax(), 0f);
     assertEquals(0f, info.getRangeInfo().getCurrent(), 0f);
+  }
+
+  @Test public void sliderRangeRegistrationRestoresDelegatesWhenClearedRetargetedAndDetached() {
+    mount(false);
+    Assume.assumeTrue(manager.getNativeProps().containsKey("sliderAccessibilityRange"));
+    var registration = manager.createViewInstance(react);
+    var firstDelegate = first.getAccessibilityDelegate();
+    var secondDelegate = second.getAccessibilityDelegate();
+    var committed = JavaOnlyMap.of("accessibilityValue",
+        JavaOnlyMap.of("min", 0, "max", 1, "now", 0.3));
+    views.updateProperties(first, new ReactStylesDiffMap(committed));
+    views.updateProperties(second, new ReactStylesDiffMap(committed));
+    root.addView(registration, 0, 0);
+    manager.updateProperties(registration, new ReactStylesDiffMap(JavaOnlyMap.of(
+        "inputTag", first.getId(), "sliderAccessibilityRange", true)));
+    assertTrue(first.getAccessibilityDelegate() != firstDelegate);
+    assertSame(secondDelegate, second.getAccessibilityDelegate());
+
+    manager.updateProperties(registration,
+        new ReactStylesDiffMap(JavaOnlyMap.of("inputTag", second.getId())));
+    assertSame(firstDelegate, first.getAccessibilityDelegate());
+    assertTrue(second.getAccessibilityDelegate() != secondDelegate);
+    manager.updateProperties(registration,
+        new ReactStylesDiffMap(JavaOnlyMap.of("sliderAccessibilityRange", false)));
+    assertSame(secondDelegate, second.getAccessibilityDelegate());
+
+    manager.updateProperties(registration, new ReactStylesDiffMap(JavaOnlyMap.of(
+        "inputTag", first.getId(), "sliderAccessibilityRange", true)));
+    root.removeView(first);
+    assertSame(firstDelegate, first.getAccessibilityDelegate());
+    root.addView(first, 0, new LinearLayout.LayoutParams(100, 80));
+    shadowOf(Looper.getMainLooper()).idle();
+    assertTrue(first.getAccessibilityDelegate() != firstDelegate);
+    root.removeView(registration);
+    assertSame(firstDelegate, first.getAccessibilityDelegate());
+    assertSame(secondDelegate, second.getAccessibilityDelegate());
+  }
+
+  @Test public void sliderRangeRegistrationPreservesAnAppSuppliedDelegate() {
+    mount(false);
+    Assume.assumeTrue(manager.getNativeProps().containsKey("sliderAccessibilityRange"));
+    var registration = manager.createViewInstance(react);
+    var appDelegate = new View.AccessibilityDelegate();
+    second.setAccessibilityDelegate(appDelegate);
+    root.addView(registration, 0, 0);
+    manager.updateProperties(registration, new ReactStylesDiffMap(JavaOnlyMap.of(
+        "inputTag", second.getId(), "sliderAccessibilityRange", true)));
+    assertSame(appDelegate, second.getAccessibilityDelegate());
+    manager.updateProperties(registration,
+        new ReactStylesDiffMap(JavaOnlyMap.of("inputTag", first.getId())));
+    first.setAccessibilityDelegate(appDelegate);
+    root.removeView(registration);
+    assertSame(appDelegate, first.getAccessibilityDelegate());
   }
 }

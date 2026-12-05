@@ -170,6 +170,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSliderTabOnly(tabOnly);
   }
 
+  @ReactProp(name = "sliderAccessibilityRange")
+  public void setSliderAccessibilityRange(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setSliderAccessibilityRange(enabled);
+  }
+
   @ReactProp(name = "textInputMode")
   public void setTextInputMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).setTextInputMode(mode);
@@ -194,6 +199,12 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   protected void onAfterUpdateTransaction(ReactViewGroup view) {
     super.onAfterUpdateTransaction(view);
     ((RnbaseHardwareKeyScope) view).attachInput();
+  }
+
+  @Override
+  public void onDropViewInstance(ReactViewGroup view) {
+    ((RnbaseHardwareKeyScope) view).setSliderAccessibilityRange(false);
+    super.onDropViewInstance(view);
   }
 
   @Override

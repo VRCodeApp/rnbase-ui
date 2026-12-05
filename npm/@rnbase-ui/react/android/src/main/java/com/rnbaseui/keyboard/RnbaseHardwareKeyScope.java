@@ -90,6 +90,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean choiceActivation;
   private boolean sliderThumb;
   private boolean sliderTabOnly;
+  private RnbaseSliderAccessibility sliderAccessibility;
   private boolean skipKeyboardTab;
   private View input;
   private String comboboxActiveOption;
@@ -264,6 +265,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setSliderAccessibilityRange(boolean enabled) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+    if (enabled && sliderAccessibility == null) {
+      sliderAccessibility = new RnbaseSliderAccessibility(this);
+    } else if (!enabled && sliderAccessibility != null) {
+      sliderAccessibility.update(0);
+      sliderAccessibility = null;
+    }
+  }
+
   void activateButton(int tag, String key, boolean alt, boolean ctrl, boolean meta, boolean shift) {
     View target = input;
     boolean acceptsKey = (buttonActivation && bindings.contains(key))
@@ -426,6 +437,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   @Override
   protected void onDetachedFromWindow() {
+    if (sliderAccessibility != null) sliderAccessibility.update(0);
     popoverFocus.detach();
     excludedFromTab.remove(this);
     toastKeyboard.detach();
@@ -551,6 +563,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void attachInput() {
+    if (sliderAccessibility != null) sliderAccessibility.update(inputTag);
     stopLookingForInput();
     if (input != null && input.getId() == inputTag && tracksInput()) {
       updateInputMode();

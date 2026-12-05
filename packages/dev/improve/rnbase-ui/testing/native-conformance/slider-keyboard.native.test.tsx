@@ -1,6 +1,7 @@
 import * as React from "react";
 import type { Slider as SliderTypes } from "@rnbase-ui/react/slider";
 import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
+import type { ViewProps } from "react-native";
 import { fabric, sliderTabExclusion } from "#slider-keyboard-fabric";
 import {
   adjustThumb,
@@ -8,6 +9,7 @@ import {
   expectValue,
   focusThumb,
   genericSliderKeys,
+  inspectThumb,
   keyDown,
   mount,
   receivesSliderEnter,
@@ -20,6 +22,30 @@ const { Slider } = require("@rnbase-ui/react/slider") as typeof import("@rnbase-
 const { DirectionProvider } =
   require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
 const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+
+const seekBar = "android.widget.SeekBar";
+
+function androidRange(min: number, max: number, now: number) {
+  return {
+    min: Math.fround(min),
+    max: Math.fround(max),
+    now: Math.fround(now),
+    type: [min, max, now].every(Number.isInteger) ? 0 : 1,
+  };
+}
+
+function inspectUnlabelledThumb(id: string, min: number, max: number, now: number) {
+  inspectThumb(
+    id,
+    { min, max, now },
+    {
+      className: seekBar,
+      text: null,
+      description: "",
+      range: androidRange(min, max, now),
+    },
+  );
+}
 
 type Direction = React.ComponentProps<typeof DirectionProvider>["direction"];
 const { keyboardCases, parityCases } = jest.requireActual<{
@@ -40,6 +66,7 @@ async function renderSlider(
   props: SliderTypes.Root.Props,
   direction: Direction = "ltr",
   thumbProps: SliderTypes.Thumb.Props = {},
+  neighbors = true,
 ) {
   await mount(
     <DirectionProvider direction={direction}>
@@ -53,6 +80,7 @@ async function renderSlider(
         </Slider.Control>
       </Slider.Root>
     </DirectionProvider>,
+    { neighbors },
   );
   return { thumbs: ["first", "second"] };
 }
@@ -173,7 +201,13 @@ describe("<Slider.Root />", () => {
     describe.each(keyboardCases)(
       "$direction, orientation: $orientation",
       ({ direction, orientation, decrementKeys, incrementKeys }) => {
-        async function expectChange(key: string, expected: number, props = {}, shift = false) {
+        async function expectChange(
+          key: string,
+          expected: number,
+          props: SliderTypes.Root.Props = {},
+          shift = false,
+          inspectFraction = false,
+        ) {
           const onValueChange = jest.fn();
           const onValueCommitted = jest.fn();
           const {
@@ -181,7 +215,11 @@ describe("<Slider.Root />", () => {
           } = await renderSlider(
             { defaultValue: 20, orientation, onValueChange, onValueCommitted, ...props },
             direction,
+            undefined,
+            // Match the upstream sole-thumb fixture for the stock generic DPAD path.
+            !inspectFraction || !genericSliderKeys,
           );
+          if (inspectFraction) inspectUnlabelledThumb(thumb, 0, 1, 0.2);
           await tabTo(thumb);
           const event = await keyDown(thumb, key, shift);
           expect(onValueChange).toHaveBeenCalledTimes(1);
@@ -190,6 +228,7 @@ describe("<Slider.Root />", () => {
             expect.objectContaining({ reason: "keyboard", activeThumbIndex: 0 }),
           );
           expectValue(thumb, expected);
+          if (inspectFraction) inspectUnlabelledThumb(thumb, 0, 1, expected);
           expect(onValueCommitted).toHaveBeenCalledTimes(1);
           expect(onValueCommitted).toHaveBeenCalledWith(
             expected,
@@ -208,7 +247,7 @@ describe("<Slider.Root />", () => {
         describe.each(incrementKeys.map((key) => ({ key })))("key: $key", ({ key }) => {
           it("increments the value", () => expectChange(key, 21));
           it("rounds fractional values to the configured step", () =>
-            expectChange(key, 0.3, { defaultValue: 0.2, min: 0, max: 1, step: 0.1 }));
+            expectChange(key, 0.3, { defaultValue: 0.2, min: 0, max: 1, step: 0.1 }, false, true));
           it("increments the value by largeStep when Shift is pressed", () =>
             expectChange(key, 30, { largeStep: 10 }, true));
           it("stops at max when incrementing while Shift is pressed", () =>
@@ -299,11 +338,183 @@ describe("<Slider.Root />", () => {
       }
       await mount(<App />);
       const thumb = "first";
-      expectValue(thumb, 5.4698);
+      inspectUnlabelledThumb(thumb, 0, 10, 5.4698);
       await tabTo(thumb);
       await keyDown(thumb, "ArrowRight");
-      expectValue(thumb, 6);
+      inspectUnlabelledThumb(thumb, 0, 10, 6);
     });
+  });
+});
+
+describe("Android Slider accessibility range", () => {
+  it("preserves the stock behavior when the installed range bridge is unavailable", async () => {
+    await renderSlider({ defaultValue: 0.2, min: 0, max: 1, step: 0.1 });
+    await tabTo("first");
+    await keyDown("first", "ArrowRight");
+    inspectThumb(
+      "first",
+      { min: 0, max: 1, now: 0.3 },
+      {
+        className: seekBar,
+        range: androidRange(0, 1, process.env.RNBASE_SLIDER_STOCK_RANGE === "1" ? 0 : 0.3),
+      },
+    );
+  });
+
+  it("preserves each adjustable thumb, its value text and its adjustable actions as bounds change", async () => {
+    const onValueChange = jest.fn();
+    const callerProps = {
+      accessibilityActions: [
+        { name: "increment", label: "Raise start" },
+        { name: "decrement", label: "Lower start" },
+      ],
+      accessibilityState: { selected: true },
+      accessibilityHint: "Adjusts the start",
+    } satisfies Partial<ViewProps>;
+    function Range({ max, min }: { max: number; min: number }) {
+      const [value, setValue] = React.useState([0.3, 0.7]);
+      return (
+        <Slider.Root
+          value={value}
+          min={min}
+          max={max}
+          step={0.1}
+          locale="en-US"
+          onValueChange={(next, details) => {
+            onValueChange(next, details);
+            setValue(next);
+          }}
+        >
+          <Slider.Control>
+            <Slider.Thumb
+              {...callerProps}
+              index={0}
+              testID="first"
+              aria-label="Start"
+              getAriaValueText={(formatted) => `${formatted} volts`}
+            />
+            <Slider.Thumb index={1} testID="second" aria-label="End" />
+          </Slider.Control>
+        </Slider.Root>
+      );
+    }
+    function inspect(min: number, max: number, first: number) {
+      inspectThumb(
+        "first",
+        { min, max: 0.7, now: first, text: `${first} volts` },
+        {
+          className: seekBar,
+          range: androidRange(min, 0.7, first),
+          text: null,
+          description: `Start, ${first} volts`,
+          hint: "Adjusts the start",
+          enabled: true,
+          selected: true,
+          actions: expect.arrayContaining([
+            { id: 4096, label: "Raise start" },
+            { id: 8192, label: "Lower start" },
+          ]),
+        },
+      );
+      inspectThumb(
+        "second",
+        { min: first, max, now: 0.7, text: "0.7 end range" },
+        {
+          className: seekBar,
+          range: androidRange(first, max, 0.7),
+          text: null,
+          description: "End, 0.7 end range",
+        },
+      );
+    }
+    await mount(<Range min={-0.2} max={0.9} />);
+    inspect(-0.2, 0.9, 0.3);
+    await tabTo("first");
+    await adjustThumb("first", "increment", 0.3);
+    inspect(-0.2, 0.9, 0.4);
+    await updateSlider(<Range min={-0.1} max={1.1} />);
+    inspect(-0.1, 1.1, 0.4);
+    await adjustThumb("first", "decrement", 0.4);
+    inspect(-0.1, 1.1, 0.3);
+    await tabTo("second");
+    await tabTo("first", true);
+    await keyDown("first", "ArrowRight");
+    inspect(-0.1, 1.1, 0.4);
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([
+      [0.4, 0.7],
+      [0.3, 0.7],
+      [0.4, 0.7],
+    ]);
+  });
+
+  it("preserves caller-provided ranges, an overridden role, and unrelated adjustable Views", async () => {
+    const nativeValue = { min: 0, max: 1, now: 0.6, text: "Caller value" };
+    await mount(
+      <>
+        <Slider.Root defaultValue={[0.3, 0.7]} min={0} max={1} locale="en-US">
+          <Slider.Control>
+            <Slider.Thumb index={0} testID="first" {...{ accessibilityValue: nativeValue }} />
+            <Slider.Thumb index={1} testID="second" {...{ accessibilityRole: "button" }} />
+          </Slider.Control>
+        </Slider.Root>
+        <View
+          testID="outside"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityValue={{ min: 0, max: 1, now: 0.6 }}
+        />
+      </>,
+    );
+    inspectThumb("first", nativeValue, {
+      className: seekBar,
+      description: "Caller value",
+      range: androidRange(0, 1, 0.6),
+    });
+    inspectThumb(
+      "second",
+      { min: 0.3, max: 1, now: 0.7, text: "0.7 end range" },
+      {
+        className: "android.widget.Button",
+        description: "0.7 end range",
+        range: androidRange(0, 1, 0),
+      },
+    );
+    inspectThumb(
+      "outside",
+      { min: 0, max: 1, now: 0.6 },
+      {
+        className: seekBar,
+        range: androidRange(0, 1, 0),
+      },
+    );
+  });
+
+  it("keeps disabled thumbs and integer ranges on their original node", async () => {
+    await mount(
+      <>
+        <Slider.Root defaultValue={0.3} min={0} max={1} disabled>
+          <Slider.Control>
+            <Slider.Thumb testID="disabled" aria-valuetext="Fixed" />
+          </Slider.Control>
+        </Slider.Root>
+        <Slider.Root defaultValue={3} min={-2} max={10}>
+          <Slider.Control>
+            <Slider.Thumb testID="integer" />
+          </Slider.Control>
+        </Slider.Root>
+      </>,
+    );
+    inspectThumb(
+      "disabled",
+      { min: 0, max: 1, now: 0.3, text: "Fixed" },
+      {
+        className: seekBar,
+        description: "Fixed",
+        enabled: false,
+        range: androidRange(0, 1, 0.3),
+      },
+    );
+    inspectUnlabelledThumb("integer", -2, 10, 3);
   });
 });
 

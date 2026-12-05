@@ -3,6 +3,7 @@ import { fabric } from "#slider-keyboard-fabric";
 import {
   expectValue,
   focusThumb,
+  inspectThumb,
   keyDown,
   mount,
   tabTo,
@@ -37,6 +38,7 @@ function scene() {
         index={props.index}
         disabled={props.disabled}
         onKeyDown={props.onKeyDown}
+        aria-valuetext={props["aria-valuetext"]}
       />
     );
   }
@@ -48,6 +50,7 @@ function scene() {
     value = 30,
     third = false,
     firstProps = {},
+    thirdProps = {},
   }: {
     rootDisabled?: boolean;
     firstDisabled?: boolean;
@@ -55,6 +58,7 @@ function scene() {
     value?: number | number[];
     third?: boolean;
     firstProps?: ThumbProps;
+    thirdProps?: ThumbProps;
   } = {}) {
     return (
       <Field.Root
@@ -76,7 +80,7 @@ function scene() {
           <Slider.Control testID="control">
             {firstMounted && thumb("first", { index: 0, disabled: firstDisabled, ...firstProps })}
             {Array.isArray(value) && thumb("second", { index: 1 })}
-            {third && thumb("third", { index: 2 })}
+            {third && thumb("third", { index: 2, ...thirdProps })}
           </Slider.Control>
         </Slider.Root>
       </Field.Root>
@@ -197,6 +201,43 @@ describe("<Slider.Root />", () => {
 });
 
 describe("Android Slider window focus", () => {
+  it("restores fractional accessibility metadata on the thumb skipped while its range entry is missing", async () => {
+    const { tree, expectFocused, change, commit } = scene();
+    const thirdProps = { "aria-valuetext": "Upper limit" };
+    const values = [0.2, 0.5, 0.8];
+    const range = {
+      className: "android.widget.SeekBar",
+      description: "Upper limit",
+      range: { type: 1, min: 0.5, max: 100, now: Math.fround(0.8) },
+    };
+    const projected = { min: 0.5, max: 100, now: 0.8, text: "Upper limit" };
+    await mount(tree({ value: values, third: true, thirdProps }), nativeFocusEvents);
+    const tag = find("third").tag;
+    await focusThumb("third");
+    inspectThumb("third", projected, range);
+    await updateSlider(tree({ value: values.slice(0, 2), third: true, thirdProps }), {
+      target: "before",
+      afterProps: "third",
+      blur: "third",
+      events: [blur("third"), focus("before")],
+    });
+    expectFocused(false);
+    inspectThumb("third", { ...projected, now: undefined }, { ...range, range: null });
+    await tabTo("first");
+    await tabTo("second");
+    await tabTo("after");
+    await updateSlider(tree({ value: values, third: true, thirdProps }), {
+      target: "after",
+      events: [],
+    });
+    expect(find("third").tag).toBe(tag);
+    inspectThumb("third", projected, range);
+    await tabTo("third", true);
+    expectFocused(true);
+    expect(change).not.toHaveBeenCalled();
+    expect(commit).not.toHaveBeenCalled();
+  });
+
   it("preserves a public adjustment veto after the same thumb is re-enabled", async () => {
     const { tree, change, commit } = scene();
     const onKeyDown = jest.fn((event: Parameters<NonNullable<ThumbProps["onKeyDown"]>>[0]) => {

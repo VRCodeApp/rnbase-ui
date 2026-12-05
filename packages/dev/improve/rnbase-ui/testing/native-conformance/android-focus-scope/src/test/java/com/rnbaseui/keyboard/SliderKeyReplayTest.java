@@ -173,6 +173,7 @@ public class SliderKeyReplayTest {
         events.clear();
         String kind = action.getString("kind");
         String target = action.isNull("target") ? null : action.getString("target");
+        JSONObject node = null;
         switch (kind) {
           case "focus":
             views.receiveCommand((ReactViewGroup) named.get(target), "focus", null);
@@ -197,9 +198,8 @@ public class SliderKeyReplayTest {
             break;
           case "adjust":
             var thumb = named.get(target);
-            var info = thumb.createAccessibilityNodeInfo();
-            assertEquals("android.widget.SeekBar", info.getClassName().toString());
-            assertEquals(action.getInt("value"), info.getRangeInfo().getCurrent(), 0);
+            node = inspect(thumb);
+            assertEquals("android.widget.SeekBar", node.getString("className"));
             int id = switch (action.getString("actionName")) {
               case "increment" -> AccessibilityNodeInfo.ACTION_SCROLL_FORWARD;
               case "decrement" -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
@@ -209,11 +209,15 @@ public class SliderKeyReplayTest {
             target = before;
             break;
           case "render":
+          case "inspect":
             named.clear();
             assertEquals(root, commit(context, action.getJSONObject("tree"), root));
             layout(root, 0);
             shadowOf(Looper.getMainLooper()).idle();
-            if (recordFocus) {
+            if (kind.equals("inspect")) {
+              node = inspect(named.get(target));
+              target = before;
+            } else if (recordFocus) {
               checkpoint.put("afterProps", jsonFocus(decor)).put("afterPropsTag", focusTag(decor));
               var commands = action.getJSONArray("commands");
               for (int j = 0; j < commands.length(); j++) {
@@ -243,7 +247,8 @@ public class SliderKeyReplayTest {
         }
         results.put(checkpoint.put("action", action)
             .put("before", before == null ? JSONObject.NULL : before)
-            .put("after", after == null ? JSONObject.NULL : after).put("events", serialized));
+            .put("after", after == null ? JSONObject.NULL : after)
+            .put("events", serialized).put("node", node));
       }
     } finally {
       app = null;
@@ -259,6 +264,29 @@ public class SliderKeyReplayTest {
   private Object jsonFocus(View decor) {
     String focus = focused(decor);
     return focus == null ? JSONObject.NULL : focus;
+  }
+
+  private static JSONObject inspect(View view) throws Exception {
+    var info = view.createAccessibilityNodeInfo();
+    var actions = new JSONArray();
+    for (var action : info.getActionList()) {
+      actions.put(new JSONObject().put("id", action.getId())
+          .put("label", action.getLabel() == null ? JSONObject.NULL : action.getLabel().toString()));
+    }
+    return new JSONObject().put("className", info.getClassName().toString())
+        .put("text", info.getText() == null ? JSONObject.NULL : info.getText().toString())
+        .put("hint", info.getTooltipText() == null ? JSONObject.NULL : info.getTooltipText().toString())
+        .put("description", info.getContentDescription() == null
+            ? JSONObject.NULL : info.getContentDescription().toString())
+        .put("enabled", info.isEnabled()).put("selected", info.isSelected()).put("actions", actions)
+        .put("range", range(info));
+  }
+
+  private static Object range(AccessibilityNodeInfo info) throws Exception {
+    var range = info.getRangeInfo();
+    return range == null ? JSONObject.NULL : new JSONObject()
+        .put("type", range.getType()).put("min", range.getMin())
+        .put("max", range.getMax()).put("now", range.getCurrent());
   }
 
   private String focused(View decor) {
@@ -290,6 +318,9 @@ public class SliderKeyReplayTest {
         }
         if (scopes.getNativeProps().containsKey("sliderTabOnly")) {
           registration.putBoolean("sliderTabOnly", props.optBoolean("sliderTabOnly"));
+        }
+        if (scopes.getNativeProps().containsKey("sliderAccessibilityRange")) {
+          registration.putBoolean("sliderAccessibilityRange", props.optBoolean("sliderAccessibilityRange"));
         }
         scopes.updateProperties(host, new ReactStylesDiffMap(registration));
       }
@@ -346,15 +377,22 @@ public class SliderKeyReplayTest {
     if (props.has("accessibilityRole") && changedProp(previous, props, "accessibilityRole")) {
       update.putString("accessibilityRole", props.getString("accessibilityRole"));
     }
+    for (String part : List.of("accessibilityLabel", "accessibilityHint")) {
+      if (changedProp(previous, props, part)) update.putString(part, props.optString(part, null));
+    }
     if (props.has("accessibilityState") && changedProp(previous, props, "accessibilityState")) {
+      var state = props.getJSONObject("accessibilityState");
       update.putMap("accessibilityState", JavaOnlyMap.of("disabled",
-          props.getJSONObject("accessibilityState").optBoolean("disabled")));
+          state.optBoolean("disabled"), "selected", state.optBoolean("selected")));
     }
     var actions = props.optJSONArray("accessibilityActions");
     if (actions != null && changedProp(previous, props, "accessibilityActions")) {
       var nativeActions = new JavaOnlyArray();
       for (int i = 0; i < actions.length(); i++) {
-        nativeActions.pushMap(JavaOnlyMap.of("name", actions.getJSONObject(i).getString("name")));
+        var action = actions.getJSONObject(i);
+        var nativeAction = JavaOnlyMap.of("name", action.getString("name"));
+        if (action.has("label")) nativeAction.putString("label", action.getString("label"));
+        nativeActions.pushMap(nativeAction);
       }
       update.putArray("accessibilityActions", nativeActions);
     }
@@ -364,6 +402,7 @@ public class SliderKeyReplayTest {
       for (String bound : new String[] {"min", "max", "now"}) {
         if (value.has(bound)) range.putDouble(bound, value.getDouble(bound));
       }
+      if (value.has("text")) range.putString("text", value.getString("text"));
       update.putMap("accessibilityValue", range);
     }
     manager.updateProperties(host, new ReactStylesDiffMap(update));

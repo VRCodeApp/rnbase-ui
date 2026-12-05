@@ -24,6 +24,7 @@ jest.mock("react-native", () => {
       sliderThumb: true,
       sliderTabOnly: true,
       skipKeyboardTab: true,
+      sliderAccessibilityRange: true,
     },
   }));
   const Control = registry.get(control, () => ({
@@ -34,7 +35,7 @@ jest.mock("react-native", () => {
   }));
   return new Proxy(native, {
     get(target, name, receiver) {
-      if (name === "Platform") return { ...native.Platform, OS: "android" };
+      if (name === "Platform") return { ...native.Platform, OS: "android", Version: 35 };
       if (name === "UIManager") {
         return {
           ...native.UIManager,
@@ -53,6 +54,10 @@ jest.mock("react-native", () => {
                           sliderThumb: "boolean",
                           skipKeyboardTab: "boolean",
                           ...(hasTabExclusion && { sliderTabOnly: "boolean" }),
+                          ...(hasTabExclusion &&
+                            process.env.RNBASE_SLIDER_STOCK_RANGE !== "1" && {
+                              sliderAccessibilityRange: "boolean",
+                            }),
                         },
                 }
               : native.UIManager.getViewManagerConfig(viewName),
