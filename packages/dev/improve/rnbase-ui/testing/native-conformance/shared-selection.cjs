@@ -102,6 +102,11 @@ const popupImeFile = "shared-popup-ime.native.test.tsx";
 const popupCompletionControls = {};
 const popupImeControls = {};
 const nativeContracts = {
+  ...(process.env.RNBASE_DETACHED_ACTIVE_EXCHANGE && {
+    "detached-active-window.native.test.tsx": Object.fromEntries(
+      require("#detached-active-window-cases").map(({ id }) => [id, 1]),
+    ),
+  }),
   "shared-focus-default.native.test.tsx": {
     "public popup editor discovery › skips a noneditable stock editor and an editor inside a hidden subtree": 1,
     "public popup editor discovery › keeps focus that moved to another editor while the opening frame was pending": 1,

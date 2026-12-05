@@ -46,36 +46,7 @@ type Scenario = {
   publicButton?: boolean;
   outside?: boolean;
 };
-const cases: Scenario[] = [];
-for (const family of ["AlertDialog", "Dialog", "Popover"] as const) {
-  for (const detached of [false, true]) {
-    for (const input of ["mouse", "touch", "keyboard"] as const) {
-      cases.push({
-        id: `${family}-${detached ? "detached" : "contained"}-${input}`,
-        family,
-        detached,
-        input,
-      });
-    }
-  }
-}
-for (const detached of [false, true]) {
-  for (const input of ["mouse", "touch"] as const) {
-    cases.push({
-      id: `Popover-${detached ? "detached" : "contained"}-outside-${input}`,
-      family: "Popover",
-      detached,
-      input,
-      outside: true,
-    });
-  }
-}
-for (const input of ["mouse", "touch", "keyboard"] as const) {
-  cases.push({ id: `stock-button-${input}`, input });
-  cases.push({ id: `public-button-${input}`, input, publicButton: true });
-}
-const filter = new RegExp(process.env.RNBASE_DETACHED_ACTIVE_FILTER ?? ".");
-const selected = cases.filter(({ id }) => filter.test(id));
+const selected = require("#detached-active-window-cases") as Scenario[];
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 const labels = ["trigger-1", "trigger-2", "opener-1", "opener-2", "close", "popup", "positioner"];
