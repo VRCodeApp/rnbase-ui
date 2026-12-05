@@ -6,7 +6,7 @@ export default definePatch({
       module.before(
         "import from @base-ui/utils/empty",
         `import { findNodeHandle } from "react-native";
-import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs, hasNativeCompositeTabOnly } from "../../../rn-host";`,
+import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs, hasNativeCompositeTabOnly, nativeHardwareScopeProps } from "../../../rn-host";`,
       );
       // The native option is private to the composites opting into Android endpoint keys.
       module.before(
@@ -14,6 +14,7 @@ import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs, hasNativeCompos
         `interface NativeCompositeEndpointProps {
   nativeEndpointKeys?: boolean;
   nativeRovingTabs?: boolean;
+  nativeCaptureAllArrows?: boolean;
 }`,
       );
       module.signature(
@@ -29,6 +30,8 @@ import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs, hasNativeCompos
 const nativeTabs = nativeEndpoints && nativeRovingTabs && hasNativeCompositeTabs;
 const nativeTabOnly = nativeRovingTabs && !nativeEndpointKeys && hasNativeCompositeTabOnly;
 const registersItems = nativeEndpoints || nativeTabOnly;
+const nativeRootRef = React.useRef<HTMLElement | null>(null);
+const rootRef = providedRootRef ?? (nativeTabs ? nativeRootRef : undefined);
 const [endpointTags, setEndpointTags] = React.useState<number[]>([]);
 
 function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
@@ -62,13 +65,14 @@ function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
     enableHomeAndEndKeys,
     onMapChange: onMapChangeProp,
     stopEventPropagation = true,
-    rootRef,
+    rootRef: providedRootRef,
     disabledIndices,
     modifierKeys,
     highlightItemOnHover = false,
     tag = 'div',
     nativeEndpointKeys,
     nativeRovingTabs,
+    nativeCaptureAllArrows,
     ...elementProps
   } = componentProps;`,
       );
@@ -79,6 +83,9 @@ const nativeProps = registersItems ? {
   compositeEndpointTags: endpointTags,
   ...((nativeTabs || nativeTabOnly) && {
     compositeTabOrientation: nativeTabs ? orientation : undefined,
+    compositeCaptureAllArrows:
+      nativeTabs && nativeCaptureAllArrows && nativeHardwareScopeProps?.compositeCaptureAllArrows != null
+        ? true : undefined,
     compositeTabOnly: nativeTabOnly || undefined,
     compositeTabStop: highlightedTab
       ? findNodeHandle(highlightedTab as unknown as React.Component) ?? 0

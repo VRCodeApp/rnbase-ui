@@ -33,6 +33,14 @@ An unregistered button, a stock `ReactEditText` even with its tag explicitly lis
 
 The architecture uses a layout-compatible View root. App-defined roots that bypass RNBase UI's native View adapter keep stock delivery. This replay captures an API 35 Android window in the JVM and plays the records back into the packed Fabric renderer. Installed Android event transport and mount batching still need verification. Browser button identity and ToggleGroup's HTML `tabindex` are browser coverage.
 
+## ToggleGroup directional focus
+
+Line 413 runs public ToggleGroup and three Toggles in horizontal and vertical LTR and RTL layouts. Tab lands on One. Along the configured axis, the real focused Views follow One → Two → Three → One → Three → Two. Both cross-axis arrows leave Two focused. The window records focus before the press, after the press, after the registered React focus command, and after release. The cancellation control also exercises Tab exit, Shift+Tab reentry, Home and End. An outside arrow still moves focus between ordinary buttons. [Pinned source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toggle-group/ToggleGroup.test.tsx#L413)
+
+At `3eed3e59`, horizontal RTL entered on Three. In the other three layouts Android moved focus on the first navigation arrow before Fabric could act. With the repair, all four layouts and both neighboring controls passed with React Native generic key delivery enabled and disabled. A repack that disables only the new capture prop breaks all four cases on their first cross-axis arrow and preserves the two controls and all 62 Tabs cases.
+
+Use the [Tabs.Root exchange](tabs-roving.md#repeat-the-exchange) with both key modes for the combined replay. `RNBASE_TABS_ROVING_PHASE=pristine` captures the earlier package with its roving Tabs manager. `RNBASE_TABS_ROVING_PHASE=baseline` exercises the older endpoint-only manager in Fabric. The exact generated declaration remains partial for literal HTML `tabindex`. Installed Fabric transport, physical keyboard delivery and iOS traversal remain open. [Coverage mappings](../selection-collection-controls.cjs)
+
 ## Repeat the exchange
 
 Stage the two packed archives under `app/node_modules/@rnbase-ui`, as in the packed `useClick` replay. Set `fixture` to the native-conformance directory, `app` to the staged consumer and `exchange` to a writable scratch directory. Run with `RNBASE_COMPOSITE_FOCUS_PHASE=capture`, run Gradle with `--tests '*CompositeFocusTest' -PcompositeFocusExchange="$exchange"`, and run the renderer again with `RNBASE_COMPOSITE_FOCUS_PHASE=verify`. Use `RNBASE_COMPOSITE_FOCUS_PHASE=legacy` for the earlier-manager control. [Staging example](../README.md#native-useclick-phases) · [Gradle command](README.md)

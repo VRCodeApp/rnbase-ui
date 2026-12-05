@@ -165,6 +165,8 @@ const compositeWindowResiduals = {
     "The packed Fabric replay requests focus through the shipped disabled-focus registration. The mounted Android window focuses the disabled tab, emits its stock RN focus event and keeps that focus on release. Without the registration the stock View refuses focus. Installed Fabric transport and mount batching remain open.",
   "<Tabs.List /> › keyboard navigation › skips a natively disabled tab in a single keypress":
     "A mounted Android window reaches the last tab on Right and the first tab on Left by applying the packed Fabric focus commands. Enabling the custom middle host lets Right reach it. Installed Fabric transport and the intrinsic HTML disabled button remain open.",
+  "<ToggleGroup /> › keyboard interactions › $direction, orientation: $orientation moves focus with arrow keys":
+    "A mounted Android API 35 window replays native Tab entry, both wrapping directions and both ignored cross-axis arrows in all four DirectionProvider layouts. Packed Fabric verifies the registered focus command and each native focus target. Literal HTML tabindex, installed Fabric transport, physical keyboard delivery and iOS traversal remain open.",
   "<ToggleGroup /> › keyboard interactions › Home key moves focus to the first item":
     "Mounted Android Tab enters on One and two Right presses reach Three. Hardware Home moves focus from Three and then from Two back to One, with a single named down and up per press. The packed Fabric replay checks both focus requests and callbacks. HTML tabindex and installed Fabric transport remain open.",
   "<ToggleGroup /> › keyboard interactions › End key moves focus to the last item":
@@ -794,28 +796,40 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
-    "tabs-roving-window.native.test.tsx": Object.fromEntries(
-      [
-        ...["ltr", "rtl", "vertical"].flatMap((orientation) => [
-          ...[1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710].map(
-            (line) => `${line}-${orientation}`,
-          ),
-          ...["Shift", "Control", "Alt", "Meta"].map(
-            (modifier) => `1750-${modifier}-${orientation}`,
-          ),
-          `no-wrap-first-${orientation}`,
-          `no-wrap-last-${orientation}`,
-        ]),
-        "1166-removal",
-        "2386-nested",
-        "2443-popover",
-        "2487-dialog",
-        "2530-automatic",
-        "2530-manual",
-        "2609-external-value",
-        "selected-entry",
-      ].map((id) => [`Android Tabs roving focus: ${id}`, 1]),
-    ),
+    "tabs-roving-window.native.test.tsx": {
+      ...Object.fromEntries(
+        [
+          ...["ltr", "rtl", "vertical"].flatMap((orientation) => [
+            ...[1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710].map(
+              (line) => `${line}-${orientation}`,
+            ),
+            ...["Shift", "Control", "Alt", "Meta"].map(
+              (modifier) => `1750-${modifier}-${orientation}`,
+            ),
+            `no-wrap-first-${orientation}`,
+            `no-wrap-last-${orientation}`,
+          ]),
+          "1166-removal",
+          "2386-nested",
+          "2443-popover",
+          "2487-dialog",
+          "2530-automatic",
+          "2530-manual",
+          "2609-external-value",
+          "selected-entry",
+        ].map((id) => [`Android Tabs roving focus: ${id}`, 1]),
+      ),
+      ...Object.fromEntries(
+        [
+          "413-ltr-horizontal",
+          "413-ltr-vertical",
+          "413-rtl-horizontal",
+          "413-rtl-vertical",
+          "caller-cancellation-and-tab-exit",
+          "outside-spatial-focus",
+        ].map((id) => [`Android ToggleGroup roving focus: ${id}`, 1]),
+      ),
+    },
     "composite-focus-window.native.test.tsx": {
       "mounted Android composite focus: tabs-first": 1,
       "mounted Android composite focus: tabs-last": 1,

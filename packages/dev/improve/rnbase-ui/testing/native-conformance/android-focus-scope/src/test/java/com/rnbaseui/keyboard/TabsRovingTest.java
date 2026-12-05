@@ -130,7 +130,7 @@ public class TabsRovingTest {
             return projection.optBoolean("genericKeys");
           }
         });
-        var result = new MountedTabs(projection).replay();
+        var result = new MountedComposite(projection).replay();
         Files.writeString(Path.of(location).resolve(id + "-events.json"), result.toString());
       } catch (AssertionError error) {
         failures.add(id + " " + error.getMessage());
@@ -139,7 +139,7 @@ public class TabsRovingTest {
     assertTrue(String.join("\n", failures), failures.isEmpty());
   }
 
-  private static final class MountedTabs {
+  private static final class MountedComposite {
     private final JSONObject tree;
     private final boolean vertical;
     private final boolean rtl;
@@ -151,7 +151,7 @@ public class TabsRovingTest {
     private ThemedReactContext context;
     private ReactViewGroup scope;
 
-    MountedTabs(JSONObject tree) throws Exception {
+    MountedComposite(JSONObject tree) throws Exception {
       this.tree = tree;
       vertical = tree.getString("orientation").equals("vertical");
       rtl = tree.getString("direction").equals("rtl");
@@ -176,7 +176,9 @@ public class TabsRovingTest {
         scope = scopeManager.createView(initial.getInt("tag"), context, null, null, responder);
         var before = button(tree.getInt("before"), "button");
         var after = button(tree.getInt("after"), "button");
-        layout.addView(before, params(80, 40, 10, 0));
+        boolean toggle = tree.optBoolean("toggle");
+        boolean outsideSpatial = tree.optBoolean("outsideSpatial");
+        layout.addView(before, params(80, 40, toggle && !vertical && !outsideSpatial ? 120 : 10, 0));
         if (tree.has("outer")) {
           JSONObject outer = tree.getJSONObject("outer");
           JSONArray outerTabs = outer.getJSONArray("tabs");
@@ -189,7 +191,9 @@ public class TabsRovingTest {
           layout.addView(outerScope, params(360, 40, 0, 0));
         }
         layout.addView(scope, params(360, 230, 0, 50));
-        layout.addView(after, params(80, 40, 10, 290));
+        layout.addView(after, params(80, 40,
+            outsideSpatial || (toggle && vertical) ? 250 : toggle ? 120 : 10,
+            outsideSpatial ? 0 : 290));
         updateList(initial);
         int size = View.MeasureSpec.makeMeasureSpec(360, View.MeasureSpec.EXACTLY);
         nativeRoot.measure(size, size);
@@ -225,15 +229,18 @@ public class TabsRovingTest {
       int source = action.getInt("from");
       int target = action.getInt("target");
       String key = action.getString("key");
-      assertEquals("source for " + key, source, focused(decor));
+      int before = focused(decor);
+      assertEquals("source for " + key, source, before);
       KeyEvent down = down(key, action.optString("modifier"));
       dispatch(window, down);
       JSONArray downEvents = takeEvents();
       // In the paired runner React commands come later. Any earlier spatial movement
       // changes the sender of key-up and could itself cause an unwanted activation.
-      assertEquals("before React focus commands for " + key, key.equals("Tab") ? target : source,
-          focused(decor));
-      boolean navigation = key.startsWith("Arrow") || KeyEvent.isModifierKey(down.getKeyCode());
+      boolean stockMovesFocus = key.equals("Tab") || action.optBoolean("spatial");
+      int afterDown = focused(decor);
+      assertEquals("before React focus commands for " + key, stockMovesFocus ? target : source, afterDown);
+      boolean navigation = !stockMovesFocus && (key.startsWith("Arrow")
+          || key.equals("Home") || key.equals("End") || KeyEvent.isModifierKey(down.getKeyCode()));
       if (navigation) assertKey(downEvents, "topKeyDown", source, key);
       JSONArray commands = action.getJSONArray("commands");
       for (int i = 0; i < commands.length(); i++) {
@@ -250,15 +257,18 @@ public class TabsRovingTest {
         shadowOf(Looper.getMainLooper()).idle();
       }
       JSONArray focusEvents = takeEvents();
-      assertEquals("focus after " + key + " down", target, focused(decor));
+      int afterCommands = focused(decor);
+      assertEquals("focus after " + key + " command", target, afterCommands);
       dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
       JSONArray upEvents = takeEvents();
-      assertEquals("focus after " + key + " up", target, focused(decor));
+      int after = focused(decor);
+      assertEquals("focus after " + key + " up", target, after);
       if (navigation) assertKey(upEvents, "topKeyUp", target, key);
       if (key.equals("Enter")) assertEquals("one Android activation on Enter release", 1,
           count(upEvents, "topClick"));
       updateList(action.getJSONObject("list"));
-      return new JSONObject().put("before", source).put("after", target)
+      return new JSONObject().put("before", before).put("afterDown", afterDown)
+          .put("afterCommands", afterCommands).put("after", after)
           .put("down", downEvents).put("focus", focusEvents).put("up", upEvents);
     }
 
@@ -271,6 +281,9 @@ public class TabsRovingTest {
         scopeProps.putString("compositeTabOrientation", list.getString("compositeTabOrientation"));
         scopeProps.putInt("compositeTabStop", list.getInt("compositeTabStop"));
       }
+      if (list.has("compositeCaptureAllArrows")) {
+        scopeProps.putBoolean("compositeCaptureAllArrows", list.getBoolean("compositeCaptureAllArrows"));
+      }
       scopeManager.updateProperties(scope, new ReactStylesDiffMap(scopeProps));
       JSONArray rows = list.getJSONArray("tabs");
       var liveTags = new java.util.HashSet<Integer>();
@@ -279,9 +292,11 @@ public class TabsRovingTest {
         int tag = row.getInt("tag");
         liveTags.add(tag);
         JSONObject state = row.getJSONObject("state");
-        var accessibilityState = JavaOnlyMap.of("selected", state.getBoolean("selected"),
+        boolean selected = state.optBoolean("selected");
+        var accessibilityState = JavaOnlyMap.of("selected", selected,
              "disabled", state.optBoolean("disabled"));
-        var props = JavaOnlyMap.of("role", "tab", "accessibilityState", accessibilityState);
+        var props = JavaOnlyMap.of("role", tree.optBoolean("toggle") ? "button" : "tab",
+            "accessibilityState", accessibilityState);
         for (String name : List.of("accessible", "focusable")) {
           if (row.has(name)) props.putBoolean(name, row.getBoolean(name));
         }
@@ -302,9 +317,9 @@ public class TabsRovingTest {
         } else {
           // Check the selected value after applying the renderer's accessibility transaction.
           manager.updateProperties(view, new ReactStylesDiffMap(JavaOnlyMap.of(
-              "accessibilityState", JavaOnlyMap.of("selected", state.getBoolean("selected")))));
+              "accessibilityState", JavaOnlyMap.of("selected", selected))));
         }
-        assertEquals("stock Android selected state", state.getBoolean("selected"), view.isSelected());
+        assertEquals("stock Android selected state", selected, view.isSelected());
       }
       tabs.entrySet().removeIf(entry -> {
         if (liveTags.contains(entry.getKey())) return false;
@@ -372,6 +387,8 @@ public class TabsRovingTest {
       case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
+      case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
+      case "End" -> KeyEvent.KEYCODE_MOVE_END;
       case "Shift" -> KeyEvent.KEYCODE_SHIFT_LEFT;
       case "Control" -> KeyEvent.KEYCODE_CTRL_LEFT;
       case "Alt" -> KeyEvent.KEYCODE_ALT_LEFT;

@@ -62,6 +62,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private final Set<Integer> compositeEndpointTags = new HashSet<>();
   private String compositeTabOrientation;
+  private boolean compositeCaptureAllArrows;
   private boolean compositeTabOnly;
   private int compositeTabStop;
   int retainedExitTabAnchor;
@@ -150,6 +151,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setCompositeTabOrientation(String orientation) {
     compositeTabOrientation = orientation;
+  }
+
+  void setCompositeCaptureAllArrows(boolean enabled) {
+    compositeCaptureAllArrows = enabled;
   }
 
   void setCompositeTabOnly(boolean enabled) {
@@ -871,9 +876,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (!isCompositeTarget(focused)) return false;
     boolean arrow = switch (code) {
       case KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
-          "horizontal".equals(compositeTabOrientation);
+          compositeCaptureAllArrows || "horizontal".equals(compositeTabOrientation);
       case KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN ->
-          "vertical".equals(compositeTabOrientation);
+          compositeCaptureAllArrows || "vertical".equals(compositeTabOrientation);
       default -> false;
     };
     boolean endpoint = code == KeyEvent.KEYCODE_MOVE_HOME || code == KeyEvent.KEYCODE_MOVE_END;
@@ -885,7 +890,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
 
     // RN's generic capture can be disabled and cannot prevent Android's directional
-    // search. Home/End also arrive as Unidentified on RN 0.88.
+    // search. An opted-in composite also owns arrows JS intentionally ignores.
+    // Home/End arrive as Unidentified on RN 0.88.
     String key = keyName(event);
     long id = ((long) event.getDeviceId() << 32) | code;
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));

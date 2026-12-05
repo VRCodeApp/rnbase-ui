@@ -23,7 +23,13 @@ jest.mock("react-native", () => {
     compositeEndpointTags: "Array",
     ...(process.env.RNBASE_TABS_ROVING_PHASE === "baseline"
       ? {}
-      : { compositeTabOrientation: "String", compositeTabStop: "number" }),
+      : {
+          compositeTabOrientation: "String",
+          compositeTabStop: "number",
+          ...(process.env.RNBASE_TABS_ROVING_PHASE !== "pristine" && {
+            compositeCaptureAllArrows: "boolean",
+          }),
+        }),
   };
   const Scope = registry.get(scope, () => ({
     uiViewClassName: scope,
@@ -63,6 +69,9 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
   () => ({ native: false, verify: false }),
 );
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { ToggleGroup } =
+  require("@rnbase-ui/react/toggle-group") as typeof import("@rnbase-ui/react/toggle-group");
+const { Toggle } = require("@rnbase-ui/react/toggle") as typeof import("@rnbase-ui/react/toggle");
 const { Tabs } = require("@rnbase-ui/react/tabs") as typeof import("@rnbase-ui/react/tabs");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Popover } =
@@ -76,10 +85,11 @@ const values = ["first", "middle", "last"] as const;
 type Tab = (typeof values)[number];
 type Host = Tab | "before" | "after";
 type Modifier = "shiftKey" | "ctrlKey" | "altKey" | "metaKey";
-type Step = { key: string; to: Host; modifier?: Modifier };
+type Step = { key: string; to: Host; modifier?: Modifier; cancel?: boolean; spatial?: boolean };
 type Scenario = {
   id: string;
   line?: number;
+  toggle?: boolean;
   orientation?: "horizontal" | "vertical";
   direction?: "ltr" | "rtl";
   start: Host;
@@ -258,12 +268,70 @@ cases.push(
   },
 );
 
+const toggleCases: Scenario[] = [
+  ...["ltr", "rtl"].flatMap((direction) =>
+    (["horizontal", "vertical"] as const).map((orientation): Scenario => {
+      const rtl = direction === "rtl";
+      const horizontal = orientation === "horizontal";
+      const next = horizontal ? (rtl ? "ArrowLeft" : "ArrowRight") : "ArrowDown";
+      const previous = horizontal ? (rtl ? "ArrowRight" : "ArrowLeft") : "ArrowUp";
+      const ignoredNext = horizontal ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
+      const ignoredPrevious = horizontal ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+      return {
+        id: `413-${direction}-${orientation}`,
+        toggle: true,
+        direction: rtl ? "rtl" : "ltr",
+        orientation,
+        start: "before",
+        steps: [
+          { key: "Tab", to: "first" },
+          { key: next, to: "middle" },
+          { key: next, to: "last" },
+          { key: next, to: "first" },
+          { key: previous, to: "last" },
+          { key: previous, to: "middle" },
+          { key: ignoredNext, to: "middle" },
+          { key: ignoredPrevious, to: "middle" },
+        ],
+      };
+    }),
+  ),
+  {
+    id: "caller-cancellation-and-tab-exit",
+    toggle: true,
+    start: "before",
+    steps: [
+      { key: "Tab", to: "first" },
+      { key: "ArrowRight", to: "first", cancel: true },
+      { key: "ArrowRight", to: "middle" },
+      { key: "Tab", to: "after" },
+      { key: "Tab", modifier: "shiftKey", to: "middle" },
+      { key: "Home", to: "first" },
+      { key: "End", to: "last" },
+    ],
+  },
+  {
+    id: "outside-spatial-focus",
+    toggle: true,
+    start: "before",
+    steps: [{ key: "ArrowRight", to: "after", spatial: true }],
+  },
+];
+
 type Record = {
   type: string;
   tag: number;
   payload: { target?: number; key?: string; focusedTag?: number };
 };
-type StepResult = { before: number; after: number; down: Record[]; focus: Record[]; up: Record[] };
+type StepResult = {
+  before: number;
+  afterDown: number;
+  afterCommands: number;
+  after: number;
+  down: Record[];
+  focus: Record[];
+  up: Record[];
+};
 type Result = { setup: Record[]; steps: StepResult[] };
 type Projection = { before: number; after: number; initial: { tabs: { id: Tab; tag: number }[] } };
 
@@ -280,11 +348,17 @@ afterEach(async () => {
 });
 
 type ListKey = Parameters<NonNullable<React.ComponentProps<typeof Tabs.List>["onKeyDown"]>>[0];
+type ToggleKey = Parameters<NonNullable<React.ComponentProps<typeof Toggle>["onKeyDown"]>>[0];
 type ChangeDetails = Parameters<
   NonNullable<React.ComponentProps<typeof Tabs.Root>["onValueChange"]>
 >[1];
 
-test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
+test.each(cases)("Android Tabs roving focus: $id", replay);
+test.each(toggleCases)("Android ToggleGroup roving focus: $id", replay);
+
+async function replay(scenario: Scenario) {
+  const { toggle } = scenario;
+  const hasNativeRoving = !baseline && !(toggle && phase === "pristine");
   const initialValue =
     scenario.update === "remove" || scenario.id === "selected-entry"
       ? 2
@@ -293,7 +367,9 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
         : values.indexOf(scenario.start as Tab);
   let expectedValue = initialValue;
   let expectedStop = values[initialValue]!;
+  let cancelKey = false;
   const keyCallback = jest.fn<void, [ListKey]>();
+  const toggleKey = jest.fn<void, [ToggleKey]>();
   const tabKey = jest.fn<void, [unknown]>();
   const tabClick = jest.fn<void, [unknown, number | null]>();
   const focusCallback = jest.fn<void, [Host, unknown]>();
@@ -355,7 +431,38 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
         )}
       </Tabs.Root>
     );
-    let content = tabs;
+    let content = toggle ? (
+      <ToggleGroup
+        data-testid="list"
+        orientation={scenario.orientation}
+        onValueChange={change}
+        onKeyDown={(event) => {
+          event.persist();
+          keyCallback(event);
+        }}
+      >
+        {(["one", "two", "three"] as const).map((value, index) => {
+          const id = values[index]!;
+          return (
+            <Toggle
+              key={value}
+              data-testid={id}
+              value={value}
+              onFocus={(event) => focusCallback(id, event.nativeEvent)}
+              onKeyDownCapture={(event) => {
+                tabKey(event.nativeEvent);
+              }}
+              onKeyDown={(event) => {
+                toggleKey(event);
+                if (cancelKey) event.preventDefault();
+              }}
+            />
+          );
+        })}
+      </ToggleGroup>
+    ) : (
+      tabs
+    );
     if (scenario.composition === "nested") {
       content = (
         <Tabs.Root defaultValue="outer-1">
@@ -418,6 +525,7 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
     node("list").props as {
       compositeEndpointTags: number[];
       compositeTabOrientation?: string;
+      compositeCaptureAllArrows?: boolean;
       compositeTabStop?: number;
     };
   const selected = (id: Tab) => (node(id).props as ViewProps).accessibilityState?.selected;
@@ -428,21 +536,29 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
     tabs: mounted().map((id) => ({
       id,
       tag: tag(id),
-      state: (node(id).props as ViewProps).accessibilityState,
+      state: (node(id).props as ViewProps).accessibilityState ?? {},
       focusable: (node(id).props as ViewProps).focusable,
       accessible: (node(id).props as ViewProps).accessible,
     })),
   });
   const checkState = () => {
-    expect(mounted().filter(selected)).toEqual(
-      mounted().filter((id) => values.indexOf(id) === expectedValue),
-    );
+    if (toggle) {
+      for (const id of mounted()) {
+        expect((node(id).props as ViewProps).accessibilityState?.checked).toBe(false);
+      }
+    } else {
+      expect(mounted().filter(selected)).toEqual(
+        mounted().filter((id) => values.indexOf(id) === expectedValue),
+      );
+    }
     expect(listProps().compositeEndpointTags).toEqual(mounted().map(tag));
-    if (!baseline) expect(listProps().compositeTabStop).toBe(tag(expectedStop));
+    if (hasNativeRoving) expect(listProps().compositeTabStop).toBe(tag(expectedStop));
   };
   expect(node("list").name).toBe("RnbaseHardwareKeyScope");
-  if (!baseline)
-    expect(listProps().compositeTabOrientation).toBe(scenario.orientation ?? "horizontal");
+  expect(listProps().compositeTabOrientation).toBe(
+    hasNativeRoving ? (scenario.orientation ?? "horizontal") : undefined,
+  );
+  expect(listProps().compositeCaptureAllArrows).toBe(toggle && hasNativeRoving ? true : undefined);
   checkState();
   const initial = exportList();
   let source = scenario.start;
@@ -498,20 +614,25 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
   }
   const steps = [];
   for (const [index, step] of scenario.steps.entries()) {
-    const { key, to, modifier } = step;
+    const { key, to, modifier, spatial } = step;
+    cancelKey = !!step.cancel;
     fabric.dispatchCommand.mockClear();
     keyCallback.mockClear();
+    toggleKey.mockClear();
     tabKey.mockClear();
     tabClick.mockClear();
     focusCallback.mockClear();
     change.mockClear();
     const result = captured?.steps[index];
-    const arrow = key.startsWith("Arrow");
-    const navigates = arrow && to !== source;
+    const navigation = key.startsWith("Arrow") || key === "Home" || key === "End";
+    const navigates = navigation && !spatial && to !== source;
     const fromTab = source !== "before" && source !== "after";
-    const ownedKey = arrow || Object.values(modifiers).some((name) => name === key);
+    const ownedKey =
+      !spatial && (navigation || Object.values(modifiers).some((name) => name === key));
     if (result) {
       expect(result.before).toBe(recordedHosts.get(source));
+      expect(result.afterDown).toBe(recordedHosts.get(key === "Tab" || spatial ? to : source));
+      expect(result.afterCommands).toBe(recordedHosts.get(to));
       expect(result.after).toBe(recordedHosts.get(to));
       await deliver(result.down);
       if (ownedKey) {
@@ -526,28 +647,46 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
       await fabric.dispatch(surface, source, "topKeyDown", {
         key,
         ...(modifier && { [modifier]: true }),
-        ...(!baseline && arrow && { rnbaseCompositeKey: true }),
+        ...(hasNativeRoving && navigation && { rnbaseCompositeKey: true }),
       });
     }
     if (ownedKey && fromTab) {
-      expect(keyCallback).toHaveBeenCalledTimes(1);
-      const [event] = keyCallback.mock.calls[0]!;
-      expect(findNodeHandle(event.target as unknown as React.Component)).toBe(tag(source));
-      expect(event.nativeEvent).toBe(tabKey.mock.calls[0]![0]);
-      expect(event.nativeEvent).toMatchObject({ key, ...(modifier && { [modifier]: true }) });
-      expect(event.defaultPrevented ?? false).toBe(navigates);
+      expect(tabKey).toHaveBeenCalledTimes(1);
+      const [nativeEvent] = tabKey.mock.calls[0]!;
+      expect(nativeEvent).toMatchObject({
+        key,
+        target: tag(source),
+        ...(modifier && { [modifier]: true }),
+      });
+      if (toggle) {
+        expect(toggleKey).toHaveBeenCalledTimes(1);
+        expect(toggleKey.mock.calls[0]![0].nativeEvent).toBe(nativeEvent);
+      }
+      if (!toggle || !navigates) {
+        expect(keyCallback).toHaveBeenCalledTimes(1);
+        const [event] = keyCallback.mock.calls[0]!;
+        expect(findNodeHandle(event.target as unknown as React.Component)).toBe(tag(source));
+        expect(event.nativeEvent).toBe(nativeEvent);
+        expect(event.defaultPrevented ?? false).toBe(navigates || cancelKey);
+      }
+    } else if (spatial) {
+      expect(keyCallback).not.toHaveBeenCalled();
+      expect(tabKey).not.toHaveBeenCalled();
+      expect(toggleKey).not.toHaveBeenCalled();
     }
     const commands = fabric.dispatchCommand.mock.calls.flatMap(([host, command, args]) =>
       ["focus", "focusTarget", "focusCompositeTab"].includes(command)
         ? [{ tag: host.tag, command, args }]
         : [],
     );
-    if (!baseline) {
+    if (hasNativeRoving) {
       expect(commands).toEqual(
         navigates
           ? [{ tag: tag("list"), command: "focusCompositeTab", args: [tag(source), tag(to)] }]
           : [],
       );
+    } else if (toggle) {
+      expect(commands).toEqual(navigates ? [{ tag: tag(to), command: "focus", args: [] }] : []);
     }
     expect(change).not.toHaveBeenCalled();
     if (result) {
@@ -596,11 +735,13 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
     expect(fabric.find(surface, "inner-panel-1")).toBeUndefined();
     expect(fabric.find(surface, "inner-panel-2")).toBeDefined();
   }
-  if (exchange && (phase === "capture" || baseline)) {
+  if (exchange && (phase === "capture" || phase === "pristine" || baseline)) {
     writeFileSync(
       join(exchange, scenario.id + "-tree.json"),
       JSON.stringify({
         genericKeys,
+        toggle,
+        outsideSpatial: scenario.id === "outside-spatial-focus",
         direction: scenario.direction ?? "ltr",
         orientation: scenario.orientation ?? "horizontal",
         start: tag(scenario.start),
@@ -623,4 +764,4 @@ test.each(cases)("Android Tabs roving focus: $id", async (scenario) => {
     expect(fabric.find(surface, "list")).toBeUndefined();
     expect(fabric.find(surface, "outer-panel-2")).toBeDefined();
   }
-});
+}

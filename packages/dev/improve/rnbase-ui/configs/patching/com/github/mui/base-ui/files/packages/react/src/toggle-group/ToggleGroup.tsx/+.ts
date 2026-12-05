@@ -11,7 +11,11 @@ export default definePatch({
     if (roots.length !== 1) throw new Error("Expected ToggleGroup's CompositeRoot");
     const position = roots[0].field("name")!.range().end.index;
     return root.commitEdits([
-      { startPos: position, endPos: position, insertedText: " nativeEndpointKeys" },
+      {
+        startPos: position,
+        endPos: position,
+        insertedText: " nativeEndpointKeys nativeRovingTabs nativeCaptureAllArrows",
+      },
     ]);
   },
 });

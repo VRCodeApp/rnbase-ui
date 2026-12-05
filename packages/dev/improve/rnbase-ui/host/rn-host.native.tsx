@@ -695,6 +695,7 @@ function renderNativeHost(
     } else {
       delete nativeProps.compositeEndpointTags;
       delete nativeProps.compositeTabOrientation;
+      delete nativeProps.compositeCaptureAllArrows;
       delete nativeProps.compositeTabOnly;
       delete nativeProps.compositeTabStop;
     }
