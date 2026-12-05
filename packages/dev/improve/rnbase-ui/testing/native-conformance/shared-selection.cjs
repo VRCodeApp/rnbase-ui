@@ -760,6 +760,12 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   );
 }
 
+if (process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE) {
+  nativeContracts["filterable-list-focus-window.native.test.tsx"] = Object.fromEntries(
+    require("#filterable-list-focus-cases").map(({ id, title }) => [`${id} › ${title}`, 1]),
+  );
+}
+
 for (const part of ["Menu", "Select"]) {
   const folder = part.toLowerCase();
   const registration = {
@@ -917,8 +923,15 @@ for (const part of ["Menu", "Select"]) {
       nativeFile: "filterable-editor.native.test.tsx",
       nativeParameter: "pointerType",
       nativeParameterNames: ["mouse", "touch", "pen"],
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "filterable-list-focus-window.native.test.tsx",
+        receipt: "android-focus-scope/filterable-list-focus.md",
+        scenes: ["mouse", "touch", "pen"].map((tool) => `${folder}-open-${tool}`),
+      },
       remaining:
-        "Checks the filter editor's focus request, delivered focus callback and active descendant for each opening contact. Physical input delivery, OS focus and browser compatibility mouse events remain open.",
+        "Stock Android mouse, finger and stylus contacts open the popup. Only the mouse focuses the named editor, and all three leave it without an active option. Installed input, UIKit and literal browser dispatch remain open.",
     },
     "filterable popup conformance › input focus on open",
     ["focuses the input only for a mouse open: $pointerType"],

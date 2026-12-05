@@ -2,7 +2,8 @@ import { createModule } from "#patch";
 
 export default createModule(
   "Read modifier keys and button ownership from Android mouse responder events.",
-  `import { TurboModuleRegistry, type TurboModule } from "react-native";
+  `import * as React from "react";
+import { Platform, TurboModuleRegistry, type TurboModule } from "react-native";
 
 interface MouseModifiers extends TurboModule {
   consumeReleaseModifiers(surface: number, target: number, pointer: number, time: number): number;
@@ -51,6 +52,33 @@ export function getNativePrimaryPressRoute(mouse: MouseModifiers | null, event: 
   if (route === 1) return "responder";
   if (route === 2) return "pointer";
   return undefined;
+}
+
+// With the pointer dispatcher off, Pressability delivers a mouse click as a responder release.
+export function useFilterMousePress(enabled: boolean) {
+  const mouse = enabled && Platform.OS === "android" ? getNativeMouseModifiers() : null;
+  const press = React.useRef<ReturnType<typeof responderIdentity>>(undefined);
+  const onTouchStart = React.useCallback((event: React.SyntheticEvent) => {
+    press.current = getNativePrimaryPressRoute(mouse, event) === "responder"
+      ? responderIdentity(event.nativeEvent as MouseEventData) : undefined;
+  }, [mouse]);
+  const onTouchCancel = React.useCallback(() => { press.current = undefined; }, []);
+  const takeMouse = React.useCallback((event: React.SyntheticEvent) => {
+    const start = press.current;
+    press.current = undefined;
+    const release = responderIdentity(event.nativeEvent as MouseEventData);
+    if (!start || !release) return undefined;
+    const [surface, target, pointer, downTime] = start;
+    const [endSurface, endTarget, endPointer, upTime] = release;
+    if (endSurface === surface && endTarget === target && endPointer === pointer && upTime >= downTime) {
+      return "mouse";
+    }
+    return undefined;
+  }, []);
+  return React.useMemo(() => ({
+    touchProps: mouse?.getPrimaryPressRoute ? { onTouchStart, onTouchCancel } : {},
+    takeMouse,
+  }), [mouse, onTouchStart, onTouchCancel, takeMouse]);
 }
 
 export function isNativeNonPrimaryMouseRelease(mouse: MouseModifiers | null, event: React.SyntheticEvent) {

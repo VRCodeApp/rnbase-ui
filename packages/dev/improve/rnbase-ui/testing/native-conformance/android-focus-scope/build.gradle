@@ -231,6 +231,7 @@ test {
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('filterListFocusExchange').isPresent()) {
+        systemProperty 'rnbase.filterListFocusDefaultFlags', providers.gradleProperty('filterListFocusDefaultFlags').getOrElse('false')
         systemProperty 'rnbase.filterListFocusExchange', file(providers.gradleProperty('filterListFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }

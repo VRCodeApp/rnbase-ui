@@ -47,6 +47,7 @@
     "#dismiss-talkback-evidence": "./use-dismiss-talkback-evidence.json",
     "#drawer-coverage": "./drawer-coverage.cjs",
     "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",
+    "#filterable-list-focus-cases": "./filterable-list-focus-cases.cjs",
     "#drawer-velocity-cases": "./drawer-velocity-cases.json",
     "#e2e-scenarios": "./e2e-scenarios.cjs",
     "#fixture": "./fixture.jsx",

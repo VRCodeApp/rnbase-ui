@@ -95,7 +95,7 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchFilterListFocusInTheActivity() throws Exception {
-    runExchange("rnbase.filterListFocusExchange", true);
+    runExchange("rnbase.filterListFocusExchange", true, Boolean.getBoolean("rnbase.filterListFocusDefaultFlags"));
   }
 
   @Test public void dispatchHoverPopupEscapeInTheActivity() throws Exception {
@@ -231,7 +231,7 @@ public class PopupFinalFocusTest {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");
     } else {
-      ReactFeatureFlags.dispatchPointerEvents = true;
+      ReactFeatureFlags.dispatchPointerEvents = !(property.equals("rnbase.filterListFocusExchange") && defaultFlags);
     }
     try {
       for (int i = 0; i < scenarios.length(); i++) {
@@ -254,11 +254,13 @@ public class PopupFinalFocusTest {
     boolean menuFocusOwnershipReplay = scenario.optBoolean("menuFocusOwnershipReplay");
     boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
+    boolean filterOpeningContact = scenario.optBoolean("filterOpeningContact");
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
     boolean popoverToolbar = scenario.optBoolean("popoverToolbar");
     boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || pressFocusReplay
         || filterListReplay || invalidSubmitReplay || retainedFilterEditor || menuFocusOwnershipReplay;
+    RnbaseMouseModifiers mouseObserver = null;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {
@@ -266,7 +268,7 @@ public class PopupFinalFocusTest {
       }
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = new BridgeReactContext(activity) {
+      var react = filterOpeningContact ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         @Override public boolean hasActiveReactInstance() {
           return pressFocusReplay || menuFocusOwnershipReplay || super.hasActiveReactInstance();
@@ -293,6 +295,9 @@ public class PopupFinalFocusTest {
           }
         });
       }
+      mouseObserver = filterOpeningContact ? new RnbaseMouseModifiers(react) : null;
+      var pressProbe = filterOpeningContact ? ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute") : null;
+      if (mouseObserver != null) mouseObserver.initialize();
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       projection.reconcileChildOrder = scenario.optBoolean("reconcileChildOrder");
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
@@ -377,14 +382,14 @@ public class PopupFinalFocusTest {
           assertTrue(id + " mouse is held", pointerDown != 0);
           shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
         } else if ((initialFocusReplay || filterListReplay)
-            && (action.equals("touch-down") || action.equals("touch-up"))) {
+            && (action.equals("touch-down") || action.equals("touch-up") || action.equals("pen-down") || action.equals("pen-up"))) {
           assertTrue(id + " touch target is shown", target != null && target.isShown());
-          boolean down = action.equals("touch-down");
+          boolean down = action.endsWith("-down");
           if (down) pointerDown = SystemClock.uptimeMillis();
           PointF point = centerInWindow(target);
           if (filterListReplay) hit = hitTag(root, point);
           dispatch(window, pointerEvent(point, down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
-              pointerDown, MotionEvent.TOOL_TYPE_FINGER, 0));
+              pointerDown, action.startsWith("pen-") ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER, 0));
         } else if (action.equals("hover") || action.equals("mouse-hover")) {
           if (target != null && target.isShown()) {
             hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
@@ -606,7 +611,7 @@ public class PopupFinalFocusTest {
           result.put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
         }
-        if (retainedFilterEditor) {
+        if (retainedFilterEditor || filterOpeningContact) {
           var editor = root.findViewById(command.optInt("editor", View.NO_ID));
           if (editor instanceof ReactEditText input) {
             var node = input.createAccessibilityNodeInfo();
@@ -628,8 +633,13 @@ public class PopupFinalFocusTest {
             result.put("targetDescendantFocusability", group.getDescendantFocusability());
           }
         }
+        if (pressProbe != null) {
+          ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);
+        }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
+    } finally {
+      if (mouseObserver != null) mouseObserver.invalidate();
     }
   }
 
@@ -885,9 +895,11 @@ public class PopupFinalFocusTest {
     boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
     int buttons = mouse && held ? MotionEvent.BUTTON_PRIMARY : 0;
     long time = SystemClock.uptimeMillis();
+    int source = mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN;
+    if (toolType == MotionEvent.TOOL_TYPE_STYLUS) source = InputDevice.SOURCE_STYLUS;
     return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{pointer}, new MotionEvent.PointerCoords[]{coords},
-        0, buttons, 1, 1, 0, 0, mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN, 0);
+        0, buttons, 1, 1, 0, 0, source, 0);
   }
 
   private static void dispatch(Object window, InputEvent event) {

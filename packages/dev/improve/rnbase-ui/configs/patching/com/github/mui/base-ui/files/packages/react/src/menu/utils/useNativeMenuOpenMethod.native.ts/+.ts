@@ -3,6 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Track native Menu press modality and held primary mouse activation.",
   `import * as React from "react";
+import { useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
 import { Platform } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
@@ -273,7 +274,8 @@ export function useNativeMenuPressCancellation(
   return { trackPointerPress, allowsClick };
 }
 
-export function useNativeMenuOpenMethod(open: boolean) {
+export function useNativeMenuOpenMethod(open: boolean, filterable: boolean) {
+  const mouse = useFilterMousePress(filterable);
   const [openMethod, setOpenMethod] = React.useState<InteractionType | null>(null);
   const pointerType = React.useRef<string | undefined>(undefined);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
@@ -284,7 +286,8 @@ export function useNativeMenuOpenMethod(open: boolean) {
   });
   const onClick = useStableCallback((event: React.MouseEvent) => {
     const native = event.nativeEvent;
-    const pointer = (native as PointerEvent).pointerType || pointerType.current;
+    const responderMouse = mouse.takeMouse(event);
+    const pointer = (native as PointerEvent).pointerType || pointerType.current || responderMouse;
     pointerType.current = undefined;
     if (pointer === "touch" || (!pointer && Array.isArray((native as unknown as TouchEvent).changedTouches))) {
       touchPresses.add(native);
@@ -299,8 +302,8 @@ export function useNativeMenuOpenMethod(open: boolean) {
     }
   });
   const triggerProps = React.useMemo(
-    () => ({ onClick, onPointerDown, onPointerCancel }),
-    [onClick, onPointerDown, onPointerCancel],
+    () => ({ ...mouse.touchProps, onClick, onPointerDown, onPointerCancel }),
+    [mouse, onClick, onPointerDown, onPointerCancel],
   );
   return { openMethod, triggerProps };
 }

@@ -87,7 +87,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static final class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {
+  static final class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {
     ReleaseContext(Activity activity) { super(activity); }
     @Override public boolean hasActiveReactInstance() { return true; }
     @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
@@ -253,7 +253,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static Method mousePressProbe(String method) {
+  static Method mousePressProbe(String method) {
     try {
       return RnbaseMouseModifiers.class.getMethod(method,
           double.class, double.class, double.class, double.class);
@@ -263,7 +263,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
+  static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
       Method probe, String field, Object noPress) throws Exception {
     JSONArray events = result.getJSONArray("events");
     for (int i = 0; i < events.length(); i++) {

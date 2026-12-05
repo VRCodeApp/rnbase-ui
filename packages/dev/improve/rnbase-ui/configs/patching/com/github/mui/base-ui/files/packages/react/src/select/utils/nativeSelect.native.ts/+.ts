@@ -23,6 +23,7 @@ import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverla
 import { nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
+import { useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
 import type { SelectStore } from "../store";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -605,11 +606,13 @@ export function useSettledNativeSelectHighlight(
 }
 
 export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
+  const mouse = useFilterMousePress(store.context.filterable);
   const [openMethod, setOpenMethod] = React.useState<InteractionType | null>(null);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     if (isNativeSelectOpeningMouse(store, event.nativeEvent)) setOpenMethod("mouse");
   });
   const onClick = useStableCallback((event: React.MouseEvent) => {
+    const responderMouse = mouse.takeMouse(event);
     const recorded = nativeSelectInputMethod.get(store);
     nativeSelectInputMethod.delete(store);
     if (suppressNativeSelectOpeningPress(store, event)) {
@@ -618,13 +621,13 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
     }
     if (open) return;
     const native = event.nativeEvent as PointerEvent;
-    const pointer = native.pointerType || recorded;
+    const pointer = native.pointerType || recorded || responderMouse;
     const type = "key" in native || isNativeKeyboardActivation(native) || (Platform.OS === "android" && hasAndroidViewClickPayload(native)) ? "keyboard" : pointer;
     const method = type === "mouse" || type === "pen" || type === "keyboard" ? type : "touch";
     nativePopupTriggerPressType.set(native, method);
     setOpenMethod(method);
   });
-  return React.useMemo(() => ({ openMethod, triggerProps: { onClick, onPointerDown } }), [onClick, onPointerDown, openMethod]);
+  return React.useMemo(() => ({ openMethod, triggerProps: { ...mouse.touchProps, onClick, onPointerDown } }), [mouse, onClick, onPointerDown, openMethod]);
 }
 
 interface ItemMetadata {

@@ -10,41 +10,45 @@ import {
 
 jest.setTimeout(180_000);
 
-const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [24, 48, 144, 48] });
-const { Text, View } = require("react-native") as typeof import("react-native");
+const defaultFlags = process.env.RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS === "1";
+const fabric = createPopupWindowHarness({
+  getBoundingClientRect: () => [24, 48, 144, 48],
+  viewFocus: !defaultFlags,
+  imperativeEvents: !defaultFlags,
+});
+const { NativeModules, Text, View } = require("react-native") as typeof import("react-native");
+const legacy = process.env.RNBASE_FILTER_LIST_FOCUS_LEGACY === "1";
+let mousePress: { identity: number[]; route: number } | undefined;
+const readMouseStart = jest.fn((...identity: number[]) =>
+  mousePress && identity.every((value, index) => value === mousePress?.identity[index])
+    ? mousePress.route
+    : 0,
+);
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  get: () => (legacy ? {} : { getPrimaryPressRoute: readMouseStart }),
+});
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
-const originals = [
-  [289, "returns focus to the input when a press focuses the list"],
-  [303, "returns focus to the input when a touch press focuses the list after the touch ends"],
-  [323, "keeps focus on the list when a screen reader moves it there from the input"],
-  [335, "leaves focus on the list when the input did not have it"],
-] as const;
-const families = ["Menu", "Select", "Scrollable Menu"] as const;
-const originalsByFamily = families.flatMap((family) => {
-  const name = family === "Scrollable Menu" ? "Menu" : family;
-  return originals.map(([line, title]) => ({
-    id: `${family.replace(" ", "-").toLowerCase()}-${line}`,
-    family,
-    line,
-    title: `src/${name.toLowerCase()}/filter-root/${name}FilterRoot.test.tsx › <${name}.FilterProvider><${name}.Root/></${name}.FilterProvider> › filterable popup conformance › list focus › ${title}`,
-  }));
-});
-const cases = [
-  ...originalsByFamily,
-  { id: "menu-expired", family: "Menu", line: null, title: "permits later unrelated list focus" },
-  ...(["Select", "Scrollable Menu"] as const).map((family) => ({
-    id: family === "Select" ? "select-scroll-request" : "menu-scroll-request",
-    family,
-    line: null,
-    title: "reports the stock ScrollView request's default descendant focus",
-  })),
-] as const;
-type Scenario = (typeof cases)[number];
+type Scenario = {
+  id: string;
+  family: "Menu" | "Select" | "Scrollable Menu";
+  line: number | null;
+  title: string;
+};
 
-function Fixture({ family }: { family: Scenario["family"] }) {
+const selected: Scenario[] = require("#filterable-list-focus-cases");
+
+function Fixture({
+  family,
+  onInputFocus,
+  onOpen,
+}: {
+  family: Scenario["family"];
+  onInputFocus: () => void;
+  onOpen: (open: boolean, details: { reason: string; cancel(): void }) => void;
+}) {
   const entries = ["Alpha", "Beta", "Gamma"];
   const label = <Text>Letters</Text>;
   return (
@@ -52,7 +56,7 @@ function Fixture({ family }: { family: Scenario["family"] }) {
       <PortalHost>
         {family === "Select" ? (
           <Select.FilterProvider>
-            <Select.Root>
+            <Select.Root onOpenChange={onOpen}>
               <Select.Label>{label}</Select.Label>
               <Select.Trigger testID="trigger">
                 <Select.Value />
@@ -61,6 +65,7 @@ function Fixture({ family }: { family: Scenario["family"] }) {
                 <Select.Positioner>
                   <Select.Popup testID="popup">
                     <Select.Input
+                      onFocus={onInputFocus}
                       testID="editor"
                       aria-label="Filter"
                       showSoftInputOnFocus={false}
@@ -84,12 +89,17 @@ function Fixture({ family }: { family: Scenario["family"] }) {
           </Select.FilterProvider>
         ) : (
           <Menu.FilterProvider>
-            <Menu.Root>
+            <Menu.Root onOpenChange={onOpen}>
               <Menu.Trigger testID="trigger">{label}</Menu.Trigger>
               <Menu.Portal>
                 <Menu.Positioner>
                   <Menu.Popup testID="popup">
-                    <Menu.Input testID="editor" aria-label="Filter" showSoftInputOnFocus={false} />
+                    <Menu.Input
+                      onFocus={onInputFocus}
+                      testID="editor"
+                      aria-label="Filter"
+                      showSoftInputOnFocus={false}
+                    />
                     <Menu.List
                       testID="list"
                       style={family === "Scrollable Menu" ? { maxHeight: 192 } : undefined}
@@ -119,10 +129,20 @@ function Fixture({ family }: { family: Scenario["family"] }) {
 type NativeEvent = {
   tag: number;
   type: string;
-  payload: { pointerType?: string };
+  primaryPressRoute?: number;
+  payload: {
+    pointerType?: string;
+    targetSurface?: number;
+    target?: number;
+    identifier?: number;
+    timestamp?: number;
+  };
 };
 type Frame = {
   focus: number;
+  editorName?: string;
+  editorStateDescription?: string | null;
+  pointerEvents: boolean;
   before: number;
   hit: number;
   touchMode: boolean;
@@ -133,8 +153,6 @@ type Frame = {
 };
 
 const exchange = process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE;
-const filter = new RegExp(process.env.RNBASE_FILTER_LIST_FOCUS_FILTER ?? ".");
-const selected = cases.filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
@@ -161,9 +179,30 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)(
   "$id › $title",
   async ({ id, family, line, title }) => {
-    write(id + "-plan", { filterListReplay: true });
+    const opens: [boolean, string][] = [];
+    let inputFocuses = 0;
+    let vetoOpen = id.endsWith("-veto");
+    write(id + "-plan", {
+      filterListReplay: true,
+      reportFeatureFlags: true,
+      filterOpeningContact: line === 80,
+    });
     await React.act(async () =>
-      fabric.renderer.render(<Fixture family={family} />, surface, null, true),
+      fabric.renderer.render(
+        <Fixture
+          family={family}
+          onInputFocus={() => {
+            inputFocuses++;
+          }}
+          onOpen={(open, details) => {
+            opens.push([open, details.reason]);
+            if (vetoOpen) details.cancel();
+          }}
+        />,
+        surface,
+        null,
+        true,
+      ),
     );
     let index = 0;
     let nodes = new Map<number, PopupWindowNode>();
@@ -184,7 +223,8 @@ afterEach(async () => {
         hit: name(hit),
         ...rest,
         commands: commands.map(({ name: command, tag }) => ({ command, target: name(tag) })),
-        events: events.map(({ tag, type, payload }) => ({
+        events: events.map(({ tag, type, payload, primaryPressRoute }) => ({
+          ...(primaryPressRoute === undefined ? {} : { primaryPressRoute }),
           target: name(tag),
           type,
           pointerType: payload.pointerType,
@@ -195,17 +235,35 @@ afterEach(async () => {
       const prefix = id + "-" + index++;
       const previous = nodes;
       nodes = new Map();
-      const tree = projectPopupWindow(find("surface")!, nodes);
+      const tree = projectPopupWindow(find("surface")!, nodes, ["accessibilityLabel"]);
       const commands = takePopupFocusCommands(fabric);
       const target = targetId ? find(targetId) : undefined;
       if (targetId) expect(target).toBeDefined();
-      write(prefix + "-send", { tree, commands, action, target: target?.tag });
+      write(prefix + "-send", {
+        tree,
+        commands,
+        action,
+        target: target?.tag,
+        editor: find("editor")?.tag,
+      });
       const file = join(exchange!, prefix + "-receive.json");
       const deadline = Date.now() + 60_000;
       while (!existsSync(file) && Date.now() < deadline) await wait(10);
       const frame = JSON.parse(readFileSync(file, "utf8")) as Frame;
       const name = (tag: number) =>
         nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+      const start = frame.events.find((event) => event.type === "topTouchStart");
+      mousePress = start?.primaryPressRoute
+        ? {
+            route: start.primaryPressRoute,
+            identity: [
+              start.payload.targetSurface!,
+              start.payload.target!,
+              start.payload.identifier!,
+              start.payload.timestamp!,
+            ],
+          }
+        : undefined;
       const entry = describeFrame(frame, commands, name, action, targetId);
       trace.push(entry);
       await fabric.dispatchBatch(
@@ -222,6 +280,47 @@ afterEach(async () => {
     const opening = line === 335 ? "touch" : "mouse";
     const rawScrollRequest = id.endsWith("-scroll-request");
     try {
+      if (line === 80) {
+        const veto = id.endsWith("-veto");
+        const inputTool = veto ? "mouse" : id.split("-").at(-1)!;
+        expect((await packet("focus", "trigger")).focus).toBe("trigger");
+        if (veto) {
+          await packet("mouse-down", "trigger");
+          await packet("mouse-up", "trigger");
+          await packet();
+          expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: false });
+          expect(inputFocuses).toBe(0);
+          expect(opens.length).toBeGreaterThan(0);
+          expect(opens.every(([open, reason]) => open && reason === "trigger-press")).toBe(true);
+          vetoOpen = false;
+        }
+        const priorRequests = opens.length;
+        const down = await packet(inputTool + "-down", "trigger");
+        const up = await packet(inputTool + "-up", "trigger");
+        const opened = await packet();
+        expect(down.hit).toBe("trigger");
+        expect(up.hit).toBe("trigger");
+        expect(opened.pointerEvents).toBe(!defaultFlags);
+        expect(find("trigger")?.props?.accessibilityState).toMatchObject({ expanded: true });
+        expect(find("popup")).toBeDefined();
+        const editor = find("editor")!;
+        expect(opened.editorName).toBe("Filter");
+        expect(opened.editorStateDescription).toBeNull();
+        expect(editor.name).toBe("AndroidTextInput");
+        expect(editor.props).toMatchObject({ role: "searchbox" });
+        const handle = editor.handle as {
+          stateNode: { canonical: { currentProps: Record<string, unknown> } };
+        };
+        expect(handle.stateNode.canonical.currentProps["aria-activedescendant"]).toBeUndefined();
+        expect(opens.slice(priorRequests)).toEqual([[true, "trigger-press"]]);
+        const expectedFocus = inputTool === "mouse" && (!defaultFlags || !legacy);
+        expect(down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute).toBe(
+          inputTool === "mouse" ? (defaultFlags ? 1 : 2) : 0,
+        );
+        expect(opened.focus === "editor").toBe(expectedFocus);
+        expect(inputFocuses > 0).toBe(expectedFocus);
+        return;
+      }
       await packet();
       await packet(`${opening}-down`, "trigger");
       await packet(`${opening}-up`, "trigger");
@@ -281,7 +380,7 @@ afterEach(async () => {
       }
     } finally {
       write(id + "-" + index + "-send", { action: "done" });
-      write(id + "-summary", { title, family, line, trace });
+      write(id + "-summary", { opens, inputFocuses, title, family, line, trace });
     }
   },
 );

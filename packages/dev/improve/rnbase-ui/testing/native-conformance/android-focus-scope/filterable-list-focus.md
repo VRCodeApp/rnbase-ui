@@ -44,3 +44,29 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 To repeat the isolated control, replace only the emitted `onClick()` in `dist/native/filter-dropdown/list/useNativeFilterListFocus.native.js` with `onClick: clearPress` before repacking React. Each exchange writes an exact title and a phase trace for every scenario.
 
 The repaired pack passed 15 mounted scenarios and 106 neighboring conformance tests across nine suites. The baseline and isolated counterfactual each passed 14 of 15 mounted scenarios, with Menu 303 the only failure. The focused inventory matched each of the eight exact declarations once as `dedicated-shared-partial`. Both strict native fixture type checks, the NodeNext and Bundler native React type checks, `vp check`, `vp test run` and the 18 AST tests passed.
+
+## Mouse, finger and stylus opening focus
+
+The shared input-focus declaration at line 75 supplies three contacts to each public filterable popup. The upstream fixture focuses the trigger before each contact, locates the search editor named “Filter,” checks its focus callback and checks that no option is active. The Android exchange starts a fresh Activity per contact and sends a down and up at the center of that trigger. The Activity records the hit tag, the actual focused view and the editor’s accessibility node. The packed public component records the focus and open callbacks. [Shared declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/filterablePopupConformanceTests.tsx#L75)
+
+| Contact at the Menu or Select trigger | Default RN event flags                                       | Pointer dispatch enabled                                     |
+| ------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Primary mouse                         | The editor receives focus and one focus callback             | The editor receives focus and one focus callback             |
+| Finger                                | The editor receives zero focus callbacks and stays unfocused | The editor receives zero focus callbacks and stays unfocused |
+| Stylus                                | The editor receives zero focus callbacks and stays unfocused | The editor receives zero focus callbacks and stays unfocused |
+
+All six opens report `trigger-press` once. The searchbox has the Android accessibility name “Filter,” an empty active-option state and no active-descendant prop. On the parent, with default event flags, Android identified the two primary mouse starts but the component treated their responder releases as touch. A filterable trigger now remembers the native primary-mouse start and matches its surface, target, pointer identifier and time to the responder release. The stock binary that lacks the optional start query retains the prior default behavior. The pointer dispatcher supplies its own tool identity.
+
+Each family also exercises two separate mouse presses. The caller refuses every request during the first press, then accepts the second. The trigger stays collapsed and the editor stays unfocused during the refused gesture. With pointer dispatch enabled, a caller who cancels just the first request can receive another request during that same physical press. This separate cancellation case was observed on both families.
+
+| Packed archive                            | SHA-256                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| Parent React at `14d88b42`                | `a8a6ad12493c146c96b20bcc3e57d516f052d0cf484522b298ffd5af2c59caeb` |
+| React with responder mouse classification | `db277795fb736f77448ef91b118c9aca781cfc51ef5e1732571b0ac982f8de7f` |
+| React with Menu classification removed    | `41262eaf12027e2a4f5ba77ea4eb9c59273519b4983d89fa454d1be1ec853555` |
+| React with Select classification removed  | `b660ff7da9a0278ef0582ca00d33ce21cd82f834f66a6edd1635151909fa395c` |
+| Utils for all runs                        | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+Use the replay commands above with `RNBASE_FILTER_LIST_FOCUS_FILTER='-open-'` to run the eight opening scenes. Pair `RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS=1` on the renderer with `-PfilterListFocusDefaultFlags=true` on Gradle for the default responder route. Add `RNBASE_FILTER_LIST_FOCUS_LEGACY=1` on the renderer to withhold the optional mouse query. Each control archive replaces only `const responderMouse = mouse.takeMouse(event);` with `const responderMouse = undefined;` in the indicated family's native open-method module. Both registrations retain the qualification for the browser's synthetic compatibility-event sequence. Installed Fabric transport, physical contact delivery and UIKit opening focus remain unmeasured here.
+
+The default profile passed eight opening cases. The pointer-enabled profile passed the same eight plus the 15 list-focus cases above. Restoring the old classification in either family failed only that family’s default mouse-open and mouse-after-veto checks. The four finger and stylus originals passed both controls.
