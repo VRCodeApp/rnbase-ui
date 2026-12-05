@@ -64,9 +64,28 @@ export function useNativePreviewCardTriggerHover(
   const destination = React.useContext(NativePortalDestinationContext);
   const watchdog = useTimeout();
   const tracking = React.useRef<() => void>(NOOP);
+  const lastTriggerSample = React.useRef<{ host: Element; sample: NativePointer } | null>(null);
   React.useLayoutEffect(() => () => tracking.current(), [destination, store]);
 
+  function rememberTriggerSample(event: PointerEvent) {
+    const host = options.triggerElementRef?.current;
+    const sample = event.nativeEvent;
+    if (host && (sample.pointerType === "mouse" || sample.pointerType === "pen") && getPoint(sample)) {
+      lastTriggerSample.current = { host, sample };
+    }
+  }
+
+  const onPointerEnter = useStableCallback((event: PointerEvent) => {
+    rememberTriggerSample(event);
+    hover?.onPointerEnter(event);
+  });
+  const onPointerMove = useStableCallback((event: PointerEvent) => {
+    rememberTriggerSample(event);
+    hover?.onPointerMove(event);
+  });
   const onPointerLeave = useStableCallback((event: PointerEvent) => {
+    const previousSample = lastTriggerSample.current;
+    lastTriggerSample.current = null;
     tracking.current();
     const previous = nativeHoverClose.get(store);
     hover?.onPointerLeave(event);
@@ -90,6 +109,10 @@ export function useNativePreviewCardTriggerHover(
     const wait = Math.max(transitDelay, closeDelay ?? 0);
     const tree = store.select("popupTree");
     const nodeId = store.select("popupNodeId");
+    const previousPoint = previousSample?.host === trigger &&
+      previousSample.sample.pointerId === leave.pointerId &&
+      previousSample.sample.pointerType === leave.pointerType
+      ? getPoint(previousSample.sample) : undefined;
     const corridor = safePolygon();
     let handleMove: ((sample: NativePointer) => void) | undefined;
     let referenceRect: ViewportRect | undefined;
@@ -135,9 +158,13 @@ export function useNativePreviewCardTriggerHover(
       const floatRect = popupRect;
       const domReference = geometryReference(refRect);
       const floating = geometryReference(floatRect);
+      // A stock Android leave can already report the new target's coordinates.
+      // Seed the corridor from the last sample owned by this trigger and pointer.
+      const departure = !containsPoint(refRect, point.x, point.y) && previousPoint &&
+        containsPoint(refRect, previousPoint.x, previousPoint.y) ? previousPoint : point;
       const onMove = corridor({
-        x: point.x,
-        y: point.y,
+        x: departure.x,
+        y: departure.y,
         placement,
         elements: { domReference, floating },
         onClose: close,
@@ -168,8 +195,8 @@ export function useNativePreviewCardTriggerHover(
   });
 
   return React.useMemo(
-    () => hover && { ...hover, onPointerLeave, onPressIn },
-    [hover, onPointerLeave, onPressIn],
+    () => hover && { ...hover, onPointerEnter, onPointerMove, onPointerLeave, onPressIn },
+    [hover, onPointerEnter, onPointerMove, onPointerLeave, onPressIn],
   );
 }
 `,

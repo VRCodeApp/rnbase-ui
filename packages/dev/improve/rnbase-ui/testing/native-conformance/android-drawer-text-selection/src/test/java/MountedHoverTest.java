@@ -72,14 +72,31 @@ public class MountedHoverTest {
         }
         DrawerSelectionTest.idle(request.getInt("elapsed"));
         var visited = new HashMap<Integer, ReactViewGroup>();
-        mount(root, request.getJSONObject("tree"), 0, 0, 0, visited);
+        boolean measure = request.optBoolean("measure");
+        mount(root, request.getJSONObject("tree"), 0, 0, 0, visited, measure);
         views.keySet().retainAll(visited.keySet());
         var response = new JSONObject();
+        if (measure) {
+          int[] rootLocation = new int[2];
+          root.getLocationInWindow(rootLocation);
+          var frames = new JSONObject();
+          for (var entry : visited.entrySet()) {
+            var view = entry.getValue();
+            int[] location = new int[2];
+            view.getLocationInWindow(location);
+            frames.put(entry.getKey().toString(), new JSONObject()
+                .put("local", bounds(view.getLeft(), view.getTop(), view))
+                .put("root", bounds(location[0] - rootLocation[0], location[1] - rootLocation[1], view))
+                .put("window", bounds(location[0], location[1], view))
+                .put("shown", view.isShown()));
+          }
+          response.put("frames", frames);
+        }
         if (request.has("x")) {
           float x = request.getInt("x");
           float y = request.getInt("y");
           response.put("hit", TouchTargetHelper.findTargetTagForTouch(x, y, root));
-          hover(root, x, y);
+          hover(root, x, y, measure ? response : null);
         }
         if (request.has("observe")) {
           ReactViewGroup view = views.get(request.getInt("observe"));
@@ -103,8 +120,12 @@ public class MountedHoverTest {
     }
   }
 
+  private static JSONArray bounds(int x, int y, View view) {
+    return new JSONArray().put(x).put(y).put(view.getWidth()).put(view.getHeight());
+  }
+
   private void mount(ViewGroup parent, JSONObject node, int index, int parentX, int parentY,
-      Map<Integer, ReactViewGroup> visited) throws Exception {
+      Map<Integer, ReactViewGroup> visited, boolean measure) throws Exception {
     assertEquals("RCTView", node.getString("name"));
     int tag = node.getInt("tag");
     ReactViewGroup view = views.computeIfAbsent(tag,
@@ -128,15 +149,23 @@ public class MountedHoverTest {
     var rect = node.getJSONArray("rect");
     int x = rect.getInt(0);
     int y = rect.getInt(1);
-    view.layout(x - parentX, y - parentY, x - parentX + rect.getInt(2), y - parentY + rect.getInt(3));
+    int width = rect.getInt(2);
+    int height = rect.getInt(3);
+    if (measure) {
+      view.setVisibility(node.optBoolean("hidden") ? View.GONE : View.VISIBLE);
+      view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+    }
+    view.layout(x - parentX, y - parentY, x - parentX + width, y - parentY + height);
     JSONArray children = node.getJSONArray("children");
     for (int i = 0; i < children.length(); i++) {
-      mount(view, children.getJSONObject(i), i, x, y, visited);
+      mount(view, children.getJSONObject(i), i, x, y, visited, measure);
     }
     while (view.getChildCount() > children.length()) view.removeViewAt(children.length());
   }
 
-  private static void hover(ReactInputTestRoot root, float x, float y) {
+  private static void hover(ReactInputTestRoot root, float x, float y, JSONObject response)
+      throws Exception {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
@@ -148,6 +177,12 @@ public class MountedHoverTest {
         new MotionEvent.PointerProperties[] { pointer }, new MotionEvent.PointerCoords[] { coords },
         0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
     try {
+      if (response != null) {
+        response.put("motion", new JSONObject().put("pointerId", event.getPointerId(0))
+            .put("toolType", event.getToolType(0)).put("source", event.getSource())
+            .put("action", event.getActionMasked()).put("buttons", event.getButtonState())
+            .put("x", event.getX()).put("y", event.getY()).put("time", event.getEventTime()));
+      }
       root.dispatchGenericMotionEvent(event);
     } finally {
       event.recycle();

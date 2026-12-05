@@ -387,31 +387,37 @@ const nativeInlineCases = [
 const safePolygonPath = "interactions/safePolygon.test.ts";
 const safePolygonCases = [
   [
+    138,
     "does not close when a nested child is open",
-    "Exercises an open nested Preview Card in the native popup tree with delivered pointer movement. OS delivery across the trigger, popup and nested hosts remains unverified.",
+    "The API 35 mouse replay leaves the measured trigger and keeps the parent open through 50 ms with a mounted open child. A further move hits the portaled child. The reference supplies synthetic DOM geometry and a registry snapshot. Installed Fabric delivery and iOS pointer behavior remain open.",
   ],
   [
+    166,
     "does not close when an open nested child is behind a contextless intermediary node",
-    "Exercises traversal across the native registry's contextless node. OS delivery while crossing into the nested popup remains unverified.",
+    "The API 35 mouse replay keeps the parent open through 50 ms with an open child behind an actual contextless registry node, then hits that child's popup. The reference supplies synthetic DOM geometry and snapshots. Installed Fabric delivery and iOS pointer behavior remain open.",
   ],
   [
+    195,
     "closes after intent timeout when no nested child is open",
-    "Exercises the pinned movement and 40 ms timeout with a kept-mounted closed child. Physical pointer delivery and timing remain unverified.",
+    "The API 35 mouse replay crosses the pinned points and emits one close at 40 ms on the controlled clock with a hidden kept-mounted child and an 80 ms native watchdog. Android reports the destination on leave. The adapter derives the corridor start from the previous in-trigger sample. Installed Fabric delivery and wall-clock timing remain open.",
   ],
   [
+    223,
     "keeps open while moving through the trough on %s placement",
-    "Exercises each pinned placement and trough point using delivered native host events and viewport measurements. Physical movement between hosts and dwelling in the trough remain unverified.",
+    "Stock API 35 hit testing routes the four pinned trough positions outside the measured trigger and popup. Each card stays open in transit and after landing. The bottom and right paths start on the final in-trigger pixel. A stationary control closes at its 80 ms native watchdog deadline. Installed Fabric delivery remains open.",
   ],
   [
+    252,
     "closes when moving away from corridor on %s placement",
-    "Exercises all four pinned movement points and verifies closure before the renderer clock advances. Physical coordinate delivery and routing across the host remain unverified.",
+    "The mounted API 35 dispatcher routes each pinned opposite point away from the trigger and the packed receiver closes before clock advance. The browser test supplies its own leave origin and DOM target. Installed Fabric delivery remains open.",
   ],
   [
+    281,
     "resets traversal state for a new handler invocation",
-    "Exercises landing and a new native hover gesture. The web assertion also supplies a DOM target to two handlers created by the same factory, while native creates a new corridor for each gesture.",
+    "The API 35 mouse lands at the pinned popup point, returns to the trigger and starts another transit. Earlier deadlines pass and only the new one closes. The pinned reference uses two handlers from one factory and its trough check returns before testing the landing flag. Installed Fabric delivery remains open.",
   ],
 ];
-const measuredSafePolygonCases = safePolygonCases.map(([title]) => `safePolygon › ${title}`);
+const measuredSafePolygonCases = safePolygonCases.map(([, title]) => `safePolygon › ${title}`);
 
 const delayGroupPath = "delay-group/FloatingDelayGroup.test.tsx";
 const delayGroupCases = [
@@ -569,10 +575,18 @@ const behaviorResiduals = [
     remaining:
       "The packed public Menu and Popover renderer cases exercise pointer opening, focus events, and the same popup host retained by the animation-completion path. Android JVM key dispatch on stock React hosts checks the following control holds actual focus during exit and after removal. The renderer supplies the resulting native focus event. Browser focus guards and CSS animation, installed Android Fabric delivery, iOS hardware traversal, and platform animation integration remain unverified.",
   },
-  ...safePolygonCases.map(([title, remaining]) => ({
+  ...safePolygonCases.map(([line, title, remaining]) => ({
     file: `src/${pathPrefix}${safePolygonPath}`,
     title: `safePolygon › ${title}`,
+    line,
     remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "safe-polygon-window.native.test.tsx",
+      receipt: "android-drawer-text-selection/safe-polygon-window-observations.json",
+      scene: String(line),
+    },
   })),
 ];
 

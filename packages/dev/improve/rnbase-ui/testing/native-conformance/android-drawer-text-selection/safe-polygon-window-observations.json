@@ -1,0 +1,1114 @@
+{
+  "source": "28b7254e",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamTestBlob": "7339983ee4d910664f317b3ec12715f2454e122a",
+  "androidApi": 35,
+  "reactNative": "0.88.1",
+  "surface": [400, 400],
+  "viewportOffset": {
+    "x": 17,
+    "y": 95
+  },
+  "motionEvent": {
+    "action": 7,
+    "source": 8194,
+    "toolType": 3,
+    "pointerId": 0,
+    "buttons": 0
+  },
+  "routeFields": ["eventType", "host", "tag", "pointerId", "clientX", "clientY"],
+  "archivesSha256": {
+    "base": {
+      "react": "0b4da48f36f870058b0ebc87162262c887cc332b8abb7d901e3cdad92c7d5820",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "corrected": {
+      "react": "510391325ce4ee6f096c06a756b5bf3d0de08f66775442b9f8b880671c594fe3",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "rawSha256": {
+    "pinned-jsdom.json": "adb17ecc5c4aa4b8c93b32f9519dc0862a6bbc11680678c172796b976e02adc5",
+    "final-baseline/jest.json": "c15482a8674596107f4b3dd3278b73d2cdd6c7a3d54bae964e5764c74057d2be",
+    "final-baseline/recording.json": "5afa934432a97145fd4a4c89e3a6d1ca327d01f418076d14cdee274f038be4a3",
+    "final-baseline/resolution.ndjson": "dd22b3303b8e22bc7f2245d99db3e9aeb841176ebca3d72f15b32fdc51834863",
+    "final-corrected/jest.json": "70af7dcebc7b0092fb8cfa8a60d2b4f548567f667096689267e259652eb75958",
+    "final-corrected/recording.json": "cd9118b7933dcb44ab2b709d4b758238586d2d3e6b33352c284e3933d2c0513b",
+    "final-corrected/resolution.ndjson": "efff4433889d51cc4750dae40af54d5b3c86f09b3d14e4933ed563f815fedbe6",
+    "ordinary-corrected/jest.json": "2e3acbde2094693af3bb18138d0ce35c2680e98271190bf762bd614216d50d21",
+    "shared-popup-delay.json": "349c78fa87c9c74699fa3fde64ba850c8a8db50f6e86d750ab98ef031bdd591d",
+    "tooltip-opacity.json": "c90b17c4196eef9be1eac539f9c34289d4e885d35cb3932217e1902f9c2299a3"
+  },
+  "scenes": {
+    "138": [
+      {
+        "title": "safePolygon › does not close when a nested child is open",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          },
+          "child-trigger": {
+            "root": [270, 150, 30, 30],
+            "window": [287, 245, 30, 30],
+            "shown": true
+          },
+          "child-popup": {
+            "root": [268, 180, 35, 35],
+            "window": [285, 275, 35, 35],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [158, 150],
+            "androidUptimeMs": 207,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 4, 0, 158, 150],
+              ["topPointerMove", "trigger", 4, 0, 158, 150]
+            ]
+          },
+          {
+            "step": "last move owned by the trigger",
+            "clockMs": 0,
+            "shown": true,
+            "point": [152, 150],
+            "androidUptimeMs": 210,
+            "hit": "trigger",
+            "routes": [["topPointerMove", "trigger", 4, 0, 152, 150]]
+          },
+          {
+            "step": "leave on pinned off-edge point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [153, 149],
+            "androidUptimeMs": 210,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 4, 0, 153, 149],
+              ["topPointerMove", "outside", 2, 0, 153, 149]
+            ]
+          },
+          {
+            "step": "before deadline",
+            "clockMs": 39,
+            "shown": true
+          },
+          {
+            "step": "at deadline",
+            "clockMs": 40,
+            "shown": true
+          },
+          {
+            "step": "pinned observation at 50 ms",
+            "clockMs": 50,
+            "shown": true
+          },
+          {
+            "step": "continue across the window to the open child",
+            "clockMs": 50,
+            "shown": true,
+            "point": [285, 197],
+            "androidUptimeMs": 260,
+            "hit": "child-popup",
+            "routes": [
+              ["topPointerEnter", "child-popup", 24, 0, 285, 197],
+              ["topPointerMove", "child-popup", 24, 0, 285, 197]
+            ]
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 80
+      }
+    ],
+    "166": [
+      {
+        "title": "safePolygon › does not close when an open nested child is behind a contextless intermediary node",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          },
+          "child-trigger": {
+            "root": [270, 150, 30, 30],
+            "window": [287, 245, 30, 30],
+            "shown": true
+          },
+          "child-popup": {
+            "root": [268, 180, 35, 35],
+            "window": [285, 275, 35, 35],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [158, 150],
+            "androidUptimeMs": 262,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 34, 0, 158, 150],
+              ["topPointerMove", "trigger", 34, 0, 158, 150]
+            ]
+          },
+          {
+            "step": "last move owned by the trigger",
+            "clockMs": 0,
+            "shown": true,
+            "point": [152, 150],
+            "androidUptimeMs": 265,
+            "hit": "trigger",
+            "routes": [["topPointerMove", "trigger", 34, 0, 152, 150]]
+          },
+          {
+            "step": "leave on pinned off-edge point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [153, 149],
+            "androidUptimeMs": 265,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 34, 0, 153, 149],
+              ["topPointerMove", "outside", 32, 0, 153, 149]
+            ]
+          },
+          {
+            "step": "before deadline",
+            "clockMs": 39,
+            "shown": true
+          },
+          {
+            "step": "at deadline",
+            "clockMs": 40,
+            "shown": true
+          },
+          {
+            "step": "pinned observation at 50 ms",
+            "clockMs": 50,
+            "shown": true
+          },
+          {
+            "step": "continue across the window to the open child",
+            "clockMs": 50,
+            "shown": true,
+            "point": [285, 197],
+            "androidUptimeMs": 315,
+            "hit": "child-popup",
+            "routes": [
+              ["topPointerEnter", "child-popup", 54, 0, 285, 197],
+              ["topPointerMove", "child-popup", 54, 0, 285, 197]
+            ]
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 80
+      }
+    ],
+    "195": [
+      {
+        "title": "safePolygon › closes after intent timeout when no nested child is open",
+        "pinnedReference": "passed",
+        "baseline": "failed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          },
+          "child-trigger": {
+            "root": [270, 150, 30, 30],
+            "window": [287, 245, 30, 30],
+            "shown": true
+          },
+          "child-popup": {
+            "root": [0, 0, 0, 0],
+            "window": [17, 95, 0, 0],
+            "shown": false
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [158, 150],
+            "androidUptimeMs": 317,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 64, 0, 158, 150],
+              ["topPointerMove", "trigger", 64, 0, 158, 150]
+            ]
+          },
+          {
+            "step": "last move owned by the trigger",
+            "clockMs": 0,
+            "shown": true,
+            "point": [152, 150],
+            "androidUptimeMs": 319,
+            "hit": "trigger",
+            "routes": [["topPointerMove", "trigger", 64, 0, 152, 150]]
+          },
+          {
+            "step": "leave on pinned off-edge point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [153, 149],
+            "androidUptimeMs": 319,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 64, 0, 153, 149],
+              ["topPointerMove", "outside", 62, 0, 153, 149]
+            ]
+          },
+          {
+            "step": "before deadline",
+            "clockMs": 39,
+            "shown": true
+          },
+          {
+            "step": "at deadline",
+            "clockMs": 40,
+            "shown": false
+          },
+          {
+            "step": "pinned observation at 50 ms",
+            "clockMs": 50,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 40
+          }
+        ],
+        "configuredCloseDelayMs": 80
+      }
+    ],
+    "223": [
+      {
+        "title": "safePolygon › keeps open while moving through the trough on top placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [150, 30, 100, 100],
+            "window": [167, 125, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [200, 150],
+            "androidUptimeMs": 371,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 94, 0, 200, 150],
+              ["topPointerMove", "trigger", 94, 0, 200, 150]
+            ]
+          },
+          {
+            "step": "cross into measured trough",
+            "clockMs": 0,
+            "shown": true,
+            "point": [200, 140],
+            "androidUptimeMs": 373,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 94, 0, 200, 140],
+              ["topPointerMove", "outside", 92, 0, 200, 140]
+            ]
+          },
+          {
+            "step": "land on popup",
+            "clockMs": 39,
+            "shown": true,
+            "point": [200, 80],
+            "androidUptimeMs": 412,
+            "hit": "popup",
+            "routes": [
+              ["topPointerEnter", "popup", 104, 0, 200, 80],
+              ["topPointerMove", "popup", 104, 0, 200, 80]
+            ]
+          },
+          {
+            "step": "after landing",
+            "clockMs": 89,
+            "shown": true
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › keeps open while moving through the trough on bottom placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [150, 270, 100, 100],
+            "window": [167, 365, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [200, 249],
+            "androidUptimeMs": 464,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 114, 0, 200, 249],
+              ["topPointerMove", "trigger", 114, 0, 200, 249]
+            ]
+          },
+          {
+            "step": "cross into measured trough",
+            "clockMs": 0,
+            "shown": true,
+            "point": [200, 260],
+            "androidUptimeMs": 466,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 114, 0, 200, 260],
+              ["topPointerMove", "outside", 112, 0, 200, 260]
+            ]
+          },
+          {
+            "step": "land on popup",
+            "clockMs": 39,
+            "shown": true,
+            "point": [200, 320],
+            "androidUptimeMs": 505,
+            "hit": "popup",
+            "routes": [
+              ["topPointerEnter", "popup", 124, 0, 200, 320],
+              ["topPointerMove", "popup", 124, 0, 200, 320]
+            ]
+          },
+          {
+            "step": "after landing",
+            "clockMs": 89,
+            "shown": true
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › keeps open while moving through the trough on left placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [30, 150, 100, 100],
+            "window": [47, 245, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [150, 200],
+            "androidUptimeMs": 557,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 134, 0, 150, 200],
+              ["topPointerMove", "trigger", 134, 0, 150, 200]
+            ]
+          },
+          {
+            "step": "cross into measured trough",
+            "clockMs": 0,
+            "shown": true,
+            "point": [140, 200],
+            "androidUptimeMs": 559,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 134, 0, 140, 200],
+              ["topPointerMove", "outside", 132, 0, 140, 200]
+            ]
+          },
+          {
+            "step": "land on popup",
+            "clockMs": 39,
+            "shown": true,
+            "point": [80, 200],
+            "androidUptimeMs": 598,
+            "hit": "popup",
+            "routes": [
+              ["topPointerEnter", "popup", 144, 0, 80, 200],
+              ["topPointerMove", "popup", 144, 0, 80, 200]
+            ]
+          },
+          {
+            "step": "after landing",
+            "clockMs": 89,
+            "shown": true
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › keeps open while moving through the trough on right placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [249, 200],
+            "androidUptimeMs": 650,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 154, 0, 249, 200],
+              ["topPointerMove", "trigger", 154, 0, 249, 200]
+            ]
+          },
+          {
+            "step": "cross into measured trough",
+            "clockMs": 0,
+            "shown": true,
+            "point": [260, 200],
+            "androidUptimeMs": 652,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 154, 0, 260, 200],
+              ["topPointerMove", "outside", 152, 0, 260, 200]
+            ]
+          },
+          {
+            "step": "land on popup",
+            "clockMs": 39,
+            "shown": true,
+            "point": [320, 200],
+            "androidUptimeMs": 691,
+            "hit": "popup",
+            "routes": [
+              ["topPointerEnter", "popup", 164, 0, 320, 200],
+              ["topPointerMove", "popup", 164, 0, 320, 200]
+            ]
+          },
+          {
+            "step": "after landing",
+            "clockMs": 89,
+            "shown": true
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      }
+    ],
+    "252": [
+      {
+        "title": "safePolygon › closes when moving away from corridor on top placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [150, 30, 100, 100],
+            "window": [167, 125, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [200, 150],
+            "androidUptimeMs": 743,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 174, 0, 200, 150],
+              ["topPointerMove", "trigger", 174, 0, 200, 150]
+            ]
+          },
+          {
+            "step": "move to pinned opposite point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [200, 300],
+            "androidUptimeMs": 745,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 174, 0, 200, 300],
+              ["topPointerMove", "outside", 172, 0, 200, 300]
+            ]
+          },
+          {
+            "step": "after opposite move",
+            "clockMs": 0,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › closes when moving away from corridor on bottom placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [150, 270, 100, 100],
+            "window": [167, 365, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [200, 249],
+            "androidUptimeMs": 747,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 194, 0, 200, 249],
+              ["topPointerMove", "trigger", 194, 0, 200, 249]
+            ]
+          },
+          {
+            "step": "move to pinned opposite point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [200, 100],
+            "androidUptimeMs": 749,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 194, 0, 200, 100],
+              ["topPointerMove", "outside", 192, 0, 200, 100]
+            ]
+          },
+          {
+            "step": "after opposite move",
+            "clockMs": 0,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › closes when moving away from corridor on left placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [30, 150, 100, 100],
+            "window": [47, 245, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [150, 200],
+            "androidUptimeMs": 751,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 214, 0, 150, 200],
+              ["topPointerMove", "trigger", 214, 0, 150, 200]
+            ]
+          },
+          {
+            "step": "move to pinned opposite point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [300, 200],
+            "androidUptimeMs": 753,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 214, 0, 300, 200],
+              ["topPointerMove", "outside", 212, 0, 300, 200]
+            ]
+          },
+          {
+            "step": "after opposite move",
+            "clockMs": 0,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      },
+      {
+        "title": "safePolygon › closes when moving away from corridor on right placement",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [249, 200],
+            "androidUptimeMs": 755,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 234, 0, 249, 200],
+              ["topPointerMove", "trigger", 234, 0, 249, 200]
+            ]
+          },
+          {
+            "step": "move to pinned opposite point",
+            "clockMs": 0,
+            "shown": true,
+            "point": [100, 200],
+            "androidUptimeMs": 757,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 234, 0, 100, 200],
+              ["topPointerMove", "outside", 232, 0, 100, 200]
+            ]
+          },
+          {
+            "step": "after opposite move",
+            "clockMs": 0,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 0
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      }
+    ],
+    "281": [
+      {
+        "title": "safePolygon › resets traversal state for a new handler invocation",
+        "pinnedReference": "passed",
+        "baseline": "passed",
+        "packed": "passed",
+        "bounds": {
+          "trigger": {
+            "root": [150, 150, 100, 100],
+            "window": [167, 245, 100, 100],
+            "shown": true
+          },
+          "popup": {
+            "root": [270, 150, 100, 100],
+            "window": [287, 245, 100, 100],
+            "shown": true
+          }
+        },
+        "trace": [
+          {
+            "step": "enter trigger",
+            "clockMs": 0,
+            "shown": false,
+            "point": [249, 200],
+            "androidUptimeMs": 759,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerEnter", "trigger", 254, 0, 249, 200],
+              ["topPointerMove", "trigger", 254, 0, 249, 200]
+            ]
+          },
+          {
+            "step": "first gap",
+            "clockMs": 0,
+            "shown": true,
+            "point": [260, 200],
+            "androidUptimeMs": 761,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 254, 0, 260, 200],
+              ["topPointerMove", "outside", 252, 0, 260, 200]
+            ]
+          },
+          {
+            "step": "land at pinned popup point",
+            "clockMs": 10,
+            "shown": true,
+            "point": [280, 200],
+            "androidUptimeMs": 771,
+            "hit": "popup",
+            "routes": [
+              ["topPointerEnter", "popup", 264, 0, 280, 200],
+              ["topPointerMove", "popup", 264, 0, 280, 200]
+            ]
+          },
+          {
+            "step": "return to trigger",
+            "clockMs": 20,
+            "shown": true,
+            "point": [249, 200],
+            "androidUptimeMs": 781,
+            "hit": "trigger",
+            "routes": [
+              ["topPointerLeave", "popup", 264, 0, 249, 200],
+              ["topPointerEnter", "trigger", 254, 0, 249, 200],
+              ["topPointerMove", "trigger", 254, 0, 249, 200]
+            ]
+          },
+          {
+            "step": "second gap",
+            "clockMs": 25,
+            "shown": true,
+            "point": [260, 200],
+            "androidUptimeMs": 786,
+            "hit": "outside",
+            "routes": [
+              ["topPointerLeave", "trigger", 254, 0, 260, 200],
+              ["topPointerMove", "outside", 252, 0, 260, 200]
+            ]
+          },
+          {
+            "step": "past both old deadlines",
+            "clockMs": 51,
+            "shown": true
+          },
+          {
+            "step": "before new deadline",
+            "clockMs": 64,
+            "shown": true
+          },
+          {
+            "step": "new deadline",
+            "clockMs": 65,
+            "shown": false
+          }
+        ],
+        "changes": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "time": 0
+          },
+          {
+            "open": false,
+            "reason": "trigger-hover",
+            "time": 65
+          }
+        ],
+        "configuredCloseDelayMs": 0
+      }
+    ]
+  },
+  "baselineDivergence": {
+    "line": 195,
+    "bounds": {
+      "trigger": {
+        "root": [150, 150, 100, 100],
+        "window": [167, 245, 100, 100],
+        "shown": true
+      },
+      "popup": {
+        "root": [270, 150, 100, 100],
+        "window": [287, 245, 100, 100],
+        "shown": true
+      },
+      "child-trigger": {
+        "root": [270, 150, 30, 30],
+        "window": [287, 245, 30, 30],
+        "shown": true
+      },
+      "child-popup": {
+        "root": [0, 0, 0, 0],
+        "window": [17, 95, 0, 0],
+        "shown": false
+      }
+    },
+    "trace": [
+      {
+        "step": "enter trigger",
+        "clockMs": 0,
+        "shown": false,
+        "point": [158, 150],
+        "androidUptimeMs": 317,
+        "hit": "trigger",
+        "routes": [
+          ["topPointerEnter", "trigger", 64, 0, 158, 150],
+          ["topPointerMove", "trigger", 64, 0, 158, 150]
+        ]
+      },
+      {
+        "step": "last move owned by the trigger",
+        "clockMs": 0,
+        "shown": true,
+        "point": [152, 150],
+        "androidUptimeMs": 319,
+        "hit": "trigger",
+        "routes": [["topPointerMove", "trigger", 64, 0, 152, 150]]
+      },
+      {
+        "step": "leave on pinned off-edge point",
+        "clockMs": 0,
+        "shown": true,
+        "point": [153, 149],
+        "androidUptimeMs": 319,
+        "hit": "outside",
+        "routes": [
+          ["topPointerLeave", "trigger", 64, 0, 153, 149],
+          ["topPointerMove", "outside", 62, 0, 153, 149]
+        ]
+      }
+    ],
+    "changes": [
+      {
+        "open": true,
+        "reason": "trigger-hover",
+        "time": 0
+      },
+      {
+        "open": false,
+        "reason": "trigger-hover",
+        "time": 0
+      }
+    ]
+  },
+  "stationaryWatchdogControl": {
+    "title": "expires its native watchdog when the mouse stops in the trough",
+    "baseline": "passed",
+    "packed": "passed",
+    "configuredCloseDelayMs": 80,
+    "bounds": {
+      "trigger": {
+        "root": [150, 150, 100, 100],
+        "window": [167, 245, 100, 100],
+        "shown": true
+      },
+      "popup": {
+        "root": [270, 150, 100, 100],
+        "window": [287, 245, 100, 100],
+        "shown": true
+      }
+    },
+    "trace": [
+      {
+        "step": "enter trigger",
+        "clockMs": 0,
+        "shown": false,
+        "point": [249, 200],
+        "androidUptimeMs": 828,
+        "hit": "trigger",
+        "routes": [
+          ["topPointerEnter", "trigger", 274, 0, 249, 200],
+          ["topPointerMove", "trigger", 274, 0, 249, 200]
+        ]
+      },
+      {
+        "step": "stop in the trough",
+        "clockMs": 0,
+        "shown": true,
+        "point": [260, 200],
+        "androidUptimeMs": 830,
+        "hit": "outside",
+        "routes": [
+          ["topPointerLeave", "trigger", 274, 0, 260, 200],
+          ["topPointerMove", "outside", 272, 0, 260, 200]
+        ]
+      },
+      {
+        "step": "stationary before deadline",
+        "clockMs": 79,
+        "shown": true
+      },
+      {
+        "step": "stationary at deadline",
+        "clockMs": 80,
+        "shown": false
+      }
+    ],
+    "changes": [
+      {
+        "open": true,
+        "reason": "trigger-hover",
+        "time": 0
+      },
+      {
+        "open": false,
+        "reason": "trigger-hover",
+        "time": 80
+      }
+    ]
+  }
+}
