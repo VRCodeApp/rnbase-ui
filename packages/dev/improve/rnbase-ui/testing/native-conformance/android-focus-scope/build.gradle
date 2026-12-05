@@ -50,6 +50,10 @@ test {
         systemProperty 'rnbase.dialogScrollTrapExchange', file(providers.gradleProperty('dialogScrollTrapExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('selectTextAlignmentExchange').isPresent()) {
+        systemProperty 'rnbase.selectTextAlignmentExchange', file(providers.gradleProperty('selectTextAlignmentExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('selectArrowGeometryExchange').isPresent()) {
         systemProperty 'rnbase.selectArrowGeometryExchange', file(providers.gradleProperty('selectArrowGeometryExchange').get()).absolutePath
         outputs.upToDateWhen { false }

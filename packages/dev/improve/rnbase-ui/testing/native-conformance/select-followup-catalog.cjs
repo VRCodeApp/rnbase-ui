@@ -381,16 +381,41 @@ const behaviorResiduals = [
     touchScrollLock,
     "Stock ReactFabric touch delivery holds the containing iOS scroll view for a 380-point modal and leaves a 240-point one free on a 390-point viewport. The retained iPhone replay measured the corresponding page offsets. Browser document lock state, Android and physical devices remain open.",
   ),
-  ...residual(
-    popupPath,
-    popupAlignment.filter((_, index) => index !== 2),
-    "The public positioner uses delivered native reference measurements and the test computes the relative text or popup edges from the applied style. Device layout, browser CSS and actual pointer delivery remain unverified.",
-  ),
-  ...residual(
-    popupPath,
-    [popupAlignment[2]],
-    "The renderer and the iOS Fabric replay check unequal measured widths. The native RTL value and selected item share a right edge with the side set to none, and the LTR control shares a left edge. Browser CSS logical padding remains separate.",
-  ),
+  ...[
+    [
+      274,
+      "Stock text hosts share their left edge. The source's DOM bounds and literal data-side remain browser-specific.",
+    ],
+    [
+      336,
+      "Stock text hosts share their left edge with the measured 24-point popup inset. CSS box sizing, DOM bounds and literal data-side remain browser-specific.",
+    ],
+    [
+      410,
+      "The Android Window and retained iPhone Fabric measurements align the right edge of unequal text hosts. Native pads the RTL trigger using the physical placement from the retained fixture. The source's CSS direction, logical padding, DOM bounds and literal data-side remain browser-specific.",
+    ],
+    [
+      472,
+      "With no ItemText and no selected value, the stock Positioner and trigger share their right edge. The DOM rectangles and literal data-side remain browser-specific.",
+    ],
+    [
+      528,
+      "A stock mouse open, Window Escape and stock item click exercise three mounted alignments, including the selected Banana text. DOM rectangles and literal aria-expanded and data-side remain browser-specific.",
+    ],
+    [
+      749,
+      "A stock mouse press opens the Arabic list once and aligns the unequal text hosts at their right edges. The renderer projects both styles of the grid to a Yoga row and exercises the padding and popup width changes. CSS grid, custom-property sizing, DOM bounds and literal data-side remain browser-specific.",
+    ],
+  ].map(([line, remaining], index) => ({
+    ...residual(popupPath, [popupAlignment[index]], remaining)[0],
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "select-text-alignment-window.native.test.tsx",
+      receipt: "android-focus-scope/select-text-alignment.md",
+      scenes: [`select-popup-alignment-${line}`],
+    },
+  })),
   ...residual(
     rootPath,
     [rootAlignment[0]],

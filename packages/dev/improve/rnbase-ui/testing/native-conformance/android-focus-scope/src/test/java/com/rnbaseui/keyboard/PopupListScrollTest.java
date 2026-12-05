@@ -8,6 +8,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Activity;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.util.TypedValue;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
@@ -38,6 +39,8 @@ import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
+import com.facebook.react.views.text.ReactTextView;
+import com.facebook.react.views.text.ReactTextViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewManager;
@@ -369,6 +372,7 @@ public class PopupListScrollTest {
     final RnbaseSliderControlManager sliders = new RnbaseSliderControlManager();
     final ReactScrollViewManager scrolls = new ReactScrollViewManager();
     final ReactTextInputManager texts = new ReactTextInputManager();
+    final ReactTextViewManager labels = new ReactTextViewManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
     final RnbaseDisabledFocusManager disabledFocus = new RnbaseDisabledFocusManager();
     final JSResponderHandler responder = new JSResponderHandler();
@@ -424,6 +428,7 @@ public class PopupListScrollTest {
       ViewManager manager = switch (node.getString("name")) {
         case "RCTScrollView" -> scrolls;
         case "AndroidTextInput" -> texts;
+        case "RCTText", "Paragraph", "Text" -> labels;
         case "RnbaseHardwareKeyScope" -> scopes;
         case "RnbaseSliderControl" -> sliders;
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
@@ -452,6 +457,14 @@ public class PopupListScrollTest {
         managers.put(tag, manager);
       } else if (!changes.toHashMap().isEmpty()) {
         manager.updateProperties(view, new ReactStylesDiffMap(changes));
+      }
+      // The projected Fabric host carries its RawText separately from native View props.
+      if (view instanceof ReactTextView text && node.has("text")) {
+        if (props.has("fontSize")) {
+          text.setTextSize(TypedValue.COMPLEX_UNIT_SP, (float) props.getDouble("fontSize"));
+        }
+        if (props.has("lineHeight")) text.setLineHeight(props.getInt("lineHeight"));
+        text.setText(node.getString("text"));
       }
       if (view instanceof ReactScrollView found && props.optString("testID").equals("scroller")) {
         scroll = found;

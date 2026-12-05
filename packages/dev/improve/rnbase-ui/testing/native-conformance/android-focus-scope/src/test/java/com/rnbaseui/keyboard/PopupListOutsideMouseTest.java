@@ -11,6 +11,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +26,7 @@ import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.scroll.ReactScrollView;
+import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -38,6 +40,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -48,7 +51,16 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 })
 public class PopupListOutsideMouseTest {
   @Test public void dispatchesCoordinateMouseClicksThroughTheActivity() throws Exception {
-    String path = System.getProperty("rnbase.popupOutsideMouseExchange");
+    exchange("rnbase.popupOutsideMouseExchange");
+  }
+
+  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  public void measuresSelectTextAlignmentThroughTheActivity() throws Exception {
+    exchange("rnbase.selectTextAlignmentExchange");
+  }
+
+  private static void exchange(String property) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
@@ -70,6 +82,7 @@ public class PopupListOutsideMouseTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean selectAlignment = id.startsWith("select-popup-alignment-");
     boolean pageScroll = id.startsWith("menu-page-scroll-");
     boolean comboboxRelease = id.startsWith("combobox-7793-");
     boolean heldMenuDialog = id.startsWith("menu-held-dialog-");
@@ -206,6 +219,14 @@ public class PopupListOutsideMouseTest {
               && target == root.findFocus());
           var connection = ((ReactEditText) target).onCreateInputConnection(new EditorInfo());
           assertTrue("stock InputConnection accepts text", connection.commitText(action.getString("text"), 1));
+        } else if (selectAlignment && name.equals("escape")) {
+          long time = SystemClock.uptimeMillis();
+          for (int phase : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+            var key = new KeyEvent(time, SystemClock.uptimeMillis(), phase, KeyEvent.KEYCODE_ESCAPE,
+                0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+            ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent",
+                ClassParameter.from(InputEvent.class, key));
+          }
         } else if (!name.equals("settle")) {
           JSONArray point = action.getJSONArray("point");
           float x = (float) point.getDouble(0);
@@ -275,6 +296,24 @@ public class PopupListOutsideMouseTest {
           assertSame("focus resolves to the projected editor", projection.mounted.get(editor.getId()), editor);
           result.put("editorText", editor.getText().toString())
               .put("editorIdentity", System.identityHashCode(editor));
+        }
+        if (selectAlignment) {
+          var textMetrics = new JSONObject();
+          for (var entry : projection.mounted.entrySet()) {
+            if (!(entry.getValue() instanceof ReactTextView text) || !text.isAttachedToWindow()) continue;
+            int left = text.getLeft();
+            int top = text.getTop();
+            int width = text.getWidth();
+            int height = text.getHeight();
+            text.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+            textMetrics.put(entry.getKey().toString(), new JSONObject()
+                .put("size", new JSONArray().put(text.getMeasuredWidth()).put(text.getMeasuredHeight()))
+                .put("text", text.getText().toString())
+                .put("class", text.getClass().getSimpleName())
+                .put("identity", System.identityHashCode(text)));
+            PopupListScrollTest.Projection.frame(text, left, top, width, height);
+          }
+          result.put("textMetrics", textMetrics);
         }
         if (pageScroll) {
           assertTrue("Mounted stock page ScrollView", page.isAttachedToWindow());

@@ -17,8 +17,17 @@ static void apply(YGNodeRef node, const std::string& key, const std::string& val
     YGNodeStyleSetFlexDirection(node, value == "row" ? YGFlexDirectionRow : YGFlexDirectionColumn);
   } else if (key == "flexWrap") {
     YGNodeStyleSetFlexWrap(node, value == "wrap" ? YGWrapWrap : YGWrapNoWrap);
-  } else if (key == "alignItems") {
-    YGNodeStyleSetAlignItems(node, value == "flex-start" ? YGAlignFlexStart : YGAlignStretch);
+  } else if (key == "direction") {
+    YGNodeStyleSetDirection(node, value == "rtl" ? YGDirectionRTL : YGDirectionLTR);
+  } else if (key == "justifyContent") {
+    YGNodeStyleSetJustifyContent(node, value == "flex-end" ? YGJustifyFlexEnd :
+        value == "center" ? YGJustifyCenter : YGJustifyFlexStart);
+  } else if (key == "alignItems" || key == "alignSelf") {
+    auto align = value == "flex-start" ? YGAlignFlexStart : value == "flex-end" ? YGAlignFlexEnd :
+        value == "center" ? YGAlignCenter : YGAlignStretch;
+    (key == "alignItems" ? YGNodeStyleSetAlignItems : YGNodeStyleSetAlignSelf)(node, align);
+  } else if (key == "boxSizing") {
+    YGNodeStyleSetBoxSizing(node, value == "content-box" ? YGBoxSizingContentBox : YGBoxSizingBorderBox);
   } else {
     const float n = std::stof(value);
     const bool percent = value.ends_with('%');
@@ -26,10 +35,28 @@ static void apply(YGNodeRef node, const std::string& key, const std::string& val
       (percent ? YGNodeStyleSetWidthPercent : YGNodeStyleSetWidth)(node, n);
     } else if (key == "height") {
       (percent ? YGNodeStyleSetHeightPercent : YGNodeStyleSetHeight)(node, n);
+    } else if (key == "minWidth") {
+      (percent ? YGNodeStyleSetMinWidthPercent : YGNodeStyleSetMinWidth)(node, n);
+    } else if (key == "maxHeight") {
+      (percent ? YGNodeStyleSetMaxHeightPercent : YGNodeStyleSetMaxHeight)(node, n);
     } else if (key == "flex") {
       YGNodeStyleSetFlex(node, n);
     } else if (key == "flexShrink") {
       YGNodeStyleSetFlexShrink(node, n);
+    } else if (key == "flexGrow") {
+      YGNodeStyleSetFlexGrow(node, n);
+    } else if (key == "columnGap") {
+      YGNodeStyleSetGap(node, YGGutterColumn, n);
+    } else if (key == "borderWidth") {
+      YGNodeStyleSetBorder(node, YGEdgeAll, n);
+    } else if (key.starts_with("padding")) {
+      static const std::unordered_map<std::string, YGEdge> edges{
+        {"padding", YGEdgeAll}, {"paddingTop", YGEdgeTop}, {"paddingBottom", YGEdgeBottom},
+        {"paddingLeft", YGEdgeLeft}, {"paddingRight", YGEdgeRight},
+        {"paddingStart", YGEdgeStart}, {"paddingEnd", YGEdgeEnd},
+        {"paddingHorizontal", YGEdgeHorizontal}, {"paddingVertical", YGEdgeVertical},
+      };
+      (percent ? YGNodeStyleSetPaddingPercent : YGNodeStyleSetPadding)(node, edges.at(key), n);
     } else {
       const std::unordered_map<std::string, YGEdge> edges{
         {"left", YGEdgeLeft}, {"top", YGEdgeTop}, {"right", YGEdgeRight}, {"bottom", YGEdgeBottom},
