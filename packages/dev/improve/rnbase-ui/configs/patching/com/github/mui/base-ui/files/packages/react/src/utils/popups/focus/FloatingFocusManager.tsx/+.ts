@@ -399,6 +399,7 @@ export type FloatingFocusManagerProps = Omit<
 > & {
   initialFocus?: NativeOverlayFocus | undefined;
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
+  menuModalFocusFallback?: "implicit" | "resolved" | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
   initialFocusViaScope?: boolean | undefined;
   contextMenuPointerTime?: number | undefined;
@@ -621,6 +622,7 @@ function useNativeFocusBoundary(
   closeOnFocusOut,
   initialFocus,
   initialFocusCandidates,
+  menuModalFocusFallback,
   selectInitiallyOpenFocus = false,
   initialFocusViaScope = false,
   contextMenuPointerTime,
@@ -798,10 +800,15 @@ const runInitialFocus = useStableCallback((
       if (focusContextMenu && (!owner || owner === store)) {
         contextMenuFocus?.focus(contextPopupTag, contextTargetTag, contextMenuPointerTime!);
       }
+      // A default empty modal needs a real window focus owner before Menu handles the next Tab.
+      const defaultFocus = resolved === null || (type === "touch" && menuModalFocusFallback === "implicit");
+      const modalFallback = menuModalFocusFallback !== undefined && modalFromMenu && target === popup &&
+        defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
+          !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
-        focusNativeDialogTarget(store, target as HTMLElement, popup) ||
+        focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
         ((type === "mouse" || accessibilityActivation || initialFocusViaScope || keyboardFromMenu) &&
           focusPopupView?.(target as HTMLElement))
       );

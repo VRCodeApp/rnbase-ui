@@ -43,10 +43,19 @@ const recoveryVariants = [
   "focus-veto",
   "close-veto",
   "disabled",
+  "disabled-only",
   "empty",
+  "empty-default-true",
+  "empty-default-callback",
+  "empty-default-null",
   "empty-focusable",
+  "empty-nonmodal",
+  "empty-no-focus",
+  "empty-consumer",
 ] as const;
 type Recovery = (typeof recoveryVariants)[number];
+const usesPopupFallback = (recovery: Recovery) =>
+  recovery === "empty" || recovery.startsWith("empty-default-") || recovery === "disabled-only";
 const recoveryCases: (Scenario & { recovery: Recovery })[] = cases
   .filter(({ line }) => line === 1506)
   .flatMap((scenario) =>
@@ -54,11 +63,11 @@ const recoveryCases: (Scenario & { recovery: Recovery })[] = cases
       ...scenario,
       recovery,
       id: `${scenario.id}-recovery-${recovery}`,
-      title: `${scenario.title} (native ${recovery} control)`,
+      title: `Menu-opened Dialog native ${recovery} control (${scenario.id.split("-")[1]} row)`,
     })),
   );
 type Button = React.ComponentRef<typeof Pressable>;
-type Input = { action?: string; target?: string };
+type Input = { action?: string; target?: string; key?: string };
 type Event = {
   type: string;
   tag: number;
@@ -77,6 +86,7 @@ type Frame = {
   imperativeEvents: boolean;
   targetFocusable?: boolean;
   targetShown?: boolean;
+  observedHosts?: Record<string, { identity: number; attached: boolean }>;
   events: Event[];
 };
 type Change = (owner: string, open: boolean, reason: string) => void;
@@ -95,8 +105,10 @@ function Fixture({
   recovery?: Recovery;
 }) {
   const callerTarget = React.useRef<React.ComponentRef<typeof PublicButton>>(null);
-  const suppressFocus = recovery === "focus-veto" || recovery === "close-veto";
-  const empty = recovery === "empty" || recovery === "empty-focusable";
+  const suppressFocus =
+    recovery === "focus-veto" || recovery === "close-veto" || recovery === "empty-no-focus";
+  const empty = recovery?.startsWith("empty") || recovery === "disabled-only";
+  const customPopup = recovery === "empty-focusable" || recovery === "empty-consumer";
   const alert = line === 1575;
   const Overlay = alert ? AlertDialog : Dialog;
   const trigger = alert ? (
@@ -124,6 +136,7 @@ function Fixture({
               <Menu.Popup testID="menu-popup">
                 <Menu.Item testID="item-1">Item 1</Menu.Item>
                 <Overlay.Root
+                  {...(recovery === "empty-nonmodal" && { modal: false })}
                   onOpenChange={(open, details) => change("dialog", open, details.reason)}
                 >
                   <Menu.Item
@@ -139,14 +152,20 @@ function Fixture({
                     <Overlay.Popup
                       testID="dialog-popup"
                       {...(suppressFocus && { initialFocus: false })}
+                      {...(recovery === "empty-default-true" && { initialFocus: true })}
+                      {...(recovery === "empty-default-callback" && { initialFocus: () => true })}
+                      {...(recovery === "empty-default-null" && { initialFocus: () => null })}
                       {...(recovery === "caller" && { initialFocus: callerTarget })}
-                      {...(recovery === "empty-focusable" && {
+                      {...(customPopup && {
                         render: (props: object) => (
-                          <View {...(props as React.ComponentProps<typeof View>)} focusable />
+                          <View
+                            {...(props as React.ComponentProps<typeof View>)}
+                            focusable={recovery === "empty-focusable"}
+                          />
                         ),
                       })}
                     >
-                      {recovery === "disabled" && (
+                      {(recovery === "disabled" || recovery === "disabled-only") && (
                         <Pressable testID="disabled-button" disabled accessibilityRole="button">
                           <Text>Disabled Button</Text>
                         </Pressable>
@@ -190,14 +209,13 @@ function Fixture({
 const exchange = process.env.RNBASE_MENU_DIALOG_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_MENU_DIALOG_FILTER ?? ".");
 const recoveryMode = process.env.RNBASE_MENU_DIALOG_RECOVERY;
-const enabledRecovery = recoveryCases.filter(({ recovery }) => recovery !== "empty");
 const selected: (Scenario & { recovery?: Recovery })[] = (
   recoveryMode === "empty-probe"
     ? recoveryCases.filter(({ recovery }) => recovery === "empty")
     : recoveryMode === "all"
-      ? [...cases, ...enabledRecovery]
+      ? [...cases, ...recoveryCases]
       : recoveryMode === "true"
-        ? enabledRecovery
+        ? recoveryCases
         : cases
 ).filter(({ id }) => filter.test(id));
 const surface = 1;
@@ -254,14 +272,24 @@ afterEach(async () => {
     ),
   );
 
-  async function packet(label: string, { action, target }: Input = {}) {
+  async function packet(label: string, { action, target, key }: Input = {}) {
     const prefix = id + "-" + step++;
     const nodes = new Map<number, PopupWindowNode>();
     const tree = projectPopupWindow(find("surface")!, nodes);
     const commands = takePopupFocusCommands(fabric);
     const destination = target ? find(target)?.tag : undefined;
     const observeTags = ["menu-popup", "dialog-popup"].flatMap((name) => find(name)?.tag ?? []);
-    write(prefix + "-send", { tree, commands, action, target: destination, observeTags });
+    const trigger = find("dialog-trigger");
+    const observeHosts = recovery && trigger ? [...observeTags, trigger.tag] : undefined;
+    write(prefix + "-send", {
+      tree,
+      commands,
+      action,
+      key,
+      target: destination,
+      observeTags,
+      observeHosts,
+    });
     const frame = await read(prefix + "-receive", step === 1 ? 150_000 : 45_000);
     expect(frame.genericKeys).toBe(!defaultFlags);
     expect(frame.imperativeFocus).toBe(viewFocus);
@@ -286,6 +314,10 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       before: name(frame.before),
       focus: name(frame.focus),
+      focusHost: frame.observedHosts?.[frame.focus],
+      observedHosts: Object.fromEntries(
+        Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [name(Number(tag)), host]),
+      ),
       focusAncestors: frame.focusAncestors.map(name),
       modalScope: modalScope?.tag,
       targetFocusable: frame.targetFocusable,
@@ -301,6 +333,7 @@ afterEach(async () => {
         command,
         target: name(tag),
         destination: typeof args[0] === "number" ? name(args[0]) : name(tag),
+        ...(command === "focusDialogTarget" && { fallback: args[1] }),
       })),
       events: frame.events.map(({ tag, type, payload: { key, shiftKey, pointerType } }) => ({
         target: name(tag),
@@ -347,7 +380,28 @@ afterEach(async () => {
   const opened = await packet("dialog open");
   if (recovery) {
     try {
-      const empty = recovery === "empty" || recovery === "empty-focusable";
+      const fallback = usesPopupFallback(recovery);
+      const empty = recovery.startsWith("empty") || recovery === "disabled-only";
+      const opens = [
+        ["menu", true, "trigger-press"],
+        ["dialog", true, "trigger-press"],
+      ];
+      if (
+        recovery === "empty-nonmodal" ||
+        recovery === "empty-no-focus" ||
+        recovery === "empty-consumer"
+      ) {
+        const inspected = await packet("inspect opted-out popup", { target: "dialog-popup" });
+        expect(inspected.visible).toEqual(["menu-popup", "dialog-popup"]);
+        expect(inspected.targetFocusable).toBe(false);
+        expect(inspected.focus).toBe("dialog-trigger");
+        expect(opened.commands).not.toContainEqual(
+          expect.objectContaining({ command: "focusDialogTarget" }),
+        );
+        if (recovery === "empty-no-focus") expect(opened.commands).toEqual([]);
+        expect(callbacks).toEqual(opens);
+        return;
+      }
       const callerFocus =
         recovery === "focus-veto"
           ? await packet("caller focuses stock View through Android", {
@@ -373,18 +427,18 @@ afterEach(async () => {
       const keyDown = await packet("Shift+Tab down", { action: "shift-tab-down" });
       await packet("Shift+Tab up", { action: "shift-tab-up" });
       await packet("Shift up", { action: "shift-up" });
+      const forward = fallback
+        ? await packet("Tab down", { action: "key-down", key: "Tab" })
+        : undefined;
+      if (forward) await packet("Tab up", { action: "key-up" });
       const settled = await packet("settled");
       if (recovery === "disabled" || empty) {
         expect(refFocus.targetShown).toBe(true);
       }
-      if (recovery !== "disabled" && recovery !== "empty") {
+      if (recovery !== "disabled") {
         expect(refFocus.targetFocusable).toBe(true);
       }
       expect(settled.visible).toEqual(["menu-popup", "dialog-popup"]);
-      const opens = [
-        ["menu", true, "trigger-press"],
-        ["dialog", true, "trigger-press"],
-      ];
       if (recovery === "close-veto") {
         expect(opened.focus).toBe("dialog-trigger");
         expect(refFocus.commands).toEqual([]);
@@ -407,6 +461,38 @@ afterEach(async () => {
         expect(keyDown.focus).not.toBe("dialog-trigger");
         expect(keyDown.focusAncestors).toContain(opened.modalScope);
         expect(callbacks).toEqual(opens);
+        if (fallback) {
+          expect(opened.commands).toEqual([
+            {
+              command: "focusDialogTarget",
+              target: opened.modalScope,
+              destination: "dialog-popup",
+              fallback: true,
+            },
+          ]);
+          expect(opened.focusHost).toMatchObject({ attached: true, identity: expect.any(Number) });
+          expect(refFocus.focusHost).toEqual(opened.focusHost);
+          expect(forward?.focusAncestors).toContain(opened.modalScope);
+          expect(forward?.events).not.toContainEqual(
+            expect.objectContaining({ type: "topHardwareKey", key: "Tab" }),
+          );
+          expect(settled.focusAncestors).toContain(opened.modalScope);
+          await packet("Escape down", { action: "key-down", key: "Escape" });
+          await packet("Escape up", { action: "key-up" });
+          const returned = await packet("Dialog closes and restores Menu item");
+          expect(returned.visible).toEqual(["menu-popup"]);
+          expect(returned.focus).toBe("dialog-trigger");
+          expect(returned.focusHost).toEqual(opened.observedHosts["dialog-trigger"]);
+          expect(returned.callbacks).toEqual([...opens, ["dialog", false, "escape-key"]]);
+        }
+        if (recovery === "empty-focusable") {
+          expect(opened.commands).toContainEqual(
+            expect.objectContaining({ command: "focusPopupView", destination: "dialog-popup" }),
+          );
+          expect(opened.commands).not.toContainEqual(
+            expect.objectContaining({ command: "focusDialogTarget" }),
+          );
+        }
         if (recovery === "caller") expect(keyDown.focus).toBe("dialog-button");
         if (recovery === "focus-veto") {
           expect(opened.focus).toBe("dialog-trigger");
@@ -420,7 +506,7 @@ afterEach(async () => {
       }
     } finally {
       write(id + "-" + step + "-send", { action: "done" });
-      write(id + "-summary", { title, line, recovery, trace });
+      write(id + "-summary", { title, recovery, trace });
     }
     return;
   }

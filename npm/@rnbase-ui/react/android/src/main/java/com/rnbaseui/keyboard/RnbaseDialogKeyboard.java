@@ -62,7 +62,7 @@ final class RnbaseDialogKeyboard {
   }
 
   void focusInitial(int tag, boolean fallback) {
-    if (!"trap".equals(mode)) return;
+    if (!acceptsInitialFocus(fallback)) return;
     cancelPendingFocus();
     if (!scope.isAttachedToWindow()) {
       pendingFocus = () -> focusInitial(tag, fallback);
@@ -74,7 +74,7 @@ final class RnbaseDialogKeyboard {
 
   private void focusInitial(int tag, boolean fallback, View previous, int frames) {
     pendingFocus = null;
-    if (!"trap".equals(mode) || !scope.isAttachedToWindow()
+    if (!acceptsInitialFocus(fallback) || !scope.isAttachedToWindow()
         || scope.getRootView().findFocus() != previous) return;
     View target = scope.findViewById(tag);
     if (target != null && isInScope(target) && target.isShown()
@@ -94,6 +94,10 @@ final class RnbaseDialogKeyboard {
       pendingFocus = () -> focusInitial(tag, fallback, previous, frames - 1);
       scope.postOnAnimation(pendingFocus);
     }
+  }
+
+  private boolean acceptsInitialFocus(boolean fallback) {
+    return "trap".equals(mode) || ("modal".equals(mode) && fallback);
   }
 
   private void restorePopup() {
@@ -123,7 +127,7 @@ final class RnbaseDialogKeyboard {
     int direction = event.isShiftPressed() ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
     // Ordinary modal windows delegate traversal. When Shift+Tab wraps from an open
     // trigger into its own portaled content, resolve the wrap within the enclosing Dialog.
-    if (!"trap".equals(mode)) {
+    if (!"trap".equals(mode) && focused != popupFallback) {
       if (direction != View.FOCUS_BACKWARD) return false;
       View candidate = focused.focusSearch(direction);
       if (isInScope(candidate) || !isTriggerPopup.test(focused, candidate)) return false;

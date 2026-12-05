@@ -317,14 +317,19 @@ const dialogCommands = scopeProps?.dialogKeyboardMode != null
       ) => void;
     }>({ supportedCommands: ["focusDialogTarget"] })
   : null;
-const dialogFocus = new WeakMap<object, (tag: number, fallback: boolean) => boolean>();
+const dialogFocus = new WeakMap<object, (tag: number, fallback: boolean, allowModalFallback: boolean) => boolean>();
 
-export function focusNativeDialogTarget(store: object, target: HTMLElement, popup: HTMLElement | null) {
+export function focusNativeDialogTarget(
+  store: object,
+  target: HTMLElement,
+  popup: HTMLElement | null,
+  allowModalFallback = false,
+) {
   // Editors own their existing imperative focus and keyboard policy.
   const command = dialogFocus.get(store);
   if (!command || !popup || (target !== popup && !popup.contains?.(target))) return false;
   const tag = nativeHardwareMenuTag(target);
-  return tag != null && command(tag, target === popup);
+  return tag != null && command(tag, target === popup, allowModalFallback);
 }
 
 const scopedEvents = new WeakSet<object>();
@@ -835,9 +840,11 @@ export function NativeHardwarePopup({
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
   const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
   React.useLayoutEffect(() => {
-    if (!dialogCommands || activeDialogMode !== "trap" || !dialogFocusStore) return;
-    const focus = (tag: number, fallback: boolean) => {
-      if (!scopeRef.current) return false;
+    if (!dialogCommands || !activeDialogMode || !dialogFocusStore) return;
+    const focus = (tag: number, fallback: boolean, allowModalFallback: boolean) => {
+      if (!scopeRef.current || (activeDialogMode === "modal" && !(fallback && allowModalFallback))) {
+        return false;
+      }
       dialogCommands.focusDialogTarget(scopeRef.current, tag, fallback);
       return true;
     };
