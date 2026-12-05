@@ -8,7 +8,7 @@ import {
   type PopupWindowNode,
 } from "#popup-window-fabric";
 
-jest.setTimeout(240_000);
+jest.setTimeout(360_000);
 
 const fabric = createPopupWindowHarness({});
 const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
@@ -17,6 +17,7 @@ const { OTPField } =
 const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
 const exchange = process.env.RNBASE_OTP_EDITOR_EXCHANGE;
 const genericKeys = process.env.RNBASE_OTP_EDITOR_GENERIC_KEYS === "true";
+const legacyBatchBridge = Boolean(process.env.RNBASE_OTP_LEGACY_BATCH_BRIDGE);
 const filter = new RegExp(process.env.RNBASE_OTP_EDITOR_FILTER ?? ".");
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id)!;
@@ -28,6 +29,7 @@ const editorProps = [
   "textInputMode",
   "readOnlyText",
   "otpComposition",
+  "otpBatchBackspace",
   "compositeEndpointTags",
   "compositeTabOrientation",
   "compositeTabStop",
@@ -57,6 +59,7 @@ type EditorState = {
   identity: number;
   enabled: boolean;
   hasKeyListener: boolean;
+  composingSpan: [number, number];
 };
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Android = {
@@ -73,9 +76,10 @@ type Settings = {
   controlled?: boolean;
   readOnly?: boolean;
   disabled?: boolean;
-  veto?: "focus" | "blur" | "key" | "value";
+  veto?: "focus" | "blur" | "key" | "soft-key" | "value";
   vetoPress?: boolean;
   autoClear?: boolean;
+  validationType?: "alphanumeric";
 };
 
 function mount(settings: Settings) {
@@ -103,6 +107,7 @@ function mount(settings: Settings) {
           <OTPField.Root
             testID="otp"
             length={ids.length}
+            validationType={settings.validationType}
             readOnly={settings.readOnly}
             disabled={settings.disabled}
             {...(settings.controlled ? { value } : { defaultValue: settings.initial })}
@@ -148,6 +153,16 @@ function mount(settings: Settings) {
                       event.preventDefault();
                     }
                   }}
+                  onKeyPress={
+                    settings.veto === "soft-key"
+                      ? (event) => {
+                          if (event.nativeEvent.key === "Backspace") {
+                            vetoes.push("soft Backspace");
+                            event.preventBaseUIHandler();
+                          }
+                        }
+                      : undefined
+                  }
                   onPressIn={(event) => {
                     if (settings.vetoPress) event.preventDefault();
                     presses.push({ slot: id, canceled: event.isDefaultPrevented() });
@@ -246,8 +261,9 @@ async function start(id: string, settings: Settings) {
     fabric.dispatchCommand.mockClear();
     write(prefix + "-send", { action, ...extras, commands, tree, editors: [...observedEditors] });
     const file = join(exchange!, prefix + "-receive.json");
-    const deadline = Date.now() + (step === 1 ? 150_000 : 45_000);
+    const deadline = Date.now() + (step === 1 ? 300_000 : 45_000);
     while (!existsSync(file) && Date.now() < deadline) await wait(10);
+    if (!existsSync(file)) throw new Error(`Android did not respond to ${prefix}`);
     const reply = JSON.parse(readFileSync(file, "utf8")) as Android;
     await fabric.dispatchBatch(
       reply.events.flatMap(({ tag, type, payload }) => {
@@ -335,7 +351,167 @@ const input = "<OTPField.Input />";
 const root = "<OTPField.Root />";
 const external = `${root} › interactions › external value changes`;
 const focusState = `${root} › [data-focused] without a blur event`;
+const composingTitle = `${input} › ignores keyboard commands while a composition is buffered`;
+type WindowCase = [string, string, Settings, Parameters<typeof run>[3]];
+
+function expectBackspace(reply: Android, tag: number) {
+  expect(reply.events).toContainEqual(
+    expect.objectContaining({
+      type: "topKeyPress",
+      tag,
+      payload: expect.objectContaining({ key: "Backspace" }),
+    }),
+  );
+}
+
+async function markThirdEditor(f: Awaited<ReturnType<typeof start>>) {
+  const focused = await f.focus(2);
+  const editor = f.tag(2);
+  const marked = await f.packet("ime-compose", { text: "a" });
+  f.expectValues(marked, "12a");
+  f.expectFocus(marked, 2, [1, 1]);
+  expect(marked.editors[editor]!.identity).toBe(focused.editors[editor]!.identity);
+  expect(marked.editors[editor]!.composingSpan).toEqual([0, 1]);
+  expect(marked.events).toContainEqual(
+    expect.objectContaining({
+      type: "topOtpComposition",
+      payload: expect.objectContaining({ focusedTag: editor, phase: "start" }),
+    }),
+  );
+  expect(f.changes).toEqual([]);
+  return editor;
+}
+
+const composingCases: WindowCase[] = [
+  ...(["together", "split"] as const).map((batch): WindowCase => [
+    `input-235-${batch}`,
+    `${composingTitle} (Android ${batch} batch)`,
+    { initial: "12", validationType: "alphanumeric" },
+    async (f) => {
+      const editor = await markThirdEditor(f);
+      const erased = await f.packet(`ime-erase-${batch}`);
+      expect(erased.editors[editor]!.composingSpan).toEqual([-1, -1]);
+      f.expectValues(erased, "12");
+      f.expectFocus(erased, 2);
+      expect(erased.events).toContainEqual(
+        expect.objectContaining({
+          type: "topOtpComposition",
+          payload: expect.objectContaining({ focusedTag: editor, phase: "finish", text: "" }),
+        }),
+      );
+      expect(f.changes).toEqual([]);
+      const keyFrame = batch === "split" ? await f.packet("ime-end") : erased;
+      expectBackspace(keyFrame, editor);
+      if (batch === "split") {
+        expect(erased.events.some(({ type }) => type === "topKeyPress")).toBe(false);
+        expect(keyFrame.events.some(({ type }) => type === "topOtpComposition")).toBe(false);
+      }
+      const marker = keyFrame.events.find(({ type }) => type === "topOtpBatchBackspace");
+      if (legacyBatchBridge) {
+        expect(marker).toBeUndefined();
+        if (batch === "split") {
+          expect(f.changes).toEqual([["1", "keyboard"]]);
+          return;
+        }
+      }
+      expect(f.changes).toEqual([]);
+      if (!legacyBatchBridge && batch === "split") {
+        const key = keyFrame.events.find(({ type }) => type === "topKeyPress");
+        expect(marker?.payload).toMatchObject({
+          focusedTag: editor,
+          marked: true,
+          timeStamp: key?.payload.timeStamp,
+        });
+        expect(keyFrame.events.indexOf(marker!)).toBeLessThan(keyFrame.events.indexOf(key!));
+      }
+      const settled = await f.settle();
+      f.expectValues(settled, "12");
+      f.expectFocus(settled, 2);
+      expectBackspace(await f.packet("ime-delete"), editor);
+      const ordinary = await f.settle();
+      expect(f.changes).toEqual([["1", "keyboard"]]);
+      f.expectValues(ordinary, "1");
+      f.expectFocus(ordinary, 1);
+    },
+  ]),
+  ...(["replacement", "new-batch-key", "inside-batch", "veto", "soft-veto"] as const).map(
+    (variant): WindowCase => [
+      `input-235-${variant}`,
+      `Android OTP composition keeps independent Backspace available (${variant})`,
+      {
+        initial: "12",
+        validationType: "alphanumeric",
+        ...(variant === "veto" && { veto: "key" }),
+        ...(variant === "soft-veto" && { veto: "soft-key" }),
+      },
+      async (f) => {
+        const editor = await markThirdEditor(f);
+        await f.packet(variant === "replacement" ? "ime-replace" : "ime-erase-split");
+        expect(f.changes).toEqual([]);
+        if (variant === "inside-batch") {
+          expectBackspace(await f.packet("ime-delete"), editor);
+          expect(f.changes).toEqual([["1", "keyboard"]]);
+          expectBackspace(await f.packet("ime-end"), editor);
+        } else if (variant === "new-batch-key") {
+          // The new no-op commit supersedes the queued key from the empty mark.
+          const queued = await f.packet("ime-empty-commit");
+          expect(
+            queued.events.some(({ type }) => type === "topChange" || type === "topKeyPress"),
+          ).toBe(false);
+          expectBackspace(await f.packet("ime-end"), editor);
+        } else {
+          const batch = await f.packet("ime-end");
+          expect(batch.events.some(({ type }) => type === "topKeyPress")).toBe(
+            variant !== "replacement",
+          );
+          expect(f.changes).toEqual([]);
+          if (variant === "veto") await f.key("Backspace", 2);
+          else expectBackspace(await f.packet("ime-delete"), editor);
+        }
+        const settled = await f.settle();
+        if (variant === "veto" || variant === "soft-veto") {
+          expect(f.vetoes).toEqual(
+            variant === "veto" ? ["Backspace"] : ["soft Backspace", "soft Backspace"],
+          );
+          expect(f.changes).toEqual([]);
+          f.expectValues(settled, "12");
+          f.expectFocus(settled, 2);
+        } else {
+          expect(f.changes).toEqual([["1", "keyboard"]]);
+          f.expectValues(settled, "1");
+          f.expectFocus(settled, 1);
+        }
+      },
+    ],
+  ),
+  ...(["finish", "cancel"] as const).map((outcome): WindowCase => [
+    `input-235-${outcome}`,
+    `Android OTP mark ${outcome} uses its own stock composition phase`,
+    { initial: "12", validationType: "alphanumeric" },
+    async (f) => {
+      await markThirdEditor(f);
+      const ending =
+        outcome === "finish"
+          ? await f.packet("ime-finish")
+          : await f.packet("focus", { target: f.tag("next") });
+      expect(ending.events).toContainEqual(
+        expect.objectContaining({
+          type: "topOtpComposition",
+          payload: expect.objectContaining({
+            phase: outcome,
+            text: outcome === "finish" ? "a" : "",
+          }),
+        }),
+      );
+      const settled = await f.settle();
+      f.expectFocus(settled, outcome === "finish" ? 3 : "next");
+      f.expectValues(settled, outcome === "finish" ? "12a" : "12");
+      expect(f.changes).toEqual(outcome === "finish" ? [["12a", "input-change"]] : []);
+    },
+  ]),
+];
 const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
+  ...composingCases,
   [
     "input-93",
     `${input} › redirects focus to the first empty slot when a later empty slot is focused`,

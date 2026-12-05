@@ -108,6 +108,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
   private boolean observesOtpComposition;
+  private boolean observesOtpBatchBackspace;
   private RnbaseOtpComposition otpComposition;
   private boolean pendingFocus;
   private Runnable pendingMenuFocus;
@@ -450,6 +451,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     observesOtpComposition = enabled;
   }
 
+  void setOtpBatchBackspace(boolean enabled) {
+    observesOtpBatchBackspace = enabled;
+  }
+
   void focusReadOnlyInput() {
     if (readOnlyInput != null) {
       readOnlyInput.focus();
@@ -643,6 +648,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           emitOnView(this, RnbaseOtpComposition.EVENT, data);
         });
       }
+      otpComposition.setBatchBackspace(this, observesOtpBatchBackspace);
     } else {
       releaseOtpComposition();
     }

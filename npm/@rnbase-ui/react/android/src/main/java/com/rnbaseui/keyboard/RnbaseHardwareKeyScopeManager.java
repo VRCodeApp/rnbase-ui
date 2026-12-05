@@ -206,6 +206,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setOtpComposition(enabled);
   }
 
+  @ReactProp(name = "otpBatchBackspace")
+  public void setOtpBatchBackspace(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setOtpBatchBackspace(enabled);
+  }
+
   @ReactProp(name = "toastViewports")
   public void setToastViewports(ReactViewGroup view, ReadableArray viewports) {
     ((RnbaseHardwareKeyScope) view).toastKeyboard.setViewports(viewports);
@@ -267,6 +272,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
         MapBuilder.of("registrationName", "onHardwareKey"),
         RnbaseOtpComposition.EVENT,
         MapBuilder.of("registrationName", "onOtpComposition"),
+        RnbaseOtpBatchBackspace.EVENT,
+        MapBuilder.of("registrationName", "onOtpBatchBackspace"),
         RnbaseToastKeyboard.FOCUS_EVENT,
         MapBuilder.of("registrationName", "onToastScopeFocus"));
   }

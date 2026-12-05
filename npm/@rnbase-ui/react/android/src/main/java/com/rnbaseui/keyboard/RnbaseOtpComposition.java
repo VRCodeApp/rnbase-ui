@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.inputmethod.BaseInputConnection;
 import com.facebook.react.views.textinput.ReactEditText;
+import com.facebook.react.uimanager.UIManagerHelper;
 import java.util.ArrayList;
 import java.util.Arrays;
 
@@ -27,6 +28,7 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
   private final ViewTreeObserver focusObserver;
   private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = this::onFocusChanged;
   private final Runnable checkEnd = this::finishIfUnmarked;
+  private RnbaseOtpBatchBackspace batchBackspace;
   private Editable buffer;
   private boolean composing;
 
@@ -46,6 +48,9 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
   @Override
   public CharSequence filter(CharSequence source, int start, int end, Spanned dest,
       int destStart, int destEnd) {
+    if (batchBackspace != null) {
+      batchBackspace.onReplacement(composing && start == end && destStart < destEnd, end - start);
+    }
     // A second edit can start inside the same platform batch, before the empty finish runs.
     if (start < end && dest.length() == 0) finishIfUnmarked();
     // BaseInputConnection marks the replacement before Editable.replace. Announce ownership
@@ -159,8 +164,20 @@ final class RnbaseOtpComposition implements InputFilter, TextWatcher, SpanWatche
     return composing && hasMark(buffer);
   }
 
+  void setBatchBackspace(View scope, boolean observe) {
+    if (observe && batchBackspace == null) {
+      var dispatcher = UIManagerHelper.getEventDispatcherForReactTag(
+          UIManagerHelper.getReactContext(input), input.getId());
+      if (dispatcher != null) batchBackspace = new RnbaseOtpBatchBackspace(input, scope, dispatcher);
+    } else if (!observe && batchBackspace != null) {
+      batchBackspace.release();
+      batchBackspace = null;
+    }
+  }
+
   void release() {
     end("cancel", "");
+    setBatchBackspace(null, false);
     input.removeTextChangedListener(this);
     if (focusObserver.isAlive()) focusObserver.removeOnGlobalFocusChangeListener(focusListener);
     watch(null);

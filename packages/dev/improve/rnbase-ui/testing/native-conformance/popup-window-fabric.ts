@@ -31,6 +31,7 @@ jest.mock("react-native", () => {
       textInputMode: "String",
       readOnlyText: "String",
       otpComposition: "boolean",
+      ...(!process.env.RNBASE_OTP_LEGACY_BATCH_BRIDGE && { otpBatchBackspace: "boolean" }),
       compositeEndpointTags: "Array",
       compositeTabOrientation: "String",
       compositeTabStop: "number",
@@ -71,6 +72,7 @@ jest.mock("react-native", () => {
     directEventTypes: {
       topHardwareKey: { registrationName: "onHardwareKey" },
       topOtpComposition: { registrationName: "onOtpComposition" },
+      topOtpBatchBackspace: { registrationName: "onOtpBatchBackspace" },
       topToastScopeFocus: { registrationName: "onToastScopeFocus" },
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),

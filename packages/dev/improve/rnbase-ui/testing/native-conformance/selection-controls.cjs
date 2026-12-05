@@ -2121,14 +2121,24 @@ const behaviorResiduals = [
       scene: "child-click",
     },
   },
+  {
+    file: "src/otp-field/input/OTPFieldInput.test.tsx",
+    line: 235,
+    title: "<OTPField.Input /> › ignores keyboard commands while a composition is buffered",
+    remaining:
+      "Stock Android InputConnection erases marked a in same-message and later-message batches. The opt-in editor bridge identifies the deferred Backspace and preserves 12 and focus on slot three. Independent Backspace removes 2 once, including a keyless replacement and fresh edits within the open batch. The retained iOS Fabric receipt shows the mark clearing with zero callbacks. Installed Android transport, release builds, OEM keyboards and browser key ordering remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "otp-editor-window.native.test.tsx",
+      receipt: "android-focus-scope/otp-split-composition.ndjson",
+      scenes: ["input-235-together", "input-235-split"],
+    },
+  },
   ...[
     [
       "commits an IME composition once on compositionend instead of per intermediate change",
       "Android's stock InputConnection and the packed renderer verify the composing marks and unchanged finish. On iOS Fabric the same first editor held d, dd and ddd with zero value callbacks. UIKit unmark committed ddd once and focused slot four. Physical keyboard, installed IME and browser composition event delivery remain open.",
-    ],
-    [
-      "ignores keyboard commands while a composition is buffered",
-      "The stock Android editor produced a marked a and inferred Backspace when the IME deleted it. The packed OTP keeps 12 and focus on slot three through that edit. The next ordinary Backspace removes 2 and focuses slot two. A later-message Android batch still deletes the preceding digit. On iOS Fabric the third slot held the UIKit mark and received Backspace, with zero value callbacks. An independent Backspace emitted 1 once. Installed IME delivery and browser key ordering remain open.",
     ],
     [
       "reports characters rejected from a committed IME composition",

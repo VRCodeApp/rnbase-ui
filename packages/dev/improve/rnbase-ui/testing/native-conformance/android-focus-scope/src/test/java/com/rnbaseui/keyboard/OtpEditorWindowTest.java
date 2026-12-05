@@ -9,6 +9,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Activity;
 import android.os.Looper;
 import android.os.SystemClock;
+import android.text.SpannableStringBuilder;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
@@ -16,6 +17,8 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.BaseInputConnection;
+import android.view.inputmethod.InputConnection;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -84,6 +87,8 @@ public class OtpEditorWindowTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true, true);
       PopupFinalFocusTest.collectEvents(true);
       KeyEvent pressed = null;
+      InputConnection imeConnection = null;
+      ReactEditText imeEditor = null;
       long pointerDown = 0;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
@@ -143,6 +148,32 @@ public class OtpEditorWindowTest {
             assertNotNull(packet + " editor has an InputConnection", connection);
             assertTrue(connection.commitText(request.getString("text"), 1));
           }
+          case "ime-compose", "ime-erase-together", "ime-erase-split", "ime-replace",
+              "ime-end", "ime-delete", "ime-empty-commit", "ime-finish" -> {
+            if (imeConnection == null) {
+              assertTrue(packet + " has a focused stock IME editor", decor.findFocus() instanceof ReactEditText);
+              imeEditor = (ReactEditText) decor.findFocus();
+              imeConnection = imeEditor.onCreateInputConnection(new EditorInfo());
+              assertNotNull(packet + " retains its stock InputConnection", imeConnection);
+            }
+            switch (action) {
+              case "ime-compose" -> assertTrue(imeConnection.setComposingText(request.getString("text"), 1));
+              case "ime-erase-together", "ime-erase-split", "ime-replace" -> {
+                assertTrue(imeConnection.beginBatchEdit());
+                if (action.equals("ime-replace")) {
+                  assertTrue(imeConnection.replaceText(0, imeEditor.length(), new SpannableStringBuilder(""), 1, null));
+                } else {
+                  assertTrue(imeConnection.setComposingText("", 1));
+                }
+                assertTrue(imeConnection.finishComposingText());
+                if (action.equals("ime-erase-together")) imeConnection.endBatchEdit();
+              }
+              case "ime-end" -> imeConnection.endBatchEdit();
+              case "ime-delete" -> assertTrue(imeConnection.deleteSurroundingText(1, 0));
+              case "ime-empty-commit" -> assertTrue(imeConnection.commitText("", 1));
+              case "ime-finish" -> assertTrue(imeConnection.finishComposingText());
+            }
+          }
           case "settle" -> {}
           default -> throw new AssertionError(packet + ": " + action);
         }
@@ -159,6 +190,9 @@ public class OtpEditorWindowTest {
           editors.put(String.valueOf(tag), new JSONObject().put("text", editor.getText().toString())
               .put("identity", System.identityHashCode(editor))
               .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()))
+              .put("composingSpan", new JSONArray()
+                  .put(BaseInputConnection.getComposingSpanStart(editor.getText()))
+                  .put(BaseInputConnection.getComposingSpanEnd(editor.getText())))
               .put("enabled", editor.isEnabled()).put("hasKeyListener", editor.getKeyListener() != null));
         }
         var forward = new JSONArray();

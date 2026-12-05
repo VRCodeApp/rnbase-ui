@@ -22,6 +22,7 @@
   "files": [
     "dist",
     "android/build.gradle",
+    "android/consumer-rules.pro",
     "android/src/main",
     "ios",
     "RnbaseAvatarDecodedCache.podspec"

@@ -66,6 +66,12 @@ export type NativeOtpCompositionEvent = NativeSyntheticEvent<{
   text: string;
 }>;
 
+export type NativeOtpBatchBackspaceEvent = NativeSyntheticEvent<{
+  focusedTag: number;
+  timeStamp: number;
+  marked: boolean;
+}>;
+
 type ToastScopeFocusEvent = NativeSyntheticEvent<{
   previousViewport: number;
   viewport: number;
@@ -171,6 +177,8 @@ interface ScopeProps extends ViewProps {
   readOnlyText?: string | undefined;
   otpComposition?: boolean | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
+  otpBatchBackspace?: boolean | undefined;
+  onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
   onToastScopeFocus?: ((event: ToastScopeFocusEvent) => void) | undefined;
   keyBindings: readonly NativeHardwareKey[];
@@ -195,6 +203,7 @@ export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeContextMenuTab = scopeProps?.contextMenuTab != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
+const hasNativeOtpBatchBackspace = scopeProps?.otpBatchBackspace != null;
 const hasNativeComboboxActiveOption = scopeProps?.comboboxActiveOption != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
@@ -413,6 +422,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
   comboboxActiveOption?: string | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
+  onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
 }
 
 export function getNativeHardwareTextInput(
@@ -447,6 +457,7 @@ function LinkedInput<T extends Element>({
   textInput,
   comboboxActiveOption,
   onOtpComposition,
+  onOtpBatchBackspace,
   scope: Scope,
 }: NativeHardwareInputProps<T> & { scope: NonNullable<typeof HardwareScope> }) {
   const [tag, setTag] = React.useState<number | null>(null);
@@ -504,6 +515,15 @@ function LinkedInput<T extends Element>({
               if (event.nativeEvent.focusedTag === tag &&
                   findNodeHandle(targetRef.current as React.Component | null) === tag) {
                 onOtpComposition(event);
+              }
+            },
+          })}
+          {...(observeOtp && hasNativeOtpBatchBackspace && onOtpBatchBackspace && {
+            otpBatchBackspace: true,
+            onOtpBatchBackspace(event: NativeOtpBatchBackspaceEvent) {
+              if (event.nativeEvent.focusedTag === tag &&
+                  findNodeHandle(targetRef.current as React.Component | null) === tag) {
+                onOtpBatchBackspace(event);
               }
             },
           })}

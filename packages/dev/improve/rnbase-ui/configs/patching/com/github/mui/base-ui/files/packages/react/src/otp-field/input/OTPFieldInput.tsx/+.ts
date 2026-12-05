@@ -33,6 +33,7 @@ const iosMarkedText: IOSMarkedText | undefined =
       `const [composingValue, setComposingValue] = React.useState<string | null>(null);
     const composition = React.useRef<{ acceptedText: string; preventedText?: string } | null>(null);
     const backspaceHandled = React.useRef(false);
+    const markedBackspaceTime = React.useRef<number | undefined>(undefined);
     const selectionPress = React.useRef<GestureResponderEvent['nativeEvent']['identifier'] | null>(null);
     const observedTag = React.useRef<number | null>(null);
     const clearComposition = useStableCallback(() => {
@@ -161,10 +162,18 @@ const iosMarkedText: IOSMarkedText | undefined =
     );
     method(
       "onPaste",
-      `onEndEditing() { backspaceHandled.current = false; clearComposition(); },
+      `onEndEditing() {
+      backspaceHandled.current = false;
+      markedBackspaceTime.current = undefined;
+      clearComposition();
+    },
     onKeyPress(event: import('react-native').TextInputKeyPressEvent) {
       backspaceHandled.current = false;
       const { key } = event.nativeEvent;
+      const markedTime = markedBackspaceTime.current;
+      markedBackspaceTime.current = undefined;
+      if (key === 'Backspace' && markedTime !== undefined &&
+          markedTime === (event.nativeEvent as { timeStamp?: number }).timeStamp) return;
       if (composition.current || isNativeEventPrevented(event)) return;
       // The soft keyboard can also report the resulting empty text through onChange.
       backspaceHandled.current = key === 'Backspace' && !disabled && !readOnly;
@@ -233,7 +242,12 @@ const iosMarkedText: IOSMarkedText | undefined =
       "return element;",
       `const { onKeyDown } = element.props as { onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> };
   return (
-    <NativeHardwareInput targetRef={inputRef} keys={getNativeOTPKeys(disabled, readOnly)} onKeyDown={onKeyDown} textInput={hardwareInput} onOtpComposition={onOtpComposition}>
+    <NativeHardwareInput targetRef={inputRef} keys={getNativeOTPKeys(disabled, readOnly)} onKeyDown={onKeyDown} textInput={hardwareInput} onOtpComposition={onOtpComposition}
+      onOtpBatchBackspace={(event) => {
+        const { marked, timeStamp } = event.nativeEvent;
+        markedBackspaceTime.current = marked ? timeStamp : undefined;
+      }}
+    >
       {element}
     </NativeHardwareInput>
   );`,
