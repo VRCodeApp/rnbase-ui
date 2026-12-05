@@ -826,7 +826,8 @@ function StandaloneButton({
 
 const toggleHosts = ["toggle-group", "one", "two"] as const;
 type ToggleHost = (typeof toggleHosts)[number];
-type ToggleRefs = Record<ToggleHost, React.RefCallback<Element>>;
+type ToggleElement = React.ComponentRef<typeof Toggle>;
+type ToggleRefs = Record<ToggleHost, React.RefCallback<ToggleElement>>;
 
 function ToggleTransitions({
   scenario,
@@ -1195,11 +1196,11 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("mounted Android Toolbar: $id", async (scenario) => {
   const changed = jest.fn<void, [unknown]>();
   const toggleTransitions = scenario.family === "toggle-transitions";
-  const refs = new Map<ToggleHost, Element>();
+  const refs = new Map<ToggleHost, ToggleElement>();
   const refCallbacks = Object.fromEntries(
     toggleHosts.map((id) => [
       id,
-      (view: Element | null) => {
+      (view: ToggleElement | null) => {
         if (view) refs.set(id, view);
         else refs.delete(id);
       },
