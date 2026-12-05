@@ -94,6 +94,7 @@ public class ReactTouchStreamTest {
           views.clear();
           downTime = 0;
           if (request.getBoolean("pointerEvents")) root.enablePointerEvents();
+          if (request.optBoolean("relayNativeGestures")) root.relayNativeGestures();
           activity.setContentView(root);
           controller.windowFocusChanged(true);
           DrawerSelectionTest.idle(16);

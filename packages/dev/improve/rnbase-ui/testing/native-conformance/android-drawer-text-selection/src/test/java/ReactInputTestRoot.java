@@ -2,6 +2,7 @@ import static org.junit.Assert.assertEquals;
 
 import android.app.Activity;
 import android.view.MotionEvent;
+import android.view.View;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.BridgeReactContext;
@@ -47,6 +48,7 @@ public class ReactInputTestRoot extends ReactRootView {
   private final JSTouchDispatcher dispatcher = new JSTouchDispatcher(this);
   private final EventDispatcher transport;
   private JSPointerDispatcher pointerDispatcher;
+  private boolean relayNativeGestures;
   private JSONArray events = new JSONArray();
 
   ReactInputTestRoot(ThemedReactContext context, int surface) {
@@ -101,6 +103,30 @@ public class ReactInputTestRoot extends ReactRootView {
     if (pointerDispatcher != null) {
       pointerDispatcher.handleMotionEvent(event, transport, isCapture);
     }
+  }
+
+  void relayNativeGestures() {
+    relayNativeGestures = true;
+  }
+
+  @Override public void onChildStartedNativeGesture(View child, MotionEvent event) {
+    if (!relayNativeGestures) {
+      super.onChildStartedNativeGesture(child, event);
+      return;
+    }
+    dispatcher.onChildStartedNativeGesture(event, transport);
+    if (pointerDispatcher != null && child != null) {
+      pointerDispatcher.onChildStartedNativeGesture(child, event, transport);
+    }
+  }
+
+  @Override public void onChildEndedNativeGesture(View child, MotionEvent event) {
+    if (!relayNativeGestures) {
+      super.onChildEndedNativeGesture(child, event);
+      return;
+    }
+    dispatcher.onChildEndedNativeGesture(event, transport);
+    if (pointerDispatcher != null) pointerDispatcher.onChildEndedNativeGesture();
   }
 
   JSONArray takeEvents() {

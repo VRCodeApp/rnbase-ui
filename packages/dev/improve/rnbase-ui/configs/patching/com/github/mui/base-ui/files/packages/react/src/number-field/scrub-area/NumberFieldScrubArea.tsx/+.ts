@@ -5,7 +5,8 @@ export default definePatch({
     const source = editStatements(root, (module) => {
       module.replace(
         "import from react-dom",
-        'import type { GestureResponderEvent, PointerEvent as NativePointerEvent, View } from "react-native";',
+        `import { findNodeHandle, Platform } from "react-native";
+import type { GestureResponderEvent, PointerEvent as NativePointerEvent, View } from "react-native";`,
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -212,6 +213,25 @@ function finishContact(event: GestureResponderEvent) {
     contact.identifier === identifier) finish(event);
 }
 
+function handOffMultiTouch(event: GestureResponderEvent) {
+  if (dragRef.current?.input.type !== "responder" || (event.nativeEvent.touches?.length ?? 1) < 2) {
+    return false;
+  }
+  finish();
+  if (Platform.OS === "android") {
+    // Responder grant blocked native interception. React keeps the JS responder
+    // until the contacts end, but Android's parent must be free to take this gesture now.
+    const manager = Reflect.get(globalThis, "nativeFabricUIManager") as {
+      findShadowNodeByTag_DEPRECATED?: (tag: number) => object | null;
+      setIsJSResponder?: (node: object, enabled: boolean, blockNativeResponder: boolean) => void;
+    } | undefined;
+    const tag = findNodeHandle(view.current);
+    const node = tag == null ? null : manager?.findShadowNodeByTag_DEPRECATED?.(tag);
+    if (node) manager?.setIsJSResponder?.(node, false, false);
+  }
+  return true;
+}
+
 const props: React.ComponentProps<typeof View> = {
   role: "presentation",
   collapsable: false,
@@ -322,19 +342,17 @@ const props: React.ComponentProps<typeof View> = {
     );
     return true;
   },
+  onResponderStart: handOffMultiTouch,
   onResponderMove(event) {
+    if (handOffMultiTouch(event)) return;
     const drag = dragRef.current;
     if (drag?.input.type !== "responder" || blocked || isNativeEventPrevented(event)) return;
-    if ((event.nativeEvent.touches?.length ?? 1) > 1) {
-      finish();
-      return;
-    }
     const { identifier, pageX, pageY } = event.nativeEvent;
     if (identifier === drag.input.contact.nativeEvent.identifier) {
       move(drag, position(pageX, pageY), event.nativeEvent);
     }
   },
-  onResponderEnd: finishContact,
+  // React also emits responder end for canceled touches. Only release commits.
   onResponderRelease: finishContact,
   onResponderTerminationRequest(event) {
     return dragRef.current?.input.type !== "responder" || (event.nativeEvent.touches?.length ?? 1) > 1;

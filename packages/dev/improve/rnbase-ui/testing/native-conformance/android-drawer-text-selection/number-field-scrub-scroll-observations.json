@@ -1,0 +1,395 @@
+{
+  "base": "2b5f1ce369177f010f1a1ffdeedcf1cbb054acb8",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "fixture": "number-field-scrub-scroll-window.native.test.tsx",
+  "archivesSha256": {
+    "base": {
+      "react": "b110059df312e2c50fb90bbb6995d548bd2f406a87108510bf286bdd053f36b1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "fixed": {
+      "react": "67573e609c76b578e332dc11080df70a3440ef2af7e92f253eb4fda0ac416ca8",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "archiveDelta": {
+    "react": [
+      "package/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js",
+      "package/dist/number-field/scrub-area/NumberFieldScrubArea.native.tsx"
+    ],
+    "utils": []
+  },
+  "rows": [
+    {
+      "file": "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+      "line": 75,
+      "title": "<NumberField.ScrubArea /> › touch input › blocks scrolling for a single-touch scrub",
+      "status": "dedicated-partial",
+      "upstreamDispatchReturned": false,
+      "scenes": [
+        "75-single-responder",
+        "75-single-pointer",
+        "75-cancel-responder",
+        "75-cancel-pointer"
+      ],
+      "remaining": "In a mounted Android ScrollView the single finger keeps the offset at zero and changes and commits the value, while the same movement on a nearby peer scrolls. A stock cancellation clears the scrub without committing. The original DOM touchstart cancellation result and installed input delivery remain open."
+    },
+    {
+      "file": "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+      "line": 83,
+      "title": "<NumberField.ScrubArea /> › touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
+      "status": "dedicated-partial",
+      "upstreamDispatchReturned": true,
+      "scenes": [
+        "83-handoff-responder",
+        "83-handoff-pointer",
+        "83-quick-lift-responder",
+        "83-quick-lift-pointer"
+      ],
+      "remaining": "Android reports one down and then a second contact. The packed field yields before movement, the stock ScrollView scrolls, and a quick second release cannot resume the scrub or commit. The DOM touchstart dispatch result, browser pinch zoom, and installed input delivery remain open."
+    }
+  ],
+  "replays": {
+    "verified": {
+      "passed": 8,
+      "failed": 0,
+      "failedTests": [],
+      "scenes": {
+        "75-single-responder": {
+          "traceSha256": "b16f29d2b2854cbff7b2c00cac5dca648abb878c5dd854e1f62e89857e410b01",
+          "tags": {
+            "scrub": 4,
+            "peer": 6,
+            "scroll": 14
+          },
+          "contactCount": 1,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "31",
+            "scrubbing": false,
+            "changes": [
+              [18, "scrub"],
+              [31, "scrub"]
+            ],
+            "commits": [[31, "scrub"]],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": null,
+          "cancel": {
+            "action": 3,
+            "contacts": [1],
+            "blocksNative": false,
+            "offset": 43,
+            "display": "31",
+            "scrubbing": false,
+            "commits": [[31, "scrub"]]
+          }
+        },
+        "75-cancel-responder": {
+          "traceSha256": "a8c456441cc316992509a82d15dfc77714a7b8e9c9c519924ebe40e260030e07",
+          "tags": {
+            "scrub": 52,
+            "peer": 54,
+            "scroll": 62
+          },
+          "contactCount": 1,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "10",
+            "scrubbing": false,
+            "changes": [[10, "scrub"]],
+            "commits": [],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": null,
+          "cancel": {
+            "action": 3,
+            "contacts": [1],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "10",
+            "scrubbing": false,
+            "commits": []
+          }
+        },
+        "83-handoff-responder": {
+          "traceSha256": "8fe41e91dfd6af7c288d5249f093853657a032b262ddbd568686bcec4ed0794d",
+          "tags": {
+            "scrub": 20,
+            "peer": 22,
+            "scroll": 30
+          },
+          "contactCount": 2,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "0",
+            "scrubbing": false,
+            "changes": [],
+            "commits": [],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": {
+            "action": 5,
+            "contacts": [1, 2],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "0",
+            "scrubbing": false,
+            "commits": []
+          },
+          "cancel": null
+        },
+        "83-quick-lift-responder": {
+          "traceSha256": "078926651555e7b434fcd474ce61fc3360a78b03e8fcca88507aed9d459036a2",
+          "tags": {
+            "scrub": 36,
+            "peer": 38,
+            "scroll": 46
+          },
+          "contactCount": 2,
+          "parentMaxOffset": 0,
+          "lastState": {
+            "value": "18",
+            "scrubbing": false,
+            "changes": [
+              [8, "scrub"],
+              [18, "scrub"]
+            ],
+            "commits": [[18, "scrub"]],
+            "clicks": [],
+            "scrollOffsets": []
+          },
+          "secondDown": {
+            "action": 5,
+            "contacts": [1, 2],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "8",
+            "scrubbing": false,
+            "commits": []
+          },
+          "cancel": null
+        },
+        "75-single-pointer": {
+          "traceSha256": "8a0f68f8300cb3e04e5d5825e87d195beedfd2a7bfa44082ee58fd9aa4bbaee0",
+          "tags": {
+            "scrub": 68,
+            "peer": 70,
+            "scroll": 78
+          },
+          "contactCount": 1,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "31",
+            "scrubbing": false,
+            "changes": [
+              [18, "scrub"],
+              [31, "scrub"]
+            ],
+            "commits": [[31, "scrub"]],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": null,
+          "cancel": {
+            "action": 3,
+            "contacts": [1],
+            "blocksNative": false,
+            "offset": 43,
+            "display": "31",
+            "scrubbing": false,
+            "commits": [[31, "scrub"]]
+          }
+        },
+        "75-cancel-pointer": {
+          "traceSha256": "dca844257c53714b01c6eb71c04ac3d51820b484619b94b004e4028db82c7f44",
+          "tags": {
+            "scrub": 116,
+            "peer": 118,
+            "scroll": 126
+          },
+          "contactCount": 1,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "10",
+            "scrubbing": false,
+            "changes": [[10, "scrub"]],
+            "commits": [],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": null,
+          "cancel": {
+            "action": 3,
+            "contacts": [1],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "10",
+            "scrubbing": false,
+            "commits": []
+          }
+        },
+        "83-handoff-pointer": {
+          "traceSha256": "d8d48924239d97efa9c060ac126af4bf19324c03635caa510514a44fd6492b87",
+          "tags": {
+            "scrub": 84,
+            "peer": 86,
+            "scroll": 94
+          },
+          "contactCount": 2,
+          "parentMaxOffset": 43,
+          "lastState": {
+            "value": "0",
+            "scrubbing": false,
+            "changes": [],
+            "commits": [],
+            "clicks": [],
+            "scrollOffsets": [43]
+          },
+          "secondDown": {
+            "action": 5,
+            "contacts": [1, 2],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "0",
+            "scrubbing": false,
+            "commits": []
+          },
+          "cancel": null
+        },
+        "83-quick-lift-pointer": {
+          "traceSha256": "ac236600794df4fe8ea01047f9e69c8ac07eb01c56e25616c2225d29a96a23d0",
+          "tags": {
+            "scrub": 100,
+            "peer": 102,
+            "scroll": 110
+          },
+          "contactCount": 2,
+          "parentMaxOffset": 0,
+          "lastState": {
+            "value": "18",
+            "scrubbing": false,
+            "changes": [
+              [8, "scrub"],
+              [18, "scrub"]
+            ],
+            "commits": [[18, "scrub"]],
+            "clicks": [],
+            "scrollOffsets": []
+          },
+          "secondDown": {
+            "action": 5,
+            "contacts": [1, 2],
+            "blocksNative": true,
+            "offset": 0,
+            "display": "8",
+            "scrubbing": false,
+            "commits": []
+          },
+          "cancel": null
+        }
+      }
+    },
+    "old-exact": {
+      "passed": 2,
+      "failed": 6,
+      "failedTests": [
+        "Android NumberField scrub and scroll with pointer dispatch false 83 hands two simultaneous contacts to the parent before movement",
+        "Android NumberField scrub and scroll with pointer dispatch false 83 keeps a quick second finger lift from resuming or committing the original scrub",
+        "Android NumberField scrub and scroll with pointer dispatch false 75 clears a canceled scrub without committing and restores scrolling",
+        "Android NumberField scrub and scroll with pointer dispatch true 83 hands two simultaneous contacts to the parent before movement",
+        "Android NumberField scrub and scroll with pointer dispatch true 83 keeps a quick second finger lift from resuming or committing the original scrub",
+        "Android NumberField scrub and scroll with pointer dispatch true 75 clears a canceled scrub without committing and restores scrolling"
+      ],
+      "parentHandoffOffsets": [0, 0],
+      "secondDownStillScrubbing": [true, true],
+      "stockCancelCommits": [[[10, "scrub"]], [[10, "scrub"]]]
+    },
+    "without-unblock": {
+      "passed": 6,
+      "failed": 2,
+      "failedTests": [
+        "Android NumberField scrub and scroll with pointer dispatch false 83 hands two simultaneous contacts to the parent before movement",
+        "Android NumberField scrub and scroll with pointer dispatch true 83 hands two simultaneous contacts to the parent before movement"
+      ],
+      "parentHandoffOffsets": [0, 0],
+      "secondDownStillScrubbing": [false, false],
+      "stockCancelCommits": [[], []]
+    },
+    "without-second-start": {
+      "passed": 4,
+      "failed": 4,
+      "failedTests": [
+        "Android NumberField scrub and scroll with pointer dispatch false 83 hands two simultaneous contacts to the parent before movement",
+        "Android NumberField scrub and scroll with pointer dispatch false 83 keeps a quick second finger lift from resuming or committing the original scrub",
+        "Android NumberField scrub and scroll with pointer dispatch true 83 hands two simultaneous contacts to the parent before movement",
+        "Android NumberField scrub and scroll with pointer dispatch true 83 keeps a quick second finger lift from resuming or committing the original scrub"
+      ],
+      "parentHandoffOffsets": [0, 0],
+      "secondDownStillScrubbing": [true, true],
+      "stockCancelCommits": [[], []]
+    },
+    "with-canceled-end-commit": {
+      "passed": 6,
+      "failed": 2,
+      "failedTests": [
+        "Android NumberField scrub and scroll with pointer dispatch false 75 clears a canceled scrub without committing and restores scrolling",
+        "Android NumberField scrub and scroll with pointer dispatch true 75 clears a canceled scrub without committing and restores scrolling"
+      ],
+      "parentHandoffOffsets": [43, 43],
+      "secondDownStillScrubbing": [false, false],
+      "stockCancelCommits": [[[10, "scrub"]], [[10, "scrub"]]]
+    }
+  },
+  "isolatedControls": {
+    "without-unblock": {
+      "changedMember": "node_modules/@rnbase-ui/react/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js",
+      "original": "manager?.setIsJSResponder?.(node, false, false);",
+      "replacement": "void node;",
+      "sourceSha256": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+      "changedSha256": "d8e22dc9e81cb33e1a3c028060ad3d2c7a7aa710db4935e41aa80ccdd0bb907a"
+    },
+    "without-second-start": {
+      "changedMember": "node_modules/@rnbase-ui/react/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js",
+      "original": "onResponderStart: handOffMultiTouch,",
+      "replacement": "",
+      "sourceSha256": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+      "changedSha256": "38e4abbc1675a7ed3bf603c9de34f81a5ab4e5b1c335f51d1e7b812ee72abdea"
+    },
+    "with-canceled-end-commit": {
+      "changedMember": "node_modules/@rnbase-ui/react/dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js",
+      "original": "onResponderRelease: finishContact,",
+      "replacement": "onResponderEnd: finishContact,\n        onResponderRelease: finishContact,",
+      "sourceSha256": "a637801003c59e90e46edfef437d51ade7e6e2f539ee05c46e614a43f9f9f7db",
+      "changedSha256": "e326aa7745781863bc028c412e559fccac0739ddfb872ad419e4387732d48dcc"
+    }
+  },
+  "neighbors": {
+    "ordinary": 185,
+    "mountedMouseScrub": 9,
+    "mountedScrollArea": {
+      "tests": 11,
+      "motions": 47
+    },
+    "mountedSliderContacts": {
+      "tests": 22,
+      "motions": 164
+    }
+  },
+  "scopedInventory": {
+    "passed": 193,
+    "failed": 0,
+    "pending": 0,
+    "mappedRuns": 138,
+    "nativeContractRuns": 55,
+    "testInfrastructureRuns": 0,
+    "mappingMismatches": 0,
+    "duplicateMappings": 0,
+    "unmatchedTests": []
+  }
+}

@@ -1869,6 +1869,12 @@ const nativeContracts = {
     "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
     "NumberField native scrub cancellation › clears scrubbing on responder termination without a stale commit": 1,
   },
+  "number-field-scrub-scroll-window.native.test.tsx": {
+    "Android NumberField scrub and scroll with pointer dispatch %s › 75 keeps a single scrub in the child and lets the same drag scroll from a nearby peer": 2,
+    "Android NumberField scrub and scroll with pointer dispatch %s › 83 hands two simultaneous contacts to the parent before movement": 2,
+    "Android NumberField scrub and scroll with pointer dispatch %s › 83 keeps a quick second finger lift from resuming or committing the original scrub": 2,
+    "Android NumberField scrub and scroll with pointer dispatch %s › 75 clears a canceled scrub without committing and restores scrolling": 2,
+  },
   "checkbox-submit-event.native.test.tsx": {
     "native submitter click event › ordinary press › keeps the activation separate from the key phase (%s)": 3,
     "native submitter click event › direct Enter › keeps the activation separate from the key phase (%s)": 3,
@@ -2616,14 +2622,6 @@ const behaviorResiduals = [
       "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
     ],
     [
-      "touch input › blocks scrolling for a single-touch scrub",
-      "Renderer verifies responder acquisition and retention. Actual scrolling arbitration needs a device gesture.",
-    ],
-    [
-      "touch input › leaves multi-touch gestures such as pinch-zoom to the browser",
-      "Renderer verifies declining and releasing the responder for two contacts. Actual pinch-zoom needs a device gesture.",
-    ],
-    [
       "syncs the visible input value when scrubbing after pasting",
       "The renderer delivers replacement text through TextInput. Device clipboard delivery and selection replacement are unverified.",
     ],
@@ -2631,6 +2629,37 @@ const behaviorResiduals = [
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     title: "<NumberField.ScrubArea /> › " + title,
     remaining,
+  })),
+  ...[
+    [
+      75,
+      "blocks scrolling for a single-touch scrub",
+      "In a mounted Android ScrollView the single finger keeps the offset at zero and changes and commits the value, while the same movement on a nearby peer scrolls. A stock cancellation clears the scrub without committing. The original DOM touchstart cancellation result and installed input delivery remain open.",
+      ["75-single-responder", "75-single-pointer", "75-cancel-responder", "75-cancel-pointer"],
+    ],
+    [
+      83,
+      "leaves multi-touch gestures such as pinch-zoom to the browser",
+      "Android reports one down and then a second contact. The packed field yields before movement, the stock ScrollView scrolls, and a quick second release cannot resume the scrub or commit. The DOM touchstart dispatch result, browser pinch zoom, and installed input delivery remain open.",
+      [
+        "83-handoff-responder",
+        "83-handoff-pointer",
+        "83-quick-lift-responder",
+        "83-quick-lift-pointer",
+      ],
+    ],
+  ].map(([line, title, remaining, scenes]) => ({
+    file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    line,
+    title: "<NumberField.ScrubArea /> › touch input › " + title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-scrub-scroll-window.native.test.tsx",
+      receipt: "android-drawer-text-selection/number-field-scrub-scroll-observations.json",
+      scenes,
+    },
   })),
   ...["renders when using mouse input", "only renders a cursor for the active scrub area"].map(
     (title) => ({
