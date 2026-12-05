@@ -14,6 +14,7 @@ const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [24, 48, 
 const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { Drawer } = require("@rnbase-ui/react/drawer") as typeof import("@rnbase-ui/react/drawer");
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -43,7 +44,7 @@ const controls = [
   ["touch-default", "does not move input focus to a stock editor on a touch opening"],
   ["trigger-escape", "lets the focused trigger cancel Escape before normal popup dismissal"],
 ] as const;
-const cases = families.flatMap((family) => {
+const sharedCases = families.flatMap((family) => {
   const file = family === "popover" ? "popover/popup/PopoverPopup" : "dialog/popup/DialogPopup";
   const invocation =
     family === "popover"
@@ -66,6 +67,24 @@ const cases = families.flatMap((family) => {
     })),
   ];
 });
+const drawerCases = [
+  {
+    id: "drawer-false",
+    family: "drawer",
+    variant: "false",
+    line: 124,
+    title:
+      "src/drawer/popup/DrawerPopup.test.tsx › <Drawer.Popup /> › leaves focus on the trigger when initial focus is disabled",
+  },
+  {
+    id: "drawer-ref",
+    family: "drawer",
+    variant: "ref",
+    line: null,
+    title: "<Drawer.Popup /> › moves focus to the explicit editor when initial focus is enabled",
+  },
+] as const;
+const cases = [...sharedCases, ...drawerCases];
 type Scenario = (typeof cases)[number];
 type TriggerKeyDown = NonNullable<React.ComponentProps<typeof Dialog.Trigger>["onKeyDown"]>;
 type InitialFocus = React.ComponentProps<typeof Dialog.Popup>["initialFocus"];
@@ -164,6 +183,20 @@ function Fixture({
               </Popover.Positioner>
             </Popover.Portal>
           </Popover.Root>
+        ) : family === "drawer" ? (
+          <Drawer.Root modal={false} onOpenChange={onOuterOpenChange}>
+            <Drawer.Trigger testID="trigger">
+              <Text>Open</Text>
+            </Drawer.Trigger>
+            <Drawer.Portal>
+              <Drawer.Viewport>
+                <Drawer.Popup testID="popup" initialFocus={initialFocus}>
+                  <Text>Drawer</Text>
+                  <TextInput testID="inside-2" ref={second} showSoftInputOnFocus={false} />
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.Root>
         ) : (
           <Dialog.Root modal={family === "dialog-modal"} onOpenChange={onOuterOpenChange}>
             <Dialog.Trigger testID="trigger" onKeyDown={onTriggerKeyDown}>
@@ -306,7 +339,7 @@ afterEach(async () => {
       action,
       target: target && find(target)?.tag,
       key,
-      closeTag: find("close")?.tag,
+      closeTag: find(family === "drawer" ? "popup" : "close")?.tag,
       observeTags: [
         "disabled",
         "hidden",
@@ -483,6 +516,15 @@ afterEach(async () => {
   if (variant === "false" || variant === "undefined" || variant === "trigger-escape") {
     expect(settled.focus).toBe("trigger");
     expect(opening.flatMap(({ commands }) => commands)).toEqual([]);
+  }
+  if (family === "drawer") {
+    expect(mounted.focus).toBe("trigger");
+    expect(outerOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+      [true, "trigger-press"],
+    ]);
+    if (variant === "false") {
+      expect(opening.map(({ focus }) => focus)).toEqual(Array(4).fill("trigger"));
+    }
   }
   if (variant === "button-first") expect(settled.focus).toBe("button");
   if (variant === "view-ref") expect(settled.focus).toBe("explicit-view");
