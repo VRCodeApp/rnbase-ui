@@ -58,7 +58,7 @@ export default definePatch({
 import { Platform } from 'react-native';
 import { NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
 import { createChangeEventDetails } from '../../internals/createBaseUIEventDetails';
-import { getNativeFocusTarget, NativeInitialFocusContext, NativeOverlayFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
+import { getNativeFocusTarget, NativeInitialFocusContext, NativeOverlayFocusContext, registerNativeInitialFocusPopup, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { dismissNativeKeyboardEscape, getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { PreviewCardStore } from '../../preview-card/store/PreviewCardStore';
 import { isNativePopupTriggerHost } from '../../rn-host.native';
@@ -145,7 +145,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     edits.push(pair("id", "idProp ?? defaultPopupId").replace("id"));
     replace(
       "[forwardedRef, store.context.popupRef, setPopupElement]",
-      "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef]",
+      "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef, registerNativeInitialFocusPopup]",
     );
     const key = file.startsWith("dialog/") ? "titleElementId" : "titleId";
     edits.push(

@@ -363,7 +363,7 @@ import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./Flo
 import {
   consumeNativeItemClose,
   deferNativeOverlayFocus,
-  firstNativeInitialFocus,
+  firstNativePopupInitialFocus,
   getClosedNativeOverlayTrigger,
   getNativeParentModalFocus,
   getNativeFocusTarget,
@@ -672,24 +672,31 @@ React.useLayoutEffect(() => {
     return () => events.off("openChange", onChange);
   }, [focusScope, restoreFocusOnTabClose, store]);
 
-const runInitialFocus = useStableCallback(() => {
+const runInitialFocus = useStableCallback((
+    deferStockEditor?: (popup: NativeFocusTarget, target: NativeFocusTarget) => void,
+  ) => {
     // A sibling Dialog opened by an item has no trigger event of its own.
     const type = openInteractionType ??
       (previousItemClose.current?.interactionType === "keyboard" ? "keyboard" : "touch");
     const resolved = resolveFocus(initialFocus, type, null);
-    const popup = getNativeFocusTarget(hiddenFocusPopup) ?? element;
+    const popup = getNativeFocusTarget(hiddenFocusPopup) ?? getNativeFocusTarget(element);
     let target = resolved === null ? popup : resolved;
     const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
-    if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
-      const owner = getNativeDismissalStore();
-      if (owner && owner !== store) return;
+    if (initialFocusCandidates && resolved !== false && resolved !== undefined) {
       const current = getNativeFocusTarget(
         TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
       );
-      if (current && (initialFocusCandidates.has(current) || element?.contains?.(current))) {
+      if (current && (initialFocusCandidates.has(current) || popup?.contains?.(current))) return;
+    }
+    if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
+      const owner = getNativeDismissalStore();
+      if (owner && owner !== store) return;
+      const first = firstNativePopupInitialFocus(initialFocusCandidates, popup);
+      if (popup && first && !initialFocusCandidates.has(first) && deferStockEditor) {
+        deferStockEditor(popup, first);
         return;
       }
-      target = firstNativeInitialFocus(initialFocusCandidates, element) ?? popup;
+      target = first ?? popup;
     }
     if (target) {
       const owner = getNativeDismissalStore();
@@ -920,14 +927,35 @@ React.useLayoutEffect(() => {
         });
         return () => { canceled = true; };
       }
-      const frame = requestAnimationFrame(runInitialFocus);
+      const interactions = focusScope?.current.interactions;
+      const focused = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
+      let frame = requestAnimationFrame(() => {
+        if (!store.select("open")) return;
+        runInitialFocus((popup, target) => {
+          // A newly mounted TextInput can become first responder before its
+          // focus event reaches JavaScript. Wait for native mount and dispatch.
+          function focusDiscoveredEditor() {
+            const current = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
+            const owner = getNativeDismissalStore();
+            if (store.select("open") && (!owner || owner === store) &&
+                focusScope?.current.interactions === interactions &&
+                !(current && (current !== focused || popup.contains?.(current))) &&
+                initialFocusCandidates && firstNativePopupInitialFocus(initialFocusCandidates, popup) === target) {
+              focusNativeOverlayTarget(target);
+            }
+          }
+          frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(focusDiscoveredEditor);
+          });
+        });
+      });
       return () => cancelAnimationFrame(frame);
     }
     if (!open) {
       restoreAfterClose();
     }
     return undefined;
-  }, [disabled, open, restoreAfterClose, runInitialFocus, store]);`,
+  }, [disabled, focusScope, initialFocusCandidates, open, restoreAfterClose, runInitialFocus, store]);`,
         );
         body.remove(
           "const floating",

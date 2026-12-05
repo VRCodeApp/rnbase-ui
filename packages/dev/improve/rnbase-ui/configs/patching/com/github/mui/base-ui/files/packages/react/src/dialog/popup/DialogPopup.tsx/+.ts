@@ -29,13 +29,13 @@ export default definePatch({
     edits.push(pair("id", "idProp ?? defaultPopupId").replace("id"));
     replace(
       "[forwardedRef, store.context.popupRef, setPopupElement]",
-      "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef]",
+      "[forwardedRef, store.context.popupRef, setPopupElement, registerIdRef, registerNativeInitialFocusPopup]",
     );
     addAfter(
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
       `
 import type { NativeOverlayFocus } from '../../utils/popups/focus/FloatingFocusManager.native';
-import { NativeInitialFocusContext, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
+import { NativeInitialFocusContext, registerNativeInitialFocusPopup, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
     addAfter(
       one(

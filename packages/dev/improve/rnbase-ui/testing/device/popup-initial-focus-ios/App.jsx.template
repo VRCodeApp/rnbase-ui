@@ -1,0 +1,183 @@
+import React from 'react';
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Dialog } from '@rnbase-ui/react/dialog';
+import { PortalHost } from '@rnbase-ui/react/host';
+import { Input } from '@rnbase-ui/react/input';
+import { Popover } from '@rnbase-ui/react/popover';
+
+const styles = StyleSheet.create({
+  page: { paddingTop: 75, paddingHorizontal: 24 },
+  button: { padding: 8 },
+  popup: { backgroundColor: '#eee', padding: 12, width: 250 },
+  editor: { height: 34, paddingHorizontal: 6, color: '#111' },
+  hidden: { display: 'none' },
+});
+const cases = [
+  'default', 'true', 'null', 'ref', 'element', 'false', 'undefined',
+  'eligibility', 'public-first', 'outside-ref', 'already-focused', 'touch-default',
+  'sibling', 'nested', 'unmount', 'later-focus',
+];
+const families = ['modal-dialog', 'nonmodal-dialog', 'popover'];
+const report = (event, value) => console.log('POPUP_INITIAL_FOCUS ' + JSON.stringify({ event, value }));
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+const settle = () => new Promise((resolve) => setTimeout(resolve, 220));
+
+// Route contact metadata through the public render function's handlers.
+// Editor focus and blur events are delivered by the mounted native views.
+function replayContact(handlers, target, pointerType) {
+  const contact = {
+    target, currentTarget: target, type: 'pointerdown',
+    nativeEvent: { pointerType, pointerId: 1, button: 0, buttons: 1, isPrimary: true },
+    preventDefault() {}, stopPropagation() {}, isDefaultPrevented: () => false,
+  };
+  handlers.onPointerDown?.(contact);
+  handlers.onPointerUp?.({ ...contact, type: 'pointerup', nativeEvent: { ...contact.nativeEvent, buttons: 0 } });
+  const activate = handlers.onPress ?? handlers.onClick;
+  if (!activate) throw new Error(`Missing native activation in ${Object.keys(handlers).join(', ')}`);
+  activate({ ...contact, type: 'click', nativeEvent: { ...contact.nativeEvent, buttons: 0 } });
+}
+
+function Trial({ family, name, done }) {
+  const parts = family === 'popover' ? Popover : Dialog;
+  const modal = family === 'modal-dialog';
+  const [mounted, setMounted] = React.useState(true);
+  const hosts = React.useRef({});
+  const handlers = React.useRef(null);
+  const closeHandlers = React.useRef(null);
+  const events = React.useRef([]);
+  const calls = React.useRef([]);
+  const explicit = React.useRef(null);
+  const outside = React.useRef(null);
+  const record = (id, props = {}) => ({
+    testID: id, placeholder: id, style: styles.editor, showSoftInputOnFocus: false,
+    ...props,
+    ref(node) {
+      if (node) hosts.current[id] = node;
+      else delete hosts.current[id];
+      if (id === 'inside-2') explicit.current = node;
+      if (id === 'outside-target') outside.current = node;
+    },
+    onFocus(event) { events.current.push(['focus', id, event.nativeEvent.target]); },
+    onBlur(event) { events.current.push(['blur', id, event.nativeEvent.target]); },
+  });
+  const active = () => {
+    const current = TextInput.State.currentlyFocusedInput();
+    return current ? Object.keys(hosts.current).find((id) => hosts.current[id] === current) ?? null : null;
+  };
+  const resolve = (type) => {
+    calls.current.push(type);
+    if (name === 'true' || name === 'later-focus' || name === 'unmount') return true;
+    if (name === 'null') return null;
+    if (name === 'element') return explicit.current;
+    if (name === 'undefined' && type === 'keyboard') return explicit.current;
+    return undefined;
+  };
+  const initialFocus = ({
+    true: resolve, null: resolve, element: resolve, undefined: resolve,
+    'later-focus': resolve, unmount: resolve, false: false, ref: explicit, 'outside-ref': outside,
+  })[name];
+
+  React.useEffect(() => {
+    let canceled = false;
+    async function run() {
+      await nextFrame();
+      if (canceled) return;
+      if (name === 'false' || name === 'undefined') {
+        hosts.current['outside-before'].focus();
+        await settle();
+      }
+      replayContact(handlers.current, hosts.current.trigger, name === 'touch-default' ? 'touch' : 'mouse');
+      if (name === 'unmount') setMounted(false);
+      await settle();
+      if (canceled) return;
+      const popup = hosts.current.popup;
+      const first = popup?.children?.[0];
+      const result = {
+        family, name, opened: Boolean(popup), active: active(), openingEvents: [...events.current],
+        first: first?.tagName, hostChildren: popup?.children?.length,
+        contained: popup?.contains?.(hosts.current['inside-1']),
+      };
+      if (name === 'later-focus') {
+        hosts.current['inside-2'].focus();
+        await settle();
+        result.later = active();
+      }
+      if (closeHandlers.current && hosts.current.close && name !== 'nested') {
+        replayContact(closeHandlers.current, hosts.current.close, 'mouse');
+        await settle();
+        result.closed = !hosts.current.popup;
+      }
+      if (canceled) return;
+      report('sample', { ...result, calls: calls.current, events: events.current });
+      done();
+    }
+    run().catch((error) => report('error', { family, name, message: String(error), stack: error.stack }));
+    return () => { canceled = true; };
+  }, []);
+
+  const popup = (
+    <parts.Popup
+      ref={(node) => { hosts.current.popup = node; }}
+      initialFocus={initialFocus}
+      style={styles.popup}
+    >
+      {name === 'nested' && <Dialog.Root defaultOpen modal={false}>
+        <Dialog.Portal><Dialog.Popup initialFocus={false}>
+          <TextInput {...record('nested-editor')} />
+        </Dialog.Popup></Dialog.Portal>
+      </Dialog.Root>}
+      {name === 'eligibility' && <>
+        <TextInput {...record('disabled', { editable: false })} />
+        <View style={styles.hidden}><TextInput {...record('hidden')} /></View>
+      </>}
+      {name === 'public-first' ? <Input {...record('inside-1')} /> : <TextInput {...record('inside-1')} />}
+      {['eligibility', 'public-first', 'ref', 'element'].includes(name)
+        ? <TextInput {...record('inside-2')} />
+        : <Input {...record('inside-2', { autoFocus: name === 'already-focused' })} />}
+      <parts.Close ref={(node) => { hosts.current.close = node; }}
+        render={(props) => { closeHandlers.current = props; return <View {...props} />; }}>
+        <Text>Close</Text>
+      </parts.Close>
+    </parts.Popup>
+  );
+  return <PortalHost style={styles.page}>
+    <TextInput {...record('outside-before')} />
+    {name === 'sibling' && <Dialog.Root defaultOpen modal={false}>
+      <Dialog.Portal><Dialog.Popup initialFocus={false}>
+        <TextInput {...record('sibling-editor')} />
+      </Dialog.Popup></Dialog.Portal>
+    </Dialog.Root>}
+    {mounted && <parts.Root modal={modal}>
+      <parts.Trigger ref={(node) => { hosts.current.trigger = node; }}
+        render={(props) => { handlers.current = props; return <View {...props} />; }}>
+        <Text>Open</Text>
+      </parts.Trigger>
+      <parts.Portal>
+        {modal && <Dialog.Backdrop />}
+        {family === 'popover' ? <Popover.Positioner>{popup}</Popover.Positioner> : popup}
+      </parts.Portal>
+    </parts.Root>}
+    <TextInput {...record('outside-target')} />
+  </PortalHost>;
+}
+
+export default function App() {
+  const matrix = React.useMemo(() => families.flatMap((family) => cases.map((name) => ({ family, name }))), []);
+  const [index, setIndex] = React.useState(-1);
+  React.useEffect(() => {
+    report('ready', {
+      fabric: Boolean(global.nativeFabricUIManager), hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  if (index < 0) return <View style={styles.page}>
+    <Pressable testID="run-initial-focus" style={styles.button} onPress={async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1200));
+      setIndex(0);
+    }}>
+      <Text>Run initial focus</Text>
+    </Pressable>
+  </View>;
+  if (index === matrix.length) return <View style={styles.page}><Text>Initial focus matrix complete</Text></View>;
+  return <Trial key={index} {...matrix[index]} done={() => setIndex(index + 1)} />;
+}

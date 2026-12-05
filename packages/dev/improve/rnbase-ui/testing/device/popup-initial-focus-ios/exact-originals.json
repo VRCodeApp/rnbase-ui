@@ -1,0 +1,197 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "rows": [
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "passed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    },
+    {
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "webOriginal": "passed",
+      "webGenerated": "passed",
+      "nativeTrunk": "failed",
+      "nativeRepair": "passed"
+    }
+  ]
+}

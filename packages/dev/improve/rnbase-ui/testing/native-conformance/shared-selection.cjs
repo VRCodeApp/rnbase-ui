@@ -77,6 +77,10 @@ const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupHoverDelayFile = "shared-popup-hover-delay.native.test.tsx";
 const popupCompletionControls = {};
 const nativeContracts = {
+  "shared-focus-default.native.test.tsx": {
+    "public popup editor discovery › skips a noneditable stock editor and an editor inside a hidden subtree": 1,
+    "public popup editor discovery › keeps focus that moved to another editor while the opening frame was pending": 1,
+  },
   "shared-positioner.native.test.tsx": {
     "updates the available popup dimensions when its clipping boundary changes": 1,
   },
@@ -402,28 +406,21 @@ for (const [file, fixtureTitle] of focusInvocations) {
     nativeFile: "shared-focus.native.test.tsx",
   };
   if (file.includes("dialog") || file.includes("popover")) {
-    addCases(registration, "prop: initialFocus", ["focuses the element of a ref"]);
     const initialFocus = {
-      ...registration,
-      remaining:
-        "The native renderer observes focus on opening and the focus callback result. Physical input and OS focus remain unverified.",
-    };
-    addCases(initialFocus, "prop: initialFocus", [
-      "does not move focus when `false`",
-      "is not called again when the popup closes",
-      "passes the interaction type to a function, and does nothing when it returns undefined",
-    ]);
-    const registeredInput = {
       ...registration,
       nativeFile: "shared-focus-default.native.test.tsx",
       remaining:
-        "The public native Input participates in popup focus registration. A bare React Native TextInput is not registered for default discovery. OS focus and hardware delivery remain unverified.",
+        "The packed native renderer uses stock React Native TextInput. The retained iPhone verifies editor focus with mouse metadata replay. Physical mouse transport and mounted Android remain open.",
     };
-    addCases(registeredInput, "prop: initialFocus", [
+    addCases(initialFocus, "prop: initialFocus", [
+      "focuses the element of a ref",
+      "does not move focus when `false`",
+      "is not called again when the popup closes",
+      "passes the interaction type to a function, and does nothing when it returns undefined",
       "focuses the first focusable element by default",
     ]);
     addCases(
-      { ...registeredInput, nativeParameterNames: ["an element", "true", "null"] },
+      { ...initialFocus, nativeParameterNames: ["an element", "true", "null"] },
       "prop: initialFocus",
       ["focuses the right element when a function returns $name"],
       3,

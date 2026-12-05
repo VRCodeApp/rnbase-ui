@@ -23,6 +23,67 @@ export const NativeOverlayFocusContext =
 
 export const NativeInitialFocusContext = React.createContext<Set<NativeFocusTarget> | null>(null);
 const initialFocusRadioSelection = new WeakMap<NativeFocusTarget, boolean>();
+const initialFocusPopups = new WeakSet<NativeFocusTarget>();
+
+type NativeFocusProps = React.HTMLAttributes<unknown> & {
+  disabled?: boolean;
+  editable?: boolean;
+  focusable?: boolean;
+  accessibilityElementsHidden?: boolean;
+  accessibilityState?: { disabled?: boolean };
+  importantForAccessibility?: string;
+  href?: string;
+};
+
+function isHiddenForInitialFocus(props: NativeFocusProps) {
+  return props.hidden || props.accessibilityElementsHidden ||
+    props["aria-hidden"] === true || props["aria-hidden"] === "true" ||
+    props.importantForAccessibility === "no-hide-descendants" ||
+    StyleSheet.flatten(props.style as StyleProp<ViewStyle>)?.display === "none";
+}
+
+function isDisabledForInitialFocus(props: NativeFocusProps) {
+  return props.disabled || props.accessibilityState?.disabled ||
+    props["aria-disabled"] === true || props["aria-disabled"] === "true";
+}
+
+export function registerNativeInitialFocusPopup(node: unknown) {
+  const popup = node as NativeFocusTarget | null;
+  if (typeof popup?.focus === "function") {
+    initialFocusPopups.add(popup);
+    return () => { initialFocusPopups.delete(popup); };
+  }
+  return undefined;
+}
+
+type NativeFocusNode = NativeFocusTarget & {
+  children?: ArrayLike<NativeFocusNode>;
+  __internalInstanceHandle?: { stateNode?: { canonical?: { currentProps?: NativeFocusProps } } };
+};
+
+export function firstNativePopupInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: NativeFocusTarget | null) {
+  const root = popup as NativeFocusNode | null;
+  if (!root?.children) return firstNativeInitialFocus(candidates, popup);
+
+  // Fabric exposes the committed descendants, including TextInputs without a ref
+  // owned by RNBase UI. Read the canonical props used by Fabric's DOM implementation.
+  const eligible = new Set<NativeFocusTarget>();
+  function visit(parent: NativeFocusNode) {
+    for (const node of Array.from(parent.children ?? [])) {
+      if (initialFocusPopups.has(node) || node.isConnected === false) continue;
+      const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
+      if (props && isHiddenForInitialFocus(props)) continue;
+      if (candidates.has(node) || (props && typeof (node as React.ComponentRef<typeof TextInput>).clear === "function" &&
+          props.editable !== false && props.focusable !== false && (props.tabIndex ?? 0) >= 0 &&
+          !isDisabledForInitialFocus(props))) {
+        eligible.add(node);
+      }
+      visit(node);
+    }
+  }
+  visit(root);
+  return firstNativeInitialFocus(eligible, root);
+}
 
 type ScopeFocusChange =
   | { kind: "focus"; target: NativeFocusTarget; previous: NativeFocusTarget | undefined; nativeEvent: object }
@@ -87,15 +148,7 @@ export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
 
 export function useNativeInitialFocusRef(
   tag: string | undefined,
-  props: React.HTMLAttributes<unknown> & {
-    disabled?: boolean;
-    editable?: boolean;
-    focusable?: boolean;
-    accessibilityElementsHidden?: boolean;
-    accessibilityState?: { disabled?: boolean };
-    importantForAccessibility?: string;
-    href?: string;
-  },
+  props: NativeFocusProps,
 ) {
   const ancestorHidden = React.useContext(NativeFocusHiddenContext);
   const candidates = React.useContext(NativeInitialFocusContext);
@@ -132,14 +185,8 @@ export function useNativeInitialFocusRef(
   const eligible = props.tabIndex == null
     ? props.focusable ?? normallyFocusable
     : props.tabIndex >= 0;
-  const disabled = props.disabled || props.accessibilityState?.disabled ||
-    props["aria-disabled"] === true || props["aria-disabled"] === "true" ||
-    (input && props.editable === false);
-  const hidden = props.hidden || props.accessibilityElementsHidden ||
-    props["aria-hidden"] === true || props["aria-hidden"] === "true" ||
-    props.importantForAccessibility === "no-hide-descendants";
-  return eligible && !disabled && !hidden &&
-    StyleSheet.flatten(props.style as StyleProp<ViewStyle>)?.display !== "none" ? register : null;
+  const disabled = isDisabledForInitialFocus(props) || (input && props.editable === false);
+  return eligible && !disabled && !isHiddenForInitialFocus(props) ? register : null;
 }
 
 export function getNativeTabbableChildren(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {

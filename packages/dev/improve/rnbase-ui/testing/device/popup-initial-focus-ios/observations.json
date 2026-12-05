@@ -1,0 +1,486 @@
+{
+  "trunk": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "e00f28e7fa82e7cdb958b9c3b73be35fcfe5feb87d960b6ea426c7e7a5592028",
+      "mapSha256": "911d44341bf0f5d760bcbbfa830c571934916407785a7ef9e3fe5c52ea07181f",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "e19ee047d44ad0ab6690441fa3db14b5a105897b0e4ef1da7d83a737c81cf106",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 196
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 35
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "trials": {
+      "modal-dialog": {
+        "default": {
+          "active": "inside-2",
+          "nativeFocus": []
+        },
+        "true": {
+          "active": "inside-2",
+          "nativeFocus": []
+        },
+        "null": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        }
+      },
+      "nonmodal-dialog": {
+        "default": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "true": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "null": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        }
+      },
+      "popover": {
+        "default": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "true": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "null": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        }
+      }
+    }
+  },
+  "candidate": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "e00f28e7fa82e7cdb958b9c3b73be35fcfe5feb87d960b6ea426c7e7a5592028",
+      "mapSha256": "57f92a1023f0bcf5a4f9d8f9f5eca338cd99134abdfbadd3d4c61e262d0e9d37",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "592d0d8ca23d6c3fcca777801b6e37e56703cd942d8bf0b48b68453df3429804",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 196
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 35
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "trials": {
+      "modal-dialog": {
+        "default": {
+          "active": "inside-1",
+          "nativeFocus": []
+        },
+        "true": {
+          "active": "inside-1",
+          "nativeFocus": []
+        },
+        "null": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        }
+      },
+      "nonmodal-dialog": {
+        "default": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "true": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "null": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        }
+      },
+      "popover": {
+        "default": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "true": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "null": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "ref": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "element": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "false": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "undefined": {
+          "active": "outside-before",
+          "nativeFocus": ["outside-before"]
+        },
+        "eligibility": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "public-first": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "outside-ref": {
+          "active": "outside-target",
+          "nativeFocus": ["outside-target"]
+        },
+        "already-focused": {
+          "active": "inside-2",
+          "nativeFocus": ["inside-2"]
+        },
+        "touch-default": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "sibling": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        },
+        "nested": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "unmount": {
+          "active": null,
+          "nativeFocus": []
+        },
+        "later-focus": {
+          "active": "inside-1",
+          "nativeFocus": ["inside-1"]
+        }
+      }
+    }
+  }
+}
