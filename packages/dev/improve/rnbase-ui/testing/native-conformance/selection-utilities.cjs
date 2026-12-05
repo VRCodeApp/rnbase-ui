@@ -2026,12 +2026,6 @@ const behaviorResiduals = [
     remaining:
       "Mounted Fabric hosts cover the visible, display:none and display:contents fallback checks. Browser CSS content-visibility and the browser visibility API remain specific to the original implementation.",
   },
-  ...["steps to the adjacent index", "wraps at either end when looping"].map((title) => ({
-    file: `src/${compositeListIndex}`,
-    title: `getNextListIndex › ${title}`,
-    remaining:
-      "The native Combobox uses the helper's index for its active descendant. The helper's separate wrapped flag is private and its native caller only reads index.",
-  })),
   {
     file: `src/${compositeRoot}`,
     line: 260,

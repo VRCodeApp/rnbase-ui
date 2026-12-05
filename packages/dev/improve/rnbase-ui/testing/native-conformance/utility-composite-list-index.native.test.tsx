@@ -58,12 +58,27 @@ async function list({ values = ["A", "B", "C"], autoHighlight = true, loopFocus 
       expect(input).toHaveProp("aria-activedescendant", option.props.nativeID);
     }
   }
-  return { key, expectHighlight };
+  function step(index: number, direction: "forward" | "backward", disabledIndices?: number[]) {
+    const options = screen.getAllByRole("option").map(nativePublicHost);
+    expect(options).not.toContain(null);
+    const listRef = { current: options };
+    return getNextListIndex(options, index, {
+      decrement: direction === "backward",
+      loopFocus,
+      allowEscape: false,
+      disabledIndices,
+      minIndex: getMinListIndex(listRef, disabledIndices),
+      maxIndex: getMaxListIndex(listRef, disabledIndices),
+    });
+  }
+  return { key, expectHighlight, step };
 }
 
 describe("getNextListIndex", () => {
   it("steps to the adjacent index", async () => {
-    const { key, expectHighlight } = await list();
+    const { key, expectHighlight, step } = await list();
+    expect(step(0, "forward")).toEqual({ index: 1, wrapped: false });
+    expect(step(1, "backward")).toEqual({ index: 0, wrapped: false });
     await key("ArrowDown");
     expectHighlight(0);
     await key("ArrowDown");
@@ -73,7 +88,9 @@ describe("getNextListIndex", () => {
   });
 
   it("wraps at either end when looping", async () => {
-    const { key, expectHighlight } = await list();
+    const { key, expectHighlight, step } = await list();
+    expect(step(2, "forward")).toEqual({ index: 0, wrapped: true });
+    expect(step(0, "backward")).toEqual({ index: 2, wrapped: true });
     await key("ArrowUp");
     expectHighlight(2);
     await key("ArrowDown");
@@ -119,25 +136,11 @@ describe("getNextListIndex", () => {
   });
 
   it("skips disabled indices", async () => {
-    const { key, expectHighlight } = await list({ values: ["A", "B", "C", "D"] });
+    const { key, expectHighlight, step } = await list({ values: ["A", "B", "C", "D"] });
     await key("ArrowDown");
     expectHighlight(0);
-    const options = screen.getAllByRole("option").map(nativePublicHost);
-    expect(options).toHaveLength(4);
-    expect(options).not.toContain(null);
     // The upstream helper receives explicit indices independently of each option's disabled prop.
-    function step(disabledIndices: number[]) {
-      const listRef = { current: options };
-      return getNextListIndex(options, 0, {
-        decrement: false,
-        loopFocus: true,
-        allowEscape: false,
-        disabledIndices,
-        minIndex: getMinListIndex(listRef, disabledIndices),
-        maxIndex: getMaxListIndex(listRef, disabledIndices),
-      }).index;
-    }
-    expect(step([])).toBe(1);
-    expect(step([1, 2])).toBe(3);
+    expect(step(0, "forward", []).index).toBe(1);
+    expect(step(0, "forward", [1, 2]).index).toBe(3);
   });
 });
