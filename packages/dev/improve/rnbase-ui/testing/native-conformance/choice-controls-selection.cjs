@@ -31,8 +31,6 @@ const readOnly =
 const disabled =
   "The native fixture verifies accessibilityState.disabled and native activation eligibility. The HTML distinction between aria-disabled and the disabled attribute applies to the web host.";
 const keyDelivery = " Installed Android Fabric delivery and iOS hardware keys remain unverified.";
-const modifier =
-  "Mounted Android API 35 dispatchers and the packed Fabric controls preserve Shift at mouse release and emit one change with default and opt-in pointer events. Browser DOM delivery, iOS mouse input and installed Android hardware delivery remain open.";
 const ref =
   "The forwarded and input refs resolve to the same native host, and focus and blur are callable during attachment. The HTML click method and hidden-input mount interval have no native equivalent.";
 const values =
@@ -154,19 +152,9 @@ const originalCases = [
   [checkbox, "<Checkbox.Root />", choiceClick, clickPropagation],
   [switchRoot, "<Switch.Root />", choiceClick, clickPropagation],
   [radio, "<Radio.Root />", choiceClick, clickPropagation],
-  [checkbox, "<Checkbox.Root />", choiceModifier, [[`interactions › ${modifierTitle}`, modifier]]],
-  [
-    switchRoot,
-    "<Switch.Root />",
-    choiceModifier,
-    [[`prop: onCheckedChange › ${modifierTitle}`, modifier]],
-  ],
-  [
-    radioGroup,
-    "<RadioGroup />",
-    choiceModifier,
-    [[`prop: onValueChange › ${modifierTitle}`, modifier]],
-  ],
+  [checkbox, "<Checkbox.Root />", choiceModifier, [`interactions › ${modifierTitle}`]],
+  [switchRoot, "<Switch.Root />", choiceModifier, [`prop: onCheckedChange › ${modifierTitle}`]],
+  [radioGroup, "<RadioGroup />", choiceModifier, [`prop: onValueChange › ${modifierTitle}`]],
   [
     switchRoot,
     "<Switch.Root /> › prop: inputRef",

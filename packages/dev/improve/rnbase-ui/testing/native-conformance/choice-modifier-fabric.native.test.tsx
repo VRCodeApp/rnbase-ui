@@ -109,6 +109,7 @@ async function check(choice: Choice, mode: Mode, scenario: string, mask?: number
   const change = jest.fn(
     (_value: string | boolean, details: { cancel(): void; event: unknown }) => {
       if (canceled) details.cancel();
+      return details;
     },
   );
   const capture = jest.fn();
@@ -219,6 +220,9 @@ async function check(choice: Choice, mode: Mode, scenario: string, mask?: number
   if (!prevented) {
     expect(change.mock.calls[0][0]).toBe(choice === "radio" ? "a" : true);
     expect(change.mock.calls[0][1].event).toBe(event.nativeEvent);
+    if (scenario === "shift-held") {
+      expect(change.mock.results[0].value).toHaveProperty("event.shiftKey", true);
+    }
     if (mask !== undefined && mask >= 0) {
       expect(event.nativeEvent).toMatchObject({
         ...end,

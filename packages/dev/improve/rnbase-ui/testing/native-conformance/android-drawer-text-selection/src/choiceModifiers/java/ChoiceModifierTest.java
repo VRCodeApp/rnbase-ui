@@ -50,6 +50,19 @@ import org.robolectric.shadows.ShadowUiAutomation;
 public class ChoiceModifierTest {
   private static final String MODULE = "RnbaseMouseModifiers";
 
+  public static class ChoiceActivity extends Activity {
+    int shiftState;
+    int shiftTransitions;
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+      if (event.getKeyCode() == KeyEvent.KEYCODE_SHIFT_LEFT) {
+        shiftState = event.getAction() == KeyEvent.ACTION_DOWN ? KeyEvent.META_SHIFT_ON : 0;
+        shiftTransitions++;
+      }
+      return super.dispatchKeyEvent(event);
+    }
+  }
+
   @Implements(value = SoLoader.class, isInAndroidSdk = false)
   public static class LibraryLoader {
     @Implementation protected static boolean loadLibrary(String name) { return true; }
@@ -79,7 +92,7 @@ public class ChoiceModifierTest {
     var cases = hosts.getJSONObject("cases");
     JSONObject recorded = new JSONObject();
     for (boolean enabled : List.of(false, true)) {
-      try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+      try (var controller = Robolectric.buildActivity(ChoiceActivity.class).setup().visible()) {
         var activity = controller.get();
         DisplayMetricsHolder.initDisplayMetrics(activity);
         var app = new ReactInputTestRoot.Context(activity);
@@ -140,7 +153,7 @@ public class ChoiceModifierTest {
               assertPhases(events, List.of("topKeyDown", "topKeyUp"), target.getId());
               recorded.put(id, new JSONObject().put("events", events));
             } else {
-              recorded.put(id, capture(root, module, target, parts[2], enabled));
+              recorded.put(id, capture(activity, root, module, target, parts[2], enabled));
             }
             last = target;
           }
@@ -158,8 +171,8 @@ public class ChoiceModifierTest {
     Files.writeString(Path.of(System.getProperty("choice.modifier.events")), result.toString(2));
   }
 
-  private static JSONObject capture(ReactInputTestRoot root, RnbaseMouseModifiers module, View target,
-      String scenario, boolean enabled) throws Exception {
+  private static JSONObject capture(ChoiceActivity activity, ReactInputTestRoot root,
+      RnbaseMouseModifiers module, View target, String scenario, boolean enabled) throws Exception {
     int shift = KeyEvent.META_SHIFT_ON;
     int downState = List.of("plain", "shift-pressed", "control", "alt", "meta").contains(scenario)
         ? 0 : shift;
@@ -171,7 +184,26 @@ public class ChoiceModifierTest {
       default -> shift;
     };
     boolean finger = scenario.equals("finger");
-    JSONArray events = press(root, target, finger, downState, upState);
+    JSONArray events;
+    if (scenario.equals("shift-held")) {
+      long down = SystemClock.uptimeMillis();
+      int before = activity.shiftTransitions;
+      assertEquals(0, activity.shiftState);
+      ShadowUiAutomation.injectInputEvent(new KeyEvent(down, down, KeyEvent.ACTION_DOWN,
+          KeyEvent.KEYCODE_SHIFT_LEFT, 0, shift));
+      assertEquals(before + 1, activity.shiftTransitions);
+      assertEquals(shift, activity.shiftState);
+      root.takeEvents();
+      // Android's injected mouse events carry their own meta state.
+      events = press(root, target, false, activity.shiftState, activity.shiftState);
+      ShadowUiAutomation.injectInputEvent(new KeyEvent(down, SystemClock.uptimeMillis(),
+          KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT, 0));
+      assertEquals(before + 2, activity.shiftTransitions);
+      assertEquals(0, activity.shiftState);
+      root.takeEvents();
+    } else {
+      events = press(root, target, finger, downState, upState);
+    }
     assertPhases(events, enabled
         ? List.of("topTouchStart", "topPointerDown", "topTouchEnd", "topPointerUp", "topClick")
         : List.of("topTouchStart", "topTouchEnd"), target.getId());
