@@ -1301,6 +1301,15 @@ for (const [path, titles] of Object.entries(comboboxPortableCases)) {
 
 const selectReopenSelectedItem =
   "<Select.Item /> › should focus the selected item upon opening the popup";
+const selectLabelMatch =
+  "<Select.Root /> › typeahead › matches an item by its label when the rendered text differs";
+const selectSearchSpace =
+  "<Select.Root /> › typeahead › does not trigger selection when Space is pressed during text navigation";
+const measuredSelectFocus = new Set([
+  selectReopenSelectedItem,
+  selectLabelMatch,
+  selectSearchSpace,
+]);
 const selectKeyboardCases = {
   "select/root/SelectRoot.test.tsx": [
     "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` was called while open",
@@ -1310,9 +1319,9 @@ const selectKeyboardCases = {
     "<Select.Root /> › prop: readOnly › does not commit a value with typeahead on a closed trigger",
     "<Select.Root /> › prop: readOnly › moves the highlight with typeahead while the popup is open",
     "<Select.Root /> › dynamic items › unselects the selected item if removed",
-    "<Select.Root /> › typeahead › matches an item by its label when the rendered text differs",
+    selectLabelMatch,
     "<Select.Root /> › typeahead › starts a new search after focus leaves the select",
-    "<Select.Root /> › typeahead › does not trigger selection when Space is pressed during text navigation",
+    selectSearchSpace,
     "<Select.Root /> › typeahead › skips disabled items when highlighting via typeahead on an open popup",
     "<Select.Root /> › prop: multiple › re-elects the anchor when the anchor item value changes in place",
     "<Select.Root /> › prop: multiple › moves the anchor to the next selected item when the anchor item leaves the list",
@@ -3687,8 +3696,8 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
   for (const test of findAll(source, isTest)) {
     const title = testName(test);
     if (!titles.includes(title) || !/\btoHaveFocus\(/.test(test.getText(source))) continue;
-    // The item-493 Android window replay measures the selected host after the popup reopens.
-    if (title === selectReopenSelectedItem) continue;
+    // Android window replays assert focus on the original option host.
+    if (measuredSelectFocus.has(title)) continue;
     const file = `src/${path}`;
     if (
       file === selectTrailingSpace.upstream.file &&

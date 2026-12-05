@@ -141,6 +141,21 @@ const { Combobox } =
 const items = Array.from({ length: 12 }, (_, i) => `Item ${i}`);
 const searchLabels = ["Alpha", "Bravo", "Charlie"];
 const selectTrailingSpace = "typeahead-trailing-space";
+const selectSpaceInSearch = "typeahead-internal-space";
+const selectOptionLabels = "typeahead-option-labels";
+const selectLabelPrefix = "typeahead-label-prefix";
+const selectSearchOptions: Record<string, readonly (readonly [string, string])[] | undefined> = {
+  [selectOptionLabels]: [
+    ["us", "United States"],
+    ["fr", "France"],
+    ["ca", "Canada"],
+  ],
+  [selectLabelPrefix]: [
+    ["a", "Canada"],
+    ["b", "Finland"],
+    ["c", "France"],
+  ],
+};
 const activeOptionEvidence = process.env.RNBASE_POPUP_ACTIVE_OPTION;
 const listStyle = { height: 100, padding: 0 };
 const row = ({ highlighted }: { highlighted: boolean }) => ({
@@ -479,7 +494,30 @@ function Fixture({
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
-    ) : scenario === selectTrailingSpace ? (
+    ) : selectSearchOptions[scenario] ? (
+      <Select.Root<string>>
+        <Select.Trigger testID="trigger">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={false}>
+            <Select.Popup testID="scroller" style={listStyle}>
+              {selectSearchOptions[scenario].map(([value, label], index) => (
+                <Select.Item
+                  key={value}
+                  value={value}
+                  label={label}
+                  testID={`row-${index}`}
+                  style={row}
+                >
+                  <Select.ItemText>{`Option ${index + 1}`}</Select.ItemText>
+                </Select.Item>
+              ))}
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
+    ) : scenario === selectTrailingSpace || scenario === selectSpaceInSearch ? (
       <Select.Root<string> defaultOpen onValueChange={onSelect}>
         <Select.Trigger testID="trigger">
           <Select.Value testID="value" />
@@ -803,7 +841,14 @@ const scenarios = families
       cases.push(["hover-leave", 243], ["a11y-open-first", 489], ["a11y-open-last", 502]);
     }
     if (family === "menu") cases.push(["wrap", 883]);
-    if (family === "select") cases.push([selectTrailingSpace, 522]);
+    if (family === "select") {
+      cases.push(
+        [selectTrailingSpace, 522],
+        [selectSpaceInSearch, 5582],
+        [selectOptionLabels, 5504],
+        [selectLabelPrefix, "native"],
+      );
+    }
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
   })
   .concat(
@@ -940,12 +985,13 @@ type Action = {
   "Android popup list — $id (upstream $line)",
   async ({ id, name, family, roving, forwardTab }) => {
     const testsSearchTimeout = name === "typeahead-pause" || name === "typeahead-buffer";
-    const testsSelectTrailingSpace = name === selectTrailingSpace;
+    const testsSelectSpace = name === selectTrailingSpace || name === selectSpaceInSearch;
     const usesTypeahead =
       roving ||
       forwardTab ||
       name === "typeahead" ||
-      testsSelectTrailingSpace ||
+      testsSelectSpace ||
+      Boolean(selectSearchOptions[name]) ||
       testsSearchTimeout ||
       name === "space-canceled-release";
     if (usesTypeahead) {
@@ -1010,7 +1056,8 @@ type Action = {
       name.startsWith("hover-") ||
       name.startsWith("keys-") ||
       observesNavigation ||
-      testsSelectTrailingSpace ||
+      testsSelectSpace ||
+      Boolean(selectSearchOptions[name]) ||
       name === "typeahead-guards" ||
       testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
@@ -1119,7 +1166,7 @@ type Action = {
         open: isOpen(),
         activationCount: activations.length,
         ...(observeFocus && family === "combobox" && { activeDescendant: activeDescendant() }),
-        ...(testsSelectTrailingSpace && {
+        ...(testsSelectSpace && {
           selectionCount: selections.length,
           valueText: hostText(find("value")!),
         }),
@@ -1235,9 +1282,13 @@ type Action = {
     }
 
     async function pressPrintable(key: string) {
-      const down = await request({ name: "down", key });
+      const down = await request({
+        name: "down",
+        key,
+        ...(/^[A-Z]$/.test(key) && { modifier: "Shift" as const }),
+      });
       const up = await request({ name: "up", key });
-      if (testsSelectTrailingSpace && key === " ") {
+      if (testsSelectSpace && key === " ") {
         // Select captures Space while typing, including its native default click on release.
         expect(down.events.filter(({ type }) => type === "topHardwareKey")).toEqual([
           {
@@ -1519,7 +1570,20 @@ type Action = {
         await verifyRovingMenu(roving);
         return;
       }
-      if (testsSelectTrailingSpace) {
+      if (selectSearchOptions[name]) {
+        await open("ArrowDown");
+        expect(isOpen()).toBe(true);
+        focusOnItem(0);
+        expect(nativeIdentity(find("row-0")!).description).toBe("Option 1");
+        await pressPrintable("f");
+        focusOnItem(1);
+        await pressPrintable("r");
+        const match = name === selectLabelPrefix ? 2 : 1;
+        focusOnItem(match);
+        expect(nativeIdentity(find(`row-${match}`)!).description).toBe(`Option ${match + 1}`);
+        return;
+      }
+      if (testsSelectSpace) {
         await settle();
         expect(isOpen()).toBe(true);
         const first = find("row-0")!;
@@ -1531,7 +1595,7 @@ type Action = {
         await settle();
         expectOwner("row-0");
 
-        for (const key of "item t ") {
+        for (const key of name === selectSpaceInSearch ? "Item T" : "item t ") {
           await pressPrintable(key);
           expect(activations).toEqual([]);
           expect(selections).toEqual([]);
@@ -1540,6 +1604,7 @@ type Action = {
         }
         focusOnItem(1);
         expect(nativeIdentity(second).selected).toBe(false);
+        if (name === selectSpaceInSearch) return;
 
         const [left, top, width, height] = current.bounds[second.tag]!;
         const x = left + Math.floor(width / 2);
