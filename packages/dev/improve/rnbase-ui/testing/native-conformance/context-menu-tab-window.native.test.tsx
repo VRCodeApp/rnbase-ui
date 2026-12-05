@@ -322,6 +322,14 @@ describe("<ContextMenu.Root />", () => {
           const opened = await frames(4);
           const popup = tag("context-popup");
           expect(find("context-popup")?.name).toBe("RCTView");
+          const committedNodes = new Map<number, PopupWindowNode>();
+          projectPopupWindow(find("surface")!, committedNodes);
+          const tabAnchors = Array.from(committedNodes.values())
+            .filter((node) => node.name === "RnbaseHardwareKeyScope")
+            .flatMap(({ props }) =>
+              props && "menuTabAnchor" in props ? [props.menuTabAnchor] : [],
+            );
+          expect(tabAnchors).toEqual([{ tag: popup, backwardOnly: false, contextMenu: true }]);
           expect(changes).toEqual([
             expect.objectContaining({ open: true, reason: "trigger-press" }),
           ]);

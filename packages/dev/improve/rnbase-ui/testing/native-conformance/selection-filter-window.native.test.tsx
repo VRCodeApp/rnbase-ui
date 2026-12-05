@@ -14,7 +14,7 @@ const measuredBounds = new Map<number, [number, number, number, number]>();
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ tag }) => measuredBounds.get(tag) ?? [0, 0, 240, 48],
 });
-const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
+const { TextInput, View } = require("react-native") as typeof import("react-native");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");

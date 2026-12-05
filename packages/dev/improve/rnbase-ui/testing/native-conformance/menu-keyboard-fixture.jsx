@@ -666,6 +666,7 @@ export async function pressBoundMenuTab(source, destination, anchor, backward = 
   expect(scope?.props.menuTabAnchor).toEqual({
     tag: findNodeHandle(hostOf(anchor)),
     backwardOnly: anchor.props.role === "menuitem",
+    contextMenu: false,
   });
   const event = collectionKeyEvent({
     key: "Tab",
