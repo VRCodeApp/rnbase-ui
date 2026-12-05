@@ -2,7 +2,7 @@
   {
     "line": 1506,
     "title": "keeps the menu and dialog open when pressing Shift+Tab inside a nested dialog",
-    "remaining": "With RN imperative View focus enabled, the stock Pressable ref focuses the button in the Android Activity. Shift+Tab starts on that button and both popup hosts stay shown with no close request. With the RN 0.88.1 default flag off, the stock ref issues no focus command and Shift+Tab closes Menu from the triggering item. Installed Fabric ref and hardware-key delivery and iOS remain open."
+    "remaining": "With RN 0.88.1 stock flags and with generic key events enabled separately, Dialog opening focuses the eligible stock Pressable through the mounted Android popup scope. Shift+Tab starts inside the modal and leaves both popups shown. The exact raw Pressable ref focus() call issues no command with imperative View focus off. The flag-on control still issues the stock command. Installed Fabric transport, browser behavior and iOS remain open."
   },
   {
     "line": 1575,

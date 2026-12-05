@@ -749,6 +749,8 @@ const runInitialFocus = useStableCallback((
     const popup = getNativeFocusTarget(hiddenFocusPopup) ?? getNativeFocusTarget(element);
     let target = resolved === null ? popup : resolved;
     const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
+    const modalFromMenu = Platform.OS === "android" && modal && restoreItemTrigger &&
+      hasNativeHardwareMenuTarget(anchor);
     if (initialFocusCandidates && resolved !== false && resolved !== undefined) {
       const current = getNativeFocusTarget(
         TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
@@ -758,8 +760,11 @@ const runInitialFocus = useStableCallback((
     if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
       const owner = getNativeDismissalStore();
       if (owner && owner !== store) return;
-      const first = firstNativePopupInitialFocus(initialFocusCandidates, popup);
-      if (popup && first && !initialFocusCandidates.has(first) && deferStockEditor) {
+      // A registered Menu item remains the native key owner until focus reaches
+      // the Dialog. Include stock Pressables which have no Base UI registration.
+      const first = firstNativePopupInitialFocus(initialFocusCandidates, popup, modalFromMenu);
+      if (popup && first && !initialFocusCandidates.has(first) &&
+          typeof (first as React.ComponentRef<typeof TextInput>).clear === "function" && deferStockEditor) {
         deferStockEditor(popup, first);
         return;
       }

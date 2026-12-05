@@ -284,6 +284,7 @@ test {
     if (providers.gradleProperty('menuDialogExchange').isPresent()) {
         systemProperty 'rnbase.menuDialogExchange', file(providers.gradleProperty('menuDialogExchange').get()).absolutePath
         systemProperty 'rnbase.menuDialogStockFocus', providers.gradleProperty('menuDialogStockFocus').getOrElse('true')
+        systemProperty 'rnbase.menuDialogDefaultFlags', providers.gradleProperty('menuDialogDefaultFlags').getOrElse('false')
     }
     if (providers.gradleProperty('textPopupFieldExchange').isPresent()) {
         systemProperty 'rnbase.textPopupFieldExchange', file(providers.gradleProperty('textPopupFieldExchange').get()).absolutePath

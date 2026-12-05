@@ -163,7 +163,8 @@ public class PopupFinalFocusTest {
 
   @Test public void dispatchNestedMenuDialogInputInTheActivity() throws Exception {
     runExchange("rnbase.menuDialogExchange",
-        Boolean.parseBoolean(System.getProperty("rnbase.menuDialogStockFocus", "true")));
+        Boolean.parseBoolean(System.getProperty("rnbase.menuDialogStockFocus", "true")),
+        Boolean.getBoolean("rnbase.menuDialogDefaultFlags"));
   }
 
   private static void runExchange(String property, boolean stockFocus) throws Exception {

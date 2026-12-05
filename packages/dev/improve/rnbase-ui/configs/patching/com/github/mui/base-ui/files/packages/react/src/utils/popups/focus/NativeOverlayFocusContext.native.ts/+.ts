@@ -61,21 +61,27 @@ type NativeFocusNode = NativeFocusTarget & {
   __internalInstanceHandle?: { stateNode?: { canonical?: { currentProps?: NativeFocusProps } } };
 };
 
-export function firstNativePopupInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: NativeFocusTarget | null) {
+export function firstNativePopupInitialFocus(
+  candidates: ReadonlySet<NativeFocusTarget>,
+  popup: NativeFocusTarget | null,
+  includeNativeViews = false,
+) {
   const root = popup as NativeFocusNode | null;
   if (!root?.children) return firstNativeInitialFocus(candidates, popup);
 
-  // Fabric exposes the committed descendants, including TextInputs without a ref
-  // owned by RNBase UI. Read the canonical props used by Fabric's DOM implementation.
+  // Fabric exposes the committed descendants and their canonical focus props.
   const eligible = new Set<NativeFocusTarget>();
   function visit(parent: NativeFocusNode) {
     for (const node of Array.from(parent.children ?? [])) {
       if (initialFocusPopups.has(node) || node.isConnected === false) continue;
       const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
       if (props && isHiddenForInitialFocus(props)) continue;
-      if (candidates.has(node) || (props && typeof (node as React.ComponentRef<typeof TextInput>).clear === "function" &&
-          props.editable !== false && props.focusable !== false && (props.tabIndex ?? 0) >= 0 &&
-          !isDisabledForInitialFocus(props))) {
+      const editor = typeof (node as React.ComponentRef<typeof TextInput>).clear === "function";
+      const eligibleNativeHost = props && (props.tabIndex ?? 0) >= 0 &&
+        !isDisabledForInitialFocus(props) &&
+        (editor ? props.editable !== false && props.focusable !== false
+          : includeNativeViews && props.focusable === true);
+      if (candidates.has(node) || eligibleNativeHost) {
         eligible.add(node);
       }
       visit(node);

@@ -11,12 +11,16 @@ import {
 
 jest.setTimeout(180_000);
 
+const defaultFlags = process.env.RNBASE_MENU_DIALOG_DEFAULT_FLAGS === "true";
 const fabric = createPopupWindowHarness({
-  viewFocus: process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS !== "false",
+  viewFocus: !defaultFlags && process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS !== "false",
+  imperativeEvents: !defaultFlags,
   getBoundingClientRect: ({ props }) =>
     props?.testID === "menu-trigger" ? [0, 48, 240, 48] : [0, 96, 240, 48],
 });
 const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
+const { Button: PublicButton } =
+  require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { AlertDialog } =
@@ -31,6 +35,17 @@ const cases = declarations.flatMap(({ line, title }) =>
   })),
 );
 type Scenario = (typeof cases)[number];
+type Recovery = "raw" | "button" | "caller" | "focus-veto" | "close-veto";
+const recoveryCases: (Scenario & { recovery: Recovery })[] = cases
+  .filter(({ line }) => line === 1506)
+  .flatMap((scenario) =>
+    (["raw", "button", "caller", "focus-veto", "close-veto"] as const).map((recovery) => ({
+      ...scenario,
+      recovery,
+      id: `${scenario.id}-recovery-${recovery}`,
+      title: `${scenario.title} (native ${recovery} control)`,
+    })),
+  );
 type Button = React.ComponentRef<typeof Pressable>;
 type Input = { action?: string; target?: string };
 type Event = {
@@ -46,6 +61,7 @@ type Frame = {
   focusAncestors: number[];
   visibleTags: number[];
   touchMode: boolean;
+  targetFocusable?: boolean;
   events: Event[];
 };
 type Change = (owner: string, open: boolean, reason: string) => void;
@@ -53,12 +69,18 @@ type Change = (owner: string, open: boolean, reason: string) => void;
 function Fixture({
   line,
   button,
+  publicButton,
   change,
+  recovery,
 }: {
   line: Scenario["line"];
   button: React.Ref<Button>;
+  publicButton: React.Ref<React.ComponentRef<typeof PublicButton>>;
   change: Change;
+  recovery?: Recovery;
 }) {
+  const callerTarget = React.useRef<React.ComponentRef<typeof PublicButton>>(null);
+  const suppressFocus = recovery === "focus-veto" || recovery === "close-veto";
   const alert = line === 1575;
   const Overlay = alert ? AlertDialog : Dialog;
   const trigger = alert ? (
@@ -72,7 +94,14 @@ function Fixture({
     <View testID="surface">
       <PortalHost>
         <View testID="outside" onPointerEnter={() => {}} />
-        <Menu.Root onOpenChange={(open, details) => change("menu", open, details.reason)}>
+        <Menu.Root
+          onOpenChange={(open, details) => {
+            change("menu", open, details.reason);
+            if (recovery === "close-veto" && !open && details.reason === "focus-out") {
+              details.cancel();
+            }
+          }}
+        >
           <Menu.Trigger testID="menu-trigger">Open Menu</Menu.Trigger>
           <Menu.Portal>
             <Menu.Positioner>
@@ -91,8 +120,16 @@ function Fixture({
                   </Menu.Item>
                   <Overlay.Portal>
                     {alert && <AlertDialog.Backdrop testID="alert-dialog-backdrop" />}
-                    <Overlay.Popup testID="dialog-popup">
-                      {line === 1506 ? (
+                    <Overlay.Popup
+                      testID="dialog-popup"
+                      {...(suppressFocus && { initialFocus: false })}
+                      {...(recovery === "caller" && { initialFocus: callerTarget })}
+                    >
+                      {recovery === "button" ? (
+                        <PublicButton ref={publicButton} testID="dialog-button">
+                          Dialog Button
+                        </PublicButton>
+                      ) : line === 1506 ? (
                         <Pressable
                           ref={button}
                           testID="dialog-button"
@@ -103,6 +140,11 @@ function Fixture({
                         </Pressable>
                       ) : (
                         <Overlay.Close testID="dialog-close">Close</Overlay.Close>
+                      )}
+                      {recovery === "caller" && (
+                        <PublicButton ref={callerTarget} testID="caller-target">
+                          Caller focus
+                        </PublicButton>
                       )}
                     </Overlay.Popup>
                   </Overlay.Portal>
@@ -119,7 +161,10 @@ function Fixture({
 
 const exchange = process.env.RNBASE_MENU_DIALOG_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_MENU_DIALOG_FILTER ?? ".");
-const selected = cases.filter(({ id }) => filter.test(id));
+const recoveryMode = process.env.RNBASE_MENU_DIALOG_RECOVERY === "true";
+const selected: (Scenario & { recovery?: Recovery })[] = (
+  recoveryMode ? recoveryCases : cases
+).filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 const idle = (ms = 30) => React.act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
@@ -146,18 +191,27 @@ afterEach(async () => {
   fabric.reset();
 });
 
-(exchange ? test : test.skip).each(selected)("$title", async ({ id, line, title }) => {
+(exchange ? test : test.skip).each(selected)("$title", async ({ id, line, title, recovery }) => {
   const callbacks: Parameters<Change>[] = [];
   const button = React.createRef<Button>();
+  const publicButton = React.createRef<React.ComponentRef<typeof PublicButton>>();
   const pending = new Map<number, FrameRequestCallback>();
   let frameID = 0;
   let step = 0;
   let previous = new Map<number, PopupWindowNode>();
   const trace: unknown[] = [];
-  write(id + "-plan", { packets: line === 1506 ? 14 : line === 1575 ? 11 : 10 });
+  write(id + "-plan", {
+    packets: recovery ? undefined : line === 1506 ? 14 : line === 1575 ? 11 : 10,
+  });
   await React.act(async () =>
     fabric.renderer.render(
-      <Fixture line={line} button={button} change={(...args) => callbacks.push(args)} />,
+      <Fixture
+        line={line}
+        button={button}
+        publicButton={publicButton}
+        change={(...args) => callbacks.push(args)}
+        recovery={recovery}
+      />,
       surface,
       null,
       true,
@@ -182,6 +236,10 @@ afterEach(async () => {
     await idle();
     const name = (tag: number) =>
       nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+    const modalScope = [...nodes.values()].find(
+      (node) =>
+        (node.props as { dialogKeyboardMode?: string } | undefined)?.dialogKeyboardMode === "modal",
+    );
     const result = {
       label,
       target,
@@ -190,6 +248,8 @@ afterEach(async () => {
       before: name(frame.before),
       focus: name(frame.focus),
       focusAncestors: frame.focusAncestors.map(name),
+      modalScope: modalScope?.tag,
+      targetFocusable: frame.targetFocusable,
       visible: frame.visibleTags.map(name),
       touchMode: frame.touchMode,
       commands: commands.map(({ tag, name: command, args }) => ({
@@ -240,6 +300,72 @@ afterEach(async () => {
     target: "dialog-trigger",
   });
   const opened = await packet("dialog open");
+  if (recovery) {
+    try {
+      const callerFocus =
+        recovery === "focus-veto"
+          ? await packet("caller focuses stock View through Android", {
+              action: "focus-from-touch",
+              target: "dialog-button",
+            })
+          : undefined;
+      await React.act(async () => {
+        if (recovery === "raw" || recovery === "focus-veto") button.current?.focus();
+        if (recovery === "button") publicButton.current?.focus();
+      });
+      const refFocus = await packet(
+        recovery === "button" ? "public Button ref" : "stock Pressable ref",
+        { target: "dialog-button" },
+      );
+      await packet("Shift down", { action: "shift-down" });
+      const keyDown = await packet("Shift+Tab down", { action: "shift-tab-down" });
+      await packet("Shift+Tab up", { action: "shift-tab-up" });
+      await packet("Shift up", { action: "shift-up" });
+      const settled = await packet("settled");
+      expect(refFocus.targetFocusable).toBe(true);
+      expect(settled.visible).toEqual(["menu-popup", "dialog-popup"]);
+      const opens = [
+        ["menu", true, "trigger-press"],
+        ["dialog", true, "trigger-press"],
+      ];
+      if (recovery === "close-veto") {
+        expect(opened.focus).toBe("dialog-trigger");
+        expect(refFocus.commands).toEqual([]);
+        expect(keyDown.before).toBe("dialog-trigger");
+        expect(callbacks).toEqual([...opens, ["menu", false, "focus-out"]]);
+      } else {
+        const initial = recovery === "caller" ? "caller-target" : "dialog-button";
+        const move = callerFocus ?? opened;
+        expect(move.focus).toBe(initial);
+        expect(move.focusAncestors).toContain("dialog-popup");
+        expect(move.focusAncestors).not.toContain("menu-popup");
+        expect(move.events).toContainEqual(
+          expect.objectContaining({ target: initial, type: "topFocus" }),
+        );
+        expect(keyDown.before).toBe(initial);
+        expect(keyDown.events).not.toContainEqual(
+          expect.objectContaining({ type: "topHardwareKey", key: "Tab" }),
+        );
+        expect(keyDown.focus).not.toBe("dialog-trigger");
+        expect(keyDown.focusAncestors).toContain(opened.modalScope);
+        expect(callbacks).toEqual(opens);
+        if (recovery === "caller") expect(keyDown.focus).toBe("dialog-button");
+        if (recovery === "focus-veto") {
+          expect(opened.focus).toBe("dialog-trigger");
+          expect(opened.commands).toEqual([]);
+        }
+      }
+      if (defaultFlags || process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS === "false") {
+        expect(refFocus.commands).toEqual([]);
+        expect(refFocus.beforeCommands).toBe(refFocus.focus);
+        expect(refFocus.events).not.toContainEqual(expect.objectContaining({ type: "topFocus" }));
+      }
+    } finally {
+      write(id + "-" + step + "-send", { action: "done" });
+      write(id + "-summary", { title, line, recovery, trace });
+    }
+    return;
+  }
   const pendingBeforeLeave = pending.size;
   let before: Awaited<ReturnType<typeof packet>>;
   let input: Awaited<ReturnType<typeof packet>>;
@@ -302,10 +428,16 @@ afterEach(async () => {
     expect(before.commands).toEqual([
       { command: "focus", target: "dialog-button", destination: "dialog-button" },
     ]);
-    expect(before.beforeCommands).not.toBe("dialog-button");
     expect(before.focus).toBe("dialog-button");
     expect(before.focusAncestors).toContain("dialog-popup");
-    expect(before.events).toContainEqual(
+    const move = before.beforeCommands === "dialog-button" ? opened : before;
+    if (move === opened) {
+      expect(opened.commands).toContainEqual(
+        expect.objectContaining({ command: "focusPopupView", destination: "dialog-button" }),
+      );
+    }
+    expect(move.beforeCommands).not.toBe("dialog-button");
+    expect(move.events).toContainEqual(
       expect.objectContaining({ target: "dialog-button", type: "topFocus" }),
     );
     expect(input.before).toBe("dialog-button");

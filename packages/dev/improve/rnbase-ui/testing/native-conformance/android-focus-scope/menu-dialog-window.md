@@ -25,6 +25,14 @@ React Native 0.88.1 defaults its imperative View focus flag to false. With that 
 
 The frame control's React archive SHA-256 is `ff3063083b337c9e57d81a3b3665683b07ede00fa33c9f958b2da092c9dfd8b7`. The leave control's React archive SHA-256 is `622de76102418dd61e819572f6ac2241fd3e689ee576b7f8f3ca9a25bf5856b0`. The mouse-only scope control's React archive SHA-256 is `3cabfb5f436f9ded3049a36dfb14f4863f75660c8e813535ab97c20fea3b06b8`. Each changes one JavaScript member. The stock Pressable ref belongs to React Native, which gates its focus command before the packed components can receive it.
 
+## Recovery with stock React Native flags
+
+React Native 0.88.1 defaults both `enableKeyEvents` and `enableImperativeFocus` to false. On cumulative `de4615c4`, both 1506 rows lose both popups in that profile and with generic key events enabled while imperative View focus stays off. The raw Pressable's `focus()` emits no command. Shift+Tab starts on the registered Menu item and Menu accepts a single `focus-out` close. The original both-on profile passes all six exact rows.
+
+When a registered Menu item opens a modal Dialog on Android, the default focus search now includes eligible native View hosts in that popup. The existing popup scope focuses the raw Pressable on open and the actual mounted View emits focus before the fixture tries the ref. Shift+Tab then follows Android's native route to the preceding focus guard within the portaled Dialog. Both popups stay shown. The same ref call still emits no command or focus event with imperative View focus off. The exact browser-sequence fixture retains its explicit ref-command assertion, which remains unsupported in those two profiles.
+
+The public Button is already a registered candidate and reaches the same native focus path before and after the repair. An explicit initial focus ref can choose the second Button, and ordinary backward Tab reaches the preceding Pressable. An `initialFocus={false}` control leaves focus on the caller until a genuine Android focus request moves it into the Dialog. A canceled parent Menu `focus-out` request also leaves both popups open. Disabling just the new stock View discovery in the packed JavaScript reproduces the two raw Pressable failures while leaving both registered Button cases passing.
+
 ## Reproduce
 
 Stage the matching React and Utils archives with the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `fixture` to the native-conformance directory, `app` to the staged app, and `exchange` to an empty directory. Use the same React archive in both processes and the [API 35 JVM dependencies](README.md). Start Fabric before Gradle.
@@ -44,6 +52,6 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 
 Set `RNBASE_MENU_DIALOG_FILTER` to select a line or case ID. Each row writes a summary and the tagged exchange packets. The harness projects committed Fabric hosts into an API 35 Activity with stock React Native 0.88.1 View managers and supplies test layout frames. Mouse motion and hardware keys use the Android window input path. The hit test uses `TouchTargetHelper`, and React receives the stock pointer, click, focus and key events through the exchange. The test gates the JS animation frame for line 1638 as the upstream test does.
 
-For the stock ref control, run the renderer with `RNBASE_MENU_DIALOG_FILTER=1506 RNBASE_MENU_DIALOG_STOCK_FOCUS=false` and add `-PmenuDialogStockFocus=false` to Gradle. Use `RNBASE_MENU_DIALOG_FILTER='1575|1638'` with the same flag settings for the default-flag comparison. Use a fresh exchange for each packed archive or flag setting.
+For both stock flags, set `RNBASE_MENU_DIALOG_DEFAULT_FLAGS=true` and add `-PmenuDialogDefaultFlags=true`. For generic key events with imperative View focus off, set `RNBASE_MENU_DIALOG_STOCK_FOCUS=false` and add `-PmenuDialogStockFocus=false`. Leaving both options unset runs the original flag-on control. Use `RNBASE_MENU_DIALOG_FILTER=1506` for the exact ref sequence or add `RNBASE_MENU_DIALOG_RECOVERY=true` for the native recovery and veto controls. Use a fresh exchange for each packed archive or flag setting.
 
 Installed Fabric scheduling and event delivery, iOS, and physical input with these archives remain open. The pointer move lands on a neutral native view. The original tests' synthetic DOM `relatedTarget` of `document.body` remains browser coverage. The older Android APK required keyboard setup to give the stock button focus. [Earlier Android emulator results](../device/menu-tab/observations.md)
