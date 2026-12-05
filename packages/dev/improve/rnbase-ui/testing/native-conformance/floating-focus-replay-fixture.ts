@@ -24,6 +24,7 @@ export const { useDismiss } = privateNative<Pick<ExistingFixture, "useDismiss">>
 export const { FloatingFocusManager, useRestoreNativePopupFocusOnRemoval } = privateNative<{
   FloatingFocusManager: React.ComponentType<{
     store: FocusStore;
+    disabled?: boolean;
     initialFocus?: FocusOption;
     initialFocusCandidates?: ReadonlySet<Host>;
     initialFocusViaScope?: boolean;

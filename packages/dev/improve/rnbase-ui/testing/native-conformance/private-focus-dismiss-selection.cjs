@@ -82,16 +82,6 @@ const focusCases = new Map(
     ],
     [
       "disabled",
-      "true -> false",
-      "The same open native popup requests focus only after enabling the manager. Physical focus delivery remains device-only.",
-    ],
-    [
-      "disabled",
-      "when false",
-      "The native renderer observes the default request to the floating host. Physical focus delivery remains device-only.",
-    ],
-    [
-      "disabled",
       "resets close modality between keep-mounted open sessions",
       "The kept-mounted native manager returns focus with keyboard, touch after a programmatic close, and keyboard after a new Escape in successive sessions. DOM pointerdown and click detail classification, HTMLElement.focus options, and physical focus remain separate.",
     ],
@@ -121,6 +111,21 @@ focusCases.set(
       "The public Popover gives its focused action to a Drawer while closing. Native Escape restores the original Popover trigger after the disconnected action has unmounted. Physical focus remains unverified.",
   },
 );
+
+for (const [line, name] of [
+  [1461, "true -> false"],
+  [1500, "when false"],
+]) {
+  const title = "FloatingFocusManager › JSDOM-only coverage › prop: disabled › " + name;
+  focusCases.set(title, {
+    title,
+    line,
+    platformEvidence: {
+      ...focusReplay.privateInitialFocusWindowEvidence(String(line)),
+      receipt: "android-focus-scope/floating-focus-disabled.md",
+    },
+  });
+}
 
 const bubblePrefix = "prop: bubbles › prop: bubbles.";
 const backPrefix = bubblePrefix + "escapeKey › when Escape reaches the document › ";
@@ -401,7 +406,9 @@ const dismissInteractionCases = new Map([
 
 const dedicatedCases = {
   [focusPath]: {
-    [focusFile]: [...focusCases.keys()],
+    [focusFile]: [...focusCases].map(([title, evidence]) =>
+      evidence.remaining ? title : evidence,
+    ),
     [hostFile]: [...focusHostCases.keys()],
     ...focusReplay.dedicatedCases,
   },
@@ -416,11 +423,13 @@ const dedicatedCases = {
 
 const behaviorResiduals = [
   ...focusReplay.behaviorResiduals,
-  ...[...focusCases].map(([title, evidence]) => ({
-    file: "src/" + focusPath,
-    title,
-    ...evidence,
-  })),
+  ...[...focusCases]
+    .filter(([, evidence]) => evidence.remaining)
+    .map(([title, evidence]) => ({
+      file: "src/" + focusPath,
+      title,
+      ...evidence,
+    })),
   ...[...focusHostCases].map(([title, evidence]) => ({
     file: "src/" + focusPath,
     title,

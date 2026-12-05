@@ -57,10 +57,106 @@ const returnFocusCase = {
   title: "does not return focus while open when the reference changes",
   target: "one",
 } as const;
-const scenarios = [...initialFocusCases, returnFocusCase] as const;
-type Scenario = (typeof scenarios)[number];
+const disabledCases = [
+  { line: 1461, title: "true -> false", target: "floating" },
+  { line: 1500, title: "when false", target: "floating" },
+  {
+    line: "cancel",
+    title: "disabling before the opening frame cancels the pending focus",
+    target: "floating",
+  },
+  {
+    line: "opt-out",
+    title: "explicit initialFocus false preserves focus on the reference",
+    target: "floating",
+  },
+  {
+    line: "nonmodal",
+    title: "the empty nonmodal View leaves native input focus on the reference",
+    target: "floating",
+  },
+  {
+    line: "ineligible",
+    title: "respects an explicitly nonfocusable empty View",
+    target: "floating",
+  },
+  {
+    line: "eligible",
+    title: "explicit default focus reaches an eligible keyboard target",
+    target: "floating",
+  },
+  {
+    line: "excluded",
+    title: "respects the empty View's explicit negative tab index",
+    target: "floating",
+  },
+] as const;
+const scenarios = [...initialFocusCases, returnFocusCase, ...disabledCases] as const;
+type Scenario = (typeof initialFocusCases)[number] | typeof returnFocusCase;
+type DisabledCase = (typeof disabledCases)[number];
+const { useClick } = privateNative<{
+  useClick: (store: ReturnType<typeof useFloatingRootStore>) => {
+    reference: React.ComponentProps<typeof View>;
+  };
+}>("utils/popups/interactions/useClick.native.js");
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
+
+function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
+  const [open, setOpen] = React.useState(false);
+  const [disabled, setDisabled] = React.useState(
+    scenario.line === 1461 || scenario.line === "cancel",
+  );
+  const store = useFloatingRootStore({ open, onOpenChange: setOpen });
+  const click = useClick(store);
+  useNativeOverlayFocusOwner(store, open);
+  const anchor = React.useCallback(
+    (host: Host | null) => store.update({ anchorElement: host }),
+    [store],
+  );
+  const floating = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <View testID="state" nativeID={String(open)} collapsable={false}>
+      <View
+        {...(scenario.line === 1500
+          ? click.reference
+          : { onClick: () => setOpen((value) => !value) })}
+        testID="reference"
+        role="button"
+        focusable
+        ref={anchor}
+      />
+      <Button testID="toggle" onClick={() => setDisabled((value) => !value)}>
+        Toggle
+      </Button>
+      {open && (
+        <FloatingFocusManager
+          store={store}
+          disabled={disabled}
+          modal={scenario.line !== "nonmodal"}
+          initialFocus={
+            scenario.line === "eligible" ? true : scenario.line === "opt-out" ? false : undefined
+          }
+          openInteractionType={scenario.line === "eligible" ? "keyboard" : undefined}
+        >
+          <View
+            ref={floating}
+            testID="floating"
+            role={scenario.line === 1461 ? "dialog" : undefined}
+            collapsable={false}
+            focusable={scenario.line === "ineligible" ? false : undefined}
+            tabIndex={
+              scenario.line === "eligible" ? 0 : scenario.line === "excluded" ? -1 : undefined
+            }
+          />
+        </FloatingFocusManager>
+      )}
+    </View>
+  );
+}
 
 function Fixture({ scenario, useSecond }: { scenario: Scenario; useSecond: boolean }) {
   const [open, setOpen] = React.useState(false);
@@ -183,7 +279,7 @@ afterEach(async () => {
   fabric.reset();
 });
 
-async function verify(scenario: Scenario) {
+async function verify(scenario: Scenario | DisabledCase) {
   const { line, target } = scenario;
   const frames = holdFrames();
   const trace: object[] = [];
@@ -195,7 +291,11 @@ async function verify(scenario: Scenario) {
       fabric.renderer.render(
         <View testID="surface" collapsable={false}>
           <PortalHost>
-            <Fixture scenario={scenario} useSecond={useSecond} />
+            {scenario.target === "floating" ? (
+              <DisabledFixture scenario={scenario} />
+            ) : (
+              <Fixture scenario={scenario} useSecond={useSecond} />
+            )}
           </PortalHost>
         </View>,
         surface,
@@ -253,6 +353,43 @@ async function verify(scenario: Scenario) {
     );
     const selected = find(target)!.tag;
     const popup = find("floating")!.tag;
+    if (scenario.target === "floating") {
+      expect(await packet("mount empty popup")).toMatchObject({ focus: reference, commands: [] });
+      if (line === 1461 || line === "cancel") {
+        await frames.next();
+        expect(await packet("disabled manager leaves focus on the reference")).toMatchObject({
+          focus: reference,
+          commands: [],
+        });
+        const toggle = find("toggle")!.tag;
+        const enabled = await packet("enable the open manager", "view-click", toggle);
+        expect(enabled.events).toContainEqual(
+          expect.objectContaining({ tag: toggle, type: "topClick" }),
+        );
+        expect(find("floating")?.tag).toBe(popup);
+        if (line === "cancel") {
+          await packet("disable before the queued frame", "view-click", toggle);
+        }
+      }
+      await frames.next();
+      const result = await packet("apply the queued frame");
+      const expectsFocus = line === 1461 || line === 1500 || line === "eligible";
+      expect(result).toMatchObject({
+        open: "true",
+        focus: expectsFocus ? popup : reference,
+        commands: expectsFocus
+          ? [{ tag: expect.any(Number), name: "focusPopupView", args: [popup] }]
+          : [],
+      });
+      await frames.next();
+      expect(await packet("same popup after another frame")).toMatchObject({
+        open: "true",
+        focus: result.focus,
+        commands: [],
+      });
+      expect(find("floating")?.tag).toBe(popup);
+      return;
+    }
     if (line === 217) {
       expect(find("radio-one")!.props?.accessibilityState?.checked).toBe(false);
       expect(find("radio-two")!.props?.accessibilityState?.checked).toBe(true);
@@ -348,5 +485,8 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
   });
   describe("prop: returnFocus", () => {
     (exchange ? test : test.skip)(returnFocusCase.title, () => verify(returnFocusCase), 120_000);
+  });
+  describe("prop: disabled", () => {
+    (exchange ? test : test.skip).each(disabledCases)("$title", verify, 120_000);
   });
 });

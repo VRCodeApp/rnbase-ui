@@ -23,6 +23,21 @@ CONTROLS = {
         r"COMPOSITE_KEYS\.has\(event\.key \?\? event\.nativeEvent\.key\)",
         "COMPOSITE_KEYS.has(event.key)",
     ),
+    "omit-empty-modal-focus-command": (
+        FOCUS,
+        r"\(emptyModalView != null && target === element\) \|\| initialFocusViaScope === true",
+        "initialFocusViaScope === true",
+    ),
+    "omit-empty-modal-view-eligibility": (
+        FOCUS,
+        r"React\.cloneElement\(emptyModalView, \{ focusable: true \}\)",
+        "emptyModalView",
+    ),
+    "focus-empty-nonmodal-view": (
+        FOCUS,
+        r"const emptyModalView = open && !disabled && modal && focusPopupView &&",
+        "const emptyModalView = open && !disabled && focusPopupView &&",
+    ),
     "ignore-checked-radio": (
         POPUPS + "focus/NativeOverlayFocusContext.native.js",
         r"if \(group && selectedGroups\.has\(group\)\)",

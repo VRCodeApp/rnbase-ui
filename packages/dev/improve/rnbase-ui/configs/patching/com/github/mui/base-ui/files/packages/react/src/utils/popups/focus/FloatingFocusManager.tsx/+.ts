@@ -322,7 +322,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils/dom",
-        'import { AccessibilityInfo, findNodeHandle, Platform, TextInput } from "react-native";',
+        'import { AccessibilityInfo, findNodeHandle, Platform, TextInput, View } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -668,6 +668,12 @@ const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 const popoverFocus = React.useContext(NativePopoverFocusContext);
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
+// An empty native View has no keyboard target until the active modal makes it focusable.
+const emptyModalView = open && !disabled && modal && focusPopupView &&
+  (initialFocus === undefined || initialFocus === true) &&
+  React.isValidElement<React.ComponentProps<typeof View>>(children) && children.type === View &&
+  children.props.children == null && children.props.focusable !== false && children.props.tabIndex !== -1
+  ? children : null;
 const contextMenuFocus = React.useContext(NativeContextMenuFocusContext);
 const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
 
@@ -809,7 +815,7 @@ const runInitialFocus = useStableCallback((
       const modalFallback = menuModalFocusFallback !== undefined && modalFromMenu && target === popup &&
         defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
           !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
-      const scopeInitialFocus = initialFocusViaScope === true ||
+      const scopeInitialFocus = (emptyModalView != null && target === element) || initialFocusViaScope === true ||
         (initialFocusViaScope === "descendant" && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
@@ -1150,7 +1156,10 @@ React.useLayoutEffect(() => {
           "useIsoLayoutEffect ( ( ) => { if ( disabled || ! floatingFocusElement ) { return",
           "const shouldRenderGuards",
         );
-        body.replace("return", "return <>{children}</>;");
+        body.replace(
+          "return",
+          "return <>{emptyModalView ? React.cloneElement(emptyModalView, { focusable: true }) : children}</>;",
+        );
       }
     });
   },
