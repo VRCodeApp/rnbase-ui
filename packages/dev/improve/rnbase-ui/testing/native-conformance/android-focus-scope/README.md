@@ -268,6 +268,10 @@ Android can leave the trigger when an eligible view exists. The viewport row ref
 
 To regenerate the captures, use the packed resolver described above with `RNBASE_TRIGGER_ORDER_ARCHIVES` pointing to the unpacked app. Create `open` and `key` directories under a separate exchange path. Run `navigation-menu-tab-boundary.native.test.tsx` with `RNBASE_NAVIGATION_TAB_EXCHANGE` set to that path and `RNBASE_NAVIGATION_TAB_PHASE=open`. Run the Gradle command above with `-PnavigationTabExchange` set to the same path and `--tests '*NavigationMenuTabTest'`. Run Jest again with the same exchange path and the phase unset to replay the captured events. Regular Jest runs use the checked-in Android captures. [Captured routes](../navigation-menu-tab-routes.json)
 
+## NavigationMenu sizing
+
+The packed API 35 replay derives popup and child rectangles from committed ReactFabric hosts with stock Yoga. It checks insertion, retained nested and top-level switches, hiding the active subtree, and surface resizing. Observer controls distinguish the intrinsic resize from the positioner's anchored placement. [Sizing report and replay](navigation-menu-sizing-window.md)
+
 ## Combobox Space
 
 With an open popup and an empty editable input, Android routes a plain hardware Space to the Combobox. A highlighted option activates once. With no highlight, the input stays empty. A nonempty editor keeps the space for typing. The native scope rechecks the current editor and IME composing span before consuming the key.

@@ -1650,29 +1650,51 @@ for (const { file, titles, remaining } of [
 }
 behaviorResiduals.push({
   file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
-  title: navigationRetainedVisibilitySizing,
-  remaining:
-    "A native press switches retained panels. The initial positioner layout is 250 by 220 and the next window measurement is 250 by 300. The DOM hidden attribute mutation, MutationObserver delivery, and CSS custom properties remain browser assertions. Physical native layout and measurement timing remain unverified.",
-});
-behaviorResiduals.push({
-  file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
   title:
     "<NavigationMenu.Root /> › prop: onValueChange › clears activation direction when controlled value closes externally after switching triggers",
   remaining:
     "The kept native content clears its activation direction when the controlled value becomes null. The browser also holds its automatic CSS exit animation open.",
 });
-for (const title of cases(
-  "<NavigationMenu.Root /> › nested menus › inline nested viewport",
-  "updates popup sizing when inline nested content is inserted while active",
-  "updates popup sizing when switching kept inline nested content",
-  "updates popup sizing when the window is resized while the popup is open",
-  "updates popup sizing immediately when switching to a keepMounted trigger",
-)) {
+const navigationSizingSuite = "<NavigationMenu.Root /> › nested menus › inline nested viewport";
+for (const [line, title, remaining] of [
+  [
+    3379,
+    `${navigationSizingSuite} › updates popup sizing when inline nested content is inserted while active`,
+    "The API 35 Yoga replay measures the inserted child and the larger open popup from the committed hosts. The ResizeObserver-free browser fallback, CSS size custom properties and animation completion remain web assertions.",
+  ],
+  [
+    3558,
+    `${navigationSizingSuite} › updates popup sizing when switching kept inline nested content`,
+    "The API 35 Yoga replay observes the retained child switch and anchored resize, including with only the explicit measurement response. Literal DOM hidden attributes, CSS size custom properties and animation completion remain web assertions.",
+  ],
+  [
+    3622,
+    navigationRetainedVisibilitySizing,
+    "The API 35 Yoga replay hides and restores an active kept subtree at an unchanged selection. The DOM hidden attribute write, MutationObserver delivery and positioner CSS custom properties remain web assertions.",
+  ],
+  [
+    3792,
+    `${navigationSizingSuite} › updates popup sizing when the window is resized while the popup is open`,
+    "The API 35 Yoga replay changes the mounted surface dimensions and verifies wrapping, anchored bounds and the native instant state. Browser window resize dispatch, the literal data-instant checkpoints and CSS size custom properties remain web assertions.",
+  ],
+  [
+    3845,
+    `${navigationSizingSuite} › updates popup sizing immediately when switching to a keepMounted trigger`,
+    "The first API 35 Yoga layout showing the new retained panel has the new popup dimensions. Placement follows its layout notification. Immediate inline CSS custom property writes and restoration to auto after animation remain web assertions.",
+  ],
+]) {
   behaviorResiduals.push({
     file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+    line,
     title,
-    remaining:
-      "Native verifies panel visibility and physical placement after the corresponding onLayout measurements. Browser CSS sizing and animation assertions remain web-only.",
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "navigation-menu-sizing-window.native.test.tsx",
+      receipt: "android-focus-scope/navigation-menu-sizing-window-observations.json",
+      scene: String(line),
+    },
   });
 }
 

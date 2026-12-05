@@ -128,6 +128,9 @@ module.exports = {
     ...(process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE
       ? []
       : ["/navigation-menu-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_NAVIGATION_SIZING_EXCHANGE
+      ? []
+      : ["/navigation-menu-sizing-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE
       ? []
       : ["/text-popup-field-window\\.native\\.test\\.tsx$"]),

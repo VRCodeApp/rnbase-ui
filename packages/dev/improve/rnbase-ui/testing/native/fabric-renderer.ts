@@ -28,6 +28,7 @@ type ShadowNode = {
   props: {
     nativeID?: string;
     testID?: string;
+    onLayout?: boolean;
     text?: string;
     accessibilityState?: ViewProps["accessibilityState"];
     opacity?: number;

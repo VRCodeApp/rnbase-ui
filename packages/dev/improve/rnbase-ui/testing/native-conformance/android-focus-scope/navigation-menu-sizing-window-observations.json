@@ -1,0 +1,1501 @@
+{
+  "source": "4a96f959ca1f1db44ca48a8e66f5655e10fd0d53",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "platform": "Android API 35 JVM with RN 0.88.1 ReactFabric commits, stock Yoga C++ and mounted ReactViewManager hosts",
+  "coordinates": "Each window and visible box is [x, y, width, height] in mdpi points, relative to the origin of this fixture window. Visible is Android getGlobalVisibleRect or null.",
+  "archives": {
+    "rnbase-ui-react-0.1.0.tgz": "4ef5b242c36e81e203de9e4cf4d78313acafa9d03d5712175b784f4c9fc56972",
+    "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "packedNativeResolutions": {
+    "react": 3,
+    "utils": 46
+  },
+  "packedNavigationMenuEntry": "react/dist/native/@exports/navigation-menu/index.js",
+  "scenes": {
+    "3379": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 218],
+          [16, 313, 272, 218],
+          [16, 313, 272, 218],
+          [16, 313, 272, 218]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 218],
+          [272, 218]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 218],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 218],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 218],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 313, 272, 218],
+            "visible": [16, 313, 272, 218],
+            "shown": true,
+            "identity": 1459587781
+          },
+          "positioner": {
+            "window": [16, 313, 272, 218],
+            "visible": [16, 313, 272, 218],
+            "shown": true,
+            "identity": 964293588
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 958670907
+          },
+          "header": {
+            "window": [16, 313, 272, 38],
+            "visible": [16, 313, 272, 38],
+            "shown": true,
+            "identity": 662503381
+          },
+          "update": {
+            "window": [16, 387, 128, 31],
+            "visible": [16, 387, 128, 31],
+            "shown": true,
+            "identity": 1436431823
+          },
+          "panel-first": {
+            "window": [16, 387, 272, 144],
+            "visible": [16, 387, 272, 144],
+            "shown": true,
+            "identity": 1357032043
+          },
+          "panel-second": {
+            "window": [16, 387, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 446924416
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 73056171
+          },
+          "body-second": {
+            "window": [16, 387, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1599587917
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 313, 272, 218],
+          [16, 313, 272, 275],
+          [16, 256, 272, 275],
+          [16, 256, 272, 275],
+          [16, 256, 272, 275]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 275],
+          [272, 275]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 256, 272, 275],
+            "visible": [16, 256, 272, 275],
+            "shown": true,
+            "identity": 1459587781
+          },
+          "positioner": {
+            "window": [16, 256, 272, 275],
+            "visible": [16, 256, 272, 275],
+            "shown": true,
+            "identity": 964293588
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 958670907
+          },
+          "header": {
+            "window": [16, 256, 272, 38],
+            "visible": [16, 256, 272, 38],
+            "shown": true,
+            "identity": 662503381
+          },
+          "update": {
+            "window": [16, 330, 128, 31],
+            "visible": [16, 330, 128, 31],
+            "shown": true,
+            "identity": 1436431823
+          },
+          "panel-first": {
+            "window": [16, 330, 272, 201],
+            "visible": [16, 330, 272, 201],
+            "shown": true,
+            "identity": 1357032043
+          },
+          "panel-second": {
+            "window": [16, 330, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 446924416
+          },
+          "body-first": {
+            "window": [16, 361, 197, 113],
+            "visible": [16, 361, 197, 113],
+            "shown": true,
+            "identity": 73056171
+          },
+          "inserted-leaf": {
+            "window": [16, 474, 236, 57],
+            "visible": [16, 474, 236, 57],
+            "shown": true,
+            "identity": 943720989
+          },
+          "body-second": {
+            "window": [16, 330, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1599587917
+          }
+        }
+      }
+    },
+    "3558": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 717532556
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 520537605
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1269442907
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 602956253
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 1054994073
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1314042768
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 671404787
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1612461289
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 187],
+          [16, 344, 272, 251],
+          [16, 280, 272, 251],
+          [16, 280, 272, 251],
+          [16, 280, 272, 251]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": false,
+          "nested-second": true
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 251],
+          [272, 251]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 344, 272, 251],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 280, 272, 251],
+            "visible": [16, 280, 272, 251],
+            "shown": true,
+            "identity": 717532556
+          },
+          "positioner": {
+            "window": [16, 280, 272, 251],
+            "visible": [16, 280, 272, 251],
+            "shown": true,
+            "identity": 520537605
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1269442907
+          },
+          "header": {
+            "window": [16, 280, 272, 38],
+            "visible": [16, 280, 272, 38],
+            "shown": true,
+            "identity": 602956253
+          },
+          "panel-first": {
+            "window": [16, 354, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1054994073
+          },
+          "panel-second": {
+            "window": [16, 354, 272, 177],
+            "visible": [16, 354, 272, 177],
+            "shown": true,
+            "identity": 1314042768
+          },
+          "body-first": {
+            "window": [16, 354, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 671404787
+          },
+          "body-second": {
+            "window": [16, 354, 238, 177],
+            "visible": [16, 354, 238, 177],
+            "shown": true,
+            "identity": 1612461289
+          }
+        }
+      }
+    },
+    "3622": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 1669524088
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 550702077
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 243794848
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 835589565
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 8449325
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 958611499
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 439161076
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1853599800
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 74],
+          [16, 457, 272, 74],
+          [16, 457, 272, 74],
+          [16, 457, 272, 74],
+          [16, 457, 272, 74]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [
+          [272, 74],
+          [272, 74]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 457, 272, 74],
+            "visible": [16, 457, 272, 74],
+            "shown": true,
+            "identity": 1669524088
+          },
+          "positioner": {
+            "window": [16, 457, 272, 74],
+            "visible": [16, 457, 272, 74],
+            "shown": true,
+            "identity": 550702077
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 243794848
+          },
+          "header": {
+            "window": [16, 457, 272, 38],
+            "visible": [16, 457, 272, 38],
+            "shown": true,
+            "identity": 835589565
+          },
+          "panel-first": {
+            "window": [16, 531, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 8449325
+          },
+          "panel-second": {
+            "window": [16, 531, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 958611499
+          },
+          "body-first": {
+            "window": [16, 531, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 439161076
+          },
+          "body-second": {
+            "window": [16, 531, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1853599800
+          }
+        }
+      },
+      "show-again": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 457, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 1669524088
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 550702077
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 243794848
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 835589565
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 8449325
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 958611499
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 439161076
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1853599800
+          }
+        }
+      }
+    },
+    "3792": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 420, 67],
+          [16, 464, 420, 67],
+          [16, 464, 420, 67],
+          [16, 464, 420, 67]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [420, 67],
+          [420, 67]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 420, 67],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 420, 67],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 464, 420, 67],
+            "visible": [16, 464, 420, 67],
+            "shown": true,
+            "identity": 1128995647
+          },
+          "positioner": {
+            "window": [16, 464, 420, 67],
+            "visible": [16, 464, 420, 67],
+            "shown": true,
+            "identity": 951360277
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1941081521
+          },
+          "wrap-first": {
+            "window": [16, 464, 145, 41],
+            "visible": [16, 464, 145, 41],
+            "shown": true,
+            "identity": 144042698
+          },
+          "wrap-second": {
+            "window": [161, 464, 145, 67],
+            "visible": [161, 464, 145, 67],
+            "shown": true,
+            "identity": 154260209
+          }
+        }
+      },
+      "narrow": {
+        "window": [360, 700],
+        "popupByPacket": [
+          [16, 464, 420, 67],
+          [5, 464, 260, 108],
+          [16, 423, 260, 108],
+          [16, 423, 260, 108],
+          [16, 423, 260, 108]
+        ],
+        "instantByPacket": [true, true, true, true, false],
+        "expanded": {
+          "outer-first": true
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [
+          [260, 108],
+          [260, 108]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 423, 260, 108],
+            "visible": [16, 423, 260, 108],
+            "shown": true,
+            "identity": 1128995647
+          },
+          "positioner": {
+            "window": [16, 423, 260, 108],
+            "visible": [16, 423, 260, 108],
+            "shown": true,
+            "identity": 951360277
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1941081521
+          },
+          "wrap-first": {
+            "window": [16, 423, 145, 41],
+            "visible": [16, 423, 145, 41],
+            "shown": true,
+            "identity": 144042698
+          },
+          "wrap-second": {
+            "window": [16, 464, 145, 67],
+            "visible": [16, 464, 145, 67],
+            "shown": true,
+            "identity": 154260209
+          }
+        }
+      },
+      "window-settled": {
+        "window": [360, 700],
+        "popupByPacket": [[16, 423, 260, 108]],
+        "instantByPacket": [false],
+        "expanded": {
+          "outer-first": true
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 423, 260, 108],
+            "visible": [16, 423, 260, 108],
+            "shown": true,
+            "identity": 1128995647
+          },
+          "positioner": {
+            "window": [16, 423, 260, 108],
+            "visible": [16, 423, 260, 108],
+            "shown": true,
+            "identity": 951360277
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1941081521
+          },
+          "wrap-first": {
+            "window": [16, 423, 145, 41],
+            "visible": [16, 423, 145, 41],
+            "shown": true,
+            "identity": 144042698
+          },
+          "wrap-second": {
+            "window": [16, 464, 145, 67],
+            "visible": [16, 464, 145, 67],
+            "shown": true,
+            "identity": 154260209
+          }
+        }
+      },
+      "wide": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 423, 260, 108],
+          [16, 423, 420, 67],
+          [16, 464, 420, 67],
+          [16, 464, 420, 67],
+          [16, 464, 420, 67]
+        ],
+        "instantByPacket": [true, true, true, true, true],
+        "expanded": {
+          "outer-first": true
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [
+          [420, 67],
+          [420, 67]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 464, 420, 67],
+            "visible": [16, 464, 420, 67],
+            "shown": true,
+            "identity": 1128995647
+          },
+          "positioner": {
+            "window": [16, 464, 420, 67],
+            "visible": [16, 464, 420, 67],
+            "shown": true,
+            "identity": 951360277
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1941081521
+          },
+          "wrap-first": {
+            "window": [16, 464, 145, 41],
+            "visible": [16, 464, 145, 41],
+            "shown": true,
+            "identity": 144042698
+          },
+          "wrap-second": {
+            "window": [161, 464, 145, 67],
+            "visible": [161, 464, 145, 67],
+            "shown": true,
+            "identity": 154260209
+          }
+        }
+      }
+    },
+    "3845": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 219, 91],
+          [16, 440, 219, 91],
+          [16, 440, 219, 91],
+          [16, 440, 219, 91]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "outer-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [219, 91],
+          [219, 91]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 219, 91],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 219, 91],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 440, 219, 91],
+            "visible": [16, 440, 219, 91],
+            "shown": true,
+            "identity": 285682237
+          },
+          "positioner": {
+            "window": [16, 440, 219, 91],
+            "visible": [16, 440, 219, 91],
+            "shown": true,
+            "identity": 593947017
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1096244439
+          },
+          "outer-second": {
+            "window": [112, 540, 96, 37],
+            "visible": [112, 540, 96, 37],
+            "shown": true,
+            "identity": 1848937213
+          },
+          "top-body-first": {
+            "window": [16, 440, 219, 91],
+            "visible": [16, 440, 219, 91],
+            "shown": true,
+            "identity": 1721081455
+          },
+          "top-body-second": {
+            "window": [16, 440, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 35667354
+          }
+        }
+      },
+      "switch": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 440, 219, 91],
+          [112, 440, 168, 146],
+          [112, 385, 168, 146],
+          [112, 385, 168, 146],
+          [112, 385, 168, 146]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": false,
+          "outer-second": true
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [168, 146],
+          [168, 146]
+        ],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [112, 385, 168, 146],
+            "visible": [112, 385, 168, 146],
+            "shown": true,
+            "identity": 285682237
+          },
+          "positioner": {
+            "window": [112, 385, 168, 146],
+            "visible": [112, 385, 168, 146],
+            "shown": true,
+            "identity": 593947017
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1096244439
+          },
+          "outer-second": {
+            "window": [112, 540, 96, 37],
+            "visible": [112, 540, 96, 37],
+            "shown": true,
+            "identity": 1848937213
+          },
+          "top-body-first": {
+            "window": [112, 385, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1721081455
+          },
+          "top-body-second": {
+            "window": [112, 385, 168, 146],
+            "visible": [112, 385, 168, 146],
+            "shown": true,
+            "identity": 35667354
+          }
+        },
+        "firstActiveCommit": {
+          "popup": {
+            "window": [112, 440, 168, 146],
+            "visible": [112, 440, 168, 146],
+            "shown": true,
+            "identity": 285682237
+          },
+          "positioner": {
+            "window": [112, 440, 168, 146],
+            "visible": [112, 440, 168, 146],
+            "shown": true,
+            "identity": 593947017
+          },
+          "top-body-first": {
+            "window": [112, 440, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1721081455
+          },
+          "top-body-second": {
+            "window": [112, 440, 168, 146],
+            "visible": [112, 440, 168, 146],
+            "shown": true,
+            "identity": 35667354
+          }
+        }
+      }
+    },
+    "3558-measure-only": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 1826930539
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 387551731
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1191812669
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 111893380
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 2095285576
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 802111861
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 1282916412
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 659037967
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 187],
+          [16, 344, 272, 251],
+          [16, 280, 272, 251],
+          [16, 280, 272, 251],
+          [16, 280, 272, 251]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": false,
+          "nested-second": true
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 344, 272, 251],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 280, 272, 251],
+            "visible": [16, 280, 272, 251],
+            "shown": true,
+            "identity": 1826930539
+          },
+          "positioner": {
+            "window": [16, 280, 272, 251],
+            "visible": [16, 280, 272, 251],
+            "shown": true,
+            "identity": 387551731
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 1191812669
+          },
+          "header": {
+            "window": [16, 280, 272, 38],
+            "visible": [16, 280, 272, 38],
+            "shown": true,
+            "identity": 111893380
+          },
+          "panel-first": {
+            "window": [16, 354, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 2095285576
+          },
+          "panel-second": {
+            "window": [16, 354, 272, 177],
+            "visible": [16, 354, 272, 177],
+            "shown": true,
+            "identity": 802111861
+          },
+          "body-first": {
+            "window": [16, 354, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1282916412
+          },
+          "body-second": {
+            "window": [16, 354, 238, 177],
+            "visible": [16, 354, 238, 177],
+            "shown": true,
+            "identity": 659037967
+          }
+        }
+      }
+    },
+    "3558-neither": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 684624823
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 227632098
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 656523994
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 1028232200
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 1781648012
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1384906530
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 212548041
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 257620885
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 187],
+          [16, 344, 272, 251],
+          [16, 344, 272, 251],
+          [16, 344, 272, 251],
+          [16, 344, 272, 251]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": false,
+          "nested-second": true
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 344, 272, 251],
+            "delivered": false
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 251],
+            "visible": [16, 344, 272, 251],
+            "shown": true,
+            "identity": 684624823
+          },
+          "positioner": {
+            "window": [16, 344, 272, 251],
+            "visible": [16, 344, 272, 251],
+            "shown": true,
+            "identity": 227632098
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 656523994
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 1028232200
+          },
+          "panel-first": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1781648012
+          },
+          "panel-second": {
+            "window": [16, 418, 272, 177],
+            "visible": [16, 418, 272, 177],
+            "shown": true,
+            "identity": 1384906530
+          },
+          "body-first": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 212548041
+          },
+          "body-second": {
+            "window": [16, 418, 238, 177],
+            "visible": [16, 418, 238, 177],
+            "shown": true,
+            "identity": 257620885
+          }
+        }
+      }
+    },
+    "3622-neither": {
+      "open": {
+        "window": [520, 760],
+        "popupByPacket": [
+          null,
+          [16, 531, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": ["topClick"],
+        "positionerLayouts": [
+          [272, 187],
+          [272, 187]
+        ],
+        "explicitPositionerMeasurements": [
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          },
+          {
+            "box": [16, 531, 272, 187],
+            "delivered": true
+          }
+        ],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 439207393
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 1594674972
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 2139754371
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 1556575512
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 1622718847
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 654903100
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 1312610641
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 320485603
+          }
+        }
+      },
+      "update": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 74],
+          [16, 344, 272, 74],
+          [16, 344, 272, 74],
+          [16, 344, 272, 74],
+          [16, 344, 272, 74]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 74],
+            "visible": [16, 344, 272, 74],
+            "shown": true,
+            "identity": 439207393
+          },
+          "positioner": {
+            "window": [16, 344, 272, 74],
+            "visible": [16, 344, 272, 74],
+            "shown": true,
+            "identity": 1594674972
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 2139754371
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 1556575512
+          },
+          "panel-first": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1622718847
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 654903100
+          },
+          "body-first": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 1312610641
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 320485603
+          }
+        }
+      },
+      "show-again": {
+        "window": [520, 760],
+        "popupByPacket": [
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187],
+          [16, 344, 272, 187]
+        ],
+        "instantByPacket": [false, false, false, false, false],
+        "expanded": {
+          "outer-first": true,
+          "nested-first": true,
+          "nested-second": false
+        },
+        "nativeClickEvents": [],
+        "positionerLayouts": [[272, 187]],
+        "explicitPositionerMeasurements": [],
+        "settledHosts": {
+          "popup": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 439207393
+          },
+          "positioner": {
+            "window": [16, 344, 272, 187],
+            "visible": [16, 344, 272, 187],
+            "shown": true,
+            "identity": 1594674972
+          },
+          "outer-first": {
+            "window": [16, 540, 96, 37],
+            "visible": [16, 540, 96, 37],
+            "shown": true,
+            "identity": 2139754371
+          },
+          "header": {
+            "window": [16, 344, 272, 38],
+            "visible": [16, 344, 272, 38],
+            "shown": true,
+            "identity": 1556575512
+          },
+          "panel-first": {
+            "window": [16, 418, 272, 113],
+            "visible": [16, 418, 272, 113],
+            "shown": true,
+            "identity": 1622718847
+          },
+          "panel-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 654903100
+          },
+          "body-first": {
+            "window": [16, 418, 197, 113],
+            "visible": [16, 418, 197, 113],
+            "shown": true,
+            "identity": 1312610641
+          },
+          "body-second": {
+            "window": [16, 418, 0, 0],
+            "visible": null,
+            "shown": false,
+            "identity": 320485603
+          }
+        }
+      }
+    }
+  }
+}
