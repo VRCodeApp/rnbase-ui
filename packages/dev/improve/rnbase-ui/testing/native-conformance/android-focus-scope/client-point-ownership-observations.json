@@ -1,0 +1,801 @@
+{
+  "basis": "f9739b67fd0295e01d78c9284f33efd113d22931",
+  "source": {
+    "pin": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/utils/popups/interactions/useClientPoint.test.tsx",
+    "fileBlob": "257bb6a8d6ca8d81b9e04dbb504e7222a057f988",
+    "line": 300,
+    "title": "clears virtual references on unmount without retaining a stale DOM reference"
+  },
+  "profile": {
+    "api": 35,
+    "rn": "0.88.1",
+    "density": 1,
+    "pointerEventsDelivered": 0
+  },
+  "sharedUtilsSHA256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+  "productionDelta": [
+    "package/dist/native/utils/popups/interactions/useClientPoint.native.js",
+    "package/dist/utils/popups/interactions/useClientPoint.native.ts"
+  ],
+  "baseline": {
+    "reactSHA256": "c445c0c70cdd9e0a4fa35766f0ee95fd22345844bec814ac4f137ea5d9f28beb",
+    "packedHook": "node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClientPoint.native.js",
+    "results": {
+      "passed": 1,
+      "failed": 3,
+      "suites": 1
+    },
+    "samples": {
+      "reinstalled": {
+        "status": "failed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 2,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 1620887140
+          },
+          "positioner": {
+            "tag": 4,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1755383684
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "inherited",
+            "selected": "inherited"
+          }
+        ]
+      },
+      "fallback-only": {
+        "status": "failed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 8,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 1924640532
+          },
+          "positioner": {
+            "tag": 10,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 260834304
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "inherited",
+            "selected": "inherited"
+          }
+        ]
+      },
+      "foreign-while-disabled": {
+        "status": "failed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 14,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 363980976
+          },
+          "positioner": {
+            "tag": 16,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1957669287
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "foreign",
+            "selected": "foreign"
+          }
+        ]
+      },
+      "foreign-while-enabled": {
+        "status": "passed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 20,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 365045764
+          },
+          "positioner": {
+            "tag": 22,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1492417599
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "foreign",
+            "selected": "foreign"
+          }
+        ]
+      }
+    }
+  },
+  "repaired": {
+    "reactSHA256": "ed1fda374a9d10ca4b0c790b16348e73a280a56200fb830259ff44dd67dc92ed",
+    "packedHook": "node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClientPoint.native.js",
+    "results": {
+      "passed": 4,
+      "failed": 0,
+      "suites": 1
+    },
+    "samples": {
+      "reinstalled": {
+        "status": "passed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 2,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 760569819
+          },
+          "positioner": {
+            "tag": 4,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1413523847
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "host",
+            "selected": "host"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": null,
+            "selected": "host"
+          }
+        ]
+      },
+      "fallback-only": {
+        "status": "passed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 8,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 839410594
+          },
+          "positioner": {
+            "tag": 10,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1410823595
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "host",
+            "selected": "host"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "host",
+            "selected": "host"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": null,
+            "selected": "host"
+          }
+        ]
+      },
+      "foreign-while-disabled": {
+        "status": "passed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 14,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 136968671
+          },
+          "positioner": {
+            "tag": 16,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1960867422
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "host",
+            "selected": "host"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "foreign",
+            "selected": "foreign"
+          }
+        ]
+      },
+      "foreign-while-enabled": {
+        "status": "passed",
+        "hostBoundsAndIdentityBeforeAndAfter": {
+          "reference": {
+            "tag": 20,
+            "bounds": [40, 100, 120, 32],
+            "visible": [40, 100, 120, 32],
+            "identity": 773817998
+          },
+          "positioner": {
+            "tag": 22,
+            "bounds": [40, 132, 80, 24],
+            "visible": [40, 132, 80, 24],
+            "identity": 1519539937
+          }
+        },
+        "windowEventsBeforeAndAfter": [[], []],
+        "overrideCheckpoints": [
+          {
+            "checkpoint": "virtual installed before hook",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "enabled before any pointer event",
+            "override": "inherited",
+            "selected": "inherited"
+          },
+          {
+            "checkpoint": "hook disabled",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "disabled anchor before unmount",
+            "override": "foreign",
+            "selected": "foreign"
+          },
+          {
+            "checkpoint": "hook unmounted while observer and hosts survive",
+            "override": "foreign",
+            "selected": "foreign"
+          }
+        ]
+      }
+    }
+  },
+  "faults": {
+    "skip-release": {
+      "changedArchiveMember": "package/dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "reactSHA256": "5e616f9229527c406acdda749cc8a09bfd00b639ab8bcf538b2ac77138bcf370",
+      "packedHook": "node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "results": {
+        "passed": 2,
+        "failed": 2,
+        "suites": 1
+      },
+      "samples": {
+        "reinstalled": {
+          "status": "failed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 2,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 1178149030
+            },
+            "positioner": {
+              "tag": 4,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 2144760118
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": "inherited",
+              "selected": "inherited"
+            }
+          ]
+        },
+        "fallback-only": {
+          "status": "failed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 8,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 810890122
+            },
+            "positioner": {
+              "tag": 10,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 1439308511
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": "host",
+              "selected": "host"
+            }
+          ]
+        },
+        "foreign-while-disabled": {
+          "status": "passed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 14,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 463132852
+            },
+            "positioner": {
+              "tag": 16,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 303228906
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": "foreign",
+              "selected": "foreign"
+            }
+          ]
+        },
+        "foreign-while-enabled": {
+          "status": "passed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 20,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 1975371176
+            },
+            "positioner": {
+              "tag": 22,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 753195733
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": "foreign",
+              "selected": "foreign"
+            }
+          ]
+        }
+      }
+    },
+    "unconditional-release": {
+      "changedArchiveMember": "package/dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "reactSHA256": "a3f9cb61da30a7a887fff0f8cae2bc6c0fca670a092e6935c9bab693f39afbc1",
+      "packedHook": "node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "results": {
+        "passed": 2,
+        "failed": 2,
+        "suites": 1
+      },
+      "samples": {
+        "reinstalled": {
+          "status": "passed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 2,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 834031602
+            },
+            "positioner": {
+              "tag": 4,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 1386892693
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": null,
+              "selected": "host"
+            }
+          ]
+        },
+        "fallback-only": {
+          "status": "passed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 8,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 68728622
+            },
+            "positioner": {
+              "tag": 10,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 475886508
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": null,
+              "selected": "host"
+            }
+          ]
+        },
+        "foreign-while-disabled": {
+          "status": "failed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 14,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 380070053
+            },
+            "positioner": {
+              "tag": 16,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 984191658
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "host",
+              "selected": "host"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": null,
+              "selected": "host"
+            }
+          ]
+        },
+        "foreign-while-enabled": {
+          "status": "failed",
+          "hostBoundsAndIdentityBeforeAndAfter": {
+            "reference": {
+              "tag": 20,
+              "bounds": [40, 100, 120, 32],
+              "visible": [40, 100, 120, 32],
+              "identity": 997762045
+            },
+            "positioner": {
+              "tag": 22,
+              "bounds": [40, 132, 80, 24],
+              "visible": [40, 132, 80, 24],
+              "identity": 1146030382
+            }
+          },
+          "windowEventsBeforeAndAfter": [[], []],
+          "overrideCheckpoints": [
+            {
+              "checkpoint": "virtual installed before hook",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "enabled before any pointer event",
+              "override": "inherited",
+              "selected": "inherited"
+            },
+            {
+              "checkpoint": "hook disabled",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "disabled anchor before unmount",
+              "override": "foreign",
+              "selected": "foreign"
+            },
+            {
+              "checkpoint": "hook unmounted while observer and hosts survive",
+              "override": null,
+              "selected": "host"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "regressionChecks": {
+    "tooltipRoot1481And1713MountedAndControls": {
+      "passed": 9,
+      "failed": 0,
+      "suites": 1
+    },
+    "packedRendererNeighbors": {
+      "passed": 60,
+      "failed": 0,
+      "suites": 6
+    }
+  }
+}

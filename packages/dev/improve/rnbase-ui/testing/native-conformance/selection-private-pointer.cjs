@@ -90,12 +90,14 @@ const nativeContracts = {
 };
 
 const clientPointPath = "utils/popups/interactions/useClientPoint.test.tsx";
+const clientPointCleanupTitle =
+  "clears virtual references on unmount without retaining a stale DOM reference";
 const clientPointTitles = [
   "updates position from trigger props",
   "uses trigger element when dom reference is missing",
   "renders at mouse event coords",
   "cleans up window listener when closing or disabling",
-  "clears virtual references on unmount without retaining a stale DOM reference",
+  clientPointCleanupTitle,
   "axis x",
   "axis y",
   "keeps the reference size on the untracked axis when tracking $axis",
@@ -137,7 +139,23 @@ const dedicatedCases = {
     "private-pointer-click.native.test.tsx": clickTitles,
     [clickPhaseSuite]: clickPhaseTitles,
   },
-  [clientPointPath]: { "private-client-point.native.test.tsx": clientPointTitles },
+  [clientPointPath]: {
+    "private-client-point.native.test.tsx": clientPointTitles.map((title) =>
+      title === clientPointCleanupTitle
+        ? {
+            title,
+            line: 300,
+            platformEvidence: {
+              platform: "android-jvm-api-35",
+              status: "passed",
+              nativeFile: "private-client-point-ownership-window.native.test.tsx",
+              receipt: "android-focus-scope/client-point-ownership-observations.json",
+              scene: "reinstalled",
+            },
+          }
+        : title,
+    ),
+  },
   [hoverTriggerPath]: { "private-hover-trigger.native.test.tsx": hoverTriggerTitles },
   [hoverPopupPath]: {
     "utility-hover-popup.native.test.tsx": hoverPopupExisting,
@@ -241,10 +259,6 @@ const residualsByPath = {
     [
       "cleans up window listener when closing or disabling",
       "Checks native anchor stability while closed, trigger-scope isolation on reopen, and real-host restoration on disable. React Native has no window listener to unregister.",
-    ],
-    [
-      "clears virtual references on unmount without retaining a stale DOM reference",
-      "Installs a hook-owned virtual anchor by delivering a pointer event, verifies disable restores the measured host, and checks unmount clears the override. The native hook avoids clearing an override owned by another interaction.",
     ],
     [
       "removes window listener when cursor lands on floating element",

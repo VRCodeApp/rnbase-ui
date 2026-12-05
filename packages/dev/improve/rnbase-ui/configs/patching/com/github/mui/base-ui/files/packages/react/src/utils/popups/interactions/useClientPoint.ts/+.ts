@@ -46,6 +46,11 @@ const point = React.useRef<{
     y: number;
     origin?: { x: number; y: number };
   } | null>(null);
+const inheritedAnchor = React.useRef<{
+    virtual: ReferenceType;
+    fallback: Element | null;
+  } | null>(null);
+const isEnabled = useStableCallback(() => enabled);
 
 const allowsPoint = useStableCallback(() => {
     const input = store.context.openEvent as
@@ -107,8 +112,34 @@ const allowsPoint = useStableCallback(() => {
         body.before(
           "return",
           `React.useLayoutEffect(() => {
+    const anchor = store.select("anchor");
+    const host = store.select("anchorElement");
+    // Remember the virtual anchor present when this hook attaches. A later
+    // replacement belongs to its writer, even if it yields the same geometry.
+    if (!isEnabled() || !host || !anchor || anchor === host || "nodeType" in anchor ||
+        typeof anchor.getBoundingClientRect !== "function" ||
+        (anchor.contextElement && anchor.contextElement !== host)) {
+      return undefined;
+    }
+    const inherited: NonNullable<typeof inheritedAnchor.current> = { virtual: anchor, fallback: null };
+    inheritedAnchor.current = inherited;
+    return () => {
+      const current = store.select("anchor");
+      if (current === inherited.virtual || (inherited.fallback && current === inherited.fallback)) {
+        store.set("anchorOverride", null);
+      }
+      inheritedAnchor.current = null;
+    };
+  }, [isEnabled, store]);
+
+React.useLayoutEffect(() => {
     if (!enabled) {
       point.current = null;
+      const inherited = inheritedAnchor.current;
+      if (inherited && store.select("anchor") === inherited.virtual) {
+        inherited.fallback = store.select("anchorElement");
+        store.set("anchorOverride", inherited.fallback);
+      }
       return undefined;
     }
     const clearOwnedAnchor = () => {

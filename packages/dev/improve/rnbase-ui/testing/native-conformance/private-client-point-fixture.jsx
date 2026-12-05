@@ -9,6 +9,25 @@ import { PopupTriggerMap } from "../../../../../../npm/@rnbase-ui/react/dist/nat
 
 const empty = { x: 0, y: 0, width: 0, height: 0 };
 
+export function createClientPointStore(anchorElement = null, positionerElement = null) {
+  const store = new FloatingRootStore({
+    open: false,
+    anchorElement,
+    positionerElement,
+    defaultPopupId: undefined,
+    triggerElements: new PopupTriggerMap(),
+    onOpenChange(value) {
+      store.set("open", value);
+    },
+  });
+  return store;
+}
+
+export function ClientPointConsumer({ store, enabled = true }) {
+  useClientPoint(store, { enabled });
+  return null;
+}
+
 export function ClientPointFixture({
   axis,
   enabled,
@@ -17,19 +36,7 @@ export function ClientPointFixture({
   geometry,
   commands,
 }) {
-  const [store] = React.useState(
-    () =>
-      new FloatingRootStore({
-        open: false,
-        anchorElement: null,
-        positionerElement: null,
-        defaultPopupId: undefined,
-        triggerElements: new PopupTriggerMap(),
-        onOpenChange(value) {
-          store.set("open", value);
-        },
-      }),
-  );
+  const [store] = React.useState(createClientPointStore);
   const open = store.useState("open");
   const anchor = React.useRef(null);
   const point = useClientPoint(store, { enabled, axis });
