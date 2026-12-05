@@ -315,7 +315,15 @@ function privatePointerDisposition(file, title) {
     return {
       status: "browser-only",
       reason:
-        "This uses the DOM delegate's data-trigger-disabled fallback to resolve another trigger from a bubbling event. Native binds each registered trigger with its own enabled state and does not infer trigger identity from DOM descendants.",
+        "The seeded-open browser test asserts one request and a retained tooltip after a bubbling mousemove using the data-trigger-disabled delegate fallback. Android hits the wrapper at the disabled sibling's coordinates. The Tooltip keeps the old owner until its genuine leave deadline and never requests the disabled sibling.",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        scope: "public-native-counterpart",
+        nativeFile: "hover-wrapper-ownership.native.test.tsx",
+        scene: "disabled",
+        receipt: "android-focus-scope/hover-wrapper-ownership-observations.json",
+      },
     };
   }
   if (

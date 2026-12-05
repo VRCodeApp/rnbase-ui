@@ -50,6 +50,10 @@ export const nativeHoverOpenEvents = new WeakSet<Event>();
 
 export const nativeHoverCancelPendingOpen = new WeakMap<Element, () => void>();
 
+type TooltipHandoff = { resumeClose?: (afterPointerDispatch: boolean) => void };
+
+const tooltipHandoffs = new WeakMap<PopupInteractionStore, TooltipHandoff>();
+
 const hoverTransitDelay = 40;
 
 function reachesPopup(event: PointerEvent, popup: HTMLElement) {
@@ -112,24 +116,35 @@ const closeTimeout = useTimeout();`,
           `const isTooltip = tooltip !== undefined;
 const restPoint = React.useRef<{ x: number; y: number } | null>(null);
 const acceptedHoverOpen = React.useRef<Event | undefined>(undefined);
+const pendingHandoff = React.useRef<TooltipHandoff | null>(null);
+
+const clearPendingOpen = useStableCallback((afterPointerDispatch = false) => {
+    openTimeout.clear();
+    const handoff = pendingHandoff.current;
+    pendingHandoff.current = null;
+    if (handoff && tooltipHandoffs.get(store) === handoff) {
+      tooltipHandoffs.delete(store);
+      handoff.resumeClose?.(afterPointerDispatch);
+    }
+  });
 
 React.useEffect(() => {
     if (!enabled) return undefined;
     function onOpenChange(details: { open: boolean }) {
       if (!details.open) {
-        openTimeout.clear();
         nativeHoverClose.get(store)?.();
+        clearPendingOpen();
       }
     }
-    events.on("droppedClose", openTimeout.clear);
+    events.on("droppedClose", clearPendingOpen);
     if (isTooltip) events.on("openChange", onOpenChange);
     return () => {
-      events.off("droppedClose", openTimeout.clear);
+      events.off("droppedClose", clearPendingOpen);
       if (isTooltip) events.off("openChange", onOpenChange);
-      openTimeout.clear();
+      clearPendingOpen();
       closeTimeout.clear();
     };
-  }, [closeTimeout, enabled, events, isTooltip, openTimeout, store]);
+  }, [clearPendingOpen, closeTimeout, enabled, events, isTooltip, store]);
 
 const resolveDelay = useStableCallback((type: "open" | "close") =>
     getDelay(typeof delay === "function" ? delay() : delay, type),
@@ -139,8 +154,9 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
     if (isNativeEventPrevented(event)) {
       return;
     }
-    nativeHoverClose.get(store)?.();
     const trigger = triggerElementRef?.current;
+    const isHandoff = isTooltip && store.select("open") && store.select("anchorElement") !== trigger;
+    if (!isHandoff) nativeHoverClose.get(store)?.();
     const details = createChangeEventDetails(
       REASONS.triggerHover,
       event.nativeEvent as unknown as MouseEvent,
@@ -149,18 +165,25 @@ const open = useStableCallback((event: PointerEvent | GestureResponderEvent, wai
     const show = () => {
       const anchor = store.select("anchorElement");
       if (
-        shouldOpen?.() === false ||
-        (store.select("open") &&
+        shouldOpen?.() !== false &&
+        !(store.select("open") &&
           ((trigger != null && anchor === trigger) || (tooltip && anchor === null)))
       ) {
-        return;
+        nativeHoverOpenEvents.add(details.event);
+        store.setOpen(true, details);
+        if (store.context.openEvent === details.event) {
+          acceptedHoverOpen.current = details.event;
+          if (isHandoff) nativeHoverClose.get(store)?.();
+        }
       }
-      nativeHoverOpenEvents.add(details.event);
-      store.setOpen(true, details);
-      if (store.context.openEvent === details.event) acceptedHoverOpen.current = details.event;
+      if (isHandoff) clearPendingOpen();
     };
     if (wait > 0) {
-      if (trigger) nativeHoverCancelPendingOpen.set(trigger, openTimeout.clear);
+      if (isHandoff) {
+        const handoff = (pendingHandoff.current ??= {});
+        tooltipHandoffs.set(store, handoff);
+      }
+      if (trigger) nativeHoverCancelPendingOpen.set(trigger, clearPendingOpen);
       openTimeout.start(wait, show);
     } else {
       show();
@@ -212,7 +235,7 @@ const onPointerMove = useStableCallback((event: PointerEvent) => {
 
 const onPointerLeave = useStableCallback((event: PointerEvent) => {
     restPoint.current = null;
-    openTimeout.clear();
+    clearPendingOpen(true);
     if (!tooltip) closeTimeout.clear();
     const openEvent = store.context.openEvent;
     const initiallyOpen = closeOnInitialLeave && !openEvent;
@@ -259,6 +282,17 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
         store.context.openEvent === openEvent &&
         store.select("anchorElement") === trigger
       ) {
+        // Keep the current Tooltip visible during the next trigger's hover delay.
+        // If that trigger never opens, continue the original close.
+        const handoff = tooltipHandoffs.get(store);
+        if (handoff) {
+          handoff.resumeClose = (afterPointerDispatch) => {
+            // One mouse move can leave the candidate and reenter the current owner.
+            if (afterPointerDispatch) closeTimeout.start(0, close);
+            else close();
+          };
+          return;
+        }
         pending = false;
         closeTimeout.clear();
         store.setOpen(false, details);
@@ -307,7 +341,7 @@ const onPointerLeave = useStableCallback((event: PointerEvent) => {
 const onLongPress = useStableCallback((event: GestureResponderEvent) => open(event, 0));
 
 const onPressIn = useStableCallback(() => {
-    if (tooltip?.closeOnClick !== false) openTimeout.clear();
+    if (tooltip?.closeOnClick !== false) clearPendingOpen();
     if (!tooltip) closeTimeout.clear();
   });`,
         );
