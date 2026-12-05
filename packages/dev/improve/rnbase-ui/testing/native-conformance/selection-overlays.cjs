@@ -2620,7 +2620,7 @@ behaviorResiduals.push({
   file: "src/popover/popup/PopoverPopup.test.tsx",
   title: "<Popover.Popup /> › focuses the popup when the active element becomes display:none",
   remaining:
-    "The renderer requests initial button focus and recovers the popup after the same mounted button hides. The retained Android API 36 app blurred Hide after layout and moved input focus to Open. The repaired manager recovered popup focus in a mounted Android window and preserved intentional outside focus. Installed Fabric delivery of that repair and the original DOM active-element assertion remain open.",
+    "The stock Android API 35 Window focuses the original Hide button, blurs it on mouse down, and focuses the same Popover popup after mouse release hides the still-attached button. A button that stays visible and a later focus on the editor do not take this recovery path. The older retained Android API 36 observation moved focus to Open. Installed Fabric delivery of the repaired behavior and the original CSS display:none and DOM active element assertions remain open.",
 });
 dedicatedCases[popoverGeometryFile] = {
   ...dedicatedCases[popoverGeometryFile],
@@ -3330,7 +3330,7 @@ for (const [family, root] of [
     remaining:
       family === "dialog"
         ? "In all three trigger arrangements, a stock Android API 35 mouse down blurs and removes the focused button. The same Dialog popup View takes window focus before release and a fresh outside press dismisses exactly once. The iPhone touch run recorded a focus request. Installed Android delivery and actual UIKit fallback focus remain unverified."
-        : "The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.",
+        : "In all three trigger arrangements, stock Android API 35 blurs and detaches the original button on mouse down. The same Popover popup View receives active input focus before release and an independent outside press dismisses once. Installed Fabric input delivery, actual UIKit focus, and the original browser pointerdown, DOM active element, and document.body assertions remain open.",
   });
 }
 

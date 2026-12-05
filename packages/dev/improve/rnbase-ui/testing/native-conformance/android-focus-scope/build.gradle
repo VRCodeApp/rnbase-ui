@@ -233,6 +233,9 @@ test {
         systemProperty 'rnbase.popupInitialFocusExchange', file(providers.gradleProperty('popupInitialFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('popoverChildFocusExchange').isPresent()) {
+        systemProperty 'rnbase.popoverChildFocusExchange', file(providers.gradleProperty('popoverChildFocusExchange').get()).absolutePath
+    }
     if (providers.gradleProperty('dialogFocusOwnershipExchange').isPresent()) {
         systemProperty 'rnbase.dialogFocusOwnershipExchange', file(providers.gradleProperty('dialogFocusOwnershipExchange').get()).absolutePath
         systemProperty 'rnbase.dialogFocusStockFlags', providers.gradleProperty('dialogFocusStockFlags').getOrElse('true')

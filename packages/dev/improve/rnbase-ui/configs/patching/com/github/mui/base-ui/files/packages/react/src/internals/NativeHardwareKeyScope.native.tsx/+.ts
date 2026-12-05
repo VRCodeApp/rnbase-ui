@@ -107,6 +107,7 @@ export const NativePopupTabContext = React.createContext<{
 export const NativePopoverFocusContext = React.createContext<{
   register: (popupTag: number) => () => void;
   focus: (popupTag: number, targetTag: number) => boolean;
+  recoverHiddenPress: (popupTag: number, targetTag: number) => void;
 } | null>(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement) => boolean) | null>(null);
 export const NativeContextMenuFocusContext = React.createContext<{
@@ -223,7 +224,12 @@ const popoverFocusCommands = scopeProps?.popoverFocusTag != null
         popupTag: number,
         targetTag: number,
       ) => void;
-    }>({ supportedCommands: ["focusPopoverTarget"] })
+      recoverHiddenPopoverFocus: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        popupTag: number,
+        targetTag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusPopoverTarget", "recoverHiddenPopoverFocus"] })
   : null;
 const popupViewFocusCommands = scopeProps?.popupViewFocus != null
   ? codegenNativeCommands<{
@@ -797,6 +803,11 @@ export function NativeHardwarePopup({
         if (!scopeRef.current) return false;
         popoverFocusCommands.focusPopoverTarget(scopeRef.current, popupTag, targetTag);
         return true;
+      },
+      recoverHiddenPress(popupTag: number, targetTag: number) {
+        if (scopeRef.current) {
+          popoverFocusCommands.recoverHiddenPopoverFocus(scopeRef.current, popupTag, targetTag);
+        }
       },
     };
   }, []);

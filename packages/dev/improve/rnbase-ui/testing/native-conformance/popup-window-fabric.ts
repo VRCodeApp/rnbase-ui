@@ -207,6 +207,7 @@ const focusCommands = new Set([
   "focusDialogTarget",
   "focusMenuTarget",
   "focusPopoverTarget",
+  "recoverHiddenPopoverFocus",
   "focusPopupView",
   "focusContextMenuPopup",
   "restoreContextMenuFocus",

@@ -62,6 +62,17 @@ final class RnbasePopoverFocus implements ViewTreeObserver.OnGlobalFocusChangeLi
     }
   }
 
+  void recoverHiddenPress(int popupId, int targetId) {
+    if (popupTag != popupId || !scope.isAttachedToWindow() || !scope.hasWindowFocus()
+        || scope.getRootView().findFocus() != null) return;
+    View popup = scope.findViewById(popupTag);
+    if (popup == null || !popup.isShown() || !popup.isEnabled()) return;
+    View target = popup.findViewById(targetId);
+    if (target != null && target.isAttachedToWindow() && !target.isShown() && owns(popup, target)) {
+      focusPopup(popup);
+    }
+  }
+
   @Override
   public void onGlobalFocusChanged(View oldFocus, View newFocus) {
     // The window can clear a hidden view before the fallback reports its old focus.

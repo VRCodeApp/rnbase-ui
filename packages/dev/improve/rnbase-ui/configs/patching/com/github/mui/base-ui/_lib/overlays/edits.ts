@@ -183,9 +183,13 @@ export function addNativePopupRemovalFocus(
     importFrom("../../utils/popups/focus/FloatingFocusManager"),
     "\nimport { useRestoreNativePopupFocusOnRemoval } from '../../utils/popups/focus/FloatingFocusManager.native';",
   );
+  const popover = storeHook === "usePopoverRootContext";
+  const handlers = popover
+    ? "restoreAfterRemoval, recoverHiddenPress, cancelHiddenPress"
+    : "restoreAfterRemoval";
   addAfter(
     one("const store = " + storeHook + "();"),
-    "\n  const restoreAfterRemoval = useRestoreNativePopupFocusOnRemoval(store);",
+    `\n  const { ${handlers} } = useRestoreNativePopupFocusOnRemoval(store, ${popover});`,
   );
   const keyDown = findKind(
     "method_definition",
@@ -197,6 +201,9 @@ export function addNativePopupRemovalFocus(
     startPos: start,
     endPos: start,
     insertedText:
-      "onPointerDown: restoreAfterRemoval,\n        onTouchStart: restoreAfterRemoval,\n        ",
+      "onPointerDown: restoreAfterRemoval,\n        onTouchStart: restoreAfterRemoval,\n        " +
+      (popover
+        ? "onPointerUp: recoverHiddenPress,\n        onPointerCancel: cancelHiddenPress,\n        "
+        : ""),
   });
 }

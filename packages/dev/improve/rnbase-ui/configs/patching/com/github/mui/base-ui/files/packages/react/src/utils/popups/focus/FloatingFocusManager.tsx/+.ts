@@ -440,16 +440,34 @@ export function focusNativeOverlayTarget(node: unknown, accessibilityOnly = fals
   }
 }
 
-export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore) {
+type NativePopupPressEvent = {
+  currentTarget: unknown;
+  target: unknown;
+  nativeEvent?: { pointerId?: number; pointerType?: string };
+};
+
+export function useRestoreNativePopupFocusOnRemoval(
+  store: PopupInteractionStore,
+  isPopover: boolean,
+) {
   const scope = React.useContext(NativeOverlayFocusContext);
+  const popoverFocus = React.useContext(NativePopoverFocusContext);
   const frame = useAnimationFrame();
-  return useStableCallback((event: { currentTarget: unknown; target: unknown }) => {
+  const releaseFrame = useAnimationFrame();
+  const mousePress = React.useRef<{ target: unknown; pointerId: number } | null>(null);
+  const restoreAfterRemoval = useStableCallback((event: NativePopupPressEvent) => {
     const popup = getNativeFocusTarget(event.currentTarget);
     const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
     const pressed = getNativeFocusTarget(event.target);
     // Android can enter touch mode and blur the pressed View before React receives pointerdown.
     const active = focused ?? (Platform.OS === "android" && scope && pressed &&
       wasLastNativeOverlayFocus(scope.current, pressed) ? pressed : null);
+    const pointer = event.nativeEvent;
+    if (isPopover && pointer?.pointerType === "mouse" && typeof pointer.pointerId === "number") {
+      mousePress.current = active && active === pressed && active !== popup
+        ? { target: active, pointerId: pointer.pointerId }
+        : null;
+    }
     if (!popup || !active || active === popup ||
         (event.target !== active && !popup.contains?.(active))) {
       return;
@@ -458,11 +476,37 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
       const current = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
       const owner = getNativeDismissalStore();
       if (store.select("open") && active.isConnected === false && !current && (!owner || owner === store)) {
-        const scoped = focusNativeDialogTarget(store, popup as HTMLElement, popup);
+        const popupTag = isPopover && popoverFocus ? nativeHardwareMenuTag(popup as HTMLElement) : null;
+        const scoped = popupTag != null
+          ? popoverFocus?.focus(popupTag, popupTag)
+          : focusNativeDialogTarget(store, popup as HTMLElement, popup);
         focusNativeOverlayTarget(popup, scoped);
       }
     });
   });
+  const recoverHiddenPress = useStableCallback((event: NativePopupPressEvent) => {
+    const press = mousePress.current;
+    mousePress.current = null;
+    const pointer = event.nativeEvent;
+    if (!press || press.target !== event.target || pointer?.pointerType !== "mouse" ||
+        press.pointerId !== pointer.pointerId || !popoverFocus) return;
+    const popup = getNativeFocusTarget(event.currentTarget);
+    const target = getNativeFocusTarget(event.target);
+    if (!popup || !target) return;
+    const popupTag = nativeHardwareMenuTag(popup as HTMLElement);
+    const targetTag = nativeHardwareMenuTag(target as HTMLElement);
+    if (popupTag == null || targetTag == null) return;
+    // Release can hide the host after the down event already blurred it in touch mode.
+    // The Window checks the same host's visibility and any newer native focus after commit.
+    releaseFrame.request(() => {
+      const owner = getNativeDismissalStore();
+      if (store.select("open") && (!owner || owner === store)) {
+        popoverFocus.recoverHiddenPress(popupTag, targetTag);
+      }
+    });
+  });
+  const cancelHiddenPress = useStableCallback(() => { mousePress.current = null; });
+  return { restoreAfterRemoval, recoverHiddenPress, cancelHiddenPress };
 }
 
 function useNativeFocusBoundary(

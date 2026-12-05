@@ -109,6 +109,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupInitialFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchPopoverChildFocusInTheActivity() throws Exception {
+    runExchange("rnbase.popoverChildFocusExchange", true, true);
+  }
+
   @Test public void dispatchDialogFocusOwnershipInTheActivity() throws Exception {
     runExchange("rnbase.dialogFocusOwnershipExchange", true, Boolean.getBoolean("rnbase.dialogFocusStockFlags"));
   }
@@ -438,6 +442,23 @@ public class PopupFinalFocusTest {
             if (host != null && host.isAttachedToWindow()) attached.put(host.getId());
           }
           result.put("attachedTags", attached);
+        }
+        JSONArray observed = command.optJSONArray("observeHosts");
+        if (observed != null) {
+          JSONObject hosts = new JSONObject();
+          for (int index = 0; index < observed.length(); index++) {
+            int tag = observed.getInt(index);
+            View host = projection.mounted.get(tag);
+            if (host != null) {
+              hosts.put(String.valueOf(tag), new JSONObject()
+                  .put("identity", System.identityHashCode(host))
+                  .put("nativeClass", host.getClass().getSimpleName())
+                  .put("attached", host.isAttachedToWindow())
+                  .put("shown", host.isShown())
+                  .put("visibility", host.getVisibility()));
+            }
+          }
+          result.put("observedHosts", hosts).put("uptimeMs", SystemClock.uptimeMillis());
         }
         if (projection.reconcileChildOrder) {
           ViewGroup orderHost = root.findViewById(command.getInt("orderHost"));

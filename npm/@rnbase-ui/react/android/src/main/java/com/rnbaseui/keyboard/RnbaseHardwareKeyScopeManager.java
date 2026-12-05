@@ -247,6 +247,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
     } else if ("focusPopoverTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).popoverFocus.focusInitial(args.getInt(0), args.getInt(1));
+    } else if ("recoverHiddenPopoverFocus".equals(commandId) && args != null && args.size() == 2) {
+      ((RnbaseHardwareKeyScope) view).popoverFocus.recoverHiddenPress(args.getInt(0), args.getInt(1));
     } else if ("activateButton".equals(commandId) && args != null && args.size() == 6) {
       ((RnbaseHardwareKeyScope) view).activateButton(args.getInt(0), args.getString(1),
           args.getBoolean(2), args.getBoolean(3), args.getBoolean(4), args.getBoolean(5));
