@@ -32,6 +32,12 @@ Before the repair, the Activity received both phases with no focused View, but t
 
 The API 35 replay passed with generic keys off and on, including with both imperative focus and imperative events disabled. Android delivered both phases to the Activity. The host issued one tagged Escape notification after the unconsumed release. The original three tests check the dialogs after the complete key press. They make no assertion between down and up. Installed keyboard transport remains unmeasured.
 
+## Disabled and default Escape options
+
+At line 649 the reference button and inline tooltip mount as siblings. With `escapeKey: false`, the same tooltip and its editor remain attached after Android keydown and release, with no close request. Enabling Escape on that same layer allows the next press to close it. Forcing the packed hook to enable Escape breaks the disabled inline and portaled cases in both generic key profiles. [Upstream disabled option](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L649)
+
+The inline versions of lines 91, 98 and 112 use the hook's default options. The first two mount the original editor. The veto case renders the empty tooltip from the upstream test. The matched native keydown leaves the tooltip visible in all three. On release the accepted request closes it and marks the delivered Fabric event default-prevented. A veto keeps the same tooltip open and leaves that event uncanceled. These three rows stay partial for the original browser keydown timing or the flag on the original DOM event.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and the [Robolectric prerequisites](README.md). Use a fresh exchange per run. Start Android once the renderer has written `ime-scenarios.json`. Set `generic=0` and `keys=false` together or `generic=1` and `keys=true` together.

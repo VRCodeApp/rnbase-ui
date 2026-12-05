@@ -33,7 +33,7 @@ const referenceWindowScenes = new Map([
 ]);
 function mapDismissWindowCase([title, remaining]) {
   if (remaining) return title;
-  const escape = escapeBubbleScenes.get(title);
+  const escape = dismissWindowScenes.get(title) ?? escapeBubbleScenes.get(title);
   if (escape) return { line: escape, title, platformEvidence: dismissWindowEvidence(escape) };
   const reference = referenceWindowScenes.get(title);
   return reference
@@ -48,6 +48,7 @@ function dismissWindowEvidence(line) {
     nativeFile: dismissWindowFile,
     receipt: "android-focus-scope/private-dismiss-window.md",
     scene: String(line),
+    ...([91, 98, 112].includes(line) && { scenes: [String(line), "inline-" + line] }),
   };
 }
 
@@ -74,9 +75,10 @@ const escapeBubbleSuite = "useDismiss › prop: bubbles › prop: bubbles.escape
 const escapeBubbleScenes = new Map(
   escapeBubbleCases.map(([line, title]) => [escapeBubbleSuite + " › " + title, line]),
 );
-const dismissWindowScenes = new Map(
-  dismissWindowCases.map(([line, title]) => ["useDismiss › default options › " + title, line]),
-);
+const dismissWindowScenes = new Map([
+  ...dismissWindowCases.map(([line, title]) => ["useDismiss › default options › " + title, line]),
+  ["useDismiss › options set to false › does not dismiss with escape key", 649],
+]);
 const imeWindowScenes = new Map([
   [
     "useDismiss › default options › does not dismiss with escape key if IME is active",
@@ -207,15 +209,15 @@ const dismissCases = new Map(
   [
     [
       "default options › dismisses with escape key",
-      "Both Android API 35 key profiles deliver a complete unhandled Escape to the hosted private popup without a focused View. The matched release closes once. Browser document.body dispatch on keydown and installed delivery remain separate.",
+      "The unhandled Android keydown leaves the inline tooltip and its editor mounted. The matched release closes it once in both key profiles. The original browser closes on document.body keydown.",
     ],
     [
       "default options › calls preventDefault on escape key dismiss",
-      "An accepted no-focus Window Escape closes the layer and marks the delivered Fabric event default-prevented. The Activity receives both native phases. The original browser KeyboardEvent flag and installed delivery remain separate.",
+      "In the inline and portaled cases the Activity receives both phases. The inline Escape marks the Fabric event default-prevented on release. The browser asserts synchronous cancellation of the original document keydown.",
     ],
     [
       "default options › does not call preventDefault on escape key if close is canceled",
-      "The hosted Android popup stays open through one vetoed no-focus Escape. The Fabric default-prevention flag stays false, and both native phases reach the Activity. The literal document KeyboardEvent flag and installed delivery remain separate.",
+      "A veto keeps the inline tooltip mounted and the delivered Fabric event uncanceled. Both native phases reach the Activity. The original browser inspects the canceled-close decision on its document keydown.",
     ],
     [
       "default options › does not dismiss with escape key if IME is active",
@@ -233,10 +235,7 @@ const dismissCases = new Map(
     ["default options › dismisses with reference press"],
     ["default options › dismisses with native click"],
     ["default options › outsidePress function guard"],
-    [
-      "options set to false › does not dismiss with escape key",
-      "Delivered native Escape respects the option and a subsequent enabled outside press still closes the layer. DOM body dispatch and physical key delivery remain unverified.",
-    ],
+    ["options set to false › does not dismiss with escape key"],
     ["options set to false › does not dismiss with outside press"],
     ["options set to false › does not dismiss with reference pointer down"],
     ["options set to false › outsidePress function guard"],
@@ -555,6 +554,7 @@ const nativeContracts = {
   }),
   ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE && {
     [dismissWindowFile]: {
+      "useDismiss › options set to false › 649 › does not dismiss with escape key": 1,
       ...Object.fromEntries(
         [
           ...escapeBubbleCases,
@@ -564,6 +564,9 @@ const nativeContracts = {
       ...Object.fromEntries(
         [
           ...dismissWindowCases,
+          ["inline-91", "dismisses an inline tooltip after an unhandled Escape"],
+          ["inline-98", "prevents the delivered inline Escape on accepted dismissal"],
+          ["inline-112", "keeps the delivered inline Escape available when dismissal is vetoed"],
           ["sibling", "leaves focused sibling keys with their original owner"],
           ["ime", "leaves a composing sibling editor and its Escape alone"],
           ["canceled", "leaves canceled and stale releases alone and accepts a new press"],

@@ -37,6 +37,10 @@ const treeCases = [
 const isTreeCase = (id: string) => treeCases.some(([line]) => line === id);
 const cases = [
   ...treeCases,
+  ["649", "does not dismiss with escape key"],
+  ["inline-91", "dismisses an inline tooltip after an unhandled Escape"],
+  ["inline-98", "prevents the delivered inline Escape on accepted dismissal"],
+  ["inline-112", "keeps the delivered inline Escape available when dismissal is vetoed"],
   ["91", "dismisses with escape key"],
   ["98", "calls preventDefault on escape key dismiss"],
   ["112", "does not call preventDefault on escape key if close is canceled"],
@@ -111,13 +115,19 @@ describe("useDismiss", () => {
   const scenarios = cases.map(([id, title]) => ({
     id,
     title,
-    suite: isTreeCase(id) ? "prop: bubbles › prop: bubbles.escapeKey" : "default options",
+    suite:
+      id === "649"
+        ? "options set to false"
+        : isTreeCase(id)
+          ? "prop: bubbles › prop: bubbles.escapeKey"
+          : "default options",
   }));
   it.each(scenarios)("$suite › $id › $title", async ({ id }) => {
     await read(id + "-ready");
     let step = 0;
     const hasNeighbor = id === "layer" || id === "separate-host";
-    let veto = id === "112" || hasNeighbor || id === "tree-veto";
+    const inline = id === "649" || id.startsWith("inline-");
+    let veto = id === "inline-112" || id === "112" || hasNeighbor || id === "tree-veto";
     let update!: (next: boolean) => void;
     let enableEscape!: () => void;
     const changes: Change[] = [];
@@ -127,7 +137,7 @@ describe("useDismiss", () => {
 
     function Layer({ name }: { name: string }) {
       const [open, setOpen] = React.useState(true);
-      const [escapeKey, setEscapeKey] = React.useState(id !== "disabled");
+      const [escapeKey, setEscapeKey] = React.useState(id !== "disabled" && id !== "649");
       if (name === "popup") {
         update = setOpen;
         enableEscape = () => setEscapeKey(true);
@@ -145,11 +155,35 @@ describe("useDismiss", () => {
           if (!details.isCanceled) setOpen(next);
         },
       });
-      const interaction = useDismiss(store, { escapeKey });
+      const interaction = useDismiss(store, inline && id !== "649" ? undefined : { escapeKey });
+      const anchor = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
+        [store],
+      );
       const positioner = React.useCallback(
         (node: React.ComponentRef<typeof View> | null) => store.update({ positionerElement: node }),
         [store],
       );
+      if (inline) {
+        return (
+          <>
+            <Button {...interaction.reference} ref={anchor} style={style} data-testid="reference" />
+            {open && (
+              <View
+                {...interaction.floating}
+                ref={positioner}
+                testID={name}
+                role="tooltip"
+                style={style}
+              >
+                {id !== "inline-112" && (
+                  <TextInput testID="editor" style={style} showSoftInputOnFocus={false} />
+                )}
+              </View>
+            )}
+          </>
+        );
+      }
       return (
         <>
           <View {...interaction.reference} testID={name + "-reference"} style={style} />
@@ -441,15 +475,29 @@ describe("useDismiss", () => {
         expect(changes).toEqual([]);
       }
 
-      if (id === "disabled") {
-        expectDownstream(await press());
+      if (id === "649" || id === "disabled") {
+        const original = tag("popup");
+        const down = await phase("down");
+        expectUnfocused(down);
+        expect(down.popupShown).toBe(true);
+        expect(tag("popup")).toBe(original);
+        expect(changes).toEqual([]);
+        const up = await phase("up");
+        expectDownstream({ down, up });
+        expect((await phase("settle", { popup: original })).popupShown).toBe(true);
         expect(changes).toEqual([]);
         expect(captured).toEqual([]);
         await React.act(async () => enableEscape());
         expect((await phase("settle")).popupShown).toBe(true);
       }
-
-      const key = await press();
+      const down = await phase("down");
+      if (inline) {
+        expect(changes).toEqual([]);
+        expect(captured).toEqual([]);
+        expect(down.popupShown).toBe(true);
+        expect(tag("popup")).toBeDefined();
+      }
+      const key = { down, up: await phase("up") };
       expectDownstream(key);
       expectUnfocused(key.down);
       expectUnfocused(key.up);
@@ -477,7 +525,7 @@ describe("useDismiss", () => {
       expect(captured.map(keyFlags)).toEqual([{ key: "Escape", prevented: !veto }]);
       expect(ancestor).toEqual([]);
 
-      if (id === "112" || hasNeighbor) {
+      if (id === "112" || id === "inline-112" || hasNeighbor) {
         veto = false;
         expectDownstream(await press());
         expect((await phase("settle")).popupShown).toBe(false);
