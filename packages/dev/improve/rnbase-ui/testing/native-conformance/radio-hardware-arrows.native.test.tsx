@@ -2,7 +2,7 @@ import * as React from "react";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ViewProps } from "react-native";
-import { dispatchMousePhase, mouse } from "#android-choice-mouse";
+import { dispatchMousePhase, mouse, type MousePhase } from "#android-choice-mouse";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
 jest.unmock("react-native/Libraries/Components/View/View");
@@ -148,7 +148,7 @@ async function run(route: Route, generic = false) {
   await React.act(async () =>
     fabric.renderer.render(
       <DirectionProvider direction={route.endsWith("rtl") ? "rtl" : "ltr"}>
-        <View onClick={parent}>
+        <View testID="ancestor" onClick={parent}>
           {tabRoute && <Pressable testID="before" accessibilityRole="button" focusable />}
           <RadioGroup
             testID="group"
@@ -193,7 +193,31 @@ async function run(route: Route, generic = false) {
   const initialExcluded = exclusions();
   const first = host("a").tag;
   if (route === "click") {
-    for (const phase of mouse.enabled) await dispatchMousePhase(fabric, root, "a", phase);
+    const hostsFile = process.env.RNBASE_RADIO_CLICK_HOSTS;
+    const eventsFile = process.env.RNBASE_RADIO_CLICK_EVENTS;
+    if (hostsFile) {
+      const hostTags = { target: first, parent: host("ancestor").tag };
+      writeFileSync(
+        hostsFile,
+        JSON.stringify({
+          surface: root,
+          cases: { "radio-arrow/default/plain": hostTags, "radio-arrow/pointer/plain": hostTags },
+        }),
+      );
+    }
+    if (eventsFile) {
+      const receipt = JSON.parse(readFileSync(eventsFile, "utf8")) as {
+        surface: number;
+        cases: Record<string, { events: MousePhase[] }>;
+      };
+      expect(receipt.surface).toBe(root);
+      for (const { type, payload } of receipt.cases["radio-arrow/pointer/plain"].events) {
+        expect(payload.target).toBe(first);
+        await fabric.dispatch(root, "a", type, payload);
+      }
+    } else {
+      for (const phase of mouse.enabled) await dispatchMousePhase(fabric, root, "a", phase);
+    }
     expect(parent).toHaveBeenCalledTimes(1);
     expect(child).toHaveBeenCalledTimes(1);
     expect(parent.mock.calls[0][0].nativeEvent.pointerType).toBe("mouse");

@@ -73,7 +73,7 @@ const choiceClick = "choice-click-fabric.native.test.tsx";
 const clickPropagation = [
   [
     "prop: onClick › propagates a single click event to ancestors per user click (nativeButton=%s)",
-    "The Fabric click bubbles once and checks the control for both render variants. A mounted Android mouse also bubbles once with pointer events enabled. Default Android mouse input and taps on the iPhone simulator deliver only touch events to a plain ancestor View.",
+    "Both nativeButton variants activate the caller and commit checked state once at the mounted Android mouse release. With pointer dispatch enabled the later compatibility click bubbles once to the stock View. The direct Fabric click also bubbles once. Default Android mouse input and iPhone taps deliver only touch events to that ancestor View.",
   ],
   "prop: onClick › does not propagate to ancestors when stopPropagation() is called (nativeButton=%s)",
 ];
@@ -117,7 +117,7 @@ const originalCases = [
     [
       [
         "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
-        "The Android mouse click reaches the parent once. A mounted ArrowDown focuses and selects the second radio with zero child or parent clicks in the paired Fabric replay. On iPhone the tap activated the first radio and ArrowDown left it checked. Installed Android keyboard delivery remains open.",
+        "A coordinate-driven Android mouse prelude reaches the child and ancestor once with pointer dispatch enabled. The mounted ArrowDown then moves focus and selects the second radio with zero child or ancestor clicks in the paired Fabric replay. On iPhone the tap activated the first radio and ArrowDown left it checked. Installed Android keyboard delivery remains open.",
       ],
     ],
   ],
@@ -684,6 +684,7 @@ const nativeContracts = {
   [choiceClick]: {
     "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,
     "Android choice click delivery › keeps a nested radio press on the inner Pressable": 1,
+    "Android choice click delivery › keeps stock Pressable and ancestor View activation separate in %s mouse mode": 2,
   },
   [choiceModifier]: {
     "Android choice modifier delivery › reports %s at mouse release on checkbox": 6,
