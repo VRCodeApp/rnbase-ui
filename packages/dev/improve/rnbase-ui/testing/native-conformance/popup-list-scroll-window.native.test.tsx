@@ -132,6 +132,8 @@ const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
@@ -144,6 +146,128 @@ const row = ({ highlighted }: { highlighted: boolean }) => ({
   height: 30,
   borderBottomWidth: highlighted ? 2 : 0,
 });
+
+const rovingCases = [
+  {
+    line: 742,
+    items: ["Aa", "Ba", "Bb", "Ca", "Cb", "Cd"],
+    search: [
+      ["c", 3],
+      ["d", 5],
+    ],
+  },
+  { line: 810, items: ["Apple", "Banana", "Blueberry"], search: [["b", 2]] },
+  {
+    line: 847,
+    items: ["1", "2", "3", "4"],
+    search: [
+      ["b", 1],
+      ["b", 2],
+      ["b", 2],
+    ],
+  },
+  {
+    line: 901,
+    items: ["Aa", "Ba", "", "", "", "", "Bc"],
+    search: [
+      ["b", 1],
+      ["c", 6],
+    ],
+  },
+  {
+    line: 937,
+    items: ["Aa", "Ba", "Bb", "Bą"],
+    search: [
+      ["b", 1],
+      ["ą", 3],
+    ],
+  },
+  { line: 968, items: ["Aa", "ąa", "ąb", "ąc"], search: [["ą", 1]] },
+] as const;
+type RovingCase = (typeof rovingCases)[number];
+type RovingFixture = { original: RovingCase; detached: boolean; outer: boolean };
+
+function RovingMenu({
+  original,
+  detached,
+  outer,
+  onActivate,
+}: RovingFixture & { onActivate: (item: string) => void }) {
+  const [handle] = React.useState(() => new Menu.Handle());
+  const [open, setOpen] = React.useState(original.line !== 847);
+  const trigger = (
+    <Menu.Trigger testID="trigger" handle={detached ? handle : undefined}>
+      Toggle
+    </Menu.Trigger>
+  );
+  const nonStringifiable = [
+    undefined,
+    <View>
+      <Text>Nested Content</Text>
+    </View>,
+    undefined,
+    null,
+  ];
+  const content = (
+    <>
+      <Button testID="before">Before</Button>
+      <Menu.Root
+        handle={detached ? handle : undefined}
+        open={original.line === 847 ? undefined : open}
+        onOpenChange={original.line === 847 ? undefined : setOpen}
+      >
+        {!detached && trigger}
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup testID="popup">
+              {original.items.map((label, index) => {
+                const renderedDisabled = original.line === 810 && index === 1;
+                return (
+                  <Menu.Item
+                    key={index}
+                    testID={`row-${index}`}
+                    style={row}
+                    label={original.line === 847 ? ["Aa", "Ba", "Bb", "Ca"][index] : undefined}
+                    disabled={outer && index === 3}
+                    nativeButton={renderedDisabled}
+                    render={renderedDisabled ? <Pressable disabled /> : undefined}
+                    onClick={() => onActivate(label)}
+                  >
+                    {original.line === 901 && index >= 2 && index <= 5
+                      ? nonStringifiable[index - 2]
+                      : label}
+                  </Menu.Item>
+                );
+              })}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {detached && trigger}
+      <Button testID="after">After</Button>
+    </>
+  );
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {outer ? (
+          <Popover.Root>
+            <Popover.Trigger testID="outer-trigger">Open outer</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="outer-popup" initialFocus={false}>
+                  {content}
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        ) : (
+          content
+        )}
+      </PortalHost>
+    </View>
+  );
+}
 const families = ["menu", "select", "combobox"] as const;
 type Family = (typeof families)[number];
 type NavigationEvent = Parameters<
@@ -501,7 +625,13 @@ function project(node: Node, nodes: Map<number, Node>, observeFocus = false): Pr
 const exchange = process.env.RNBASE_POPUP_SCROLL_EXCHANGE;
 const scheduleExchangePoll = setTimeout;
 const filter = new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? ".");
-type Scenario = { family: Family; name: string; line: number | "native"; id: string };
+type Scenario = {
+  family: Family;
+  name: string;
+  line: number | "native";
+  id: string;
+  roving?: RovingFixture;
+};
 const menuSpaceScenarios = [
   "space-activation",
   "space-no-generic",
@@ -622,6 +752,20 @@ const scenarios = families
       line: "native",
     })),
   )
+  .concat(
+    [false, true].flatMap((detached) =>
+      [
+        ...rovingCases.map((original) => ({ original, outer: false })),
+        { original: rovingCases[2], outer: true },
+      ].map<Scenario>(({ original, outer }) => ({
+        family: "menu",
+        name: "roving",
+        line: outer ? "native" : original.line,
+        id: `menu-roving-${outer ? "outer" : original.line}-${detached ? "detached" : "contained"}`,
+        roving: { original, detached, outer },
+      })),
+    ),
+  )
   .filter(({ id }) => filter.test(id));
 function write(name: string, value: unknown) {
   const path = join(exchange!, name + ".json");
@@ -658,7 +802,7 @@ afterEach(async () => {
 type Action = {
   name: string;
   key?: string;
-  modifier?: "Control" | "Alt" | "Meta";
+  modifier?: "Control" | "Alt" | "Meta" | "Shift";
   canceled?: boolean;
   x?: number;
   y?: number;
@@ -666,10 +810,10 @@ type Action = {
 };
 (exchange ? test : test.skip).each(scenarios)(
   "Android popup list — $id (upstream $line)",
-  async ({ id, name, family }) => {
+  async ({ id, name, family, roving }) => {
     const testsSearchTimeout = name === "typeahead-pause" || name === "typeahead-buffer";
     const usesTypeahead =
-      name === "typeahead" || testsSearchTimeout || name === "space-canceled-release";
+      roving || name === "typeahead" || testsSearchTimeout || name === "space-canceled-release";
     if (usesTypeahead) {
       // Advance UI frames with Android and exclude time spent waiting for the exchange files.
       jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] });
@@ -715,6 +859,7 @@ type Action = {
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     const observeFocus =
+      Boolean(roving) ||
       name === "pointer-opening" ||
       name === "disabled-first" ||
       name === "dialog-escape" ||
@@ -734,17 +879,21 @@ type Action = {
     const render = (removeActive = false) =>
       React.act(async () =>
         fabric.renderer.render(
-          <Fixture
-            family={family}
-            scenario={name}
-            onActivate={(item) => activations.push(item)}
-            onSelect={(value) => selections.push(value)}
-            onArrowVeto={arrowVeto}
-            onNavigation={observesNavigation ? observeNavigation : undefined}
-            onSubmit={submit}
-            onOpenAttempt={openAttempt}
-            removeActive={removeActive}
-          />,
+          roving ? (
+            <RovingMenu {...roving} onActivate={(item) => activations.push(item)} />
+          ) : (
+            <Fixture
+              family={family}
+              scenario={name}
+              onActivate={(item) => activations.push(item)}
+              onSelect={(value) => selections.push(value)}
+              onArrowVeto={arrowVeto}
+              onNavigation={observesNavigation ? observeNavigation : undefined}
+              onSubmit={submit}
+              onOpenAttempt={openAttempt}
+              removeActive={removeActive}
+            />
+          ),
           surface,
           null,
           true,
@@ -772,6 +921,7 @@ type Action = {
             "focus",
             "focusTarget",
             "focusMenuTarget",
+            "focusMenuTabTarget",
             "focusPopupView",
             "blur",
           ].includes(command),
@@ -1005,10 +1155,85 @@ type Action = {
       return result;
     }
 
-    async function sendKey(key: string) {
-      await request({ name: "down", key });
+    async function sendKey(key: string, modifier?: Action["modifier"]) {
+      await request({ name: "down", key, modifier });
       await request({ name: "up", key });
       await settle();
+    }
+
+    function expectOwner(id: string) {
+      const owner = find(id)!;
+      expect(current.focus).toBe(owner.tag);
+      expect(nativeIdentity(owner).focused).toBe(true);
+    }
+
+    async function clickRovingTrigger() {
+      const trigger = find("trigger")!;
+      const [x, y] = current.bounds[trigger.tag]!;
+      const down = await request({ name: "mouse-down", x: x + 10, y: y + 10 });
+      expect(down.hit).toBe(trigger.tag);
+      await request({ name: "mouse-up", x: x + 10, y: y + 10 });
+      await settle();
+      expect(isOpen()).toBe(true);
+    }
+
+    async function verifyRovingMenu({ original, outer }: RovingFixture) {
+      await settle();
+      let outerPopupTag: number | undefined;
+      if (outer) {
+        await request({ name: "focus", tag: find("outer-trigger")!.tag });
+        await sendKey("Enter");
+        outerPopupTag = find("outer-popup")?.tag;
+        expect(outerPopupTag).toEqual(expect.any(Number));
+      }
+      if (original.line === 847) {
+        await request({ name: "focus", tag: find("before")!.tag });
+        await sendKey("Tab");
+        expectOwner("trigger");
+        await clickRovingTrigger();
+        // A primary Android mouse press on the Menu without a List enters the first row.
+        focusOnItem(0);
+      } else {
+        expect(isOpen()).toBe(true);
+        await request({ name: "focus", tag: find("row-0")!.tag });
+        await settle();
+        expectOwner("row-0");
+      }
+      for (const [key, index] of original.search) {
+        await pressPrintable(key);
+        focusOnItem(index);
+      }
+      if (original.line === 810) {
+        expect(nativeIdentity(find("row-1")!)).toMatchObject({ enabled: false, focused: false });
+        expect(highlight()).toEqual([2]);
+      }
+      expect(activations).toEqual([]);
+      if (outer) {
+        await sendKey("ArrowDown");
+        expectOwner("row-3");
+        expect(nativeIdentity(find("row-3")!).enabled).toBe(false);
+        await sendKey("Enter");
+        expectOwner("row-3");
+        expect(activations).toEqual([]);
+        expect(isOpen()).toBe(true);
+      }
+
+      await sendKey("Escape");
+      expect(isOpen()).toBe(false);
+      expectOwner("trigger");
+      if (outer) expect(find("outer-popup")?.tag).toBe(outerPopupTag);
+      await sendKey("Tab", "Shift");
+      expectOwner("before");
+      await sendKey("Tab");
+      expectOwner("trigger");
+      await sendKey("Enter");
+      focusOnItem(0);
+      await pressPrintable(original.search[0][0]);
+      focusOnItem(original.search[0][1]);
+      await sendKey("Escape");
+      expect(isOpen()).toBe(false);
+      expectOwner("trigger");
+      if (outer) expect(find("outer-popup")?.tag).toBe(outerPopupTag);
     }
 
     async function verifyCommit() {
@@ -1088,6 +1313,10 @@ type Action = {
     }
 
     try {
+      if (roving) {
+        await verifyRovingMenu(roving);
+        return;
+      }
       if (name.startsWith("selected-")) {
         const index = name === "selected-nearby" ? 2 : 8;
         const key =

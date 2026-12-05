@@ -91,6 +91,7 @@ public class PopupListScrollTest {
 
   private static void replay(Path directory, String id) throws Exception {
     boolean navigationDefault = id.contains("-navigation-default");
+    boolean rovingMenu = id.startsWith("menu-roving-");
     boolean enableGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popupScrollGenericKeys", "true"))
         && !id.equals("menu-space-no-generic");
     boolean useDefaultFlags = !enableGenericKeys &&
@@ -144,7 +145,7 @@ public class PopupListScrollTest {
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
           // The opening arrow belongs to the trigger's scope. Sending it through both
           // paths would queue competing focus commands and clear the stock View's press.
-          boolean genericMenuKeys = (id.startsWith("menu-space-") || id.startsWith("menu-typeahead"))
+          boolean genericMenuKeys = (id.startsWith("menu-space-") || id.startsWith("menu-typeahead") || rovingMenu)
               && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN;
           boolean genericKeys = enableGenericKeys && (navigationDefault || id.contains("-commit-")
               || id.endsWith("-dialog-escape")
@@ -165,7 +166,8 @@ public class PopupListScrollTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       root.setId(1);
       var pointer = new JSPointerDispatcher(root);
-      var projection = new Projection(context, root, id.contains("-boundary-") || id.contains("-commit-"));
+      var projection = new Projection(context, root, rovingMenu || id.contains("-boundary-") || id.contains("-commit-"));
+      projection.rovingMenu = rovingMenu;
       KeyEvent held = null;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
@@ -196,7 +198,9 @@ public class PopupListScrollTest {
               held = key(action.getString("key"), action.optString("modifier"), SystemClock.uptimeMillis());
             }
             assertNotNull(held);
-            var event = name.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
+            var event = name.equals("down") ? held : held instanceof OgonekKey
+                ? new OgonekKey(held.getDownTime(), KeyEvent.ACTION_UP)
+                : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
             if (action.optBoolean("canceled")) {
               event = KeyEvent.changeFlags(event, event.getFlags() | KeyEvent.FLAG_CANCELED);
             }
@@ -301,6 +305,7 @@ public class PopupListScrollTest {
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
       case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
+      case "Tab" -> KeyEvent.KEYCODE_TAB;
       case "End" -> KeyEvent.KEYCODE_MOVE_END;
       case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
       case " " -> KeyEvent.KEYCODE_SPACE;
@@ -311,10 +316,24 @@ public class PopupListScrollTest {
       case "Control" -> KeyEvent.META_CTRL_ON;
       case "Alt" -> KeyEvent.META_ALT_ON;
       case "Meta" -> KeyEvent.META_META_ON;
+      case "Shift" -> KeyEvent.META_SHIFT_ON;
       default -> key.equals("I") ? KeyEvent.META_SHIFT_ON : 0;
     };
-    return new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
+    return key.equals("ą") ? new OgonekKey(time, KeyEvent.ACTION_DOWN)
+        : new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
         code, 0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+  }
+
+  // Model the character returned by a physical keyboard layout that maps this key to ą.
+  // Android and RN still dispatch and consume the ordinary hardware key phases.
+  private static class OgonekKey extends KeyEvent {
+    OgonekKey(long time, int action) {
+      super(time, time, action, KEYCODE_A, 0, 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+    }
+
+    @Override public int getUnicodeChar() { return 'ą'; }
+    @Override public int getUnicodeChar(int metaState) { return 'ą'; }
+    @Override public boolean isPrintingKey() { return true; }
   }
 
   private static MotionEvent mouse(String name, int x, int y) {
@@ -354,6 +373,7 @@ public class PopupListScrollTest {
     ReactScrollView scroll;
 
     final boolean hasOutsideButtons;
+    boolean rovingMenu;
 
     Projection(ThemedReactContext context, ViewGroup root, boolean hasOutsideButtons) {
       this.hasOutsideButtons = hasOutsideButtons;
@@ -446,7 +466,7 @@ public class PopupListScrollTest {
       height = props.optInt("height", height);
       if (id.equals("before")) {
         left = 5;
-        top = 4;
+        top = rovingMenu ? 0 : 4;
         width = 64;
         height = 28;
       } else if (id.equals("after") || id.equals("submit")) {
@@ -458,7 +478,16 @@ public class PopupListScrollTest {
           width = 200;
         }
         height = 40;
+      } else if (id.equals("outer-trigger")) {
+        left = 5;
+        top = 0;
+        width = 64;
+        height = 35;
+      } else if (id.startsWith("row-") && scroll == null) {
+        top = Integer.parseInt(id.substring("row-".length())) * 30;
+        height = 30;
       }
+      if (id.equals("outer-popup")) top = 55;
       if (id.equals("popup")) top = 80;
       if (view instanceof ReactScrollView viewport && id.equals("scroller")) {
         top = 40;
@@ -515,6 +544,7 @@ public class PopupListScrollTest {
           var node = view.createAccessibilityNodeInfo();
           var identity = new JSONObject().put("testID", node.getViewIdResourceName())
               .put("focused", node.isFocused()).put("enabled", node.isEnabled()).put("shown", view.isShown())
+              .put("focusable", view.isFocusable())
               .put("nodeId", Long.toString(ReflectionHelpers.<Long>callInstanceMethod(node, "getSourceNodeId")))
               .put("description", stringOrNull(node.getContentDescription()))
               .put("stateDescription", stringOrNull(node.getStateDescription()))

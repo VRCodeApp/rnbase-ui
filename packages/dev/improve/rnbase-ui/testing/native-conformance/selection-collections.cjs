@@ -116,7 +116,7 @@ const {
   menuInitialHighlightCases,
   initialScreenReader,
   initialTouch,
-  menuRovingCases,
+  menuRovingCoverage,
   menuOpeningFocusCases,
   menuListKeyboardCases,
   menuPositionerCases,
@@ -3209,11 +3209,11 @@ behaviorResiduals.push(
     remaining:
       "In both trigger arrangements an Android Activity focuses Item 1, then emits a single stock View click on Enter release. The packed Menu closes once with item-press and the same native event the item received. Android supplies no MouseEvent.detail. Browser click counting and installed Fabric event delivery remain open.",
   },
-  ...menuRovingCases.map((title) => ({
+  ...menuRovingCoverage.map(([line, title, observed]) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
+    line,
     title,
-    remaining:
-      "The public native hosts expose the roving item through data-highlighted. The browser's sequential tabindex contract has no direct React Native counterpart in this renderer.",
+    remaining: `Both trigger arrangements run in the packed Android window replay. ${observed} Android Shift+Tab and Tab move between the preceding control and the closed trigger before Enter reopens the Menu. The original HTML tabindex attribute remains a browser assertion, and installed Android and iOS keyboard delivery remain unverified.`,
   })),
 );
 behaviorResiduals.push(

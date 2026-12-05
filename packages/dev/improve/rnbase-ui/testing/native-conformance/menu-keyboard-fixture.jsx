@@ -361,8 +361,8 @@ export function expectNoMenuFocus() {
   expect(current.focused).toBeUndefined();
 }
 
-export function menuRovingPosition(element) {
-  return observedElement(element).props["data-highlighted"] === undefined ? -1 : 0;
+export function isMenuHostHighlighted(element) {
+  return observedElement(element).props["data-highlighted"] !== undefined;
 }
 
 export function expectMenuKeyboardPayload(event) {

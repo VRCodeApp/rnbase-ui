@@ -103,14 +103,39 @@ const menuOpeningFocusCases = [
   `${focusManagement}focuses the first item when down arrow key opens the menu`,
   `${focusManagement}focuses the last item when up arrow key opens the menu`,
 ];
-const menuRovingCases = [
-  `${typeahead}changes the highlighted item`,
-  `${typeahead}skips natively disabled items in text navigation`,
-  `${typeahead}changes the highlighted item using text navigation on label prop`,
-  nonStringifiableTypeahead,
-  `${typeahead}navigate to options with diacritic characters`,
-  `${typeahead}navigate to next options that begin with diacritic characters`,
+const menuRovingCoverage = [
+  [
+    742,
+    `${typeahead}changes the highlighted item`,
+    "Typing c then d transfers input focus from Aa to Ca to Cd.",
+  ],
+  [
+    810,
+    `${typeahead}skips natively disabled items in text navigation`,
+    "Typing b transfers input focus from Apple to Blueberry. The rendered-disabled Banana stays disabled, unfocused, and unhighlighted.",
+  ],
+  [
+    847,
+    `${typeahead}changes the highlighted item using text navigation on label prop`,
+    "After the mouse opens Menu, b, b, b focus displayed items 2, 3, and 3 using their explicit labels Ba and Bb.",
+  ],
+  [
+    901,
+    nonStringifiableTypeahead,
+    "Typing b then c transfers input focus from Aa to Ba to Bc across the empty, nested, undefined, and null children.",
+  ],
+  [
+    937,
+    `${typeahead}navigate to options with diacritic characters`,
+    "Typing b then ą transfers input focus from Aa to Ba to Bą.",
+  ],
+  [
+    968,
+    `${typeahead}navigate to next options that begin with diacritic characters`,
+    "Typing ą transfers input focus from Aa to ąa.",
+  ],
 ];
+const menuRovingCases = menuRovingCoverage.map(([, title]) => title);
 const menuKeyboardCases = [
   ...menuHiddenNavigationCases,
   ...menuPointerHighlightCases,
@@ -646,7 +671,7 @@ function menuKeyboardEdits(source, _path, wanted) {
     [
       0,
       0,
-      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, menuRovingPosition, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n' +
+      'import { observeMenuHost, renderMenuKeyboard, expectMenuFocus, focusMenuHost, requestMenuHostFocus, blurMenuHost, pressMenuKeys, pressMenuPointer, releaseMenuTouch, pressOutsideMenu, hoverMenuPointer, moveMenuPointer, sendMenuPointer, menuCaret, selectMenuCaret, expectMenuKeyboardPayload, expectMenuCallbackHost, menuCallbackHost, dispatchMenuHostKey, isMenuHostHighlighted, waitMenuFrame } from "#menu-keyboard-fixture";\nimport { isHiddenFromAccessibility } from "@testing-library/react-native";\n' +
         frameControlImport,
     ],
   ];
@@ -1422,8 +1447,6 @@ function menuKeyboardEdits(source, _path, wanted) {
         );
       } else if (node.name.text === "value" && text(node.expression) === "input") {
         replace(node, "input.props.value");
-      } else if (node.name.text === "tabIndex" && menuRovingCases.includes(title)) {
-        replace(node, `menuRovingPosition(${text(node.expression)})`);
       } else if (
         node.name.text === "testid" &&
         ts.isPropertyAccessExpression(node.expression) &&
@@ -2184,9 +2207,14 @@ function menuKeyboardEdits(source, _path, wanted) {
         name === "expect.toHaveAttribute" &&
         arg?.text === "tabindex"
       ) {
+        const tabIndex = call.arguments[1].text;
+        if (tabIndex !== "0" && tabIndex !== "-1") {
+          throw new Error(`Unexpected tabindex assertion in ${title}`);
+        }
+        // The renderer checks the highlight. The mounted Android replay observes focus and Tab.
         replace(
           call,
-          `expect(menuRovingPosition(${text(call.expression.expression.arguments[0])})).toBe(${Number(call.arguments[1].text)})`,
+          `expect(isMenuHostHighlighted(${text(call.expression.expression.arguments[0])})).toBe(${tabIndex === "0"})`,
         );
       } else if (
         title === `${menuList}keeps virtual focus on the input without making the list tabbable` &&
@@ -2386,7 +2414,7 @@ module.exports = {
   menuInitialHighlightCases,
   initialScreenReader,
   initialTouch,
-  menuRovingCases,
+  menuRovingCoverage,
   menuOpeningFocusCases,
   menuListKeyboardCases,
   menuPositionerCases,
