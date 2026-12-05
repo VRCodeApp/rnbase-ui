@@ -2266,7 +2266,7 @@ const behaviorResiduals = [
   ...[
     [
       "applies custom normalization after built-in validation",
-      "Checks original filtered input before the custom normalizer and final output. The public component can invoke the normalizer on registration and controlled value updates, so the private single-call count remains unverified.",
+      "The packed native utility independently returns AB12CD and invokes its normalizer exactly once with ab12cd. Reordered and repeated-call controls preserve output but change the arguments or call count. The default public renderer covers filtering and output across the component lifecycle. See control-followup-observations.json.",
     ],
     [
       "leaves the value unchanged when removing an out-of-bounds index",

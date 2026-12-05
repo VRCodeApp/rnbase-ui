@@ -235,6 +235,8 @@ public class ChoiceLabelWindowTest {
             .put("nativeID", stringOrNull(view.getTag(R.id.view_tag_native_id)))
             .put("labelTag", stringOrNull(view.getTag(R.id.labelled_by)))
             .put("nameTag", stringOrNull(view.getTag(R.id.accessibility_label)))
+            .put("hintTag", stringOrNull(view.getTag(R.id.accessibility_hint)))
+            .put("tooltip", stringOrNull(node.getTooltipText()))
             .put("className", stringOrNull(node.getClassName())).put("checkable", node.isCheckable())
             .put("label", label == null ? JSONObject.NULL : identity(label)));
       }

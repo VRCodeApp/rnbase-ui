@@ -1,0 +1,278 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "df5566ac8dc91b1a0f4d105ef3270132a008189f",
+  "archivesSHA256": {
+    "react": "f77a301fee8d2ba4086baf175de777c831fbea713beeaef549d0b46d83d03c14",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "otp39": {
+    "archiveMember": "package/dist/native/otp-field/utils/otp.js",
+    "memberSHA256": "b3f8ee1ae1c043fcd09090e77385f9f32b7f8183f03aef21a4abd43a78494127",
+    "archived": {
+      "value": "AB12CD",
+      "calls": ["ab12cd"]
+    },
+    "controls": [
+      {
+        "id": "before-built-in-validation",
+        "value": "AB12CD",
+        "calls": ["ab-12cd!"]
+      },
+      {
+        "id": "duplicate-callback",
+        "value": "AB12CD",
+        "calls": ["ab12cd", "ab12cd"]
+      }
+    ]
+  },
+  "radioGroup1548": {
+    "original": {
+      "surface": {
+        "tag": 18,
+        "nodeId": "-4294967288",
+        "nativeID": null,
+        "className": "android.view.ViewGroup",
+        "text": null,
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "group": {
+        "tag": 14,
+        "nodeId": "-4294967286",
+        "nativeID": null,
+        "className": "android.view.View",
+        "text": null,
+        "description": "Group description",
+        "hintTag": "Group description",
+        "tooltip": "Group description"
+      },
+      "group-description": {
+        "tag": 4,
+        "nodeId": "-4294967285",
+        "nativeID": "base-ui-_r_5_",
+        "className": "android.widget.TextView",
+        "text": "Group description",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio": {
+        "tag": 10,
+        "nodeId": "-4294967282",
+        "nativeID": "base-ui-_r_6_",
+        "className": "android.widget.RadioButton",
+        "text": null,
+        "description": "Fuji",
+        "hintTag": "Group description",
+        "tooltip": "Group description"
+      }
+    },
+    "withTargets": {
+      "surface": {
+        "tag": 18,
+        "nodeId": "-4294967288",
+        "nativeID": null,
+        "className": "android.view.ViewGroup",
+        "text": null,
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "external-description": {
+        "tag": 22,
+        "nodeId": "-4294967281",
+        "nativeID": "external-description",
+        "className": "android.widget.TextView",
+        "text": "External group text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio-description": {
+        "tag": 26,
+        "nodeId": "-4294967280",
+        "nativeID": "radio-description",
+        "className": "android.widget.TextView",
+        "text": "External radio text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "group": {
+        "tag": 14,
+        "nodeId": "-4294967286",
+        "nativeID": null,
+        "className": "android.view.View",
+        "text": null,
+        "description": "Group description",
+        "hintTag": "Group description",
+        "tooltip": "Group description"
+      },
+      "group-description": {
+        "tag": 4,
+        "nodeId": "-4294967285",
+        "nativeID": "base-ui-_r_5_",
+        "className": "android.widget.TextView",
+        "text": "Group description",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio": {
+        "tag": 10,
+        "nodeId": "-4294967282",
+        "nativeID": "base-ui-_r_6_",
+        "className": "android.widget.RadioButton",
+        "text": null,
+        "description": "Fuji",
+        "hintTag": "Group description",
+        "tooltip": "Group description"
+      }
+    },
+    "updated": {
+      "surface": {
+        "tag": 18,
+        "nodeId": "-4294967288",
+        "nativeID": null,
+        "className": "android.view.ViewGroup",
+        "text": null,
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "external-description": {
+        "tag": 22,
+        "nodeId": "-4294967281",
+        "nativeID": "external-description",
+        "className": "android.widget.TextView",
+        "text": "External group text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio-description": {
+        "tag": 26,
+        "nodeId": "-4294967280",
+        "nativeID": "radio-description",
+        "className": "android.widget.TextView",
+        "text": "External radio text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "group": {
+        "tag": 14,
+        "nodeId": "-4294967286",
+        "nativeID": null,
+        "className": "android.view.View",
+        "text": null,
+        "description": "Updated description",
+        "hintTag": "Updated description",
+        "tooltip": "Updated description"
+      },
+      "group-description": {
+        "tag": 4,
+        "nodeId": "-4294967285",
+        "nativeID": "base-ui-_r_5_",
+        "className": "android.widget.TextView",
+        "text": "Updated description",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio": {
+        "tag": 10,
+        "nodeId": "-4294967282",
+        "nativeID": "base-ui-_r_6_",
+        "className": "android.widget.RadioButton",
+        "text": null,
+        "description": "Fuji",
+        "hintTag": "Updated description",
+        "tooltip": "Updated description"
+      }
+    },
+    "removed": {
+      "surface": {
+        "tag": 18,
+        "nodeId": "-4294967288",
+        "nativeID": null,
+        "className": "android.view.ViewGroup",
+        "text": null,
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "external-description": {
+        "tag": 22,
+        "nodeId": "-4294967281",
+        "nativeID": "external-description",
+        "className": "android.widget.TextView",
+        "text": "External group text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio-description": {
+        "tag": 26,
+        "nodeId": "-4294967280",
+        "nativeID": "radio-description",
+        "className": "android.widget.TextView",
+        "text": "External radio text",
+        "description": null,
+        "hintTag": null,
+        "tooltip": null
+      },
+      "group": {
+        "tag": 14,
+        "nodeId": "-4294967286",
+        "nativeID": null,
+        "className": "android.view.View",
+        "text": null,
+        "description": "",
+        "hintTag": null,
+        "tooltip": null
+      },
+      "radio": {
+        "tag": 10,
+        "nodeId": "-4294967282",
+        "nativeID": "base-ui-_r_6_",
+        "className": "android.widget.RadioButton",
+        "text": null,
+        "description": "Fuji",
+        "hintTag": null,
+        "tooltip": null
+      }
+    }
+  },
+  "slider146": {
+    "mounted": {
+      "tags": [2, 4],
+      "measuredTrack": [0, 0, 100, 20],
+      "initial": [20, 40],
+      "observed": [
+        {
+          "x": 99,
+          "index": 1,
+          "hit": "control",
+          "value": [20, 24]
+        },
+        {
+          "x": 1,
+          "index": 0,
+          "hit": "control",
+          "value": [24, 40]
+        }
+      ]
+    },
+    "scopedTest": {
+      "title": "<Slider.Root /> › should not break when initial value is out of range",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 146,
+      "coverage": "portable",
+      "status": "passed"
+    },
+    "totalAndroidMotions": 116,
+    "mountedSuitePassed": 15
+  }
+}

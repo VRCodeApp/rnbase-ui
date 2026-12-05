@@ -16,8 +16,10 @@ const {
   testName,
   upstreamReact,
 } = require("#upstream");
-const file = "src/slider/control/SliderControl.test.tsx";
-const lines = [258, 285, 353, 387, 425, 452, 493, 558, 619];
+const sources = [
+  ["src/slider/control/SliderControl.test.tsx", [258, 285, 353, 387, 425, 452, 493, 558, 619]],
+  ["src/slider/root/SliderRoot.test.tsx", [146]],
+];
 
 const args = process.argv.slice(2);
 assert.equal(
@@ -42,26 +44,24 @@ function child(command, args, options) {
 }
 
 function pinnedCases() {
-  const source = readSource(join(upstreamReact, file));
   const cases = new Map();
-  for (const node of findAll(source, isTest)) {
-    const line = lineOf(node, source);
-    if (!lines.includes(line)) continue;
-    const title = testName(node);
-    const table = callName(node.expression)?.endsWith(".each")
-      ? arrayLiteralOf(node.expression.arguments[0], source)
-      : null;
-    for (const name of table
-      ? table.elements.map((row) => title.replace("%s", row.text))
-      : [title]) {
-      cases.set(name, { file, line, coverage: line === 452 ? "terminal-phase" : "portable" });
+  for (const [file, lines] of sources) {
+    const source = readSource(join(upstreamReact, file));
+    for (const node of findAll(source, isTest)) {
+      const line = lineOf(node, source);
+      if (!lines.includes(line)) continue;
+      const title = testName(node);
+      const table = callName(node.expression)?.endsWith(".each")
+        ? arrayLiteralOf(node.expression.arguments[0], source)
+        : null;
+      for (const name of table
+        ? table.elements.map((row) => title.replace("%s", row.text))
+        : [title]) {
+        cases.set(name, { file, line, coverage: line === 452 ? "terminal-phase" : "portable" });
+      }
     }
   }
-  assert.equal(
-    cases.size,
-    12,
-    "The pinned Slider.Control gesture titles or parameter rows changed",
-  );
+  assert.equal(cases.size, 13, "The pinned Slider gesture titles or parameter rows changed");
   return cases;
 }
 

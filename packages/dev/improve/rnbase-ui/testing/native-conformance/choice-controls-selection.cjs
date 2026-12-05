@@ -293,7 +293,7 @@ const originalCases = [
       "Field › Field.Label › associates explicitly",
       [
         "Field › Field.Description › links the group and individual radios",
-        "The native group and radio host retain the merged description IDs and expose the Field.Description text as an accessibility hint. External ID interpretation and OS accessibility announcements remain platform-specific.",
+        "The renderer preserves both ordered description ID strings. On mounted Android API 35 both nodes expose the Field.Description text as a tooltip and update and clear it on the same hosts. Fabric drops aria-describedby and the stock native hosts do not resolve arbitrary native-ID description targets. Installed accessibility delivery and the literal HTML attributes remain open. See control-followup-observations.json.",
       ],
     ],
   ],
@@ -665,6 +665,9 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  "choice-label-window.native.test.tsx": {
+    "Android RadioGroup descriptions project the shared Field.Description as a native tooltip": 1,
+  },
   [field]: {
     "<CheckboxGroup /> › keeps a required checkbox in its source group when a different Form hosts the popup": 1,
     "Hosted native choices › applies changes to %s disabled state across a popup destination": 3,

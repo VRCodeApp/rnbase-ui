@@ -580,7 +580,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [path(root, "should not break when initial value is out of range")],
-    "At x=100 the measured native control correctly selects the upper thumb, moving to [20, 24]. Selecting the lower thumb at x=0 exercises the original [24, 40] result and preserves clamping of both external values.",
+    "Stock Android touch input on a measured 100-point track preserves two original thumb tags and clamps [19, 41] to [20, 40]. A right-side drag moves the upper thumb to [20, 24] and the mirrored left-side drag produces the original [24, 40]. The browser mocks just the control rectangle and still reads its DOM thumb midpoints. Installed Fabric touch delivery remains open. See control-followup-observations.json.",
   ),
   ...residual(
     rootPath,

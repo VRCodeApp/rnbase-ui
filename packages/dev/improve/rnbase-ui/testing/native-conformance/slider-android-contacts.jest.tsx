@@ -40,10 +40,16 @@ type Props = NonNullable<Node["props"]> & {
   accessibilityValue?: { now?: number };
 };
 const find = (id: string) => fabric.find(surface, id)!;
+let rangeBounds: { min: number; max: number } | undefined;
 function rectFor(node: Node): Rect {
   const id = node.props?.testID ?? "";
   const value = (node.props as Props | null)?.accessibilityValue?.now;
-  if (id.startsWith("thumb-") && value !== undefined) return [value - 5, 5, 10, 10];
+  if (id.startsWith("thumb-") && value !== undefined) {
+    const center = rangeBounds
+      ? ((value - rangeBounds.min) / (rangeBounds.max - rangeBounds.min)) * controlRect[2]
+      : value;
+    return [center - 5, 5, 10, 10];
+  }
   return rects[id] ?? scene;
 }
 
@@ -159,11 +165,12 @@ async function mount(
     resize,
     child,
     noThumb = false,
-  }: { resize?: "shrink" | "grow"; child?: boolean; noThumb?: boolean } = {},
+    outOfRange = false,
+  }: { resize?: "shrink" | "grow"; child?: boolean; noThumb?: boolean; outOfRange?: boolean } = {},
 ) {
   const change = jest.fn();
   const commit = jest.fn();
-  const start = resize === "shrink" ? [10, 20, 30] : [10, 20];
+  const start = outOfRange ? [19, 41] : resize === "shrink" ? [10, 20, 30] : [10, 20];
   const end = resize === "shrink" ? [10, 20] : [10, 20, 30];
   function Fixture({ disabled }: { disabled: boolean }) {
     const [range, setRange] = React.useState(start);
@@ -172,8 +179,10 @@ async function mount(
         <Slider.Root<number | number[]>
           testID="slider"
           disabled={disabled}
-          defaultValue={resize ? undefined : 20}
-          value={resize ? range : undefined}
+          defaultValue={resize || outOfRange ? undefined : 20}
+          value={resize || outOfRange ? range : undefined}
+          min={rangeBounds?.min}
+          max={rangeBounds?.max}
           onValueChange={(value, details) => {
             change(value, details);
             if (resize === "grow") setRange(value as number[]);
@@ -186,7 +195,7 @@ async function mount(
           >
             {child && <Text testID="track-text">Track</Text>}
             {!noThumb &&
-              (resize ? range : [20]).map((_, index) => (
+              (resize || outOfRange ? range : [20]).map((_, index) => (
                 <Slider.Thumb
                   key={index}
                   index={index}
@@ -209,6 +218,7 @@ async function mount(
       </View>
     );
   }
+  rangeBounds = outOfRange ? { min: 20, max: 40 } : undefined;
   pointerEvents = enabled;
   const render = (disabled: boolean) =>
     React.act(async () =>
@@ -259,10 +269,44 @@ async function clearSurface() {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
   retainedNodes.clear();
+  rangeBounds = undefined;
 }
 
 afterEach(clearSurface);
 afterAll(() => write("request-" + request, { done: true }));
+
+describe("<Slider.Root />", () => {
+  it("should not break when initial value is out of range", async () => {
+    const slider = await mount(false, { outOfRange: true });
+    expect(slider.values()).toEqual([20, 40]);
+    const tags = slider.tags();
+    expect(new Set(tags).size).toBe(2);
+
+    const observed = [];
+    for (const [x, index, value] of [
+      [99, 1, [20, 24]],
+      [1, 0, [24, 40]],
+    ] as const) {
+      slider.change.mockClear();
+      slider.commit.mockClear();
+      const start = await motion("down", [contact(x, 1, 2)]);
+      expect(start.hit).toBe("control");
+      touches(start.events, "Start", [1], [1]);
+      await motion("move", [contact(20, 1, 2)]);
+      expect(slider.change).toHaveBeenLastCalledWith(
+        value,
+        expect.objectContaining({ reason: "drag", activeThumbIndex: index }),
+      );
+      await motion("up", [contact(20, 1, 2)]);
+      expect(slider.commit).toHaveBeenCalledTimes(1);
+      expect(slider.commit).toHaveBeenLastCalledWith(value, expect.anything());
+      expect(slider.tags()).toEqual(tags);
+      expect(slider.values()).toEqual([20, 40]);
+      observed.push({ x, index, hit: start.hit, value: slider.change.mock.lastCall?.[0] });
+    }
+    write("out-of-range", { tags, measuredTrack: controlRect, initial: slider.values(), observed });
+  });
+});
 
 describe("<Slider.Control />", () => {
   describe("cancelled gestures", () => {

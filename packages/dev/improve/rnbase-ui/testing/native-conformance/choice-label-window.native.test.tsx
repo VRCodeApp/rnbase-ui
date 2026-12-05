@@ -53,6 +53,8 @@ type Reading = {
   nativeID: string | null;
   labelTag: string | null;
   nameTag: string | null;
+  hintTag: string | null;
+  tooltip: string | null;
   description: string | null;
   text: string | null;
   visible: boolean;
@@ -65,6 +67,7 @@ const props = [
   "nativeID",
   "testID",
   "accessibilityLabel",
+  "accessibilityHint",
   "accessibilityLabelledBy",
   "accessibilityRole",
   "accessibilityState",
@@ -187,6 +190,38 @@ function DeclaredOrder({ order }: { order: string }) {
   );
 }
 
+function DescribedRadio({
+  message,
+  withExternalText,
+}: {
+  message?: string;
+  withExternalText?: boolean;
+}) {
+  return (
+    <View testID="surface">
+      {withExternalText && (
+        <>
+          <Text nativeID="external-description" testID="external-description">
+            External group text
+          </Text>
+          <Text nativeID="radio-description" testID="radio-description">
+            External radio text
+          </Text>
+        </>
+      )}
+      <Field.Root name="apple">
+        <RadioGroup testID="group" defaultValue={[]} aria-describedby="external-description">
+          {message && <Field.Description testID="group-description">{message}</Field.Description>}
+          <Field.Item>
+            <Field.Label>Fuji</Field.Label>
+            <Radio.Root testID="radio" value="fuji-apple" aria-describedby="radio-description" />
+          </Field.Item>
+        </RadioGroup>
+      </Field.Root>
+    </View>
+  );
+}
+
 const roles = {
   checkbox: "android.widget.CheckBox",
   radio: "android.widget.RadioButton",
@@ -229,6 +264,7 @@ const cases = [
   ...choices.map((choice) => `${choice}-initial`),
   ...choices.map((choice) => `${choice}-retarget`),
   "declared-order",
+  "radio-description-1548",
 ];
 const enabled = cases.filter((name) => filter.test(name));
 beforeAll(() => {
@@ -239,8 +275,12 @@ afterEach(async () => {
   fabric.reset();
 });
 
-function platformTest(id: string, run: () => Promise<void>) {
-  (exchange && enabled.includes(id) ? test : test.skip)(`Android choice labels — ${id}`, run);
+function platformTest(
+  id: string,
+  run: () => Promise<void>,
+  title = `Android choice labels — ${id}`,
+) {
+  (exchange && enabled.includes(id) ? test : test.skip)(title, run);
 }
 
 platformTest("group-959", async () => {
@@ -324,3 +364,74 @@ platformTest("declared-order", async () => {
     label: null,
   });
 });
+
+platformTest(
+  "radio-description-1548",
+  async () => {
+    async function descriptionFrame(name: string, message?: string, withExternalText = false) {
+      const state = await frame(
+        name,
+        <DescribedRadio message={message} withExternalText={withExternalText} />,
+      );
+      const description = fabric.find(surface, "group-description");
+      const id = description?.props?.nativeID;
+      if (message) {
+        expect(id).toEqual(expect.stringMatching(/\S/));
+        expect(textOf(description!)).toBe(message);
+      } else expect(description).toBeUndefined();
+      expect(fabric.find(surface, "group")?.props).not.toHaveProperty("aria-describedby");
+      expect(fabric.find(surface, "radio")?.props).not.toHaveProperty("aria-describedby");
+      return state;
+    }
+    const { original, withTargets, updated, removed } = await readReplay("radio-description-1548", [
+      await descriptionFrame("original", "Group description"),
+      await descriptionFrame("withTargets", "Group description", true),
+      await descriptionFrame("updated", "Updated description", true),
+      await descriptionFrame("removed", undefined, true),
+    ]);
+    expect(withTargets!["external-description"]).toMatchObject({
+      nativeID: "external-description",
+      text: "External group text",
+    });
+    expect(withTargets!["radio-description"]).toMatchObject({
+      nativeID: "radio-description",
+      text: "External radio text",
+    });
+    expect(updated!["group-description"]).toMatchObject({
+      nativeID: original!["group-description"]!.nativeID,
+      text: "Updated description",
+    });
+    expect(removed!["group-description"]).toBeUndefined();
+    for (const id of ["group", "radio"]) {
+      const { tag, nodeId } = original![id]!;
+      expect(original![id]).toMatchObject({
+        hintTag: "Group description",
+        tooltip: "Group description",
+      });
+      expect(withTargets![id]).toMatchObject({
+        tag,
+        nodeId,
+        hintTag: "Group description",
+        tooltip: "Group description",
+      });
+      expect(updated![id]).toMatchObject({
+        tag,
+        nodeId,
+        hintTag: "Updated description",
+        tooltip: "Updated description",
+      });
+      expect(removed![id]).toMatchObject({ tag, nodeId, hintTag: null, tooltip: null });
+    }
+    expect(original!.radio).toMatchObject({
+      description: "Fuji",
+      className: roles.radio,
+      checkable: true,
+    });
+    expect(removed!.radio).toMatchObject({
+      description: "Fuji",
+      className: roles.radio,
+      checkable: true,
+    });
+  },
+  "Android RadioGroup descriptions project the shared Field.Description as a native tooltip",
+);
