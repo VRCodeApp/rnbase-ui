@@ -83,7 +83,7 @@ afterEach(async () => {
   fabric.dispatchCommand.mockClear();
 });
 
-type Route = "click" | "ltr" | "rtl" | "tab-ltr" | "tab-rtl";
+type Route = "click" | "ltr" | "rtl" | "tab-ltr" | "tab-rtl" | "tab-readonly";
 
 function keySequence(route: Route) {
   const rtl = route.endsWith("rtl");
@@ -153,6 +153,7 @@ async function run(route: Route, generic = false) {
           <RadioGroup
             testID="group"
             defaultValue={route === "click" ? "a" : undefined}
+            readOnly={route === "tab-readonly"}
             onValueChange={change}
           >
             {ids.map((id) => (
@@ -174,6 +175,8 @@ async function run(route: Route, generic = false) {
     ),
   );
   const initial = ids.map(radioRegistration);
+  const checked = () => ids.map((id) => radioRegistration(id).checked);
+  const readOnly = route === "tab-readonly";
   const exclusions = () =>
     ids
       .filter((id) => (host(scopeID(id)).props as { skipKeyboardTab?: boolean }).skipKeyboardTab)
@@ -209,12 +212,16 @@ async function run(route: Route, generic = false) {
     path && process.env.RNBASE_RADIO_ARROW_PHASE === "verify"
       ? JSON.parse(readFileSync(path, "utf8"))
       : undefined;
+  if (recorded) {
+    expect(recorded.entry).toBe(first);
+    expect(recorded.initialChecked).toEqual(initial.map((item) => item.checked));
+  }
   const steps = [];
   let source = "a";
   for (const [index, [key, destination]] of keySequence(route).entries()) {
     const from = host(source).tag;
     const to = host(destination).tag;
-    const row = recorded?.[index];
+    const row = recorded?.steps[index];
     if (key === "Tab" || key === "Shift+Tab") {
       const focusedTag = row?.focusedAfter ?? to;
       expect(focusedTag).toBe(to);
@@ -223,9 +230,10 @@ async function run(route: Route, generic = false) {
       expect(change.mock.calls.map(([value]) => value)).toEqual(values);
       if (ids.includes(destination)) {
         expect(focus).toHaveBeenLastCalledWith(destination, expect.anything());
-        expect(host(destination).props).toHaveProperty("accessibilityState.checked", true);
+        expect(host(destination).props).toHaveProperty("accessibilityState.checked", !readOnly);
       }
-      verifyTabStop(values[values.length - 1]!);
+      verifyTabStop(ids.includes(destination) ? destination : source);
+      if (row) expect(row.checked).toEqual(checked());
       steps.push({ key, from, to, excluded: exclusions() });
       source = destination;
       continue;
@@ -258,10 +266,11 @@ async function run(route: Route, generic = false) {
     expect(focusedTag).toBe(host(destination).tag);
     await fabric.dispatch(root, source, "topBlur");
     await fabric.dispatch(root, destination, "topFocus", { target: focusedTag });
-    expect(host(destination).props).toHaveProperty("accessibilityState.checked", true);
+    expect(host(destination).props).toHaveProperty("accessibilityState.checked", !readOnly);
     expect(host(source).props).toHaveProperty("accessibilityState.checked", false);
     if (tabRoute) verifyTabStop(destination);
-    values.push(destination);
+    if (!readOnly) values.push(destination);
+    if (row) expect(row.checked).toEqual(checked());
     expect(change.mock.calls.map(([value]) => value)).toEqual(values);
     expect(focus).toHaveBeenLastCalledWith(destination, expect.anything());
     if (generic)
@@ -279,10 +288,12 @@ async function run(route: Route, generic = false) {
       to,
       excluded: exclusions(),
       shiftKey,
+      checked: checked(),
       commands: commands.map(([scope, name, args]) => ({ scope: scope.tag, name, args })),
     });
     source = destination;
   }
+  expect(ids.map((id) => host(id).tag)).toEqual(initial.map((item) => item.tag));
   if (directory && !recorded)
     writeFileSync(
       join(directory, sample + "-tree.json"),
@@ -560,6 +571,9 @@ describe("<RadioGroup />", () => {
 it("uses one selection per shifted arrow with generic Android key events enabled", () =>
   run("ltr", true));
 
+it("moves native focus through the RadioGroup without any selection when it is read-only", () =>
+  run("tab-readonly"));
+
 describe("<RadioGroup /> › should manage arrow key navigation", () => {
   describe.each([{ direction: "ltr" }, { direction: "rtl" }] as const)(
     "direction: $direction",
@@ -630,6 +644,8 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
       expectEmpty();
       const stops = recorded ? recorded.focused : [first.tag, outside.tag, first.tag];
       expect(stops).toEqual([first.tag, outside.tag, first.tag]);
+      if (recorded)
+        expect(recorded.checked).toEqual(Array.from({ length: 4 }, () => [false, false]));
       await fabric.dispatch(root, "a", "topBlur");
       await fabric.dispatch(root, "after", "topFocus", { target: stops[1] });
       expectEmpty();
@@ -637,6 +653,11 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
       await fabric.dispatch(root, "a", "topFocus", { target: stops[2] });
       expectEmpty();
       expect(focus.mock.calls).toEqual([["a"], ["after"], ["a"]]);
+      expect([host("a").tag, host("b").tag, host("after").tag]).toEqual([
+        first.tag,
+        second.tag,
+        outside.tag,
+      ]);
       if (directory && !recorded) {
         const initial = [first, second];
         writeFileSync(
@@ -655,14 +676,24 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
 
 it("updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it", async () => {
   const change = jest.fn();
+  const ids = ["a", "b", "c"] as const;
+  const directory = process.env.RNBASE_RADIO_ARROW_EXCHANGE;
+  const verifying = directory && process.env.RNBASE_RADIO_ARROW_PHASE === "verify";
+  const recorded = verifying
+    ? JSON.parse(readFileSync(join(directory, "removal-events.json"), "utf8"))
+    : undefined;
   function choices(showLast: boolean, override = false) {
     return React.act(async () =>
       fabric.renderer.render(
-        <RadioGroup value="b" testID="group" onValueChange={change}>
-          <Radio.Root value="a" testID="a" tabIndex={override ? 0 : undefined} />
-          <Radio.Root value="b" testID="b" tabIndex={override ? -1 : undefined} />
-          {showLast && <Radio.Root value="c" testID="c" />}
-        </RadioGroup>,
+        <View>
+          <Pressable testID="before" accessibilityRole="button" focusable />
+          <RadioGroup value="b" testID="group" onValueChange={change}>
+            <Radio.Root value="a" testID="a" tabIndex={override ? 0 : undefined} />
+            <Radio.Root value="b" testID="b" tabIndex={override ? -1 : undefined} />
+            {showLast && <Radio.Root value="c" testID="c" />}
+          </RadioGroup>
+          <Pressable testID="after" accessibilityRole="button" focusable />
+        </View>,
         root,
         null,
         true,
@@ -671,23 +702,97 @@ it("updates Android tab eligibility when a highlighted radio unmounts or the cal
   }
   const skipped = (id: string) =>
     (host(scopeID(id)).props as { skipKeyboardTab?: boolean }).skipKeyboardTab === true;
+  const exclusions = (remaining: readonly string[]) =>
+    remaining.filter(skipped).map((id) => host(id).tag);
   await choices(true);
-  expect(["a", "b", "c"].filter(skipped)).toEqual(["a", "c"]);
-  await fabric.dispatch(root, "b", "topFocus", { target: host("b").tag });
-  await fabric.dispatch(root, scopeID("b"), "topHardwareKey", {
+  const initial = ids.map(radioRegistration);
+  const [a, b, c] = initial.map(({ tag }) => tag);
+  const initialExcluded = exclusions(ids);
+  expect(initialExcluded).toEqual([a, c]);
+  expect(initial.map(({ checked }) => checked)).toEqual([false, true, false]);
+  if (recorded) {
+    expect(recorded.entry).toBe(b);
+    expect(recorded.initialChecked).toEqual([false, true, false]);
+  }
+  await fabric.dispatch(root, "b", "topFocus", { target: recorded?.entry ?? b });
+  const key = recorded?.steps[0];
+  const payload = key?.payload ?? {
     key: "ArrowDown",
-    focusedTag: host("b").tag,
+    focusedTag: b,
+    shiftKey: false,
     repeat: false,
-  });
+  };
+  expect(payload).toMatchObject({ key: "ArrowDown", focusedTag: b, shiftKey: false });
+  if (key) expect(key.eventTag).toBe(initial[1].scope);
+  fabric.dispatchCommand.mockClear();
+  await fabric.dispatch(root, scopeID("b"), "topHardwareKey", payload);
+  const commands = fabric.dispatchCommand.mock.calls
+    .filter(([, name]) => name === "focusMenuTarget")
+    .map(([node, name, args]) => ({ scope: node.tag, name, args }));
+  expect(commands).toEqual([{ scope: initial[2].scope, name: "focusMenuTarget", args: [c] }]);
+  if (key) {
+    expect(key.focusedAfter).toBe(c);
+    expect(key.checked).toEqual([false, true, false]);
+    expect(key.forwardCandidates).toEqual([c]);
+    expect(key.backwardCandidates).toEqual([c]);
+  }
+  await fabric.dispatch(root, "b", "topBlur", { target: b });
+  await fabric.dispatch(root, "c", "topFocus", { target: key?.focusedAfter ?? c });
   expect(change.mock.calls.map(([value]) => value)).toEqual(["c"]);
-  expect(["a", "b", "c"].filter(skipped)).toEqual(["a", "b"]);
-  expect(host("b").props).toHaveProperty("accessibilityState.checked", true);
+  const highlightedExcluded = exclusions(ids);
+  expect(highlightedExcluded).toEqual([a, b]);
+  const checked = ids.map((id) => radioRegistration(id).checked);
+  expect(checked).toEqual([false, true, false]);
+  const group = groupRegistration();
+  const before = {
+    tag: host("before").tag,
+    focusable: (host("before").props as ViewProps).focusable,
+  };
+  const after = { tag: host("after").tag, focusable: (host("after").props as ViewProps).focusable };
 
   await choices(false);
   expect(fabric.find(root, "c")).toBeUndefined();
-  expect(["a", "b"].filter(skipped)).toEqual(["a"]);
+  expect([host("a").tag, host("b").tag]).toEqual([a, b]);
+  const removedExcluded = exclusions(["a", "b"]);
+  expect(removedExcluded).toEqual([a]);
+  if (recorded) {
+    expect(recorded.removal.detached).toBe(c);
+    expect(recorded.removal.checked).toEqual([false, true]);
+    expect(recorded.removal.checkedAfterForward).toEqual([false, true]);
+    expect(recorded.removal.checkedAfterBackward).toEqual([false, true]);
+    expect(recorded.removal.fromBefore).toBe(b);
+    expect(recorded.removal.fromAfter).toBe(b);
+    expect(recorded.removal.forwardCandidates).toEqual([b]);
+    expect(recorded.removal.backwardCandidates).toEqual([b]);
+    await fabric.dispatch(root, "b", "topFocus", { target: recorded.removal.fromAfter });
+    expect(change.mock.calls.map(([value]) => value)).toEqual(["c"]);
+  }
   await choices(false, true);
   expect(["a", "b"].filter(skipped)).toEqual(["b"]);
   await choices(false);
   expect(["a", "b"].filter(skipped)).toEqual(["a"]);
+  if (directory && !verifying) {
+    writeFileSync(
+      join(directory, "removal-tree.json"),
+      JSON.stringify({
+        ...group,
+        initial,
+        initialExcluded,
+        before,
+        after,
+        steps: [
+          {
+            key: "ArrowDown",
+            from: b,
+            to: c,
+            checked,
+            shiftKey: false,
+            commands,
+            excluded: highlightedExcluded,
+          },
+        ],
+        removal: { removed: c, retained: [a, b], excluded: removedExcluded },
+      }),
+    );
+  }
 });

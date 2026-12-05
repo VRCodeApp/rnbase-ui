@@ -2,6 +2,7 @@ package com.rnbaseui.keyboard;
 
 import static com.rnbaseui.keyboard.AndroidMenuTabBridgeTest.EventBridge.events;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -55,6 +56,8 @@ public class RadioArrowKeyTest {
 
   @Test public void tabAndArrowsLtr() throws Exception { replay("tab-ltr"); }
   @Test public void tabAndArrowsRtl() throws Exception { replay("tab-rtl"); }
+  @Test public void tabAndArrowsWithoutSelection() throws Exception { replay("tab-readonly"); }
+  @Test public void removedHighlightedRadio() throws Exception { replay("removal"); }
 
   @Test public void ignoredMetaArrow() throws Exception { replay("ignored-metaKey"); }
   @Test public void ignoredControlArrow() throws Exception { replay("ignored-ctrlKey"); }
@@ -79,6 +82,12 @@ public class RadioArrowKeyTest {
     return new KeyEvent(time, time, KeyEvent.ACTION_DOWN, code, 0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
   }
 
+  private static void pressTab(View decor, boolean backward) {
+    KeyEvent tab = down(KeyEvent.KEYCODE_TAB, backward ? KeyEvent.META_SHIFT_ON : 0);
+    dispatch(decor, tab);
+    dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
+  }
+
   private static void applyExclusions(ReactViewGroup group, RnbaseHardwareKeyScopeManager manager,
       JSONArray radios, JSONArray excluded) throws Exception {
     Set<Integer> tags = new HashSet<>();
@@ -99,8 +108,8 @@ public class RadioArrowKeyTest {
     throw new AssertionError("Missing radio " + tag);
   }
 
-  private static JSONObject ignoredArrow(String route, View decor, View first, View outside, JSONObject registration)
-      throws Exception {
+  private static JSONObject ignoredArrow(String route, View decor, View first, View outside,
+      ReactViewGroup group, JSONArray radios) throws Exception {
     int modifier;
     switch (route) {
       case "ignored-metaKey": modifier = KeyEvent.META_META_ON; break;
@@ -110,6 +119,7 @@ public class RadioArrowKeyTest {
       default: throw new AssertionError(route);
     }
     var result = new JSONObject();
+    var checked = new JSONArray().put(readSelection(group, radios));
     events.clear();
     var arrow = down(KeyEvent.KEYCODE_DPAD_DOWN, modifier);
     dispatch(decor, arrow);
@@ -120,12 +130,13 @@ public class RadioArrowKeyTest {
     if (modifier == 0) {
       var event = events.get(0);
       assertEquals("topHardwareKey", event.getEventName());
-      assertEquals(registration.getInt("scope"), event.getViewTag());
+      assertEquals(radios.getJSONObject(0).getInt("scope"), event.getViewTag());
       var payload = event.internal_getEventData$ReactAndroid();
       assertEquals("ArrowDown", payload.getString("key"));
       assertEquals(first.getId(), payload.getInt("focusedTag"));
       result.put("eventTag", event.getViewTag()).put("payload", new JSONObject(payload.toHashMap()));
     }
+    checked.put(readSelection(group, radios));
     var focused = new JSONArray().put(decor.findFocus().getId());
     for (boolean backward : new boolean[] {false, true}) {
       var tab = down(KeyEvent.KEYCODE_TAB, backward ? KeyEvent.META_SHIFT_ON : 0);
@@ -135,8 +146,9 @@ public class RadioArrowKeyTest {
       dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
       assertSame(expected, decor.findFocus());
       focused.put(decor.findFocus().getId());
+      checked.put(readSelection(group, radios));
     }
-    return result.put("focused", focused);
+    return result.put("focused", focused).put("checked", checked).put("modifier", modifier);
   }
 
   private static JSONArray readSelection(ReactViewGroup group, JSONArray radios) throws Exception {
@@ -148,6 +160,57 @@ public class RadioArrowKeyTest {
       checked.put(node.isChecked());
     }
     return checked;
+  }
+
+  private static JSONArray sequentialRadios(ReactViewGroup group, int direction) {
+    var views = new ArrayList<View>();
+    group.addFocusables(views, direction, View.FOCUSABLES_ALL);
+    var tags = new JSONArray();
+    for (var view : views) tags.put(view.getId());
+    return tags;
+  }
+
+  private static JSONObject removeHighlighted(Activity activity, ReactViewGroup group,
+      RnbaseHardwareKeyScopeManager manager, JSONArray radios, JSONObject tree, View before,
+      View after) throws Exception {
+    View decor = activity.getWindow().getDecorView();
+    JSONObject removal = tree.getJSONObject("removal");
+    int removedTag = removal.getInt("removed");
+    JSONObject registration = radioByTag(radios, removedTag);
+    View removed = group.findViewById(removedTag);
+    assertSame("the original c has window focus before detaching", removed, decor.findFocus());
+    var retained = new JSONArray();
+    var retainedViews = new ArrayList<View>();
+    JSONArray retainedTags = removal.getJSONArray("retained");
+    for (int i = 0; i < retainedTags.length(); i++) {
+      int tag = retainedTags.getInt(i);
+      retained.put(radioByTag(radios, tag));
+      retainedViews.add(group.findViewById(tag));
+    }
+    group.removeView(removed);
+    group.removeView(group.findViewById(registration.getInt("scope")));
+    applyExclusions(group, manager, retained, removal.getJSONArray("excluded"));
+    shadowOf(Looper.getMainLooper()).idle();
+    assertFalse(removed.isAttachedToWindow());
+    for (var view : retainedViews) assertSame(view, group.findViewById(view.getId()));
+    View immediate = decor.findFocus();
+    var observation = new JSONObject().put("detached", removedTag)
+        .put("focusAfterRemoval", immediate == null ? View.NO_ID : immediate.getId())
+        .put("checked", readSelection(group, retained))
+        .put("forwardCandidates", sequentialRadios(group, View.FOCUS_FORWARD))
+        .put("backwardCandidates", sequentialRadios(group, View.FOCUS_BACKWARD));
+    assertTrue(before.requestFocusFromTouch());
+    pressTab(decor, false);
+    View forward = decor.findFocus();
+    assertSame(forward, activity.getWindow().getCurrentFocus());
+    observation.put("checkedAfterForward", readSelection(group, retained));
+    assertTrue(after.requestFocusFromTouch());
+    pressTab(decor, true);
+    View backward = decor.findFocus();
+    assertSame(backward, activity.getWindow().getCurrentFocus());
+    return observation.put("checkedAfterBackward", readSelection(group, retained))
+        .put("fromBefore", forward == null ? View.NO_ID : forward.getId())
+        .put("fromAfter", backward == null ? View.NO_ID : backward.getId());
   }
 
   private static void replay(String route) throws Exception {
@@ -226,9 +289,10 @@ public class RadioArrowKeyTest {
       applyExclusions(group, manager, radios, tree.getJSONArray("initialExcluded"));
       View decor = activity.getWindow().getDecorView();
       View first = root.findViewById(radios.getJSONObject(0).getInt("tag"));
+      View entryTarget = tree.has("removal")
+          ? root.findViewById(tree.getJSONArray("steps").getJSONObject(0).getInt("from")) : first;
       JSONArray[] transitions = {new JSONArray()};
       JSONArray entry = null;
-      JSONArray initialChecked = null;
       if (selection) {
         assertTrue(before.requestFocusFromTouch());
         decor.getViewTreeObserver().addOnGlobalFocusChangeListener((old, next) -> {
@@ -242,19 +306,19 @@ public class RadioArrowKeyTest {
         assertTrue(first.requestFocusFromTouch());
         assertSame(first, activity.getWindow().getCurrentFocus());
         entry = transitions[0];
-        initialChecked = readSelection(group, radios);
-      } else if (route.equals("click") || ignored) {
-        assertTrue(first.requestFocusFromTouch());
+      } else if (route.equals("click") || ignored || route.startsWith("tab-")) {
+        // The original ignored and directional-loop cases explicitly focus a before the arrow.
+        assertTrue(entryTarget.requestFocusFromTouch());
       } else {
         assertTrue(before.requestFocusFromTouch());
-        KeyEvent tab = down(KeyEvent.KEYCODE_TAB, 0);
-        dispatch(decor, tab);
-        dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
+        pressTab(decor, false);
       }
-      assertSame(first, decor.findFocus());
+      assertSame(entryTarget, decor.findFocus());
+      assertSame(entryTarget, activity.getWindow().getCurrentFocus());
+      JSONArray initialChecked = readSelection(group, radios);
       if (ignored) {
-        var result = ignoredArrow(route, decor, first, root.findViewById(tree.getJSONObject("after").getInt("tag")),
-            radios.getJSONObject(0));
+        var result = ignoredArrow(route, decor, first,
+            root.findViewById(tree.getJSONObject("after").getInt("tag")), group, radios);
         Files.writeString(directory.resolve(route + "-events.json"), result.toString());
         return;
       }
@@ -275,11 +339,12 @@ public class RadioArrowKeyTest {
         assertEquals(fromTag, decor.findFocus().getId());
         String name = step.getString("key");
         if (name.equals("Tab") || name.equals("Shift+Tab")) {
-          KeyEvent tab = down(KeyEvent.KEYCODE_TAB, name.equals("Shift+Tab") ? KeyEvent.META_SHIFT_ON : 0);
-          dispatch(decor, tab);
-          dispatch(decor, KeyEvent.changeAction(tab, KeyEvent.ACTION_UP));
-          assertEquals(name + " from " + fromTag, toTag, decor.findFocus().getId());
-          returned.put(new JSONObject().put("focusedAfter", decor.findFocus().getId()));
+          pressTab(decor, name.equals("Shift+Tab"));
+          View expected = root.findViewById(toTag);
+          assertSame(name + " from " + fromTag, expected, decor.findFocus());
+          assertSame(expected, activity.getWindow().getCurrentFocus());
+          returned.put(new JSONObject().put("focusedAfter", expected.getId())
+              .put("checked", readSelection(group, radios)));
           applyExclusions(group, manager, radios, step.getJSONArray("excluded"));
           continue;
         }
@@ -332,8 +397,8 @@ public class RadioArrowKeyTest {
           assertEquals(target, events.get(1).getViewTag());
           result.put("up", new JSONObject(events.get(1).internal_getEventData$ReactAndroid().toHashMap()));
         }
-        if (selection) {
-          result.put("focus", transitions[0]);
+        if (selection) result.put("focus", transitions[0]);
+        if (step.has("checked")) {
           JSONArray projected = step.getJSONArray("checked");
           for (int j = 0; j < radios.length(); j++) {
             var row = radios.getJSONObject(j);
@@ -343,9 +408,17 @@ public class RadioArrowKeyTest {
           }
           result.put("checked", readSelection(group, radios));
         }
+        if (tree.has("removal")) {
+          result.put("forwardCandidates", sequentialRadios(group, View.FOCUS_FORWARD))
+              .put("backwardCandidates", sequentialRadios(group, View.FOCUS_BACKWARD));
+        }
         returned.put(result);
       }
-      if (tree.has("after")) {
+      JSONObject removal = null;
+      if (tree.has("removal")) {
+        removal = removeHighlighted(activity, group, manager, radios, tree, before,
+            root.findViewById(tree.getJSONObject("after").getInt("tag")));
+      } else if (tree.has("after")) {
         var extra = views.createViewInstance(context);
         views.setFocusable(extra, true);
         group.addView(extra);
@@ -364,9 +437,9 @@ public class RadioArrowKeyTest {
           }
         }
       }
-      Object receipt = selection
-          ? new JSONObject().put("entry", entry).put("initialChecked", initialChecked).put("steps", returned)
-          : returned;
+      var receipt = new JSONObject().put("entry", selection ? entry : entryTarget.getId())
+          .put("initialChecked", initialChecked).put("steps", returned);
+      if (removal != null) receipt.put("removal", removal);
       Files.writeString(directory.resolve(route + "-events.json"), receipt.toString());
     }
   }

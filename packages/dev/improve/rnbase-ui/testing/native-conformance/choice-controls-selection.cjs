@@ -45,6 +45,13 @@ const namePriority =
   "The native fixture verifies explicit-name precedence over the actual Field.Label association, including render element labels. The paired wrapping HTML label row uses the browser's implicit label association.";
 const changingName =
   "The same committed iPhone Checkbox reflects each name transition through Field.Label. Packed renderer cases exercise both default and custom-rendered labels. Automatic association with an arbitrary HTML label remains browser coverage.";
+const radioTabReceipt = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "radio-hardware-arrows.native.test.tsx",
+  receipt: "android-focus-scope/radio-tab-navigation-observations.json",
+  scene,
+});
 const wrapped =
   "The native fixture preserves control press and label activation behavior through Field.Label. A wrapping or sibling HTML label and its native input lookup are browser-specific.";
 const groupValidity =
@@ -129,15 +136,18 @@ const originalCases = [
       ],
       [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
-        "A mounted Android window receives ArrowDown with Meta, Control or Alt, or with a disabled second radio. Tab leaves for the outside button and Shift+Tab returns to the first radio without selection in the paired Fabric replay. On the iPhone simulator, UIKit focus and the visible outline stayed on the first radio after both Tab directions. Installed Android delivery and physical keyboards remain open.",
+        "A mounted Android API 35 window receives ArrowDown with Meta, Control or Alt, or plain Down with the second radio disabled. Focus stays on the original a, leaves for Outside on Tab and returns to the same a on Shift+Tab. Both native checked states and Fabric value callbacks stay unchanged. On iPhone, UIKit focus stayed on a through the Tab sequence. Installed Android transport and physical keyboards remain open.",
+        "ignored-metaKey, ignored-ctrlKey, ignored-altKey, ignored-single",
       ],
       [
         "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
-        "The packed group and mounted Android Activity replay all nine arrow moves and four Tab transitions in LTR and RTL. Android returns to the remembered radio from either side. On the iPhone simulator with Full Keyboard Access on, UIKit kept focus on the preceding button after a focus request for the first radio. The iOS cycle and installed Android delivery remain open.",
+        "The mounted Android API 35 Activity verifies all nine arrow moves and four Tab transitions on the original stock View tags in LTR and RTL. Both tracks return to the remembered radio from either side. A read-only control traverses the same route with every radio unchecked. UIKit kept focus on the preceding button in the earlier iPhone replay. Installed Android transport and the iOS cycle remain open.",
+        "tab-ltr, tab-rtl",
       ],
       [
         "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
-        "The Android Activity receives Tab, then Shift+horizontal and Shift+Down. The packed group moves focus to the second and third stock radios in LTR and RTL. With iOS Full Keyboard Access enabled, UIKit reported the first radio focused after Tab and after both shifted arrows in LTR and RTL. All radios stayed unchecked. Installed Android keyboard delivery remains open.",
+        "The Android Activity delivers Tab, then Shift plus the direction-specific horizontal arrow and Shift+Down, focusing the original a, b and c in LTR and RTL. The recorded arrow payloads preserve Shift. With Full Keyboard Access enabled, the earlier iPhone replay left focus on a and all radios unchecked in both directions. Installed Android keyboard delivery remains open.",
+        "ltr, rtl",
       ],
     ],
   ],
@@ -250,7 +260,8 @@ const originalCases = [
       ],
       [
         "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
-        "With controlled value b, the packed Android registration moves its tab stop to c after ArrowDown, then restores b after c unmounts. OS focus at removal, iOS traversal and the HTML tabindex attributes remain open.",
+        "With controlled value b, Android initially Tabs to b, moves focus and the sole sequential candidate to c on ArrowDown, then restores b as the sole candidate and actual Tab destination from either side after c detaches. The original a and b survive, and b stays checked. Installed Android transport, iOS traversal and literal HTML tabindex remain open.",
+        "removal",
       ],
       [
         "sets tabIndex=0 to the correct element initially",
@@ -633,10 +644,17 @@ const behaviorResiduals = [];
 for (const [file, suite, testFile, rows] of originalCases) {
   const titles = ((dedicatedCases[file] ??= {})[testFile] ??= []);
   for (const row of rows) {
-    const [suffix, remaining] = typeof row === "string" ? [row] : row;
+    const [suffix, remaining, radioTabScene] = typeof row === "string" ? [row] : row;
     const title = suite + " › " + suffix;
     titles.push(title);
-    if (remaining) behaviorResiduals.push({ file: "src/" + file, title, remaining });
+    if (remaining) {
+      behaviorResiduals.push({
+        file: "src/" + file,
+        title,
+        remaining,
+        ...(radioTabScene && { platformEvidence: radioTabReceipt(radioTabScene) }),
+      });
+    }
   }
 }
 
@@ -658,6 +676,7 @@ const nativeContracts = {
   },
   "radio-hardware-arrows.native.test.tsx": {
     "uses one selection per shifted arrow with generic Android key events enabled": 1,
+    "moves native focus through the RadioGroup without any selection when it is read-only": 1,
     "updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it": 1,
     "<RadioGroup /> › preserves unchecked Field state during both arrows with %s": 2,
   },

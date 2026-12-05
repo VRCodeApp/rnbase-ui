@@ -1,0 +1,624 @@
+{
+  "upstream": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "gitBlob": "3bd917569ad6b785b003852b6df796b916e10559",
+    "path": "packages/react/src/radio-group/RadioGroup.test.tsx",
+    "cases": [
+      {
+        "lines": [819, 856],
+        "title": "<RadioGroup /> › should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
+        "variants": ["ignored-metaKey", "ignored-ctrlKey", "ignored-altKey", "ignored-single"]
+      },
+      {
+        "lines": [866, 938],
+        "title": "<RadioGroup /> › should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
+        "variants": ["tab-ltr", "tab-rtl"]
+      },
+      {
+        "lines": [941, 967],
+        "title": "<RadioGroup /> › should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
+        "variants": ["ltr", "rtl"]
+      },
+      {
+        "lines": [973, 998],
+        "title": "<RadioGroup /> › item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
+        "variants": ["removal"]
+      }
+    ]
+  },
+  "packageSource": "df5566ac8dc91b1a0f4d105ef3270132a008189f",
+  "scope": "Stock React Native 0.88.1 Android API 35 Activity with packed Fabric renderer and exchanged JNI events. Generic events are off except the generic LTR control.",
+  "archivesSHA256": {
+    "react": "f77a301fee8d2ba4086baf175de777c831fbea713beeaef549d0b46d83d03c14",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "noForwardFilterReact": "5d15bb3f9a2e46788b90147ae753b3106db0bebfdef7c341c23b16a1f00b5421"
+  },
+  "results": {
+    "upstreamVariants": 9,
+    "jvm": 16,
+    "fabric": 16,
+    "packedNeighbors": 397
+  },
+  "routes": {
+    "ignored-metaKey": {
+      "viewTags": {
+        "a": 168,
+        "b": 170
+      },
+      "after": 174,
+      "scopeTags": {
+        "a": 178,
+        "b": 180
+      },
+      "focused": [168, 174, 168],
+      "checked": [
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ],
+      "modifier": 65536
+    },
+    "ignored-ctrlKey": {
+      "viewTags": {
+        "a": 182,
+        "b": 184
+      },
+      "after": 188,
+      "scopeTags": {
+        "a": 192,
+        "b": 194
+      },
+      "focused": [182, 188, 182],
+      "checked": [
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ],
+      "modifier": 4096
+    },
+    "ignored-altKey": {
+      "viewTags": {
+        "a": 196,
+        "b": 198
+      },
+      "after": 202,
+      "scopeTags": {
+        "a": 206,
+        "b": 208
+      },
+      "focused": [196, 202, 196],
+      "checked": [
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ],
+      "modifier": 2
+    },
+    "ignored-single": {
+      "viewTags": {
+        "a": 210,
+        "b": 212
+      },
+      "after": 216,
+      "scopeTags": {
+        "a": 220,
+        "b": null
+      },
+      "eventTag": 220,
+      "payload": {
+        "shiftKey": false,
+        "focusedTag": 210,
+        "ctrlKey": false,
+        "repeat": false,
+        "metaKey": false,
+        "altKey": false,
+        "key": "ArrowDown"
+      },
+      "focused": [210, 216, 210],
+      "checked": [
+        [false, false],
+        [false, false],
+        [false, false],
+        [false, false]
+      ],
+      "modifier": 0
+    },
+    "tab-ltr": {
+      "viewTags": {
+        "a": 130,
+        "b": 132,
+        "c": 134
+      },
+      "before": 128,
+      "after": 138,
+      "scopeTags": {
+        "a": 142,
+        "b": 144,
+        "c": 146
+      },
+      "entry": 130,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowDown",
+          "from": 130,
+          "focused": 132,
+          "checked": [false, true, false],
+          "eventTag": 142,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 132,
+          "focused": 134,
+          "checked": [false, false, true],
+          "eventTag": 144,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 134,
+          "focused": 130,
+          "checked": [true, false, false],
+          "eventTag": 146,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 130,
+          "focused": 134,
+          "checked": [false, false, true],
+          "eventTag": 142,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 134,
+          "focused": 132,
+          "checked": [false, true, false],
+          "eventTag": 146,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 132,
+          "focused": 130,
+          "checked": [true, false, false],
+          "eventTag": 144,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowLeft",
+          "from": 130,
+          "focused": 134,
+          "checked": [false, false, true],
+          "eventTag": 142,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowRight",
+          "from": 134,
+          "focused": 130,
+          "checked": [true, false, false],
+          "eventTag": 146,
+          "modifierShift": false
+        },
+        {
+          "key": "Tab",
+          "from": 130,
+          "focused": 138,
+          "checked": [true, false, false]
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 138,
+          "focused": 130,
+          "checked": [true, false, false]
+        },
+        {
+          "key": "ArrowLeft",
+          "from": 130,
+          "focused": 134,
+          "checked": [false, false, true],
+          "eventTag": 142,
+          "modifierShift": false
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 134,
+          "focused": 128,
+          "checked": [false, false, true]
+        },
+        {
+          "key": "Tab",
+          "from": 128,
+          "focused": 134,
+          "checked": [false, false, true]
+        }
+      ]
+    },
+    "tab-rtl": {
+      "viewTags": {
+        "a": 150,
+        "b": 152,
+        "c": 154
+      },
+      "before": 148,
+      "after": 158,
+      "scopeTags": {
+        "a": 162,
+        "b": 164,
+        "c": 166
+      },
+      "entry": 150,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowDown",
+          "from": 150,
+          "focused": 152,
+          "checked": [false, true, false],
+          "eventTag": 162,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 152,
+          "focused": 154,
+          "checked": [false, false, true],
+          "eventTag": 164,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 154,
+          "focused": 150,
+          "checked": [true, false, false],
+          "eventTag": 166,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 150,
+          "focused": 154,
+          "checked": [false, false, true],
+          "eventTag": 162,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 154,
+          "focused": 152,
+          "checked": [false, true, false],
+          "eventTag": 166,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 152,
+          "focused": 150,
+          "checked": [true, false, false],
+          "eventTag": 164,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowRight",
+          "from": 150,
+          "focused": 154,
+          "checked": [false, false, true],
+          "eventTag": 162,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowLeft",
+          "from": 154,
+          "focused": 150,
+          "checked": [true, false, false],
+          "eventTag": 166,
+          "modifierShift": false
+        },
+        {
+          "key": "Tab",
+          "from": 150,
+          "focused": 158,
+          "checked": [true, false, false]
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 158,
+          "focused": 150,
+          "checked": [true, false, false]
+        },
+        {
+          "key": "ArrowRight",
+          "from": 150,
+          "focused": 154,
+          "checked": [false, false, true],
+          "eventTag": 162,
+          "modifierShift": false
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 154,
+          "focused": 148,
+          "checked": [false, false, true]
+        },
+        {
+          "key": "Tab",
+          "from": 148,
+          "focused": 154,
+          "checked": [false, false, true]
+        }
+      ]
+    },
+    "ltr": {
+      "viewTags": {
+        "a": 14,
+        "b": 16,
+        "c": 18
+      },
+      "scopeTags": {
+        "a": 24,
+        "b": 26,
+        "c": 28
+      },
+      "entry": 14,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowRight",
+          "from": 14,
+          "focused": 16,
+          "checked": [false, true, false],
+          "eventTag": 24,
+          "modifierShift": true
+        },
+        {
+          "key": "ArrowDown",
+          "from": 16,
+          "focused": 18,
+          "checked": [false, false, true],
+          "eventTag": 26,
+          "modifierShift": true
+        }
+      ]
+    },
+    "rtl": {
+      "viewTags": {
+        "a": 30,
+        "b": 32,
+        "c": 34
+      },
+      "scopeTags": {
+        "a": 40,
+        "b": 42,
+        "c": 44
+      },
+      "entry": 30,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowLeft",
+          "from": 30,
+          "focused": 32,
+          "checked": [false, true, false],
+          "eventTag": 40,
+          "modifierShift": true
+        },
+        {
+          "key": "ArrowDown",
+          "from": 32,
+          "focused": 34,
+          "checked": [false, false, true],
+          "eventTag": 42,
+          "modifierShift": true
+        }
+      ]
+    },
+    "removal": {
+      "viewTags": {
+        "a": 224,
+        "b": 226,
+        "c": 228
+      },
+      "before": 222,
+      "after": 232,
+      "scopeTags": {
+        "a": 236,
+        "b": 238,
+        "c": 240
+      },
+      "entry": 226,
+      "initialChecked": [false, true, false],
+      "steps": [
+        {
+          "key": "ArrowDown",
+          "from": 226,
+          "focused": 228,
+          "checked": [false, true, false],
+          "eventTag": 238,
+          "modifierShift": false,
+          "forwardCandidates": [228],
+          "backwardCandidates": [228]
+        }
+      ],
+      "removal": {
+        "detached": 228,
+        "focusAfterRemoval": 222,
+        "checked": [false, true],
+        "forwardCandidates": [226],
+        "backwardCandidates": [226],
+        "checkedAfterForward": [false, true],
+        "checkedAfterBackward": [false, true],
+        "fromBefore": 226,
+        "fromAfter": 226
+      }
+    },
+    "tab-readonly": {
+      "viewTags": {
+        "a": 110,
+        "b": 112,
+        "c": 114
+      },
+      "before": 108,
+      "after": 118,
+      "scopeTags": {
+        "a": 122,
+        "b": 124,
+        "c": 126
+      },
+      "entry": 110,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowDown",
+          "from": 110,
+          "focused": 112,
+          "checked": [false, false, false],
+          "eventTag": 122,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 112,
+          "focused": 114,
+          "checked": [false, false, false],
+          "eventTag": 124,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowDown",
+          "from": 114,
+          "focused": 110,
+          "checked": [false, false, false],
+          "eventTag": 126,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 110,
+          "focused": 114,
+          "checked": [false, false, false],
+          "eventTag": 122,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 114,
+          "focused": 112,
+          "checked": [false, false, false],
+          "eventTag": 126,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowUp",
+          "from": 112,
+          "focused": 110,
+          "checked": [false, false, false],
+          "eventTag": 124,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowLeft",
+          "from": 110,
+          "focused": 114,
+          "checked": [false, false, false],
+          "eventTag": 122,
+          "modifierShift": false
+        },
+        {
+          "key": "ArrowRight",
+          "from": 114,
+          "focused": 110,
+          "checked": [false, false, false],
+          "eventTag": 126,
+          "modifierShift": false
+        },
+        {
+          "key": "Tab",
+          "from": 110,
+          "focused": 118,
+          "checked": [false, false, false]
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 118,
+          "focused": 110,
+          "checked": [false, false, false]
+        },
+        {
+          "key": "ArrowLeft",
+          "from": 110,
+          "focused": 114,
+          "checked": [false, false, false],
+          "eventTag": 122,
+          "modifierShift": false
+        },
+        {
+          "key": "Shift+Tab",
+          "from": 114,
+          "focused": 108,
+          "checked": [false, false, false]
+        },
+        {
+          "key": "Tab",
+          "from": 108,
+          "focused": 114,
+          "checked": [false, false, false]
+        }
+      ]
+    },
+    "generic": {
+      "viewTags": {
+        "a": 92,
+        "b": 94,
+        "c": 96
+      },
+      "scopeTags": {
+        "a": 102,
+        "b": 104,
+        "c": 106
+      },
+      "entry": 92,
+      "initialChecked": [false, false, false],
+      "steps": [
+        {
+          "key": "ArrowRight",
+          "from": 92,
+          "focused": 94,
+          "checked": [false, true, false],
+          "eventTag": 92,
+          "modifierShift": true
+        },
+        {
+          "key": "ArrowDown",
+          "from": 94,
+          "focused": 96,
+          "checked": [false, false, true],
+          "eventTag": 94,
+          "modifierShift": true
+        }
+      ]
+    }
+  },
+  "noForwardFilterControl": {
+    "changedArchiveMembers": [
+      "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseRadioGroupManager.java"
+    ],
+    "removal": {
+      "detached": 228,
+      "focusAfterRemoval": 222,
+      "checked": [false, true],
+      "forwardCandidates": [224, 226],
+      "backwardCandidates": [226],
+      "checkedAfterForward": [false, true],
+      "checkedAfterBackward": [false, true],
+      "fromBefore": 224,
+      "fromAfter": 226
+    },
+    "firstFailedAssertion": "expect(recorded.removal.fromBefore).toBe(b)"
+  }
+}
