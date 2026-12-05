@@ -246,11 +246,17 @@ function behaviorRows(file, source) {
         (row.exactNativeTitles
           ? (row.nativeTitleVariants ?? [mapping.nativeTitle])
           : selection?.exactParameterTitles?.(node, title, source));
+      // Explicit renderer titles also resolve opaque upstream tables. For a readable
+      // table, keep the original registration count even when the renderer adapts it.
+      const parameterRows = row.parameterRows ?? parameterTitles?.length ?? null;
       return {
         ...row,
         status: "dedicated",
         ...mapping,
-        ...(parameterTitles ? { parameterRows: parameterTitles.length } : {}),
+        parameterRows,
+        ...(parameterTitles && parameterTitles.length !== parameterRows
+          ? { nativeParameterRows: parameterTitles.length }
+          : {}),
         ...(exactTitles ? { nativeTitleVariants: exactTitles, exactNativeTitles: true } : {}),
       };
     }
