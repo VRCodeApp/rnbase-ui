@@ -193,8 +193,14 @@ const callbacks = () => ({
   value: jest.fn(),
   open: jest.fn(),
   toolbarKey: jest.fn(),
-  listKey: jest.fn<void, [React.KeyboardEvent]>(),
-  popupKey: jest.fn<void, [React.KeyboardEvent]>(),
+  listKey: jest.fn<
+    void,
+    Parameters<NonNullable<React.ComponentProps<typeof Select.List>["onKeyDown"]>>
+  >(),
+  popupKey: jest.fn<
+    void,
+    Parameters<NonNullable<React.ComponentProps<typeof Select.Popup>["onKeyDown"]>>
+  >(),
   neighbor: jest.fn(),
   highlight: jest.fn(),
   validate: jest.fn(),
