@@ -54,6 +54,16 @@ The independently rebuilt parent and candidate React archives both have SHA-256 
 
 The closed-trigger control passes in every modified archive. Start the default-flags exchange using the same two commands below. Add `RNBASE_SELECT_FOCUS_DEFAULT_FLAGS=1` and `RNBASE_SELECT_FOCUS_FILTER='^root-42|^control-field'` to the renderer environment and `-PselectFocusDefaultFlags=true` to Gradle. The test asserts that generic key events and imperative view focus and events use React Native defaults. For the three controls, modify one module at a time and use that same resulting tarball for both the consumer and the Java test. Filter respectively for `^(root-42|control-field-closed-blur|control-field-veto-open)`, `^(root-42|control-field-popup-self|control-field-closed-blur)` and `^(root-42|control-field-veto-close|control-field-closed-blur)`.
 
+### Field replay after the Android list focus fallback
+
+On `14d88b42` the primary mouse press hits the trigger and opens Select once. Before the release settles, the PortalHost focuses the ScrollView and then Option 1. The original option still owns Window focus after a plain, descendant-first ScrollView focus request. The Field remains focused, untouched and valid, with zero validations and no value change. This covers line 4247 with and without Form in both key profiles. The original supplies a browser listbox as `relatedTarget`; Android sends a blur without that field.
+
+Line 4288 moves Window focus from Option 1 to the outside button. It reports one `focus-out` close request, validates once, and clears Field focus while marking it touched and invalid. A separate control directly focuses the ScrollView and observes the same departure from that host. The close veto keeps Select open without validating. When opening is vetoed, both opening requests are canceled and actual trigger blurs still validate.
+
+The two-option control dispatches native Down and Up to the focused option. The Select hardware scope reports the source on key down, and the original option hosts own focus 1 → 2 → 1 over the two releases. Highlight callbacks report `keyboard`, and intermediate focus changes neither select a value nor validate the Field. Select's stock hardware scope provides this route with generic events and imperative focus disabled. The opt-in profile exercises the same scripts with those flags enabled.
+
+The prior stock fixture expected the ScrollView to hold focus through an idle frame and expected arrows to change only the highlight. Ten cases failed their focus assertions on the current package pair while the Field state and callbacks matched. Disabling the existing Select item focus fallback in a single packed module reproduces the older physical focus route. The corrected exchange checks Android's focus timeline, rejected commands and committed host identity in both profiles. The ordinary exact title bindings remain on `select-focus-routing.native.test.tsx`. Installed Fabric delivery, physical input, iOS and the browser's DOM focus and event fields remain outside this exchange.
+
 ## Focus returns to the selected option on reopening
 
 The original at Select.Item line 493 activates the trigger, selects the third option with the mouse, activates the trigger again, and checks focus. In the mounted Android API 35 window, Android's stock trigger click emitted one Fabric click on each opening. A primary mouse release on `three` selected it exactly once. When the popup reopened, the window reported focus on `three` and the public option reported selected. Opening both times with mouse presses or Enter produced the same result. All three sequences passed with React Native's default flags and with generic key events and imperative focus enabled. [Pinned test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/item/SelectItem.test.tsx#L493) · [Fabric and Android exchange](../select-focus-window.native.test.tsx)
@@ -133,4 +143,4 @@ gradle --offline -p "$fixture/android-focus-scope" test \
   -ProbolectricSdk="$robolectric_sdk"
 ```
 
-Set `RNBASE_SELECT_FOCUS_FILTER` to a case ID pattern for a smaller run. `RNBASE_SELECT_FOCUS_ASSERT_ORIGINALS=1` requires every remaining window assertion to pass. The default checks the recorded residuals as well as the passing assertions. The pristine archive fails Popup 1734 in either mode.
+Set `RNBASE_SELECT_FOCUS_FILTER` to a case ID pattern for a smaller run. The pristine archive fails Popup 1734 in either mode.

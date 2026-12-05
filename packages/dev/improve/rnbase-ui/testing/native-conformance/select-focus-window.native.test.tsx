@@ -236,13 +236,10 @@ const cases = [
     "<Select.Root /> › prop: disabled › updates the disabled state when the disabled prop changes",
   ],
   ["root-3202", "<Select.Root /> › prop: readOnly › sets the readOnly state"],
-  ...fieldCases.flatMap(([id, title]) =>
-    defaultFlags
-      ? [[id, title] as const, [`${id}-form`, `${title} with Form`] as const]
-      : id.startsWith("root-")
-        ? [[id, title] as const]
-        : [],
-  ),
+  ...fieldCases.flatMap(([id, title]) => [
+    [id, title] as const,
+    [`${id}-form`, `${title} with Form`] as const,
+  ]),
   ["root-4399", "<Select.Root /> › Field › prop: validateMode=onSubmit"],
   ["root-4447", "<Select.Root /> › Field › prop: validationMode=onChange"],
   ["root-4533", "<Select.Root /> › Field › prop: validationMode=onBlur"],
@@ -681,7 +678,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       }}
     >
       {select}
-      {(id === "root-4533" || (defaultFlags && fieldFocus)) && <Field.Error testID="error" />}
+      {(id === "root-4533" || fieldFocus) && <Field.Error testID="error" />}
     </Field.Root>
   );
   let content = select;
@@ -778,10 +775,6 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
 const exchange = process.env.RNBASE_SELECT_FOCUS_EXCHANGE!;
 const filter = new RegExp(process.env.RNBASE_SELECT_FOCUS_FILTER ?? ".");
 const selected = cases.filter(([id]) => filter.test(id));
-const knownResiduals: Record<string, string[]> = {
-  "root-4247": ["popup-focus"],
-  "root-4288": ["popup-focus"],
-};
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
@@ -940,30 +933,29 @@ afterEach(async () => {
   const popupInstant = popupInstantCase(id);
   const inlineToolbar = inlineToolbarCase(id);
   const toolbarControl = inlineToolbar || id === "control-ordinary-toolbar";
-  const traceIdentities = multipleAnchor || controlledRemoval || popupInstant || toolbarControl;
-  const traceMouse = multipleAnchor || popupInstant || id.includes("item-956");
+  const fieldCase = id.replace(/-form$/, "");
+  const tracedField =
+    fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
+  const traceIdentities =
+    multipleAnchor || controlledRemoval || popupInstant || toolbarControl || tracedField;
+  const traceMouse = multipleAnchor || popupInstant || id.includes("item-956") || tracedField;
   const observedIds = controlledRemoval
     ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
     : toolbarControl
       ? ["toolbar", "trigger", "popup", "a", "b", "next"]
-      : ["trigger", "popup", "a", "b", "c", "d"];
-  const fieldCase = id.replace(/-form$/, "");
-  const tracedField =
-    defaultFlags &&
-    (fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur");
+      : tracedField
+        ? ["trigger", "popup", "1", "2", "outside"]
+        : ["trigger", "popup", "a", "b", "c", "d"];
   let step = 0;
   let nodes = new Map<number, Node>();
   const observedTags = new Set<number>();
   const trace: unknown[] = [];
   const failures: string[] = [];
-  const residuals: Record<string, string> = {};
-  const check = (assertion: () => void, residual?: string) => {
+  const check = (assertion: () => void) => {
     try {
       assertion();
     } catch (error) {
-      const result = `After packet ${step - 1}: ${String(error)}`;
-      if (residual) residuals[residual] = result;
-      else failures.push(result);
+      failures.push(`After packet ${step - 1}: ${String(error)}`);
     }
   };
   async function packet(action?: string, testID?: string, key?: string, mouseOffsetY?: number) {
@@ -1200,8 +1192,8 @@ afterEach(async () => {
     const reported = state && "invalid" in state ? state.invalid : undefined;
     return reported ?? calls.triggerState.valid === false;
   };
-  const expectFocus = (frame: { focus: unknown }, name: string, residual?: string) =>
-    check(() => expect(frame.focus).toBe(name), residual);
+  const expectFocus = (frame: { focus: unknown }, name: string) =>
+    check(() => expect(frame.focus).toBe(name));
 
   write(id + "-plan", {
     horizontal: toolbarControl,
@@ -1729,25 +1721,59 @@ afterEach(async () => {
       };
       const start = await packet("focus", "trigger");
       expectFocus(start, "trigger");
-      check(() => expect(start.field).toEqual({ ...untouched, open: false }));
+      check(() => {
+        expect(start.field).toEqual({ ...untouched, open: false });
+        expect(start).toMatchObject({
+          genericKeys: !defaultFlags,
+          imperativeFocus: !defaultFlags,
+          imperativeEvents: !defaultFlags,
+        });
+      });
 
       const press = await packet("mouse-down", "trigger");
       const release = await packet("mouse-up", "trigger");
       const openedPopup = await packet();
-      check(() =>
-        expect(press.events).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({
-              target: "trigger",
-              type: "topBlur",
-              relatedTarget: undefined,
-            }),
-          ]),
-        ),
-      );
+      check(() => {
+        expect(press.hit).toBe("trigger");
+        expect(release.hit).toBe("trigger");
+        expect(press.events).toContainEqual(
+          expect.objectContaining({
+            target: "trigger",
+            type: "topBlur",
+            relatedTarget: undefined,
+          }),
+        );
+        const down = press.events.find(({ type }) => type === "topPointerDown");
+        expect(down).toMatchObject({
+          target: "trigger",
+          pointerType: "mouse",
+          button: 0,
+          buttons: 1,
+          clientX: expect.any(Number),
+          clientY: expect.any(Number),
+        });
+        expect(release.events.filter(({ type }) => type === "topPointerUp")).toEqual([
+          expect.objectContaining({
+            target: "trigger",
+            pointerType: "mouse",
+            button: 0,
+            buttons: 0,
+            clientX: down?.clientX,
+            clientY: down?.clientY,
+          }),
+        ]);
+        expect(release.events.filter(({ type }) => type === "topClick")).toEqual([
+          expect.objectContaining({ target: "trigger", pointerType: "mouse", button: 0 }),
+        ]);
+      });
       if (fieldCase === "control-field-veto-open") {
         check(() => expect(openedPopup.field?.open).toBe(false));
-        check(() => expect(calls.open.mock.calls.length).toBeGreaterThan(0));
+        check(() =>
+          expect(opened()).toEqual([
+            [true, "trigger-press"],
+            [true, "trigger-press"],
+          ]),
+        );
         check(() =>
           expect(calls.open.mock.calls.every(([open, details]) => open && details.isCanceled)).toBe(
             true,
@@ -1775,24 +1801,43 @@ afterEach(async () => {
       } else {
         check(() => expect(press.field).toEqual({ ...untouched, open: true }));
         check(() => expect(release.field).toEqual({ ...untouched, open: true }));
-        expectFocus(release, "popup");
-        expectFocus(openedPopup, "popup");
-        check(() => expect(release.focusTimeline).toContainEqual(["commands", -1, "popup"]));
-        check(() => expect(openedPopup.field).toEqual({ ...untouched, open: true }));
-        check(() => expect(opened()).toEqual([[true, "trigger-press"]]));
+        expectFocus(release, "1");
+        expectFocus(openedPopup, "1");
+        check(() => {
+          expect(release.focusTimeline).toEqual([
+            ["commands", -1, "popup"],
+            ["commands", "popup", "1"],
+          ]);
+          expect(release.rejectedCommands).toEqual([]);
+          expect(openedPopup.observedHosts?.popup?.nativeClass).toBe("ReactScrollView");
+          expect(openedPopup.observedHosts?.popup?.identity).toBe(
+            release.observedHosts?.popup?.identity,
+          );
+          expect(release.focusIdentity).toBe(release.observedHosts?.["1"]?.identity);
+          expect(openedPopup.focusIdentity).toBe(release.focusIdentity);
+          expect(openedPopup.field).toEqual({ ...untouched, open: true });
+          expect(openedPopup.selected).toEqual([]);
+          expect(opened()).toEqual([[true, "trigger-press"]]);
+        });
 
         const direct = await packet("focus", "popup");
-        check(() => expect(direct.targetClass).toBe("ReactScrollView"));
-        check(() => expect(direct.targetDescendantFocusability).toBe(0x40000)); // FOCUS_AFTER_DESCENDANTS
-        check(() => expect(direct.focusAccepted).toBe(true));
         expectFocus(direct, "1");
-        check(() => expect(direct.focusTimeline).toEqual([["action", "popup", "1"]]));
-        check(() => expect(direct.field).toEqual({ ...untouched, open: true }));
+        check(() => {
+          expect(direct.targetClass).toBe("ReactScrollView");
+          expect(direct.targetDescendantFocusability).toBe(0x40000); // FOCUS_AFTER_DESCENDANTS
+          expect(direct.focusAccepted).toBe(true);
+          expect(direct.focusIdentity).toBe(openedPopup.focusIdentity);
+          expect(direct.focusTimeline).toEqual([]);
+          expect(direct.field).toEqual({ ...untouched, open: true });
+        });
         const scrollViewItself = fieldCase === "control-field-popup-self";
         if (scrollViewItself) {
           const forced = await packet("focus-list", "popup");
           expectFocus(forced, "popup");
-          check(() => expect(forced.focusAccepted).toBe(true));
+          check(() => {
+            expect(forced.focusAccepted).toBe(true);
+            expect(forced.focusIdentity).toBe(openedPopup.observedHosts?.popup?.identity);
+          });
           check(() =>
             expect(forced.events.map(({ target, type }) => [target, type])).toEqual([
               ["1", "topBlur"],
@@ -1802,17 +1847,44 @@ afterEach(async () => {
           check(() => expect(forced.field).toEqual({ ...untouched, open: true }));
         }
         if (fieldCase === "control-field-keyboard") {
-          const down = await key("ArrowDown");
-          expectFocus(down.after, "1");
-          check(() => expect(down.after.highlighted).toEqual(["2"]));
-          check(() => expect(down.after.field).toEqual({ ...untouched, open: true }));
-          // Stock generic key flags leave native input focus on the previous item.
-          // Focus the now-highlighted row to drive the next key through its native registration.
-          expectFocus(await packet("focus", "2"), "2");
-          const up = await key("ArrowUp");
-          expectFocus(up.after, "2");
-          check(() => expect(up.after.highlighted).toEqual(["1"]));
-          check(() => expect(up.after.field).toEqual({ ...untouched, open: true }));
+          for (const [arrow, keyCode, source, destination] of [
+            ["ArrowDown", 20, "1", "2"],
+            ["ArrowUp", 19, "2", "1"],
+          ] as const) {
+            const { down, up, after } = await key(arrow);
+            expectFocus(down, source);
+            expectFocus(up, destination);
+            expectFocus(after, destination);
+            check(() => {
+              expect(down.keyInput).toMatchObject({ action: 0, keyCode, source: 257 });
+              expect(up.keyInput).toEqual({ ...down.keyInput, action: 1 });
+              expect(down.events).toContainEqual(
+                expect.objectContaining({
+                  type: "topHardwareKey",
+                  key: arrow,
+                  focusedTarget: source,
+                }),
+              );
+              expect(up.rejectedCommands).toEqual([]);
+              expect(after.focusIdentity).toBe(openedPopup.observedHosts?.[destination]?.identity);
+              expect(after.highlighted).toEqual([destination]);
+              expect(after.selected).toEqual([]);
+              expect(after.field).toEqual({ ...untouched, open: true });
+            });
+          }
+          check(() =>
+            expect(
+              calls.highlight.mock.calls.map(([value, details]) => [
+                value,
+                details.reason,
+                details.index,
+              ]),
+            ).toEqual([
+              ["1", "none", 0],
+              ["2", "keyboard", 1],
+              ["1", "keyboard", 0],
+            ]),
+          );
         }
         if (fieldCase !== "root-4247") {
           const outside = await packet("focus", "outside");
@@ -1821,11 +1893,7 @@ afterEach(async () => {
             expect(outside.events).toEqual(
               expect.arrayContaining([
                 expect.objectContaining({
-                  target: scrollViewItself
-                    ? "popup"
-                    : fieldCase === "control-field-keyboard"
-                      ? "2"
-                      : "1",
+                  target: scrollViewItself ? "popup" : "1",
                   type: "topBlur",
                   relatedTarget: undefined,
                 }),
@@ -1859,24 +1927,6 @@ afterEach(async () => {
       check(() => expect(calls.triggerState.focused).toBe(false));
       check(() => expect(invalid()).toBe(true));
       check(() => expect(opened()).toEqual([]));
-    } else if (id === "root-4247" || id === "root-4288") {
-      expectFocus(await packet("focus", "trigger"), "trigger");
-      await click("trigger");
-      const destination = await packet("focus", "popup");
-      check(() => expect(["popup", "1"]).toContain(destination.focus));
-      expectFocus(destination, "popup", "popup-focus");
-      check(() => expect(calls.validate).not.toHaveBeenCalled());
-      check(() => expect(calls.triggerState.focused).toBe(true));
-      check(() => expect(calls.triggerState.touched).toBe(false));
-      check(() => expect(invalid()).toBe(false));
-      if (id === "root-4288") {
-        expectFocus(await packet("focus", "outside"), "outside");
-        await packet();
-        check(() => expect(calls.validate).toHaveBeenCalledTimes(1));
-        check(() => expect(calls.triggerState.touched).toBe(true));
-        check(() => expect(calls.triggerState.focused).toBe(false));
-        check(() => expect(invalid()).toBe(true));
-      }
     } else if (id === "root-4399") {
       check(() => expect(invalid()).toBe(false));
       await click("submit");
@@ -2176,13 +2226,13 @@ afterEach(async () => {
       await settle(50);
       check(() => expect(highlighted("c")).toBe(false));
     }
+    if (tracedField) check(() => expect(calls.value).not.toHaveBeenCalled());
   } finally {
     write(id + "-" + step + "-send", { action: "done" });
     write(id + "-summary", {
       title,
       trace,
       failures,
-      residuals,
       opens: opened(),
       values: calls.value.mock.calls.map(([value, details]) => [value, details.reason]),
       finalFocus: calls.finalFocus.mock.calls,
@@ -2205,9 +2255,4 @@ afterEach(async () => {
     });
   }
   expect(failures).toEqual([]);
-  expect(Object.keys(residuals)).toEqual(
-    tracedField || process.env.RNBASE_SELECT_FOCUS_ASSERT_ORIGINALS
-      ? []
-      : (knownResiduals[id] ?? []),
-  );
 });

@@ -467,7 +467,7 @@
       "file": "src/select/root/SelectRoot.test.tsx",
       "line": 4247,
       "title": "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
-      "remaining": "With and without Form, the stock API 35 window keeps the Field focused, untouched and valid during trigger blur, ScrollView focus and the explicit ScrollView focus request that moves input focus to Option 1. The request succeeds through the descendant-first Android focus policy. Installed Fabric delivery, iOS and the browser's literal listbox focus remain open.",
+      "remaining": "With and without Form, both API 35 key profiles keep the Field focused, untouched and valid without validation. The mouse release moves Window focus through the popup ScrollView to Option 1, and a later descendant-first ScrollView focus request keeps the same option focused. Browser listbox focus and relatedTarget, installed Fabric delivery and iOS remain open.",
       "mounted": {
         "focusAfterAction": [null, "1"],
         "opens": [[true, "trigger-press"]],
@@ -501,7 +501,7 @@
       "file": "src/select/root/SelectRoot.test.tsx",
       "line": 4288,
       "title": "<Select.Root /> › Field › validates when the popup is blurred",
-      "remaining": "With and without Form, accepted focus outside validates exactly once, marks the Field touched and invalid, clears Field focus and closes Select. Both actual blur origins pass, from Option 1 after a plain ScrollView focus request and from the directly focused ScrollView. Canceling the focus-out close leaves the Field unvalidated. Installed Fabric delivery, iOS and browser DOM behavior remain open.",
+      "remaining": "With and without Form, accepted focus outside from Option 1 validates exactly once, marks the Field touched and invalid, clears Field focus and closes Select in both API 35 key profiles. The directly focused ScrollView also validates once on departure. Canceling the focus-out close leaves the Field unvalidated. Browser listbox focus and relatedTarget, installed Fabric delivery and iOS remain open.",
       "mounted": {
         "focusAfterAction": [null, "1", "outside"],
         "opens": [[true, "trigger-press"]],
