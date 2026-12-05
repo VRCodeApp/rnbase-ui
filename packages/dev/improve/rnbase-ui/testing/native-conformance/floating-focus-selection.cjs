@@ -40,15 +40,32 @@ record(lifecycle, jsdom + "prop: initialFocus › ", [
     "respects autoFocus",
     "An autoFocus TextInput delivers its focus before the pending initial request. The manager leaves the editor focused. Fabric autoFocus event timing remains device-only.",
   ],
-  [
-    "focuses without a frame delay when a screen reader press opens it",
-    "Opening a public Dialog with the native accessibility activate action requests focus on the first eligible button before the next frame. Browser synthesized mousedown and physical screen-reader focus delivery remain unverified.",
-  ],
-  [
-    "keeps the frame delay for a real mouse press",
-    "A delivered primary native mouse click preserves event identity and defers the first focus request until the held frame. Browser mousedown and OS mouse/focus delivery remain separate.",
-  ],
 ]);
+
+for (const [scene, title, remaining] of [
+  [
+    "245-accessibility",
+    "focuses without a frame delay when a screen reader press opens it",
+    "A stock Android API 35 View handles framework ACTION_CLICK and opens the public Dialog. Its first eligible Button takes input focus from the outside editor before the first renderer frame. Browser mousedown detail 0, installed Fabric, and assistive service focus and speech remain open.",
+  ],
+  [
+    "257-mouse",
+    "keeps the frame delay for a real mouse press",
+    "The API 35 Activity receives a primary mouse down and release. The public Dialog opens on release, keeps native input focus on its trigger while the renderer frame is held, and transfers it to the first Button on frame one. Browser mousedown detail 1 and installed mouse and Fabric delivery remain open.",
+  ],
+]) {
+  cases.set(prefix + jsdom + "prop: initialFocus › " + title, {
+    nativeFile: lifecycle,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popup-press-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/popup-press-focus-observations.json",
+      scene,
+    },
+  });
+}
 
 record(lifecycle, jsdom + "prop: returnFocus › ", [
   [

@@ -258,6 +258,8 @@ The mounted API 35 Activity verifies final focus for 35 shared popup cases and t
 
 The API 35 Activity also verifies all 24 shared initial-focus variants for Dialog and Popover. Stock editors receive focus on the first frame for explicit targets and the third frame for default discovery. Mouse, Enter, Escape, and touch exercise the callback and dismissal sequences. [Popup initial focus results](android-focus-scope/popup-initial-focus.md)
 
+In two private FloatingFocusManager registrations, API 35 framework `ACTION_CLICK` moves Dialog input focus from a stock editor to the first Button before a renderer frame. A primary mouse release opens the same Dialog and the Button takes focus on frame one. The accessibility trial measures a framework action and input focus. [Press timing results](android-focus-scope/popup-press-focus.md)
+
 The same Activity replays all six rows from the nested Menu popups group. The stock Dialog button ref gains window focus before Shift+Tab. The AlertDialog Close host keeps focus through mouse leave, and the adjacent plain Dialog reaches Close when its held focus frame runs. [Nested Menu popup results](android-focus-scope/menu-dialog-window.md)
 
 ## Disclosure keyboard activation

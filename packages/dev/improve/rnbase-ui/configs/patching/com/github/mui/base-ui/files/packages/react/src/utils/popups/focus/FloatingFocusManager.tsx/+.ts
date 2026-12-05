@@ -695,6 +695,7 @@ React.useLayoutEffect(() => {
   }, [focusScope, restoreFocusOnTabClose, store]);
 
 const runInitialFocus = useStableCallback((
+    accessibilityActivation: boolean,
     deferStockEditor?: (popup: NativeFocusTarget, target: NativeFocusTarget) => void,
   ) => {
     // A sibling Dialog opened by an item has no trigger event of its own.
@@ -741,7 +742,8 @@ const runInitialFocus = useStableCallback((
         focusContextMenu ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup) ||
-        ((type === "mouse" || initialFocusViaScope || keyboardFromMenu) && focusPopupView?.(target as HTMLElement))
+        ((type === "mouse" || accessibilityActivation || initialFocusViaScope || keyboardFromMenu) &&
+          focusPopupView?.(target as HTMLElement))
       );
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
@@ -973,7 +975,7 @@ React.useLayoutEffect(() => {
       if (openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate") {
         let canceled = false;
         queueMicrotask(() => {
-          if (!canceled && store.select("open")) runInitialFocus();
+          if (!canceled && store.select("open")) runInitialFocus(true);
         });
         return () => { canceled = true; };
       }
@@ -981,7 +983,7 @@ React.useLayoutEffect(() => {
       const focused = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
       let frame = requestAnimationFrame(() => {
         if (!store.select("open")) return;
-        runInitialFocus((popup, target) => {
+        runInitialFocus(false, (popup, target) => {
           // A newly mounted TextInput can become first responder before its
           // focus event reaches JavaScript. Wait for native mount and dispatch.
           function focusDiscoveredEditor() {

@@ -9,7 +9,18 @@ from pathlib import Path
 
 
 FOCUS = "focus/FloatingFocusManager.native.js"
+ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
+    "defer-accessibility-activation": (
+        FOCUS,
+        r'queueMicrotask(?=\(\(\) => \{\s+if \(!canceled && store\.select\("open"\)\)\s+runInitialFocus\(true\);)',
+        "requestAnimationFrame",
+    ),
+    "focus-mouse-before-frame": (
+        FOCUS,
+        re.escape(ACTIVATION),
+        f'({ACTIVATION}) || openInteractionType === "mouse"',
+    ),
     "no-trigger-focus": (
         "interactions/useClick.native.js",
         r"focusPopupView\?\.\(event\.currentTarget\);",

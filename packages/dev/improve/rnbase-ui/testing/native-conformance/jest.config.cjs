@@ -95,6 +95,9 @@ module.exports = {
     ...(process.env.RNBASE_DIALOG_SCROLL_TRAP_EXCHANGE
       ? []
       : ["/dialog-scroll-trap-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPUP_PRESS_FOCUS_EXCHANGE
+      ? []
+      : ["/popup-press-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
       ? []
       : ["/popover-tab-window\\.native\\.test\\.tsx$"]),

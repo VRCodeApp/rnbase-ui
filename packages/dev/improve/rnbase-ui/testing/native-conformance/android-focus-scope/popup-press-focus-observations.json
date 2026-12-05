@@ -1,0 +1,1042 @@
+{
+  "base": "595f54c7",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "platform": "Android API 35 with React Native 0.88.1",
+  "archives": {
+    "original": {
+      "react": "5a4cb5de3cf822c454866ec9058bac7c634229136e3409fdd7269c66c51d8959",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired": {
+      "react": "0578dbd48c296a05d957ae4b5683a866a414193645fa2659f9e7e8528cf6c009",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired-defer-accessibility-activation": {
+      "react": "065c367e6944ddca5fca51afdda265c389b159cf48d433de63e177ced54fe8c5",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired-focus-mouse-before-frame": {
+      "react": "4637322918608da06ee662f45cbc415aaec6e13803d540f8e1fc9d10992f68aa",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "runs": {
+    "stock-default": {
+      "passed": 3,
+      "failedScenarios": ["245-accessibility"],
+      "scenarios": {
+        "245-accessibility": {
+          "title": "focuses without a frame delay when a screen reader press opens it",
+          "line": 245,
+          "deliveredHandlers": ["accessibility", "press"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "framework accessibility activate",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "frameworkAction": "ACTION_CLICK",
+              "events": [
+                {
+                  "type": "topAccessibilityAction",
+                  "target": "reference",
+                  "actionName": "activate"
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 1
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0
+            }
+          ]
+        }
+      }
+    },
+    "verified-default": {
+      "passed": 4,
+      "failedScenarios": [],
+      "scenarios": {
+        "245-accessibility": {
+          "title": "focuses without a frame delay when a screen reader press opens it",
+          "line": 245,
+          "deliveredHandlers": ["accessibility", "press"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "framework accessibility activate",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "frameworkAction": "ACTION_CLICK",
+              "events": [
+                {
+                  "type": "topAccessibilityAction",
+                  "target": "reference",
+                  "actionName": "activate"
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 1,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            }
+          ]
+        },
+        "257-mouse": {
+          "title": "keeps the frame delay for a real mouse press",
+          "line": 257,
+          "deliveredHandlers": ["pointer-down", "press", "pointer-up"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse down",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_DOWN",
+                  "pointerId": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "downTime": 118
+                }
+              ],
+              "events": [
+                {
+                  "type": "topTouchStart",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerDown",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 1
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse release",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "reference"
+                }
+              ],
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_UP",
+                  "pointerId": 0,
+                  "buttons": 0,
+                  "source": 8194,
+                  "downTime": 118
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "reference"
+                },
+                {
+                  "type": "topTouchEnd",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerUp",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                },
+                {
+                  "type": "topClick",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "reference",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 2
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "reference",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "reference"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            }
+          ]
+        },
+        "editor-accessibility": {
+          "title": "focuses the first registered stock editor before the first frame after ACTION_CLICK",
+          "line": null,
+          "deliveredHandlers": ["accessibility", "press"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "framework accessibility activate",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0,
+              "frameworkAction": "ACTION_CLICK",
+              "events": [
+                {
+                  "type": "topAccessibilityAction",
+                  "target": "reference",
+                  "actionName": "activate"
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 1,
+              "commands": [
+                {
+                  "name": "focus",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            }
+          ]
+        },
+        "editor-mouse": {
+          "title": "keeps the first registered stock editor unfocused until the mouse opening frame",
+          "line": null,
+          "deliveredHandlers": ["pointer-down", "press", "pointer-up"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse down",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_DOWN",
+                  "pointerId": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "downTime": 140
+                }
+              ],
+              "events": [
+                {
+                  "type": "topTouchStart",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerDown",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 1
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse release",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "reference"
+                }
+              ],
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_UP",
+                  "pointerId": 0,
+                  "buttons": 0,
+                  "source": 8194,
+                  "downTime": 140
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "reference"
+                },
+                {
+                  "type": "topTouchEnd",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerUp",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                },
+                {
+                  "type": "topClick",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "reference",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 2
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "reference",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focus",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "reference"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            }
+          ]
+        }
+      }
+    },
+    "verified-opt-in": {
+      "passed": 4,
+      "failedScenarios": [],
+      "scenarios": {}
+    },
+    "verified-control-a11y": {
+      "passed": 2,
+      "failedScenarios": ["245-accessibility", "editor-accessibility"],
+      "scenarios": {
+        "245-accessibility": {
+          "title": "focuses without a frame delay when a screen reader press opens it",
+          "line": 245,
+          "deliveredHandlers": ["accessibility", "press"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "framework accessibility activate",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "frameworkAction": "ACTION_CLICK",
+              "events": [
+                {
+                  "type": "topAccessibilityAction",
+                  "target": "reference",
+                  "actionName": "activate"
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 2
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            }
+          ]
+        },
+        "editor-accessibility": {
+          "title": "focuses the first registered stock editor before the first frame after ACTION_CLICK",
+          "line": null,
+          "deliveredHandlers": ["accessibility", "press"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "framework accessibility activate",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "frameworkAction": "ACTION_CLICK",
+              "events": [
+                {
+                  "type": "topAccessibilityAction",
+                  "target": "reference",
+                  "actionName": "activate"
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 2
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focus",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            }
+          ]
+        }
+      }
+    },
+    "verified-control-mouse": {
+      "passed": 2,
+      "failedScenarios": ["257-mouse", "editor-mouse"],
+      "scenarios": {
+        "257-mouse": {
+          "title": "keeps the frame delay for a real mouse press",
+          "line": 257,
+          "deliveredHandlers": ["pointer-down", "press", "pointer-up"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse down",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_DOWN",
+                  "pointerId": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "downTime": 118
+                }
+              ],
+              "events": [
+                {
+                  "type": "topTouchStart",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerDown",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 1
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse release",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "reference"
+                }
+              ],
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_UP",
+                  "pointerId": 0,
+                  "buttons": 0,
+                  "source": 8194,
+                  "downTime": 118
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "reference"
+                },
+                {
+                  "type": "topTouchEnd",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerUp",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                },
+                {
+                  "type": "topClick",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "reference",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 1,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "reference"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": null,
+              "framesPending": 0
+            }
+          ]
+        },
+        "editor-mouse": {
+          "title": "keeps the first registered stock editor unfocused until the mouse opening frame",
+          "line": null,
+          "deliveredHandlers": ["pointer-down", "press", "pointer-up"],
+          "reasons": ["trigger-press"],
+          "trace": [
+            {
+              "checkpoint": "outside editor focused",
+              "focusBeforeCommands": -1,
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "events": [
+                {
+                  "type": "topFocus",
+                  "target": "outside-editor"
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse down",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "outside-editor",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "outside-editor",
+              "framesPending": 0,
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_DOWN",
+                  "pointerId": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "downTime": 139
+                }
+              ],
+              "events": [
+                {
+                  "type": "topTouchStart",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerDown",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 1
+                }
+              ]
+            },
+            {
+              "checkpoint": "primary mouse release",
+              "focusBeforeCommands": "outside-editor",
+              "focusedView": "reference",
+              "focusedClass": "ReactViewGroup",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0,
+              "commands": [
+                {
+                  "name": "focusPopupView",
+                  "target": "reference"
+                }
+              ],
+              "actionTarget": "reference",
+              "motion": [
+                {
+                  "action": "ACTION_UP",
+                  "pointerId": 0,
+                  "buttons": 0,
+                  "source": 8194,
+                  "downTime": 139
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topEndEditing",
+                  "target": "outside-editor"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "reference"
+                },
+                {
+                  "type": "topTouchEnd",
+                  "target": "reference"
+                },
+                {
+                  "type": "topPointerUp",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                },
+                {
+                  "type": "topClick",
+                  "target": "reference",
+                  "pointerType": "mouse",
+                  "button": 0,
+                  "buttons": 0
+                }
+              ]
+            },
+            {
+              "checkpoint": "opened with the JavaScript frame held",
+              "focusBeforeCommands": "reference",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 1,
+              "commands": [
+                {
+                  "name": "focus",
+                  "target": "one"
+                }
+              ],
+              "events": [
+                {
+                  "type": "topBlur",
+                  "target": "reference"
+                },
+                {
+                  "type": "topFocus",
+                  "target": "one"
+                }
+              ]
+            },
+            {
+              "checkpoint": "after the first frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            },
+            {
+              "checkpoint": "after the second frame",
+              "focusBeforeCommands": "one",
+              "focusedView": "one",
+              "focusedClass": "ReactEditText",
+              "focusedEditorInReactNative": "one",
+              "framesPending": 0
+            }
+          ]
+        }
+      }
+    }
+  },
+  "jsdomReference": 2,
+  "relatedRenderer": 59
+}

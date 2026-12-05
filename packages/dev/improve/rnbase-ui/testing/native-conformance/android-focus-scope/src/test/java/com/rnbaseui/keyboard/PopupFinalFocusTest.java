@@ -15,12 +15,15 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityNodeInfo;
 import com.facebook.react.R;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.ReactContext;
+import com.facebook.react.bridge.UIManager;
 import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
@@ -32,6 +35,7 @@ import com.facebook.react.uimanager.JSPointerDispatcher;
 import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.lang.reflect.Proxy;
@@ -60,6 +64,16 @@ public class PopupFinalFocusTest {
   @Implements(value = Arguments.class, isInAndroidSdk = false)
   public static class MapFactory extends AndroidMenuTabBridgeTest.MapFactory {
     @Implementation protected static WritableArray createArray() { return new JavaOnlyArray(); }
+  }
+
+  @Implements(value = UIManagerHelper.class, isInAndroidSdk = false)
+  public static class AccessibilityEventBoundary extends ToolbarFocusTest.EventBoundary {
+    @Implementation protected static UIManager getUIManager(ReactContext context, int type) {
+      var dispatcher = getEventDispatcher(context);
+      return (UIManager) Proxy.newProxyInstance(UIManager.class.getClassLoader(),
+          new Class<?>[] { UIManager.class }, (proxy, method, args) ->
+              method.getName().equals("getEventDispatcher") ? dispatcher : null);
+    }
   }
 
   @Implements(MotionEvent.class)
@@ -96,6 +110,12 @@ public class PopupFinalFocusTest {
 
   @Test public void dispatchDialogFocusOwnershipInTheActivity() throws Exception {
     runExchange("rnbase.dialogFocusOwnershipExchange", true, Boolean.getBoolean("rnbase.dialogFocusStockFlags"));
+  }
+
+  @Test
+  @Config(shadows = AccessibilityEventBoundary.class)
+  public void dispatchPopupPressFocusInputInTheActivity() throws Exception {
+    runExchange("rnbase.popupPressFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
@@ -164,10 +184,11 @@ public class PopupFinalFocusTest {
     boolean tracePopupFocus = scenario.optBoolean("tracePopupFocus");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
+    boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
-    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay
+    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || pressFocusReplay
         || filterListReplay || invalidSubmitReplay || retainedFilterEditor;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
@@ -178,6 +199,9 @@ public class PopupFinalFocusTest {
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
       var react = new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+        @Override public boolean hasActiveReactInstance() {
+          return pressFocusReplay || super.hasActiveReactInstance();
+        }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
       var root = inputRoot(context, !defaultFlags);
@@ -246,6 +270,7 @@ public class PopupFinalFocusTest {
         View target = root.findViewById(command.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
         boolean focusAccepted = false;
+        boolean accessibilityClick = action.equals("accessibility-click");
         JSONArray mouseInput = new JSONArray();
         focusPhase[0] = "action";
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
@@ -289,6 +314,13 @@ public class PopupFinalFocusTest {
             hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
                 SystemClock.uptimeMillis(), mouseInput, 0);
           }
+        } else if (accessibilityClick) {
+          assertTrue(id + " accessible trigger is shown", target != null && target.isShown());
+          // Node initialization populates ReactAccessibilityDelegate's action map.
+          assertTrue(id + " ACTION_CLICK is exposed", target.createAccessibilityNodeInfo().getActionList()
+              .contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK));
+          assertTrue(id + " framework ACTION_CLICK succeeds",
+              target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null));
         } else if (action.equals("activate")) {
           assertTrue(id + " stock click target is shown", target != null && target.isShown());
           assertTrue(id + " stock click listener", target.performClick());
@@ -344,7 +376,7 @@ public class PopupFinalFocusTest {
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
         View focused = decor.findFocus();
-        if ((navigationReplay || initialFocusReplay || traceSelectFieldFocus || tracePopupFocus)
+        if ((navigationReplay || initialFocusReplay || pressFocusReplay || traceSelectFieldFocus || tracePopupFocus)
             && focused != null && projection.mounted.containsKey(focused.getId())) {
           assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
         }
@@ -359,8 +391,11 @@ public class PopupFinalFocusTest {
             .put("visibleTags", visibleTags(root, command.optJSONArray("observeTags")))
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
-        if (navigationReplay || initialFocusReplay || tracePopupFocus) result.put("mouseInput", mouseInput);
-        if (initialFocusReplay || tracePopupFocus) {
+        if (navigationReplay || initialFocusReplay || pressFocusReplay || tracePopupFocus) {
+          result.put("mouseInput", mouseInput);
+        }
+        if (pressFocusReplay) result.put("accessibilityClick", accessibilityClick);
+        if (initialFocusReplay || pressFocusReplay || tracePopupFocus) {
           result.put("focusClass", focused == null ? JSONObject.NULL : focused.getClass().getSimpleName());
           result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         }
