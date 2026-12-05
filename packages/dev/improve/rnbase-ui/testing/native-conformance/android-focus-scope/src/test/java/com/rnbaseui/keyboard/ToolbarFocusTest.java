@@ -156,6 +156,7 @@ public class ToolbarFocusTest {
       JSONArray steps = plan.getJSONArray("steps");
       int button = plan.optInt("button", View.NO_ID);
       boolean traceEditor = plan.optBoolean("traceEditor");
+      boolean tracePointer = plan.optBoolean("tracePointer");
       var trackedHosts = plan.optJSONObject("trackedHosts");
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
@@ -165,45 +166,65 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
+        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
         String pointer = step.optString("pointer");
         boolean click = !pointer.isEmpty();
+        boolean hover = step.optBoolean("hover");
         int toolType = "touch".equals(pointer)
             ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
         long downTime = SystemClock.uptimeMillis();
         var down = click || step.has("multiple") ? null : key(step);
         View pointerTarget = click ? container.findViewById(step.has("target")
             ? trackedHosts.getInt(step.getString("target")) : button) : null;
+        var downContact = tracePointer && click ? contact(pointerTarget) : null;
         if (click) {
           PopupFinalFocusTest.pointer(window, pointerTarget,
-              MotionEvent.ACTION_DOWN, downTime, toolType);
+              hover ? MotionEvent.ACTION_HOVER_MOVE : MotionEvent.ACTION_DOWN, downTime, toolType);
         } else if (down != null) {
           dispatch(window, down);
         }
-        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
+        var downFrame = frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts);
+        if (downContact != null) downFrame.put("contact", downContact);
+        write(directory.resolve(prefix + "-down.json"), downFrame);
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
+        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
-        if (click) {
+        var upContact = tracePointer && click && !hover ? contact(pointerTarget) : null;
+        if (click && !hover) {
           PopupFinalFocusTest.pointer(window, pointerTarget, MotionEvent.ACTION_UP, downTime, toolType);
         } else if (down != null) {
           dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
         }
-        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
+        var upFrame = frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts);
+        if (upContact != null) upFrame.put("contact", upContact);
+        write(directory.resolve(prefix + "-up.json"), upFrame);
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
+        if (tracePointer) {
+          write(directory.resolve(prefix + "-after.json"), frame(view, button, pointerInput, traceEditor, true, projection, activity, trackedHosts));
+          projection.apply(read(directory.resolve(prefix + "-after-commit.json")));
+        }
       }
     } finally {
       if (pointerInput) ReactFeatureFlags.dispatchPointerEvents = previousPointerEvents;
     }
   }
 
+  private static JSONObject contact(View view) throws Exception {
+    var point = PopupFinalFocusTest.centerInWindow(view);
+    return new JSONObject().put("tag", view.getId()).put("x", point.x).put("y", point.y);
+  }
+
   private static JSONObject frame(View decor, int button, boolean pointerInput, boolean traceEditor,
-      Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
-    var events = pointerInput ? PopupFinalFocusTest.collectEvents(false) : null;
+      boolean tracePointer, Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
+    var events = pointerInput ? PopupFinalFocusTest.collectEvents(false, tracePointer) : null;
     var frame = result(decor, button);
     if (events != null) frame.put("events", events);
+    if (tracePointer) {
+      assertSame("Window focus agrees with the decor", decor.findFocus(), activity.getWindow().getCurrentFocus());
+      frame.put("touchMode", decor.isInTouchMode());
+    }
     if (traceEditor) {
       View focused = decor.findFocus();
       assertTrue("the scenario retains native focus", focused != null);
@@ -221,8 +242,21 @@ public class ToolbarFocusTest {
         View view = decor.findViewById(tag);
         assertSame("the original native host is attached", projection.mounted.get(tag), view);
         assertTrue("the projected host is attached", view != null && view.isAttachedToWindow());
-        hosts.put(key, new JSONObject().put("identity", System.identityHashCode(view))
-            .put("checked", view.createAccessibilityNodeInfo().isChecked()));
+        var info = view.createAccessibilityNodeInfo();
+        var state = new JSONObject().put("identity", System.identityHashCode(view))
+            .put("checked", info.isChecked());
+        if (tracePointer) {
+          state.put("enabled", info.isEnabled()).put("viewEnabled", view.isEnabled())
+              .put("checkable", info.isCheckable()).put("focusable", view.isFocusable())
+              .put("touchFocusable", view.isFocusableInTouchMode())
+              .put("className", view.getClass().getSimpleName());
+          if (view instanceof ReactEditText editor) {
+            state.put("hasKeyListener", editor.getKeyListener() != null)
+                .put("editable", editor.isEnabled() && editor.getKeyListener() != null)
+                .put("text", editor.getText().toString());
+          }
+        }
+        hosts.put(key, state);
       }
       frame.put("trackedHosts", hosts);
     }

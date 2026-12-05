@@ -1,0 +1,1102 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "previousSourceRevision": "8ff73df2c86ea413ddf96538b169bbf5367df249",
+  "platform": "android-jvm-api-35",
+  "reactNative": "0.88.1",
+  "pointerDispatch": "Stock RN W3C pointer dispatch enabled in both profiles.",
+  "frameOrder": ["before", "down", "settled", "up", "after"],
+  "archiveSha256": {
+    "react": "65d7422a0db935e6cb342f35f2520cf8bec906718d3905791d89fdb783d7bf9a",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "previousArchiveSha256": {
+    "react": "a25686692a74786b58e35df12774998ea284d9f06bf32af47538a764c2f9bb03",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "changedReactMembers": [
+    "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseToolbarFocusManager.java",
+    "package/dist/native/toolbar/input/ToolbarInput.native.js",
+    "package/dist/toolbar/input/ToolbarInput.native.tsx"
+  ],
+  "originals": [
+    {
+      "file": "src/toolbar/button/ToolbarButton.test.tsx",
+      "line": 164,
+      "title": "<Toolbar.Button /> › prop: disabled › allows hover handlers while blocking activation",
+      "family": "toolbar",
+      "parameterRows": 1,
+      "status": "dedicated-partial",
+      "nativeFile": "toolbar-interactions.native.test.tsx",
+      "nativeTitle": "<Toolbar.Button /> › prop: disabled › allows hover handlers while blocking activation",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "toolbar-focus-window.native.test.tsx",
+        "receipt": "android-focus-scope/toolbar-disabled-pointer-observations.json",
+        "scenarios": ["pointer-disabled-button"]
+      },
+      "remaining": "The Android window delivers a real mouse pointer move to the disabled and focusable button, blocks its press callback on release, and allows one press when the same button is enabled. HTML disabled and aria-disabled attributes, the literal mousemove handler, and installed delivery remain open."
+    },
+    {
+      "file": "src/toolbar/input/ToolbarInput.test.tsx",
+      "line": 43,
+      "title": "<Toolbar.Input /> › pointer interactions › does not steal focus while disabled and becomes pointer-focusable when enabled",
+      "family": "toolbar",
+      "parameterRows": 1,
+      "status": "dedicated-partial",
+      "nativeFile": "toolbar-interactions.native.test.tsx",
+      "nativeTitle": "<Toolbar.Input /> › pointer interactions › does not steal focus while disabled and becomes pointer-focusable when enabled",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "toolbar-focus-window.native.test.tsx",
+        "receipt": "android-focus-scope/toolbar-disabled-pointer-observations.json",
+        "scenarios": [
+          "pointer-disabled-editor",
+          "pointer-ordinary-sibling",
+          "pointer-readonly-editor",
+          "pointer-accessibility-disabled-editor"
+        ]
+      },
+      "remaining": "The Android window enters touch mode on primary down and clears button focus for both the disabled Toolbar editor and a stock TextInput sibling. Neither disabled editor takes focus. The same Toolbar editor receives focus and accepts text after enabling. Browser retention of button focus and installed delivery remain open."
+    },
+    {
+      "file": "src/toolbar/input/ToolbarInput.test.tsx",
+      "line": 68,
+      "title": "<Toolbar.Input /> › pointer interactions › prevents click default actions while disabled",
+      "family": "toolbar",
+      "parameterRows": 1,
+      "status": "dedicated-partial",
+      "nativeFile": "toolbar-host-semantics.native.test.tsx",
+      "nativeTitle": "<Toolbar.Input /> › pointer interactions › prevents click default actions while disabled",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "toolbar-focus-window.native.test.tsx",
+        "receipt": "android-focus-scope/toolbar-disabled-pointer-observations.json",
+        "scenarios": ["pointer-disabled-editor", "pointer-checkbox"]
+      },
+      "remaining": "The renderer covers the Toolbar editor's disabled press guard. The window also proves that the separate native Checkbox.Root rendered through Toolbar.Button stays unchecked while disabled and checks once when enabled. The HTML input[type=checkbox] default action remains browser-specific."
+    }
+  ],
+  "profiles": {
+    "stock": {
+      "cases": {
+        "pointer-disabled-editor": {
+          "tags": {
+            "one": 6,
+            "editor": 8
+          },
+          "nativeIdentities": {
+            "one": 304887468,
+            "editor": 746803455
+          },
+          "rawSha256": "599eb84b7f09a9f889bbd062c03eea2e02d0d2571859b2fbb660c9c3ab018336",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [4, 6, 6, 6, 6],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@4", "topFocus@6"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [6, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 8,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topBlur@6", "topPointerDown@8", "topPointerUp@8", "topClick@8"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [-1, -1, -1, 8, 8],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 8,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@8", "topPointerUp@8", "topClick@8", "topFocus@8"],
+              "commands": ["focus@8"]
+            },
+            {
+              "input": "A",
+              "callbacks": ["a"],
+              "windowFocus": [8, 8, 8, 8, 8],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": "a"
+              },
+              "targetedEvents": ["topChange@8"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-ordinary-sibling": {
+          "tags": {
+            "one": 18,
+            "editor": 20
+          },
+          "nativeIdentities": {
+            "one": 56036268,
+            "editor": 1648009445
+          },
+          "rawSha256": "cd96ce1dc6a278ee8d6ffd216f10cf8b2b7b766e8353834a87a85ad0dbf09fc6",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [16, 18, 18, 18, 18],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@16", "topFocus@18"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [18, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 20,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@18",
+                "topPointerDown@22",
+                "topPointerUp@22",
+                "topClick@22"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [-1, 20, 20, 20, 20],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 20,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topFocus@20",
+                "topPointerDown@20",
+                "topPointerUp@20",
+                "topClick@20"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": ["a"],
+              "windowFocus": [20, 20, 20, 20, 20],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": "a"
+              },
+              "targetedEvents": ["topChange@20"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-readonly-editor": {
+          "tags": {
+            "one": 30,
+            "editor": 32
+          },
+          "nativeIdentities": {
+            "one": 300848604,
+            "editor": 772659326
+          },
+          "rawSha256": "56e2ae18a24ae401cfee5ffa5af1dc2192d88cbb0fef3176fbb8097e77460002",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [28, 30, 30, 30, 30],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@28", "topFocus@30"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [30, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 32,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@30",
+                "topPointerDown@34",
+                "topPointerUp@34",
+                "topClick@34"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": [],
+              "windowFocus": [-1, 28, 28, 28, 28],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topFocus@28"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-accessibility-disabled-editor": {
+          "tags": {
+            "one": 42,
+            "editor": 44
+          },
+          "nativeIdentities": {
+            "one": 1168886062,
+            "editor": 343753355
+          },
+          "rawSha256": "dd58e3194312ffadc2b9d134098ca51fcdb1b08f9a94d7571b42d552509990c5",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [40, 42, 42, 42, 42],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@40", "topFocus@42"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [42, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 44,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@42",
+                "topPointerDown@46",
+                "topPointerUp@46",
+                "topClick@46"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": [],
+              "windowFocus": [-1, 40, 40, 40, 40],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topFocus@40"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-checkbox": {
+          "tags": {
+            "one": 54,
+            "two": 56
+          },
+          "nativeIdentities": {
+            "one": 732377067,
+            "two": 1952287787
+          },
+          "rawSha256": "651c9188bf3799e3c9f8724e8633287d111c798a4a7b424421f7df0ba40e25f4",
+          "steps": [
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [52, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 56,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@52",
+                "topPointerDown@56",
+                "topPointerUp@56",
+                "topClick@56"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [true],
+              "windowFocus": [-1, -1, -1, -1, -1],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "checked": true
+              },
+              "center": {
+                "tag": 56,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@56", "topPointerUp@56", "topClick@56"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-disabled-button": {
+          "tags": {
+            "one": 70,
+            "two": 72
+          },
+          "nativeIdentities": {
+            "one": 523681005,
+            "two": 1663776572
+          },
+          "rawSha256": "2408cdc9a07df964ba6320cc96b35dbc5a31119463180a8d199c8af32f52a906",
+          "steps": [
+            {
+              "input": "hover",
+              "callbacks": ["hover"],
+              "windowFocus": [68, 68, 68, 68, 68],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerMove@72"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [68, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@68",
+                "topPointerDown@72",
+                "topPointerUp@72",
+                "topClick@72"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": ["press"],
+              "windowFocus": [-1, -1, -1, -1, -1],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@72", "topPointerUp@72", "topClick@72"],
+              "commands": []
+            }
+          ]
+        }
+      },
+      "traversal": [
+        "mixed-ltr-horizontal",
+        "mixed-ltr-vertical",
+        "mixed-rtl-horizontal",
+        "mixed-rtl-vertical",
+        "no-wrap",
+        "disabled-default",
+        "disabled-exclusion",
+        "disabled-editor-exclusion",
+        "selected-entry-horizontal",
+        "selected-entry-vertical",
+        "selected-entry-disabled-tab",
+        "disabled-editor-vertical"
+      ]
+    },
+    "generic": {
+      "cases": {
+        "pointer-disabled-editor": {
+          "tags": {
+            "one": 6,
+            "editor": 8
+          },
+          "nativeIdentities": {
+            "one": 1976476243,
+            "editor": 1225756625
+          },
+          "rawSha256": "692d84e79b99970f89c2005f46e8ad5085a9fb1807c235843f351a181c6d80d7",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [4, 6, 6, 6, 6],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@4", "topFocus@6"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [6, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 8,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topBlur@6", "topPointerDown@8", "topPointerUp@8", "topClick@8"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [-1, -1, -1, 8, 8],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 8,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@8", "topPointerUp@8", "topClick@8", "topFocus@8"],
+              "commands": ["focus@8"]
+            },
+            {
+              "input": "A",
+              "callbacks": ["a"],
+              "windowFocus": [8, 8, 8, 8, 8],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": "a"
+              },
+              "targetedEvents": ["topChange@8"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-ordinary-sibling": {
+          "tags": {
+            "one": 18,
+            "editor": 20
+          },
+          "nativeIdentities": {
+            "one": 1049960945,
+            "editor": 663215323
+          },
+          "rawSha256": "eb02f50a618fdd4bb9fac93f93e264091b7a7daed495f74d554fbe05c3321a74",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [16, 18, 18, 18, 18],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@16", "topFocus@18"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [18, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 20,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@18",
+                "topPointerDown@22",
+                "topPointerUp@22",
+                "topClick@22"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [-1, 20, 20, 20, 20],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 20,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topFocus@20",
+                "topPointerDown@20",
+                "topPointerUp@20",
+                "topClick@20"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": ["a"],
+              "windowFocus": [20, 20, 20, 20, 20],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "editable": true,
+                "checked": false,
+                "text": "a"
+              },
+              "targetedEvents": ["topChange@20"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-readonly-editor": {
+          "tags": {
+            "one": 30,
+            "editor": 32
+          },
+          "nativeIdentities": {
+            "one": 1624284124,
+            "editor": 981029407
+          },
+          "rawSha256": "a11a6c70f69bd2df076744a420bc2fe90bc1a88653e48280dc16ae32fc9a9889",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [28, 30, 30, 30, 30],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@28", "topFocus@30"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [30, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 32,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@30",
+                "topPointerDown@34",
+                "topPointerUp@34",
+                "topClick@34"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": [],
+              "windowFocus": [-1, 28, 28, 28, 28],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topFocus@28"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-accessibility-disabled-editor": {
+          "tags": {
+            "one": 42,
+            "editor": 44
+          },
+          "nativeIdentities": {
+            "one": 1521434685,
+            "editor": 841787160
+          },
+          "rawSha256": "ead10aa26eaeea9f0017c759a01fe2b3b79d869afabcbb633f1082d32f2ac330",
+          "steps": [
+            {
+              "input": "Tab",
+              "callbacks": [],
+              "windowFocus": [40, 42, 42, 42, 42],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topBlur@40", "topFocus@42"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [42, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "center": {
+                "tag": 44,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@42",
+                "topPointerDown@46",
+                "topPointerUp@46",
+                "topClick@46"
+              ],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "callbacks": [],
+              "windowFocus": [-1, 40, 40, 40, 40],
+              "touchMode": [true, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": false,
+                "editable": false,
+                "checked": false,
+                "text": ""
+              },
+              "targetedEvents": ["topFocus@40"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-checkbox": {
+          "tags": {
+            "one": 54,
+            "two": 56
+          },
+          "nativeIdentities": {
+            "one": 454105253,
+            "two": 1450160709
+          },
+          "rawSha256": "c84c794699baa3c6f34bc262fd49427e933f860401db7514e39662f219547d9b",
+          "steps": [
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [52, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 56,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@52",
+                "topPointerDown@56",
+                "topPointerUp@56",
+                "topClick@56"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [true],
+              "windowFocus": [-1, -1, -1, -1, -1],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "checked": true
+              },
+              "center": {
+                "tag": 56,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@56", "topPointerUp@56", "topClick@56"],
+              "commands": []
+            }
+          ]
+        },
+        "pointer-disabled-button": {
+          "tags": {
+            "one": 70,
+            "two": 72
+          },
+          "nativeIdentities": {
+            "one": 1397103572,
+            "two": 1953350205
+          },
+          "rawSha256": "c7adc862f11df723ce7bfd3f6a8bd39828ad6a40892443a8881cac52278f8433",
+          "steps": [
+            {
+              "input": "hover",
+              "callbacks": ["hover"],
+              "windowFocus": [68, 68, 68, 68, 68],
+              "touchMode": [false, false, false, false, false],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerMove@72"],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": [],
+              "windowFocus": [68, -1, -1, -1, -1],
+              "touchMode": [false, true, true, true, true],
+              "targetAfter": {
+                "enabled": false,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": [
+                "topBlur@68",
+                "topPointerDown@72",
+                "topPointerUp@72",
+                "topClick@72"
+              ],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "callbacks": ["press"],
+              "windowFocus": [-1, -1, -1, -1, -1],
+              "touchMode": [true, true, true, true, true],
+              "targetAfter": {
+                "enabled": true,
+                "viewEnabled": true,
+                "checked": false
+              },
+              "center": {
+                "tag": 72,
+                "x": 72,
+                "y": 128
+              },
+              "targetedEvents": ["topPointerDown@72", "topPointerUp@72", "topClick@72"],
+              "commands": []
+            }
+          ]
+        }
+      },
+      "traversal": [
+        "mixed-ltr-horizontal",
+        "mixed-ltr-vertical",
+        "mixed-rtl-horizontal",
+        "mixed-rtl-vertical",
+        "no-wrap",
+        "disabled-default",
+        "disabled-exclusion",
+        "disabled-editor-exclusion",
+        "selected-entry-horizontal",
+        "selected-entry-vertical",
+        "selected-entry-disabled-tab",
+        "disabled-editor-vertical"
+      ]
+    }
+  },
+  "controls": {
+    "control-js-stock": {
+      "archiveSha256": {
+        "react": "e3b09e28a6c690b55e3eb3acea5da64c3bcda332061452073be91cfbcba7e8b6",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "member": "package/dist/native/toolbar/input/ToolbarInput.native.js",
+      "failingCases": ["pointer-disabled-editor"],
+      "typedWhileNodeDisabled": {
+        "pointer-disabled-editor": {
+          "tags": {
+            "one": 6,
+            "editor": 8
+          },
+          "rawSha256": "4c45bf93fb444d31c01e28937f420a9a485294f67bb829f947d9dfe1a690486c",
+          "hardwareKey": {
+            "input": "A",
+            "callbacks": ["a"],
+            "windowFocus": [8, 8, 8, 8, 8],
+            "touchMode": [true, false, false, false, false],
+            "targetAfter": {
+              "enabled": false,
+              "viewEnabled": true,
+              "editable": true,
+              "checked": false,
+              "text": "a"
+            },
+            "targetedEvents": ["topChange@8"],
+            "commands": []
+          }
+        }
+      }
+    },
+    "control-java-stock": {
+      "archiveSha256": {
+        "react": "808f498fa38d22db290bac21094cc31d304835dc6a2406a64826c6b6ac155be5",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "member": "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseToolbarFocusManager.java",
+      "failingCases": ["pointer-readonly-editor", "pointer-accessibility-disabled-editor"],
+      "typedWhileNodeDisabled": {
+        "pointer-readonly-editor": {
+          "tags": {
+            "one": 30,
+            "editor": 32
+          },
+          "rawSha256": "4eb7beb4b390bca5705ccfbce0df3ccf7a66cc5d43d2f957d776709d8ca11fa6",
+          "hardwareKey": {
+            "input": "A",
+            "callbacks": ["a"],
+            "windowFocus": [32, 32, 32, 32, 32],
+            "touchMode": [true, false, false, false, false],
+            "targetAfter": {
+              "enabled": false,
+              "viewEnabled": true,
+              "editable": true,
+              "checked": false,
+              "text": "a"
+            },
+            "targetedEvents": ["topChange@32"],
+            "commands": []
+          }
+        },
+        "pointer-accessibility-disabled-editor": {
+          "tags": {
+            "one": 42,
+            "editor": 44
+          },
+          "rawSha256": "e9fea0de8aeffb97ad13e210d2cf3606f888620fb27dc1082f767dba38cee3ba",
+          "hardwareKey": {
+            "input": "A",
+            "callbacks": ["a"],
+            "windowFocus": [44, 44, 44, 44, 44],
+            "touchMode": [true, false, false, false, false],
+            "targetAfter": {
+              "enabled": false,
+              "viewEnabled": true,
+              "editable": true,
+              "checked": false,
+              "text": "a"
+            },
+            "targetedEvents": ["topChange@44"],
+            "commands": []
+          }
+        }
+      }
+    }
+  },
+  "neighbors": {
+    "mountedSliderContact": 27,
+    "ordinaryToolbar": 19,
+    "rootDiscovery": 2
+  },
+  "strictTypes": {
+    "packedProfiles": ["nodenext", "bundler"],
+    "fullNativeFixture": "passed"
+  },
+  "catalog": {
+    "sourceRows": 10726,
+    "changedRows": 3
+  },
+  "limits": [
+    "The Android window enters touch mode and clears its keyboard-only button focus before JS receives the disabled editor's contact.",
+    "HTML input[type=checkbox], DOM mousemove, and HTML disabled and aria-disabled attributes remain browser assertions.",
+    "Installed Fabric transport, physical input, assistive service delivery, and UIKit were outside this replay."
+  ]
+}

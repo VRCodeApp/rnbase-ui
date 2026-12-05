@@ -23,6 +23,7 @@ jest.mock("react-native", () => {
     RnbaseDisabledFocusRegistration: {
       targetTag: "number",
       targetDisabled: "boolean",
+      targetHoverable: "boolean",
       mouseFocusTimestamp: "number",
     },
     RnbaseToolbarFocus: { toolbarFocus: "Map" },
@@ -103,6 +104,8 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { View, Pressable, TextInput } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Checkbox } =
+  require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
 const { Toolbar } =
   require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
 const { DirectionProvider } =
@@ -130,7 +133,13 @@ type Key =
   | "A";
 type Step = (
   | { key: Key; pointer?: never; multiple?: never }
-  | { pointer: "mouse" | "touch"; target?: "one" | "two"; key?: never; multiple?: never }
+  | {
+      pointer: "mouse" | "touch";
+      target?: "one" | "two" | "editor";
+      hover?: boolean;
+      key?: never;
+      multiple?: never;
+    }
   | { multiple: boolean; key?: never; pointer?: never }
 ) & {
   pressed?: readonly [boolean, boolean];
@@ -146,6 +155,10 @@ type Step = (
   value?: string;
   text?: string;
   keyRoute?: "stock-editor" | "toolbar";
+  editable?: boolean;
+  checked?: boolean;
+  enabled?: boolean;
+  dropsFocusOnMouseDown?: boolean;
 };
 type Scenario = {
   id: string;
@@ -160,6 +173,7 @@ type Scenario = {
     | "editor"
     | "composite-editor"
     | "stock-editor"
+    | "disabled-pointer"
     | "number"
     | "toggle"
     | "toggle-transitions"
@@ -290,6 +304,117 @@ const compositeEditorCases: Scenario[] = [
 ];
 
 const cases: Scenario[] = [
+  route(
+    "pointer-disabled-editor",
+    "disabled-pointer",
+    [
+      { key: tab, focus: "one", editable: false },
+      {
+        pointer: "mouse",
+        target: "editor",
+        from: "one",
+        focus: null,
+        dropsFocusOnMouseDown: true,
+        editable: false,
+        enabled: false,
+      },
+      {
+        pointer: "mouse",
+        target: "editor",
+        disabledMiddle: false,
+        focus: "editor",
+        editable: true,
+        enabled: true,
+      },
+      { key: "A", from: "editor", focus: "editor", text: "a", changes: ["a"] },
+    ],
+    { mode: "toolbar-editor" },
+  ),
+  route(
+    "pointer-ordinary-sibling",
+    "disabled-pointer",
+    [
+      { key: tab, focus: "one", editable: false },
+      {
+        pointer: "mouse",
+        target: "editor",
+        from: "one",
+        focus: null,
+        dropsFocusOnMouseDown: true,
+        editable: false,
+        enabled: false,
+      },
+      {
+        pointer: "mouse",
+        target: "editor",
+        disabledMiddle: false,
+        focus: "editor",
+        editable: true,
+        enabled: true,
+      },
+      { key: "A", from: "editor", focus: "editor", text: "a", changes: ["a"] },
+    ],
+    { mode: "sibling-editor" },
+  ),
+  ...["readonly-editor", "accessibility-disabled-editor"].map((mode) =>
+    route(
+      `pointer-${mode}`,
+      "disabled-pointer",
+      [
+        { key: tab, focus: "one", editable: false },
+        {
+          pointer: "mouse",
+          target: "editor",
+          disabledMiddle: false,
+          focus: null,
+          editable: false,
+          enabled: false,
+        },
+        { key: "A", editable: false, enabled: false },
+      ],
+      { mode },
+    ),
+  ),
+  route(
+    "pointer-checkbox",
+    "disabled-pointer",
+    [
+      { pointer: "mouse", target: "two", checked: false, enabled: false },
+      {
+        pointer: "mouse",
+        target: "two",
+        disabledMiddle: false,
+        checked: true,
+        enabled: true,
+        changes: [true],
+      },
+    ],
+    { mode: "checkbox" },
+  ),
+  route(
+    "pointer-disabled-button",
+    "disabled-pointer",
+    [
+      {
+        pointer: "mouse",
+        target: "two",
+        hover: true,
+        from: "outside-before",
+        focus: "outside-before",
+        enabled: false,
+        changes: ["hover"],
+      },
+      { pointer: "mouse", target: "two", enabled: false },
+      {
+        pointer: "mouse",
+        target: "two",
+        disabledMiddle: false,
+        enabled: true,
+        changes: ["press"],
+      },
+    ],
+    { mode: "button" },
+  ),
   ...["stock", "custom"].flatMap((mode) =>
     [true, false].map((excluded) =>
       route(
@@ -702,6 +827,19 @@ const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
 type NativeRecord = { type: string; tag: number; payload: Record<string, unknown> };
+type TrackedHost = {
+  identity: number;
+  checked: boolean;
+  enabled?: boolean;
+  viewEnabled?: boolean;
+  checkable?: boolean;
+  focusable?: boolean;
+  touchFocusable?: boolean;
+  className?: string;
+  editable?: boolean;
+  hasKeyListener?: boolean;
+  text?: string;
+};
 type Android = {
   focus: number;
   accessibilityEnabled?: boolean;
@@ -713,7 +851,9 @@ type Android = {
   focusClass?: string;
   focusIdentity?: number;
   genericKeys?: boolean;
-  trackedHosts?: Record<string, { identity: number; checked: boolean }>;
+  touchMode?: boolean;
+  contact?: { tag: number; x: number; y: number };
+  trackedHosts?: Record<string, TrackedHost>;
 };
 const projectedProps = [
   "testID",
@@ -729,6 +869,7 @@ const projectedProps = [
   "selectTextOnFocus",
   "targetTag",
   "targetDisabled",
+  "targetHoverable",
   "mouseFocusTimestamp",
   "inputTag",
   "buttonActivation",
@@ -744,6 +885,7 @@ const projectedProps = [
   "onPointerDown",
   "onPointerDownCapture",
   "onPointerUp",
+  "onPointerMove",
   "onClick",
   "onSelectionChange",
   "toolbarFocus",
@@ -879,6 +1021,62 @@ function ToggleTransitions({
         </Toolbar.Root>
       ) : (
         group
+      )}
+      <Pressable testID="outside" onPress={() => {}} />
+    </View>
+  );
+}
+
+function DisabledPointerFixture({
+  mode,
+  disabled,
+  changed,
+}: {
+  mode: Scenario["mode"];
+  disabled: boolean;
+  changed: (value: unknown) => void;
+}) {
+  return (
+    <View testID="surface">
+      <Pressable testID="outside-before" onPress={() => {}} />
+      {mode === "sibling-editor" ? (
+        <Toolbar.Root testID="toolbar">
+          <Toolbar.Button testID="one" />
+          <TextInput
+            testID="editor"
+            editable={!disabled}
+            onChangeText={changed}
+            onPointerDown={() => {}}
+          />
+        </Toolbar.Root>
+      ) : (
+        <Toolbar.Root testID="toolbar">
+          <Toolbar.Button testID="one" />
+          {mode === "checkbox" ? (
+            <Toolbar.Button
+              testID="two"
+              disabled={disabled}
+              render={<Checkbox.Root disabled={disabled} onCheckedChange={changed} />}
+            />
+          ) : mode === "button" ? (
+            <Toolbar.Button
+              testID="two"
+              disabled={disabled}
+              onPress={() => changed("press")}
+              onPointerMove={() => changed("hover")}
+            />
+          ) : (
+            <Toolbar.Input
+              testID="editor"
+              disabled={disabled}
+              editable={mode === "readonly-editor" ? false : undefined}
+              accessibilityState={
+                mode === "accessibility-disabled-editor" ? { disabled: true } : undefined
+              }
+              onChangeText={changed}
+            />
+          )}
+        </Toolbar.Root>
       )}
       <Pressable testID="outside" onPress={() => {}} />
     </View>
@@ -1202,6 +1400,7 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("mounted Android Toolbar: $id", async (scenario) => {
   const changed = jest.fn<void, [unknown]>();
   const toggleTransitions = scenario.family === "toggle-transitions";
+  const tracePointer = scenario.family === "disabled-pointer";
   const refs = new Map<ToggleHost, ToggleElement>();
   const refCallbacks = Object.fromEntries(
     toggleHosts.map((id) => [
@@ -1213,7 +1412,7 @@ afterEach(async () => {
     ]),
   ) as ToggleRefs;
   let multiple = false;
-  const render = (disabledMiddle = false, value?: string) =>
+  const render = (disabledMiddle = tracePointer, value?: string) =>
     React.act(async () =>
       fabric.renderer.render(
         toggleTransitions ? (
@@ -1222,6 +1421,12 @@ afterEach(async () => {
             changed={changed}
             multiple={multiple}
             refs={refCallbacks}
+          />
+        ) : tracePointer ? (
+          <DisabledPointerFixture
+            mode={scenario.mode}
+            disabled={disabledMiddle}
+            changed={changed}
           />
         ) : (
           <Fixture
@@ -1241,6 +1446,14 @@ afterEach(async () => {
   const toggleTags = toggleTransitions
     ? Object.fromEntries(toggleHosts.map((id) => [id, find(id)!.tag]))
     : undefined;
+  const trackedHosts = tracePointer
+    ? Object.fromEntries(
+        ["one", "two", "editor"].flatMap((id) => {
+          const node = find(id);
+          return node ? [[id, node.tag]] : [];
+        }),
+      )
+    : toggleTags;
   const checked = () => ["one", "two"].map((id) => find(id)?.props?.accessibilityState?.checked);
   if (toggleTransitions) {
     expect(initialRefs.size).toBe(toggleHosts.length);
@@ -1258,7 +1471,8 @@ afterEach(async () => {
     pointerInput,
     vertical: scenario.vertical,
     traceEditor: compositeEditor,
-    trackedHosts: toggleTags,
+    tracePointer,
+    trackedHosts,
     steps: scenario.steps,
   });
   const issues: unknown[] = [];
@@ -1277,13 +1491,20 @@ afterEach(async () => {
   let previousPressed: readonly [boolean, boolean] = [true, false];
   for (const [index, step] of scenario.steps.entries()) {
     const prefix = scenario.id + "-" + index;
+    const targetTag = step.pointer && step.target ? trackedHosts?.[step.target] : standaloneTag;
+    // RN's hit test targets the parent when the editor is disabled at the View level.
+    const deliveredTag = (frame: Android) =>
+      step.pointer && step.target === "editor" && frame.trackedHosts?.editor?.viewEnabled === false
+        ? find("toolbar")!.tag
+        : targetTag;
     const previous = nodes();
     changed.mockClear();
     fabric.dispatchCommand.mockClear();
     const frames: Android[] = [];
     const stepCommands = [];
     let expectedEnabled = true;
-    for (const phase of ["before", "down", "settled", "up"] as const) {
+    const phases = ["before", "down", "settled", "up", ...(tracePointer ? ["after"] : [])];
+    for (const phase of phases) {
       const frame = await read(
         prefix + "-" + phase,
         index === 0 && phase === "before" ? 150_000 : undefined,
@@ -1316,14 +1537,26 @@ afterEach(async () => {
             return node ? [{ node, type, payload }] : [];
           }),
         );
-        if (step.pointer !== undefined && (phase === "down" || phase === "up")) {
-          const type = phase === "down" ? "topPointerDown" : "topPointerUp";
+        if (step.pointer !== undefined && (phase === "down" || (phase === "up" && !step.hover))) {
+          const type = step.hover
+            ? "topPointerMove"
+            : phase === "down"
+              ? "topPointerDown"
+              : "topPointerUp";
+          const eventTag = deliveredTag(frame);
           if (
             !frame.events.some(
               (event) =>
-                event.tag === (step.target ? toggleTags?.[step.target] : standaloneTag) &&
+                event.tag === eventTag &&
                 event.type === type &&
-                event.payload.pointerType === step.pointer,
+                event.payload.pointerType === step.pointer &&
+                (!tracePointer ||
+                  (frame.contact?.tag === targetTag &&
+                    event.payload.screenX === frame.contact?.x &&
+                    event.payload.screenY === frame.contact?.y &&
+                    event.payload.target === eventTag &&
+                    event.payload.button === (step.hover ? -1 : 0) &&
+                    event.payload.buttons === (phase === "down" && !step.hover ? 1 : 0))),
             )
           ) {
             issues.push({ step, phase, pointerEvents: frame.events });
@@ -1344,8 +1577,23 @@ afterEach(async () => {
       if (phase === "before" && step.multiple !== undefined) {
         multiple = step.multiple;
         await render();
-      } else if (phase === "before" && (step.disabledMiddle || step.value !== undefined)) {
+      } else if (
+        phase === "before" &&
+        (step.disabledMiddle !== undefined || step.value !== undefined)
+      ) {
         await render(step.disabledMiddle, step.value);
+      }
+      if (tracePointer) {
+        const identities = Object.fromEntries(
+          Object.entries(frame.trackedHosts!).map(([id, host]) => [id, host.identity]),
+        );
+        nativeIdentities ??= identities;
+        if (
+          JSON.stringify(identities) !== JSON.stringify(nativeIdentities) ||
+          Object.entries(trackedHosts!).some(([id, tag]) => find(id)?.tag !== tag)
+        ) {
+          issues.push({ step, phase, identities, nativeIdentities, trackedHosts });
+        }
       }
       if (toggleTransitions) {
         try {
@@ -1374,6 +1622,35 @@ afterEach(async () => {
       });
     }
     const final = frames.at(-1)!;
+    if (tracePointer) {
+      const [before, downFrame, , upFrame] = frames;
+      const editor = final.trackedHosts?.editor;
+      const target = step.pointer && step.target ? final.trackedHosts?.[step.target] : editor;
+      if (
+        (step.editable !== undefined &&
+          (editor?.className !== "ReactEditText" || editor.editable !== step.editable)) ||
+        (step.enabled !== undefined && target?.enabled !== step.enabled) ||
+        (step.checked !== undefined &&
+          (before!.trackedHosts?.two?.checked !== false ||
+            target?.checkable !== true ||
+            target.checked !== step.checked)) ||
+        (step.dropsFocusOnMouseDown &&
+          (before!.touchMode !== false ||
+            downFrame!.touchMode !== true ||
+            !downFrame!.events.some(
+              ({ type, tag }) => type === "topBlur" && tag === before!.focus,
+            ) ||
+            frames.slice(1).some(({ focus }) => focus !== -1) ||
+            stepCommands.flat().length !== 0)) ||
+        (step.pointer &&
+          !step.hover &&
+          !upFrame!.events.some(
+            ({ type, tag }) => type === "topClick" && tag === deliveredTag(upFrame!),
+          ))
+      ) {
+        issues.push({ step, editor, target });
+      }
+    }
     if (toggleTransitions && step.pointer !== undefined) {
       const target = toggleTags![step.target!];
       const clickTargets = frames.flatMap(({ events }) =>
@@ -1480,6 +1757,12 @@ afterEach(async () => {
       focused,
       changes,
       ...(toggleTransitions && { multiple: step.multiple, pressed: checked(), stepCommands }),
+      ...(tracePointer && {
+        hover: step.pointer && step.hover,
+        trackedHosts,
+        phases,
+        stepCommands,
+      }),
       frames,
     });
     if (

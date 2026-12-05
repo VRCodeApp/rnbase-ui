@@ -3,7 +3,11 @@ const { join } = require("node:path");
 const { callName, findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
-const { toolbarFocusResiduals, toolbarSelectedEntry } = require("#toolbar-focus-coverage");
+const {
+  toolbarFocusResiduals,
+  toolbarPointerCases,
+  toolbarSelectedEntry,
+} = require("#toolbar-focus-coverage");
 
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
@@ -600,10 +604,12 @@ const toolbarListPopupCases = [
   },
 }));
 const mountedToolbarCases = new Map(
-  [...toolbarSelectedEntry, ...toolbarDialogCases, ...toolbarListPopupCases].map((entry) => [
-    entry.title,
-    entry,
-  ]),
+  [
+    ...toolbarSelectedEntry,
+    ...toolbarDialogCases,
+    ...toolbarListPopupCases,
+    ...toolbarPointerCases,
+  ].map((entry) => [entry.title, entry]),
 );
 const toolbarHostCases = {
   "toolbar/button/ToolbarButton.test.tsx": {
@@ -767,7 +773,9 @@ const dedicatedCases = {
         "toolbar-interactions.native.test.tsx": titles.map(
           (title) => mountedToolbarCases.get(title) ?? title,
         ),
-        "toolbar-host-semantics.native.test.tsx": Object.keys(toolbarHostCases[file]),
+        "toolbar-host-semantics.native.test.tsx": Object.keys(toolbarHostCases[file]).map(
+          (title) => mountedToolbarCases.get(title) ?? title,
+        ),
       },
     ]),
   ),
@@ -944,12 +952,11 @@ module.exports = {
     })),
     ...behaviorResiduals,
     ...Object.entries(toolbarHostCases).flatMap(([file, titles]) =>
-      Object.entries(titles).map(([title, remaining]) => ({
-        file: `src/${file}`,
-        title,
-        remaining,
-      })),
+      Object.entries(titles)
+        .filter(([title]) => !mountedToolbarCases.has(title))
+        .map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
     ),
+    ...toolbarPointerCases,
     {
       file: "src/tabs/tab/TabsTab.test.tsx",
       title:

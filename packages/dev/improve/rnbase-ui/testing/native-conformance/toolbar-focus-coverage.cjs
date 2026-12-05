@@ -42,6 +42,47 @@ const toolbarSelectedEntry = [
   },
 ];
 
+const toolbarPointerCases = [
+  {
+    file: "src/toolbar/input/ToolbarInput.test.tsx",
+    line: 43,
+    title: `${input} › pointer interactions › does not steal focus while disabled and becomes pointer-focusable when enabled`,
+    scenarios: [
+      "pointer-disabled-editor",
+      "pointer-ordinary-sibling",
+      "pointer-readonly-editor",
+      "pointer-accessibility-disabled-editor",
+    ],
+    remaining:
+      "The Android window enters touch mode on primary down and clears button focus for both the disabled Toolbar editor and a stock TextInput sibling. Neither disabled editor takes focus. The same Toolbar editor receives focus and accepts text after enabling. Browser retention of button focus and installed delivery remain open.",
+  },
+  {
+    file: "src/toolbar/input/ToolbarInput.test.tsx",
+    line: 68,
+    title: `${input} › pointer interactions › prevents click default actions while disabled`,
+    scenarios: ["pointer-disabled-editor", "pointer-checkbox"],
+    remaining:
+      "The renderer covers the Toolbar editor's disabled press guard. The window also proves that the separate native Checkbox.Root rendered through Toolbar.Button stays unchecked while disabled and checks once when enabled. The HTML input[type=checkbox] default action remains browser-specific.",
+  },
+  {
+    file: "src/toolbar/button/ToolbarButton.test.tsx",
+    line: 164,
+    title: "<Toolbar.Button /> › prop: disabled › allows hover handlers while blocking activation",
+    scenarios: ["pointer-disabled-button"],
+    remaining:
+      "The Android window delivers a real mouse pointer move to the disabled and focusable button, blocks its press callback on release, and allows one press when the same button is enabled. HTML disabled and aria-disabled attributes, the literal mousemove handler, and installed delivery remain open.",
+  },
+].map(({ scenarios, ...entry }) => ({
+  ...entry,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "toolbar-focus-window.native.test.tsx",
+    receipt: "android-focus-scope/toolbar-disabled-pointer-observations.json",
+    scenarios,
+  },
+}));
+
 // The declaration line and title refer to the pinned upstream file.
 const toolbarFocus = [
   [
@@ -182,6 +223,7 @@ const toolbarFocus = [
 
 module.exports = {
   toolbarFocus,
+  toolbarPointerCases,
   toolbarSelectedEntry,
   toolbarFocusResiduals: Object.fromEntries(
     toolbarFocus.map(([, title, , result]) => [title, `${result} ${transport}`]),

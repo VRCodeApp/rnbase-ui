@@ -860,7 +860,7 @@ public class PopupFinalFocusTest {
     return records;
   }
 
-  private static PointF centerInWindow(View target) {
+  static PointF centerInWindow(View target) {
     int[] location = new int[2];
     target.getLocationInWindow(location);
     return new PointF(location[0] + target.getWidth() / 2f, location[1] + target.getHeight() / 2f);

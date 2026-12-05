@@ -146,7 +146,10 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
         ReactEditText editor = entry.getKey();
         int tag = editor.getId();
         if (!disabled.contains(tag) || !items.contains(tag) || findViewById(tag) != editor) {
-          entry.getValue().release(disabled.contains(tag) ? null : "editable");
+          // Releasing Toolbar ownership must also respect the editor's committed native state.
+          boolean staysDisabled = disabled.contains(tag)
+              || Boolean.TRUE.equals(editor.getTag(R.id.accessibility_state_disabled));
+          entry.getValue().release(staysDisabled ? null : "editable");
           iterator.remove();
         }
       }

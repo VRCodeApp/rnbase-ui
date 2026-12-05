@@ -7,7 +7,7 @@ export default definePatch({
     const anchor = importFrom("../../internals/composite/item/CompositeItem");
     edits.push(
       anchor.replace(
-        `${anchor.text()}\nimport { useToolbarInputNavigation } from './useToolbarInputNavigation.native';`,
+        `${anchor.text()}\nimport { Platform } from 'react-native';\nimport { useToolbarInputNavigation } from './useToolbarInputNavigation.native';`,
       ),
     );
     const itemMetadata = one("const itemMetadata = React.useMemo($CALLBACK, $DEPS);");
@@ -21,6 +21,19 @@ export default definePatch({
     edits.push(
       one("[defaultProps, elementProps, focusableWhenDisabledProps]").replace(
         "[inputNavigationProps, defaultProps, elementProps, focusableWhenDisabledProps]",
+      ),
+    );
+    const pointerProps = one("const defaultProps: HTMLProps = $PROPS;");
+    edits.push(
+      pointerProps.replace(
+        pointerProps.text().replace(
+          "const defaultProps: HTMLProps = {",
+          `const defaultProps: HTMLProps = {
+    // Android keeps the previous disabled accessibility state when it is omitted.
+    ...(Platform.OS === 'android' && {
+      'aria-disabled': disabled || elementProps.accessibilityState?.disabled === true,
+    }),`,
+        ),
       ),
     );
     edits.push(
