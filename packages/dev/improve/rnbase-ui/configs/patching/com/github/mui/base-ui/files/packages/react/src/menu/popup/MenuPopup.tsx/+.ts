@@ -15,7 +15,7 @@ export default definePatch({
       ),
     );
     const rest = kind("rest_pattern", (node) => node.text() === "...elementProps", "popup props");
-    edits.push(rest.replace("onEnter, ...elementProps"));
+    edits.push(rest.replace("onEnter, accessible, ...elementProps"));
     replace(
       "useOpenChangeComplete($OPTIONS);",
       `// Latch the starting phase for this opening so the registered animation
@@ -234,6 +234,9 @@ import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/pop
     edits.push(
       props.replace(
         `viewport.props, popupProps, nativeHoverProps, {
+          // The popup uses Pressable for pointer handling. On iOS, let its rows
+          // expose their own labels and checked values by default.
+          accessible: accessible ?? (Platform.OS === 'ios' ? false : undefined),
           onPointerMove: focusHoveredFilterInput,
           onPointerEnter(event: React.PointerEvent) {
             const { pointerType } = event.nativeEvent;

@@ -2709,9 +2709,12 @@ const nativeContracts = {
       1,
     ]),
   ),
-  "menu-indicator-exit.native.test.tsx": Object.fromEntries(
-    menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
-  ),
+  "menu-indicator-exit.native.test.tsx": {
+    ...Object.fromEntries(
+      menuIndicatorEntries.map(({ suite }) => [`${suite} › ${menuIndicatorInterruption}`, 1]),
+    ),
+    "leaves iOS popup rows individually accessible unless the caller groups the popup": 1,
+  },
   "combobox-dialog-retention.native.test.tsx": {
     "directs native touch initial focus to the Dialog popup": 1,
   },

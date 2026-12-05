@@ -11,6 +11,51 @@ const hidden = { includeHiddenElements: true };
 type Kind = "checkbox" | "radio";
 type Exit = (complete: () => void) => void | (() => void);
 
+it("leaves iOS popup rows individually accessible unless the caller groups the popup", async () => {
+  const changed = jest.fn();
+  const result = await renderUnderPortalHost(<MenuRadioPopups changed={changed} />);
+  const a = screen.getByRole("radio", { name: "First" });
+  const b = screen.getByRole("radio", { name: "Second" });
+  expect(screen.getByTestId("outer-popup")).toHaveProp("accessible", false);
+  expect(screen.getByTestId("inner-popup")).toHaveProp("accessible", false);
+  expect(a.props.accessibilityState.checked).toBe(true);
+  expect(b.props.accessibilityState.checked).toBe(false);
+
+  await fireEvent.press(b);
+  expect(changed.mock.calls.map(([value]) => value)).toEqual(["b"]);
+  expect(a.props.accessibilityState.checked).toBe(false);
+  expect(b.props.accessibilityState.checked).toBe(true);
+  expect(b.props.accessibilityState.selected).toBeUndefined();
+
+  await result.setProps({ group: true });
+  expect(screen.getByTestId("inner-popup")).toHaveProp("accessible", true);
+});
+
+function MenuRadioPopups({
+  changed,
+  group,
+}: {
+  changed: (value: string) => void;
+  group?: boolean;
+}) {
+  return (
+    <Menu.Root open modal={false}>
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup testID="outer-popup">
+            <Menu.Popup testID="inner-popup" accessible={group}>
+              <Menu.RadioGroup defaultValue="a" onValueChange={changed}>
+                <Menu.RadioItem value="a">First</Menu.RadioItem>
+                <Menu.RadioItem value="b">Second</Menu.RadioItem>
+              </Menu.RadioGroup>
+            </Menu.Popup>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
 function recordExit(duration: number) {
   const opacity = new Animated.Value(1);
   let currentOpacity = 1;
