@@ -709,7 +709,10 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     {
       ...registration,
       remaining:
-        "The native renderer opens by keyboard, checks the focused item or active descendant, and observes cancellation on the delivered navigation keys. Hardware key delivery and platform focus traversal remain separate.",
+        (part === "Combobox"
+          ? "The mounted Android Activity dispatches ArrowDown and ArrowUp from the focused stock editor. Its active descendant follows the highlighted option. Home and End remain editor keys."
+          : "The mounted Android Activity dispatches ArrowDown, ArrowUp, End, and Home from the focused stock item.") +
+        " The packed Fabric renderer cancels the registered keys and the native ancestor keeps its scroll offset in both Android keyboard modes. The unbound key control scrolls the same ancestor. The literal DOM fireEvent return, installed Fabric transport, and iOS remain open. See android-focus-scope/popup-list-navigation-default.md.",
     },
     "Popup list conformance › keyboard",
     ["prevents the default scrolling of navigation keys"],

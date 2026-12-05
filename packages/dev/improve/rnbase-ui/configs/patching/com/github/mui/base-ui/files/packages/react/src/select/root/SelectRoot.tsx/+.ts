@@ -126,6 +126,7 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
       pair("focusItemOnHover", "highlightItemOnHover"),
       `,\n    closeOnTab: true,
     deferInitialNavigation: filterable && !navigateFromSelected,
+    focusItemFallback: focusPopupView ?? undefined,
     focusOnPointerLeave: filterable ? undefined : () => {
       const focused = getNativeFocusTarget(focusScope?.current.focused);
       if (focused && !selectPopupContains(store, focused)) return;

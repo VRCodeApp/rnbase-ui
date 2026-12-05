@@ -93,6 +93,7 @@ export type { UseListNavigationProps };`,
     nestedReturnFocusRef,
     grid,
     closeOnTab = false,
+    focusItemFallback,
     focusOnPointerLeave,
     onItemPointerLeave,
     nativeInitialItem,
@@ -100,6 +101,7 @@ export type { UseListNavigationProps };`,
     navigateUnmounted = false,
   }: Omit<UseListNavigationProps, "focusItemOnOpen"> & {
     focusItemOnOpen?: UseListNavigationProps["focusItemOnOpen"] | (() => boolean);
+    focusItemFallback?: ((item: HTMLElement) => boolean) | undefined;
     focusOnPointerLeave?: (() => void) | undefined;
     onItemPointerLeave?: ((item: HTMLElement, event: React.PointerEvent) => void) | undefined;
     deferInitialNavigation?: boolean | undefined;
@@ -172,7 +174,8 @@ const focusListItem = useStableCallback((item: HTMLElement | null | undefined) =
     if (!item) return;
     // Preserve the menu scheduler and host-specific focus methods, including
     // the disabled-focus registration. Stock Android View.focus() is optional.
-    if (nativeInitialItem || Object.hasOwn(item, "focus") || !focusNativeHardwareMenuTarget(item)) {
+    if (nativeInitialItem || Object.hasOwn(item, "focus") ||
+        (!focusNativeHardwareMenuTarget(item) && !focusItemFallback?.(item))) {
       item.focus?.();
     }
   });

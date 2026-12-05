@@ -85,6 +85,14 @@ type Rect = [number, number, number, number];
 type AndroidEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Reading = {
   genericKeys: boolean;
+  navigation?: {
+    offset: number;
+    focusBefore: number;
+    controlFocused: boolean;
+    preImeHandled: boolean | null;
+    dispatchHandled: boolean | null;
+    defaultHandled: boolean | null;
+  };
   bounds: Record<number, Rect>;
   offset: number;
   events: AndroidEvent[];
@@ -117,7 +125,7 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Text, TextInput, Pressable } =
+const { View, Text, TextInput, Pressable, findNodeHandle } =
   require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
@@ -138,6 +146,10 @@ const row = ({ highlighted }: { highlighted: boolean }) => ({
 });
 const families = ["menu", "select", "combobox"] as const;
 type Family = (typeof families)[number];
+type NavigationEvent = Parameters<
+  NonNullable<React.ComponentProps<typeof Menu.Item>["onKeyDown"]>
+>[0];
+type NavigationObservation = { key: string; target: number | null; ownTarget: boolean };
 
 type FormSubmitEvent = Parameters<NonNullable<React.ComponentProps<typeof Form>["onSubmit"]>>[0];
 type ObserveSubmission = (
@@ -152,6 +164,7 @@ function Fixture({
   onActivate,
   onSelect,
   onArrowVeto,
+  onNavigation,
   onSubmit,
   onOpenAttempt,
   removeActive,
@@ -161,6 +174,7 @@ function Fixture({
   onActivate: (target: string) => void;
   onSelect: (value: string | null) => void;
   onArrowVeto: () => void;
+  onNavigation?: (event: NavigationEvent) => void;
   onSubmit: ObserveSubmission;
   onOpenAttempt: () => void;
   removeActive?: boolean;
@@ -234,6 +248,7 @@ function Fixture({
                     disabled={isDisabled(index) || (index === 1 && scenario === "space-disabled")}
                     closeOnClick={scenario !== "space-no-generic"}
                     onKeyDown={(event) => {
+                      onNavigation?.(event);
                       if (scenario === "typeahead-guards") vetoTypeahead(event);
                       if (scenario === "space-key-veto" && "key" in event && event.key === " ") {
                         event.preventDefault();
@@ -294,7 +309,7 @@ function Fixture({
                         ? vetoTypeahead
                         : scenario === "veto-item"
                           ? vetoArrow
-                          : undefined
+                          : onNavigation
                     }
                     onClick={trackActivation ? () => onActivate(item) : undefined}
                     disabled={isDisabled(index)}
@@ -319,6 +334,7 @@ function Fixture({
         <Combobox.Input
           testID="trigger"
           accessibilityLabel={activeOptionEvidence ? "Primary editor" : undefined}
+          onKeyDown={onNavigation}
         />
         <Combobox.Portal>
           <Combobox.Positioner>
@@ -497,7 +513,7 @@ const menuSpaceScenarios = [
 ].map<Scenario>((name) => ({ family: "menu", name, line: "native", id: `menu-${name}` }));
 const scenarios = families
   .flatMap<Scenario>((family) => {
-    const cases: [name: string, line: number][] = [
+    const cases: [name: string, line: Scenario["line"]][] = [
       ["commit-enter", 629],
       ["commit-space", 629],
       ["commit-escape", 958],
@@ -510,6 +526,8 @@ const scenarios = families
       ["keys-step", 602],
       ["keys-focus", 617],
       ["keys-disabled", 684],
+      ["navigation-default", 824],
+      ["navigation-default-veto", "native"],
       ["hover-focus", 231],
       ["hover-arrow", 265],
       ["hover-enter", 281],
@@ -679,6 +697,20 @@ type Action = {
         submitter: button !== null && Object.is(event.nativeEvent.submitter, button),
       };
     });
+    const navigationEvents: NavigationObservation[] = [];
+    let vetoNavigation = false;
+    const navigationTrace: { key: string; defaultPrevented: boolean }[] = [];
+    const observesNavigation = name.startsWith("navigation-default");
+    const observeNavigation = (event: NavigationEvent) => {
+      const key =
+        "key" in event && typeof event.key === "string" ? event.key : event.nativeEvent.key;
+      navigationEvents.push({
+        key,
+        target: findNodeHandle(event.target as React.ComponentRef<typeof View>) ?? null,
+        ownTarget: event.target === event.currentTarget,
+      });
+      if (vetoNavigation && key === "ArrowDown") event.preventBaseUIHandler();
+    };
     const openAttempt = jest.fn();
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
@@ -695,6 +727,7 @@ type Action = {
       name.startsWith("veto-") ||
       name.startsWith("hover-") ||
       name.startsWith("keys-") ||
+      observesNavigation ||
       name === "typeahead-guards" ||
       testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
@@ -707,6 +740,7 @@ type Action = {
             onActivate={(item) => activations.push(item)}
             onSelect={(value) => selections.push(value)}
             onArrowVeto={arrowVeto}
+            onNavigation={observesNavigation ? observeNavigation : undefined}
             onSubmit={submit}
             onOpenAttempt={openAttempt}
             removeActive={removeActive}
@@ -766,7 +800,27 @@ type Action = {
       }
       for (const event of current.events) {
         const target = nodes.get(event.tag);
-        if (target) await fabric.dispatchNode(target, event.type, event.payload);
+        if (!target) continue;
+        if (observesNavigation && ["topHardwareKey", "topKeyDown"].includes(event.type)) {
+          // Fabric's LegacySyntheticEvent inherits RN's Event. Observe the actual JS
+          // canceled flag without substituting a handler or modifying the native payload.
+          const EventClass = require("react-native/src/private/webapis/dom/events/Event")
+            .default as typeof Event;
+          const preventDefault = jest.spyOn(EventClass.prototype, "preventDefault");
+          try {
+            await fabric.dispatchNode(target, event.type, event.payload);
+            navigationTrace.push({
+              key: String(event.payload.key),
+              defaultPrevented: preventDefault.mock.contexts.some(
+                (event) => event.defaultPrevented,
+              ),
+            });
+          } finally {
+            preventDefault.mockRestore();
+          }
+        } else {
+          await fabric.dispatchNode(target, event.type, event.payload);
+        }
       }
       trace.push({
         action,
@@ -1087,6 +1141,65 @@ type Action = {
           await press("Escape");
           noHighlight();
           expect(isOpen()).toBe(false);
+        }
+      } else if (observesNavigation) {
+        await open("ArrowDown");
+        focusOnItem(0);
+        const veto = name === "navigation-default-veto";
+        vetoNavigation = veto;
+        const keySteps: [key: string, index: number][] = veto
+          ? [["ArrowDown", 0]]
+          : [
+              ["ArrowDown", 1],
+              ["ArrowUp", 0],
+            ];
+        if (!veto && family !== "combobox") keySteps.push(["End", 11], ["Home", 0]);
+        for (const [key, index] of keySteps) {
+          const start = await request({ name: "position-ancestor" });
+          expect(start.navigation?.offset).toBe(160);
+          const focused = start.focus;
+          navigationEvents.length = 0;
+          const before = navigationTrace.length;
+          const down = await request({ name: "down", key });
+          await request({ name: "up", key });
+          await settle();
+          expect(down.navigation).toMatchObject({
+            offset: 160,
+            focusBefore: focused,
+            defaultHandled: null,
+          });
+          expect(down.navigation?.preImeHandled || down.navigation?.dispatchHandled).toBe(true);
+          expect(current.navigation?.offset).toBe(160);
+          expect(navigationEvents).toEqual([{ key, target: focused, ownTarget: true }]);
+          expect(navigationTrace.slice(before)).toEqual([{ key, defaultPrevented: !veto }]);
+          focusOnItem(index);
+        }
+        if (!veto) {
+          if (family === "combobox") {
+            for (const key of ["End", "Home"]) {
+              const before = navigationTrace.length;
+              const down = await request({ name: "down", key });
+              await request({ name: "up", key });
+              expect(down.events.filter(({ type }) => type === "topHardwareKey")).toEqual([]);
+              expect(
+                navigationTrace.slice(before).some(({ defaultPrevented }) => defaultPrevented),
+              ).toBe(false);
+              await settle();
+              focusOnItem(0);
+            }
+          }
+          for (const [key] of keySteps) {
+            await request({ name: "focus-navigation-control" });
+            await request({ name: "position-ancestor" });
+            const down = await request({ name: "down", key });
+            await request({ name: "up", key });
+            expect(down.navigation).toMatchObject({
+              controlFocused: true,
+              preImeHandled: false,
+              defaultHandled: true,
+            });
+            expect(down.navigation?.offset).not.toBe(160);
+          }
         }
       } else if (name.startsWith("veto-")) {
         await open("ArrowDown");
@@ -1514,7 +1627,13 @@ type Action = {
         expect(command.args[1]).toBeLessThanOrEqual(260);
       }
     } finally {
-      write(id + "-summary", { trace, popupCommands, activations, selections });
+      write(id + "-summary", {
+        trace,
+        popupCommands,
+        activations,
+        selections,
+        ...(observesNavigation && { navigationTrace }),
+      });
       write(`${id}-${step}-request`, { action: { name: "done" } });
     }
   },

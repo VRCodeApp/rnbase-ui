@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
+import android.widget.ScrollView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
@@ -89,20 +90,27 @@ public class PopupListScrollTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean navigationDefault = id.contains("-navigation-default");
     boolean enableGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popupScrollGenericKeys", "true"))
         && !id.equals("menu-space-no-generic");
+    boolean useDefaultFlags = !enableGenericKeys &&
+        (navigationDefault || Boolean.getBoolean("rnbase.popupScrollDefaultFlags"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return enableGenericKeys; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
-      @Override public boolean enableCustomFocusSearchOnClippedElementsAndroid() {
-        // The pre-repair single-item case can request the C++ clipped-node search.
-        // It can also be replayed with just Android's stock View focus search.
-        return Boolean.parseBoolean(System.getProperty("rnbase.popupScrollClippedFocus", "true"))
-            && super.enableCustomFocusSearchOnClippedElementsAndroid();
-      }
-    });
+    if (!useDefaultFlags) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableKeyEvents() { return enableGenericKeys; }
+        @Override public boolean enableImperativeFocus() { return true; }
+        @Override public boolean enableImperativeEvents() { return true; }
+        @Override public boolean enableCustomFocusSearchOnClippedElementsAndroid() {
+          // The pre-repair single-item case can request the C++ clipped-node search.
+          // It can also be replayed with just Android's stock View focus search.
+          return Boolean.parseBoolean(System.getProperty("rnbase.popupScrollClippedFocus", "true"))
+              && super.enableCustomFocusSearchOnClippedElementsAndroid();
+        }
+      });
+    }
+    assertEquals(enableGenericKeys, ReactNativeFeatureFlags.enableKeyEvents());
+    assertEquals(!useDefaultFlags, ReactNativeFeatureFlags.enableImperativeFocus());
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -138,7 +146,9 @@ public class PopupListScrollTest {
           // paths would queue competing focus commands and clear the stock View's press.
           boolean genericMenuKeys = (id.startsWith("menu-space-") || id.startsWith("menu-typeahead"))
               && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN;
-          boolean genericKeys = enableGenericKeys && (id.contains("-commit-") || id.startsWith("select-") || genericMenuKeys);
+          boolean genericKeys = enableGenericKeys && (navigationDefault || id.contains("-commit-")
+              || id.endsWith("-dialog-escape")
+              || id.startsWith("select-") || genericMenuKeys);
           if (genericKeys) {
             View focused = findFocus();
             keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
@@ -147,7 +157,8 @@ public class PopupListScrollTest {
           return super.dispatchKeyEvent(event);
         }
       };
-      activity.setContentView(root);
+      var ancestor = navigationDefault ? new NavigationScrollView(activity, root) : null;
+      activity.setContentView(ancestor == null ? root : ancestor);
       controller.windowFocusChanged(true);
       var decor = activity.getWindow().getDecorView();
       Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
@@ -172,10 +183,14 @@ public class PopupListScrollTest {
         projection.layoutEvents = new JSONArray();
         projection.rejectedCommands = new JSONArray();
         projection.apply(request);
+        if (ancestor != null) ancestor.resetKeyObservation();
+        View focusBefore = ancestor == null ? root.findFocus() : ancestor.findFocus();
         int hit = View.NO_ID;
         switch (name) {
           case "focus" -> assertTrue(projection.mounted.get(action.getInt("tag")).requestFocus());
           case "user-scroll" -> projection.scroll.scrollTo(0, action.getInt("y"));
+          case "position-ancestor" -> ancestor.scrollTo(0, 160);
+          case "focus-navigation-control" -> assertTrue(ancestor.focusControl());
           case "down", "up" -> {
             if (name.equals("down")) {
               held = key(action.getString("key"), action.optString("modifier"), SystemClock.uptimeMillis());
@@ -208,10 +223,75 @@ public class PopupListScrollTest {
         // Let Android flush coalesced accessibility content changes after each committed frame.
         long idleMillis = request.optBoolean("observeActiveOption") && name.equals("settle") ? 150 : 17;
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(idleMillis));
-        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus, true)
-            .put("genericKeys", enableGenericKeys)
-            .put("accessibilityEvents", new JSONArray(accessibilityEvents)));
+        var result = projection.result(hit, observeFocus, true)
+            .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents())
+            .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
+            .put("accessibilityEvents", new JSONArray(accessibilityEvents));
+        if (ancestor != null) result.put("navigation", ancestor.observation(focusBefore));
+        write(directory.resolve(prefix + "-result.json"), result);
       }
+    }
+  }
+
+  private static final class NavigationScrollView extends ScrollView {
+    private final View root;
+    private final View control;
+    private Boolean preImeHandled;
+    private Boolean dispatchHandled;
+    private Boolean defaultHandled;
+
+    NavigationScrollView(Activity activity, View root) {
+      super(activity);
+      this.root = root;
+      setSmoothScrollingEnabled(false);
+      setFocusable(false);
+      var content = new FrameLayout(activity);
+      content.setMinimumHeight(1800);
+      var position = new FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, 600);
+      position.topMargin = 300;
+      content.addView(root, position);
+      control = new View(activity);
+      control.setFocusableInTouchMode(true);
+      control.setVisibility(View.INVISIBLE);
+      var controlPosition = new FrameLayout.LayoutParams(40, 40);
+      controlPosition.topMargin = 380;
+      content.addView(control, controlPosition);
+      addView(content);
+    }
+
+    boolean focusControl() {
+      root.setVisibility(View.INVISIBLE);
+      control.setVisibility(View.VISIBLE);
+      return control.requestFocus();
+    }
+
+    void resetKeyObservation() {
+      preImeHandled = dispatchHandled = defaultHandled = null;
+    }
+
+    @Override public boolean dispatchKeyEventPreIme(KeyEvent event) {
+      preImeHandled = super.dispatchKeyEventPreIme(event);
+      return preImeHandled;
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+      dispatchHandled = super.dispatchKeyEvent(event);
+      return dispatchHandled;
+    }
+
+    @Override public boolean executeKeyEvent(KeyEvent event) {
+      defaultHandled = super.executeKeyEvent(event);
+      return defaultHandled;
+    }
+
+    JSONObject observation(View focusBefore) throws Exception {
+      return new JSONObject()
+          .put("offset", getScrollY())
+          .put("controlFocused", focusBefore == control)
+          .put("focusBefore", focusBefore == null ? NO_ID : focusBefore.getId())
+          .put("preImeHandled", preImeHandled == null ? JSONObject.NULL : preImeHandled)
+          .put("dispatchHandled", dispatchHandled == null ? JSONObject.NULL : dispatchHandled)
+          .put("defaultHandled", defaultHandled == null ? JSONObject.NULL : defaultHandled);
     }
   }
 
