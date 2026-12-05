@@ -85,7 +85,8 @@ public class ContextMenuReleaseTest {
     try {
       for (int i = 0; i < ids.length(); i++) {
         replay(directory, ids.getString(i), observeMouse,
-            property.equals("rnbase.numberFieldIncrementExchange"));
+            property.equals("rnbase.numberFieldIncrementExchange")
+                || property.equals("rnbase.privateReferenceDismissExchange"));
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = previous;
@@ -101,7 +102,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static void replay(Path directory, String id, boolean observeMouse, boolean increment)
+  private static void replay(Path directory, String id, boolean observeMouse, boolean classifyPrimaryPress)
       throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
@@ -118,7 +119,7 @@ public class ContextMenuReleaseTest {
       var mouse = observeMouse ? new RnbaseMouseModifiers(react) : null;
       if (mouse != null) mouse.initialize();
       try {
-        replayPackets(directory, id, context, root, window, mouse, id.startsWith("slider-"), increment);
+        replayPackets(directory, id, context, root, window, mouse, id.startsWith("slider-"), classifyPrimaryPress);
       } finally {
         if (mouse != null) mouse.invalidate();
       }
@@ -127,10 +128,10 @@ public class ContextMenuReleaseTest {
 
   private static void replayPackets(
       Path directory, String id, ThemedReactContext context,
-      ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider, boolean increment)
+      ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider, boolean classifyPrimaryPress)
       throws Exception {
     Method pressProbe = mouse == null ? null : mousePressProbe("isNonPrimaryPress");
-    Method primaryPressProbe = increment ? mousePressProbe("getPrimaryPressRoute") : null;
+    Method primaryPressProbe = classifyPrimaryPress ? mousePressProbe("getPrimaryPressRoute") : null;
     var projection = new PopupListScrollTest.Projection(context, root, true) {
       @Override void layout(View view, int left, int top, int width, int height) throws Exception {
         JSONObject props = previous.get(view.getId());

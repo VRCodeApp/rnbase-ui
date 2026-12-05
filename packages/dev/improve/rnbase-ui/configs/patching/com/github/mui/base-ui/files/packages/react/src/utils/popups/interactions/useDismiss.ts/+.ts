@@ -16,7 +16,7 @@ import { isScopedNativeHardwareKey } from "../../../internals/NativeHardwareKeyS
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 
-import { getNativeMouseModifiers, isNativeNonPrimaryMouseRelease } from "../../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, getNativePrimaryPressRoute, isNativeNonPrimaryMouseRelease } from "../../../internals/nativeMouseModifiers.native";
 
 import { REASONS } from "../../../internals/reasons";
 
@@ -144,7 +144,7 @@ const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     dismissNativeKeyboardEscape(event, isScopedNativeHardwareKey(event.nativeEvent) ? store : undefined);
   });
 
-const closeOnTriggerPress = useStableCallback((event: React.MouseEvent) => {
+const closeOnTriggerPress = useStableCallback((event: React.MouseEvent | React.TouchEvent) => {
     if (store.select("open") && referencePress?.() && !isNativeEventPrevented(event)) {
       requestNativeDismiss(store, REASONS.triggerPress, event.nativeEvent);
     }
@@ -153,9 +153,19 @@ const closeOnTriggerPress = useStableCallback((event: React.MouseEvent) => {
 const dismissesOnTriggerPress = referencePress !== undefined;
 const android = Platform.OS === "android";
 const mouseModifiers = android && enabled && dismissesOnTriggerPress ? getNativeMouseModifiers() : null;
-const mouseDown = React.useRef<{ target: number; pointerId: number; timestamp: number } | undefined>(undefined);
+const mouseDown = React.useRef<{ target: number; pointerId: number; timestamp: number; responder: boolean } | undefined>(undefined);
 
 const clearMouseDown = useStableCallback(() => { mouseDown.current = undefined; });
+
+const onTouchStart = useStableCallback((event: React.TouchEvent) => {
+    clearMouseDown();
+    if (getNativePrimaryPressRoute(mouseModifiers, event) !== "responder") return;
+    const { target, identifier, timestamp } = event.nativeEvent as unknown as {
+      target: number; identifier: number; timestamp: number;
+    };
+    mouseDown.current = { target, pointerId: identifier, timestamp, responder: true };
+    closeOnTriggerPress(event);
+  });
 
 const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     const { button, pointerType, pointerId, target, timestamp } = event.nativeEvent as {
@@ -165,7 +175,7 @@ const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     if (android) {
       mouseDown.current = pointerType === "mouse" && typeof target === "number" &&
         typeof pointerId === "number" && typeof timestamp === "number"
-        ? { target, pointerId, timestamp } : undefined;
+        ? { target, pointerId, timestamp, responder: false } : undefined;
     }
     if (button === 0 && mouseLike) {
       closeOnTriggerPress(event);
@@ -178,15 +188,15 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
         pointerType?: string; pointerId?: number; target?: number; identifier?: number;
         timestamp?: number; changedTouches?: unknown[];
       };
-      // Opt-in Android mouse contacts already use their pointer down. RN can
-      // follow it with a pointer-backed click, and Pressable can activate from
-      // the compatibility touch release even when down was prevented or vetoed.
+      // Pressable can activate again on responder release after the down was
+      // prevented or vetoed. The pointer stream can also deliver a click after
+      // that release, so keep its identity until the pointer click arrives.
       const down = mouseDown.current;
       const pointerClick = native.pointerType === "mouse";
       const pointerId = pointerClick ? native.pointerId : native.changedTouches?.length ? native.identifier : undefined;
       if (down && native.target === down.target && pointerId === down.pointerId &&
           typeof native.timestamp === "number" && native.timestamp >= down.timestamp) {
-        if (pointerClick) mouseDown.current = undefined;
+        if (down.responder || pointerClick) mouseDown.current = undefined;
         return;
       }
       if (isNativeNonPrimaryMouseRelease(mouseModifiers, event)) return;
@@ -236,11 +246,11 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
     const reference = dismissesOnTriggerPress
       ? {
           onClick, onKeyDown, onPointerDown,
-          ...(android && { onTouchStart: clearMouseDown, onTouchCancel: clearMouseDown }),
+          ...(android && { onTouchStart, onTouchCancel: clearMouseDown }),
         }
       : { onKeyDown };
     return { reference, trigger: reference, floating: { onKeyDown } };
-  }, [android, clearMouseDown, dismissesOnTriggerPress, enabled, onClick, onKeyDown, onPointerDown]);`,
+  }, [android, clearMouseDown, dismissesOnTriggerPress, enabled, onClick, onKeyDown, onPointerDown, onTouchStart]);`,
         );
       }
     });

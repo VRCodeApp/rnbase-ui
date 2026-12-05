@@ -32,6 +32,7 @@ type NativeEvent = {
   type: string;
   payload: Record<string, unknown>;
   nonPrimaryMouse?: boolean;
+  primaryPressRoute?: number;
 };
 type Frame = {
   pointerEvents: boolean;
@@ -56,12 +57,22 @@ const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
 });
 const { NativeModules, View, TextInput } = require("react-native") as typeof import("react-native");
-let release: { identity: PointerIdentity; nonPrimary: boolean } | undefined;
+let mouseSample: { identity: PointerIdentity; nonPrimary?: boolean; route?: number } | undefined;
+const pressBridge = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_PRESS_BRIDGE !== "release-only";
+function matchesSample(identity: PointerIdentity) {
+  return mouseSample && identity.every((part, i) => part === mouseSample?.identity[i]);
+}
 const isNonPrimaryRelease = jest.fn((...identity: PointerIdentity) =>
-  Boolean(release?.nonPrimary && identity.every((part, i) => part === release?.identity[i])),
+  Boolean(matchesSample(identity) && mouseSample?.nonPrimary),
 );
 Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
-  get: () => ({ isNonPrimaryRelease }),
+  get: () => ({
+    isNonPrimaryRelease,
+    ...(pressBridge && {
+      getPrimaryPressRoute: (...identity: PointerIdentity) =>
+        matchesSample(identity) ? (mouseSample?.route ?? 0) : 0,
+    }),
+  }),
 });
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
@@ -91,6 +102,8 @@ const scenarios = [
   ["button-secondary", "rejects secondary release on the public Button host"],
   ["button-prevented-down", "preserves a prevented pointer down through Button responder release"],
   ["button-veto", "offers one veto on the public Button host"],
+  ["button-prevented-start", "honors a prevented primary press in either Android delivery mode"],
+  ["button-disabled", "keeps a disabled reference from dismissing on mouse down"],
   ["button-canceled", "clears aborted Button responder ownership"],
 ] as const;
 const filter = new RegExp(process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_FILTER ?? ".");
@@ -127,7 +140,7 @@ afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
   bounds = {};
-  release = undefined;
+  mouseSample = undefined;
   jest.useRealTimers();
 });
 
@@ -143,7 +156,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
         id === "403" || id === "662" || id === "touch" || id.startsWith("button-");
       const gesture = id.startsWith("button-") ? id.slice("button-".length) : id;
       let veto = gesture === "veto" || gesture === "canceled";
-      let callerPrevents = gesture === "prevented-down" || gesture === "prevented-click";
+      let callerPrevents = gesture.startsWith("prevented-");
       let referenceChecks = 0;
       let childClicks = 0;
       let handler = "";
@@ -193,31 +206,39 @@ describe("useDismiss reference and portal in an Android Window", () => {
           [store],
         );
         const reference = dismiss.reference as ViewProps | undefined;
-        function handlePointerDown(event: Parameters<NonNullable<ViewProps["onPointerDown"]>>[0]) {
-          if (callerPrevents && gesture === "prevented-down") event.preventDefault();
-          handler = "pointerdown";
+        function deliver<E extends { nativeEvent: object; defaultPrevented: boolean | undefined }>(
+          name: string,
+          event: E,
+          listener: ((event: E) => void) | undefined,
+        ) {
+          handler = name;
           handledEvent = event.nativeEvent;
           handlers.push({
-            name: handler,
+            name,
             prevented: event.defaultPrevented === true,
-            payload: handledEvent,
+            payload: event.nativeEvent,
           });
-          reference?.onPointerDown?.(event);
+          listener?.(event);
           handler = "";
           handledEvent = undefined;
         }
+        function handleTouchStart(event: GestureResponderEvent) {
+          if (callerPrevents && gesture === "prevented-start") event.preventDefault();
+          deliver("touchstart", event, reference?.onTouchStart);
+        }
+        function handlePointerDown(event: Parameters<NonNullable<ViewProps["onPointerDown"]>>[0]) {
+          if (callerPrevents && (gesture === "prevented-down" || gesture === "prevented-start")) {
+            event.preventDefault();
+          }
+          deliver("pointerdown", event, reference?.onPointerDown);
+        }
         function handleClick(event: GestureResponderEvent) {
           if (callerPrevents && gesture === "prevented-click") event.preventDefault();
-          handler = event.nativeEvent.changedTouches ? "responder" : "click";
-          handledEvent = event.nativeEvent;
-          handlers.push({
-            name: handler,
-            prevented: event.defaultPrevented === true,
-            payload: handledEvent,
-          });
-          reference?.onClick?.(event);
-          handler = "";
-          handledEvent = undefined;
+          deliver(
+            event.nativeEvent.changedTouches ? "responder" : "click",
+            event,
+            reference?.onClick,
+          );
         }
         const portalButton = portaled && (
           <Button data-testid="portaled-button" style={childStyle} onClick={() => childClicks++} />
@@ -228,9 +249,11 @@ describe("useDismiss reference and portal in an Android Window", () => {
               {publicButton ? (
                 <Button
                   {...dismiss.reference}
+                  disabled={gesture === "disabled"}
                   ref={(node) => store.update({ anchorElement: node })}
                   data-testid="reference"
                   style={anchorStyle}
+                  onTouchStart={handleTouchStart}
                   onPointerDown={handlePointerDown}
                   onClick={handleClick}
                 />
@@ -243,6 +266,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
                   focusable
                   accessible
                   accessibilityRole="button"
+                  onTouchStart={handleTouchStart}
                   onPointerDown={handlePointerDown}
                   onClick={handleClick}
                 />
@@ -287,11 +311,12 @@ describe("useDismiss reference and portal in an Android Window", () => {
         const frame = await read<Frame>(packet + "-receive");
         expect(frame.pointerEvents).toBe(pointerEvents);
         bounds = frame.bounds;
-        for (const { tag, type, payload, nonPrimaryMouse } of frame.events) {
+        for (const { tag, type, payload, nonPrimaryMouse, primaryPressRoute } of frame.events) {
           const node = nodes.get(tag);
           if (!node) continue;
-          if (nonPrimaryMouse !== undefined) {
-            release = {
+          if (nonPrimaryMouse !== undefined || primaryPressRoute !== undefined) {
+            mouseSample = {
+              route: primaryPressRoute,
               nonPrimary: nonPrimaryMouse,
               identity: [
                 Number(payload.targetSurface),
@@ -302,7 +327,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
             };
           }
           await fabric.dispatchBatch([{ node, type, payload }]);
-          release = undefined;
+          mouseSample = undefined;
         }
         trace.push({
           action,
@@ -328,14 +353,27 @@ describe("useDismiss reference and portal in an Android Window", () => {
         const down = await request({ name: "down", device, point, elapsed: 0 });
         const afterDown = { open: Boolean(find("popup")), changes: changes.length };
         const up = await request({ name: end, device, point, elapsed: 40 });
-        expect(down.hit).toBe(target);
-        expect(up.hit).toBe(target);
+        if (gesture === "disabled") {
+          expect(down.hitPath).not.toContain(target);
+          expect(up.hitPath).not.toContain(target);
+        } else {
+          expect(down.hit).toBe(target);
+          expect(up.hit).toBe(target);
+        }
         expect(down.input).toMatchObject({
           action: 0,
           source: device === "touch" ? 4098 : 8194,
           tool: device === "touch" ? 1 : 3,
           buttons: device === "secondary" ? 2 : device === "primary" ? 1 : 0,
         });
+        if (name === "reference") {
+          expect(down.events).toContainEqual(
+            expect.objectContaining({
+              type: "topTouchStart",
+              primaryPressRoute: device === "primary" ? (pointerEvents ? 2 : 1) : 0,
+            }),
+          );
+        }
         expect(up.input).toMatchObject({
           action: end === "cancel" ? 3 : 1,
           buttons: 0,
@@ -463,16 +501,20 @@ describe("useDismiss reference and portal in an Android Window", () => {
             pointerEvents,
           );
         }
-        if (id === "403" || id === "touch" || (id === "raw-403" && pointerEvents)) {
-          const early = id === "403" && pointerEvents;
-          const downDismisses = early || id === "raw-403";
+        const handlesDown = pointerEvents || (pressBridge && !baseline);
+        if (gesture === "disabled") {
+          expect(afterDown).toEqual({ open: true, changes: 0 });
+          expect(changes).toEqual([]);
+          expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+        } else if (id === "403" || id === "touch" || (id === "raw-403" && handlesDown)) {
+          const downDismisses = id !== "touch" && handlesDown;
           expect(afterDown).toEqual({ open: !downDismisses, changes: downDismisses ? 1 : 0 });
           expect(changes).toEqual([
             {
               reason: "trigger-press",
               next: false,
               canceled: false,
-              handler: downDismisses ? "pointerdown" : "responder",
+              handler: downDismisses ? (pointerEvents ? "pointerdown" : "touchstart") : "responder",
               sameEvent: true,
             },
           ]);
@@ -493,13 +535,20 @@ describe("useDismiss reference and portal in an Android Window", () => {
         } else {
           if (!baseline) {
             const expected =
-              (gesture === "veto" && (pointerEvents || publicButton)) ||
-              (gesture === "canceled" && pointerEvents) ||
-              (gesture === "prevented-down" && !pointerEvents && publicButton);
+              (gesture === "veto" && (handlesDown || publicButton)) ||
+              (gesture === "canceled" && handlesDown) ||
+              (gesture === "prevented-down" && !pointerEvents && (pressBridge || publicButton)) ||
+              (gesture === "prevented-start" && !handlesDown && publicButton);
+            if (gesture === "veto" && handlesDown) {
+              expect(afterDown).toEqual({ open: true, changes: 1 });
+              expect(changes[0]).toMatchObject({
+                handler: pointerEvents ? "pointerdown" : "touchstart",
+                canceled: true,
+                sameEvent: true,
+              });
+            }
             expect(changes).toHaveLength(expected ? 1 : 0);
-            expect(Boolean(find("popup"))).toBe(
-              gesture !== "prevented-down" || pointerEvents || !publicButton,
-            );
+            expect(Boolean(find("popup"))).toBe(!(expected && !veto));
           }
           if (find("popup")) {
             if (id === "button-veto" || id === "button-canceled") {

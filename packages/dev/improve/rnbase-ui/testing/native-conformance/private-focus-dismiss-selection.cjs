@@ -190,10 +190,7 @@ const dismissCases = new Map(
       "default options › dismisses with outside pointer press",
       "The public Dialog routes delivered native touches through the real PortalHost, protecting an inside press and dismissing an outside press. Device hit-testing and the original mouse click remain unverified.",
     ],
-    [
-      "default options › dismisses with reference press",
-      "The mounted private reference closes once with trigger-press on primary mouse down with Android pointer dispatch enabled. The same public Button closes once on stock responder release with pointer dispatch disabled. Browser pointer dispatch and installed delivery remain separate.",
-    ],
+    ["default options › dismisses with reference press"],
     ["default options › dismisses with native click"],
     ["default options › outsidePress function guard"],
     [
@@ -528,6 +525,11 @@ const nativeContracts = {
           "preserves a prevented pointer down through Button responder release",
         ],
         ["button-veto", "offers one veto on the public Button host"],
+        [
+          "button-prevented-start",
+          "honors a prevented primary press in either Android delivery mode",
+        ],
+        ["button-disabled", "keeps a disabled reference from dismissing on mouse down"],
         ["button-canceled", "clears aborted Button responder ownership"],
       ].map(([scene, title]) => [
         "useDismiss reference and portal in an Android Window › " + scene + " › " + title,
