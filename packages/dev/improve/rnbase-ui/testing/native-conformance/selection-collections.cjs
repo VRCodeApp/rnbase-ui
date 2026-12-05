@@ -1700,10 +1700,9 @@ const comboboxPointerBoundaryCases = {
       "The renderer routes a native mouse pointer and press, then observes the focus command on the input mounted inside the dialog. Physical pointer and focus delivery remain unverified.",
   },
   "combobox/root/ComboboxRoot.test.tsx": {
-    "<Combobox.Root /> › dismisses the popup when clicking a plain wrapper around the input":
-      "The native portal host receives the full touch sequence from the plain wrapper. Physical touch delivery remains unverified.",
+    "<Combobox.Root /> › dismisses the popup when clicking a plain wrapper around the input": null,
     "<Combobox.Root /> › does not dismiss when pressing portalled content inside the popup but outside the list":
-      "The renderer dispatches the touch sequence to portalled content outside the list and observes popup and callback state. Physical touch delivery remains unverified.",
+      null,
     "<Combobox.Root /> › does not navigate the list with arrow keys from portalled controls inside the popup":
       "Stock Android ArrowDown reaches a focused control in a separate native PortalHost slot and leaves the subscribed activeIndex null. The same key reaches the editor and sets index 0. The original ReactDOM portal into document.body and physical key delivery remain outside the exchange.",
     "<Combobox.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights":
@@ -3518,15 +3517,17 @@ behaviorResiduals.push(
     },
   })),
   ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({
-      file: `src/${file}`,
-      title,
-      remaining,
-      ...(title.includes("arrow keys from portalled controls") && {
-        line: 1221,
-        platformEvidence: comboboxRestorationIndexEvidence(1221),
-      }),
-    })),
+    Object.entries(cases)
+      .filter(([, remaining]) => remaining !== null)
+      .map(([title, remaining]) => ({
+        file: `src/${file}`,
+        title,
+        remaining,
+        ...(title.includes("arrow keys from portalled controls") && {
+          line: 1221,
+          platformEvidence: comboboxRestorationIndexEvidence(1221),
+        }),
+      })),
   ),
 );
 behaviorResiduals.push(

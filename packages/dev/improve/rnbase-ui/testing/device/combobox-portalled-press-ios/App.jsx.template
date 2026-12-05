@@ -1,0 +1,107 @@
+import React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const cases = ["owned", "foreign", "pad"];
+const sharedBounds = { position: "absolute", left: 232, top: 292, width: 128, height: 52 };
+const outsideBounds = { position: "absolute", left: 232, top: 440, width: 128, height: 52 };
+const tappable = { justifyContent: "center", alignItems: "center", backgroundColor: "#cfe3fc" };
+const pink = { backgroundColor: "#f8dedb" };
+const eventFields = (event) => {
+  const { identifier, pageX, pageY, target, timestamp } = event.nativeEvent;
+  return { identifier, x: pageX, y: pageY, target, timestamp };
+};
+const log = (event, value) => console.log("COMBOBOX_PORTALLED_IOS " + JSON.stringify({ event, value }));
+
+function TapTarget({ id, label, bounds, record, style }) {
+  return (
+    <Pressable
+      testID={id}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      onPress={(event) => record("activation", { id, ...eventFields(event) })}
+      style={[bounds, tappable, style]}
+    >
+      <Text pointerEvents="none">{label}</Text>
+    </Pressable>
+  );
+}
+
+function Trial({ scene, onNext }) {
+  const isPad = scene === "pad";
+  const [open, setOpen] = React.useState(!isPad);
+  const record = (event, fields) => log(event, { scene, ...fields });
+  return (
+    <View style={{ flex: 1 }} collapsable={false}
+      onTouchStartCapture={(event) => record("touch-start", eventFields(event))}
+      onTouchEndCapture={(event) => record("touch-end", eventFields(event))}>
+      <PortalHost testID="portal-host" style={{ backgroundColor: "white" }}>
+        <View style={{ paddingTop: 65, paddingLeft: 38 }}>
+          <Pressable testID="next" accessibilityRole="button" onPress={onNext}
+            style={[tappable, { width: 110, height: 40 }]}>
+            <Text>Next</Text>
+          </Pressable>
+          <Text testID="scene" accessibilityLabel={scene}>{scene}</Text>
+          <Text testID="status">{scene} {open ? "open" : "closed"}</Text>
+          <Combobox.Root defaultOpen={!isPad}
+            onOpenChange={(next, details) => {
+              record("open-change", { open: next, reason: details.reason });
+              setOpen(next);
+            }}
+            onValueChange={(value, details) => record("value-change", { value, reason: details.reason })}
+            onInputValueChange={(value, details) => record("input-change", { value, reason: details.reason })}
+            onItemHighlighted={(value, details) => record("highlight", { value, reason: details.reason })}>
+            {isPad ? (
+              <View testID="plain-wrapper" collapsable={false} style={{ padding: 10 }}>
+                <Text testID="pad" onTouchEnd={(event) => record("pad-touch", eventFields(event))}
+                  style={{ width: 120, height: 36, backgroundColor: "#f4dfcb" }}>padding</Text>
+                <Combobox.Input testID="editor" showSoftInputOnFocus={false} />
+                <Combobox.Trigger testID="trigger" accessibilityLabel="Open"
+                  style={[tappable, { width: 110, height: 44 }]}><Text>Open</Text></Combobox.Trigger>
+              </View>
+            ) : (
+              <Combobox.Trigger testID="trigger" accessibilityLabel="Open"
+                style={[tappable, { width: 110, height: 44 }]}><Text>Open</Text></Combobox.Trigger>
+            )}
+            <Combobox.Portal testID="popup-slot">
+              <Combobox.Positioner testID="positioner">
+                <Combobox.Popup testID="popup" collapsable={false}
+                  style={{ width: 160, backgroundColor: "#e5f0ff" }}>
+                  {!isPad && (
+                    <Combobox.Input testID="editor" accessibilityLabel="Search fruit"
+                      showSoftInputOnFocus={false} style={{ height: 42 }} />
+                  )}
+                  <Combobox.List testID="list" style={{ height: isPad ? 80 : 40 }}>
+                    <Combobox.Item testID="apple" value="apple" style={{ height: 40 }}><Text>Apple</Text></Combobox.Item>
+                    {isPad && <Combobox.Item testID="banana" value="banana"
+                      style={{ height: 40 }}><Text>Banana</Text></Combobox.Item>}
+                  </Combobox.List>
+                  {scene === "owned" && (
+                    <Combobox.Portal testID="owned-slot">
+                      <TapTarget id="owned" label="Portalled content" bounds={sharedBounds} record={record} />
+                    </Combobox.Portal>
+                  )}
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        </View>
+        <TapTarget id="foreign" label="Unrelated target" bounds={sharedBounds} style={pink} record={record} />
+        <TapTarget id="outside" label="Outside target" bounds={outsideBounds} style={pink} record={record} />
+      </PortalHost>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(() => {
+    log("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return <Trial key={index} scene={cases[index]} onNext={() => setIndex((value) => (value + 1) % cases.length)} />;
+}

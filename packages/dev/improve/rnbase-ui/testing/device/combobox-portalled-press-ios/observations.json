@@ -1,0 +1,1537 @@
+{
+  "sourceCommit": "431a2e192bc5dab58fa00bfbebbe6d0e76b447bb",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "archiveMember": {
+    "path": "package/dist/native/utils/popups/portal/FloatingPortal.native.js",
+    "matched": "211daa93ea437032b0dee94e0460db0f28a3722ae30e32852cfb20be41031f61",
+    "fault": "9648180efea8da8406592693834ad58b11fff1a80d452c41b51a35453a2529e5"
+  },
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "69886c178cc626c91691f882c76aa4ea3b499b78138785f38b5d52c2a24dced6",
+      "mapSha256": "16d4121d5db2bfa0780e4e01d62636e7b6c1a5efe626d6812b4f0db0be2a4e28",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "1f7f8b95a141a5cfd88cc4777437d7fb632b1fcfbd9907e1d362a0efac6c3f90",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "cases": {
+      "owned": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 44,
+              "visible": true
+            },
+            "popup-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 72,
+              "visible": true
+            },
+            "owned-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 82,
+              "visible": true
+            },
+            "positioner": {
+              "frame": [13, 183, 160, 82],
+              "tag": 70,
+              "visible": true
+            },
+            "popup": {
+              "frame": [13, 183, 160, 82],
+              "tag": 68,
+              "visible": true
+            },
+            "list": {
+              "frame": [13, 225, 160, 40],
+              "tag": 66,
+              "visible": true,
+              "ancestry": [
+                ["list", 66, "RCTScrollViewComponentView"],
+                ["popup", 68, "RCTViewComponentView"],
+                ["positioner", 70, "RCTViewComponentView"],
+                ["popup-slot", 72, "RCTViewComponentView"],
+                [null, 74, "RCTViewComponentView"],
+                [null, 42, "RCTViewComponentView"],
+                ["portal-host", 44, "RCTViewComponentView"]
+              ]
+            },
+            "apple": {
+              "frame": [13, 225, 160, 40],
+              "tag": 62,
+              "visible": true
+            },
+            "owned": {
+              "frame": [232, 292, 128, 52],
+              "tag": 80,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 32,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 38,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [38, 139, 110, 44],
+              "tag": 24,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "owned open",
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target",
+            "editor": "Search fruit",
+            "list": "Apple",
+            "apple": "Apple",
+            "owned": "Portalled content"
+          },
+          "overlapHit": [
+            ["owned", 80, "RCTViewComponentView"],
+            ["owned-slot", 82, "RCTViewComponentView"],
+            [null, 84, "RCTViewComponentView"],
+            [null, 42, "RCTViewComponentView"],
+            ["portal-host", 44, "RCTViewComponentView"]
+          ]
+        },
+        "steps": [
+          {
+            "target": "owned",
+            "point": [296, 318],
+            "hit": [
+              ["owned", 80, "RCTViewComponentView"],
+              ["owned-slot", 82, "RCTViewComponentView"],
+              [null, 84, "RCTViewComponentView"],
+              [null, 42, "RCTViewComponentView"],
+              ["portal-host", 44, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37648628.163417
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "owned",
+                  "id": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37648693.856708
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37648693.856708
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 44,
+                  "visible": true
+                },
+                "popup-slot": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 72,
+                  "visible": true
+                },
+                "owned-slot": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 82,
+                  "visible": true
+                },
+                "positioner": {
+                  "frame": [13, 183, 160, 82],
+                  "tag": 70,
+                  "visible": true
+                },
+                "popup": {
+                  "frame": [13, 183, 160, 82],
+                  "tag": 68,
+                  "visible": true
+                },
+                "list": {
+                  "frame": [13, 225, 160, 40],
+                  "tag": 66,
+                  "visible": true,
+                  "ancestry": [
+                    ["list", 66, "RCTScrollViewComponentView"],
+                    ["popup", 68, "RCTViewComponentView"],
+                    ["positioner", 70, "RCTViewComponentView"],
+                    ["popup-slot", 72, "RCTViewComponentView"],
+                    [null, 74, "RCTViewComponentView"],
+                    [null, 42, "RCTViewComponentView"],
+                    ["portal-host", 44, "RCTViewComponentView"]
+                  ]
+                },
+                "apple": {
+                  "frame": [13, 225, 160, 40],
+                  "tag": 62,
+                  "visible": true
+                },
+                "owned": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 80,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 32,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 38,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 24,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "owned open",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target",
+                "editor": "Search fruit",
+                "list": "Apple",
+                "apple": "Apple",
+                "owned": "Portalled content"
+              },
+              "overlapHit": [
+                ["owned", 80, "RCTViewComponentView"],
+                ["owned-slot", 82, "RCTViewComponentView"],
+                [null, 84, "RCTViewComponentView"],
+                [null, 42, "RCTViewComponentView"],
+                ["portal-host", 44, "RCTViewComponentView"]
+              ]
+            }
+          },
+          {
+            "target": "outside",
+            "point": [296, 466],
+            "hit": [
+              ["outside", 38, "RCTViewComponentView"],
+              [null, 40, "RCTViewComponentView"],
+              ["portal-host", 44, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37654868.532167
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "owned",
+                  "id": "outside",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37654935.198833
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37654935.198833
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "owned",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 44,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 32,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 38,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 24,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "owned closed",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      },
+      "foreign": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 130,
+              "visible": true
+            },
+            "popup-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 150,
+              "visible": true
+            },
+            "positioner": {
+              "frame": [13, 183, 160, 82],
+              "tag": 148,
+              "visible": true
+            },
+            "popup": {
+              "frame": [13, 183, 160, 82],
+              "tag": 146,
+              "visible": true
+            },
+            "list": {
+              "frame": [13, 225, 160, 40],
+              "tag": 144,
+              "visible": true,
+              "ancestry": [
+                ["list", 144, "RCTScrollViewComponentView"],
+                ["popup", 146, "RCTViewComponentView"],
+                ["positioner", 148, "RCTViewComponentView"],
+                ["popup-slot", 150, "RCTViewComponentView"],
+                [null, 152, "RCTViewComponentView"],
+                [null, 128, "RCTViewComponentView"],
+                ["portal-host", 130, "RCTViewComponentView"]
+              ]
+            },
+            "apple": {
+              "frame": [13, 225, 160, 40],
+              "tag": 140,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 118,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 124,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [38, 139, 110, 44],
+              "tag": 110,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "foreign open",
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target",
+            "editor": "Search fruit",
+            "list": "Apple",
+            "apple": "Apple"
+          },
+          "overlapHit": []
+        },
+        "steps": [
+          {
+            "target": "foreign",
+            "point": [296, 318],
+            "hit": [
+              ["foreign", 118, "RCTViewComponentView"],
+              [null, 126, "RCTViewComponentView"],
+              ["portal-host", 130, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37664361.082208
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "foreign",
+                  "id": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37664427.748875
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37664427.748875
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "foreign",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 130,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 118,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 124,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 110,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "foreign closed",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      },
+      "pad": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 206,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 194,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 200,
+              "visible": true
+            },
+            "plain-wrapper": {
+              "frame": [38, 139, 352, 117],
+              "tag": 186,
+              "visible": true
+            },
+            "pad": {
+              "frame": [48, 149, 120, 36],
+              "tag": 176,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [48, 202, 110, 44],
+              "tag": 184,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "pad closed",
+            "pad": "padding",
+            "editor": null,
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target"
+          },
+          "overlapHit": []
+        },
+        "steps": [
+          {
+            "target": "trigger",
+            "point": [103, 224],
+            "hit": [
+              [null, 182, "RCTParagraphComponentView"],
+              ["trigger", 184, "RCTViewComponentView"],
+              ["plain-wrapper", 186, "RCTViewComponentView"],
+              [null, 202, "RCTViewComponentView"],
+              ["portal-host", 206, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 103,
+                  "y": 224,
+                  "target": 182,
+                  "timestamp": 37677460.435833
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "pad",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 103,
+                  "y": 224,
+                  "target": 182,
+                  "timestamp": 37677526.345542
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 206,
+                  "visible": true
+                },
+                "popup-slot": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 236,
+                  "visible": true
+                },
+                "positioner": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 234,
+                  "visible": true
+                },
+                "popup": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 230,
+                  "visible": true
+                },
+                "list": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 228,
+                  "visible": true,
+                  "ancestry": [
+                    ["list", 228, "RCTScrollViewComponentView"],
+                    ["popup", 230, "RCTViewComponentView"],
+                    ["positioner", 234, "RCTViewComponentView"],
+                    ["popup-slot", 236, "RCTViewComponentView"],
+                    ["", 238, "RCTViewComponentView"],
+                    [null, 204, "RCTViewComponentView"],
+                    ["portal-host", 206, "RCTViewComponentView"]
+                  ]
+                },
+                "apple": {
+                  "frame": [134, 202, 160, 40],
+                  "tag": 218,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 194,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 200,
+                  "visible": true
+                },
+                "plain-wrapper": {
+                  "frame": [38, 139, 352, 117],
+                  "tag": 186,
+                  "visible": true
+                },
+                "pad": {
+                  "frame": [48, 149, 120, 36],
+                  "tag": 176,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [48, 202, 110, 44],
+                  "tag": 184,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "pad open",
+                "pad": "padding",
+                "editor": null,
+                "foreign": "Unrelated target",
+                "outside": "Outside target",
+                "list": null,
+                "apple": "Apple",
+                "banana": "Banana"
+              },
+              "overlapHit": []
+            }
+          },
+          {
+            "target": "pad",
+            "point": [108, 167],
+            "hit": [
+              ["pad", 176, "RCTParagraphComponentView"],
+              ["plain-wrapper", 186, "RCTViewComponentView"],
+              [null, 202, "RCTViewComponentView"],
+              ["portal-host", 206, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37693950.679417
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37694017.346083
+                }
+              },
+              {
+                "event": "pad-touch",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37694017.346083
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "pad",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 206,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 194,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 200,
+                  "visible": true
+                },
+                "plain-wrapper": {
+                  "frame": [38, 139, 352, 117],
+                  "tag": 186,
+                  "visible": true
+                },
+                "pad": {
+                  "frame": [48, 149, 120, 36],
+                  "tag": 176,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [48, 202, 110, 44],
+                  "tag": 184,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "pad closed",
+                "pad": "padding",
+                "editor": null,
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      }
+    },
+    "renderer": {
+      "passed": 58,
+      "failed": 0,
+      "failureTitles": []
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "69886c178cc626c91691f882c76aa4ea3b499b78138785f38b5d52c2a24dced6",
+      "mapSha256": "d46d1e431c3eff231dbf8e96a53766b99cb1bdb0a1a41155dc0b09256f304884",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "76321c387deb247efb1ae1ba45155ccd1c64b0e350add02e6f3ba850325733ee",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "cases": {
+      "owned": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 44,
+              "visible": true
+            },
+            "popup-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 72,
+              "visible": true
+            },
+            "owned-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 82,
+              "visible": true
+            },
+            "positioner": {
+              "frame": [13, 183, 160, 82],
+              "tag": 70,
+              "visible": true
+            },
+            "popup": {
+              "frame": [13, 183, 160, 82],
+              "tag": 68,
+              "visible": true
+            },
+            "list": {
+              "frame": [13, 225, 160, 40],
+              "tag": 66,
+              "visible": true,
+              "ancestry": [
+                ["list", 66, "RCTScrollViewComponentView"],
+                ["popup", 68, "RCTViewComponentView"],
+                ["positioner", 70, "RCTViewComponentView"],
+                ["popup-slot", 72, "RCTViewComponentView"],
+                [null, 74, "RCTViewComponentView"],
+                [null, 42, "RCTViewComponentView"],
+                ["portal-host", 44, "RCTViewComponentView"]
+              ]
+            },
+            "apple": {
+              "frame": [13, 225, 160, 40],
+              "tag": 62,
+              "visible": true
+            },
+            "owned": {
+              "frame": [232, 292, 128, 52],
+              "tag": 80,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 32,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 38,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [38, 139, 110, 44],
+              "tag": 24,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "owned open",
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target",
+            "editor": "Search fruit",
+            "list": "Apple",
+            "apple": "Apple",
+            "owned": "Portalled content"
+          },
+          "overlapHit": [
+            ["owned", 80, "RCTViewComponentView"],
+            ["owned-slot", 82, "RCTViewComponentView"],
+            [null, 84, "RCTViewComponentView"],
+            [null, 42, "RCTViewComponentView"],
+            ["portal-host", 44, "RCTViewComponentView"]
+          ]
+        },
+        "steps": [
+          {
+            "target": "owned",
+            "point": [296, 318],
+            "hit": [
+              ["owned", 80, "RCTViewComponentView"],
+              ["owned-slot", 82, "RCTViewComponentView"],
+              [null, 84, "RCTViewComponentView"],
+              [null, 42, "RCTViewComponentView"],
+              ["portal-host", 44, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37862604.887667
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "owned",
+                  "id": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37862671.554333
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 80,
+                  "timestamp": 37862671.554333
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "owned",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 44,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 32,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 38,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 24,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "owned closed",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          },
+          {
+            "target": "outside",
+            "point": [296, 466],
+            "hit": [
+              ["outside", 38, "RCTViewComponentView"],
+              [null, 40, "RCTViewComponentView"],
+              ["portal-host", 44, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37869973.485708
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "owned",
+                  "id": "outside",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37870040.152375
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "owned",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 466,
+                  "target": 38,
+                  "timestamp": 37870040.152375
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 44,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 32,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 38,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 24,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "owned closed",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      },
+      "foreign": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 130,
+              "visible": true
+            },
+            "popup-slot": {
+              "frame": [0, 0, 390, 844],
+              "tag": 150,
+              "visible": true
+            },
+            "positioner": {
+              "frame": [13, 183, 160, 82],
+              "tag": 148,
+              "visible": true
+            },
+            "popup": {
+              "frame": [13, 183, 160, 82],
+              "tag": 146,
+              "visible": true
+            },
+            "list": {
+              "frame": [13, 225, 160, 40],
+              "tag": 144,
+              "visible": true,
+              "ancestry": [
+                ["list", 144, "RCTScrollViewComponentView"],
+                ["popup", 146, "RCTViewComponentView"],
+                ["positioner", 148, "RCTViewComponentView"],
+                ["popup-slot", 150, "RCTViewComponentView"],
+                [null, 152, "RCTViewComponentView"],
+                [null, 128, "RCTViewComponentView"],
+                ["portal-host", 130, "RCTViewComponentView"]
+              ]
+            },
+            "apple": {
+              "frame": [13, 225, 160, 40],
+              "tag": 140,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 118,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 124,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [38, 139, 110, 44],
+              "tag": 110,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "foreign open",
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target",
+            "editor": "Search fruit",
+            "list": "Apple",
+            "apple": "Apple"
+          },
+          "overlapHit": []
+        },
+        "steps": [
+          {
+            "target": "foreign",
+            "point": [296, 318],
+            "hit": [
+              ["foreign", 118, "RCTViewComponentView"],
+              [null, 126, "RCTViewComponentView"],
+              ["portal-host", 130, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37884518.717667
+                }
+              },
+              {
+                "event": "activation",
+                "value": {
+                  "scene": "foreign",
+                  "id": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37884585.384333
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "foreign",
+                  "identifier": 0,
+                  "x": 296,
+                  "y": 318,
+                  "target": 118,
+                  "timestamp": 37884585.384333
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "foreign",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 130,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 118,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 124,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [38, 139, 110, 44],
+                  "tag": 110,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "foreign closed",
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      },
+      "pad": {
+        "before": {
+          "views": {
+            "portal-host": {
+              "frame": [0, 0, 390, 844],
+              "tag": 206,
+              "visible": true
+            },
+            "foreign": {
+              "frame": [232, 292, 128, 52],
+              "tag": 194,
+              "visible": true
+            },
+            "outside": {
+              "frame": [232, 440, 128, 52],
+              "tag": 200,
+              "visible": true
+            },
+            "plain-wrapper": {
+              "frame": [38, 139, 352, 117],
+              "tag": 186,
+              "visible": true
+            },
+            "pad": {
+              "frame": [48, 149, 120, 36],
+              "tag": 176,
+              "visible": true
+            },
+            "trigger": {
+              "frame": [48, 202, 110, 44],
+              "tag": 184,
+              "visible": true
+            }
+          },
+          "accessibility": {
+            "status": "pad closed",
+            "pad": "padding",
+            "editor": null,
+            "trigger": "Open",
+            "foreign": "Unrelated target",
+            "outside": "Outside target"
+          },
+          "overlapHit": []
+        },
+        "steps": [
+          {
+            "target": "trigger",
+            "point": [103, 224],
+            "hit": [
+              [null, 182, "RCTParagraphComponentView"],
+              ["trigger", 184, "RCTViewComponentView"],
+              ["plain-wrapper", 186, "RCTViewComponentView"],
+              [null, 202, "RCTViewComponentView"],
+              ["portal-host", 206, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 103,
+                  "y": 224,
+                  "target": 182,
+                  "timestamp": 37896587.850333
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "pad",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 103,
+                  "y": 224,
+                  "target": 182,
+                  "timestamp": 37896654.517
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 206,
+                  "visible": true
+                },
+                "popup-slot": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 236,
+                  "visible": true
+                },
+                "positioner": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 234,
+                  "visible": true
+                },
+                "popup": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 230,
+                  "visible": true
+                },
+                "list": {
+                  "frame": [134, 202, 160, 80],
+                  "tag": 228,
+                  "visible": true,
+                  "ancestry": [
+                    ["list", 228, "RCTScrollViewComponentView"],
+                    ["popup", 230, "RCTViewComponentView"],
+                    ["positioner", 234, "RCTViewComponentView"],
+                    ["popup-slot", 236, "RCTViewComponentView"],
+                    ["", 238, "RCTViewComponentView"],
+                    [null, 204, "RCTViewComponentView"],
+                    ["portal-host", 206, "RCTViewComponentView"]
+                  ]
+                },
+                "apple": {
+                  "frame": [134, 202, 160, 40],
+                  "tag": 218,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 194,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 200,
+                  "visible": true
+                },
+                "plain-wrapper": {
+                  "frame": [38, 139, 352, 117],
+                  "tag": 186,
+                  "visible": true
+                },
+                "pad": {
+                  "frame": [48, 149, 120, 36],
+                  "tag": 176,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [48, 202, 110, 44],
+                  "tag": 184,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "pad open",
+                "pad": "padding",
+                "editor": null,
+                "foreign": "Unrelated target",
+                "outside": "Outside target",
+                "list": "Apple",
+                "apple": "Apple",
+                "banana": "Banana"
+              },
+              "overlapHit": []
+            }
+          },
+          {
+            "target": "pad",
+            "point": [108, 167],
+            "hit": [
+              ["pad", 176, "RCTParagraphComponentView"],
+              ["plain-wrapper", 186, "RCTViewComponentView"],
+              [null, 202, "RCTViewComponentView"],
+              ["portal-host", 206, "RCTViewComponentView"]
+            ],
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37904219.2555
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37904285.922167
+                }
+              },
+              {
+                "event": "pad-touch",
+                "value": {
+                  "scene": "pad",
+                  "identifier": 0,
+                  "x": 108,
+                  "y": 167,
+                  "target": 176,
+                  "timestamp": 37904285.922167
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "scene": "pad",
+                  "open": false,
+                  "reason": "outside-press"
+                }
+              }
+            ],
+            "after": {
+              "views": {
+                "portal-host": {
+                  "frame": [0, 0, 390, 844],
+                  "tag": 206,
+                  "visible": true
+                },
+                "foreign": {
+                  "frame": [232, 292, 128, 52],
+                  "tag": 194,
+                  "visible": true
+                },
+                "outside": {
+                  "frame": [232, 440, 128, 52],
+                  "tag": 200,
+                  "visible": true
+                },
+                "plain-wrapper": {
+                  "frame": [38, 139, 352, 117],
+                  "tag": 186,
+                  "visible": true
+                },
+                "pad": {
+                  "frame": [48, 149, 120, 36],
+                  "tag": 176,
+                  "visible": true
+                },
+                "trigger": {
+                  "frame": [48, 202, 110, 44],
+                  "tag": 184,
+                  "visible": true
+                }
+              },
+              "accessibility": {
+                "status": "pad closed",
+                "pad": "padding",
+                "editor": null,
+                "trigger": "Open",
+                "foreign": "Unrelated target",
+                "outside": "Outside target"
+              },
+              "overlapHit": []
+            }
+          }
+        ]
+      }
+    },
+    "renderer": {
+      "passed": 21,
+      "failed": 1,
+      "failureTitles": [
+        "<Combobox.Root /> does not dismiss when pressing portalled content inside the popup but outside the list"
+      ]
+    }
+  }
+}

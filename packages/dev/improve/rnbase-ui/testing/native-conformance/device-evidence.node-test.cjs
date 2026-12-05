@@ -19,6 +19,9 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   const portableStepper = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "ios-number-field-stepper-quick-touch-389",
   );
+  const portalledCombobox = cases.filter(({ deviceFixture }) =>
+    deviceFixture?.id.startsWith("ios-combobox-portalled-press-"),
+  );
   assert.deepEqual(report.unportedPublicDeviceEvidence, {
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
@@ -79,6 +82,19 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   assert.equal(portableStepper.nativeTitle, portableStepper.title);
   assert.equal(portableStepper.remaining, undefined);
   assert.deepEqual(portableStepper.deviceFixture.remaining, []);
+  assert.deepEqual(
+    portalledCombobox.map(({ line, parameterRows }) => [line, parameterRows]),
+    [
+      [1167, 1],
+      [1198, 1],
+    ],
+  );
+  for (const { status, title, nativeTitle, remaining, deviceFixture } of portalledCombobox) {
+    assert.equal(status, "dedicated");
+    assert.equal(nativeTitle, title);
+    assert.equal(remaining, undefined);
+    assert.deepEqual(deviceFixture.remaining, []);
+  }
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );
@@ -103,17 +119,21 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
   );
   const [hold, handle] = drawerCases;
-  const sources = [...rows, ...rendererPartials, ...portableIndicators, portableStepper].map(
-    ({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
-      file,
-      line,
-      title,
-      status,
-      nativeFile,
-      nativeTitle,
-      remaining,
-    }),
-  );
+  const sources = [
+    ...rows,
+    ...rendererPartials,
+    ...portableIndicators,
+    portableStepper,
+    ...portalledCombobox,
+  ].map(({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
+    file,
+    line,
+    title,
+    status,
+    nativeFile,
+    nativeTitle,
+    remaining,
+  }));
 
   const audit = (sourcesToCheck, receipts) =>
     attachDeviceEvidence(structuredClone(sourcesToCheck), upstreamCommit, receipts);

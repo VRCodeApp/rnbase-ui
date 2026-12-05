@@ -558,6 +558,49 @@ function readDrawerCases() {
   return read(drawerManifest);
 }
 
+function comboboxPortalledPressEvidence(upstreamCommit) {
+  const directory = "../device/combobox-portalled-press-ios";
+  const identity = `${directory}/observations.json`;
+  const receipt = read(identity);
+  const { owned, foreign, pad } = receipt.matched.cases;
+  const [portalledPress, outsidePress] = owned.steps;
+  if (
+    receipt.upstreamCommit !== upstreamCommit ||
+    portalledPress.after.views.list?.tag !== owned.before.views.list?.tag ||
+    !portalledPress.after.views.list?.visible ||
+    outsidePress.after.views.list?.visible ||
+    foreign.steps[0].after.views.list?.visible ||
+    !pad.steps[0].after.views.list?.visible ||
+    pad.steps[1].after.views.list?.visible
+  ) {
+    throw new Error(`Invalid Combobox portal or plain-wrapper press evidence in ${identity}`);
+  }
+  return [
+    [1167, "dismisses the popup when clicking a plain wrapper around the input", ["pad"]],
+    [
+      1198,
+      "does not dismiss when pressing portalled content inside the popup but outside the list",
+      ["owned", "foreign"],
+    ],
+  ].map(([line, title, deviceSteps]) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    line,
+    title: `<Combobox.Root /> › ${title}`,
+    rendererStatus: "dedicated",
+    nativeFile: "combobox-pointer-boundaries.native.test.tsx",
+    fixture: {
+      id: `ios-combobox-portalled-press-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit: receipt.sourceCommit,
+      identity,
+      verifier: `${directory}/verify.py`,
+      deviceSteps,
+      remaining: [],
+    },
+  }));
+}
+
 function numberFieldStepperEvidence(upstreamCommit) {
   const directory = "../device/number-field-stepper-ios/quick-touch";
   const identity = `${directory}/observations.json`;
@@ -758,6 +801,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     ...avatarTransitionEvidence(upstreamCommit),
     ...choiceIndicatorEvidence(upstreamCommit),
     ...comboboxCaretEvidence(upstreamCommit),
+    ...comboboxPortalledPressEvidence(upstreamCommit),
     ...numberFieldStepperEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );
