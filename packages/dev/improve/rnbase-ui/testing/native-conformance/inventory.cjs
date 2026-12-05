@@ -485,6 +485,7 @@ function mappedSharedCases(definitions, registrations) {
       nativeFile,
       nativeTitle,
       nativeTitleVariants,
+      platformEvidence,
       remaining,
       status,
     } = mapping;
@@ -558,6 +559,7 @@ function mappedSharedCases(definitions, registrations) {
         nativeParameterRows: nativeTitleVariants.length,
       }),
       ...(remaining === undefined ? {} : { remaining }),
+      ...(platformEvidence && { platformEvidence }),
     };
   });
 }

@@ -60,6 +60,7 @@
     "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",
     "#popup-list-tab-routes": "./android-focus-scope/popup-list-tab-routes.json",
+    "#popup-list-outside-mouse-observations": "./android-focus-scope/popup-list-outside-mouse-observations.json",
     "#navigation-focus-observations": "./android-focus-scope/navigation-focus-observations.json",
     "#navigation-menu-tab-routes": "./navigation-menu-tab-routes.json",
     "#navigation-hover-hit-events": "./android-drawer-text-selection/navigation-hover-hit-events.json",

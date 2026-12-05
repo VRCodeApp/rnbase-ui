@@ -1,0 +1,413 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "helper": "test/popupListConformanceTests.tsx",
+    "blob": "7adc9f68629b97e75ee9b387bfa19629d81d9543",
+    "helperDeclarationLines": [1005, 1020],
+    "helperTitleLines": [1005, 1021],
+    "registrations": {
+      "src/combobox/root/ComboboxRoot.test.tsx": 275,
+      "src/menu/root/MenuRoot.test.tsx": 427,
+      "src/select/root/SelectRoot.test.tsx": 464
+    }
+  },
+  "platform": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "enableKeyEvents": false,
+    "enableImperativeFocus": false,
+    "enableImperativeEvents": false,
+    "w3cPointerDispatch": true
+  },
+  "stepColumns": [
+    "step",
+    "hitTag",
+    "isBackdrop",
+    "inputAction",
+    "buttons",
+    "open",
+    "highlighted",
+    "callbackCount"
+  ],
+  "nativeEventColumns": ["type", "tag", "buttons", "timestamp"],
+  "runs": {
+    "baseline": {
+      "source": "5817398813a6d72746661f9e319cb33c38c6b354",
+      "archives": {
+        "react": "2bb9ecc53b882dfed6c1f56da8bbe35ebbf0bc46de5be6723cbeb68b5cf1c576",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "scenes": {
+        "combobox": {
+          "passed": true,
+          "afterTag": 290,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": false,
+          "steps": [
+            ["hover-item", 314, false, 7, 0, true, [1], 1],
+            ["outside-down", 290, false, 0, 1, false, [], 1],
+            ["outside-up", 290, false, 1, 0, false, [], 2],
+            ["closed-down", 290, false, 0, 1, false, [], 0],
+            ["closed-up", 290, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 290, 1, 1179],
+            ["topTouchEnd", 290, null, 1247],
+            ["topPointerUp", 290, 0, 1247],
+            ["topClick", 290, 0, 1247]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 290,
+              "timestamp": 1179,
+              "pointerType": "mouse"
+            },
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ]
+        },
+        "menu": {
+          "passed": true,
+          "afterTag": 18,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": true,
+          "steps": [
+            ["hover-item", 42, false, 7, 0, true, [1], 1],
+            ["outside-down", 120, true, 0, 1, true, [], 0],
+            ["outside-up", 120, true, 1, 0, false, [], 1],
+            ["closed-down", 18, false, 0, 1, false, [], 0],
+            ["closed-up", 18, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 120, 1, 311],
+            ["topTouchEnd", 120, null, 379],
+            ["topPointerUp", 120, 0, 379],
+            ["topClick", 120, 0, 379]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 120,
+              "timestamp": 379,
+              "pointerType": null
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 18
+            }
+          ]
+        },
+        "select": {
+          "passed": true,
+          "afterTag": 142,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": true,
+          "steps": [
+            ["hover-item", 170, false, 7, 0, true, [1], 1],
+            ["outside-down", 270, true, 0, 1, true, [], 0],
+            ["outside-up", 270, true, 1, 0, false, [], 1],
+            ["closed-down", 142, false, 0, 1, false, [], 0],
+            ["closed-up", 142, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 270, 1, 745],
+            ["topTouchEnd", 270, null, 814],
+            ["topPointerUp", 270, 0, 814],
+            ["topClick", 270, 0, 814]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 270,
+              "timestamp": 814,
+              "pointerType": null
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 142
+            }
+          ]
+        }
+      }
+    },
+    "older": {
+      "source": "fc496ff8b8954ccefb15c9ee75ae3290c29ddaac",
+      "archives": {
+        "react": "6456714d3d7f35615cadac8159970b5017ab6c235d6a9fb81de3d46d6d342bad",
+        "utils": "82fec971a24b52bc990dfc3d491a1ca2fcaa87b38512a006447f7e19ae1e7ef6"
+      },
+      "scenes": {
+        "combobox": {
+          "passed": true,
+          "afterTag": 290,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": false,
+          "steps": [
+            ["hover-item", 314, false, 7, 0, true, [1], 1],
+            ["outside-down", 290, false, 0, 1, false, [], 1],
+            ["outside-up", 290, false, 1, 0, false, [], 2],
+            ["closed-down", 290, false, 0, 1, false, [], 0],
+            ["closed-up", 290, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 290, 1, 1176],
+            ["topTouchEnd", 290, null, 1244],
+            ["topPointerUp", 290, 0, 1244],
+            ["topClick", 290, 0, 1244]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 290,
+              "timestamp": 1176,
+              "pointerType": "mouse"
+            },
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ]
+        },
+        "menu": {
+          "passed": true,
+          "afterTag": 18,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": true,
+          "steps": [
+            ["hover-item", 42, false, 7, 0, true, [1], 1],
+            ["outside-down", 120, true, 0, 1, true, [], 0],
+            ["outside-up", 120, true, 1, 0, false, [], 1],
+            ["closed-down", 18, false, 0, 1, false, [], 0],
+            ["closed-up", 18, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 120, 1, 310],
+            ["topTouchEnd", 120, null, 378],
+            ["topPointerUp", 120, 0, 378],
+            ["topClick", 120, 0, 378]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 120,
+              "timestamp": 378,
+              "pointerType": null
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 18
+            }
+          ]
+        },
+        "select": {
+          "passed": true,
+          "afterTag": 142,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": true,
+          "steps": [
+            ["hover-item", 170, false, 7, 0, true, [1], 1],
+            ["outside-down", 270, true, 0, 1, true, [], 0],
+            ["outside-up", 270, true, 1, 0, false, [], 1],
+            ["closed-down", 142, false, 0, 1, false, [], 0],
+            ["closed-up", 142, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 270, 1, 743],
+            ["topTouchEnd", 270, null, 811],
+            ["topPointerUp", 270, 0, 811],
+            ["topClick", 270, 0, 811]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 270,
+              "timestamp": 811,
+              "pointerType": null
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 142
+            }
+          ]
+        }
+      }
+    },
+    "transparentBackdrop": {
+      "source": null,
+      "archives": {
+        "react": "11b042806aeb23f265b264cb945d2d97a43680749046fe6537060f23731bb1dc",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "scenes": {
+        "combobox": {
+          "passed": true,
+          "afterTag": 290,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": false,
+          "steps": [
+            ["hover-item", 314, false, 7, 0, true, [1], 1],
+            ["outside-down", 290, false, 0, 1, false, [], 1],
+            ["outside-up", 290, false, 1, 0, false, [], 2],
+            ["closed-down", 290, false, 0, 1, false, [], 0],
+            ["closed-up", 290, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 290, 1, 1178],
+            ["topTouchEnd", 290, null, 1246],
+            ["topPointerUp", 290, 0, 1246],
+            ["topClick", 290, 0, 1246]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 290,
+              "timestamp": 1178,
+              "pointerType": "mouse"
+            },
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 290
+            }
+          ]
+        },
+        "menu": {
+          "passed": false,
+          "afterTag": 18,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": false,
+          "steps": [
+            ["hover-item", 42, false, 7, 0, true, [1], 1],
+            ["outside-down", 18, false, 0, 1, false, [], 1],
+            ["outside-up", 18, false, 1, 0, false, [], 2],
+            ["closed-down", 18, false, 0, 1, false, [], 0],
+            ["closed-up", 18, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 18, 1, 311],
+            ["topTouchEnd", 18, null, 380],
+            ["topPointerUp", 18, 0, 380],
+            ["topClick", 18, 0, 380]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 18,
+              "timestamp": 311,
+              "pointerType": "mouse"
+            },
+            {
+              "name": "outside",
+              "target": 18
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 18
+            }
+          ]
+        },
+        "select": {
+          "passed": false,
+          "afterTag": 142,
+          "afterBounds": [0, 300, 380, 40],
+          "outsidePoint": [190, 320],
+          "openWhileHeld": false,
+          "steps": [
+            ["hover-item", 170, false, 7, 0, true, [1], 1],
+            ["outside-down", 142, false, 0, 1, false, [], 1],
+            ["outside-up", 142, false, 1, 0, false, [], 2],
+            ["closed-down", 142, false, 0, 1, false, [], 0],
+            ["closed-up", 142, false, 1, 0, false, [], 1]
+          ],
+          "openClickNativeEvents": [
+            ["topPointerDown", 142, 1, 745],
+            ["topTouchEnd", 142, null, 814],
+            ["topPointerUp", 142, 0, 814],
+            ["topClick", 142, 0, 814]
+          ],
+          "openClickCallbacks": [
+            {
+              "name": "open",
+              "open": false,
+              "reason": "outside-press",
+              "target": 142,
+              "timestamp": 745,
+              "pointerType": "mouse"
+            },
+            {
+              "name": "outside",
+              "target": 142
+            }
+          ],
+          "closedClickCallbacks": [
+            {
+              "name": "outside",
+              "target": 142
+            }
+          ]
+        }
+      }
+    }
+  },
+  "control": {
+    "member": "package/dist/native/utils/popups/InternalBackdrop.native.js",
+    "baselineMemberSha256": "39a2c3e5ae04fcdd949b3b55ee0d18ac8035cab56c7b29d992312350cb98b15a",
+    "controlMemberSha256": "5b09472abb83710d543090e938718ffd89ef2edd33060c641896583f0daa15c3",
+    "replacement": "pointerEvents: \"none\""
+  }
+}
