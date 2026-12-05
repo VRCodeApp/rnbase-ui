@@ -512,9 +512,34 @@ export function focusNativeCompositeTab(scope: HTMLElement, source: number, targ
 const hasNativeToolbarPointerFocus =
   ToolbarFocusView !== null &&
   UIManager.getViewManagerConfig(toolbarFocusName)?.Commands?.focusToolbarItem != null;
+const hasNativeToolbarKeyboardFocus =
+  ToolbarFocusView !== null &&
+  UIManager.getViewManagerConfig(toolbarFocusName)?.Commands?.focusToolbarItemFromKeyboard != null;
 const toolbarCommands = codegenNativeCommands<{
   focusToolbarItem: (ref: React.ComponentRef<typeof View>, target: number) => void;
-}>({ supportedCommands: ["focusToolbarItem"] });
+  focusToolbarItemFromKeyboard: (
+    ref: React.ComponentRef<typeof View>,
+    source: number,
+    target: number,
+  ) => void;
+}>({ supportedCommands: ["focusToolbarItem", "focusToolbarItemFromKeyboard"] });
+
+export function focusNativeToolbarNavigation(source: HTMLElement, target: HTMLElement) {
+  if (!hasNativeToolbarKeyboardFocus) return false;
+  for (let owner = source.parentElement; owner; owner = owner.parentElement) {
+    if (owner.tagName !== "RN:RnbaseToolbarFocus") continue;
+    const sourceTag = findNodeHandle(source as unknown as React.Component);
+    const targetTag = findNodeHandle(target as unknown as React.Component);
+    if (sourceTag == null || targetTag == null) return false;
+    toolbarCommands.focusToolbarItemFromKeyboard(
+      owner as unknown as React.ComponentRef<typeof View>,
+      sourceTag,
+      targetTag,
+    );
+    return true;
+  }
+  return false;
+}
 
 export function focusNativeGroupedToggle(target: HTMLElement) {
   if (!hasNativeCompositeTabs && !hasNativeToolbarPointerFocus) return;

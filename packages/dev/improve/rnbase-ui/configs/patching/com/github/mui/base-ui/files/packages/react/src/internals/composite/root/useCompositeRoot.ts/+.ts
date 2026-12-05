@@ -10,7 +10,7 @@ export default definePatch({
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
         `import { findNodeHandle, TextInput } from "react-native";
-import { focusNativeCompositeTab, getNativeHostDisabledState, isNativeHostLayoutHidden } from "../../../rn-host.native";
+import { focusNativeCompositeTab, focusNativeToolbarNavigation, getNativeHostDisabledState, isNativeHostLayoutHidden } from "../../../rn-host.native";
 import { isNativeEventPrevented } from "../../nativeEventPrevented.native";
 
 import type { HTMLProps } from "../../types";
@@ -283,10 +283,15 @@ const relayKeyboardEvent = useStableCallback((event: React.KeyboardEvent) => {
       typeof nativeTarget === "number" && fromTarget >= 0 && scope
         ? findNodeHandle(target as unknown as React.Component)
         : null;
+    const toolbarSource =
+      (keyEvent as { rnbaseToolbarFocusFallback?: boolean }).rnbaseToolbarFocusFallback &&
+      fromTarget >= 0
+        ? elements[fromTarget]
+        : null;
     const focus = () => {
       if (tabCommand != null && scope && typeof nativeTarget === "number") {
         focusNativeCompositeTab(scope, nativeTarget, tabCommand);
-      } else {
+      } else if (!toolbarSource || !focusNativeToolbarNavigation(toolbarSource, target)) {
         target.focus?.();
       }
     };

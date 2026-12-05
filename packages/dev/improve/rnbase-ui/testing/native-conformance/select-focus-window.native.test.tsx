@@ -78,7 +78,17 @@ jest.mock("react-native", () => {
             name in attributes || native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: keyof typeof attributes) =>
             name in attributes
-              ? { NativeProps: attributes[name] }
+              ? {
+                  NativeProps: attributes[name],
+                  ...(name === "RnbaseToolbarFocus" && {
+                    Commands: {
+                      focusToolbarItem: 3,
+                      ...(process.env.RNBASE_SELECT_TOOLBAR_MANAGER == null && {
+                        focusToolbarItemFromKeyboard: 4,
+                      }),
+                    },
+                  }),
+                }
               : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")
@@ -90,6 +100,7 @@ jest.mock("react-native", () => {
 
 let triggerBounds: [number, number, number, number] | undefined;
 const defaultFlags = process.env.RNBASE_SELECT_FOCUS_DEFAULT_FLAGS === "1";
+const toolbarManager = process.env.RNBASE_SELECT_TOOLBAR_MANAGER;
 const fabric = createFabricHarness({
   viewFocus: !defaultFlags,
   imperativeEvents: !defaultFlags,
@@ -798,6 +809,7 @@ type NativeEvent = {
     clientY?: number;
     relatedTarget?: number;
     rnbaseToolbarKey?: boolean;
+    rnbaseToolbarFocusFallback?: boolean;
   };
 };
 type Frame = {
@@ -892,7 +904,8 @@ const commands = new Set([
   "focusPopupView",
   "focusPopoverTarget",
   "focusDialogTarget",
-  "focusToolbarTarget",
+  "focusToolbarItem",
+  "focusToolbarItemFromKeyboard",
 ]);
 
 function write(name: string, value: unknown) {
@@ -932,7 +945,7 @@ afterEach(async () => {
   const observedIds = controlledRemoval
     ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
     : toolbarControl
-      ? ["trigger", "popup", "a", "b", "next"]
+      ? ["toolbar", "trigger", "popup", "a", "b", "next"]
       : ["trigger", "popup", "a", "b", "c", "d"];
   const fieldCase = id.replace(/-form$/, "");
   const tracedField =
@@ -1090,12 +1103,18 @@ afterEach(async () => {
         clientY: payload.clientY,
         relatedTarget: payload.relatedTarget == null ? undefined : name(payload.relatedTarget),
         ...(toolbarControl && { toolbarKey: payload.rnbaseToolbarKey }),
+        ...(toolbarControl && { toolbarFocusFallback: payload.rnbaseToolbarFocusFallback }),
       })),
-      commands: nativeCommands.map(({ tag, name: command, args }) => ({
-        target: name(tag),
-        command,
-        destination: typeof args[0] === "number" ? name(args[0]) : name(tag),
-      })),
+      commands: nativeCommands.map(({ tag, name: command, args }) => {
+        const toolbarNavigation = command === "focusToolbarItemFromKeyboard";
+        const destination = args[toolbarNavigation ? 1 : 0];
+        return {
+          target: name(tag),
+          command,
+          destination: typeof destination === "number" ? name(destination) : name(tag),
+          ...(toolbarNavigation && { source: name(args[0] as number) }),
+        };
+      }),
       highlighted: [...calls.itemState].flatMap(([value, state]) =>
         find(value) && state.highlighted ? [value] : [],
       ),
@@ -1120,6 +1139,51 @@ afterEach(async () => {
     const down = await packet("key-down", undefined, value);
     const up = await packet("key-up", undefined, value);
     return { down, up, after: await packet() };
+  }
+  async function toolbarRight() {
+    const trigger = find("trigger")?.tag;
+    const next = find("next")?.tag;
+    check(() => {
+      expect(find("toolbar")?.name).toBe("RnbaseToolbarFocus");
+      expect(find("toolbar")?.props).toMatchObject({
+        toolbarFocus: { active: trigger, tags: expect.arrayContaining([trigger, next]) },
+      });
+    });
+    const arrow = await key("ArrowRight");
+    check(() => {
+      expect(arrow.down.before).toBe("trigger");
+      expect(arrow.down.keyInput).toMatchObject({ action: 0, keyCode: 22, source: 257 });
+      expect(arrow.up.keyInput).toEqual({ ...arrow.down.keyInput, action: 1 });
+      expect(arrow.down.events.filter(({ type }) => type === "topKeyDown")).toEqual([
+        expect.objectContaining({
+          type: "topKeyDown",
+          target: "trigger",
+          toolbarKey: true,
+          ...(toolbarManager !== "baseline" && { toolbarFocusFallback: defaultFlags }),
+        }),
+      ]);
+      const commands = [...arrow.up.commands, ...arrow.after.commands].filter(
+        ({ command }) => command === "focusToolbarItemFromKeyboard",
+      );
+      expect(commands).toEqual(
+        defaultFlags && toolbarManager == null
+          ? [
+              {
+                command: "focusToolbarItemFromKeyboard",
+                target: "toolbar",
+                source: "trigger",
+                destination: "next",
+              },
+            ]
+          : [],
+      );
+      expect(arrow.up.rejectedCommands).toEqual([]);
+      expect(arrow.after.rejectedCommands).toEqual([]);
+      const destination = defaultFlags && toolbarManager === "legacy" ? "trigger" : "next";
+      expect(arrow.after.focusIdentity).toBe(arrow.after.observedHosts?.[destination]?.identity);
+      expect(arrow.after.observedHosts?.[destination]?.identity).toEqual(expect.any(Number));
+    });
+    expectFocus(arrow.after, defaultFlags && toolbarManager === "legacy" ? "trigger" : "next");
   }
   async function click(testID: string) {
     const down = await packet("mouse-down", testID);
@@ -1510,14 +1574,7 @@ afterEach(async () => {
       }
     } else if (id === "control-inline-toolbar-closed" || id === "control-ordinary-toolbar") {
       expectFocus(await packet("focus", "trigger"), "trigger");
-      const arrow = await key("ArrowRight");
-      check(() =>
-        expect(arrow.down.events).toContainEqual(
-          expect.objectContaining({ type: "topKeyDown", target: "trigger", toolbarKey: true }),
-        ),
-      );
-      // The all-default RN profile records the ordinary Toolbar's stock route.
-      if (!defaultFlags) expectFocus(arrow.after, "next");
+      await toolbarRight();
       check(() => expect(opened()).toEqual([]));
     } else if (inlineToolbar) {
       if (id === "control-inline-toolbar-tab") {
@@ -1579,9 +1636,7 @@ afterEach(async () => {
               ).toEqual([[false, "escape-key"]]),
             );
           } else {
-            const resumed = await key("ArrowRight");
-            // Compare the stock continuation with the closed and ordinary controls.
-            if (!defaultFlags) expectFocus(resumed.after, "next");
+            await toolbarRight();
           }
         }
       }

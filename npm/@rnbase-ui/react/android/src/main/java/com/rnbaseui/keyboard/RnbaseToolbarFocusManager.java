@@ -12,6 +12,7 @@ import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.uimanager.ReactAccessibilityDelegate.AccessibilityRole;
 import com.facebook.react.uimanager.ReactAccessibilityDelegate.Role;
 import com.facebook.react.uimanager.ThemedReactContext;
@@ -31,6 +32,7 @@ import java.util.Set;
 
 public final class RnbaseToolbarFocusManager extends ReactViewManager {
   private static final int FOCUS_TOOLBAR_ITEM = 3;
+  private static final int FOCUS_TOOLBAR_ITEM_FROM_KEYBOARD = 4;
 
   @Override public String getName() { return "RnbaseToolbarFocus"; }
 
@@ -46,12 +48,15 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
   @Override public Map<String, Integer> getCommandsMap() {
     var commands = new HashMap<>(super.getCommandsMap());
     commands.put("focusToolbarItem", FOCUS_TOOLBAR_ITEM);
+    commands.put("focusToolbarItemFromKeyboard", FOCUS_TOOLBAR_ITEM_FROM_KEYBOARD);
     return commands;
   }
 
   @Override public void receiveCommand(ReactViewGroup view, String command, ReadableArray args) {
     if ("focusToolbarItem".equals(command) && args != null && args.size() == 1) {
       ((ToolbarView) view).focusItemFromPointer(args.getInt(0));
+    } else if ("focusToolbarItemFromKeyboard".equals(command) && args != null && args.size() == 2) {
+      ((ToolbarView) view).focusItemFromKeyboard(args.getInt(0), args.getInt(1));
     } else {
       super.receiveCommand(view, command, args);
     }
@@ -101,6 +106,17 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
       if (target instanceof ReactViewGroup && target != this && target.isEnabled()
           && target.isShown() && target.hasWindowFocus()) {
         RnbaseHardwareKeyScope.requestMouseFocus(target);
+      }
+    }
+
+    void focusItemFromKeyboard(int sourceTag, int targetTag) {
+      View source = findFocus();
+      if (!isItem(source) || source.getId() != sourceTag || toolbarAncestor(source) != this
+          || !items.contains(targetTag)) return;
+      View target = findViewById(targetTag);
+      if (target != null && target != this && toolbarAncestor(target) == this
+          && target.isEnabled() && target.isShown()) {
+        RnbaseDialogKeyboard.requestFocus(target, true);
       }
     }
 
@@ -234,6 +250,7 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
       payload.putDouble("timestamp", event.getEventTime());
       payload.putBoolean("repeat", event.getRepeatCount() > 0);
       payload.putBoolean("rnbaseToolbarKey", true);
+      payload.putBoolean("rnbaseToolbarFocusFallback", !ReactNativeFeatureFlags.enableImperativeFocus());
       dispatcher.dispatchEvent(new ToolbarKeyEvent(UIManagerHelper.getSurfaceId(view), tag, name, payload));
       return true;
     }

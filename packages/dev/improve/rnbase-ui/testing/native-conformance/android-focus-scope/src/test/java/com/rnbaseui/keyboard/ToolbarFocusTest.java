@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -97,11 +98,17 @@ public class ToolbarFocusTest {
     Assume.assumeNotNull(path);
     Path directory = Path.of(path);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return Boolean.parseBoolean(System.getProperty("rnbase.toolbarGenericKeys", "true")); }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
-    });
+    if (Boolean.getBoolean("rnbase.toolbarDefaultFlags")) {
+      assertFalse(ReactNativeFeatureFlags.enableKeyEvents());
+      assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
+      assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
+    } else {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableKeyEvents() { return Boolean.parseBoolean(System.getProperty("rnbase.toolbarGenericKeys", "true")); }
+        @Override public boolean enableImperativeFocus() { return true; }
+        @Override public boolean enableImperativeEvents() { return true; }
+      });
+    }
     try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(startup.get());
     }

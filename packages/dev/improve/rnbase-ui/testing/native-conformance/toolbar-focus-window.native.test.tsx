@@ -81,7 +81,7 @@ jest.mock("react-native", () => {
                   NativeProps: attributes[name],
                   ...(name === "RnbaseToolbarFocus" &&
                     process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER !== "legacy" && {
-                      Commands: { focusToolbarItem: 3 },
+                      Commands: { focusToolbarItem: 3, focusToolbarItemFromKeyboard: 4 },
                     }),
                 }
               : native.UIManager.getViewManagerConfig(name),
@@ -93,7 +93,11 @@ jest.mock("react-native", () => {
   });
 });
 
-const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+const toolbarDefaultFlags = process.env.RNBASE_TOOLBAR_DEFAULT_FLAGS === "1";
+const fabric = createFabricHarness({
+  viewFocus: !toolbarDefaultFlags,
+  imperativeEvents: !toolbarDefaultFlags,
+});
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -1148,7 +1152,8 @@ function Fixture({
 const exchange = process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".");
 const compositeEditor = process.env.RNBASE_COMPOSITE_EDITOR_WINDOW === "1";
-const genericKeys = process.env.RNBASE_COMPOSITE_EDITOR_GENERIC_KEYS !== "0";
+const genericKeys =
+  !toolbarDefaultFlags && process.env.RNBASE_COMPOSITE_EDITOR_GENERIC_KEYS !== "0";
 const legacyToggleManager = process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER === "legacy";
 const selected = (compositeEditor ? compositeEditorCases : cases).filter(
   ({ id, family, mode }) =>
@@ -1176,6 +1181,7 @@ const trackedCommands = new Set([
   "focusTarget",
   "focusCompositeTab",
   "focusToolbarItem",
+  "focusToolbarItemFromKeyboard",
   "setTextAndSelection",
   "activateButton",
 ]);
