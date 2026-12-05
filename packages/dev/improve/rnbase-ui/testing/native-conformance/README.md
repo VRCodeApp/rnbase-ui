@@ -43,6 +43,10 @@ The two cancellation cases from SliderControl also exercise a drag after a disab
 
 A separate mounted Android 35 exchange covers competing fingers, mouse and pen cancellation, and thumb identity and commits across controlled range changes. It verifies both the default responder and pointer-enabled cancellation routes and records the exact pinned Slider.Control titles and archive hashes. [Contact stream results and reproduction](android-drawer-text-selection/slider-contact-stream.md)
 
+## Drawer swipe velocity
+
+The packed Drawer keeps the latest swipe speed through cross-axis jitter and starts its velocity clock at the first sub-slop movement after a hold. The Android API 35 replay covers the 13 pinned utility variants and seven controls, including a canceled rapid swipe and the 0.5 points/ms dismissal boundary. [Exact mappings, archive results and replay command](drawer-android-velocity-evidence.md)
+
 ## NumberField mouse cursor
 
 Base UI `ecd391a1` has 20 cursor rows, including 13 shared component API rows. The packed replay covers 10 API rows directly and three className rows through JavaScript prop forwarding. Three existing behavior rows cover the scrub area's role, the missing-area error, and touch visibility. Two partial rows cover mouse visibility and active-area ownership. Browser pointer-lock denial and delayed resolution account for the two remaining cursor rows. ScrubArea has 34 rows across the main and Gecko files, including 13 API rows. Nineteen behavior rows run on native, seven with residuals. The wrapping replay verifies the original x=50 and x=170 bounds, and a separate test checks default surface bounds and the value changes from the real mouse travel. Browser viewport zoom and Gecko soft-click timing remain browser cases. [Mapping catalog](selection-controls.cjs) · [Fabric fixture](number-field-scrub-cursor.native.test.tsx)

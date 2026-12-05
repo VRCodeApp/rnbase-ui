@@ -108,8 +108,7 @@ describe("useSwipeDismiss", () => {
     await pan.move([1100, 0], [1200, 50]);
     const result = await pan.release([1300, 50]);
     expect(result.distance).toBe(50);
-    // Drawer measures the full native contact, including the stationary first move.
-    expect(result.velocity).toBeCloseTo(1 / 6, 4);
+    expect(result.velocity).toBeCloseTo(0.25, 4);
     expect(result.releaseVelocity).toBe(0);
     expect(pan.onFinish).toHaveBeenCalledTimes(1);
   });

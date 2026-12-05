@@ -38,9 +38,9 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', providers.gradleProperty('robolectricSdk').get()
-    if (project.hasProperty('sliderContactExchange')) {
-        include '**/SliderContactStreamTest.class'
-        systemProperty 'slider.contact.exchange', file(providers.gradleProperty('sliderContactExchange').get()).absolutePath
+    if (project.hasProperty('reactTouchExchange')) {
+        include '**/ReactTouchStreamTest.class'
+        systemProperty 'react.touch.exchange', file(providers.gradleProperty('reactTouchExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     } else if (project.hasProperty('mountedHoverExchange')) {
         include '**/MountedHoverTest.class'
@@ -76,7 +76,7 @@ test {
         }
     } else {
         exclude '**/SliderPenTransportTest.class'
-        exclude '**/SliderContactStreamTest.class'
+        exclude '**/ReactTouchStreamTest.class'
         exclude '**/ChoiceClickTransportTest.class'
         exclude '**/SelectMouseTransportTest.class'
         exclude '**/MountedHoverTest.class'

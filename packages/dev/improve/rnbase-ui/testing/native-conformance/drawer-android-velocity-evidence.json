@@ -1,0 +1,385 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "archiveSha256": {
+    "react": "c4f5c007b8b037dfa443d2f162b5a24b8e3de181d64ef644ba7457a549a562e7",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "motions": 110,
+  "cases": [
+    {
+      "line": 1479,
+      "title": "provides release velocity from the latest swipe movement",
+      "moveTimes": [1100, 1200, 1216],
+      "releaseTime": 1224,
+      "velocity": {
+        "distance": 70,
+        "average": 0.5645161290322581,
+        "latest": 1.25
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": 1579,
+      "title": "handles a stationary move at 1040 and release at 1048",
+      "moveTimes": [1008, 1016, 1024, 1032, 1040],
+      "releaseTime": 1048,
+      "velocity": {
+        "distance": 80.5,
+        "average": 1.61,
+        "latest": 2.5
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1579,
+      "title": "handles a stationary move at 1040 and release at 1113",
+      "moveTimes": [1008, 1016, 1024, 1032, 1040],
+      "releaseTime": 1113,
+      "velocity": {
+        "distance": 80.5,
+        "average": 0.7123893805309734,
+        "latest": 0
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": ["480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1579,
+      "title": "handles a stationary move at 1113 and release at 1121",
+      "moveTimes": [1008, 1016, 1024, 1032, 1113],
+      "releaseTime": 1121,
+      "velocity": {
+        "distance": 80.5,
+        "average": 0.6652892561983471,
+        "latest": 0
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": ["480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1714,
+      "title": "measures release velocity from the latest movement (60 Hz input)",
+      "moveTimes": [1016, 1032, 1048, 1064],
+      "releaseTime": 1080,
+      "velocity": {
+        "distance": 57.599998474121094,
+        "average": 0.7199999809265136,
+        "latest": 0.9000000953674316
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1714,
+      "title": "measures release velocity from the latest movement (120 Hz input)",
+      "moveTimes": [1008, 1016, 1024, 1032],
+      "releaseTime": 1040,
+      "velocity": {
+        "distance": 28.800003051757812,
+        "average": 0.4320000457763672,
+        "latest": 0.9000005722045898
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1714,
+      "title": "measures release velocity from the latest movement (a slower final step)",
+      "moveTimes": [1008, 1016, 1024, 1032],
+      "releaseTime": 1040,
+      "velocity": {
+        "distance": 31,
+        "average": 0.62,
+        "latest": 0.125
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": ["480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1714,
+      "title": "measures release velocity from the latest movement (a flick after a pause)",
+      "moveTimes": [1008, 1016, 1216, 1224],
+      "releaseTime": 1232,
+      "velocity": {
+        "distance": 40,
+        "average": 0.1724137931034483,
+        "latest": 1.25
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1714,
+      "title": "measures release velocity from the latest movement (near-simultaneous samples)",
+      "moveTimes": [1008, 1010],
+      "releaseTime": 1018,
+      "velocity": {
+        "distance": 18,
+        "average": 0.36,
+        "latest": 2
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1849,
+      "title": "keeps release velocity when moves arrive sparsely",
+      "moveTimes": [1060, 1120, 1128],
+      "releaseTime": 1136,
+      "velocity": {
+        "distance": 200.5,
+        "average": 1.474264705882353,
+        "latest": 3
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 1949,
+      "title": "measures release velocity from the first move rather than the press",
+      "moveTimes": [1200, 1208],
+      "releaseTime": 1216,
+      "velocity": {
+        "distance": 15,
+        "average": 0.2,
+        "latest": 1.25
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": 2037,
+      "title": "decays release velocity while the pointer stays pinned",
+      "moveTimes": [1000, 1016, 1032, 1048, 1064],
+      "releaseTime": 1072,
+      "velocity": {
+        "distance": 20,
+        "average": 0.2777777777777778,
+        "latest": 0
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": ["480px"],
+      "status": "passed"
+    },
+    {
+      "line": 2254,
+      "title": "clamps short swipe durations when computing velocity",
+      "moveTimes": [1005, 1010],
+      "releaseTime": 1015,
+      "velocity": {
+        "distance": 30,
+        "average": 0.6,
+        "latest": 6
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "retains the moving sample at the 80ms expiry boundary",
+      "moveTimes": [1008, 1016, 1024, 1032, 1040],
+      "releaseTime": 1112,
+      "velocity": {
+        "distance": 80.5,
+        "average": 0.71875,
+        "latest": 2.5
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "preserves a recent vertical flick through cross-axis jitter",
+      "moveTimes": [1008, 1016, 1024],
+      "releaseTime": 1032,
+      "velocity": {
+        "distance": 30.5,
+        "average": 0.61,
+        "latest": 1.875
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [null, "480px"],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "preserves a recent horizontal flick through cross-axis jitter",
+      "moveTimes": [1008, 1016, 1024],
+      "releaseTime": 1032,
+      "velocity": {
+        "distance": 30.5,
+        "average": 0.61,
+        "latest": 1.875
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "rejects cross-axis motion on the horizontal drawer",
+      "moveTimes": [1008, 1016],
+      "releaseTime": 1024,
+      "velocity": null,
+      "swipingBeforeTerminal": false,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "keeps a horizontal release below the duration floor threshold open",
+      "moveTimes": [1005, 1010],
+      "releaseTime": 1015,
+      "velocity": {
+        "distance": 24,
+        "average": 0.48,
+        "latest": 4.8
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "dismisses a horizontal release at the duration floor threshold",
+      "moveTimes": [1005, 1010],
+      "releaseTime": 1015,
+      "velocity": {
+        "distance": 25,
+        "average": 0.5,
+        "latest": 5
+      },
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 1,
+      "snapRequests": [],
+      "status": "passed"
+    },
+    {
+      "line": null,
+      "title": "clears a fast claimed swipe on Android cancellation",
+      "moveTimes": [1008, 1016, 1024, 1032, 1040],
+      "releaseTime": 1048,
+      "velocity": null,
+      "swipingBeforeTerminal": true,
+      "swipingAfterTerminal": false,
+      "closeRequests": 0,
+      "snapRequests": [],
+      "status": "passed"
+    }
+  ],
+  "packedRegression": {
+    "baseline": {
+      "reactSha256": "915cd3bf473c79f87e6dd67b130cc32b946434813aad35460320c0ad9061e9bb",
+      "motions": 110,
+      "passed": 13,
+      "failed": [
+        "provides release velocity from the latest swipe movement",
+        "measures release velocity from the first move rather than the press",
+        "clamps short swipe durations when computing velocity",
+        "preserves a recent vertical flick through cross-axis jitter",
+        "preserves a recent horizontal flick through cross-axis jitter",
+        "keeps a horizontal release below the duration floor threshold open",
+        "dismisses a horizontal release at the duration floor threshold"
+      ]
+    },
+    "pressClock": {
+      "reactSha256": "e9fed24dd8d9b1201792b5c0eac394579a4b7ca637d076b25bae5519740540f8",
+      "motions": 110,
+      "passed": 15,
+      "failed": [
+        "provides release velocity from the latest swipe movement",
+        "measures release velocity from the first move rather than the press",
+        "clamps short swipe durations when computing velocity",
+        "keeps a horizontal release below the duration floor threshold open",
+        "dismisses a horizontal release at the duration floor threshold"
+      ]
+    },
+    "wrongAxis": {
+      "reactSha256": "e08f2e7d9a0483c86a46761f22a71489b1dfd7950457bf28b1383ba4ee35d510",
+      "motions": 110,
+      "passed": 15,
+      "failed": [
+        "provides release velocity from the latest swipe movement",
+        "clamps short swipe durations when computing velocity",
+        "preserves a recent horizontal flick through cross-axis jitter",
+        "keeps a horizontal release below the duration floor threshold open",
+        "dismisses a horizontal release at the duration floor threshold"
+      ]
+    },
+    "crossJitter": {
+      "reactSha256": "7201bcee72cf776e964230d35df01a9ad0c4e821aa09fd5144cb370d63c0db61",
+      "motions": 110,
+      "passed": 18,
+      "failed": [
+        "preserves a recent vertical flick through cross-axis jitter",
+        "preserves a recent horizontal flick through cross-axis jitter"
+      ]
+    },
+    "noDurationFloors": {
+      "reactSha256": "3af39993b9bf9165adaa545bd69303397e0c3a738479e1bf5a924b1fa49b2244",
+      "motions": 110,
+      "passed": 15,
+      "failed": [
+        "measures release velocity from the latest movement (near-simultaneous samples)",
+        "measures release velocity from the first move rather than the press",
+        "clamps short swipe durations when computing velocity",
+        "keeps a horizontal release below the duration floor threshold open",
+        "dismisses a horizontal release at the duration floor threshold"
+      ]
+    }
+  }
+}

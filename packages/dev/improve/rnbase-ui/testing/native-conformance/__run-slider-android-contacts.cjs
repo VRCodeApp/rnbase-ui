@@ -96,7 +96,7 @@ async function main() {
         `-PandroidJar=${androidJar}`,
         `-PdependencyJars=${dependencyJars}`,
         `-ProbolectricSdk=${robolectricSdk}`,
-        `-PsliderContactExchange=${run}`,
+        `-PreactTouchExchange=${run}`,
       ],
       { cwd: join(__dirname, "android-drawer-text-selection") },
     ),

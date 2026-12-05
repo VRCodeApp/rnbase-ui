@@ -30,6 +30,7 @@ export function drawerTransform(direction: DrawerSwipeDirection, distance: numbe
 
 const MIN_SAMPLE_DISTANCE = 1;
 const MIN_SAMPLE_DURATION = 4;
+const MIN_GESTURE_DURATION = 50;
 const MAX_SAMPLE_AGE = 80;
 const DRAG_SLOP = 8;
 
@@ -44,6 +45,7 @@ type Release = {
 };
 type Drag = {
   origin: Gesture;
+  velocityOrigin?: Gesture;
   sample: Gesture;
   velocity: number;
   stationary: boolean;
@@ -129,14 +131,25 @@ export function useNativeDrawerPan({
   }
 
   function recordSample(gesture: Drag, next: Gesture) {
+    if (!gesture.velocityOrigin) {
+      const { origin } = gesture;
+      gesture.velocityOrigin = origin;
+      // A pre-slop move starts the velocity clock after a held press. Keep the
+      // down position for translation and for flicks whose first move claims.
+      if (Math.abs(next.primary - origin.primary) < DRAG_SLOP &&
+          Math.abs(next.cross - origin.cross) < DRAG_SLOP) {
+        gesture.velocityOrigin = next;
+        gesture.sample = next;
+        return;
+      }
+    }
     const sample = gesture.sample;
     if (next.time <= sample.time) {
       return;
     }
     const distance = next.primary - sample.primary;
-    const stationary =
-      Math.abs(distance) < MIN_SAMPLE_DISTANCE &&
-      Math.abs(next.cross - sample.cross) < MIN_SAMPLE_DISTANCE;
+    // Sample the Drawer transform, which stays still when only the cross axis moves.
+    const stationary = Math.abs(distance) < MIN_SAMPLE_DISTANCE;
     // Ignore one stationary sample immediately before release, as emitted by Android.
     const skip = stationary && !gesture.stationary;
     gesture.stationary = stationary;
@@ -240,7 +253,8 @@ export function useNativeDrawerPan({
         finish();
         return;
       }
-      const duration = next.time - gesture.origin.time;
+      const velocityOrigin = gesture.velocityOrigin ?? gesture.origin;
+      const duration = next.time - velocityOrigin.time;
       const sampleDistance = next.primary - gesture.sample.primary;
       const sampleAge = next.time - gesture.sample.time;
       let releaseVelocity = gesture.velocity;
@@ -251,7 +265,9 @@ export function useNativeDrawerPan({
       }
       onRelease({
         distance,
-        velocity: duration > 0 ? distance / Math.max(duration, 50) : 0,
+        velocity: duration > 0
+          ? (next.primary - velocityOrigin.primary) / Math.max(duration, MIN_GESTURE_DURATION)
+          : 0,
         releaseVelocity,
         attributed: gesture.attributed || releaseAttributed,
         event,

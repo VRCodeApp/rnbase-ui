@@ -34,7 +34,7 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi",
     shadows = {ReactInputTestRoot.MapFactory.class, DrawerSelectionTest.MouseCursor.class})
-public class SliderContactStreamTest {
+public class ReactTouchStreamTest {
   private final JSResponderHandler responder = new JSResponderHandler();
   private final Map<Integer, View> views = new HashMap<>();
   private ThemedReactContext context;
@@ -42,19 +42,19 @@ public class SliderContactStreamTest {
   private ReactTextViewManager textManager;
   private long downTime;
 
-  @Test public void exchangeSliderContacts() throws Exception {
+  @Test public void exchangeContacts() throws Exception {
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
-    var directory = Path.of(System.getProperty("slider.contact.exchange"));
+    var directory = Path.of(System.getProperty("react.touch.exchange"));
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
       assertEquals(1f, activity.getResources().getDisplayMetrics().density, 0f);
-      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "Slider", 1);
+      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "TouchStream", 1);
       manager = new ReactViewManager();
       textManager = new ReactTextViewManager();
       ReactInputTestRoot root = null;
@@ -137,13 +137,13 @@ public class SliderContactStreamTest {
       properties[i].id = contact.getInt(0);
       properties[i].toolType = tool;
       coordinates[i] = new MotionEvent.PointerCoords();
-      coordinates[i].x = contact.getInt(1);
-      coordinates[i].y = contact.getInt(2);
+      coordinates[i].x = (float) contact.getDouble(1);
+      coordinates[i].y = (float) contact.getDouble(2);
       coordinates[i].pressure = 1;
     }
     var hit = coordinates[actionIndex];
     int hitTag = TouchTargetHelper.findTargetTagForTouch(hit.x, hit.y, root);
-    long now = SystemClock.uptimeMillis();
+    long now = sample.optLong("eventTime", SystemClock.uptimeMillis());
     if (action == MotionEvent.ACTION_DOWN) downTime = now;
     int flags = sample.optBoolean("canceled") ? MotionEvent.FLAG_CANCELED : 0;
     var motion = MotionEvent.obtain(downTime, now, action, contacts.length(), properties, coordinates,
@@ -152,12 +152,14 @@ public class SliderContactStreamTest {
       if (motion.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
         assertEquals(flags, motion.getFlags() & MotionEvent.FLAG_CANCELED);
       }
+      assertEquals(now, motion.getEventTime());
+      assertEquals(downTime, motion.getDownTime());
       root.dispatchTouchEvent(motion);
     } finally {
       motion.recycle();
     }
     DrawerSelectionTest.idle(16);
-    return new JSONObject().put("hit", hitTag).put("events", root.takeEvents());
+    return new JSONObject().put("hit", hitTag).put("eventTime", now).put("events", root.takeEvents());
   }
 
   private static JSONObject read(Path file, int timeoutSeconds) throws Exception {

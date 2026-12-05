@@ -1,0 +1,172 @@
+[
+  {
+    "line": 1479,
+    "title": "provides release velocity from the latest swipe movement",
+    "direction": "right",
+    "moves": [
+      [1100, 0],
+      [1200, 50],
+      [1216, 70]
+    ],
+    "release": [1224, 70],
+    "latest": 1.25,
+    "average": 0.5645161290322581,
+    "dismiss": true
+  },
+  {
+    "line": 1579,
+    "title": "handles a stationary move at 1040 and release at 1048",
+    "moves": [
+      [1008, 20],
+      [1016, 40],
+      [1024, 60],
+      [1032, 80],
+      [1040, 80.5]
+    ],
+    "release": [1048, 80.5],
+    "latest": 2.5,
+    "dismiss": true
+  },
+  {
+    "line": 1579,
+    "title": "handles a stationary move at 1040 and release at 1113",
+    "moves": [
+      [1008, 20],
+      [1016, 40],
+      [1024, 60],
+      [1032, 80],
+      [1040, 80.5]
+    ],
+    "release": [1113, 80.5],
+    "latest": 0,
+    "dismiss": false
+  },
+  {
+    "line": 1579,
+    "title": "handles a stationary move at 1113 and release at 1121",
+    "moves": [
+      [1008, 20],
+      [1016, 40],
+      [1024, 60],
+      [1032, 80],
+      [1113, 80.5]
+    ],
+    "release": [1121, 80.5],
+    "latest": 0,
+    "dismiss": false
+  },
+  {
+    "line": 1714,
+    "title": "measures release velocity from the latest movement (60 Hz input)",
+    "moves": [
+      [1016, 14.4],
+      [1032, 28.8],
+      [1048, 43.2],
+      [1064, 57.6]
+    ],
+    "release": [1080, 57.6],
+    "latest": 0.9,
+    "dismiss": true
+  },
+  {
+    "line": 1714,
+    "title": "measures release velocity from the latest movement (120 Hz input)",
+    "moves": [
+      [1008, 7.2],
+      [1016, 14.4],
+      [1024, 21.6],
+      [1032, 28.8]
+    ],
+    "release": [1040, 28.8],
+    "latest": 0.9,
+    "dismiss": true
+  },
+  {
+    "line": 1714,
+    "title": "measures release velocity from the latest movement (a slower final step)",
+    "moves": [
+      [1008, 10],
+      [1016, 20],
+      [1024, 30],
+      [1032, 31]
+    ],
+    "release": [1040, 31],
+    "latest": 0.125,
+    "dismiss": false
+  },
+  {
+    "line": 1714,
+    "title": "measures release velocity from the latest movement (a flick after a pause)",
+    "moves": [
+      [1008, 10],
+      [1016, 20],
+      [1216, 30],
+      [1224, 40]
+    ],
+    "release": [1232, 40],
+    "latest": 1.25,
+    "dismiss": true
+  },
+  {
+    "line": 1714,
+    "title": "measures release velocity from the latest movement (near-simultaneous samples)",
+    "moves": [
+      [1008, 10],
+      [1010, 18]
+    ],
+    "release": [1018, 18],
+    "latest": 2,
+    "dismiss": true
+  },
+  {
+    "line": 1849,
+    "title": "keeps release velocity when moves arrive sparsely",
+    "moves": [
+      [1060, 20],
+      [1120, 200],
+      [1128, 200.5]
+    ],
+    "release": [1136, 200.5],
+    "latest": 3,
+    "dismiss": true
+  },
+  {
+    "line": 1949,
+    "title": "measures release velocity from the first move rather than the press",
+    "moves": [
+      [1200, 5],
+      [1208, 15]
+    ],
+    "release": [1216, 15],
+    "latest": 1.25,
+    "average": 0.2,
+    "dismiss": true
+  },
+  {
+    "line": 2037,
+    "title": "decays release velocity while the pointer stays pinned",
+    "moves": [
+      [1000, 0],
+      [1016, 20],
+      [1032, 20],
+      [1048, 20],
+      [1064, 20]
+    ],
+    "release": [1072, 20],
+    "latest": 0,
+    "dismiss": false
+  },
+  {
+    "line": 2254,
+    "title": "clamps short swipe durations when computing velocity",
+    "direction": "right",
+    "moves": [
+      [1005, 0],
+      [1010, 30]
+    ],
+    "release": [1015, 30],
+    "latest": 6,
+    "average": 0.6,
+    "dismiss": true
+  }
+]

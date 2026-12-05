@@ -79,28 +79,50 @@ const variants = {
 
 const velocityResiduals = {
   "provides swipe velocity on release":
-    "The same delivered samples yield 50/300 px/ms in native Drawer, which times the full contact. The browser measures 50/200 from the first move and exposes separate X and Y fields.",
+    "The native drag measures 50/200 points per millisecond from the pre-slop move. The browser exposes separate X and Y fields.",
   "does not report a previous gesture velocity for a release without movement":
     "The first native release reports the original nonzero velocity. The second stationary contact stays below responder slop and emits no release, so it cannot report the previous gesture velocity. The web hook emits a second release with zero.",
 };
 
-const pointerSamples =
-  "Runs the original positions, timestamp sequence and primary-axis velocity assertions through the packed native Drawer responder. Physical pointer delivery and the browser's separate velocity-axis fields are outside this fixture.";
+const androidVelocity = {
+  "provides release velocity from the latest swipe movement": {
+    line: 1479,
+    remaining:
+      "The default Android responder delivers the original coordinates and times. The packed rightward Drawer reports 1.25 points/ms from the last move and dismisses using 70/124 points/ms overall. The browser separately asserts a zero Y velocity.",
+  },
+  [stationary]: {
+    line: 1579,
+    remaining:
+      "The three Android streams retain 2.5 points/ms for the immediate release and expire it for both delayed releases. The public Drawer closes once for the immediate release and settles on its snap point for both holds. The browser separately asserts a zero X velocity.",
+  },
+  [frameRates]: { line: 1714 },
+  "keeps release velocity when moves arrive sparsely": { line: 1849 },
+  "measures release velocity from the first move rather than the press": { line: 1949 },
+  "decays release velocity while the pointer stays pinned": { line: 2037 },
+  "clamps short swipe durations when computing velocity": {
+    line: 2254,
+    remaining:
+      "The packed rightward Drawer reports 30/50 points/ms from the original Android event times and closes. The 24- and 25-point controls straddle the 0.5 dismissal threshold. The browser separately asserts a zero Y velocity.",
+  },
+};
 
 const remainingByTitle = {
-  ...Object.fromEntries(
-    velocityTitles.map((title) => [title, velocityResiduals[title] ?? pointerSamples]),
-  ),
+  ...velocityResiduals,
   ...phaseResiduals,
   [laggingRender]:
     "After down at 0, a baseline move at 0 and a move to 40, the saved native DrawerViewport getter still returns translateY 0. The current getter and mounted Drawer.Popup View reach 40 and every Fabric commit through the suspended render's retry keeps 40. The web test reads a live pre-gesture getter, checks transition: none on both the element and returned style, and checks translate3d(0px, 40px, 0) on the returned style. Calling that getter models a lagging ReactDOM commit. Mouse delivery, imperative inline CSS and ReactDOM reconciliation are browser-specific. Screen paint is outside this renderer.",
 };
 
-const behaviorResiduals = Object.entries(remainingByTitle).map(([title, remaining]) => ({
-  file,
-  title: fullTitle(title),
-  remaining,
-}));
+const behaviorResiduals = [
+  ...Object.entries(remainingByTitle).map(([title, remaining]) => ({
+    file,
+    title: fullTitle(title),
+    remaining,
+  })),
+  ...Object.entries(androidVelocity).flatMap(([title, { line, remaining }]) =>
+    remaining ? [{ file, line, title: fullTitle(title), remaining }] : [],
+  ),
+];
 
 function utilityDisposition(path, title) {
   if (path !== file) return undefined;
@@ -109,13 +131,22 @@ function utilityDisposition(path, title) {
   if (Object.hasOwn(browserOnly, nativeTitle)) {
     return { status: "browser-only", reason: browserOnly[nativeTitle] };
   }
-  if (!Object.hasOwn(remainingByTitle, nativeTitle)) {
+  const measuredOnAndroid = Object.hasOwn(androidVelocity, nativeTitle);
+  if (!measuredOnAndroid && !Object.hasOwn(remainingByTitle, nativeTitle)) {
     return undefined;
   }
   return {
     coverageScope: "native-internal",
     exactNativeTitles: true,
     nativeTitleVariants: (variants[nativeTitle] ?? [nativeTitle]).map(fullTitle),
+    ...(measuredOnAndroid && {
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "drawer-android-velocity.jest.tsx",
+        receipt: "drawer-android-velocity-evidence.json",
+      },
+    }),
   };
 }
 
