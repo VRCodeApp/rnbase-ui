@@ -1,7 +1,7 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { PortalHost } from "@rnbase-ui/react/host";
 import React, { useEffect, useRef, useState } from "react";
-import { findNodeHandle, Pressable, Text, TextInput, View } from "react-native";
+import { findNodeHandle, NativeModules, Pressable, Text, TextInput, View } from "react-native";
 
 const SOURCE = "__RNBASE_SOURCE_FINGERPRINT__";
 const fruits = ["Apple", "Banana"];
@@ -16,9 +16,33 @@ export default function App() {
   const [focused, setFocused] = useState(false);
   const [outside, setOutside] = useState(0);
   const editor = useRef(null);
+  const trigger = useRef(null);
   const inputPress = useRef(null);
   const optionPress = useRef(null);
-  useEffect(() => log("source", { source: SOURCE }), []);
+  useEffect(() => {
+    log("source", { source: SOURCE });
+    log("ready", {
+      value: {
+        fabric: Boolean(global.nativeFabricUIManager),
+        hermes: Boolean(global.HermesInternal),
+        scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      },
+    });
+  }, []);
+  useEffect(() => {
+    log("checkpoint", {
+      open,
+      query,
+      outside,
+      editorTag: findNodeHandle(editor.current),
+      triggerTag: findNodeHandle(trigger.current),
+    });
+  }, [open, query, outside]);
+
+  function touch(owner, event) {
+    const { target, pageX, pageY } = event.nativeEvent;
+    log("touch", { owner, target, pageX, pageY });
+  }
 
   return (
     <PortalHost>
@@ -27,6 +51,7 @@ export default function App() {
           accessibilityRole="button"
           testID="outside"
           style={{ paddingVertical: 14 }}
+          onTouchStart={(event) => touch("outside", event)}
           onPress={() => {
             log("outside-press", {});
             setOutside((previous) => previous + 1);
@@ -47,6 +72,7 @@ export default function App() {
             setOpen(value);
           }}
           onInputValueChange={(value) => setQuery(value)}
+          onValueChange={(value, details) => log("value", { value, reason: details.reason })}
         >
           <Combobox.Input
             ref={editor}
@@ -55,6 +81,8 @@ export default function App() {
             autoCorrect={false}
             autoCapitalize="none"
             style={{ padding: 14, borderWidth: 1, backgroundColor: "#fff" }}
+            onTouchStart={(event) => touch("input", event)}
+            onKeyDown={(event) => log("editor-key", { key: event.nativeEvent.key })}
             onPressIn={(event) => {
               inputPress.current = event.nativeEvent;
             }}
@@ -72,7 +100,13 @@ export default function App() {
               setFocused(false);
             }}
           />
-          <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>
+          <Combobox.Trigger
+            testID="trigger"
+            ref={trigger}
+            onTouchStart={(event) => touch("trigger", event)}
+          >
+            Open
+          </Combobox.Trigger>
           <Combobox.Portal>
             <Combobox.Positioner style={{ width: 240 }}>
               <Combobox.Popup style={{ backgroundColor: "#fff", borderWidth: 1, padding: 10 }}>
@@ -83,6 +117,7 @@ export default function App() {
                       value={fruit}
                       testID={fruit.toLowerCase()}
                       style={{ padding: 10 }}
+                      onTouchStart={(event) => touch(fruit.toLowerCase(), event)}
                       onClick={(event) => {
                         optionPress.current = event.nativeEvent;
                       }}

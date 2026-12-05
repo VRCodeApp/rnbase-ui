@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import re
 import runpy
 import subprocess
 import time
@@ -81,7 +82,7 @@ def capture(
     report = {"retainedSha256": before, "trials": []}
     def records():
         result = subprocess.run(
-            ["stim", "logs", "--source", "client", "--grep", "^" + prefix, "--json"],
+            ["stim", "logs", "--source", "client", "--grep", "^" + re.escape(prefix), "--json"],
             cwd=app, capture_output=True, text=True,
         )
         if result.returncode != 0 and "STIM_NO_PROJECT" not in result.stderr:

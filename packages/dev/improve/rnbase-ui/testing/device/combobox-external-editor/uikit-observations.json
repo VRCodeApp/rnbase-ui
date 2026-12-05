@@ -1,0 +1,5735 @@
+{
+  "sourceCommit": "de4615c41b9eba684374c7a1abc0bb0549f6d43a",
+  "original": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/combobox/root/ComboboxRoot.test.tsx",
+    "line": 1343,
+    "title": "hides the trigger when popup is open with input outside the popup",
+    "sha256": "3487799d048581e151af89bcfae0f9d0c2e09bf1a545261e455f622640624006"
+  },
+  "changedArchiveModule": "package/dist/native/combobox/trigger/ComboboxTrigger.native.js",
+  "baseline": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "c32305126121f7156a27b1ea38b7ee21254ce58df84fd94195dedec8c8798113",
+      "mapSha256": "e0cfa829bd3de8ccd273c28974c35da862becf2caeb0280a3fa5c59e85cdb82f",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "08694224f9e8d0bc9aa8086317d19d16fa3e0957eac56357cfa147d5607307eb",
+          "verifiedRegularFiles": 7592,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "renderer": {
+      "title": "<Combobox.Root /> hides the trigger when popup is open with input outside the popup",
+      "status": "passed"
+    },
+    "trials": [
+      {
+        "checkpoint": "closed-initial",
+        "uiKit": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "width": 342,
+              "x": 24,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "type": "TextField",
+            "kind": "text-field",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 142,
+              "width": 340,
+              "x": 25,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 188,
+              "width": 342,
+              "x": 24,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Idle | Empty | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 797,
+              "width": 205,
+              "x": 0,
+              "height": 17
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-editor-press",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff36300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 48
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 48
+                }
+              },
+              "tag": 50,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 50
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 50
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "width": 342,
+              "y": 96,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "width": 340,
+              "y": 142,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Empty | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "width": 227,
+              "y": 797,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 74,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 236
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "filtered",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 96,
+              "width": 342,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "ap",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "y": 142,
+              "width": 340,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | ap | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "y": 797,
+              "width": 202,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-Escape",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 96,
+              "width": 342,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "ap",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "y": 142,
+              "width": 340,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | ap | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "y": 797,
+              "width": 202,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-by-option",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "width": 342,
+              "x": 24,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 142,
+              "width": 340,
+              "x": 25,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 188,
+              "width": 342,
+              "x": 24,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 797,
+              "width": 233.3333282470703,
+              "x": 0,
+              "height": 17
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-for-outside",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 78
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 78
+                }
+              },
+              "tag": 80,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff36300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 84
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 84
+                }
+              },
+              "tag": 86,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 86
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 86
+                }
+              },
+              "tag": 88,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 90
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "width": 342,
+              "y": 96,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "width": 340,
+              "y": 142,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "width": 223.3333282470703,
+              "y": 797,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 74,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 37,
+              "width": 218,
+              "x": 86,
+              "y": 236
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-by-outside",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "height": 45,
+              "x": 24,
+              "y": 96
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "height": 45,
+              "x": 25,
+              "y": 142
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "height": 17,
+              "x": 24,
+              "y": 188
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 231,
+              "height": 17,
+              "x": 0,
+              "y": 797
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-for-trigger",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff36300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 110
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 110
+                }
+              },
+              "tag": 112,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 116
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 116
+                }
+              },
+              "tag": 118,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 118
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 118
+                }
+              },
+              "tag": 120,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 122
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "height": 45,
+              "x": 24,
+              "y": 96
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "height": 45,
+              "x": 25,
+              "y": 142
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 221,
+              "height": 17,
+              "x": 0,
+              "y": 797
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 218,
+              "height": 74,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 218,
+              "height": 37,
+              "x": 86,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 218,
+              "height": 37,
+              "x": 86,
+              "y": 236
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-open-trigger-touch",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "x": 24,
+              "width": 342,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 142,
+              "x": 25,
+              "width": 340,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "height": 17,
+              "width": 342,
+              "y": 188
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "height": 17,
+              "width": 231,
+              "y": 797
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-restored-trigger-touch",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 140
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 140
+                }
+              },
+              "tag": 142,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff36300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 146
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 146
+                }
+              },
+              "tag": 148,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11ff35880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 148
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 148
+                }
+              },
+              "tag": 150,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": true,
+              "accessibilityValue": "expanded",
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 152
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "width": 342,
+              "x": 24,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "height": 45,
+              "width": 340,
+              "y": 142
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "height": 17,
+              "width": 221,
+              "y": 797
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "height": 74,
+              "width": 218,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "height": 37,
+              "width": 218,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "height": 37,
+              "width": 218,
+              "y": 236
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-final",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063da680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1061cc500",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x1063dad80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 45,
+              "y": 96,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 45,
+              "y": 142,
+              "x": 25,
+              "width": 340
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 17,
+              "y": 188,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 2",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "height": 17,
+              "y": 797,
+              "x": 0,
+              "width": 233
+            }
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "message": "Tapped (195, 164)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "key": "a",
+        "usage": 4
+      },
+      {
+        "key": "p",
+        "usage": 19
+      },
+      {
+        "key": "Escape",
+        "usage": 41
+      },
+      {
+        "tap": "apple",
+        "point": [195, 218],
+        "expectedHit": {
+          "owner": "apple",
+          "point": [195, 217.5],
+          "tag": 42
+        },
+        "response": {
+          "x": 195,
+          "y": 218,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 218)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "message": "Tapped (195, 164)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "outside",
+        "point": [195, 118],
+        "expectedHit": {
+          "owner": "outside",
+          "point": [195, 118.5],
+          "tag": 4
+        },
+        "response": {
+          "x": 195,
+          "y": 118,
+          "message": "Tapped (195, 118)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "message": "Tapped (195, 164)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "trigger",
+        "point": [339, 196],
+        "expectedHit": {
+          "owner": "trigger",
+          "point": [338.64, 196.5],
+          "tag": 12
+        },
+        "response": {
+          "x": 339,
+          "y": 196,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (339, 196)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "trigger",
+        "point": [195, 196],
+        "expectedHit": {
+          "owner": "trigger",
+          "point": [195, 196.5],
+          "tag": 12
+        },
+        "response": {
+          "x": 195,
+          "y": 196,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 196)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "outside",
+        "point": [195, 118],
+        "expectedHit": {
+          "owner": "outside",
+          "point": [195, 118.5],
+          "tag": 4
+        },
+        "response": {
+          "x": 195,
+          "y": 118,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 118)",
+          "targetKind": "point"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "event": "ready",
+        "value": {
+          "fabric": true,
+          "hermes": true,
+          "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+        }
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "focus",
+        "editorTag": 8,
+        "target": 8,
+        "registryMatch": true,
+        "actualFocus": true
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "a",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "ap",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "apple",
+        "target": 42,
+        "pageX": 195,
+        "pageY": 218
+      },
+      {
+        "event": "value",
+        "value": "Apple",
+        "reason": "item-press"
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "item-press",
+        "inputPress": false,
+        "optionPress": true,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "outside",
+        "target": 4,
+        "pageX": 195,
+        "pageY": 118
+      },
+      {
+        "event": "outside-press"
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "outside-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "trigger",
+        "target": 12,
+        "pageX": 339,
+        "pageY": 196
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "trigger-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "trigger",
+        "target": 12,
+        "pageX": 195,
+        "pageY": 196
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "trigger-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "outside",
+        "target": 4,
+        "pageX": 195,
+        "pageY": 118
+      },
+      {
+        "event": "outside-press"
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 2,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "outside-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 2,
+        "editorTag": 8,
+        "triggerTag": 14
+      }
+    ],
+    "restoration": {
+      "app": {
+        "power": "Shutdown",
+        "fileHashesMatch": true,
+        "metroExit": 0
+      },
+      "appFiles": {
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+      },
+      "settings": {
+        "power": "Shutdown",
+        "matchingPreferences": {
+          "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+          "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+          "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+          "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+          "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+          ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+          "com.apple.FullKeyboardAccess.plist": null,
+          "com.apple.accessibility.api.plist": null
+        },
+        "fullKeyboardAccessEntries": {},
+        "restoredDomains": []
+      }
+    }
+  },
+  "exposedTrigger": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "c32305126121f7156a27b1ea38b7ee21254ce58df84fd94195dedec8c8798113",
+      "mapSha256": "4c506a4849d8b5333873283f5d552cd848982ea14047fbe2e4ffa641153e840d",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "977ab18b952265b7095f8f52d5c5483865f23a222ee04f5b3e0eb0b959c5f87c",
+          "verifiedRegularFiles": 7592,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "renderer": {
+      "title": "<Combobox.Root /> hides the trigger when popup is open with input outside the popup",
+      "status": "failed"
+    },
+    "trials": [
+      {
+        "checkpoint": "closed-initial",
+        "uiKit": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 96,
+              "width": 342,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "type": "TextField",
+            "kind": "text-field",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "y": 142,
+              "width": 340,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 188,
+              "width": 342,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Idle | Empty | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "y": 797,
+              "width": 205,
+              "height": 17
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-editor-press",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf4a300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 48
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 48
+                }
+              },
+              "tag": 50,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 50
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 50
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "y": 96,
+              "x": 24,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "y": 142,
+              "x": 25,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "y": 188,
+              "x": 24,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Empty | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 227,
+              "y": 797,
+              "x": 0,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 74,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 236,
+              "height": 37,
+              "width": 218
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "filtered",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 96,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "ap",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "x": 25,
+              "y": 142,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 188,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | ap | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 202,
+              "x": 0,
+              "y": 797,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-Escape",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 44,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 42
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 42
+                }
+              },
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "ap",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "ap",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 54
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "height": 45,
+              "y": 96,
+              "x": 24
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "ap",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "height": 45,
+              "y": 142,
+              "x": 25
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "height": 17,
+              "y": 188,
+              "x": 24
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | ap | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 202,
+              "height": 17,
+              "y": 797,
+              "x": 0
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-by-option",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 96,
+              "height": 45,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "y": 142,
+              "height": 45,
+              "width": 340
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 188,
+              "height": 17,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "y": 797,
+              "height": 17,
+              "width": 233.3333282470703
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-for-outside",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 78
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 78
+                }
+              },
+              "tag": 80,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf4a300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 84
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 84
+                }
+              },
+              "tag": 86,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 86
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 86
+                }
+              },
+              "tag": 88,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 90
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "height": 45,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 142,
+              "height": 45,
+              "x": 25,
+              "width": 340
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 188,
+              "height": 17,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 0",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 797,
+              "height": 17,
+              "x": 0,
+              "width": 223.3333282470703
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 74,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 236,
+              "height": 37,
+              "width": 218
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-by-outside",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 96,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "x": 25,
+              "y": 142,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 188,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 231,
+              "x": 0,
+              "y": 797,
+              "height": 17
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "open-for-trigger",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf4a300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 110
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 110
+                }
+              },
+              "tag": 112,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 116
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 116
+                }
+              },
+              "tag": 118,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 118
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 118
+                }
+              },
+              "tag": 120,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 122
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 96,
+              "width": 342,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 25,
+              "y": 142,
+              "width": 340,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 24,
+              "y": 188,
+              "width": 342,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 0,
+              "y": 797,
+              "width": 221,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "width": 218,
+              "height": 74,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "width": 218,
+              "height": 37,
+              "y": 199
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "width": 218,
+              "height": 37,
+              "y": 236
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-open-trigger-touch",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 96,
+              "height": 45,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 142,
+              "height": 45,
+              "x": 25,
+              "width": 340
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 188,
+              "height": 17,
+              "x": 24,
+              "width": 342
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "y": 797,
+              "height": 17,
+              "x": 0,
+              "width": 231
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "after-restored-trigger-touch",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "apple": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49f80",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "apple",
+                  "point": [195, 217.5],
+                  "tag": 140
+                },
+                "right": {
+                  "owner": "apple",
+                  "point": [286.56, 217.5],
+                  "tag": 140
+                }
+              },
+              "tag": 142,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "banana": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf4a300",
+              "class": "RCTViewComponentView",
+              "frame": [86, 236, 218, 37],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 254.5],
+                  "tag": 146
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 254.5],
+                  "tag": 146
+                }
+              },
+              "tag": 148,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "list": {
+              "accessibilityElement": false,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x11bf49880",
+              "class": "RCTViewComponentView",
+              "frame": [86, 199, 218, 74],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "banana",
+                  "point": [195, 236],
+                  "tag": 148
+                },
+                "right": {
+                  "owner": "banana",
+                  "point": [286.56, 236],
+                  "tag": 148
+                }
+              },
+              "tag": 150,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "expanded",
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": null,
+                  "point": [195, 196.5],
+                  "tag": 152
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "y": 96,
+              "x": 24,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "y": 142,
+              "x": 25,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "value": "expanded",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "y": 188,
+              "x": 24,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Open | Focused | Apple | Outside 1",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 221,
+              "y": 797,
+              "x": 0,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "list",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 74,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "apple",
+            "label": "Apple",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 199,
+              "height": 37,
+              "width": 218
+            }
+          },
+          {
+            "identifier": "banana",
+            "label": "Banana",
+            "type": "Other",
+            "kind": "other",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "x": 86,
+              "y": 236,
+              "height": 37,
+              "width": 218
+            }
+          }
+        ]
+      },
+      {
+        "checkpoint": "closed-final",
+        "uiKit": {
+          "firstResponder": "input",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusSystem": 0,
+          "views": {
+            "input": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "outside": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6680",
+              "class": "RCTViewComponentView",
+              "frame": [24, 96, 342, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "outside",
+                  "point": [195, 118.5],
+                  "tag": 4
+                },
+                "right": {
+                  "owner": "outside",
+                  "point": [338.64, 118.5],
+                  "tag": 4
+                }
+              },
+              "tag": 6,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "text-field": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": "Apple",
+              "address": "0x1029d8a00",
+              "class": "RCTUITextField",
+              "frame": [25, 142, 340, 45],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "input",
+                  "point": [195, 164.5],
+                  "tag": 0
+                },
+                "right": {
+                  "owner": "input",
+                  "point": [337.8, 164.5],
+                  "tag": 0
+                }
+              },
+              "tag": 0,
+              "text": "Apple",
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityElement": true,
+              "accessibilityHiddenInAncestry": false,
+              "accessibilityValue": null,
+              "address": "0x102bd6d80",
+              "class": "RCTViewComponentView",
+              "frame": [24, 188, 342, 17],
+              "hidden": false,
+              "hits": {
+                "center": {
+                  "owner": "trigger",
+                  "point": [195, 196.5],
+                  "tag": 12
+                },
+                "right": {
+                  "owner": "trigger",
+                  "point": [338.64, 196.5],
+                  "tag": 12
+                }
+              },
+              "tag": 14,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "outside",
+            "label": "Outside",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 96,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "input",
+            "label": "Fruit search",
+            "value": "Apple",
+            "type": "TextField",
+            "kind": "text-field",
+            "focused": true,
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 340,
+              "x": 25,
+              "y": 142,
+              "height": 45
+            }
+          },
+          {
+            "identifier": "trigger",
+            "label": "Open",
+            "type": "Button",
+            "kind": "button",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 342,
+              "x": 24,
+              "y": 188,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "checkpoint",
+            "label": "Closed | Focused | Apple | Outside 2",
+            "type": "StaticText",
+            "kind": "text",
+            "enabled": true,
+            "hittable": true,
+            "rect": {
+              "width": 233,
+              "x": 0,
+              "y": 797,
+              "height": 17
+            }
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "message": "Tapped (195, 164)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "key": "a",
+        "usage": 4
+      },
+      {
+        "key": "p",
+        "usage": 19
+      },
+      {
+        "key": "Escape",
+        "usage": 41
+      },
+      {
+        "tap": "apple",
+        "point": [195, 218],
+        "expectedHit": {
+          "owner": "apple",
+          "point": [195, 217.5],
+          "tag": 42
+        },
+        "response": {
+          "x": 195,
+          "y": 218,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 218)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "message": "Tapped (195, 164)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "outside",
+        "point": [195, 118],
+        "expectedHit": {
+          "owner": "outside",
+          "point": [195, 118.5],
+          "tag": 4
+        },
+        "response": {
+          "x": 195,
+          "y": 118,
+          "message": "Tapped (195, 118)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "input",
+        "point": [195, 164],
+        "expectedHit": {
+          "owner": "input",
+          "point": [195, 164.5],
+          "tag": 0
+        },
+        "response": {
+          "x": 195,
+          "y": 164,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 164)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "trigger",
+        "point": [339, 196],
+        "expectedHit": {
+          "owner": "trigger",
+          "point": [338.64, 196.5],
+          "tag": 12
+        },
+        "response": {
+          "x": 339,
+          "y": 196,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (339, 196)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "trigger",
+        "point": [195, 196],
+        "expectedHit": {
+          "owner": "trigger",
+          "point": [195, 196.5],
+          "tag": 12
+        },
+        "response": {
+          "x": 195,
+          "y": 196,
+          "runnerMainThreadBusy": false,
+          "message": "Tapped (195, 196)",
+          "targetKind": "point"
+        }
+      },
+      {
+        "tap": "outside",
+        "point": [195, 118],
+        "expectedHit": {
+          "owner": "outside",
+          "point": [195, 118.5],
+          "tag": 4
+        },
+        "response": {
+          "x": 195,
+          "y": 118,
+          "message": "Tapped (195, 118)",
+          "runnerMainThreadBusy": false,
+          "targetKind": "point"
+        }
+      }
+    ],
+    "trace": [
+      {
+        "event": "ready",
+        "value": {
+          "fabric": true,
+          "hermes": true,
+          "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+        }
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "focus",
+        "editorTag": 8,
+        "target": 8,
+        "registryMatch": true,
+        "actualFocus": true
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "a",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "ap",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "apple",
+        "target": 42,
+        "pageX": 195,
+        "pageY": 218
+      },
+      {
+        "event": "value",
+        "value": "Apple",
+        "reason": "item-press"
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "item-press",
+        "inputPress": false,
+        "optionPress": true,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 0,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "outside",
+        "target": 4,
+        "pageX": 195,
+        "pageY": 118
+      },
+      {
+        "event": "outside-press"
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "outside-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "input-press",
+        "inputPress": true,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "touch",
+        "owner": "input",
+        "target": 8,
+        "pageX": 195,
+        "pageY": 164
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "trigger",
+        "target": 12,
+        "pageX": 339,
+        "pageY": 196
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "trigger-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "trigger",
+        "target": 12,
+        "pageX": 195,
+        "pageY": 196
+      },
+      {
+        "event": "open",
+        "value": true,
+        "reason": "trigger-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 1,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "touch",
+        "owner": "outside",
+        "target": 4,
+        "pageX": 195,
+        "pageY": 118
+      },
+      {
+        "event": "outside-press"
+      },
+      {
+        "event": "checkpoint",
+        "open": true,
+        "query": "Apple",
+        "outside": 2,
+        "editorTag": 8,
+        "triggerTag": 14
+      },
+      {
+        "event": "open",
+        "value": false,
+        "reason": "outside-press",
+        "inputPress": false,
+        "optionPress": false,
+        "editorTag": 8
+      },
+      {
+        "event": "checkpoint",
+        "open": false,
+        "query": "Apple",
+        "outside": 2,
+        "editorTag": 8,
+        "triggerTag": 14
+      }
+    ],
+    "restoration": {
+      "app": {
+        "power": "Shutdown",
+        "fileHashesMatch": true,
+        "metroExit": 0
+      },
+      "appFiles": {
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+      },
+      "settings": {
+        "power": "Shutdown",
+        "matchingPreferences": {
+          "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+          "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+          "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+          "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+          "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+          ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+          "com.apple.FullKeyboardAccess.plist": null,
+          "com.apple.accessibility.api.plist": null
+        },
+        "fullKeyboardAccessEntries": {},
+        "restoredDomains": []
+      }
+    }
+  }
+}

@@ -3452,7 +3452,7 @@ behaviorResiduals.push(
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title: comboboxExternalEditorVisibilityTitle,
     remaining:
-      "The native trigger leaves accessibility while the focused external editor and list stay available. Closing restores the same trigger host. The unrelated outside control remains reachable in the native underlay. Browser inert interaction semantics are separate.",
+      "On the retained iPhone the same UIKit trigger left AX while open and returned after each close. The external editor held first responder through filtering and selection. The covered trigger center lost the native hit, its uncovered edge could close the list, and Outside remained exposed and actionable. The one-module control restored open trigger AX exposure with the same touch route. HTML inert remains browser-specific.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",
