@@ -300,7 +300,7 @@ export function suppressNativeSelectOpeningPress(store: SelectStore, event: Reac
 type TabHandler = React.KeyboardEventHandler<HTMLElement>;
 const tabOptions = new WeakMap<SelectStore, { defaultFocus: boolean; keyDown: TabHandler }>();
 const listKeyDown = new WeakMap<HTMLElement, TabHandler>();
-const viewportKeys = ["ArrowDown", "ArrowUp"] as const;
+const viewportKeys = ["ArrowDown", "ArrowUp", "Typeahead"] as const;
 
 export function useNativeSelectListKeyDown(store: SelectStore, onKeyDown?: TabHandler) {
   const list = store.useState("listElement");
@@ -339,7 +339,7 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   if (anchorTag == null || (tag == null && viewportTag == null)) return undefined;
   // Android focus search can move straight from the last option into the underlay.
   // Let Select apply its own list boundaries before the window handles the arrows.
-  const itemKeys: NativeHardwareKey[] = ["ArrowUp", "ArrowDown", "Home", "End"];
+  const itemKeys: NativeHardwareKey[] = ["ArrowUp", "ArrowDown", "Home", "End", "Typeahead"];
   if (!disabledItem) {
     itemKeys.push("Tab");
     if (typing) itemKeys.push(" ");

@@ -84,6 +84,7 @@ jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
 type Rect = [number, number, number, number];
 type AndroidEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Reading = {
+  genericKeys: boolean;
   bounds: Record<number, Rect>;
   offset: number;
   events: AndroidEvent[];
@@ -115,7 +116,8 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Text, Pressable } = require("react-native") as typeof import("react-native");
+const { View, Text, TextInput, Pressable } =
+  require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
@@ -159,6 +161,15 @@ function Fixture({
       event.preventDefault();
     }
   }
+  function vetoTypeahead(event: { nativeEvent: unknown; stopPropagation(): void }) {
+    if ((event.nativeEvent as { key?: string }).key === "I") event.stopPropagation();
+  }
+  const editor =
+    scenario === "typeahead-guards" ? (
+      <View onKeyDown={(event) => event.stopPropagation()}>
+        <TextInput testID="typeahead-editor" />
+      </View>
+    ) : null;
   const options =
     removeActive || scenario === "boundary-empty"
       ? []
@@ -181,6 +192,7 @@ function Fixture({
     scenario === "hover-enter" ||
     scenario === "disabled-end-activation" ||
     selectedValue !== undefined ||
+    scenario === "typeahead" ||
     scenario.startsWith("a11y-") ||
     hasOutsideButtons;
   const content =
@@ -207,6 +219,7 @@ function Fixture({
                     disabled={isDisabled(index) || (index === 1 && scenario === "space-disabled")}
                     closeOnClick={scenario !== "space-no-generic"}
                     onKeyDown={(event) => {
+                      if (scenario === "typeahead-guards") vetoTypeahead(event);
                       if (scenario === "space-key-veto" && "key" in event && event.key === " ") {
                         event.preventDefault();
                       }
@@ -220,6 +233,7 @@ function Fixture({
                   </Menu.Item>
                 ))}
               </Menu.List>
+              {editor}
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -260,7 +274,13 @@ function Fixture({
                   <Select.Item
                     key={item}
                     value={item}
-                    onKeyDown={scenario === "veto-item" ? vetoArrow : undefined}
+                    onKeyDown={
+                      scenario === "typeahead-guards"
+                        ? vetoTypeahead
+                        : scenario === "veto-item"
+                          ? vetoArrow
+                          : undefined
+                    }
                     onClick={trackActivation ? () => onActivate(item) : undefined}
                     disabled={isDisabled(index)}
                     style={row}
@@ -270,6 +290,7 @@ function Fixture({
                   </Select.Item>
                 ))}
               </Select.List>
+              {editor}
             </Select.Popup>
           </Select.Positioner>
         </Select.Portal>
@@ -538,6 +559,14 @@ const scenarios = families
     id: "select-disabled-end-activation",
     line: "native",
   })
+  .concat(
+    (["menu", "select"] as const).map<Scenario>((family) => ({
+      family,
+      name: "typeahead-guards",
+      id: `${family}-typeahead-guards`,
+      line: "native",
+    })),
+  )
   .filter(({ id }) => filter.test(id));
 function write(name: string, value: unknown) {
   const path = join(exchange!, name + ".json");
@@ -574,6 +603,7 @@ afterEach(async () => {
 type Action = {
   name: string;
   key?: string;
+  modifier?: "Control" | "Alt" | "Meta";
   canceled?: boolean;
   x?: number;
   y?: number;
@@ -615,7 +645,8 @@ type Action = {
       name.startsWith("boundary-") ||
       name.startsWith("veto-") ||
       name.startsWith("hover-") ||
-      name.startsWith("keys-");
+      name.startsWith("keys-") ||
+      name === "typeahead-guards";
     fabric.dispatchCommand.mockClear();
     const render = (removeActive = false) =>
       React.act(async () =>
@@ -796,6 +827,21 @@ type Action = {
 
     const keyEvents = (reading: Reading) =>
       reading.events.filter(({ type }) => /^top(?:KeyDown|KeyUp|Click)$/.test(type));
+
+    function expectPrintablePhase(reading: Reading, type: "topKeyDown" | "topKeyUp", key: string) {
+      expect(reading.events.filter((event) => event.type === "topHardwareKey")).toEqual([]);
+      expect(keyEvents(reading)).toEqual([
+        { tag: reading.focus, type, payload: expect.objectContaining({ key }) },
+      ]);
+    }
+
+    async function pressPrintable(key: string) {
+      const down = await request({ name: "down", key });
+      const up = await request({ name: "up", key });
+      expectPrintablePhase(down, "topKeyDown", key);
+      expectPrintablePhase(up, "topKeyUp", key);
+      await settle();
+    }
 
     async function menuSpace(tag: number, canceled = false) {
       const down = await request({ name: "down", key: " " });
@@ -1227,6 +1273,46 @@ type Action = {
         expect(hit).toBeGreaterThanOrEqual(0);
         expect(hit).not.toBe(9);
         await hover(46, hit);
+      } else if (name === "typeahead-guards") {
+        await open("ArrowDown");
+        focusOnItem(0);
+        for (const modifier of ["Control", "Alt", "Meta"] as const) {
+          const down = await request({ name: "down", key: "i", modifier });
+          const up = await request({ name: "up", key: "i" });
+          expect(keyEvents(down)).toHaveLength(down.genericKeys ? 1 : 0);
+          expect(keyEvents(up)).toHaveLength(up.genericKeys ? 1 : 0);
+          await settle();
+          focusOnItem(0);
+        }
+        const down = await request({ name: "down", key: "I" });
+        expectPrintablePhase(down, "topKeyDown", "I");
+        const up = await request({ name: "up", key: "I", canceled: true });
+        if (up.genericKeys) expectPrintablePhase(up, "topKeyUp", "I");
+        else expect(keyEvents(up)).toEqual([]);
+        await settle();
+        focusOnItem(0);
+
+        if (!up.genericKeys) {
+          const canceledDown = await request({ name: "down", key: "I", canceled: true });
+          expect(keyEvents(canceledDown)).toEqual([]);
+          const unmatchedUp = await request({ name: "up", key: "I" });
+          expect(keyEvents(unmatchedUp)).toEqual([]);
+        }
+
+        const input = find("typeahead-editor")!;
+        await request({ name: "focus", tag: input.tag });
+        const inputDown = await request({ name: "down", key: "t" });
+        const inputUp = await request({ name: "up", key: "t" });
+        if (inputDown.genericKeys) {
+          expectPrintablePhase(inputDown, "topKeyDown", "t");
+          expectPrintablePhase(inputUp, "topKeyUp", "t");
+        } else {
+          expect(keyEvents(inputDown)).toEqual([]);
+          expect(keyEvents(inputUp)).toEqual([]);
+        }
+        await settle();
+        expect(nativeIdentity(input)).toMatchObject({ focused: true, text: "t" });
+        expect(isOpen()).toBe(true);
       } else if (name.startsWith("space-") && name !== "space-canceled-release") {
         const unrelated = name === "space-unrelated";
         await open(unrelated ? undefined : "ArrowDown");
@@ -1292,12 +1378,12 @@ type Action = {
           visible(0);
           expect(current.offset).toBe(0);
         } else if (family === "menu") {
-          for (const key of "Item") await press(key);
+          for (const key of "Item") await pressPrintable(key);
           const match = (openingHighlight[0]! + 1) % items.length;
           expect(highlight()).toEqual([match]);
           const target = find(`row-${match}`)!.tag;
           const { release, blurred } = await menuSpace(target, name === "space-canceled-release");
-          await press("9");
+          await pressPrintable("9");
           expect(highlight()).toEqual([9]);
           visible(9);
           expect(current.offset).toBe(200);
@@ -1309,10 +1395,16 @@ type Action = {
           expect(activations).toEqual([]);
           expect(isOpen()).toBe(true);
         } else {
-          for (const key of "Item 9") await press(key);
+          for (const key of "Item") await pressPrintable(key);
+          await press(" ");
+          await pressPrintable("9");
           expect(highlight()).toEqual([9]);
           visible(9);
           expect(current.offset).toBe(200);
+          expect(current.focus).toBe(find("row-9")!.tag);
+          expect(isOpen()).toBe(true);
+          expect(selections).toEqual([]);
+          expect(activations).toEqual([]);
         }
       }
       if (activeOptionEvidence && family === "combobox") {

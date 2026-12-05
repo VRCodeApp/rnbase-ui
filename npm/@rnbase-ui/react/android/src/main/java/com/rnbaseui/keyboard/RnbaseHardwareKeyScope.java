@@ -707,8 +707,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (owner != null && owner.handle(event, focused, preIme)) {
       return true;
     }
-    if (keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
-        && event.getKeyCode() != KeyEvent.KEYCODE_TAB) {
+    boolean typeaheadKey = keyName(event) == null && event.getKeyCode() != KeyEvent.KEYCODE_F6
+        && event.getKeyCode() != KeyEvent.KEYCODE_TAB;
+    // Generic RN capture already delivers printable keys. The fallback only reads
+    // hardware characters that the filter trigger would accept.
+    if (typeaheadKey && (preIme || ReactNativeFeatureFlags.enableKeyEvents()
+        || focused instanceof EditText
+        || (event.getAction() != KeyEvent.ACTION_UP && RnbaseFilterKeyboard.key(event) == null))) {
       return false;
     }
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
@@ -726,7 +731,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
             return scope.menuKeyboard.handleTab(event, focused, menuItem, scope::emitMenuTab);
           }
         }
-        if (scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
+        if (typeaheadKey ? scope.handleTypeaheadKey(event, focused)
+            : scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
           return true;
         }
       }
@@ -735,6 +741,26 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       }
     }
     return false;
+  }
+
+  private boolean handleTypeaheadKey(KeyEvent event, View focused) {
+    if (!focused.hasWindowFocus()) return false;
+    Set<String> keys = menuBindings.get(focused.getId());
+    boolean registered = keys != null && keys.contains("Typeahead");
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      return registered && (event.isCanceled() || emitStockKeyPhase(event, focused));
+    }
+    if (!registered || event.getAction() != KeyEvent.ACTION_DOWN
+        || (event.getRepeatCount() > 0 && !tracked) || !emitStockKeyPhase(event, focused)) {
+      return false;
+    }
+    // Use the same host events as RN capture so the public item and ancestor handlers
+    // keep their normal propagation and cancellation rules.
+    pressed.put(id, event.getDownTime());
+    return true;
   }
 
   private boolean handle(KeyEvent event, View focused, boolean preIme) {

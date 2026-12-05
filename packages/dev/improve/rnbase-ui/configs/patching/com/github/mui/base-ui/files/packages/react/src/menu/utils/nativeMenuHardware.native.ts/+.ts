@@ -164,6 +164,7 @@ export function useNativeMenuPortalHardware(
       ...menuOpeningKeys(orientation),
       "Home",
       "End",
+      "Typeahead",
       ...(tabTag == null ? [] : ["Tab" as const]),
       ...(menubarOrientation ? menuOpeningKeys(menubarOrientation) : []),
       ...directions.filter(

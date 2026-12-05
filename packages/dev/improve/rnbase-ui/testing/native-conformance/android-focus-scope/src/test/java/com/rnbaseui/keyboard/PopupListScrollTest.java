@@ -136,7 +136,7 @@ public class PopupListScrollTest {
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
           // The opening arrow belongs to the trigger's scope. Sending it through both
           // paths would queue competing focus commands and clear the stock View's press.
-          boolean genericMenuKeys = (id.startsWith("menu-space-") || id.equals("menu-typeahead"))
+          boolean genericMenuKeys = (id.startsWith("menu-space-") || id.startsWith("menu-typeahead"))
               && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN;
           boolean genericKeys = enableGenericKeys && (id.contains("-commit-") || id.startsWith("select-") || genericMenuKeys);
           if (genericKeys) {
@@ -177,7 +177,9 @@ public class PopupListScrollTest {
           case "focus" -> assertTrue(projection.mounted.get(action.getInt("tag")).requestFocus());
           case "user-scroll" -> projection.scroll.scrollTo(0, action.getInt("y"));
           case "down", "up" -> {
-            if (name.equals("down")) held = key(action.getString("key"), SystemClock.uptimeMillis());
+            if (name.equals("down")) {
+              held = key(action.getString("key"), action.optString("modifier"), SystemClock.uptimeMillis());
+            }
             assertNotNull(held);
             var event = name.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
             if (action.optBoolean("canceled")) {
@@ -207,12 +209,13 @@ public class PopupListScrollTest {
         long idleMillis = request.optBoolean("observeActiveOption") && name.equals("settle") ? 150 : 17;
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(idleMillis));
         write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus, true)
+            .put("genericKeys", enableGenericKeys)
             .put("accessibilityEvents", new JSONArray(accessibilityEvents)));
       }
     }
   }
 
-  private static KeyEvent key(String key, long time) {
+  private static KeyEvent key(String key, String modifier, long time) {
     int code = switch (key) {
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
@@ -224,7 +227,12 @@ public class PopupListScrollTest {
       case "9" -> KeyEvent.KEYCODE_9;
       default -> KeyEvent.KEYCODE_A + Character.toUpperCase(key.charAt(0)) - 'A';
     };
-    int modifiers = key.equals("I") ? KeyEvent.META_SHIFT_ON : 0;
+    int modifiers = switch (modifier) {
+      case "Control" -> KeyEvent.META_CTRL_ON;
+      case "Alt" -> KeyEvent.META_ALT_ON;
+      case "Meta" -> KeyEvent.META_META_ON;
+      default -> key.equals("I") ? KeyEvent.META_SHIFT_ON : 0;
+    };
     return new KeyEvent(time, time, KeyEvent.ACTION_DOWN,
         code, 0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
   }

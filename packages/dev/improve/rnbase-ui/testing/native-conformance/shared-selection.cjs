@@ -549,15 +549,10 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "scrolls the last and first items into view with End and Home",
     ]);
     addCases(
-      part === "Menu"
-        ? measuredScroll(
-            "The mounted Android window and packed Menu type Item 9 across a native focus transfer and both phases of Space. The Menu stays open and Item 9 has native focus, the only highlight, and full visibility at stock offset 200.",
-            keyDelivery,
-          )
-        : measuredScroll(
-            "The mounted Android window and packed Select type Item 9, keep the popup open through Space, and reach Item 9 at native offset 200.",
-            keyDelivery,
-          ),
+      measuredScroll(
+        `The mounted Android window and packed ${part} type Item 9 with RN generic capture either off or on. The popup stays open and Item 9 has native focus, the only highlight, and full visibility at stock offset 200.`,
+        "Installed hardware delivery and the browser's keyboard and DOM geometry remain open.",
+      ),
       "Popup list conformance › keyboard",
       ["reveals an item reached by typing its label"],
     );

@@ -56,6 +56,9 @@ import { NativeOverlayFocusContext } from '../focus/NativeOverlayFocusContext.na
     root
       .findAll({ rule: { pattern: "event.key" } })
       .forEach((node) => edits.push(node.replace("key")));
+    for (const modifier of ["ctrlKey", "metaKey", "altKey"]) {
+      replace(`event.${modifier}`, `(event.${modifier} || event.nativeEvent?.${modifier})`);
+    }
     const blur = find("const onBlur = useStableCallback($CALLBACK);");
     edits.push(
       blur.replace(`const onBlur = useStableCallback((event: React.FocusEvent) => {
