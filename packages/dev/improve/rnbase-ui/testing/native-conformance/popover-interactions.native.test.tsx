@@ -718,6 +718,7 @@ describe("<Popover.Root />", () => {
       await placeNestedFixturePopover("Menu 1", "menu-popup");
       await screen.findByRole("menuitem", { name: "Item 1" });
       expect(first).toHaveProp("data-popup-open", "");
+      expect(first).toHaveProp("accessibilityState", expect.objectContaining({ expanded: true }));
       await fireEvent.press(second);
       await placeNestedFixturePopover("Menu 2", "menu-popup");
       const item = await screen.findByRole("menuitem", { name: "Item 2" });
@@ -729,6 +730,8 @@ describe("<Popover.Root />", () => {
       const { first, second } = await renderPopoverWithMenuTriggers(onOpenChange);
       expect(first).not.toHaveProp("data-popup-open");
       expect(second).toHaveProp("data-popup-open", "");
+      expect(first).toHaveProp("accessibilityState", expect.objectContaining({ expanded: false }));
+      expect(second).toHaveProp("accessibilityState", expect.objectContaining({ expanded: true }));
       expect(screen.getByTestId("popover-popup")).toBeVisible();
       expect(onOpenChange).not.toHaveBeenCalled();
     });

@@ -67,6 +67,7 @@
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
     "#toast-focus-window-cases": "./toast-focus-window-cases.cjs",
     "#toast-swipe-window-cases": "./toast-swipe-window-cases.cjs",
+    "#menu-focus-window-cases": "./menu-focus-window-cases.cjs",
     "#menu-dialog-window-cases": "./menu-dialog-window-cases.json",
     "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",

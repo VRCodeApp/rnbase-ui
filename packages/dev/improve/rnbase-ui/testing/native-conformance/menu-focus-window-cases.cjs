@@ -1,0 +1,55 @@
+const nestedSuite = "<Popover.Root /> › nested popups from other families";
+const nested = {
+  "nested-switch": "keeps the popover open while pressing between the triggers of a nested menu",
+  "nested-escape": "closes on Escape after a nested menu that switched triggers has closed",
+};
+
+const pointerEvents = process.env.RNBASE_MENU_FOCUS_POINTER_EVENTS !== "false";
+const triggerSuite = "<Menu.Trigger />";
+const groups = [
+  [
+    pointerEvents ? triggerSuite + " › tabbing backward from the open trigger" : triggerSuite,
+    Object.fromEntries(
+      [true, false].map((modal) => [
+        modal ? "trigger-modal" : "trigger-nonmodal",
+        pointerEvents
+          ? `focuses the preceding element when modal=${modal}`
+          : `keeps responder-only mouse traversal working when modal=${modal}`,
+      ]),
+    ),
+  ],
+  [
+    triggerSuite,
+    {
+      "trigger-release-veto":
+        "keeps the focused item when the opening trigger's release is canceled",
+    },
+  ],
+  [
+    "<Menu.Popup />",
+    {
+      autofocus:
+        "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
+      "no-autofocus": "does not focus the newly mounted editor without autofocus",
+    },
+  ],
+  [
+    "<Menu.Root />",
+    {
+      ignored: "returns focus on Escape after a controlled root ignores a Shift+Tab close",
+      canceled: "keeps focus in the menu when a Shift+Tab close is canceled",
+      backward: "moves focus back to the trigger after an accepted Shift+Tab close",
+      forward: "moves focus to the next stock editor after an accepted Tab close",
+      modified: "leaves the popup focused when a modified Tab is outside the Menu key binding",
+    },
+  ],
+  [nestedSuite, nested],
+];
+const filter = new RegExp(process.env.RNBASE_MENU_FOCUS_OWNERSHIP_FILTER ?? ".");
+const selected = groups.flatMap(([suite, titles]) =>
+  Object.entries(titles)
+    .filter(([id]) => filter.test(id))
+    .map(([id, title]) => ({ id, suite, title })),
+);
+
+module.exports = { nestedSuite, nested, selected };

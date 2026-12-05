@@ -21,38 +21,65 @@ const fabric = createPopupWindowHarness({
 const { Pressable, Text, TextInput, View } =
   require("react-native") as typeof import("react-native");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 type Change = NonNullable<React.ComponentProps<typeof Menu.Root>["onOpenChange"]>;
 
 const exchange = process.env.RNBASE_MENU_FOCUS_OWNERSHIP_EXCHANGE;
 const surface = 1;
 const node = (id: string) => fabric.find(surface, id);
-const popupCases = [
-  [
-    "autofocus",
-    "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
-  ],
-  ["no-autofocus", "does not focus the newly mounted editor without autofocus"],
-] as const;
-const rootCases = [
-  ["ignored", "returns focus on Escape after a controlled root ignores a Shift+Tab close"],
-  ["canceled", "keeps focus in the menu when a Shift+Tab close is canceled"],
-  ["backward", "moves focus back to the trigger after an accepted Shift+Tab close"],
-  ["forward", "moves focus to the next stock editor after an accepted Tab close"],
-  ["modified", "leaves the popup focused when a modified Tab is outside the Menu key binding"],
-] as const;
-const triggerCases = [
-  ["trigger-modal", true],
-  ["trigger-nonmodal", false],
-] as const;
 const triggerControl = "trigger-release-veto";
 type Scenario =
-  | (typeof popupCases | typeof rootCases | typeof triggerCases)[number][0]
-  | typeof triggerControl;
-const pattern = new RegExp(process.env.RNBASE_MENU_FOCUS_OWNERSHIP_FILTER ?? ".");
-const popupTrials = popupCases.filter(([id]) => pattern.test(id));
-const rootTrials = rootCases.filter(([id]) => pattern.test(id));
-const triggerTrials = triggerCases.filter(([id]) => pattern.test(id));
+  | "trigger-modal"
+  | "trigger-nonmodal"
+  | typeof triggerControl
+  | "autofocus"
+  | "no-autofocus"
+  | "ignored"
+  | "canceled"
+  | "backward"
+  | "forward"
+  | "modified"
+  | "nested-switch"
+  | "nested-escape";
+const {
+  selected,
+}: {
+  selected: { id: Scenario; suite: string; title: string }[];
+} = require("#menu-focus-window-cases");
+
+function NestedMenu({ onParentChange }: { onParentChange: () => void }) {
+  const [handle] = React.useState(() => Menu.createHandle<number>());
+  return (
+    <Popover.Root defaultOpen onOpenChange={onParentChange}>
+      <Popover.Trigger testID="parent-trigger">Popover</Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner>
+          <Popover.Popup testID="parent-popup">
+            <Menu.Trigger handle={handle} id="menu-trigger-1" testID="trigger" payload={1}>
+              Menu 1
+            </Menu.Trigger>
+            <Menu.Trigger handle={handle} id="menu-trigger-2" testID="second" payload={2}>
+              Menu 2
+            </Menu.Trigger>
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+      <Menu.Root handle={handle}>
+        {({ payload }) => (
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup testID="popup">
+                <Menu.Item testID={`item-${payload}`}>{`Item ${payload}`}</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        )}
+      </Menu.Root>
+    </Popover.Root>
+  );
+}
 
 function Parts({
   prefix = "",
@@ -249,13 +276,7 @@ async function read(name: string, timeout: number): Promise<Frame> {
 
 let finish: (() => void) | undefined;
 beforeAll(() => {
-  write("scenarios", {
-    ids: [
-      ...triggerTrials.map(([id]) => id),
-      ...(pattern.test(triggerControl) ? [triggerControl] : []),
-      ...[...popupTrials, ...rootTrials].map(([id]) => id),
-    ],
-  });
+  write("scenarios", { ids: selected.map(({ id }) => id) });
 });
 afterEach(async () => {
   finish?.();
@@ -286,13 +307,17 @@ async function replay(id: Scenario) {
     if (handle != null) pending.delete(handle);
   });
   const renameCase = id === "autofocus" || id === "no-autofocus";
+  const nested = id === "nested-switch" || id === "nested-escape";
+  const parentChange = jest.fn();
   const triggerCase = id === "trigger-modal" || id === "trigger-nonmodal" || id === triggerControl;
   write(id + "-plan", { menuFocusOwnershipReplay: true, tracePopupFocus: true });
   await React.act(async () =>
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
-          {renameCase ? (
+          {nested ? (
+            <NestedMenu onParentChange={parentChange} />
+          ) : renameCase ? (
             <RenameFixture
               autofocus={id === "autofocus"}
               onChange={change}
@@ -340,13 +365,17 @@ async function replay(id: Scenario) {
     const { target, ...parameters } = input;
     const commands = takePopupFocusCommands(fabric, ["focusMenuTabTarget"]);
     const triggerTag = node("trigger")?.tag;
+    const secondTag = nested ? node("second")?.tag : undefined;
     write(prefix + "-send", {
       tree,
       commands,
       ...parameters,
       target: target && node(target)?.tag,
       observeTags: [...names.keys()],
-      ...(!renameCase && triggerTag != null && { observeAccessibility: [triggerTag] }),
+      ...(!renameCase &&
+        triggerTag != null && {
+          observeAccessibility: secondTag == null ? [triggerTag] : [triggerTag, secondTag],
+        }),
       ...(triggerCase && { observeHosts: [...names.keys()] }),
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
@@ -378,6 +407,7 @@ async function replay(id: Scenario) {
       })),
       expanded: node("trigger")?.props?.accessibilityState?.expanded,
       triggerAccessibility: triggerTag == null ? undefined : frame.accessibility?.[triggerTag],
+      secondAccessibility: secondTag == null ? undefined : frame.accessibility?.[secondTag],
       hosts: Object.fromEntries(
         Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [name(Number(tag)), host]),
       ),
@@ -445,6 +475,52 @@ async function replay(id: Scenario) {
   }
 
   const initial = await record("initial commit");
+  if (nested) {
+    const before = await settle("Parent open");
+    const closed = { expandedTag: false, expand: true, collapse: false };
+    const opened = { expandedTag: true, expand: false, collapse: true };
+    const parent = node("parent-popup")!.tag;
+    await click("trigger");
+    const first = await settle("First trigger opened");
+    expect(first.visible).toContain("item-1");
+    await click("second");
+    const switched = await settle("Second trigger opened");
+    expect(switched.visible).toEqual(expect.arrayContaining(["parent-popup", "item-2"]));
+    expect(switched.visible).not.toContain("item-1");
+    expect(node("parent-popup")!.tag).toBe(parent);
+    expect(parentChange).not.toHaveBeenCalled();
+    if (id === "nested-switch") {
+      expect(before.triggerAccessibility).toMatchObject(closed);
+      expect(before.secondAccessibility).toMatchObject(closed);
+      expect(first.triggerAccessibility).toMatchObject(opened);
+      expect(first.secondAccessibility).toMatchObject(closed);
+      expect(switched.triggerAccessibility).toMatchObject({
+        ...closed,
+        identity: before.triggerAccessibility!.identity,
+      });
+      expect(switched.secondAccessibility).toMatchObject({
+        ...opened,
+        identity: before.secondAccessibility!.identity,
+      });
+    } else {
+      expect(switched.owner).toBe("popup");
+      const menuClosed = (await key("Escape")).settled;
+      expect(menuClosed.owner).toBe("second");
+      expect(menuClosed.focusIdentity).toBe(before.secondAccessibility!.identity);
+      expect(menuClosed.popup).toBe(false);
+      expect(menuClosed.visible).toContain("parent-popup");
+      expect(parentChange).not.toHaveBeenCalled();
+      const parentClosed = (await key("Escape")).settled;
+      expect(parentClosed.owner).toBe("parent-trigger");
+      expect(parentClosed.visible).not.toContain("parent-popup");
+      expect(parentChange).toHaveBeenCalledTimes(1);
+      expect(parentChange).toHaveBeenCalledWith(
+        false,
+        expect.objectContaining({ reason: "escape-key" }),
+      );
+    }
+    return;
+  }
   if (triggerCase) {
     const { down, up, held } = await click("trigger");
     const opened = await settle("Menu opening");
@@ -647,36 +723,13 @@ async function replay(id: Scenario) {
   }
 }
 
-if (triggerTrials.length || pattern.test(triggerControl)) {
-  describe("<Menu.Trigger />", () => {
-    if (triggerTrials.length) {
-      if (pointerEvents) {
-        describe("tabbing backward from the open trigger", () => {
-          for (const [id, modal] of triggerTrials) {
-            test(`focuses the preceding element when modal=${modal}`, () => replay(id));
-          }
-        });
-      } else {
-        for (const [id, modal] of triggerTrials) {
-          test(`keeps responder-only mouse traversal working when modal=${modal}`, () =>
-            replay(id));
-        }
-      }
-    }
-    if (pattern.test(triggerControl)) {
-      test("keeps the focused item when the opening trigger's release is canceled", () =>
-        replay(triggerControl));
-    }
-  });
-}
-
-if (popupTrials.length) {
-  describe("<Menu.Popup />", () => {
-    for (const [id, title] of popupTrials) test(title, () => replay(id));
-  });
-}
-if (rootTrials.length) {
-  describe("<Menu.Root />", () => {
-    for (const [id, title] of rootTrials) test(title, () => replay(id));
+for (const { id, suite, title } of selected) {
+  const [family, section] = suite.split(" › ");
+  describe(family!, () => {
+    const register = () => {
+      test(title, () => replay(id));
+    };
+    if (section) describe(section, register);
+    else register();
   });
 }

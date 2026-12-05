@@ -1,3 +1,4 @@
+const menuFocusWindow = require("#menu-focus-window-cases");
 const {
   anchoredSourceEdits,
   anchoredOverlayNativeSourceEdits,
@@ -1894,6 +1895,11 @@ function recordToastLayout(file, title, line, scene, remaining) {
     },
   });
 }
+if (process.env.RNBASE_MENU_FOCUS_OWNERSHIP_EXCHANGE) {
+  nativeContracts["menu-focus-ownership-window.native.test.tsx"] = Object.fromEntries(
+    menuFocusWindow.selected.map(({ suite, title }) => [`${suite} › ${title}`, 1]),
+  );
+}
 if (process.env.RNBASE_TOAST_FOCUS_EXCHANGE) {
   nativeContracts["toast-focus-window.native.test.tsx"] = require("#toast-focus-window-cases");
 }
@@ -2772,8 +2778,16 @@ dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
     "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via pointer using a shared container",
     "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
     "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
-    "<Popover.Root /> › nested popups from other families › keeps the popover open while pressing between the triggers of a nested menu",
-    "<Popover.Root /> › nested popups from other families › closes on Escape after a nested menu that switched triggers has closed",
+    ...Object.entries(menuFocusWindow.nested).map(([scene, title]) => ({
+      title: `${menuFocusWindow.nestedSuite} › ${title}`,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "menu-focus-ownership-window.native.test.tsx",
+        receipt: "android-focus-scope/menu-focus-ownership.md",
+        scene,
+      },
+    })),
   ],
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"] = {
@@ -2875,12 +2889,8 @@ behaviorResiduals.push(
       "The kept-mounted popup closes and requests trigger focus in all original configurations. Verify actual keyboard focus on the returned trigger on device.",
     ],
     [
-      "<Popover.Root /> › nested popups from other families › keeps the popover open while pressing between the triggers of a nested menu",
-      "The payload and public native open-state hooks move to the second menu trigger while the parent stays visible without a callback. Menu trigger accessibility expansion is currently absent from the RN host.",
-    ],
-    [
-      "<Popover.Root /> › nested popups from other families › closes on Escape after a nested menu that switched triggers has closed",
-      "The actual native handlers close the menu then the parent, using the second trigger for the second Escape. Physical focus restoration and hardware Escape routing remain device-only.",
+      `${menuFocusWindow.nestedSuite} › ${menuFocusWindow.nested["nested-switch"]}`,
+      "Both Android Menu triggers expose Expand while closed. After each real mouse click only the active trigger exposes Collapse. Both View identities persist, the new item appears, and the parent remains visible without a change callback. The literal HTML aria-expanded attributes remain browser coverage.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/popover/root/PopoverRoot.test.tsx",

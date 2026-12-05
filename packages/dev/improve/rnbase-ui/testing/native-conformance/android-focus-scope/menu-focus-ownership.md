@@ -30,6 +30,24 @@ With Android pointer delivery disabled, the raw input is still a primary mouse p
 
 The [earlier installed record](../device/menu-tab/observations.md) is from Android API 36 and combined checkout `72b32e6`. It observed Item after opening and an Android snapshot without an explicit expanded field. The API 35 Window replay measures current accessibility actions separately from snapshot serialization. It leaves browser `aria-expanded`, browser DOM focus and installed delivery with the current React package open.
 
+## Switching a nested Menu between two Popover triggers
+
+The pinned PopoverRoot tests at lines 3654 and 3674 open a parent Popover with two detached Menu triggers that share a handle. Each primary mouse press and release hit its intended trigger in the stock API 35 window. The first click displayed Item 1. The second displayed Item 2 on the same parent popup. The parent received no open-change callback during either click.
+
+| Window state   | Menu 1 accessibility action | Menu 2 accessibility action |
+| -------------- | --------------------------- | --------------------------- |
+| Parent open    | Expand                      | Expand                      |
+| Item 1 visible | Collapse                    | Expand                      |
+| Item 2 visible | Expand                      | Collapse                    |
+
+The replay reads the React Native expanded tag and the actions from each stock View's `AccessibilityNodeInfo`. Both Views keep their identities across the switch. The ordinary renderer also checks their public accessibility state. Line 3654 retains the literal HTML attribute assertion.
+
+For line 3674, the first Escape starts with the Menu popup focused. It closes only the Menu and returns Window focus to the same second trigger. The next Escape starts there, closes the Popover once with reason `escape-key`, and returns focus to its trigger. The native replay exercises the complete upstream sequence in both keyboard profiles. Installed Fabric key transport and assistive speech have separate evidence requirements.
+
+Forcing the public host's expanded state to false failed line 3654 while both Escapes still worked. Making the Menu store ignore Escape failed line 3674 while the accessibility actions still followed the active trigger. A separate trial that set the trigger's earlier props to the global open value left both final accessibility states correct and passed both tests.
+
+The source was `73edb22307f5d03412a0ec7ade04307218597497`. The React archive SHA-256 was `3fbae51152ce86fd72922f7db85e4e6e72b431b0bdbebba2698eaf494e09245a` and the Utils archive SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Set `RNBASE_MENU_FOCUS_OWNERSHIP_FILTER='^nested-'` in the Jest command below to run the two originals. Omitting the filter runs all twelve cases. [Pinned Popover tests](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/popover/root/PopoverRoot.test.tsx) · [Window fixture](../menu-focus-ownership-window.native.test.tsx)
+
 ## Archive identity
 
 | Package     | Baseline SHA-256                                                   | Repair SHA-256                                                     |
