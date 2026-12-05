@@ -1,0 +1,3452 @@
+{
+  "runtime": {
+    "event": "ready",
+    "step": 0,
+    "name": "Menu",
+    "seedHighlight": true,
+    "fabric": true,
+    "reactNative": {
+      "major": 0,
+      "minor": 88,
+      "patch": 1
+    },
+    "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "window": {
+      "fontScale": 1,
+      "width": 390,
+      "height": 844,
+      "scale": 3
+    }
+  },
+  "repetitions": 2,
+  "trials": [
+    {
+      "name": "Menu",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 0,
+        "name": "Menu",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 0,
+              "name": "Menu",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "open",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "reason": "none"
+          },
+          {
+            "event": "state",
+            "step": 0,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Menu",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 1,
+        "name": "Menu",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "open",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 1,
+            "name": "Menu",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Select",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 2,
+        "name": "Select",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 2,
+              "name": "Select",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "value",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "value": "Item 4",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "index": -1,
+            "reason": "none"
+          },
+          {
+            "event": "momentum-end",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "offset": 90
+          },
+          {
+            "event": "press-out",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 2,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [4]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Select",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 3,
+        "name": "Select",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "value",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "value": "Item 2",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "momentum-end",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "offset": 0
+          },
+          {
+            "event": "press-out",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 3,
+            "name": "Select",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [2]
+          }
+        ]
+      },
+      "reopened": {
+        "event": "state",
+        "step": 3,
+        "name": "Select",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": [2]
+      },
+      "reopenEvents": [
+        {
+          "event": "open",
+          "step": 3,
+          "name": "Select",
+          "seedHighlight": false,
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "highlight",
+          "step": 3,
+          "name": "Select",
+          "seedHighlight": false,
+          "index": 2,
+          "reason": "none"
+        },
+        {
+          "event": "state",
+          "step": 3,
+          "name": "Select",
+          "seedHighlight": false,
+          "open": true,
+          "offset": 0,
+          "viewport": {
+            "x": 45,
+            "y": 239,
+            "width": 180,
+            "height": 100
+          },
+          "first": {
+            "x": 45,
+            "y": 239,
+            "width": 180,
+            "height": 30
+          },
+          "target": {
+            "x": 45,
+            "y": 299,
+            "width": 180,
+            "height": 30
+          },
+          "contentHeight": 360,
+          "highlighted": [2],
+          "selected": [2]
+        }
+      ]
+    },
+    {
+      "name": "Combobox",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 4,
+        "name": "Combobox",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 4,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "value",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "value": "Item 4",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "index": -1,
+            "reason": "none"
+          },
+          {
+            "event": "state",
+            "step": 4,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [4]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Combobox",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 5,
+        "name": "Combobox",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "value",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "value": "Item 2",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 5,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [2]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Menu",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 6,
+        "name": "Menu",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 6,
+              "name": "Menu",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "open",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "reason": "none"
+          },
+          {
+            "event": "state",
+            "step": 6,
+            "name": "Menu",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Menu",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 7,
+        "name": "Menu",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "open",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 7,
+            "name": "Menu",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": []
+          }
+        ]
+      }
+    },
+    {
+      "name": "Select",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 8,
+        "name": "Select",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 8,
+              "name": "Select",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "value",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "value": "Item 4",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "index": -1,
+            "reason": "none"
+          },
+          {
+            "event": "momentum-end",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "offset": 90
+          },
+          {
+            "event": "press-out",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 8,
+            "name": "Select",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [4]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Select",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 9,
+        "name": "Select",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "value",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "value": "Item 2",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "momentum-end",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "offset": 0
+          },
+          {
+            "event": "press-out",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 9,
+            "name": "Select",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [2]
+          }
+        ]
+      },
+      "reopened": {
+        "event": "state",
+        "step": 9,
+        "name": "Select",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": [2]
+      },
+      "reopenEvents": [
+        {
+          "event": "open",
+          "step": 9,
+          "name": "Select",
+          "seedHighlight": false,
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "event": "highlight",
+          "step": 9,
+          "name": "Select",
+          "seedHighlight": false,
+          "index": 2,
+          "reason": "none"
+        },
+        {
+          "event": "state",
+          "step": 9,
+          "name": "Select",
+          "seedHighlight": false,
+          "open": true,
+          "offset": 0,
+          "viewport": {
+            "x": 45,
+            "y": 239,
+            "width": 180,
+            "height": 100
+          },
+          "first": {
+            "x": 45,
+            "y": 239,
+            "width": 180,
+            "height": 30
+          },
+          "target": {
+            "x": 45,
+            "y": 299,
+            "width": 180,
+            "height": 30
+          },
+          "contentHeight": 360,
+          "highlighted": [2],
+          "selected": [2]
+        }
+      ]
+    },
+    {
+      "name": "Combobox",
+      "seedHighlight": true,
+      "initial": {
+        "event": "state",
+        "step": 10,
+        "name": "Combobox",
+        "seedHighlight": true,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [2],
+        "selected": []
+      },
+      "pans": [
+        {
+          "row": 2,
+          "initialOffset": 0,
+          "state": {
+            "event": "state",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 45,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 194,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 254,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 319,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 0
+            },
+            {
+              "event": "responder",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2
+            },
+            {
+              "event": "touch-end",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 2,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 264,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "state",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 45,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 194,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 254,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        },
+        {
+          "row": 3,
+          "initialOffset": 45,
+          "state": {
+            "event": "state",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": true,
+            "offset": 90,
+            "viewport": {
+              "x": 45,
+              "y": 239,
+              "width": 180,
+              "height": 100
+            },
+            "first": {
+              "x": 45,
+              "y": 149,
+              "width": 180,
+              "height": 30
+            },
+            "target": {
+              "x": 45,
+              "y": 209,
+              "width": 180,
+              "height": 30
+            },
+            "contentHeight": 360,
+            "highlighted": [2],
+            "selected": []
+          },
+          "events": [
+            {
+              "event": "responder",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_GRANT"
+            },
+            {
+              "event": "press-in",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "touch-start",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 304,
+              "touches": 1,
+              "changed": [0]
+            },
+            {
+              "event": "drag-begin",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 45
+            },
+            {
+              "event": "responder",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "signal": "RESPONDER_TERMINATED"
+            },
+            {
+              "event": "press-out",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3
+            },
+            {
+              "event": "touch-end",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "row": 3,
+              "identifier": 0,
+              "pageX": 135,
+              "pageY": 249,
+              "touches": 0,
+              "changed": [0]
+            },
+            {
+              "event": "drag-end",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "offset": 90
+            },
+            {
+              "event": "state",
+              "step": 10,
+              "name": "Combobox",
+              "seedHighlight": true,
+              "open": true,
+              "offset": 90,
+              "viewport": {
+                "x": 45,
+                "y": 239,
+                "width": 180,
+                "height": 100
+              },
+              "first": {
+                "x": 45,
+                "y": 149,
+                "width": 180,
+                "height": 30
+              },
+              "target": {
+                "x": 45,
+                "y": 209,
+                "width": 180,
+                "height": 30
+              },
+              "contentHeight": 360,
+              "highlighted": [2],
+              "selected": []
+            }
+          ]
+        }
+      ],
+      "tap": {
+        "row": 4,
+        "events": [
+          {
+            "event": "responder",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4
+          },
+          {
+            "event": "value",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "value": "Item 4",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "row": 4,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 284,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "highlight",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "index": -1,
+            "reason": "none"
+          },
+          {
+            "event": "state",
+            "step": 10,
+            "name": "Combobox",
+            "seedHighlight": true,
+            "open": false,
+            "offset": 90,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [4]
+          }
+        ]
+      }
+    },
+    {
+      "name": "Combobox",
+      "seedHighlight": false,
+      "initial": {
+        "event": "state",
+        "step": 11,
+        "name": "Combobox",
+        "seedHighlight": false,
+        "open": true,
+        "offset": 0,
+        "viewport": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 100
+        },
+        "first": {
+          "x": 45,
+          "y": 239,
+          "width": 180,
+          "height": 30
+        },
+        "target": {
+          "x": 45,
+          "y": 299,
+          "width": 180,
+          "height": 30
+        },
+        "contentHeight": 360,
+        "highlighted": [],
+        "selected": []
+      },
+      "pans": [],
+      "tap": {
+        "row": 2,
+        "events": [
+          {
+            "event": "responder",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_GRANT"
+          },
+          {
+            "event": "press-in",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "touch-start",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 1,
+            "changed": [0]
+          },
+          {
+            "event": "responder",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "signal": "RESPONDER_RELEASE"
+          },
+          {
+            "event": "click",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2
+          },
+          {
+            "event": "value",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "value": "Item 2",
+            "reason": "item-press"
+          },
+          {
+            "event": "open",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "open": false,
+            "reason": "item-press"
+          },
+          {
+            "event": "touch-end",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "row": 2,
+            "identifier": 0,
+            "pageX": 135,
+            "pageY": 314,
+            "touches": 0,
+            "changed": [0]
+          },
+          {
+            "event": "state",
+            "step": 11,
+            "name": "Combobox",
+            "seedHighlight": false,
+            "open": false,
+            "offset": 0,
+            "viewport": null,
+            "first": null,
+            "target": null,
+            "contentHeight": 360,
+            "highlighted": [],
+            "selected": [2]
+          }
+        ]
+      }
+    }
+  ]
+}

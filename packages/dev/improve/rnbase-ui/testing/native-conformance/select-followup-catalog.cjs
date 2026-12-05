@@ -511,7 +511,7 @@ const behaviorResiduals = [
   ...residual(
     itemPath,
     [nativeTouchRelease],
-    "Checks the measured native item's touch responder handoff during a drag, followed by a release and a separate successful tap. A browser-generated mouseup following touch remains unverified.",
+    "On iPhone Fabric, the stock list moves and terminates the option's press responder during a finger pan. The raw touch ends with no click or value change and no option selected. A separate tap commits once. Browser-generated mouseup following touch remains open. See testing/device/popup-touch-highlight-ios.",
   ),
   ...residual(
     rootPath,
@@ -572,7 +572,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [touchHighlight],
-    "Checks a native touch press, item selection, pointer leave and highlighted selection after reopening. Platform generation of a compatibility mouseleave after touch remains unverified.",
+    "On iPhone Fabric, a finger tap selects Item 2 once. Reopening with a finger tap highlights the selected item without another selection. The renderer also delivers a pointer leave. Browser compatibility mouseleave generation remains open. See testing/device/popup-touch-highlight-ios.",
   ),
   ...residual(
     rootPath,

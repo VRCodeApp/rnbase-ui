@@ -1,0 +1,61 @@
+{
+  "baseline": "e49c5ebbc6d8e1a12b5cebf24051a8fa8dafd6d2",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "fixtureSha256": "295aa5e4c4adae5bbc83df25c569afa9fe81e79c770fff6fd88481c93becd0f4",
+  "bundleSha256": "3f9c2f7197e96605d73649790f261760fdbdaa30fcd59bdabbdb185b73d9509b",
+  "sourceMapSha256": "aab3910a2c18830e5b630ae57143cb72dedb7a7cd24c37c464d2e4c8b3dffab6",
+  "compiledShell": {
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "packages": {
+    "react": {
+      "archiveSha256": "4fd352ead3ec1fd5212e5379ff59b0d916d1b4d90d7ae868c7fa5f3dfbe3d505",
+      "verifiedRegularFiles": 7579,
+      "metroMatchedNativeModules": 387,
+      "publicNativeExports": {
+        "@rnbase-ui/react/menu": "dist/native/@exports/menu/index.js",
+        "@rnbase-ui/react/select": "dist/native/@exports/select/index.js",
+        "@rnbase-ui/react/combobox": "dist/native/@exports/combobox/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "verifiedRegularFiles": 478,
+      "metroMatchedNativeModules": 42,
+      "publicNativeExports": [
+        "@rnbase-ui/utils/areArraysEqual",
+        "@rnbase-ui/utils/clamp",
+        "@rnbase-ui/utils/empty",
+        "@rnbase-ui/utils/error",
+        "@rnbase-ui/utils/fastHooks",
+        "@rnbase-ui/utils/getReactElementRef",
+        "@rnbase-ui/utils/hydration",
+        "@rnbase-ui/utils/inertValue",
+        "@rnbase-ui/utils/mergeObjects",
+        "@rnbase-ui/utils/owner",
+        "@rnbase-ui/utils/platform",
+        "@rnbase-ui/utils/safeReact",
+        "@rnbase-ui/utils/shadowDom",
+        "@rnbase-ui/utils/store",
+        "@rnbase-ui/utils/stringifyLocale",
+        "@rnbase-ui/utils/useAnimationFrame",
+        "@rnbase-ui/utils/useControlled",
+        "@rnbase-ui/utils/useEnhancedClickHandler",
+        "@rnbase-ui/utils/useForcedRerendering",
+        "@rnbase-ui/utils/useId",
+        "@rnbase-ui/utils/useIsoLayoutEffect",
+        "@rnbase-ui/utils/useMergedRefs",
+        "@rnbase-ui/utils/useOnFirstRender",
+        "@rnbase-ui/utils/usePreviousValue",
+        "@rnbase-ui/utils/useRefWithInit",
+        "@rnbase-ui/utils/useStableCallback",
+        "@rnbase-ui/utils/useTimeout",
+        "@rnbase-ui/utils/useValueAsRef",
+        "@rnbase-ui/utils/warn"
+      ]
+    }
+  }
+}

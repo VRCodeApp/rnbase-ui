@@ -599,9 +599,17 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › pointer",
     [
       "clears the highlight when the pointer leaves the list without leaving focus on an item",
-      "keeps the highlight when a touch scroll starts on the highlighted item",
       "clears the highlight when the pointer leaves an item to outside the document",
     ],
+  );
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "On iPhone Fabric, a finger pan on Item 2 and a fresh pan on Item 3 each move the stock list and terminate the press responder. Item 2 stays highlighted and the popup stays open without an item click or value change. A separate tap activates exactly once. The initial hover is fixture setup. Browser pointer cancellation and leave delivery remain open. See testing/device/popup-touch-highlight-ios.",
+    },
+    "Popup list conformance › pointer",
+    ["keeps the highlight when a touch scroll starts on the highlighted item"],
   );
   addCases(
     {
