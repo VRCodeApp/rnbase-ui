@@ -126,6 +126,7 @@ it("preserves explicit editor focus requested during a delivered Shift+Tab close
 it("keeps the menu open when its item hands focus to its own popup after reverse traversal", async () => {
   const changes = await renderTabMenu({ cancel: true });
   const item = screen.getByRole("menuitem", { name: "Item" });
+  await focusMenuHost(item);
   expectMenuFocus(item);
 
   // Replay the focus destination observed on Android independently of JS key delivery.
@@ -145,6 +146,7 @@ it.each([
 ])("keeps the explicit outside editor focused when the Menu close is $name", async ({ cancel }) => {
   const changes = await renderTabMenu({ cancel, withOutsideInput: true });
   const item = screen.getByRole("menuitem", { name: "Item" });
+  await focusMenuHost(item);
   expectMenuFocus(item);
   const editor = screen.getByTestId("after-menu");
 

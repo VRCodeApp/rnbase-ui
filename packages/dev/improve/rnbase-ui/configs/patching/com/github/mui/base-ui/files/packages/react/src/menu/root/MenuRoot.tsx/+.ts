@@ -99,6 +99,11 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     }
   });
   const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
+  // A standalone initial open and a controlled nonmodal mouse open start at the popup so the
+  // first backward Tab is owned by the menu. Keyboard openings still enter the item list.
+  const focusPopupBeforeItems = hardwareMenu && parent.type === undefined &&
+    ((defaultOpen && openProp === undefined && openMethod === null && store.context.openEvent == null) ||
+      (openMethod === 'mouse' && modalProp === false && openProp !== undefined));
   const hoverChildOfFilteredMenu =
     parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
   const navigateNativeMenu = useStableCallback((nextActiveIndex: number | null, event?: React.SyntheticEvent) => {
@@ -123,7 +128,8 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     edits.push(
       prop("focusItemOnOpen", "virtualFocus ? keyboardOpen : undefined").replace(
-        `focusItemOnOpen: !virtualFocus && hasNativeMenuHeldOpening(store)
+        `focusItemOnOpen: focusPopupBeforeItems ? keyboardOpen :
+      !virtualFocus && hasNativeMenuHeldOpening(store)
       // An explicit Menu.List takes pointer-opening focus when its ref attaches.
       ? () => !store.select('listElement')
       : virtualFocus || hoverChildOfFilteredMenu || parent.type === 'menubar' ||

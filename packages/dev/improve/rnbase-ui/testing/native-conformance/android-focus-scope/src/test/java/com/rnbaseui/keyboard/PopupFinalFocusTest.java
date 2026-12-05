@@ -117,6 +117,11 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.dialogFocusOwnershipExchange", true, Boolean.getBoolean("rnbase.dialogFocusStockFlags"));
   }
 
+  @Test public void dispatchMenuFocusOwnershipInTheActivity() throws Exception {
+    runExchange("rnbase.menuFocusOwnershipExchange", true,
+        Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
   @Test
   @Config(shadows = AccessibilityEventBoundary.class)
   public void dispatchPopupPressFocusInputInTheActivity() throws Exception {
@@ -218,13 +223,14 @@ public class PopupFinalFocusTest {
     boolean tracePopupFocus = scenario.optBoolean("tracePopupFocus");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
+    boolean menuFocusOwnershipReplay = scenario.optBoolean("menuFocusOwnershipReplay");
     boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
     boolean popoverToolbar = scenario.optBoolean("popoverToolbar");
     boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || pressFocusReplay
-        || filterListReplay || invalidSubmitReplay || retainedFilterEditor;
+        || filterListReplay || invalidSubmitReplay || retainedFilterEditor || menuFocusOwnershipReplay;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {
@@ -235,7 +241,7 @@ public class PopupFinalFocusTest {
       var react = new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         @Override public boolean hasActiveReactInstance() {
-          return pressFocusReplay || super.hasActiveReactInstance();
+          return pressFocusReplay || menuFocusOwnershipReplay || super.hasActiveReactInstance();
         }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
@@ -308,6 +314,7 @@ public class PopupFinalFocusTest {
         boolean focusAccepted = false;
         boolean accessibilityClick = action.equals("accessibility-click");
         JSONArray mouseInput = new JSONArray();
+        KeyEvent keyboardInput = null;
         focusPhase[0] = "action";
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
           if (target != null) {
@@ -383,12 +390,19 @@ public class PopupFinalFocusTest {
         } else if (action.equals("key-down")) {
           long time = SystemClock.uptimeMillis();
           String key = command.getString("key");
+          int modifiers = key.equals("Shift+Tab") ? KeyEvent.META_SHIFT_ON : 0;
+          if (menuFocusOwnershipReplay) modifiers |= command.optInt("extraModifiers");
           keyDown = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(key),
-              0, key.equals("Shift+Tab") ? KeyEvent.META_SHIFT_ON : 0, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+              0, modifiers, 1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+          keyboardInput = keyDown;
           dispatch(window, keyDown);
         } else if (action.equals("key-up")) {
           assertTrue(id + " key release has a matching press", keyDown != null);
-          dispatch(window, KeyEvent.changeAction(keyDown, KeyEvent.ACTION_UP));
+          keyboardInput = KeyEvent.changeAction(keyDown, KeyEvent.ACTION_UP);
+          if (menuFocusOwnershipReplay && command.optBoolean("canceled")) {
+            keyboardInput = KeyEvent.changeFlags(keyboardInput, KeyEvent.FLAG_CANCELED);
+          }
+          dispatch(window, keyboardInput);
           keyDown = null;
         } else if (action.equals("view-click")) {
           assertTrue(id + " stock View click", target != null && target.performClick());
@@ -441,6 +455,15 @@ public class PopupFinalFocusTest {
         if (tracePopupFocus) {
           result.put("windowFocused", decor.hasWindowFocus())
               .put("focusTimeline", focusTimeline[0]);
+        }
+        if (menuFocusOwnershipReplay) {
+          result.put("focusIdentity", focused == null ? 0 : System.identityHashCode(focused));
+          if (keyboardInput != null) {
+            result.put("keyInput", new JSONObject().put("action", keyboardInput.getAction())
+                .put("keyCode", keyboardInput.getKeyCode()).put("source", keyboardInput.getSource())
+                .put("metaState", keyboardInput.getMetaState()).put("downTime", keyboardInput.getDownTime())
+                .put("canceled", keyboardInput.isCanceled()));
+          }
         }
         if (popoverToolbar && before != null) {
           View rightCandidate = before.focusSearch(View.FOCUS_RIGHT);

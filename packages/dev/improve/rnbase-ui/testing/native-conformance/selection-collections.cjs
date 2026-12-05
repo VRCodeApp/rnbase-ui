@@ -1522,6 +1522,13 @@ const menuModalFocus = [
   "<Menu.Popup /> › does not move focus behind a modal dialog to $name when an item hides the menu trigger",
   "<Menu.Popup /> › keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
 ];
+const menuMountedFocusEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "menu-focus-ownership-window.native.test.tsx",
+  receipt: "android-focus-scope/menu-focus-ownership.md",
+  scene,
+});
 const menuNestedDialogFocus = menuDialogWindowCases
   .filter(({ line }) => line !== 1506)
   .map(({ line, title, remaining }) => ({
@@ -1960,9 +1967,9 @@ const menuTabOriginals = Object.values(
 );
 const menuTabLimits = {
   ignored:
-    "ArrowDown focuses the item and Escape dismisses the Menu and restores trigger focus on stock Android and in the renderer. Android began on the item and Shift+Tab focused the popup without a close request. Initial popup focus, returning to the expanded trigger on Shift+Tab and ignoring a close request on that move remain unverified.",
+    "In both mounted API 35 key profiles, primary mouse opening focuses the popup. Shift+Tab issues one ignored close and moves focus to the expanded trigger. ArrowDown focuses the item and Escape closes the Menu and restores the same native trigger. Installed Fabric delivery remains unverified.",
   canceled:
-    "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
+    "In both mounted API 35 key profiles, default opening focuses the popup. Shift+Tab issues one canceled close and retains the same popup View and expanded trigger through key release. Installed Fabric delivery remains unverified.",
   "nested-contained":
     "Both contained and detached rows mouse-hover their submenu trigger in a stock Android API 35 Window and focus Item 4.1. Shift+Tab closes only the child and returns input focus to the same submenu trigger before release. The parent remains open through release in both key modes. Cancellation preserves the focused item, and a caller-directed move to a sibling editor keeps that editor focused. The retained APK predates this repair. Installed Fabric delivery and browser DOM focus remain open.",
   "dialog-contained": menuDialogWindowCases.find(({ line }) => line === 1506).remaining,
@@ -3222,9 +3229,11 @@ behaviorResiduals.push(
   },
   {
     file: "src/menu/popup/MenuPopup.test.tsx",
+    line: 248,
     title: menuModalFocus[1],
     remaining:
-      "The renderer applies the mounted TextInput autofocus request and verifies it keeps focus after the Menu finishes closing. Native autoFocus delivery and its timing against return focus remain device checks.",
+      "In both mounted API 35 key profiles, the Name editor autofocuses on native attachment before any focus command and retains the same ReactEditText after the Actions trigger is hidden. The editor stays unfocused when autoFocus is omitted. Installed Fabric mounting and delivery remain unverified.",
+    platformEvidence: menuMountedFocusEvidence("autofocus"),
   },
   ...menuNestedDialogFocus.map(({ line, title, remaining }) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
@@ -3294,7 +3303,19 @@ behaviorResiduals.push({
 });
 behaviorResiduals.push(
   ...menuTabOriginals.flatMap(([{ id, file, line, title, status }]) =>
-    status === "dedicated-partial" ? [{ file, line, title, remaining: menuTabLimits[id] }] : [],
+    status === "dedicated-partial"
+      ? [
+          {
+            file,
+            line,
+            title,
+            remaining: menuTabLimits[id],
+            ...((id === "ignored" || id === "canceled") && {
+              platformEvidence: menuMountedFocusEvidence(id),
+            }),
+          },
+        ]
+      : [],
   ),
 );
 behaviorResiduals.push(
