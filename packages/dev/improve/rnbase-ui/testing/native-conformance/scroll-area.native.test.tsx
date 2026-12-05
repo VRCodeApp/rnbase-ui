@@ -93,6 +93,12 @@ async function scrollBoth(offset: number, content?: number) {
 async function measureBoth(content: number) {
   for (const node of [verticalViewport(), innerHorizontalViewport()]) {
     await fireEvent(node, "layout", layoutEvent(viewportSize, viewportSize));
+  }
+  await resizeContent(content);
+}
+
+async function resizeContent(content: number) {
+  for (const node of [verticalViewport(), innerHorizontalViewport()]) {
     await fireEvent(node, "contentSizeChange", content, content);
   }
 }
@@ -364,7 +370,7 @@ describe("<ScrollArea.Root />", () => {
       }
       expect(screen.getByTestId("corner", includeHidden)).toBeOnTheScreen();
       await rerender(<Example content={100} />);
-      await measureBoth(100);
+      await resizeContent(100);
       expect(screen.queryByTestId("corner", includeHidden)).toBeNull();
       for (const axis of ["x", "y"] as const) {
         expect(root).not.toHaveProp(`data-has-overflow-${axis}`);
@@ -439,7 +445,7 @@ describe("<ScrollArea.Root />", () => {
       expect(root).not.toHaveProp("data-has-overflow-y");
       expect(root).not.toHaveProp("data-has-overflow-x");
       await rerender(<Example />);
-      await measureBoth(contentSize);
+      await resizeContent(contentSize);
       expect(root).toHaveProp("data-has-overflow-y", "");
       expect(root).toHaveProp("data-has-overflow-x", "");
     });
@@ -472,6 +478,7 @@ describe("<ScrollArea.Root />", () => {
 
     it("respects overflowEdgeThreshold and exposes scroll metrics", async () => {
       await render(<Example overflowEdgeThreshold={{ xStart: 20, yStart: 5 }} />);
+      await measureBoth(contentSize);
       await fireEvent.scroll(innerHorizontalViewport(), scrollEvent(15));
       await fireEvent.scroll(verticalViewport(), scrollEvent(7));
       const viewport = verticalViewport();

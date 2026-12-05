@@ -1,0 +1,234 @@
+{
+  "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "identity": {
+    "source": "d47a0424f74bb0574290d73e31ab5e858123ba37",
+    "appFixture": "9210495844761e43dc635f3ccd191892b458a2259fcafdaa2aa6626b0dbaabaa",
+    "fingerprint": "d47a0424-07592838f3f0",
+    "packages": {
+      "react": {
+        "sha256": "07592838f3f0b62253bd78567142747130e4e847f216faea5c75aaad327bd583",
+        "files": 7581
+      },
+      "utils": {
+        "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "files": 478
+      }
+    }
+  },
+  "runtime": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "publicModule": {
+    "name": "@rnbase-ui/react/scroll-area",
+    "platform": "ios",
+    "path": "node_modules/@rnbase-ui/react/dist/native/@exports/scroll-area/index.js",
+    "sha256": "6c3ab90ef60f0e25d1e08360cf09aecd214fd0e527befe95b0c546c3c48ae601"
+  },
+  "nativeMeasurements": {
+    "106": [
+      {
+        "viewportSize": [0, 0],
+        "contentSize": [0, 0],
+        "cornerSize": null,
+        "verticalThumbLength": null,
+        "overflow": [false, false],
+        "edges": [false, false, false, false],
+        "edgeDistances": {
+          "x": [0, 0],
+          "y": [0, 0]
+        },
+        "stockOffsets": []
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": null,
+        "verticalThumbLength": 38.33333206176758,
+        "overflow": [true, true],
+        "edges": [false, true, false, true],
+        "edgeDistances": {
+          "x": [0, 800],
+          "y": [0, 800]
+        },
+        "stockOffsets": []
+      }
+    ],
+    "147": [40, 38.33333206176758],
+    "176": [40, 38.33333206176758],
+    "264": [
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [10, 10],
+        "verticalThumbLength": 38,
+        "overflow": [true, true],
+        "edges": [false, true, false, true],
+        "edgeDistances": {
+          "x": [0, 800],
+          "y": [0, 800]
+        },
+        "stockOffsets": []
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [10, 10],
+        "verticalThumbLength": 38,
+        "overflow": [true, true],
+        "edges": [true, true, true, true],
+        "edgeDistances": {
+          "x": [35, 765],
+          "y": [7, 793]
+        },
+        "stockOffsets": [
+          [0, 7],
+          [35, 0]
+        ]
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [100, 100],
+        "cornerSize": null,
+        "verticalThumbLength": 200,
+        "overflow": [false, false],
+        "edges": [false, false, false, false],
+        "edgeDistances": {
+          "x": [0, 0],
+          "y": [0, 0]
+        },
+        "stockOffsets": [
+          [0, 7],
+          [35, 0],
+          [0, 0],
+          [0, 0]
+        ]
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [10, 10],
+        "verticalThumbLength": 38,
+        "overflow": [true, true],
+        "edges": [false, true, false, true],
+        "edgeDistances": {
+          "x": [0, 800],
+          "y": [0, 800]
+        },
+        "stockOffsets": [
+          [0, 7],
+          [35, 0],
+          [0, 0],
+          [0, 0]
+        ]
+      }
+    ],
+    "561": [
+      {
+        "viewportSize": [200, 200],
+        "contentSize": null,
+        "cornerSize": null,
+        "verticalThumbLength": null,
+        "overflow": [false, false],
+        "edges": [false, false, false, false],
+        "edgeDistances": null,
+        "stockOffsets": []
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": null,
+        "verticalThumbLength": 38.33333206176758,
+        "overflow": [true, true],
+        "edges": [false, true, false, true],
+        "edgeDistances": {
+          "x": [0, 800],
+          "y": [0, 800]
+        },
+        "stockOffsets": []
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [100, 100],
+        "cornerSize": null,
+        "verticalThumbLength": null,
+        "overflow": [false, false],
+        "edges": [false, false, false, false],
+        "edgeDistances": {
+          "x": [0, 0],
+          "y": [0, 0]
+        },
+        "stockOffsets": []
+      }
+    ],
+    "773": [
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [8, 8],
+        "verticalThumbLength": 38.33333206176758,
+        "overflow": [true, true],
+        "edges": [false, true, false, true],
+        "edgeDistances": {
+          "x": [0, 800],
+          "y": [0, 800]
+        },
+        "stockOffsets": []
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [8, 8],
+        "verticalThumbLength": 38.33333206176758,
+        "overflow": [true, true],
+        "edges": [false, true, true, true],
+        "edgeDistances": {
+          "x": [15, 785],
+          "y": [7, 793]
+        },
+        "stockOffsets": [
+          [0, 7],
+          [15, 0]
+        ]
+      },
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [1000, 1000],
+        "cornerSize": [8, 8],
+        "verticalThumbLength": 38.33333206176758,
+        "overflow": [true, true],
+        "edges": [true, true, true, true],
+        "edgeDistances": {
+          "x": [35, 765],
+          "y": [7, 793]
+        },
+        "stockOffsets": [
+          [0, 7],
+          [15, 0],
+          [35, 0]
+        ]
+      }
+    ],
+    "fitControl": [
+      {
+        "viewportSize": [200, 200],
+        "contentSize": [100, 100],
+        "cornerSize": null,
+        "verticalThumbLength": null,
+        "overflow": [false, false],
+        "edges": [false, false, false, false],
+        "edgeDistances": {
+          "x": [0, 0],
+          "y": [0, 0]
+        },
+        "stockOffsets": []
+      }
+    ]
+  },
+  "retainedInsetReceipt": "../scroll-area-insets/observations.json",
+  "retainedInsetSource": "13830dbe61c9f7224b234005eb31910da952af9b",
+  "retainedInsetLines": [361, 386, 428, 470],
+  "metroPortReleased": 8082
+}

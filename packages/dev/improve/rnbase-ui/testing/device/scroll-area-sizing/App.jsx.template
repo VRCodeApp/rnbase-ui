@@ -1,0 +1,162 @@
+import * as React from "react";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import { ScrollArea } from "@rnbase-ui/react/scroll-area";
+
+const source = "__RNBASE_SOURCE__";
+const cases = ["reveal", "mount", "kept", "shrink", "late", "threshold", "fit"];
+const size = 200;
+const oversized = 1000;
+const initial = { x: 0, y: 0 };
+
+function trace(event) {
+  console.log("SCROLL_AREA_SIZING", JSON.stringify(event));
+}
+
+function Button({ id, label, press }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={press}>
+      <Text>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Area({ mode }) {
+  const [visible, setVisible] = React.useState(mode !== "reveal");
+  const [content, setContent] = React.useState(mode === "late" ? 0 : mode === "fit" ? 100 : oversized);
+  const [offset, setOffset] = React.useState(initial);
+  const [receipt, setReceipt] = React.useState(0);
+  const nodes = React.useRef({});
+  const states = React.useRef({});
+  const scrolls = React.useRef(0);
+  const events = React.useRef([]);
+  const trackCallbacks = React.useRef({});
+  const deferTrack = mode === "mount" || mode === "kept";
+  const verticalOnly = ["reveal", "mount", "kept", "late", "fit"].includes(mode);
+
+  function host(name) {
+    return { testID: name, ref: (node) => { nodes.current[name] = node; } };
+  }
+
+  function recordLayout(name, event) {
+    events.current.push({ type: "layout", name, ...event.nativeEvent.layout });
+  }
+
+  function bar(axis) {
+    const vertical = axis === "y";
+    const name = axis + "Bar";
+    return (
+      <ScrollArea.Scrollbar
+        {...host(name)}
+        orientation={vertical ? "vertical" : "horizontal"}
+        keepMounted={mode === "kept" || mode === "shrink"}
+        style={[{ backgroundColor: "#748094" }, mode === "shrink" && (vertical ? { width: 10 } : { height: 10 })]}
+        render={(props, state) => {
+          states.current[name] = state;
+          return <View {...props} onLayout={(event) => {
+            recordLayout(name, event);
+            if (deferTrack) {
+              trackCallbacks.current[axis] = () => props.onLayout?.(event);
+            } else {
+              props.onLayout?.(event);
+            }
+          }} />;
+        }}
+      >
+        <ScrollArea.Thumb
+          {...host(axis + "Thumb")}
+          style={[{ backgroundColor: "#172f60" }, mode === "reveal" && { paddingBlock: 8 }]}
+        />
+      </ScrollArea.Scrollbar>
+    );
+  }
+
+  async function measure() {
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const entries = await Promise.all(
+      Object.entries(nodes.current).flatMap(([id, node]) => node ? [
+        new Promise((resolve) => node.measureInWindow((...frame) => resolve([id, frame]))),
+      ] : []),
+    );
+    trace({
+      type: "measurement",
+      mode,
+      visible,
+      content,
+      requestedOffset: offset,
+      states: states.current,
+      frames: Object.fromEntries(entries),
+      eventCount: events.current.length,
+      events: events.current,
+      scrolls: scrolls.current,
+      trackMeasurementsHeld: Object.keys(trackCallbacks.current),
+    });
+    setReceipt((previous) => previous + 1);
+  }
+
+  return (
+    <>
+      <View style={{ flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
+        <Button id="measure" label="Measure" press={measure} />
+        {mode === "reveal" && <Button id="show" label="Show" press={() => setVisible(true)} />}
+        {deferTrack && <Button id="deliver" label="Deliver track measurement" press={() => {
+          const callbacks = Object.values(trackCallbacks.current);
+          trackCallbacks.current = {};
+          events.current.push({ type: "deliverTrack" });
+          callbacks.forEach((callback) => callback());
+        }} />}
+        {(mode === "shrink" || mode === "late") && <>
+          <Button id="grow" label="Grow" press={() => setContent(oversized)} />
+          <Button id="shrink" label="Shrink" press={() => setContent(100)} />
+        </>}
+        {(mode === "threshold" || mode === "shrink") && <>
+          <Button id="offset15" label="Scroll to 15, 7" press={() => setOffset({ x: 15, y: 7 })} />
+          <Button id="offset35" label="Scroll to 35, 7" press={() => setOffset({ x: 35, y: 7 })} />
+        </>}
+      </View>
+      <Text testID="receipt">{mode + " receipt " + receipt}</Text>
+      <View style={{ display: visible ? "flex" : "none" }}>
+        <ScrollArea.Root
+          {...host("root")}
+          overflowEdgeThreshold={mode === "threshold" ? { xStart: 20, yStart: 5 } : undefined}
+          style={{ width: size, height: size, backgroundColor: "#eeeeee" }}
+          render={(props, state) => { states.current.root = state; return <View {...props} />; }}
+        >
+          <ScrollArea.Viewport
+            {...host("viewport")}
+            style={{ width: "100%", height: "100%" }}
+            contentOffset={offset}
+            render={(props, state) => { states.current.viewport = state; return <ScrollView {...props} />; }}
+            onLayout={(event) => recordLayout("viewport", event)}
+            onContentSizeChange={(width, height) => events.current.push({ type: "contentSize", width, height })}
+            onScroll={({ nativeEvent }) => {
+              scrolls.current += 1;
+              const { contentOffset, contentSize, layoutMeasurement } = nativeEvent;
+              events.current.push({ type: "scroll", contentOffset, contentSize, layoutMeasurement });
+            }}
+          >
+            {content > 0 && (mode === "late"
+              ? <ScrollArea.Content><View {...host("content")} style={{ width: content, height: content }} /></ScrollArea.Content>
+              : <View {...host("content")} style={{ width: content, height: content, backgroundColor: "#d5def1" }} />)}
+          </ScrollArea.Viewport>
+          {bar("y")}
+          {!verticalOnly && bar("x")}
+          {!verticalOnly && <ScrollArea.Corner {...host("corner")} />}
+        </ScrollArea.Root>
+      </View>
+    </>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState(cases[0]);
+  React.useEffect(() => trace({ type: "mount", mode, source, fabric: !!global.nativeFabricUIManager }), [mode]);
+  return (
+    <View style={{ flex: 1, paddingTop: 66, gap: 10, backgroundColor: "white" }}>
+      <Text>{source}</Text>
+      <View style={{ flexDirection: "row", gap: 12, flexWrap: "wrap" }}>
+        {cases.map((item) => <Button key={item} id={"case-" + item} label={item} press={() => setMode(item)} />)}
+      </View>
+      <Area key={mode} mode={mode} />
+    </View>
+  );
+}

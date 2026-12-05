@@ -193,6 +193,7 @@ function behaviorRows(file, source) {
         nativeTitle,
         parameterTitles,
         ...(entry.coverageScope ? { coverageScope: entry.coverageScope } : {}),
+        ...(entry.platformEvidence ? { platformEvidence: entry.platformEvidence } : {}),
       });
     }
   }

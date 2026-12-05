@@ -1205,6 +1205,77 @@ const subtreeOverflow =
 const detachedViewportAnimation =
   "<ScrollArea.Viewport /> › subtree animations › ignores an animation finishing after its viewport unmounts";
 
+const scrollAreaSizingAudit = [
+  {
+    line: 106,
+    title: "sizing › recomputes thumb size when becoming visible without requiring scroll",
+    browserBoundary:
+      "The web assertion reads a CSS custom property. UIKit measures the visible thumb directly.",
+  },
+  {
+    line: 147,
+    title:
+      "sizing › shows scrollbars after mount compute before the first ResizeObserver measurement",
+    browserBoundary:
+      "The stock native track mounts before its layout event is delivered. The original pauses ResizeObserver and reads CSS visibility.",
+  },
+  {
+    line: 176,
+    title: "sizing › shows keepMounted scrollbar track and thumb after mount compute",
+    browserBoundary:
+      "The stock kept-mounted track and sized thumb are measured before and after delivery of track layout. CSS visibility and ResizeObserver scheduling are browser checks.",
+  },
+  {
+    line: 264,
+    title:
+      "sizing › clears corner, overflow attributes, and metrics when content stops overflowing",
+    browserBoundary:
+      "Physical offsets, extents and public native flags verify the reset and regrowth. The browser serializes edge distances into CSS custom properties.",
+  },
+  {
+    line: 361,
+    title: "sizing › should not add padding for overlay scrollbars",
+    retained: true,
+    browserBoundary:
+      "Both stock scroll hosts preserve the measured viewport and content size. Literal CSS padding on the DOM wrapper was measured separately in the retained browser run.",
+  },
+  {
+    line: 386,
+    title: "sizing › accounts for scrollbar padding",
+    retained: true,
+    remaining:
+      "Native tracks reserve an eight-point corner. Their measured thumbs are 35⅓ points with eight-point clearance at both ends. The browser's CSS length is 36.8px.",
+  },
+  {
+    line: 428,
+    title: "sizing › accounts for scrollbar margin",
+    retained: true,
+    remaining:
+      "Yoga reserves 11 points at the leading edge and 19 at the trailing edge, including the native corner. The 140⅓-point thumb follows the resulting 360-point track. The browser's CSS length is 143.52px.",
+  },
+  {
+    line: 470,
+    title: "sizing › accounts for thumb margin",
+    retained: true,
+    remaining:
+      "The mounted thumb has eight points of clearance at both ends and measures 35⅓ points on the corner-adjusted track. The browser's CSS length is 36.8px.",
+  },
+  {
+    line: 561,
+    title:
+      "overflow data attributes › measures content mounted after the viewport initial measurement",
+    remaining:
+      "The mounted native viewport gains both overflow flags after late content appears and clears them again when it shrinks. The browser's automatic tabIndex change from -1 to 0 has no stock ScrollView equivalent.",
+  },
+  {
+    line: 773,
+    title: "overflow data attributes › respects overflowEdgeThreshold and exposes scroll metrics",
+    browserBoundary:
+      "Stock callbacks and content frames give the exact 35-point start distance and the 765-point remaining extent. The browser serializes those distances into CSS custom properties.",
+  },
+];
+const scrollAreaSizingTitle = (title) => `<ScrollArea.Root /> › ${title}`;
+
 const dedicatedCases = {
   "fieldset/root/FieldsetRoot.test.tsx": {
     "fieldset-server.native.test.tsx": ["<Fieldset.Root /> › sets the native disabled attribute"],
@@ -1682,24 +1753,26 @@ const dedicatedCases = {
   },
   "scroll-area/root/ScrollAreaRoot.test.tsx": {
     "scroll-area.native.test.tsx": [
+      ...scrollAreaSizingAudit.map(({ line, title, retained, browserBoundary }) => ({
+        line,
+        title: scrollAreaSizingTitle(title),
+        platformEvidence: {
+          platform: "ios-fabric",
+          status: "passed",
+          receipt: retained
+            ? "../device/scroll-area-insets/observations.json"
+            : "../device/scroll-area-sizing/observations.json",
+          ...(browserBoundary && { browserBoundary }),
+        },
+      })),
       "<ScrollArea.Root /> › data-scrolling attribute › adds [data-scrolling] attribute when viewport is scrolled",
-      "<ScrollArea.Root /> › sizing › recomputes thumb size when becoming visible without requiring scroll",
-      "<ScrollArea.Root /> › sizing › shows scrollbars after mount compute before the first ResizeObserver measurement",
-      "<ScrollArea.Root /> › sizing › shows keepMounted scrollbar track and thumb after mount compute",
       "<ScrollArea.Root /> › sizing › recomputes corner size when content starts overflowing",
-      "<ScrollArea.Root /> › sizing › clears corner, overflow attributes, and metrics when content stops overflowing",
       "<ScrollArea.Root /> › overflow data attributes › recomputes horizontal overflow edges when direction changes",
-      "<ScrollArea.Root /> › overflow data attributes › measures content mounted after the viewport initial measurement",
       "<ScrollArea.Root /> › overflow data attributes › applies data attributes on root, viewport and scrollbars based on overflow and edges",
-      "<ScrollArea.Root /> › overflow data attributes › respects overflowEdgeThreshold and exposes scroll metrics",
       "<ScrollArea.Root /> › overflow data attributes › recomputes overflow edges when overflowEdgeThreshold changes",
       "<ScrollArea.Root /> › overflow data attributes › correctly handles RTL",
       "<ScrollArea.Root /> › context stability › does not re-render parts on scroll when the corner size is unchanged",
       "<ScrollArea.Root /> › sizing › should correctly set thumb height and width based on scrollable content",
-      "<ScrollArea.Root /> › sizing › should not add padding for overlay scrollbars",
-      "<ScrollArea.Root /> › sizing › accounts for scrollbar padding",
-      "<ScrollArea.Root /> › sizing › accounts for scrollbar margin",
-      "<ScrollArea.Root /> › sizing › accounts for thumb margin",
       "<ScrollArea.Root /> › overflow data attributes › treats near-edge scroll offsets as fully scrolled",
       "<ScrollArea.Root /> › overflow data attributes › applies numeric overflowEdgeThreshold to every edge",
       "<ScrollArea.Root /> › overflow data attributes › does not add state attributes when content does not overflow",
@@ -2530,70 +2603,18 @@ const behaviorResiduals = [
     remaining:
       "Public actionsRef.validate returns void. The fixture rejects its active validator and preserves the error, aria-invalid, and submission outcome without accessing the private rejecting commit promise.",
   },
-  ...[
-    [
-      "should not add padding for overlay scrollbars",
-      "The built-in iOS viewport and content retain their measured bounds under the two overlay tracks. The DOM content wrapper's computed padding remains a browser assertion.",
-    ],
-    [
-      "accounts for scrollbar padding",
-      "The built-in iOS tracks and thumbs verify physical padding, sizing and travel. The DOM thumb custom property and CSS box model remain browser assertions.",
-    ],
-    [
-      "accounts for scrollbar margin",
-      "Yoga's measured tracks include the bar margins and native corner allowance. The DOM thumb custom property and CSS box model remain browser assertions.",
-    ],
-    [
-      "accounts for thumb margin",
-      "The built-in iOS thumbs verify size and physical margins at both track ends. The DOM thumb custom property and CSS box model remain browser assertions.",
-    ],
-  ].map(([name, remaining]) => ({
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title: `<ScrollArea.Root /> › sizing › ${name}`,
-    remaining,
-  })),
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › sizing › recomputes thumb size when becoming visible without requiring scroll",
-    remaining:
-      "Native onLayout and content-size events recompute a mounted thumb after the subtree becomes visible. The browser assertion reads the thumb CSS custom property.",
-  },
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › sizing › shows scrollbars after mount compute before the first ResizeObserver measurement",
-    remaining:
-      "The port checks visibility after viewport layout and before scrollbar layout. ResizeObserver scheduling and CSS visibility are browser-specific.",
-  },
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › sizing › shows keepMounted scrollbar track and thumb after mount compute",
-    remaining:
-      "The port verifies the kept-mounted track and sized thumb before scrollbar layout. ResizeObserver scheduling and CSS visibility are browser-specific.",
-  },
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › sizing › clears corner, overflow attributes, and metrics when content stops overflowing",
-    remaining:
-      "The native corner disappears and both axes clear their overflow state. The browser-only CSS custom properties are not available on the native viewport.",
-  },
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › overflow data attributes › measures content mounted after the viewport initial measurement",
-    remaining:
-      "Native late content measurement preserves the overflow change. The browser also asserts an automatic tabIndex transition, which does not represent stock native ScrollView keyboard traversal.",
-  },
-  {
-    file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
-    title:
-      "<ScrollArea.Root /> › overflow data attributes › respects overflowEdgeThreshold and exposes scroll metrics",
-    remaining:
-      "Native edges and thumb position expose the original thresholds and offsets. Reading the exact distance from CSS custom properties is a browser assertion.",
-  },
+  ...scrollAreaSizingAudit.flatMap(({ line, title, remaining }) =>
+    remaining
+      ? [
+          {
+            file: "src/scroll-area/root/ScrollAreaRoot.test.tsx",
+            line,
+            title: scrollAreaSizingTitle(title),
+            remaining,
+          },
+        ]
+      : [],
+  ),
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     title:
