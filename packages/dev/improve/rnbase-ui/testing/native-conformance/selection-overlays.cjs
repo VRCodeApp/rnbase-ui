@@ -1897,6 +1897,14 @@ function recordToastLayout(file, title, line, scene, remaining) {
 if (process.env.RNBASE_TOAST_FOCUS_EXCHANGE) {
   nativeContracts["toast-focus-window.native.test.tsx"] = require("#toast-focus-window-cases");
 }
+if (process.env.RNBASE_TOAST_WINDOW_TIMER_EXCHANGE) {
+  nativeContracts["toast-window-timer.native.test.tsx"] = Object.fromEntries(
+    require("#toast-window-timer-cases").map((id) => [
+      `replays Toast timer route ${id} with stock AppState delivery`,
+      1,
+    ]),
+  );
+}
 if (process.env.RNBASE_TOAST_SWIPE_EXCHANGE) {
   nativeContracts["toast-swipe-window.native.test.tsx"] = Object.fromEntries(
     require("#toast-swipe-window-cases").map(({ id }) => [
@@ -2977,8 +2985,6 @@ const toastFocusCoverage = {
       "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
-    "<Toast.Viewport /> › real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus":
-      "A mouse hover and native touch release without initial focus keep the timer paused through two timeout intervals. The renderer does not establish touch-to-focus transfer or browser focus-visible.",
     "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":
       "The consumer focus callback requests external input focus, and observed viewport blur restores its exact remaining timeout. Browser F6 and physical blur delivery are outside this fixture.",
     "<Toast.Viewport /> › timers › keeps the viewport focused when Tab is pressed without shift":
@@ -3004,6 +3010,19 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
+dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"].push({
+  line: 1889,
+  title:
+    scopedToastViewport +
+    "real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "toast-window-timer.native.test.tsx",
+    receipt: "android-focus-scope/toast-window-timer.md",
+    scene: "1889",
+  },
+});
 const noOriginToastTitle =
   scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
 const scopedToastCases = {

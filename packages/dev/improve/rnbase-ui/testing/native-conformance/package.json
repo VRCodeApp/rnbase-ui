@@ -141,6 +141,7 @@
     "#toast-viewport-exit-focus-observations": "./android-focus-scope/toast-viewport-exit-focus-observations.json",
     "#toast-focus-followup-observations": "./android-focus-scope/toast-focus-followup-observations.json",
     "#toast-focus-observations": "./android-focus-scope/toast-focus-observations.json",
+    "#toast-window-timer-cases": "./toast-window-timer-cases.cjs",
     "#toast-window-timer-observations": "./android-focus-scope/toast-window-timer-observations.json",
     "#upstream": "./upstream.cjs",
     "#utility-button-fixture": "./utility-button-fixture.jsx",

@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.PointF;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -135,6 +136,7 @@ public class ToastWindowTimerTest {
       ToolbarFocusTest.write(directory.resolve(id + "-boot.json"), new JSONObject()
           .put("appState", module.getTypedExportedConstants().get("initialAppState"))
           .put("windowFocused", decor.hasWindowFocus()));
+      long contactTime = 0;
       KeyEvent f6 = null;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
@@ -170,7 +172,7 @@ public class ToastWindowTimerTest {
             assertTrue(packet, target.requestFocus());
             assertSame(packet, target, decor.findFocus());
           }
-          case "hover" -> {
+          case "hover", "press", "drag", "return", "cancel", "release" -> {
             assertNotNull(packet, target);
             int[] origin = new int[2];
             int[] location = new int[2];
@@ -178,10 +180,25 @@ public class ToastWindowTimerTest {
             target.getLocationInWindow(location);
             float x = location[0] + target.getWidth() / 2f - origin[0];
             float y = location[1] + target.getHeight() / 2f - origin[1];
+            if (action.equals("drag")) x += 20;
             result.put("hit", TouchTargetHelper.findTargetTagForTouch(x, y, root))
                 .put("point", new JSONArray().put(x).put(y));
-            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_HOVER_MOVE,
-                SystemClock.uptimeMillis(), MotionEvent.TOOL_TYPE_MOUSE);
+            int phase = switch (action) {
+              case "press" -> MotionEvent.ACTION_DOWN;
+              case "release" -> MotionEvent.ACTION_UP;
+              case "cancel" -> MotionEvent.ACTION_CANCEL;
+              case "drag", "return" -> MotionEvent.ACTION_MOVE;
+              default -> MotionEvent.ACTION_HOVER_MOVE;
+            };
+            long now = SystemClock.uptimeMillis();
+            if (phase == MotionEvent.ACTION_DOWN) contactTime = now;
+            boolean finger = id.equals("1889-finger") && phase != MotionEvent.ACTION_HOVER_MOVE;
+            int tool = finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+            int button = id.equals("1889-secondary") ? MotionEvent.BUTTON_SECONDARY : MotionEvent.BUTTON_PRIMARY;
+            var point = new PointF(x + origin[0], y + origin[1]);
+            MotionEvent event = PopupFinalFocusTest.pointerEvent(point, phase,
+                phase == MotionEvent.ACTION_HOVER_MOVE ? now : contactTime, tool, 0, button);
+            PopupFinalFocusTest.dispatch(window, event);
           }
           case "f6-down", "f6-up" -> {
             if (action.equals("f6-down")) {

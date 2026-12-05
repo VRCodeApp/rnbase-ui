@@ -38,7 +38,7 @@ import type { GestureResponderEvent, LayoutChangeEvent, PointerEvent } from "rea
         "import from ../useToastManager",
         `import { transitionStatusMapping } from "../../internals/stateAttributesMapping";
 
-import { isScopedNativeHardwareKey, NativeHardwareViewTarget, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
+import { focusNativeHardwareMenuTarget, isScopedNativeHardwareKey, NativeHardwareViewTarget, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -54,6 +54,7 @@ import { useToastProviderContext } from "../provider/ToastProviderContext";`,
 
 import {
   ToastNativeLabelsContext,
+  isToastMouseFocusTarget,
   isToastSwipeIgnored,
   protectToastSwipeTargets,
   updateToastHostFocus,
@@ -258,10 +259,16 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           swipe.startPointer(
             event,
             isNativeEventPrevented(event) || isToastSwipeIgnored(event, focusHost.current),
+            Platform.OS === "android" && !inactive && event.nativeEvent.pointerType === "mouse" &&
+              isToastMouseFocusTarget(event, focusHost.current, titleId, descriptionId),
           );
         },
         onPointerMove: swipe.movePointer,
-        onPointerUp: swipe.releasePointer,
+        onPointerUp(event: PointerEvent) {
+          if (swipe.releasePointer(event) && !inactive && !isNativeEventPrevented(event)) {
+            focusNativeHardwareMenuTarget(focusHost.current);
+          }
+        },
         onPointerCancel: swipe.cancelPointer,
         onPointerLeave: swipe.cancelPointer,
         onKeyDown(event: React.KeyboardEvent) {

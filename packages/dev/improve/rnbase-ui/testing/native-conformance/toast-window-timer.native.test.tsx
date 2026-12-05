@@ -1,6 +1,7 @@
 import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { performance } from "node:perf_hooks";
 import { setTimeout as wait } from "node:timers/promises";
 import {
   createPopupWindowHarness,
@@ -55,8 +56,7 @@ type Frame = Status & {
   events: NativeEvent[];
 };
 
-const cases = ["1262", "1390", "1456", "1505", "1923", "activity-overlap"] as const;
-type Scene = (typeof cases)[number];
+const cases = require("#toast-window-timer-cases") as string[];
 
 function write(name: string, data: unknown) {
   const path = join(exchange, name + ".json");
@@ -65,8 +65,8 @@ function write(name: string, data: unknown) {
 }
 async function read<T>(name: string) {
   const path = join(exchange, name + ".json");
-  const deadline = Date.now() + 180_000;
-  while (!existsSync(path) && Date.now() < deadline) await wait(10);
+  const deadline = performance.now() + 180_000;
+  while (!existsSync(path) && performance.now() < deadline) await wait(10);
   if (!existsSync(path)) throw new Error(`No Android response for ${name}`);
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
@@ -84,23 +84,30 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-function List() {
+function List({ scene }: { scene: string }) {
   const { toasts } = Toast.useToastManager();
   return toasts.map((toast) => (
-    <Toast.Root key={toast.id} toast={toast} testID="timed-toast">
-      <Toast.Title />
+    <Toast.Root
+      key={toast.id}
+      toast={toast}
+      testID="timed-toast"
+      swipeDirection={scene === "1889-no-swipe" ? [] : undefined}
+      onPointerUp={scene === "1889-veto" ? (event) => event.preventDefault() : undefined}
+    >
+      <Toast.Title testID={scene.startsWith("1889") ? "toast-title" : undefined} />
+      {scene === "1889-child" && <Button testID="toast-button" accessibilityLabel="Action" />}
     </Toast.Root>
   ));
 }
 
-it.each(cases)("replays Toast timer route %s with stock AppState delivery", async (id: Scene) => {
+it.each(cases)("replays Toast timer route %s with stock AppState delivery", async (id: string) => {
   const evidence: unknown[] = [];
   const closes: number[] = [];
   const additions: number[] = [];
   let step = 0;
   let addOnFocus: { remove(): void } | undefined;
   const manager = Toast.createToastManager();
-  const timeout = id === "1923" ? 300 : 5000;
+  const timeout = id.startsWith("1889") || id === "1923" ? 300 : 5000;
   const activeToast = () => Boolean(find("timed-toast"));
   const expanded = () => find("viewport")?.props?.borderTopWidth === 2;
   const add = () => {
@@ -110,7 +117,12 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
   async function packet(action: string, target?: number) {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
-    const tree = projectPopupWindow(find("surface")!, nodes);
+    const tree = projectPopupWindow(
+      find("surface")!,
+      nodes,
+      ["text"],
+      id.startsWith("1889") ? ["RCTText", "RCTRawText"] : [],
+    );
     const commands = takePopupFocusCommands(fabric);
     write(prefix + "-send", { action, target, commands, tree });
     const frame = await read<Frame>(prefix + "-receive");
@@ -167,7 +179,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     ]);
     return frame;
   }
-  async function hover(name: "timed-toast" | "outside") {
+  async function hover(name: "timed-toast" | "toast-title" | "toast-button" | "outside") {
     const frame = await packet("hover", tag(name));
     expect(frame.hit).toBe(tag(name));
     expect(frame.events).toContainEqual(
@@ -177,7 +189,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         payload: expect.objectContaining({ pointerType: "mouse", buttons: 0 }),
       }),
     );
-    expect(expanded()).toBe(name === "timed-toast");
+    expect(expanded()).toBe(name !== "outside");
     return frame;
   }
 
@@ -197,7 +209,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
                 testID="viewport"
                 style={({ expanded: open }) => ({ borderTopWidth: open ? 2 : 0 })}
               >
-                <List />
+                <List scene={id} />
               </Toast.Viewport>
             </Toast.Provider>
           </PortalHost>
@@ -274,6 +286,60 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
       await survives(10000);
       await windowFocus(true);
       await expiresAt(5000);
+    } else if (id.startsWith("1889")) {
+      const root = tag("timed-toast");
+      const name = id === "1889-child" ? "toast-button" : "toast-title";
+      const target = tag(name);
+      expect(target).not.toBe(root);
+      expect((await hover(name)).focus).toBe(-1);
+      const pointerType = id === "1889-finger" ? "touch" : "mouse";
+      const button = id === "1889-secondary" ? 2 : 0;
+      const down = await packet("press", target);
+      expect(down.hit).toBe(target);
+      expect(down.events).toContainEqual(
+        expect.objectContaining({
+          tag: target,
+          type: "topPointerDown",
+          payload: expect.objectContaining({ pointerType, button }),
+        }),
+      );
+      if (id === "1889-drag") {
+        const away = await packet("drag", target);
+        const back = await packet("return", target);
+        expect(away.hit).toBe(target);
+        expect(back.point).toEqual(down.point);
+        expect(away.point![0] - down.point![0]).toBe(20);
+      }
+      const canceled = id === "1889-cancel";
+      const up = await packet(canceled ? "cancel" : "release", target);
+      expect(up.hit).toBe(target);
+      if (!canceled) {
+        expect(up.events).toContainEqual(
+          expect.objectContaining({
+            tag: target,
+            type: "topPointerUp",
+            payload: expect.objectContaining({ pointerType }),
+          }),
+        );
+      } else {
+        expect(up.events.map((event) => event.type)).toContain("topPointerCancel");
+      }
+      await packet("settle");
+      const clicked = await packet("settle");
+      if (id === "1889" || id === "1889-no-swipe") {
+        expect(down.focus).not.toBe(root);
+        expect(up.events).toContainEqual(
+          expect.objectContaining({
+            tag: target,
+            type: "topClick",
+            payload: expect.objectContaining({ pointerType: "mouse" }),
+          }),
+        );
+        expect(clicked.focus).toBe(root);
+        await survives(600);
+      } else {
+        expect(clicked.focus).not.toBe(root);
+      }
     } else if (id === "1923") {
       await hover("timed-toast");
       await windowFocus(false);

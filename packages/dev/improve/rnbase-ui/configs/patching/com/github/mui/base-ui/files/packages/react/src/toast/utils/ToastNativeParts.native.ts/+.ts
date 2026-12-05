@@ -28,6 +28,18 @@ type SwipeIgnoreProps = {
   onPointerDown?: (event: PointerEvent) => void;
 };
 
+export function isToastMouseFocusTarget(
+  event: PointerEvent, root: HTMLDivElement | null, titleId?: string, descriptionId?: string,
+) {
+  const target = event.target as unknown as HTMLElement | null;
+  if (!target || !root) return false;
+  if (target === root) return true;
+  if (!target.id || (target.id !== titleId && target.id !== descriptionId)) return false;
+  // A nested control or a label rendered as a button keeps its own activation and focus.
+  return closest(target, "h2,p") === target &&
+    closest(target, "button,a[href],input,textarea,[role=button],[role=link],[tabindex]") === root;
+}
+
 export function isToastSwipeIgnored(event: SwipeStartEvent, root: HTMLDivElement | null) {
   if (controlEvents.has(event.nativeEvent)) return true;
   if (!root || !event.target || typeof event.target !== "object") return false;

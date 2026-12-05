@@ -19,7 +19,11 @@ import type { ToastRootState } from "./ToastRoot.tsx";
 type Direction = NonNullable<ToastRootState["swipeDirection"]>;
 type Point = { x: number; y: number };
 type PointerInput = PointerEvent["nativeEvent"];
-type PointerContact = Pick<PointerInput, "pointerId" | "pointerType"> & { origin: Point | null; target?: number };
+type PointerContact = Pick<PointerInput, "pointerId" | "pointerType"> & {
+  origin: Point | null;
+  clickOrigin: Point | null;
+  target?: number;
+};
 type Contact = {
   grantedAt: Point | undefined;
   skip: boolean;
@@ -42,10 +46,14 @@ interface ToastSwipe {
   handlers: PanResponderInstance["panHandlers"];
   startTouch(skip: boolean): void;
   outsideTouch(event: GestureResponderEvent, phase: "move" | "end" | "cancel"): void;
-  startPointer(event: PointerEvent, skip: boolean): void;
+  startPointer(event: PointerEvent, skip: boolean, focusOnClick: boolean): void;
   movePointer(event: PointerEvent): void;
-  releasePointer(event: PointerEvent): void;
+  releasePointer(event: PointerEvent): boolean;
   cancelPointer(event: PointerEvent): void;
+}
+
+function withinClickSlop(origin: Point, event: PointerInput) {
+  return Math.hypot(event.clientX - origin.x, event.clientY - origin.y) <= slop;
 }
 
 function createContact(skip: boolean): Contact {
@@ -220,11 +228,11 @@ export function useToastSwipe(
     [release, resetTouch, shouldClaim, trackTouch],
   );
 
-  function startPointer(event: PointerEvent, skip: boolean) {
+  function startPointer(event: PointerEvent, skip: boolean, focusOnClick: boolean) {
     const { button, buttons, clientX, clientY, pointerId, pointerType } = event.nativeEvent;
+    const canSwipe = enabled && (horizontal || vertical);
     if (
-      !enabled ||
-      !(horizontal || vertical) ||
+      (!canSwipe && !focusOnClick) ||
       (pointerType !== "mouse" && pointerType !== "pen") ||
       pointer.current ||
       contact.current?.grantedAt
@@ -234,9 +242,11 @@ export function useToastSwipe(
     // After a release with no hit path, Android can retain its previous button
     // mask. The next DOWN then has button -1 and the current primary-only mask.
     const primary = button === 0 || (Platform.OS === "android" && button === -1 && buttons === 1);
-    const origin = primary && !skip ? { x: clientX, y: clientY } : null;
+    const point = primary && !skip ? { x: clientX, y: clientY } : null;
+    const origin = canSwipe ? point : null;
+    const clickOrigin = focusOnClick && pointerType === "mouse" && buttons === 1 ? point : null;
     const target = (event.nativeEvent as PointerInput & { target?: number }).target;
-    pointer.current = { pointerId, pointerType, origin, target };
+    pointer.current = { pointerId, pointerType, origin, clickOrigin, target };
     // A native mouse or pen contact may also start a touch before its pointerdown.
     // Discard that unclaimed touch even when the pointer button cannot swipe.
     contact.current = origin ? createContact(false) : null;
@@ -260,8 +270,10 @@ export function useToastSwipe(
   }
 
   function movePointer({ nativeEvent }: PointerEvent) {
-    const origin = matchPointer(nativeEvent)?.origin;
-    if (origin) trackPointerPoint(origin, nativeEvent.clientX, nativeEvent.clientY);
+    const active = matchPointer(nativeEvent);
+    if (!active) return;
+    if (active.clickOrigin && !withinClickSlop(active.clickOrigin, nativeEvent)) active.clickOrigin = null;
+    if (active.origin) trackPointerPoint(active.origin, nativeEvent.clientX, nativeEvent.clientY);
   }
 
   // The Android pointer dispatcher needs a hit inside the root. The touch
@@ -277,6 +289,7 @@ export function useToastSwipe(
     const outside = pageX < 0 || pageY < 0 ||
       (window.width > 0 && pageX >= window.width) || (window.height > 0 && pageY >= window.height);
     if (!outside) return;
+    active.clickOrigin = null;
     if (phase === "move") {
       if (active.origin) trackPointerPoint(active.origin, pageX, pageY);
     } else {
@@ -287,10 +300,14 @@ export function useToastSwipe(
   }
 
   function releasePointer({ nativeEvent }: PointerEvent) {
-    if (matchPointer(nativeEvent)) {
-      pointer.current = null;
-      release();
-    }
+    const active = matchPointer(nativeEvent);
+    if (!active) return false;
+    const target = (nativeEvent as PointerInput & { target?: number }).target;
+    const clicked = active.clickOrigin !== null && typeof target === "number" && active.target === target &&
+      nativeEvent.button === 0 && nativeEvent.buttons === 0 && withinClickSlop(active.clickOrigin, nativeEvent);
+    pointer.current = null;
+    release();
+    return clicked;
   }
 
   function cancelPointer({ nativeEvent }: PointerEvent) {

@@ -1,6 +1,6 @@
 # Toast timers during Android window focus changes
 
-The five declarations are in `ToastViewport.test.tsx` at Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`, blob `0d86248c30fd7dc186bdc832f91e6b9dfbc2291f`. The original dedicated renderer mappings stay in place. [Pinned Toast tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1262) · [Catalog](../selection-overlays.cjs) · [Window events, deadlines and archive hashes](toast-window-timer-observations.json)
+The original five timer declarations are in `ToastViewport.test.tsx` at Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`, blob `0d86248c30fd7dc186bdc832f91e6b9dfbc2291f`. The original dedicated renderer mappings stay in place. [Pinned Toast tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1262) · [Catalog](../selection-overlays.cjs) · [Window events, deadlines and archive hashes](toast-window-timer-observations.json)
 
 | Line | Mounted Android result                                                                                                                                                                                                                                                                                   |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,6 +13,14 @@ The five declarations are in `ToastViewport.test.tsx` at Base UI `ecd391a1e65ed4
 The separate Activity control pauses and resumes the Activity while its Window stays unfocused. The Toast survives another 5000 ms after the Activity is active and consumes its 4000 ms remainder only once window focus returns.
 
 The six packed neighboring Jest suites passed 75 tests, including the original dedicated Toast renderer cases and the React Native AppState focus listener replay.
+
+## Clicking a hovered Toast title
+
+Line 1889 starts with no focused View. The public manager adds a Toast with a 300 ms timeout. A stock Android mouse moves over the committed title, then presses and releases at its center. Android hit testing returns the title's ReactTextView tag for both phases. RN dispatches a primary mouse release and click to that tag. The input focus command then reaches the containing Toast, and its root owns focus in the Activity, Window and React tree. Advancing the same timer by 600 ms leaves the Toast mounted with zero close callbacks. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1889)
+
+On the parent package the title received the same input and the timer remained paused, but the focused tag stayed at Android's NO_ID. The mouse control with swiping disabled also measures title activation. A 20-point drag that returns to the starting point, cancellation, a secondary button, a finger, a child button and a consumer-vetoed release each exercise the boundary of the focus request. The fixture uses RN's pointer-dispatch option for mouse hover and keeps generic keyboard and imperative focus at their stock settings. Android receives the committed title text through the stock text manager in a supplied Window layout.
+
+Set `RNBASE_TOAST_TIMER_CASES=1889` on the Jest command below to replay just the upstream scenario. Omitting it runs the full timer and input matrix.
 
 ## Matched package controls
 

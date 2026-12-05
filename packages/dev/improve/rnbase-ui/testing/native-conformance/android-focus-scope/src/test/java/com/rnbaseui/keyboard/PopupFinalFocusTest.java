@@ -896,6 +896,11 @@ public class PopupFinalFocusTest {
 
   private static MotionEvent pointerEvent(PointF point, int action, long downTime, int toolType,
       int pointerId) {
+    return pointerEvent(point, action, downTime, toolType, pointerId, MotionEvent.BUTTON_PRIMARY);
+  }
+
+  static MotionEvent pointerEvent(PointF point, int action, long downTime, int toolType,
+      int pointerId, int mouseButton) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = pointerId;
     pointer.toolType = toolType;
@@ -905,7 +910,7 @@ public class PopupFinalFocusTest {
     boolean held = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE;
     coords.pressure = held ? 1 : 0;
     boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
-    int buttons = mouse && held ? MotionEvent.BUTTON_PRIMARY : 0;
+    int buttons = mouse && held ? mouseButton : 0;
     long time = SystemClock.uptimeMillis();
     int source = mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN;
     if (toolType == MotionEvent.TOOL_TYPE_STYLUS) source = InputDevice.SOURCE_STYLUS;
@@ -914,7 +919,7 @@ public class PopupFinalFocusTest {
         0, buttons, 1, 1, 0, 0, source, 0);
   }
 
-  private static void dispatch(Object window, InputEvent event) {
+  static void dispatch(Object window, InputEvent event) {
     ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
     shadowOf(Looper.getMainLooper()).idle();
   }

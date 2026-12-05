@@ -40,6 +40,8 @@ import com.facebook.react.views.scroll.ReactHorizontalScrollViewManager;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.textinput.ReactTextInputManager;
+import com.facebook.react.views.text.ReactTextView;
+import com.facebook.react.views.text.ReactTextViewManager;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -340,6 +342,7 @@ public class ToolbarFocusTest {
     final Map<Integer, JSONObject> previous = new HashMap<>();
     final Map<Integer, ViewManager<?, ?>> managers = new HashMap<>();
     final ReactViewManager views = new ReactViewManager();
+    final ReactTextViewManager texts = new ReactTextViewManager();
     final ReactTextInputManager editors = new ReactTextInputManager();
     final ReactScrollViewManager scrollViews = new ReactScrollViewManager();
     final ReactHorizontalScrollViewManager horizontalScrollViews = new ReactHorizontalScrollViewManager();
@@ -395,6 +398,7 @@ public class ToolbarFocusTest {
     private ViewManager<?, ?> manager(String name) {
       return switch (name) {
         case "AndroidTextInput" -> editors;
+        case "RCTText" -> texts;
         case "RCTScrollView" -> scrollViews;
         case "AndroidHorizontalScrollView" -> horizontalScrollViews;
         case "AndroidHorizontalScrollContentView" -> horizontalScrollContent;
@@ -455,6 +459,15 @@ public class ToolbarFocusTest {
         if (!changed.toHashMap().isEmpty()) {
           manager.updateProperties(current, new ReactStylesDiffMap(changed));
         }
+      }
+      if (current instanceof ReactTextView text) {
+        // The committed plain-text children supply the string normally delivered in Fabric state.
+        var value = new StringBuilder();
+        JSONArray children = spec.getJSONArray("children");
+        for (int i = 0; i < children.length(); i++) {
+          value.append(children.getJSONObject(i).getJSONObject("props").optString("text"));
+        }
+        if (!value.toString().contentEquals(text.getText())) text.setText(value.toString());
       }
       previous.put(tag, props);
       if (current.getParent() == null) parent.addView(current, index);
