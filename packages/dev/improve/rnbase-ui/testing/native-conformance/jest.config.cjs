@@ -92,6 +92,9 @@ module.exports = {
     ...(process.env.RNBASE_CHOICE_KEY_EXCHANGE
       ? []
       : ["/choice-key-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_CHOICE_LABEL_EXCHANGE
+      ? []
+      : ["/choice-label-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SELECT_FOCUS_EXCHANGE
       ? []
       : ["/select-focus-window\\.native\\.test\\.tsx$"]),
