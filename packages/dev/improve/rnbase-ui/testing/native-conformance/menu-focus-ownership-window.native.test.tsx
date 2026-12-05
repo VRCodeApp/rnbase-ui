@@ -10,14 +10,19 @@ import {
 
 jest.setTimeout(180_000);
 
-const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [24, 48, 144, 48] });
+const generic = process.env.RNBASE_MENU_FOCUS_STOCK_FLAGS === "false";
+const viewFocus = generic && process.env.RNBASE_MENU_FOCUS_VIEW_FOCUS !== "false";
+const fabric = createPopupWindowHarness({
+  getBoundingClientRect: () => [24, 48, 144, 48],
+  viewFocus,
+  imperativeEvents: generic,
+});
 const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 type Change = NonNullable<React.ComponentProps<typeof Menu.Root>["onOpenChange"]>;
 
 const exchange = process.env.RNBASE_MENU_FOCUS_OWNERSHIP_EXCHANGE;
-const generic = process.env.RNBASE_MENU_FOCUS_STOCK_FLAGS === "false";
 const surface = 1;
 const node = (id: string) => fabric.find(surface, id);
 const popupCases = [
@@ -160,6 +165,8 @@ type Frame = {
   hit: number;
   visibleTags: number[];
   genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   windowFocused: boolean;
   focusTimeline: [string, number, number][];
   events: NativeEvent[];
@@ -252,7 +259,7 @@ async function replay(id: Scenario) {
   const trace: Awaited<ReturnType<typeof packet>>[] = [];
   finish = () => {
     write(id + "-" + index + "-send", { action: "done" });
-    write(id + "-summary", { id, generic, trace });
+    write(id + "-summary", { id, generic, viewFocus, trace });
   };
   async function packet(
     label: string,
@@ -322,6 +329,8 @@ async function replay(id: Scenario) {
     trace.push(frame);
     expect(frame.windowFocused).toBe(true);
     expect(frame.genericKeys).toBe(generic);
+    expect(frame.imperativeFocus).toBe(viewFocus);
+    expect(frame.imperativeEvents).toBe(generic);
     expect(frame.rejectedCommands).toEqual([]);
     return frame;
   }

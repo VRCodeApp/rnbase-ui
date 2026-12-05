@@ -12,8 +12,9 @@ import {
 jest.setTimeout(180_000);
 
 const defaultFlags = process.env.RNBASE_MENU_DIALOG_DEFAULT_FLAGS === "true";
+const viewFocus = !defaultFlags && process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS !== "false";
 const fabric = createPopupWindowHarness({
-  viewFocus: !defaultFlags && process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS !== "false",
+  viewFocus,
   imperativeEvents: !defaultFlags,
   getBoundingClientRect: ({ props }) =>
     props?.testID === "menu-trigger" ? [0, 48, 240, 48] : [0, 96, 240, 48],
@@ -35,11 +36,21 @@ const cases = declarations.flatMap(({ line, title }) =>
   })),
 );
 type Scenario = (typeof cases)[number];
-type Recovery = "raw" | "button" | "caller" | "focus-veto" | "close-veto";
+const recoveryVariants = [
+  "raw",
+  "button",
+  "caller",
+  "focus-veto",
+  "close-veto",
+  "disabled",
+  "empty",
+  "empty-focusable",
+] as const;
+type Recovery = (typeof recoveryVariants)[number];
 const recoveryCases: (Scenario & { recovery: Recovery })[] = cases
   .filter(({ line }) => line === 1506)
   .flatMap((scenario) =>
-    (["raw", "button", "caller", "focus-veto", "close-veto"] as const).map((recovery) => ({
+    recoveryVariants.map((recovery) => ({
       ...scenario,
       recovery,
       id: `${scenario.id}-recovery-${recovery}`,
@@ -61,7 +72,11 @@ type Frame = {
   focusAncestors: number[];
   visibleTags: number[];
   touchMode: boolean;
+  genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   targetFocusable?: boolean;
+  targetShown?: boolean;
   events: Event[];
 };
 type Change = (owner: string, open: boolean, reason: string) => void;
@@ -81,6 +96,7 @@ function Fixture({
 }) {
   const callerTarget = React.useRef<React.ComponentRef<typeof PublicButton>>(null);
   const suppressFocus = recovery === "focus-veto" || recovery === "close-veto";
+  const empty = recovery === "empty" || recovery === "empty-focusable";
   const alert = line === 1575;
   const Overlay = alert ? AlertDialog : Dialog;
   const trigger = alert ? (
@@ -124,8 +140,20 @@ function Fixture({
                       testID="dialog-popup"
                       {...(suppressFocus && { initialFocus: false })}
                       {...(recovery === "caller" && { initialFocus: callerTarget })}
+                      {...(recovery === "empty-focusable" && {
+                        render: (props: object) => (
+                          <View {...(props as React.ComponentProps<typeof View>)} focusable />
+                        ),
+                      })}
                     >
-                      {recovery === "button" ? (
+                      {recovery === "disabled" && (
+                        <Pressable testID="disabled-button" disabled accessibilityRole="button">
+                          <Text>Disabled Button</Text>
+                        </Pressable>
+                      )}
+                      {empty ? (
+                        <Text>Empty Dialog</Text>
+                      ) : recovery === "button" ? (
                         <PublicButton ref={publicButton} testID="dialog-button">
                           Dialog Button
                         </PublicButton>
@@ -161,9 +189,16 @@ function Fixture({
 
 const exchange = process.env.RNBASE_MENU_DIALOG_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_MENU_DIALOG_FILTER ?? ".");
-const recoveryMode = process.env.RNBASE_MENU_DIALOG_RECOVERY === "true";
+const recoveryMode = process.env.RNBASE_MENU_DIALOG_RECOVERY;
+const enabledRecovery = recoveryCases.filter(({ recovery }) => recovery !== "empty");
 const selected: (Scenario & { recovery?: Recovery })[] = (
-  recoveryMode ? recoveryCases : cases
+  recoveryMode === "empty-probe"
+    ? recoveryCases.filter(({ recovery }) => recovery === "empty")
+    : recoveryMode === "all"
+      ? [...cases, ...enabledRecovery]
+      : recoveryMode === "true"
+        ? enabledRecovery
+        : cases
 ).filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
@@ -202,6 +237,7 @@ afterEach(async () => {
   const trace: unknown[] = [];
   write(id + "-plan", {
     packets: recovery ? undefined : line === 1506 ? 14 : line === 1575 ? 11 : 10,
+    reportFeatureFlags: true,
   });
   await React.act(async () =>
     fabric.renderer.render(
@@ -227,6 +263,9 @@ afterEach(async () => {
     const observeTags = ["menu-popup", "dialog-popup"].flatMap((name) => find(name)?.tag ?? []);
     write(prefix + "-send", { tree, commands, action, target: destination, observeTags });
     const frame = await read(prefix + "-receive", step === 1 ? 150_000 : 45_000);
+    expect(frame.genericKeys).toBe(!defaultFlags);
+    expect(frame.imperativeFocus).toBe(viewFocus);
+    expect(frame.imperativeEvents).toBe(!defaultFlags);
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag) ?? previous.get(tag);
@@ -250,8 +289,14 @@ afterEach(async () => {
       focusAncestors: frame.focusAncestors.map(name),
       modalScope: modalScope?.tag,
       targetFocusable: frame.targetFocusable,
+      targetShown: frame.targetShown,
       visible: frame.visibleTags.map(name),
       touchMode: frame.touchMode,
+      flags: {
+        genericKeys: frame.genericKeys,
+        imperativeFocus: frame.imperativeFocus,
+        imperativeEvents: frame.imperativeEvents,
+      },
       commands: commands.map(({ tag, name: command, args }) => ({
         command,
         target: name(tag),
@@ -302,6 +347,7 @@ afterEach(async () => {
   const opened = await packet("dialog open");
   if (recovery) {
     try {
+      const empty = recovery === "empty" || recovery === "empty-focusable";
       const callerFocus =
         recovery === "focus-veto"
           ? await packet("caller focuses stock View through Android", {
@@ -313,16 +359,27 @@ afterEach(async () => {
         if (recovery === "raw" || recovery === "focus-veto") button.current?.focus();
         if (recovery === "button") publicButton.current?.focus();
       });
+      const inspectedHost =
+        recovery === "disabled" ? "disabled-button" : empty ? "dialog-popup" : "dialog-button";
       const refFocus = await packet(
-        recovery === "button" ? "public Button ref" : "stock Pressable ref",
-        { target: "dialog-button" },
+        recovery === "button"
+          ? "public Button ref"
+          : recovery === "raw" || recovery === "focus-veto"
+            ? "stock Pressable ref"
+            : "inspect native host",
+        { target: inspectedHost },
       );
       await packet("Shift down", { action: "shift-down" });
       const keyDown = await packet("Shift+Tab down", { action: "shift-tab-down" });
       await packet("Shift+Tab up", { action: "shift-tab-up" });
       await packet("Shift up", { action: "shift-up" });
       const settled = await packet("settled");
-      expect(refFocus.targetFocusable).toBe(true);
+      if (recovery === "disabled" || empty) {
+        expect(refFocus.targetShown).toBe(true);
+      }
+      if (recovery !== "disabled" && recovery !== "empty") {
+        expect(refFocus.targetFocusable).toBe(true);
+      }
       expect(settled.visible).toEqual(["menu-popup", "dialog-popup"]);
       const opens = [
         ["menu", true, "trigger-press"],
@@ -334,7 +391,8 @@ afterEach(async () => {
         expect(keyDown.before).toBe("dialog-trigger");
         expect(callbacks).toEqual([...opens, ["menu", false, "focus-out"]]);
       } else {
-        const initial = recovery === "caller" ? "caller-target" : "dialog-button";
+        const initial =
+          recovery === "caller" ? "caller-target" : empty ? "dialog-popup" : "dialog-button";
         const move = callerFocus ?? opened;
         expect(move.focus).toBe(initial);
         expect(move.focusAncestors).toContain("dialog-popup");
@@ -355,7 +413,7 @@ afterEach(async () => {
           expect(opened.commands).toEqual([]);
         }
       }
-      if (defaultFlags || process.env.RNBASE_MENU_DIALOG_STOCK_FOCUS === "false") {
+      if (!viewFocus) {
         expect(refFocus.commands).toEqual([]);
         expect(refFocus.beforeCommands).toBe(refFocus.focus);
         expect(refFocus.events).not.toContainEqual(expect.objectContaining({ type: "topFocus" }));
@@ -425,9 +483,11 @@ afterEach(async () => {
   expect(dialogClick.callbacks).toEqual(opens);
   expect(callbacks).toEqual(opens);
   if (line === 1506) {
-    expect(before.commands).toEqual([
-      { command: "focus", target: "dialog-button", destination: "dialog-button" },
-    ]);
+    expect(before.commands).toEqual(
+      viewFocus
+        ? [{ command: "focus", target: "dialog-button", destination: "dialog-button" }]
+        : [],
+    );
     expect(before.focus).toBe("dialog-button");
     expect(before.focusAncestors).toContain("dialog-popup");
     const move = before.beforeCommands === "dialog-button" ? opened : before;
@@ -441,22 +501,17 @@ afterEach(async () => {
       expect.objectContaining({ target: "dialog-button", type: "topFocus" }),
     );
     expect(input.before).toBe("dialog-button");
-    expect(input.events).toContainEqual(
-      expect.objectContaining({
-        target: "dialog-button",
-        type: "topKeyDown",
-        key: "Tab",
-        shiftKey: true,
-      }),
-    );
-    expect(finished.events).toContainEqual(
-      expect.objectContaining({
-        target: input.focus,
-        type: "topKeyUp",
-        key: "Tab",
-        shiftKey: true,
-      }),
-    );
+    expect(input.focus).not.toBe("dialog-button");
+    expect(finished.focus).toBe(input.focus);
+    expect(settled.focusAncestors).toContain(opened.modalScope);
+    for (const [events, target, type] of [
+      [input.events, "dialog-button", "topKeyDown"],
+      [finished.events, input.focus, "topKeyUp"],
+    ] as const) {
+      expect(events.filter((event) => event.type === type && event.key === "Tab")).toEqual(
+        defaultFlags ? [] : [expect.objectContaining({ target, type, key: "Tab", shiftKey: true })],
+      );
+    }
   } else {
     expect(input.hit).toBe("outside");
     expect(input.events).toContainEqual(

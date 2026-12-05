@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -118,7 +119,8 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchMenuFocusOwnershipInTheActivity() throws Exception {
-    runExchange("rnbase.menuFocusOwnershipExchange", true,
+    runExchange("rnbase.menuFocusOwnershipExchange",
+        Boolean.parseBoolean(System.getProperty("rnbase.menuFocusOwnershipViewFocus", "true")),
         Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
@@ -165,8 +167,9 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchNestedMenuTabInTheActivity() throws Exception {
-    boolean stock = Boolean.getBoolean("rnbase.menuSubmenuTabStockFlags");
-    runExchange("rnbase.menuSubmenuTabExchange", !stock, stock,
+    runExchange("rnbase.menuSubmenuTabExchange",
+        Boolean.parseBoolean(System.getProperty("rnbase.menuSubmenuTabViewFocus", "true")),
+        Boolean.getBoolean("rnbase.menuSubmenuTabStockFlags"),
         Boolean.getBoolean("rnbase.menuSubmenuTabGenericKeys"));
   }
 
@@ -201,6 +204,8 @@ public class PopupFinalFocusTest {
         @Override public boolean enableImperativeEvents() { return true; }
       });
     }
+    boolean dispatchGenericKeys = ReactNativeFeatureFlags.enableKeyEvents();
+    assertEquals("configured generic keys", !defaultFlags && genericKeys, dispatchGenericKeys);
 
     if (property.equals("rnbase.popoverToolbarExchange")) {
       try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -213,7 +218,7 @@ public class PopupFinalFocusTest {
     ReactFeatureFlags.dispatchPointerEvents = true;
     try {
       for (int i = 0; i < scenarios.length(); i++) {
-        exchange(directory, scenarios.getString(i), genericKeys);
+        exchange(directory, scenarios.getString(i), dispatchGenericKeys);
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
@@ -225,6 +230,7 @@ public class PopupFinalFocusTest {
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean traceSelectFieldFocus = scenario.optBoolean("traceSelectFieldFocus");
     boolean tracePopupFocus = scenario.optBoolean("tracePopupFocus");
+    boolean reportFeatureFlags = scenario.optBoolean("reportFeatureFlags");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean menuFocusOwnershipReplay = scenario.optBoolean("menuFocusOwnershipReplay");
@@ -459,6 +465,11 @@ public class PopupFinalFocusTest {
         if (tracePopupFocus) {
           result.put("windowFocused", decor.hasWindowFocus())
               .put("focusTimeline", focusTimeline[0]);
+        }
+        if (tracePopupFocus || reportFeatureFlags) {
+          result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents())
+              .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
+              .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents());
         }
         if (menuFocusOwnershipReplay) {
           result.put("focusIdentity", focused == null ? 0 : System.identityHashCode(focused));

@@ -10,8 +10,9 @@ import {
 } from "#popup-window-fabric";
 
 const exchange = process.env.RNBASE_MENU_SUBMENU_TAB_EXCHANGE;
-const genericKeys = process.env.RNBASE_MENU_SUBMENU_TAB_GENERIC_KEYS === "1";
 const stockFlags = process.env.RNBASE_MENU_SUBMENU_TAB_STOCK_FLAGS === "1";
+const genericKeys = !stockFlags && process.env.RNBASE_MENU_SUBMENU_TAB_GENERIC_KEYS === "1";
+const viewFocus = !stockFlags && process.env.RNBASE_MENU_SUBMENU_TAB_VIEW_FOCUS !== "false";
 const title = "closes submenus when focus is lost by shift-tabbing from a nested menu";
 const rows = [
   { id: "1307-contained", name: "contained triggers", scenario: "original" },
@@ -26,7 +27,7 @@ const surface = 1;
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ props }) =>
     props?.testID === "root-trigger" ? [0, 0, 240, 48] : [0, 48, 240, 96],
-  viewFocus: !stockFlags,
+  viewFocus,
   imperativeEvents: !stockFlags,
 });
 const { View, TextInput } = require("react-native") as typeof import("react-native");
@@ -130,6 +131,8 @@ type Reading = {
   visibleTags: number[];
   uptimeMs: number;
   genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   hit: number;
   events: { tag: number; type: string; payload: Record<string, unknown> }[];
   observedHosts: Record<string, { identity: number; attached: boolean; shown: boolean }>;
@@ -262,7 +265,7 @@ afterEach(async () => {
       await React.act(async () => item.current?.focus());
       const requested = await settle("after the public item focus request");
       const origin =
-        stockFlags && requested.focused !== "item-4_1"
+        !viewFocus && requested.focused !== "item-4_1"
           ? await packet(
               "stock native focus setup for the original item",
               "focus-from-touch",
@@ -272,6 +275,8 @@ afterEach(async () => {
       expect(origin.focused).toBe("item-4_1");
       expect(origin.focusClass).toBe("ReactViewGroup");
       expect(origin.genericKeys).toBe(genericKeys);
+      expect(origin.imperativeFocus).toBe(viewFocus);
+      expect(origin.imperativeEvents).toBe(!stockFlags);
 
       await packet("Shift down", "shift-down");
       const tabDown = await packet("Tab down with Shift held", "shift-tab-down");

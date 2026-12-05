@@ -248,6 +248,7 @@ test {
     }
     if (providers.gradleProperty('menuFocusOwnershipExchange').isPresent()) {
         systemProperty 'rnbase.menuFocusOwnershipExchange', file(providers.gradleProperty('menuFocusOwnershipExchange').get()).absolutePath
+        systemProperty 'rnbase.menuFocusOwnershipViewFocus', providers.gradleProperty('menuFocusOwnershipViewFocus').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('popupPressFocusExchange').isPresent()) {
@@ -287,12 +288,14 @@ test {
         systemProperty 'rnbase.menuSubmenuTabExchange', file(providers.gradleProperty('menuSubmenuTabExchange').get()).absolutePath
         systemProperty 'rnbase.menuSubmenuTabGenericKeys', providers.gradleProperty('menuSubmenuTabGenericKeys').getOrElse('false')
         systemProperty 'rnbase.menuSubmenuTabStockFlags', providers.gradleProperty('menuSubmenuTabStockFlags').getOrElse('false')
+        systemProperty 'rnbase.menuSubmenuTabViewFocus', providers.gradleProperty('menuSubmenuTabViewFocus').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('menuDialogExchange').isPresent()) {
         systemProperty 'rnbase.menuDialogExchange', file(providers.gradleProperty('menuDialogExchange').get()).absolutePath
         systemProperty 'rnbase.menuDialogStockFocus', providers.gradleProperty('menuDialogStockFocus').getOrElse('true')
         systemProperty 'rnbase.menuDialogDefaultFlags', providers.gradleProperty('menuDialogDefaultFlags').getOrElse('false')
+        outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('textPopupFieldExchange').isPresent()) {
         systemProperty 'rnbase.textPopupFieldExchange', file(providers.gradleProperty('textPopupFieldExchange').get()).absolutePath
