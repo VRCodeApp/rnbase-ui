@@ -1058,6 +1058,16 @@ const popupFamilies = {
   Tooltip: "tooltip",
 };
 
+function sharedPopupGeometryEvidence(scenes) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "shared-popup-geometry-window.native.test.tsx",
+    receipt: "android-focus-scope/shared-popup-geometry.md",
+    scenes,
+  };
+}
+
 for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
   const registration = {
     file: `src/${popupFamilies[part]}/viewport/${part}Viewport.test.tsx`,
@@ -1074,8 +1084,13 @@ for (const part of ["Menu", "Popover", "PreviewCard", "Tooltip"]) {
     {
       ...registration,
       implementation: "native",
+      platformEvidence: sharedPopupGeometryEvidence(
+        ["top", "bottom", "left", "right", "inline-start", "inline-end"].flatMap((side) =>
+          ["ltr", "rtl"].map((direction) => `156-${part}-${side}-${direction}`),
+        ),
+      ),
       remaining:
-        "The packed renderer and iPhone 17e Fabric replay verify both popup sizes for all 12 side and direction combinations. The residual is browser-only: the literal DOM Popup.style values for position, top, right, bottom and left.",
+        "The packed renderer, Android API 35 stock Window and retained iPhone Fabric measurements verify edge docking and centering at both popup sizes for all 12 side and direction combinations. The original asserts the literal DOM Popup.style position, top, right, bottom and left values, including empty declarations.",
     },
     "Viewport conformance",
     ["anchors the popup for side=$side in $direction mode"],
@@ -1142,8 +1157,9 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
   ]);
   const placement = {
     ...registration,
+    platformEvidence: sharedPopupGeometryEvidence([`277-${part}`]),
     remaining:
-      "iPhone Fabric measures the public Positioner at (10, 36) with a 72 by 36 anchor at the window origin. Native positions the host through absolute layout. The original asserts an inline CSS translate.",
+      "The Android API 35 stock Window and retained iPhone Fabric measurements place the public Positioner and Popup at (10, 36) with a 72 by 36 anchor at the window origin. Native uses absolute layout. The original asserts the literal inline transform translate(10px, 36px).",
   };
   addCases(placement, "Positioner conformance", ["uses transform positioning without Viewport"]);
   if (part !== "Combobox" && part !== "Select") {
@@ -1151,8 +1167,9 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
     addCases(
       {
         ...registration,
+        platformEvidence: sharedPopupGeometryEvidence([`302-${part}`]),
         remaining:
-          "Two simulator taps mount and remove the Viewport. iPhone Fabric measures the same Positioner at (10, 36) in all three commits. The original also switches its browser inline style from translate to top/left and back. Native uses absolute layout throughout.",
+          "Two stock activations mount and remove Viewport. Android API 35 Window measurements preserve the same trigger, Positioner and Popup. The retained iPhone Fabric captures preserve Positioner identity. Both measure (10, 36) through all three states. The original asserts inline translate(10px, 36px), then an empty transform and top of 36px while Viewport is mounted, then the original translate again.",
       },
       "Positioner conformance",
       ["updates positioning when Viewport mounts and unmounts"],

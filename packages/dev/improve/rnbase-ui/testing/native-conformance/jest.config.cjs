@@ -7,6 +7,9 @@ module.exports = {
   testResultsProcessor: require.resolve("#jest-results"),
   rootDir: __dirname,
   testPathIgnorePatterns: [
+    ...(process.env.RNBASE_SHARED_POPUP_GEOMETRY_EXCHANGE
+      ? []
+      : ["/shared-popup-geometry-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TYPEAHEAD_EXCHANGE
       ? []
       : ["/private-typeahead-window\\.native\\.test\\.tsx$"]),

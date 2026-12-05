@@ -51,6 +51,10 @@ public class HoverWrapperOwnershipTest {
     exchange("rnbase.tooltipDisabledTargetExchange", true);
   }
 
+  @Test public void measuresSharedPopupGeometry() throws Exception {
+    exchange("rnbase.sharedPopupGeometryExchange", false);
+  }
+
   private static void exchange(String property, boolean focusEvents) throws Exception {
     String path = System.getProperty(property);
     Assume.assumeNotNull(path);
@@ -127,6 +131,11 @@ public class HoverWrapperOwnershipTest {
           View target = root.findViewById(request.getInt("focus"));
           assertTrue(target != null && target.isAttachedToWindow() && target.isShown());
           result.put("focusAccepted", target.requestFocus());
+        }
+        if (request.has("activate")) {
+          View target = root.findViewById(request.getInt("activate"));
+          assertTrue(target != null && target.isAttachedToWindow() && target.isShown());
+          assertTrue("stock activation", target.performClick());
         }
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(decor.hasWindowFocus());

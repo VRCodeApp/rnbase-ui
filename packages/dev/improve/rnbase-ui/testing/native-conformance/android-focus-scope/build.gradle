@@ -58,6 +58,10 @@ test {
         systemProperty 'rnbase.hoverWrapperOwnershipExchange', file(providers.gradleProperty('hoverWrapperOwnershipExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('sharedPopupGeometryExchange').isPresent()) {
+        systemProperty 'rnbase.sharedPopupGeometryExchange', file(providers.gradleProperty('sharedPopupGeometryExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('comboboxItemMouseFocusExchange').isPresent()) {
         systemProperty 'rnbase.comboboxItemMouseFocusExchange', file(providers.gradleProperty('comboboxItemMouseFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
