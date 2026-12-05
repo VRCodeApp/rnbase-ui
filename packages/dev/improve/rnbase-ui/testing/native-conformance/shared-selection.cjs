@@ -716,7 +716,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(registration, "Popup list conformance › keyboard", [
     "moves the highlight one item at a time with the arrow keys",
   ]);
-  addCases(measuredItemFocus, "Popup list conformance › keyboard", [
+  addCases(registration, "Popup list conformance › keyboard", [
     "stops on a disabled item while navigating",
   ]);
   if (part !== "Combobox") {
@@ -725,31 +725,11 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "moves to disabled ends with End and Home",
     ]);
   }
-  for (const [title, observation] of [
-    [
-      "keeps a single item reachable",
-      "The focused Android editor describes Item 0, clears after ArrowDown, describes it again after recovery, and clears after the single activation.",
-    ],
-    [
-      "opens and handles keys without losing focus when the list is empty",
-      "The focused Android editor has no state description and emits no state-description events through opening, arrows and Enter.",
-    ],
-    [
-      "does not activate anything when every item is disabled",
-      "The focused Android editor has no state description or item activation as the stock Android nodes report all options disabled.",
-    ],
-  ]) {
-    addCases(
-      part === "Combobox"
-        ? {
-            ...registration,
-            remaining: `${observation} Installed service delivery and browser assertions remain open. See android-focus-scope/combobox-active-option.md.`,
-          }
-        : registration,
-      "Popup list conformance › list boundaries",
-      [title],
-    );
-  }
+  addCases(registration, "Popup list conformance › list boundaries", [
+    "keeps a single item reachable",
+    "opens and handles keys without losing focus when the list is empty",
+    "does not activate anything when every item is disabled",
+  ]);
   addCases(
     {
       ...registration,

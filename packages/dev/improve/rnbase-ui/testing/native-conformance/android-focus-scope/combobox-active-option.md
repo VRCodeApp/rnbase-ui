@@ -30,6 +30,8 @@ With two Comboboxes open under the same `PortalHost`, the second editor keeps a 
 
 The stock Android editor node exposes the label as state. Browser `aria-activedescendant` still identifies a destination element, including when options share the same label. Android service delivery, accessibility-focus following, and spoken output remain open. The earlier TalkBack replay used the installed `com.helloworld` binary on `stim-app`. The earlier `stim-app` AVD was unavailable. A read-only boot of `vrcode-shared` found TalkBack on API 36, and `agent-device` returned `APP_NOT_INSTALLED` for `com.helloworld`. The emulator was stopped without an APK build or installation. [Earlier TalkBack replay](../../device/combobox-talkback-live-regions/README.md)
 
+The original assertions at lines 684, 901, 922 and 942 check highlight movement, activation counts or input focus. Their complete native mappings also have the node and event observations above. Lines 489 and 502 call the helper that compares the editor’s active-descendant ID with the highlighted option’s ID. Those two mappings retain that identity distinction, including when two items expose the same label.
+
 ## Repeat the packed exchange
 
 Build and pack the React and Utils archives separately for baseline and candidate. Extract them in separate consumer directories. Use the same React archive for the packed native resolver and Gradle. [Packed and Android setup](popup-list-scroll.md#repeat-the-exchange)
