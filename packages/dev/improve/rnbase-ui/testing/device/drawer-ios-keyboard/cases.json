@@ -1,0 +1,128 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "cases": [
+    {
+      "line": 192,
+      "title": "<Drawer.VirtualKeyboardProvider /> › compensates for keyboard overlap without adding extra spacing and centers the focused input",
+      "capture": "geometry",
+      "steps": ["stock-focus", "short-before", "short-focus", "short-transfer"]
+    },
+    {
+      "line": 310,
+      "title": "<Drawer.VirtualKeyboardProvider /> › tops the scroll container padding up to the visibility margin below the overlap",
+      "capture": "geometry",
+      "steps": ["short-focus", "unpadded-before", "unpadded-focus", "unpadded-blur"]
+    },
+    {
+      "line": 484,
+      "title": "<Drawer.VirtualKeyboardProvider /> › adds keyboard scroll slack to a potential scroll ancestor for textareas",
+      "capture": "geometry",
+      "steps": ["short-before", "short-focus", "stock-focus", "short-transfer"]
+    },
+    {
+      "line": 569,
+      "title": "<Drawer.VirtualKeyboardProvider /> › adds keyboard scroll slack to the scroll container, not an overflowing textarea",
+      "capture": "geometry",
+      "steps": [
+        "overflowing-before",
+        "overflowing-focus",
+        "overflowing-editor-scroll",
+        "overflowing-blur"
+      ]
+    },
+    {
+      "line": 654,
+      "title": "<Drawer.VirtualKeyboardProvider /> › sets the keyboard inset CSS variable for a focused input without a scroll target",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › leaves a focused field without a scroll target to its native window",
+      "capture": "ios",
+      "steps": ["direct-first", "direct-done"]
+    },
+    {
+      "line": 747,
+      "title": "<Drawer.VirtualKeyboardProvider /> › keeps the keyboard inset when focus moves directly to another keyboard input",
+      "capture": "ios",
+      "steps": ["scroll-first", "scroll-next"]
+    },
+    {
+      "line": 1745,
+      "title": "<Drawer.VirtualKeyboardProvider /> › preserves native taps on an already-focused keyboard input",
+      "capture": "ios",
+      "steps": ["direct-last-tap", "direct-last-retap"]
+    },
+    {
+      "line": 2008,
+      "title": "<Drawer.VirtualKeyboardProvider /> › overrides the incoming field geometry when focus moves without a tap while the keyboard is open",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › preserves each direct field focus transfer with the keyboard already open",
+      "capture": "ios",
+      "steps": ["direct-first", "direct-next", "direct-done"]
+    },
+    {
+      "line": 2082,
+      "title": "<Drawer.VirtualKeyboardProvider /> › centers a field focused without a tap inside the scrollable body",
+      "capture": "ios",
+      "steps": ["scroll-first", "scroll-next", "stock-tail-tap"]
+    },
+    {
+      "line": 3140,
+      "title": "<Drawer.VirtualKeyboardProvider /> › does not treat a small visual viewport reduction as the software keyboard",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the focused field stationary through a 50-point window reduction without an IME frame",
+      "capture": "android",
+      "steps": ["scroll-back", "small-resize"]
+    },
+    {
+      "line": 3839,
+      "title": "<Drawer.VirtualKeyboardProvider /> › clears inset and slack when the focused field is removed",
+      "capture": "geometry",
+      "steps": ["unpadded-refocus", "unpadded-remove"]
+    },
+    {
+      "line": 4304,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › aligns the focused field once the layout viewport has shrunk to the visual viewport",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › reveals a field beyond a settled scroll body after its window catches up",
+      "capture": "ios",
+      "steps": ["drawer-reset", "drawer-tail-tap", "scroll-fit"]
+    },
+    {
+      "line": 4349,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › scrolls the focused field once the layout viewport reaches the visual viewport",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › uses the measured scroll body while the window catches up in steps",
+      "capture": "ios",
+      "steps": ["scroll-same-field-shorter", "scroll-step50", "scroll-step300", "scroll-fit"]
+    },
+    {
+      "line": 4400,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › waits for the layout viewport to grow to a shorter keyboard before scrolling",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the revealed field steady as a shorter keyboard and the window grow apart and meet",
+      "capture": "ios",
+      "steps": ["scroll-same-field-taller", "scroll-same-field-shorter"]
+    },
+    {
+      "line": 4455,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › does not treat a plain resize of both viewports as the software keyboard",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › keeps the focused field stationary through a 300-point window reduction without an IME frame",
+      "capture": "android",
+      "steps": ["scroll-back", "small-resize", "large-resize", "restored-size"]
+    },
+    {
+      "line": 4495,
+      "title": "<Drawer.VirtualKeyboardProvider /> › layout viewport resized for the keyboard (Chrome on iOS) › clears the keyboard inset and slack once the layout viewport catches up with the visual viewport",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › native window and keyboard layout › removes 220 points of scroll slack when a later layout clears the same IME frame",
+      "capture": "geometry",
+      "steps": ["short-transfer", "short-fit"]
+    },
+    {
+      "line": 4663,
+      "title": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
+      "capture": "android",
+      "steps": ["scroll-first", "scroll-number", "scroll-last", "stock-last"]
+    },
+    {
+      "line": 4764,
+      "title": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › $name",
+      "nativeTitle": "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
+      "capture": "android",
+      "steps": ["scroll-last", "scroll-fit", "scroll-back", "small-resize", "large-resize"]
+    }
+  ]
+}

@@ -16,7 +16,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 4, knownRows: 4, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 22, knownRows: 29, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -50,13 +50,14 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   );
   const [hold, handle] = drawerCases;
   const sources = [...rows, ...rendererPartials].map(
-    ({ file, line, title, status, nativeFile, nativeTitle }) => ({
+    ({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
       file,
       line,
       title,
       status,
       nativeFile,
       nativeTitle,
+      remaining,
     }),
   );
 

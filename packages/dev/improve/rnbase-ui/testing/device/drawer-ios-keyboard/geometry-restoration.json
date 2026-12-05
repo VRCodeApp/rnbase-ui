@@ -1,0 +1,35 @@
+{
+  "device": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2 (24B8117)",
+    "udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "bootStateBefore": "Shutdown",
+    "bootStateAfter": "Shutdown",
+    "claimDuring": "drawer-ios-keyboard-geometry",
+    "claimsAfter": []
+  },
+  "app": {
+    "bundleIdentifier": "dev.improve.rnbase.fabric21dff9",
+    "matchingBinarySha256": {
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e"
+    },
+    "matchingPreferenceSha256": {
+      "app-data/dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "simulator/com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "simulator/com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "simulator/com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+      "simulator/dev.improve.rnbase.fabric21dff9.plist": "9261ecceda608ef174256e5fdc774c1e6e3dcf533409c1bc393d490d01c713f1"
+    }
+  },
+  "keyboard": {
+    "perDeviceHardwareConnectionRestored": true,
+    "macOSConnectHardwareKeyboardBeforeAndAfter": 0
+  },
+  "metro": {
+    "port": 8082,
+    "supervisor": "stopped",
+    "listener": false
+  }
+}

@@ -38,8 +38,9 @@ def logs(run):
 
 
 class Capture:
-    def __init__(self, run):
+    def __init__(self, run, session=SESSION):
         self.run = run
+        self.session = session
         metro = read_json(run / "metro.json")
         self.env = {**os.environ, "AGENT_DEVICE_STATE_DIR": metro["agentDevice"]["stateDir"]}
         self.rows = []
@@ -47,7 +48,7 @@ class Capture:
     def device(self, *args):
         result = subprocess.run(
             ["agent-device", *map(str, args), "--platform", "ios", "--udid", UDID,
-             "--session", SESSION, "--json"],
+             "--session", self.session, "--json"],
             cwd=self.run / "app", env=self.env, capture_output=True, text=True, timeout=35,
         )
         if not result.stdout:

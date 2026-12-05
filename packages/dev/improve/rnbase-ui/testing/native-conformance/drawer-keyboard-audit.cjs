@@ -58,6 +58,31 @@ for (const row of contracts) {
   assert.equal(row.nativeResults.length, 1, row.title);
   assert.equal(row.nativeResults[0].status, "passed", row.title);
 }
+const partials = report.cases.filter(
+  (row) => row.nativeFile === nativeFile && row.status === "dedicated-partial",
+);
+assert.equal(partials.length, 52);
+assert.equal(
+  partials.reduce((runs, row) => runs + row.parameterRows, 0),
+  61,
+);
+for (const row of partials) {
+  assert.equal(row.runMismatch, undefined, row.title);
+  assert.equal(row.nativeResults.length, row.parameterRows, row.title);
+  assert.ok(
+    row.nativeResults.every((result) => result.status === "passed"),
+    row.title,
+  );
+  assert.ok(row.remaining, row.title);
+}
+const deviceBacked = partials.filter((row) => row.deviceFixture);
+assert.deepEqual(
+  deviceBacked.map(({ line }) => line),
+  [
+    192, 310, 484, 569, 654, 747, 1745, 2008, 2082, 3140, 3839, 4304, 4349, 4400, 4455, 4495, 4663,
+    4764,
+  ],
+);
 assert.equal(report.jest.duplicateMappings, 0);
 assert.deepEqual(
   report.jest.unmatchedTests.filter((test) => test.file === nativeFile),
@@ -71,6 +96,17 @@ process.stdout.write(
       file,
       mapped: mapped.length,
       rows,
+      partials: partials.map(
+        ({ file, line, title, nativeTitle, parameterRows, remaining, deviceFixture }) => ({
+          file,
+          line,
+          title,
+          nativeTitle,
+          parameterRows,
+          remaining,
+          ...(deviceFixture && { deviceFixture }),
+        }),
+      ),
       contracts: contracts.map(({ nativeTitle, nativeResults }) => ({
         nativeTitle,
         nativeResults,

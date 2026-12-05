@@ -1,0 +1,1990 @@
+[
+  {
+    "step": "stock-before",
+    "action": ["press", "id=stock", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "stock",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 22,
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": []
+  },
+  {
+    "step": "stock-focus",
+    "action": ["press", 106, 657, "--settle"],
+    "target": {
+      "x": 20,
+      "y": 625,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "stock",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 22,
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443057422,
+        "kind": "touch",
+        "mode": "stock",
+        "field": "left"
+      },
+      {
+        "ts": 1796443057615,
+        "kind": "focus",
+        "mode": "stock",
+        "field": "left"
+      }
+    ]
+  },
+  {
+    "step": "stock-blur",
+    "action": ["press", "id=blur", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "stock",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 22,
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": [
+      {
+        "ts": 1796443059537,
+        "kind": "blur",
+        "mode": "stock",
+        "field": "left"
+      }
+    ]
+  },
+  {
+    "step": "short-before",
+    "action": ["press", "id=short", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "short",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": []
+  },
+  {
+    "step": "short-focus",
+    "action": ["press", 106, 657, "--settle"],
+    "target": {
+      "x": 20,
+      "y": 625,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "short",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 614
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443063242,
+        "kind": "touch",
+        "mode": "short",
+        "field": "left"
+      },
+      {
+        "ts": 1796443063429,
+        "kind": "focus",
+        "mode": "short",
+        "field": "left"
+      },
+      {
+        "ts": 1796443063866,
+        "kind": "command",
+        "mode": "short",
+        "host": "left",
+        "args": [
+          {
+            "y": 181,
+            "animated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "step": "short-transfer",
+    "action": ["press", "id=next", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "short",
+      "focus": "right",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 614
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443066866,
+        "kind": "blur",
+        "mode": "short",
+        "field": "left"
+      },
+      {
+        "ts": 1796443066867,
+        "kind": "focus",
+        "mode": "short",
+        "field": "right"
+      },
+      {
+        "ts": 1796443066914,
+        "kind": "command",
+        "mode": "short",
+        "host": "right",
+        "args": [
+          {
+            "y": 181,
+            "animated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "step": "short-fit",
+    "action": ["press", "id=fit", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "short",
+      "focus": "right",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 516,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 367
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 226
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 226
+          },
+          "end": {
+            "x": 199,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": []
+  },
+  {
+    "step": "short-blur",
+    "action": ["press", "id=blur", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "short",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 516,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 367
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 226
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 226
+          },
+          "end": {
+            "x": 199,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": [
+      {
+        "ts": 1796443072035,
+        "kind": "blur",
+        "mode": "short",
+        "field": "right"
+      }
+    ]
+  },
+  {
+    "step": "unpadded-before",
+    "action": ["press", "id=unpadded", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "unpadded",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 400
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": []
+  },
+  {
+    "step": "unpadded-focus",
+    "action": ["press", 106, 657, "--settle"],
+    "target": {
+      "x": 20,
+      "y": 625,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "unpadded",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 602
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443076456,
+        "kind": "touch",
+        "mode": "unpadded",
+        "field": "left"
+      },
+      {
+        "ts": 1796443076646,
+        "kind": "focus",
+        "mode": "unpadded",
+        "field": "left"
+      },
+      {
+        "ts": 1796443077082,
+        "kind": "command",
+        "mode": "unpadded",
+        "host": "left",
+        "args": [
+          {
+            "y": 181,
+            "animated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unpadded-blur",
+    "action": ["press", "id=blur", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "unpadded",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 400
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": [
+      {
+        "ts": 1796443081168,
+        "kind": "blur",
+        "mode": "unpadded",
+        "field": "left"
+      }
+    ]
+  },
+  {
+    "step": "unpadded-refocus",
+    "action": ["press", 106, 657, "--settle"],
+    "target": {
+      "x": 20,
+      "y": 625,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "unpadded",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 508,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 602
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443085294,
+        "kind": "touch",
+        "mode": "unpadded",
+        "field": "left"
+      },
+      {
+        "ts": 1796443085475,
+        "kind": "focus",
+        "mode": "unpadded",
+        "field": "left"
+      },
+      {
+        "ts": 1796443085917,
+        "kind": "command",
+        "mode": "unpadded",
+        "host": "left",
+        "args": [
+          {
+            "y": 181,
+            "animated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "step": "unpadded-remove",
+    "action": ["press", "id=remove", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "unpadded",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": null,
+        "right": {
+          "rect": {
+            "x": 194,
+            "y": 290,
+            "width": 176,
+            "height": 420
+          },
+          "end": {
+            "x": 194,
+            "y": 689,
+            "width": 176,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": null,
+        "right": {
+          "rect": {
+            "x": 194,
+            "y": 625,
+            "width": 176,
+            "height": 64
+          },
+          "contentHeight": 22,
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": []
+  },
+  {
+    "step": "overflowing-before",
+    "action": ["press", "id=overflowing", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "overflowing",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 733,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 464
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 690,
+          "offset": 5
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": []
+  },
+  {
+    "step": "overflowing-focus",
+    "action": ["press", 106, 657, "--settle"],
+    "target": {
+      "x": 20,
+      "y": 625,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "overflowing",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 552,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 658
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 690,
+          "offset": 5
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443093408,
+        "kind": "touch",
+        "mode": "overflowing",
+        "field": "left"
+      },
+      {
+        "ts": 1796443093625,
+        "kind": "focus",
+        "mode": "overflowing",
+        "field": "left"
+      },
+      {
+        "ts": 1796443094066,
+        "kind": "command",
+        "mode": "overflowing",
+        "host": "left",
+        "args": [
+          {
+            "y": 181,
+            "animated": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "step": "overflowing-editor-scroll",
+    "action": ["swipe", 106, 500, 106, 452],
+    "target": {
+      "x": 20,
+      "y": 444,
+      "width": 171,
+      "height": 64
+    },
+    "sample": {
+      "mode": "overflowing",
+      "focus": "left",
+      "keyboard": {
+        "width": 390,
+        "screenX": 0,
+        "height": 328,
+        "screenY": 516
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 552,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 181,
+          "contentHeight": 658
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 444,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 690,
+          "offset": 34.666666666666664
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [
+      "q",
+      "w",
+      "e",
+      "r",
+      "t",
+      "y",
+      "u",
+      "i",
+      "o",
+      "p",
+      "a",
+      "s",
+      "d",
+      "f",
+      "g",
+      "h",
+      "j",
+      "k",
+      "l",
+      "shift",
+      "z",
+      "x",
+      "c",
+      "v",
+      "b",
+      "n",
+      "m",
+      "delete",
+      "numbers",
+      "Emoji",
+      "space",
+      "return"
+    ],
+    "events": [
+      {
+        "ts": 1796443096213,
+        "kind": "touch",
+        "mode": "overflowing",
+        "field": "left"
+      }
+    ]
+  },
+  {
+    "step": "overflowing-blur",
+    "action": ["press", "id=blur", "--settle"],
+    "target": null,
+    "sample": {
+      "mode": "overflowing",
+      "focus": null,
+      "keyboard": null,
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844
+      },
+      "hosts": {
+        "outer": {
+          "rect": {
+            "x": 20,
+            "y": 170,
+            "width": 350,
+            "height": 614
+          },
+          "end": {
+            "x": 20,
+            "y": 710,
+            "width": 350,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 561
+        },
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 20,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 44,
+          "contentHeight": 464
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 290,
+            "width": 171,
+            "height": 420
+          },
+          "end": {
+            "x": 199,
+            "y": 689,
+            "width": 171,
+            "height": 1
+          },
+          "offset": 0,
+          "contentHeight": 420
+        }
+      },
+      "fields": {
+        "left": {
+          "rect": {
+            "x": 20,
+            "y": 581,
+            "width": 171,
+            "height": 64
+          },
+          "contentHeight": 690,
+          "offset": 34.666666666666664
+        },
+        "right": {
+          "rect": {
+            "x": 199,
+            "y": 625,
+            "width": 171,
+            "height": 64
+          },
+          "offset": 0
+        }
+      }
+    },
+    "keyboardKeys": [],
+    "events": [
+      {
+        "ts": 1796443101635,
+        "kind": "blur",
+        "mode": "overflowing",
+        "field": "left"
+      }
+    ]
+  }
+]

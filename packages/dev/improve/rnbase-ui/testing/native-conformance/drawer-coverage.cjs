@@ -433,14 +433,14 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › measured focus: $name",
       remaining:
-        "All seven native measurements check field position and exact host scroll commands, including three multiline sizes. The Android replay also measures a visible text field and one covered multiline reveal with Gboard. Browser centering and CSS margins, native iOS geometry, and the other physical multiline sizes remain open.",
+        "The seven renderer rows check field bounds and exact scroll commands. Docked Gboard measures stationary visible and revealed covered single-line fields. UIKit measures a covered 64-point multiline field, including internal overflow. The three pinned tall-field sizes, browser centering and CSS margins remain open on device.",
     },
     {
       line: 4764,
       nativeTitle:
         "<Drawer.VirtualKeyboardProvider /> › alignment on Android › resizing layout: $name",
       remaining:
-        "Both renderer rows exercise native layout with and without an IME frame. In the Android replay the real Gboard frame drives an inset-aware drawer from 914.29 to 577.90 points while the edge-to-edge root retains its size. Browser visual and layout viewport inference and iOS delivery remain open.",
+        "The Android replay uses docked Gboard to fit the Drawer viewport to 577.90 points while the root remains 914.29, then resizes the native window after Back dismisses Gboard. UIKit separately measures host-only layout while the window stays fixed. Real iOS window resizing and browser viewport inference remain open.",
     },
     {
       line: 4810,
@@ -459,56 +459,56 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       title: `${keyboardSuite}sets the keyboard inset CSS variable for a focused input without a scroll target`,
       nativeTitle: `${keyboardSuite}leaves a focused field without a scroll target to its native window`,
       remaining:
-        "Native verifies that a direct TextInput preserves focus through a 300-point IME frame and layout update and receives one blur without a provider refocus or extra translation. Browser inheritance and clearing of the viewport CSS variable remain open.",
+        "Direct TextInputs keep their native bounds as UIKit and Gboard open. The physical Done key blurs the last field. The renderer also supplies a 300-point IME frame and layout update without a provider refocus. Browser inheritance and clearing of the viewport CSS variable remain open.",
     },
     {
       line: 2008,
       title: `${keyboardSuite}overrides the incoming field geometry when focus moves without a tap while the keyboard is open`,
       nativeTitle: `${keyboardSuite}preserves each direct field focus transfer with the keyboard already open`,
       remaining:
-        "Native delivers both direct field transfers with one focus per field and preserves caller opacity and transform. The browser capture-phase override and the iOS keyboard preventScroll focus request remain open.",
+        "Physical UIKit and Gboard Next presses move native focus once per destination without a tap on that field. The renderer preserves caller opacity and transform. Browser capture-phase geometry overrides and the two DOM focus calls with preventScroll remain open.",
     },
     {
       line: 3140,
       title: `${keyboardSuite}does not treat a small visual viewport reduction as the software keyboard`,
       nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 50-point window reduction without an IME frame`,
       remaining:
-        "A 50-point renderer window reduction keeps native padding and offset intact without an IME frame. A real-shaped frame over the same host gives 220 points of slack. The browser's 60-pixel VisualViewport threshold, CSS overflow anchoring and scroll padding remain open.",
+        "A real 49.90-point Android window reduction with the IME hidden preserves focus and content size without a provider scroll command. A 50-point UIKit host-only reduction preserves native bounds and offset. The browser's VisualViewport threshold, overflow anchoring and scroll padding remain open.",
     },
     {
       line: 4304,
       title: `${chromeLayoutSuite}aligns the focused field once the layout viewport has shrunk to the visual viewport`,
       nativeTitle: `${nativeWindowSuite}reveals a field beyond a settled scroll body after its window catches up`,
       remaining:
-        "The renderer uses the pinned 100–480-point settled host and 650–690-point field. One native command brings the field bottom to 472 with zero slack and 20 points of caller padding. Chrome's layout/visual viewport sequence, CSS inset and field midpoint of 290 remain open.",
+        "The renderer uses the pinned 100–480-point host and reaches a field bottom of 472. UIKit reveals the covered field in the measured host and keeps it visible as the host later fits the keyboard. Chrome's layout and visual viewport sequence, CSS inset and 290-pixel field midpoint remain open.",
     },
     {
       line: 4349,
       title: `${chromeLayoutSuite}scrolls the focused field once the layout viewport reaches the visual viewport`,
       nativeTitle: `${nativeWindowSuite}uses the measured scroll body while the window catches up in steps`,
       remaining:
-        "Native reveals the covered field as soon as its measured 100–480-point host is available and makes one command across the 700, 600 and 500-point layouts. The browser defers its command until the viewport heights match after the 100svh change.",
+        "The renderer makes one command across the supplied 700, 600 and 500-point layouts. Real UIKit host steps remove slack as the measured bottom approaches the keyboard, with the field already visible. Chrome's 100svh change and delayed command until viewport heights match remain browser assertions.",
     },
     {
       line: 4400,
       title: `${chromeLayoutSuite}waits for the layout viewport to grow to a shorter keyboard before scrolling`,
       nativeTitle: `${nativeWindowSuite}keeps the revealed field steady as a shorter keyboard and the window grow apart and meet`,
       remaining:
-        "A shorter native keyboard frame preserves the revealed field during the later layout, then a new covered field is revealed using the updated frame. The original browser waits for innerHeight to reach the 100svh and VisualViewport height before reissuing its unexecuted scroll command.",
+        "A physical switch from number pad to the shorter UIKit keyboard preserves focus and visibility as the stock host clamps its offset. The Chrome case holds its initial command stalled and waits for innerHeight to reach 100svh and VisualViewport before reissuing it.",
     },
     {
       line: 4455,
       title: `${chromeLayoutSuite}does not treat a plain resize of both viewports as the software keyboard`,
       nativeTitle: `${nativeWindowSuite}keeps the focused field stationary through a 300-point window reduction without an IME frame`,
       remaining:
-        "A 300-point renderer window reduction leaves the same focused field, caller padding and offset intact without an IME frame. A frame over that host reveals the covered field. Simultaneous browser visual and layout viewport updates and the browser CSS assertions remain open.",
+        "Android WindowManager measures a 300.19-point resize with the field still focused, Gboard hidden and content height unchanged. The provider issues zero commands while the stock host adjusts its offset. Simultaneous browser viewport updates and CSS assertions remain open.",
     },
     {
       line: 4495,
       title: `${chromeLayoutSuite}clears the keyboard inset and slack once the layout viewport catches up with the visual viewport`,
       nativeTitle: `${nativeWindowSuite}removes 220 points of scroll slack when a later layout clears the same IME frame`,
       remaining:
-        "Native adds 220 points of slack for the pinned host at 300–720 and removes it when that host reaches 60–480, with the same IME frame, focus and 20-point caller padding. Chrome's delayed innerHeight update and keyboard inset CSS property remain open.",
+        "The renderer removes 220 points of slack at the pinned bounds. With UIKit open, shrinking the nested host bottom from 710 to 516 removes all 194 points of measured slack, retaining 20-point caller padding, focus and offset. Chrome's delayed innerHeight update and keyboard inset CSS property remain open.",
     },
   ];
   const scrollOwnershipResiduals = {
@@ -601,13 +601,13 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "does not steal a tap that lands on an interactive element near a keyboard input":
       "A neighboring native Pressable accepts the first press without focusing the field, scrolling it, or opening the keyboard. Browser elementFromPoint and exact physical hit testing remain open.",
     "preserves native taps on an already-focused keyboard input":
-      "A supplied RN tap leaves native focus and slack unchanged without invoking focus or blur. The Android Gboard replay also records a real second touch with one total focus transition. DOM compatibility events and iOS delivery remain open.",
+      "A real second touch on the same UIKit editor keeps focus and its frame without another focus or blur event. Android also records a retap with one total focus transition. DOM compatibility events remain open.",
     "does not focus a keyboard input when the touch moves past the tap threshold":
       "A native drag touch is allowed without any focus command and a new delivered tap focus still aligns. On Android a 26-point native pan canceled the touch and scrolled without focusing, and the following tap acquired focus at release. The web 5-pixel movement and DOM default-prevention assertions remain open.",
     "compensates for keyboard overlap without adding extra spacing and centers the focused input":
-      "The native provider adds exactly the covered distance while preserving caller padding, reveals the focused field to the visibility margin, and clears slack on blur. Browser centering, CSS scroll padding and overflow anchoring, and actual OS keyboard geometry remain open.",
+      "UIKit covers 194 points of the nested host. With 20 points of caller padding, the provider adds exactly 194 points and the field lands eight points above the keyboard. The provider-disabled control remains covered. Browser centering, CSS scroll padding and overflow anchoring remain open.",
     "centers a field focused without a tap inside the scrollable body":
-      "Delivered native focus moves from a visible field to a covered field without a touch, and one native command reveals the new field. Browser centering and physical keyboard-driven focus navigation remain open.",
+      "A physical Next key on both UIKit and Gboard transfers focus to a covered field without touching it. A native command reveals it in the measured ScrollView. Browser centering remains open.",
     "captures an initially focused input without attempting an unnecessary page restore":
       "The provider reads the existing native keyboard frame and focused autoFocus host during mount, adds the measured slack, and sends no unnecessary scroll command. Physical initial focus and browser page restoration remain open.",
     "ignores a directly captured touch target while a closed drawer remains mounted":
@@ -629,9 +629,9 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "alignment on Android › does not treat a rotation as the keyboard on Android":
       "Layout shrinks and widens in the Android event branch with no keyboard notification, and the focused field produces no alignment or spacer. Device rotation and OS keyboard event ordering remain open.",
     "adds keyboard scroll slack to a potential scroll ancestor for textareas":
-      "Verifies that the native ancestor receives the slack while the multiline field keeps its own size and padding. The actual iOS and Android IME and content geometry remain device checks.",
+      "In UIKit the short editor lives in a nested ScrollView whose 420-point content initially fits. Only that ancestor gains the 194-point tail and scrolls; its parent and sibling stay put. Android multiline geometry and browser inline padding remain open.",
     "adds keyboard scroll slack to the scroll container, not an overflowing textarea":
-      "Checks the ancestor spacer and scroll command with a fixed-height multiline field containing forty lines. Native text layout, internal TextInput scrolling and IME overlay remain device checks.",
+      "UIKit measures 690 points of text inside a fixed 64-point editor. Its nested ScrollView reveals the editor, and a later swipe scrolls the text internally while every ScrollView and the editor bounds stay fixed. Android multiline geometry and browser inline padding remain open.",
     "releases keyboard inset and scroll slack after focus leaves the field (pointerdown: %s)":
       "Both focus-transfer rows preserve slack and offset in the triggering event, then clear slack while the keyboard remains visible. Browser viewport CSS, exact next-frame timing and native tap hit testing remain open.",
     "does not restart a progressing or settled reduced-motion alignment scroll":

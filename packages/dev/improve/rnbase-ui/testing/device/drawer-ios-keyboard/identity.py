@@ -43,7 +43,7 @@ def fetch(url):
         return response.read()
 
 
-def match(run, source):
+def match(run, source, fixture_name="drawer-ios-keyboard-fixture.jsx"):
     runtime = [row for row in logs(run) if row["kind"] == "runtime"][-1]
     assert runtime["fabric"], runtime
     bundle = urlsplit(runtime["bundleURL"])
@@ -59,7 +59,7 @@ def match(run, source):
                if body is not None}
     fixture, = [body for path, body in bundled.items() if path.endswith("/App.jsx")]
     app = run / "app"
-    checked_in = Path(__file__).resolve().parents[2] / "native-conformance/drawer-ios-keyboard-fixture.jsx"
+    checked_in = Path(__file__).resolve().parents[2] / "native-conformance" / fixture_name
     assert fixture == (app / "App.jsx").read_bytes() == checked_in.read_bytes()
     archives, matched = {}, {}
     for package in ("react", "utils"):

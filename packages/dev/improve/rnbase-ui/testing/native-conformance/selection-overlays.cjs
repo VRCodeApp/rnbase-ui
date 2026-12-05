@@ -1669,15 +1669,15 @@ const keyboardProviderFile =
   "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";
 const keyboardNativeResiduals = {
   "tops the scroll container padding up to the visibility margin below the overlap":
-    "The browser asserts resolved CSS padding and scroll-padding. Native verifies a removable tail at the measured keyboard overlap, updates the real ScrollView's scroll target by the minimum required distance, and leaves caller padding intact.",
+    "With a real UIKit keyboard covering 194 points, a zero-padding ScrollView gains 202 points of content. The padded control gains 194, both reveal the same eight-point margin, and blur restores original content size. Browser resolved CSS padding and scroll-padding remain open.",
   "restores keyboard scroll slack when the drawer closes":
     "The browser asserts restoration of inline CSS, including overflow anchoring and scroll-padding. Native removes its temporary tail on close and keyboard dismissal.",
   "keeps the keyboard inset when focus moves directly to another keyboard input":
-    "The browser reads a viewport CSS custom property. Native retains the same measured overlap during an input-to-input focus change, and verifies the newly covered field's scroll destination.",
+    "A physical UIKit Next press reveals the new field with the same settled keyboard frame and scroll content slack. The browser's isolated focusout and its viewport CSS custom property remain open.",
   "does not focus a keyboard input while a nested drawer is open":
     "Browser tap recovery tries to synthesize focus through DOM hit testing. Native leaves focus to the system, disables parent alignment while the nested drawer is open, and verifies that the child scroller owns its focused field.",
   "clears inset and slack when the focused field is removed":
-    "The browser clears the CSS viewport variable and restores the previous inline padding. Native removes its temporary tail after content/layout confirms that no owned field remains focused.",
+    "The renderer removes the temporary tail while the host remains mounted. In UIKit, removing the focused editor with its nested host dismisses the keyboard and leaves the other scrollers' content sizes and offsets intact. Field-only removal with the UIKit host retained and browser CSS restoration remain open.",
 };
 behaviorResiduals.push({
   file: "src/drawer/viewport/DrawerViewport.test.tsx",

@@ -3,6 +3,8 @@ const { join } = require("node:path");
 
 const drawer = "../device/drawer-android-selection";
 const drawerManifest = `${drawer}/cases.json`;
+const iosDrawerKeyboard = "../device/drawer-ios-keyboard";
+const androidDrawerKeyboard = "../device/drawer-android-keyboard";
 const avatar = "../device/avatar-presentation";
 
 function read(path) {
@@ -242,6 +244,83 @@ function readDrawerCases() {
   return read(drawerManifest);
 }
 
+function drawerKeyboardEvidence(upstreamCommit) {
+  const manifest = `${iosDrawerKeyboard}/cases.json`;
+  const { upstreamCommit: pinnedCommit, cases } = read(manifest);
+  const file = "src/drawer/virtual-keyboard-provider/DrawerVirtualKeyboardProvider.test.tsx";
+  const nativeFile = "drawer-keyboard.native.test.tsx";
+  const geometryPath = `${iosDrawerKeyboard}/geometry-identity.json`;
+  const iosPath = `${iosDrawerKeyboard}/identity.json`;
+  const androidPath = `${androidDrawerKeyboard}/retained/candidate-docked`;
+  const captureInfo = [
+    {
+      id: "geometry",
+      identity: geometryPath,
+      verifier: `${iosDrawerKeyboard}/verify_geometry.py`,
+      platform: "ios",
+      record: read(geometryPath),
+      steps: read(`${iosDrawerKeyboard}/geometry-steps.json`).map(({ step }) => step),
+    },
+    {
+      id: "ios",
+      identity: iosPath,
+      verifier: `${iosDrawerKeyboard}/verify.py`,
+      platform: "ios",
+      record: read(iosPath).repaired,
+      steps: readFileSync(
+        join(__dirname, iosDrawerKeyboard, "repaired-observations.ndjson"),
+        "utf8",
+      )
+        .trim()
+        .split("\n")
+        .map((line) => JSON.parse(line).step),
+    },
+    {
+      id: "android",
+      identity: `${androidPath}/identity.json`,
+      verifier: `${androidDrawerKeyboard}/check_receipts.py`,
+      platform: "android-api-36",
+      record: read(`${androidPath}/identity.json`),
+      steps: Object.keys(read(`${androidPath}/steps.json`)),
+    },
+  ];
+  const captures = new Map();
+  for (const { id, record, steps, ...fixture } of captureInfo) {
+    const sourceCommit = record.sourceCommit ?? record.source;
+    if (
+      pinnedCommit !== upstreamCommit ||
+      (record.upstreamCommit ?? record.upstream?.commit) !== upstreamCommit ||
+      !/^[0-9a-f]{40}$/.test(sourceCommit) ||
+      !statSync(join(__dirname, fixture.verifier)).isFile() ||
+      new Set(steps).size !== steps.length
+    ) {
+      throw new Error(`Invalid Drawer keyboard capture: ${fixture.identity}`);
+    }
+    captures.set(id, { ...fixture, sourceCommit, steps: new Set(steps) });
+  }
+  return cases.map(({ line, title, nativeTitle, capture, steps: deviceSteps }) => {
+    const { steps, ...receipt } = captures.get(capture) ?? {};
+    if (!steps || !deviceSteps.length || !deviceSteps.every((name) => steps.has(name))) {
+      throw new Error(`Missing Drawer keyboard device step for ${file}:${line} › ${title}`);
+    }
+    return {
+      file,
+      line,
+      title,
+      rendererStatus: "dedicated-partial",
+      nativeFile,
+      nativeTitle,
+      fixture: {
+        id: `drawer-keyboard-${line}`,
+        status: "device-backed-partial",
+        ...receipt,
+        manifest,
+        deviceSteps,
+      },
+    };
+  });
+}
+
 function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCases()) {
   const trials = new Set();
   const deviceCases = drawerCases.map((entry) => {
@@ -296,11 +375,23 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
       },
     };
   });
-  deviceCases.push(avatarEvidence(upstreamCommit), ...comboboxCaretEvidence(upstreamCommit));
+  deviceCases.push(
+    avatarEvidence(upstreamCommit),
+    ...comboboxCaretEvidence(upstreamCommit),
+    ...drawerKeyboardEvidence(upstreamCommit),
+  );
 
   const ids = new Set();
   const matched = new Set();
-  for (const { file, line, title, rendererStatus, nativeFile, fixture } of deviceCases) {
+  for (const {
+    file,
+    line,
+    title,
+    rendererStatus,
+    nativeFile,
+    nativeTitle = title,
+    fixture,
+  } of deviceCases) {
     const matches = rows.filter(
       (row) => row.file === file && row.line === line && row.title === title,
     );
@@ -309,7 +400,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
       matches.length !== 1 ||
       row.status !== rendererStatus ||
       (row.coverageScope ?? "public") !== "public" ||
-      (nativeFile && (row.nativeFile !== nativeFile || row.nativeTitle !== title)) ||
+      (nativeFile && (row.nativeFile !== nativeFile || row.nativeTitle !== nativeTitle)) ||
       matched.has(row)
     ) {
       throw new Error(
@@ -321,7 +412,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     }
     ids.add(fixture.id);
     matched.add(row);
-    row.deviceFixture = fixture;
+    row.deviceFixture = { ...fixture, remaining: fixture.remaining ?? [row.remaining] };
   }
   const missing = rows.find((row) => isUnportedPublic(row) && !matched.has(row));
   if (missing) {
