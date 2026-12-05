@@ -147,6 +147,7 @@ interface ScopeProps extends ViewProps {
   choiceActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
   sliderThumb?: boolean | undefined;
+  sliderTabOnly?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   popupTrigger?: boolean | undefined;
   hoverEscapeId?: number | undefined;
@@ -532,15 +533,18 @@ export function useNativeSliderThumbKeyboard(
 ) {
   const [tag, setTag] = React.useState<number | null>(null);
   const active = hasNativeSliderThumb && enabled;
+  const skipKeyboardTab = hasNativeKeyboardTabExclusion && excludeFromTab;
+  const tabOnly = !active && skipKeyboardTab && scopeProps?.sliderTabOnly != null;
   React.useLayoutEffect(() => {
     const host = targetRef.current as unknown as React.ComponentRef<typeof View> | null;
-    setTag(active && typeof host?.setNativeProps === "function" ? findNodeHandle(host) : null);
+    setTag((active || tabOnly) && typeof host?.setNativeProps === "function" ? findNodeHandle(host) : null);
   });
-  return active && HardwareScope && tag != null ? (
+  return (active || tabOnly) && HardwareScope && tag != null ? (
     <HardwareScope
       inputTag={tag}
-      sliderThumb
-      skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
+      sliderThumb={active || undefined}
+      sliderTabOnly={tabOnly || undefined}
+      skipKeyboardTab={skipKeyboardTab || undefined}
       keyBindings={none}
       style={styles.registration}
       pointerEvents="none"

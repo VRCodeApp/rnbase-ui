@@ -165,6 +165,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSliderThumb(enabled);
   }
 
+  @ReactProp(name = "sliderTabOnly")
+  public void setSliderTabOnly(ReactViewGroup view, boolean tabOnly) {
+    ((RnbaseHardwareKeyScope) view).setSliderTabOnly(tabOnly);
+  }
+
   @ReactProp(name = "textInputMode")
   public void setTextInputMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).setTextInputMode(mode);

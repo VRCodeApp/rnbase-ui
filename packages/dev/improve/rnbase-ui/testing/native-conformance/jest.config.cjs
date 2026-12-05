@@ -11,6 +11,9 @@ module.exports = {
     ...(process.env.RNBASE_SELECT_ARROW_GEOMETRY_EXCHANGE
       ? []
       : ["/select-arrow-geometry-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE
+      ? []
+      : ["/slider-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE
       ? []
       : ["/tabs-pointer-window\\.native\\.test\\.tsx$"]),

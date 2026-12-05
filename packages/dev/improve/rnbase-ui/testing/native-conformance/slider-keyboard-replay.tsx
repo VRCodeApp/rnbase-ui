@@ -25,13 +25,23 @@ type HostProps = Pick<
   | "accessibilityActions"
   | "accessibilityState"
   | "accessibilityValue"
-> & { inputTag?: number; sliderThumb?: boolean; skipKeyboardTab?: boolean };
+> & {
+  inputTag?: number;
+  sliderThumb?: boolean;
+  sliderTabOnly?: boolean;
+  skipKeyboardTab?: boolean;
+};
 type Tree = { name: string; tag: number; props: HostProps; children: Tree[] };
+type FocusEvent = { type: "topBlur" | "topFocus"; target: string };
+type FocusReplayEvent =
+  | FocusEvent
+  | { type: "topKeyDown" | "topKeyUp"; target: string; shiftKey: boolean };
+type Command = { tag: number; name: string; args: unknown[] };
 type Action =
   | { kind: "focus"; target: string }
   | { kind: "tab"; target: string | null; shiftKey: boolean }
   | { kind: "adjust"; target: string; actionName: "increment" | "decrement"; value: number }
-  | { kind: "render"; target: string | null; tree: Tree }
+  | { kind: "render"; target: string | null; tree: Tree; commands?: Command[] }
   | { kind: "enter"; target: string; phase: "down" | "repeat" | "up" | "cancel" }
   | {
       kind: "key";
@@ -48,16 +58,29 @@ type KeyPayload = {
   metaKey: boolean;
   target: number;
   focusedTag: number;
+  timestamp?: number;
 };
 type Trial = {
   action: Action;
   before: string | null;
   after: string | null;
-  events: { tag: number; type: string; payload: KeyPayload | { actionName: string } }[];
+  afterProps?: string | null;
+  events: {
+    tag: number;
+    type: string;
+    payload: KeyPayload | { actionName: string } | { target: number };
+  }[];
 };
 
 let plan:
-  | { title: string; manager: string; tree: Tree; initialFocus: string | null; actions: Action[] }
+  | {
+      title: string;
+      manager: string;
+      tree: Tree;
+      initialFocus: string | null;
+      actions: Action[];
+      nativeFocusEvents: boolean;
+    }
   | undefined;
 let path: string;
 let trials: Trial[] | undefined;
@@ -76,6 +99,7 @@ function readTree(host: Host): Tree {
     accessibilityValue,
     inputTag,
     sliderThumb,
+    sliderTabOnly,
     skipKeyboardTab,
   } = host.props as HostProps;
   return {
@@ -91,6 +115,7 @@ function readTree(host: Host): Tree {
       accessibilityValue,
       inputTag,
       sliderThumb,
+      sliderTabOnly,
       skipKeyboardTab,
     },
     children: host.children.map(readTree),
@@ -112,12 +137,22 @@ async function render(tree: React.ReactNode) {
   );
 }
 
-export async function mount(tree: React.ReactNode, { neighbors = true } = {}) {
+export async function mount(
+  tree: React.ReactNode,
+  { neighbors = true, nativeFocusEvents = false } = {},
+) {
   hasNeighbors = neighbors;
   await render(tree);
   focused = hasNeighbors ? "before" : null;
   const title = expect.getState().currentTestName!;
-  plan = { title, manager, tree: readTree(find("surface")), initialFocus: focused, actions: [] };
+  plan = {
+    title,
+    manager,
+    tree: readTree(find("surface")),
+    initialFocus: focused,
+    actions: [],
+    nativeFocusEvents,
+  };
   if (directory) {
     path = join(directory, createHash("sha256").update(title).digest("hex").slice(0, 20));
     if (verify) {
@@ -155,6 +190,21 @@ function observe(action: Action) {
 
 async function moveFocus(action: Extract<Action, { kind: "tab" | "focus" }>) {
   const trial = observe(action);
+  if (plan!.nativeFocusEvents) {
+    const tab = genericSliderKeys && action.kind === "tab" ? action : null;
+    const changes: FocusReplayEvent[] = [];
+    if (tab && focused)
+      changes.push({ type: "topKeyDown", target: focused, shiftKey: tab.shiftKey });
+    if (action.target !== focused) {
+      if (focused) changes.push({ type: "topBlur", target: focused });
+      if (action.target) changes.push({ type: "topFocus", target: action.target });
+    }
+    if (tab && tab.target) {
+      changes.push({ type: "topKeyUp", target: tab.target, shiftKey: tab.shiftKey });
+    }
+    await replayFocus(trial, action.target, changes);
+    return;
+  }
   if (trial) {
     expect(trial.events).toEqual([]);
     expect(trial.after).toBe(action.target);
@@ -180,8 +230,82 @@ export function focusThumb(target: string) {
   return moveFocus({ kind: "focus", target });
 }
 
-export async function updateSlider(tree: React.ReactNode) {
+async function replayFocus(
+  trial: Trial | undefined,
+  target: string | null,
+  changes: FocusReplayEvent[],
+  previous?: { name: string; tag: number },
+) {
+  const expected = changes.map((change) => {
+    const { target: name, type } = change;
+    const tag = name === previous?.name ? previous.tag : find(name).tag;
+    const payload =
+      "shiftKey" in change
+        ? {
+            target: tag,
+            key: "Tab",
+            code: "Tab",
+            shiftKey: change.shiftKey,
+            altKey: false,
+            ctrlKey: false,
+            metaKey: false,
+          }
+        : { target: tag };
+    return { tag, type, payload };
+  });
+  if (trial) {
+    expect(trial.after).toBe(target);
+    const untimed = trial.events.map((event) => {
+      if (!("key" in event.payload)) return event;
+      const { timestamp, ...payload } = event.payload;
+      expect(timestamp).toEqual(expect.any(Number));
+      return { ...event, payload };
+    });
+    expect(untimed).toEqual(expected);
+  }
+  const mounted = (trial?.events ?? expected).flatMap((event, index) => {
+    const node = fabric.find(surface, changes[index]!.target);
+    return node?.tag === event.tag ? [{ node, type: event.type, payload: event.payload }] : [];
+  });
+  if (mounted.length > 0) await fabric.dispatchBatch(mounted);
+  focused = target;
+}
+
+export async function updateSlider(
+  tree: React.ReactNode,
+  focusUpdate?: {
+    target: string | null;
+    events: FocusEvent[];
+    afterProps?: string;
+    blur?: string;
+    onCommit?: () => void;
+  },
+) {
+  const previous = focused ? { name: focused, tag: find(focused).tag } : undefined;
+  fabric.dispatchCommand.mockClear();
   await render(tree);
+  if (focusUpdate) {
+    focusUpdate.onCommit?.();
+    const commands = fabric.dispatchCommand.mock.calls.map(([node, name, args]) => ({
+      tag: node.tag,
+      name,
+      args,
+    }));
+    const trial = observe({
+      kind: "render",
+      target: focusUpdate.target,
+      tree: readTree(find("surface")),
+      commands,
+    });
+    await replayFocus(trial, focusUpdate.target, focusUpdate.events, previous);
+    if (trial) {
+      expect(trial.afterProps).toBe(focusUpdate.afterProps ?? focusUpdate.target);
+      expect(commands).toEqual(
+        focusUpdate.blur ? [{ tag: find(focusUpdate.blur).tag, name: "blur", args: [] }] : [],
+      );
+    }
+    return;
+  }
   const trial = observe({ kind: "render", target: focused, tree: readTree(find("surface")) });
   if (trial) {
     expect(trial.events).toEqual([]);

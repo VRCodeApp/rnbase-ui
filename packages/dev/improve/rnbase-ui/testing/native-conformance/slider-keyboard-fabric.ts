@@ -19,7 +19,12 @@ jest.mock("react-native", () => {
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const Scope = registry.get(scope, () => ({
     uiViewClassName: scope,
-    validAttributes: { inputTag: true, sliderThumb: true, skipKeyboardTab: true },
+    validAttributes: {
+      inputTag: true,
+      sliderThumb: true,
+      sliderTabOnly: true,
+      skipKeyboardTab: true,
+    },
   }));
   const Control = registry.get(control, () => ({
     ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
@@ -47,6 +52,7 @@ jest.mock("react-native", () => {
                           menuBindings: "Array",
                           sliderThumb: "boolean",
                           skipKeyboardTab: "boolean",
+                          ...(hasTabExclusion && { sliderTabOnly: "boolean" }),
                         },
                 }
               : native.UIManager.getViewManagerConfig(viewName),
@@ -58,13 +64,20 @@ jest.mock("react-native", () => {
             ? ({
                 inputTag,
                 sliderThumb,
+                sliderTabOnly,
                 ...props
-              }: import("react-native").ViewProps & { inputTag: number; sliderThumb: boolean }) =>
+              }: import("react-native").ViewProps & {
+                inputTag: number;
+                sliderThumb?: boolean;
+                sliderTabOnly?: boolean;
+              }) =>
                 react.createElement(Scope, {
                   ...props,
                   inputTag,
                   sliderThumb,
-                  testID: sliderThumb ? `slider-keys-${inputTag}` : "other-key-scope",
+                  sliderTabOnly,
+                  testID:
+                    sliderThumb || sliderTabOnly ? `slider-keys-${inputTag}` : "other-key-scope",
                 })
             : viewName === control
               ? Control

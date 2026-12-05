@@ -89,6 +89,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean buttonActivation;
   private boolean choiceActivation;
   private boolean sliderThumb;
+  private boolean sliderTabOnly;
   private boolean skipKeyboardTab;
   private View input;
   private String comboboxActiveOption;
@@ -199,6 +200,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     else excludedFromTab.remove(this);
   }
 
+  void setSliderTabOnly(boolean tabOnly) {
+    sliderTabOnly = tabOnly;
+  }
+
+  private boolean isSliderTabRegistration() {
+    return sliderThumb || sliderTabOnly;
+  }
+
   static boolean skipsRadioTab(View view) {
     RnbaseHardwareKeyScope owner = registeredInput(view);
     return owner != null && owner.menuTrigger && owner.skipKeyboardTab;
@@ -212,10 +221,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return skipsKeyboardTab(target, true);
   }
 
-  private static boolean skipsKeyboardTab(View target, boolean sliderThumb) {
+  private static boolean skipsKeyboardTab(View target, boolean slider) {
     View root = target.getRootView();
     for (RnbaseHardwareKeyScope registration : excludedFromTab) {
-      if (registration.sliderThumb == sliderThumb && registration.inputTag == target.getId()
+      if (registration.isSliderTabRegistration() == slider && registration.inputTag == target.getId()
           && registration.getRootView() == root) return true;
     }
     return false;
@@ -224,7 +233,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   static boolean hasSliderTabExclusion(View container) {
     View root = container.getRootView();
     for (RnbaseHardwareKeyScope registration : excludedFromTab) {
-      if (registration.sliderThumb && registration.inputTag > 0
+      if (registration.isSliderTabRegistration() && registration.inputTag > 0
           && registration.getRootView() == root
           && container.findViewById(registration.inputTag) != null) return true;
     }

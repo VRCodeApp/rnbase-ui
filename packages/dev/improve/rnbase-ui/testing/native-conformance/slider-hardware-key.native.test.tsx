@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
-import { fabric } from "#slider-keyboard-fabric";
+import { fabric, sliderTabExclusion } from "#slider-keyboard-fabric";
 import type { Slider as SliderTypes } from "@rnbase-ui/react/slider";
 import type { ViewProps } from "react-native";
 
@@ -195,7 +195,17 @@ it("registers each eligible range thumb and keeps the accessible host through di
     expect(registration("second")?.tag).toEqual(expect.any(Number));
     expect(registration("first")?.tag).not.toBe(registration("second")?.tag);
   }
-  expect(registration("extra")).toBeUndefined();
+  if (sliderTabExclusion) {
+    const extra = registration("extra")?.props;
+    expect(extra).toMatchObject({
+      inputTag: find("extra")?.tag,
+      sliderTabOnly: true,
+      skipKeyboardTab: true,
+    });
+    expect(extra).not.toHaveProperty("sliderThumb");
+  } else {
+    expect(registration("extra")).toBeUndefined();
+  }
   await dispatch("first", "topFocus");
   await key("first", "End");
   await key("first", "End");

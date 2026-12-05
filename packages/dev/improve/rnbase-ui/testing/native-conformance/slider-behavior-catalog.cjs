@@ -161,10 +161,17 @@ const validationProjection = [
   "validationMode=onChange",
   "revalidates when the controlled value changes externally",
 ];
-const rootFocus = [
-  path(fieldValidation, "moves focus to the range input on invalid submit"),
-  path(disabled, "explicitly blurs the focused thumb when disabled"),
-];
+const invalidSubmitFocus = path(
+  fieldValidation,
+  "moves focus to the range input on invalid submit",
+);
+const disabledThumbFocus = path(disabled, "explicitly blurs the focused thumb when disabled");
+const fieldFocusChanges = inSuite(path(root, "Field", "[data-focused] without a blur event"), [
+  "is removed when the focused thumb becomes disabled",
+  "is removed when the focused thumb unmounts",
+  "is kept when focus moved to a sibling before the first thumb is disabled",
+  "is kept when a sibling thumb is disabled or unmounted",
+]);
 const thumbFocus = inSuite(path(thumb, "events", "focus and blur"), [
   "does not commit field validation when moving focus between range thumbs",
   "commits field validation when focus moves from a thumb to an arbitrary Control child",
@@ -265,7 +272,7 @@ const dedicatedCases = {
       path(root, "events", "should not override the event.target on mouse events"),
       path(change, "should not react to right clicks"),
     ],
-    [focusFixture]: rootFocus,
+    [focusFixture]: [invalidSubmitFocus, disabledThumbFocus],
     [keyboardFixture]: [
       ...keyboardMappings,
       ...fixedKeyTitles,
@@ -542,8 +549,18 @@ const behaviorResiduals = [
   ),
   ...residual(
     rootPath,
-    rootFocus,
-    "The renderer spies on the actual adjustable host's focus and blur commands. Browser document.activeElement and device focus delivery remain platform checks.",
+    [invalidSubmitFocus],
+    "The renderer spies on the actual adjustable host's focus command. Browser document.activeElement and device focus delivery remain platform checks.",
+  ),
+  ...residual(
+    rootPath,
+    [disabledThumbFocus],
+    "The packed renderer issues one blur command for the focused adjustable tag. The mounted Android Activity observes its blur, the outside focus destination, and a subsequent hardware Tab that skips the disabled thumb. The browser input blur spy and installed Fabric transport remain outside the replay. See android-focus-scope/slider-thumb-focus.md.",
+  ),
+  ...residual(
+    rootPath,
+    fieldFocusChanges,
+    "The packed renderer observes Field focus at commit. The Android Activity records the exact focus tags and notifications for disable, unmount, and the unaffected sibling, followed by hardware Tab. Browser CSS data attributes and installed Fabric transport remain outside the replay. See android-focus-scope/slider-thumb-focus.md.",
   ),
   ...residual(
     thumbPath,

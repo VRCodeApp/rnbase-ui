@@ -33,9 +33,12 @@ mutations = {
         package: [control],
         manager: [('  @ReactProp(name = "sliderThumb")\n', "")],
     },
+    "no-missing-range-tab-exclusion": {scope: [
+        ("return sliderThumb || sliderTabOnly;", "return sliderThumb;"),
+    ]},
 }
 
-parser = argparse.ArgumentParser(description="Mutate a packed Slider Enter control.")
+parser = argparse.ArgumentParser(description="Mutate a packed Slider keyboard control.")
 parser.add_argument("control", choices=mutations)
 parser.add_argument("source")
 parser.add_argument("output")

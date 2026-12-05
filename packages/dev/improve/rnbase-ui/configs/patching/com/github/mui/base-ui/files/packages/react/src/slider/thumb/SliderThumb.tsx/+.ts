@@ -365,7 +365,8 @@ const state: SliderThumbState = {
           `const keyboardRegistration = useNativeSliderThumbKeyboard(
     view,
     !disabled && value != null,
-    hasNativeSliderControl && elementProps.tabIndex != null && elementProps.tabIndex < 0,
+    hasNativeSliderControl && !disabled &&
+      (value == null || (elementProps.tabIndex != null && elementProps.tabIndex < 0)),
   );
 
 const element = useRenderElement("div", componentProps, {

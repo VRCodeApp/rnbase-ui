@@ -27,6 +27,7 @@ import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
@@ -34,6 +35,7 @@ import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -67,6 +69,7 @@ public class SliderKeyReplayTest {
   private RnbaseHardwareKeyScopeManager scopes;
   private final Map<String, View> named = new HashMap<>();
   private final Map<Integer, JSONObject> appliedProps = new HashMap<>();
+  private boolean recordFocus;
   private static BridgeReactContext app;
 
   @Implements(value = ReactSurfaceImpl.class, isInAndroidSdk = false)
@@ -117,6 +120,7 @@ public class SliderKeyReplayTest {
   }
 
   private JSONArray replay(JSONObject fixture) throws Exception {
+    recordFocus = fixture.optBoolean("nativeFocusEvents");
     named.clear();
     appliedProps.clear();
     var results = new JSONArray();
@@ -163,6 +167,8 @@ public class SliderKeyReplayTest {
       for (int i = 0; i < actions.length(); i++) {
         var action = actions.getJSONObject(i);
         String before = focused(decor);
+        var checkpoint = new JSONObject();
+        if (recordFocus) checkpoint.put("beforeTag", focusTag(decor));
         var events = SliderHardwareKeyTest.EventBridge.events;
         events.clear();
         String kind = action.getString("kind");
@@ -207,12 +213,26 @@ public class SliderKeyReplayTest {
             assertEquals(root, commit(context, action.getJSONObject("tree"), root));
             layout(root, 0);
             shadowOf(Looper.getMainLooper()).idle();
+            if (recordFocus) {
+              checkpoint.put("afterProps", jsonFocus(decor)).put("afterPropsTag", focusTag(decor));
+              var commands = action.getJSONArray("commands");
+              for (int j = 0; j < commands.length(); j++) {
+                var command = commands.getJSONObject(j);
+                assertEquals("blur", command.getString("name"));
+                assertEquals(0, command.getJSONArray("args").length());
+                ReactViewGroup commandHost = root.findViewById(command.getInt("tag"));
+                assertTrue("Missing command host", commandHost != null);
+                views.receiveCommand(commandHost, "blur", null);
+                shadowOf(Looper.getMainLooper()).idle();
+              }
+            }
             break;
           default:
             throw new AssertionError(action);
         }
         String after = focused(decor);
-        assertEquals(fixture.getString("title") + " " + action, target, after);
+        if (recordFocus) checkpoint.put("afterTag", focusTag(decor));
+        else assertEquals(fixture.getString("title") + " " + action, target, after);
         var serialized = new JSONArray();
         for (var event : events) {
           assertEquals(1, event.getSurfaceId());
@@ -221,7 +241,7 @@ public class SliderKeyReplayTest {
               .put("tag", event.getViewTag())
               .put("payload", data == null ? new JSONObject() : new JSONObject(data.toHashMap())));
         }
-        results.put(new JSONObject().put("action", action)
+        results.put(checkpoint.put("action", action)
             .put("before", before == null ? JSONObject.NULL : before)
             .put("after", after == null ? JSONObject.NULL : after).put("events", serialized));
       }
@@ -231,11 +251,24 @@ public class SliderKeyReplayTest {
     return results;
   }
 
+  private static Object focusTag(View decor) {
+    View focus = decor.findFocus();
+    return focus == null ? JSONObject.NULL : focus.getId();
+  }
+
+  private Object jsonFocus(View decor) {
+    String focus = focused(decor);
+    return focus == null ? JSONObject.NULL : focus;
+  }
+
   private String focused(View decor) {
     View focus = decor.findFocus();
     if (focus == null) return null;
     return named.entrySet().stream().filter(entry -> entry.getValue() == focus)
-        .map(Map.Entry::getKey).findFirst().orElseThrow();
+        .map(Map.Entry::getKey).findFirst().orElseGet(() -> {
+          if (!recordFocus) throw new AssertionError("Unnamed focused View " + focus.getId());
+          return "tag:" + focus.getId();
+        });
   }
 
   private ReactViewGroup commit(ThemedReactContext context, JSONObject node, ReactViewGroup host)
@@ -251,9 +284,12 @@ public class SliderKeyReplayTest {
       }
       if (changed(tag, props)) {
         var registration = JavaOnlyMap.of("inputTag", props.getInt("inputTag"),
-            "sliderThumb", props.getBoolean("sliderThumb"));
+            "sliderThumb", props.optBoolean("sliderThumb"));
         if (scopes.getNativeProps().containsKey("skipKeyboardTab")) {
           registration.putBoolean("skipKeyboardTab", props.optBoolean("skipKeyboardTab"));
+        }
+        if (scopes.getNativeProps().containsKey("sliderTabOnly")) {
+          registration.putBoolean("sliderTabOnly", props.optBoolean("sliderTabOnly"));
         }
         scopes.updateProperties(host, new ReactStylesDiffMap(registration));
       }
@@ -266,10 +302,15 @@ public class SliderKeyReplayTest {
     };
     assertTrue("Missing manager for " + component, manager != null);
     if (host == null) {
-      host = manager.createViewInstance(context);
-      host.setId(tag);
+      if (recordFocus) {
+        host = manager.createView(tag, context, null, null, new JSResponderHandler());
+      } else {
+        host = manager.createViewInstance(context);
+        host.setId(tag);
+      }
     }
-    if (changed(tag, props)) updateHost(manager, host, props);
+    var previous = recordFocus ? appliedProps.get(tag) : null;
+    if (changed(tag, props)) updateHost(manager, host, props, previous);
     String name = props.optString("testID");
     if (!name.isEmpty()) named.put(name, host);
     var children = node.getJSONArray("children");
@@ -296,19 +337,21 @@ public class SliderKeyReplayTest {
     return previous == null || !previous.toString().equals(props.toString());
   }
 
-  private static void updateHost(ReactViewManager manager, ReactViewGroup host, JSONObject props)
-      throws Exception {
-    var update = JavaOnlyMap.of("focusable", props.optBoolean("focusable"),
-        "accessible", props.optBoolean("accessible"));
-    if (props.has("accessibilityRole")) {
+  private static void updateHost(ReactViewManager manager, ReactViewGroup host, JSONObject props,
+      JSONObject previous) throws Exception {
+    var update = new JavaOnlyMap();
+    for (String name : List.of("focusable", "accessible")) {
+      if (changedProp(previous, props, name)) update.putBoolean(name, props.optBoolean(name));
+    }
+    if (props.has("accessibilityRole") && changedProp(previous, props, "accessibilityRole")) {
       update.putString("accessibilityRole", props.getString("accessibilityRole"));
     }
-    if (props.has("accessibilityState")) {
+    if (props.has("accessibilityState") && changedProp(previous, props, "accessibilityState")) {
       update.putMap("accessibilityState", JavaOnlyMap.of("disabled",
           props.getJSONObject("accessibilityState").optBoolean("disabled")));
     }
     var actions = props.optJSONArray("accessibilityActions");
-    if (actions != null) {
+    if (actions != null && changedProp(previous, props, "accessibilityActions")) {
       var nativeActions = new JavaOnlyArray();
       for (int i = 0; i < actions.length(); i++) {
         nativeActions.pushMap(JavaOnlyMap.of("name", actions.getJSONObject(i).getString("name")));
@@ -316,7 +359,7 @@ public class SliderKeyReplayTest {
       update.putArray("accessibilityActions", nativeActions);
     }
     var value = props.optJSONObject("accessibilityValue");
-    if (value != null) {
+    if (value != null && changedProp(previous, props, "accessibilityValue")) {
       var range = new JavaOnlyMap();
       for (String bound : new String[] {"min", "max", "now"}) {
         if (value.has(bound)) range.putDouble(bound, value.getDouble(bound));
@@ -324,6 +367,10 @@ public class SliderKeyReplayTest {
       update.putMap("accessibilityValue", range);
     }
     manager.updateProperties(host, new ReactStylesDiffMap(update));
+  }
+
+  private static boolean changedProp(JSONObject previous, JSONObject next, String key) {
+    return previous == null || !Objects.equals(previous.optString(key), next.optString(key));
   }
 
   // Give stock FocusFinder deterministic visible siblings for the committed Fabric tree.
