@@ -103,7 +103,7 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Text } = require("react-native") as typeof import("react-native");
+const { View, Text, Pressable } = require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
@@ -124,20 +124,34 @@ function Fixture({
   scenario,
   onActivate,
   onSelect,
+  onArrowVeto,
 }: {
   family: Family;
   scenario: string;
   onActivate: (target: string) => void;
   onSelect: (value: string | null) => void;
+  onArrowVeto: () => void;
 }) {
+  function vetoArrow(event: { preventDefault(): void }) {
+    if ("key" in event && event.key === "ArrowDown") {
+      onArrowVeto();
+      event.preventDefault();
+    }
+  }
+  const options =
+    scenario === "boundary-empty" ? [] : scenario === "boundary-single" ? items.slice(0, 1) : items;
   function isDisabled(index: number) {
+    if (scenario === "boundary-disabled") return true;
     if (scenario === "keys-disabled-ends" || scenario === "disabled-end-activation") {
       return index === 0 || index === items.length - 1;
     }
     if (scenario === "keys-disabled") return index === 2;
     return scenario === "disabled-first" && index === 0;
   }
-  const trackActivation = scenario === "hover-enter" || scenario === "disabled-end-activation";
+  const trackActivation =
+    scenario === "hover-enter" ||
+    scenario === "disabled-end-activation" ||
+    scenario.startsWith("boundary-");
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -154,7 +168,7 @@ function Fixture({
                 />
               )}
               <Menu.List testID="scroller" style={listStyle}>
-                {items.map((item, index) => (
+                {options.map((item, index) => (
                   <Menu.Item
                     key={item}
                     style={row}
@@ -186,12 +200,20 @@ function Fixture({
         </Select.Trigger>
         <Select.Portal>
           <Select.Positioner alignItemWithTrigger={false}>
-            <Select.Popup testID="popup">
-              <Select.List testID="scroller" style={listStyle}>
-                {items.map((item, index) => (
+            <Select.Popup
+              testID="popup"
+              onKeyDown={scenario === "veto-popup" ? vetoArrow : undefined}
+            >
+              <Select.List
+                testID="scroller"
+                style={listStyle}
+                onKeyDown={scenario === "veto-list" ? vetoArrow : undefined}
+              >
+                {options.map((item, index) => (
                   <Select.Item
                     key={item}
                     value={item}
+                    onKeyDown={scenario === "veto-item" ? vetoArrow : undefined}
                     onClick={trackActivation ? () => onActivate(item) : undefined}
                     disabled={isDisabled(index)}
                     style={row}
@@ -206,7 +228,7 @@ function Fixture({
         </Select.Portal>
       </Select.Root>
     ) : (
-      <Combobox.Root items={items} onValueChange={trackActivation ? onSelect : undefined}>
+      <Combobox.Root items={options} onValueChange={trackActivation ? onSelect : undefined}>
         <Combobox.Input testID="trigger" />
         <Combobox.Portal>
           <Combobox.Positioner>
@@ -232,7 +254,19 @@ function Fixture({
     );
   return (
     <View testID="surface">
-      <PortalHost>{content}</PortalHost>
+      <PortalHost>
+        {scenario.startsWith("boundary-") && (
+          <Pressable testID="before" role="button" onPress={() => onActivate("before")}>
+            <Text>Before</Text>
+          </Pressable>
+        )}
+        {content}
+        {scenario.startsWith("boundary-") && (
+          <Pressable testID="after" role="button" onPress={() => onActivate("after")}>
+            <Text>After</Text>
+          </Pressable>
+        )}
+      </PortalHost>
     </View>
   );
 }
@@ -265,6 +299,9 @@ const nativeProps = [
   "menuTabAnchor",
   "menuTrigger",
   "textInputMode",
+  "submitBehavior",
+  "returnKeyType",
+  "multiline",
   "dialogKeyboardMode",
   "popupViewFocus",
   "buttonActivation",
@@ -317,6 +354,11 @@ const menuSpaceScenarios = [
 const scenarios = families
   .flatMap<Scenario>((family) => {
     const cases: [name: string, line: number][] = [
+      ["boundary-first", 841],
+      ["boundary-last", 859],
+      ["boundary-single", 901],
+      ["boundary-empty", 922],
+      ["boundary-disabled", 942],
       ["keys-step", 602],
       ["keys-focus", 617],
       ["keys-disabled", 684],
@@ -343,6 +385,14 @@ const scenarios = families
     if (family === "menu") cases.push(["wrap", 883]);
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
   })
+  .concat(
+    ["item", "list", "popup"].map<Scenario>((part) => ({
+      family: "select",
+      name: `veto-${part}`,
+      id: `select-veto-${part}`,
+      line: "native",
+    })),
+  )
   .concat(menuSpaceScenarios, {
     family: "select",
     name: "disabled-end-activation",
@@ -410,6 +460,7 @@ type Action = {
     }[] = [];
     const activations: string[] = [];
     const selections: (string | null)[] = [];
+    const arrowVeto = jest.fn();
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     const observeFocus =
@@ -417,6 +468,8 @@ type Action = {
       name === "disabled-first" ||
       name === "disabled-end-activation" ||
       name === "reopening" ||
+      name.startsWith("boundary-") ||
+      name.startsWith("veto-") ||
       name.startsWith("hover-") ||
       name.startsWith("keys-");
     fabric.dispatchCommand.mockClear();
@@ -427,6 +480,7 @@ type Action = {
           scenario={name}
           onActivate={(item) => activations.push(item)}
           onSelect={(value) => selections.push(value)}
+          onArrowVeto={arrowVeto}
         />,
         surface,
         null,
@@ -611,7 +665,83 @@ type Action = {
     }
 
     try {
-      if (name === "disabled-end-activation") {
+      if (name.startsWith("veto-")) {
+        await open("ArrowDown");
+        focusOnItem(0);
+        expect(arrowVeto).toHaveBeenCalledTimes(0);
+        await press("ArrowDown");
+        focusOnItem(0);
+        expect(arrowVeto).toHaveBeenCalledTimes(1);
+      } else if (name.startsWith("boundary-")) {
+        await request({ name: "settle" });
+        for (const id of ["before", "after"]) {
+          const outside = find(id)!;
+          await request({ name: "focus", tag: outside.tag });
+          expect(current.focus).toBe(outside.tag);
+        }
+        await open(name === "boundary-last" ? "ArrowUp" : "ArrowDown");
+        const itemCount = items.filter((_, index) => find(`row-${index}`)).length;
+        if (name === "boundary-first" || name === "boundary-last") {
+          const first = name === "boundary-first";
+          const start = first ? 0 : items.length - 1;
+          expect(itemCount).toBe(items.length);
+          expect(highlight()).toEqual([start]);
+          await press(first ? "ArrowUp" : "ArrowDown");
+          if (family === "combobox") {
+            noHighlight();
+            expect(current.focus).toBe(find("trigger")!.tag);
+          } else {
+            const destination = family === "select" ? start : items.length - 1 - start;
+            focusOnItem(destination);
+          }
+        } else if (name === "boundary-single") {
+          expect(itemCount).toBe(1);
+          visible(0);
+          expect(highlight()).toEqual([0]);
+          await press("ArrowDown");
+          if (family === "combobox") {
+            expect(highlight()).toEqual([]);
+            await press("ArrowDown");
+          }
+          expect(highlight()).toEqual([0]);
+          await request({ name: "down", key: "Enter" });
+          await request({ name: "up", key: "Enter" });
+          await settle();
+          expect(isOpen()).toBe(false);
+          expect(activations).toEqual([items[0]]);
+        } else {
+          const empty = name === "boundary-empty";
+          expect(itemCount).toBe(empty ? 0 : items.length);
+          const focusInPopup = () => {
+            const popup = find("popup");
+            if (!popup) return false;
+            const popupHosts = new Map<number, Node>();
+            project(popup, popupHosts);
+            return popupHosts.has(current.focus);
+          };
+          const trigger = find("trigger")!.tag;
+          if (empty) {
+            if (family === "combobox") expect(current.focus).toBe(trigger);
+            else expect(focusInPopup()).toBe(true);
+          } else {
+            visible(0);
+            for (const [index] of items.entries()) {
+              expect(nativeIdentity(find(`row-${index}`)!).enabled).toBe(false);
+            }
+          }
+          for (const key of ["ArrowDown", "ArrowUp", "Enter"]) {
+            await request({ name: "down", key });
+            await request({ name: "up", key });
+          }
+          await settle();
+          const focusedInPopup = focusInPopup();
+          if (empty && family === "combobox") expect(current.focus).toBe(trigger);
+          else if (empty) expect(focusedInPopup).toBe(true);
+          else expect(focusedInPopup || current.focus === trigger).toBe(true);
+          expect(activations).toEqual([]);
+          expect(selections).toEqual([]);
+        }
+      } else if (name === "disabled-end-activation") {
         await open("ArrowDown");
         await press("End");
         const last = find("row-11")!;

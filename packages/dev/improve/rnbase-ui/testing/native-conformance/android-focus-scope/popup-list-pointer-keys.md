@@ -27,3 +27,26 @@ Two independent changes to the compiled JavaScript validate the focus and activa
 | Shared Utils      | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
 
 Set `RNBASE_POPUP_SCROLL_FILTER='-(keys|hover)-'` and use a fresh exchange directory with the paired commands in the scrolling fixture. Each scenario writes the Android key or mouse events, actual focus, item identities, highlights, activation callbacks and value changes. [Replay commands](popup-list-scroll.md#repeat-the-exchange)
+
+## List boundaries with outside buttons
+
+The Activity mounts the upstream fixture’s Before and After buttons. Both take Android focus before each trial. The stock editor receives the packed TextInput’s submit behavior. The window then dispatches each key to its current focus owner, including Enter after crossing a list boundary.
+
+| Helper line | Registrations | Observation                                                                                                                                                          |
+| ----------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 841 and 859 | All three     | Menu wraps at both ends. Select keeps focus and highlight at the endpoint. Combobox keeps focus on the editor and clears the highlight and Fabric active descendant. |
+| 901         | All three     | A single item remains reachable. Combobox first clears and then recovers the highlight. Enter activates Item 0 exactly once and closes each popup.                   |
+| 922         | All three     | Each popup opens with zero options. The Menu and Select popup and the Combobox editor retain focus after Down, Up and Enter.                                         |
+| 942         | All three     | All twelve Android option nodes report disabled. The same keys produce zero item activations or value changes, and focus stays on the editor or inside the popup.    |
+
+On parent `2221bbf5`, Select kept Item 0 highlighted when it was the only option, but Android moved focus to After on the second ArrowDown. Enter clicked After. The repaired Select routes directional keys through its item, list and popup handlers before Android’s default focus search. Three cancellation controls verify that a veto at each of those handlers runs once and keeps focus and highlight on Item 0.
+
+Run `RNBASE_POPUP_SCROLL_FILTER='-boundary-|-veto-'` with the [paired commands](popup-list-scroll.md#repeat-the-exchange). The repaired cases use the stock clipped-element focus-search setting. For a matched comparison with the parent’s single-option failure, add `-PpopupScrollClippedFocus=false` to Gradle. The old runtime can call into a C++ shadow tree when stock Android searches beyond its last option. Disabling just that lookup exposes the stock View destination on both archives. The repaired case passes with either setting.
+
+Turning off Combobox’s `allowEscape` failed its two endpoint cases and singleton case. Ignoring Select’s per-item disabled prop failed its all-disabled case, and its other four boundary cases passed. Thirteen registrations meet the original native assertions. Two Combobox endpoint registrations retain the accessibility-service question for a cleared active descendant. These runs use a mounted API 35 window, a JavaScript Fabric renderer and the packed native managers. Physical key transport and iOS focus order remain separate.
+
+| Packed dependency               | SHA-256                                                            |
+| ------------------------------- | ------------------------------------------------------------------ |
+| Parent React at `2221bbf5`      | `21d5644d0132603542825fb1951f67d2b1b00fd930fb240373825e0420a6a172` |
+| React with option arrow routing | `549b9dd16763c725c9d4356da92cf31f9b89f968983b36512fa83b28947d37a7` |
+| Shared Utils                    | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |

@@ -96,6 +96,12 @@ public class PopupListScrollTest {
       @Override public boolean enableKeyEvents() { return enableGenericKeys; }
       @Override public boolean enableImperativeFocus() { return true; }
       @Override public boolean enableImperativeEvents() { return true; }
+      @Override public boolean enableCustomFocusSearchOnClippedElementsAndroid() {
+        // The pre-repair single-item case can request the C++ clipped-node search.
+        // It can also be replayed with just Android's stock View focus search.
+        return Boolean.parseBoolean(System.getProperty("rnbase.popupScrollClippedFocus", "true"))
+            && super.enableCustomFocusSearchOnClippedElementsAndroid();
+      }
     });
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
@@ -138,7 +144,7 @@ public class PopupListScrollTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       root.setId(1);
       var pointer = new JSPointerDispatcher(root);
-      var projection = new Projection(context, root);
+      var projection = new Projection(context, root, id.contains("-boundary-"));
       KeyEvent held = null;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
@@ -242,7 +248,10 @@ public class PopupListScrollTest {
     JSONArray rejectedCommands;
     ReactScrollView scroll;
 
-    Projection(ThemedReactContext context, ViewGroup root) {
+    final boolean hasOutsideButtons;
+
+    Projection(ThemedReactContext context, ViewGroup root, boolean hasOutsideButtons) {
+      this.hasOutsideButtons = hasOutsideButtons;
       this.context = context;
       this.root = root;
     }
@@ -326,7 +335,21 @@ public class PopupListScrollTest {
       JSONObject props = previous.get(view.getId());
       String id = props.optString("testID");
       height = props.optInt("height", height);
-      if (id.equals("trigger")) height = 40;
+      if (id.equals("before")) {
+        left = 5;
+        top = 4;
+        width = 64;
+        height = 28;
+      } else if (id.equals("after")) {
+        top = 300;
+        height = 40;
+      } else if (id.equals("trigger")) {
+        if (hasOutsideButtons) {
+          left = 80;
+          width = 200;
+        }
+        height = 40;
+      }
       if (id.equals("popup")) top = 80;
       if (view instanceof ReactScrollView viewport && id.equals("scroller")) {
         top = 40;

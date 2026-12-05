@@ -691,19 +691,11 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "moves to disabled ends with End and Home",
     ]);
   }
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "Delivered key events exercise native item activation, highlight and focus requests. OS focus and physical key delivery remain open.",
-    },
-    "Popup list conformance › list boundaries",
-    [
-      "keeps a single item reachable",
-      "opens and handles keys without losing focus when the list is empty",
-      "does not activate anything when every item is disabled",
-    ],
-  );
+  addCases(registration, "Popup list conformance › list boundaries", [
+    "keeps a single item reachable",
+    "opens and handles keys without losing focus when the list is empty",
+    "does not activate anything when every item is disabled",
+  ]);
   addCases(
     {
       ...registration,
@@ -712,8 +704,10 @@ for (const part of ["Combobox", "Menu", "Select"]) {
           "$pastEndVerb",
           { Combobox: "leaves the list", Menu: "wraps", Select: "stops" }[part],
         ),
-      remaining:
-        "The mounted native list receives ArrowUp and ArrowDown and reports the highlight at each end. Physical key delivery and screen-reader focus remain unverified.",
+      ...(part === "Combobox" && {
+        remaining:
+          "The Android editor retains focus as Fabric clears the only highlight and the active descendant at either edge. Accessibility-service delivery of the cleared relation remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+      }),
     },
     "Popup list conformance › list boundaries",
     ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],

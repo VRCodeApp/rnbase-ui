@@ -52,6 +52,7 @@ test {
     }
     if (providers.gradleProperty('popupScrollExchange').isPresent()) {
         systemProperty 'rnbase.popupScrollExchange', file(providers.gradleProperty('popupScrollExchange').get()).absolutePath
+        systemProperty 'rnbase.popupScrollClippedFocus', providers.gradleProperty('popupScrollClippedFocus').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('comboboxGridExchange').isPresent()) {

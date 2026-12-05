@@ -12,7 +12,7 @@ import { nativeCompositeOrder } from "../../internals/composite/list/compareNati
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { compareItemEquality, findItemIndex, findSelectionIndex } from "../../internals/itemEquality";
 import { flattenLeafItems, stringifyAsLabel, stringifyAsValue } from "../../internals/resolveValueLabel";
-import { focusNativeMenuTabTarget, nativeHardwareMenuTag, hasNativeMenuTab } from "../../internals/NativeHardwareKeyScope.native";
+import { focusNativeMenuTabTarget, nativeHardwareMenuTag, hasNativeMenuTab, type NativeHardwareKey } from "../../internals/NativeHardwareKeyScope.native";
 import type { NativePortalMenuHardware } from "../../utils/popups/portal/FloatingPortal.native";
 import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
@@ -336,14 +336,20 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   const tag = item ? nativeHardwareMenuTag(item) : null;
   const anchorTag = nativeHardwareMenuTag(anchor);
   if (anchorTag == null || (tag == null && viewportTag == null)) return undefined;
+  // Android focus search can move straight from the last option into the underlay.
+  // Let Select apply its own list boundaries before the window handles the arrows.
+  const itemKeys: NativeHardwareKey[] = ["ArrowUp", "ArrowDown", "Home", "End"];
+  if (!disabledItem) {
+    itemKeys.push("Tab");
+    if (typing) itemKeys.push(" ");
+  }
   return {
     targets: [
       ...(viewport && viewportTag != null ? [{ element: viewport, tag: viewportTag, keys: viewportKeys }] : []),
       ...(item && tag != null ? [{
         element: item,
         tag,
-        keys: disabledItem ? ["Home", "End"] as const
-          : typing ? ["Tab", "Home", "End", " "] as const : ["Tab", "Home", "End"] as const,
+        keys: itemKeys,
       }] : []),
     ],
     tabAnchor: tag == null || disabledItem ? undefined : { tag: anchorTag, backwardOnly: false },
@@ -364,12 +370,18 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
         return null;
       }
       if (focusedTag !== tag || !item) return event;
-      if (event.key === "Home" || event.key === "End" || event.key === " ") {
+      const rowArrow = event.key === "ArrowUp" || event.key === "ArrowDown";
+      if (rowArrow || event.key === "Home" || event.key === "End" || event.key === " ") {
         // RN's generic Android key event loses MOVE_HOME and MOVE_END. Deliver the scoped
         // event through the ordinary key handlers. While typing, the scope also keeps the
         // row's default Space release from selecting it.
         const delivered = nativeKeyboardEvent(event, event.key, item, item);
         nativeSelectItems.get(item)?.keyDown(delivered);
+        if (rowArrow && list && !isNativeEventPrevented(delivered) && !delivered.isPropagationStopped()) {
+          const listEvent = nativeKeyboardEvent(delivered, event.key, item, list);
+          listKeyDown.get(list)?.(listEvent);
+          if (isNativeEventPrevented(listEvent) || listEvent.isPropagationStopped()) return null;
+        }
         const popup = store.state.popupElement;
         if (popup && !isNativeEventPrevented(delivered) && !delivered.isPropagationStopped()) {
           const popupEvent = nativeKeyboardEvent(delivered, event.key, item, popup);
