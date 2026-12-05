@@ -25,6 +25,7 @@ type Pointer = {
 };
 type Frame<T> = {
   hit: T;
+  motion: Point & { source: number; action: number; toolType: number; buttons: number };
   events: { type: string; target: T; payload: Pointer }[];
 };
 type Observation = {
@@ -152,17 +153,21 @@ async function move(
       tree,
       x,
       y,
+      windowMotion: true,
+      measure: true,
       reset: sample === 0,
       elapsed: sample ? now - lastTime : 0,
     });
     lastTime = now;
     const response = await read<{
       hit: number;
+      motion: Frame<string>["motion"];
       events: { type: string; payload: Pointer }[];
     }>("response-" + step);
     const names = new Map(Array.from(nodes, ([name, node]) => [node.tag, name]));
     frame = {
       hit: names.get(response.hit)!,
+      motion: response.motion,
       events: response.events.map(({ type, payload }) => ({
         type,
         target: names.get(payload.target)!,
@@ -177,6 +182,14 @@ async function move(
   }
   sample++;
   expect(frame.hit).toBe(destination);
+  expect(frame.motion).toMatchObject({
+    source: 8194, // SOURCE_MOUSE
+    action: 7, // ACTION_HOVER_MOVE
+    toolType: 3, // TOOL_TYPE_MOUSE
+    buttons: 0,
+    x: x + recording.origin.x,
+    y: y + recording.origin.y,
+  });
   expect(frame.events).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ type: "topPointerEnter", target: destination }),

@@ -319,21 +319,34 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     "is called on close when there is no exit animation",
   ]);
   if (part === "Tooltip" || part === "PreviewCard") {
+    const hover = {
+      ...registration,
+      nativeFile: popupHoverDelayFile,
+      implementation: "native",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: popupHoverDelayFile,
+        receipt: "android-drawer-text-selection/popup-hover-delay.md",
+        scene: part,
+      },
+    };
+    const changes = `${popup} › prop: onOpenChange`;
+    addCases(hover, changes, [
+      "cancels a pending hover open when the `close` action is called",
+      "is not called when the pointer leaves the trigger before the hover delay ends",
+      "opens once the hover delay ends without a `close` action",
+    ]);
     addCases(
       {
-        ...registration,
-        nativeFile: popupHoverDelayFile,
-        implementation: "native",
+        ...hover,
         remaining:
-          "Stock RN mouse hover in a mounted Android window is replayed into the packed public Fabric tree. Browser mouse events, keyboard Escape and DOM attributes, installed Android and iOS input delivery, and paint remain unverified.",
+          "The retained host replays Native Back and exposes expanded accessibility state. The original sends keyboard Escape and reads the literal data-open attribute.",
       },
-      `${popup} › prop: onOpenChange`,
+      changes,
       [
-        "cancels a pending hover open when the `close` action is called",
         "cancels a pending hover open when the `close` action is called while the popup is still mounted",
         "reopens a popup that is still mounted once the hover delay ends without a `close` action",
-        "is not called when the pointer leaves the trigger before the hover delay ends",
-        "opens once the hover delay ends without a `close` action",
       ],
     );
   }

@@ -4,6 +4,16 @@
     "src/preview-card/root/PreviewCardRoot.test.tsx › <PreviewCard.Root /> › Popup conformance › prop: onOpenChange cancels a pending hover open when the `close` action is called": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 207
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -16,7 +26,7 @@
               "shiftKey": false,
               "offsetY": 15,
               "tangentialPressure": 0,
-              "isPrimary": true,
+              "isPrimary": false,
               "altKey": false,
               "timestamp": 207,
               "height": 1,
@@ -51,7 +61,7 @@
               "shiftKey": false,
               "offsetY": 15,
               "tangentialPressure": 0,
-              "isPrimary": true,
+              "isPrimary": false,
               "altKey": false,
               "timestamp": 207,
               "height": 1,
@@ -116,6 +126,16 @@
     "src/preview-card/root/PreviewCardRoot.test.tsx › <PreviewCard.Root /> › Popup conformance › prop: onOpenChange cancels a pending hover open when the `close` action is called while the popup is still mounted": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 208
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -228,6 +248,16 @@
     "src/preview-card/root/PreviewCardRoot.test.tsx › <PreviewCard.Root /> › Popup conformance › prop: onOpenChange reopens a popup that is still mounted once the hover delay ends without a `close` action": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 209
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -340,6 +370,16 @@
     "src/preview-card/root/PreviewCardRoot.test.tsx › <PreviewCard.Root /> › Popup conformance › prop: onOpenChange is not called when the pointer leaves the trigger before the hover delay ends": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 210
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -450,6 +490,16 @@
       },
       {
         "hit": "outside",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 292,
+          "y": 125,
+          "time": 260
+        },
         "events": [
           {
             "type": "topPointerLeave",
@@ -597,6 +647,16 @@
     "src/preview-card/root/PreviewCardRoot.test.tsx › <PreviewCard.Root /> › Popup conformance › prop: onOpenChange opens once the hover delay ends without a `close` action": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 262
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -709,6 +769,16 @@
     "PreviewCard stock Android hover controls a return to the same trigger interrupts a retained hover exit": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 263
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -819,6 +889,16 @@
       },
       {
         "hit": "outside",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 292,
+          "y": 125,
+          "time": 364
+        },
         "events": [
           {
             "type": "topPointerLeave",
@@ -964,6 +1044,16 @@
       },
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 514
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1076,6 +1166,16 @@
     "PreviewCard stock Android hover controls a new trigger owns the popup after the first trigger's delay expires": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 516
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1186,6 +1286,16 @@
       },
       {
         "hit": "second-trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 167,
+          "y": 170,
+          "time": 566
+        },
         "events": [
           {
             "type": "topPointerLeave",
@@ -1333,6 +1443,16 @@
     "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange cancels a pending hover open when the `close` action is called": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 568
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1445,6 +1565,16 @@
     "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange cancels a pending hover open when the `close` action is called while the popup is still mounted": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 569
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1557,6 +1687,16 @@
     "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange reopens a popup that is still mounted once the hover delay ends without a `close` action": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 570
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1669,6 +1809,16 @@
     "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange is not called when the pointer leaves the trigger before the hover delay ends": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 571
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -1779,6 +1929,16 @@
       },
       {
         "hit": "outside",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 292,
+          "y": 125,
+          "time": 621
+        },
         "events": [
           {
             "type": "topPointerLeave",
@@ -1926,6 +2086,16 @@
     "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange opens once the hover delay ends without a `close` action": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 623
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -2038,6 +2208,16 @@
     "Tooltip stock Android hover controls a return to the same trigger interrupts a retained hover exit": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 624
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -2148,6 +2328,16 @@
       },
       {
         "hit": "outside",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 292,
+          "y": 125,
+          "time": 725
+        },
         "events": [
           {
             "type": "topPointerLeave",
@@ -2293,6 +2483,16 @@
       },
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 875
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -2405,6 +2605,16 @@
     "Tooltip stock Android hover controls a new trigger owns the popup after the first trigger's delay expires": [
       {
         "hit": "trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 52,
+          "y": 170,
+          "time": 877
+        },
         "events": [
           {
             "type": "topPointerOver",
@@ -2515,6 +2725,16 @@
       },
       {
         "hit": "second-trigger",
+        "motion": {
+          "pointerId": 0,
+          "toolType": 3,
+          "source": 8194,
+          "action": 7,
+          "buttons": 0,
+          "x": 167,
+          "y": 170,
+          "time": 927
+        },
         "events": [
           {
             "type": "topPointerLeave",

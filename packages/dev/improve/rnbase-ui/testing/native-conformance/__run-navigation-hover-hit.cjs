@@ -120,7 +120,8 @@ async function runExchange() {
     }
     assert.equal(cases.length, 10);
     for (const row of cases) {
-      assert.equal(row.status, "dedicated-shared-partial");
+      const retained = row.helperLine === 314 || row.helperLine === 346;
+      assert.equal(row.status, retained ? "dedicated-shared-partial" : "dedicated-shared");
       assert.equal(row.nativeResults?.length, 1);
       assert.equal(
         assertions.filter(
