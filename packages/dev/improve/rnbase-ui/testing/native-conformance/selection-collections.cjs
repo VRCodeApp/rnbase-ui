@@ -18,6 +18,8 @@ const { selectScrollSource, selectScrollTitleVariants } = require("#select-scrol
 const selectFollowup = require("#select-followup-catalog");
 const selectAlignedResizing = require("#select-aligned-resizing-catalog");
 const textPopupFieldObservations = require("#text-popup-field-observations");
+const comboboxItemMouseFocus =
+  "<Combobox.Item /> › prevents default on mousedown so pointer selection does not steal input focus";
 const autocompleteServerForm = [
   [
     "server-renders only the inline input name for native FormData",
@@ -2479,6 +2481,7 @@ const dedicatedCases = {
     ],
   },
   "combobox/item/ComboboxItem.test.tsx": {
+    "combobox-item-mouse-focus.native.test.tsx": [comboboxItemMouseFocus],
     "combobox-item-links.native.test.tsx": [
       "<Combobox.Item /> › link handling › clicking a link inside an item does not select or close (anchor with href)",
       "<Combobox.Item /> › link handling › clicking an anchor without href behaves like normal item (selects and closes)",
@@ -2922,6 +2925,20 @@ behaviorResiduals.push(
   ...comboboxAutofill.residuals,
   ...selectAutofill.residuals,
 );
+behaviorResiduals.push({
+  file: "src/combobox/item/ComboboxItem.test.tsx",
+  line: 251,
+  title: comboboxItemMouseFocus,
+  remaining:
+    "The mounted Android Window keeps the editor focused through a held primary mouse down and cancellation. A fresh press selects the second option and retains editor focus. A stock TextInput takes focus on release. The original DOM MouseEvent.defaultPrevented assertion and installed input delivery remain open.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "combobox-item-mouse-focus.native.test.tsx",
+    receipt: "android-focus-scope/combobox-item-mouse-focus-observations.json",
+    scene: "251",
+  },
+});
 behaviorResiduals.push({
   file: "src/combobox/item/ComboboxItem.test.tsx",
   title:

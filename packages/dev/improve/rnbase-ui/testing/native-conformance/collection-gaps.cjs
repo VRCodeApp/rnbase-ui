@@ -33,13 +33,6 @@ function browserReason(file, title, body) {
   if (file.endsWith("/ComboboxItem.test.tsx")) {
     if (
       title.endsWith(
-        "prevents default on mousedown so pointer selection does not steal input focus",
-      )
-    ) {
-      return "Calling preventDefault on a DOM MouseEvent to suppress the browser's mousedown focus transfer.";
-    }
-    if (
-      title.endsWith(
         "clicking a hash link inside an item does not select and closes popup (anchor with #hash)",
       )
     ) {
