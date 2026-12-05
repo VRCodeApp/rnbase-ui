@@ -1,0 +1,2819 @@
+{
+  "sourceCommit": "57c9080b147d83aa9c36354deaf47ed3278d1edf",
+  "original": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/toast/root/ToastRoot.test.tsx",
+    "line": 1454,
+    "title": "does not start swiping from elements with the data-base-ui-swipe-ignore attribute",
+    "sha256": "92fe17a71da09a4b9809a8f207ecff16ad4fa6029b8ab72a776e7f6c515a8cf5"
+  },
+  "nativePatchSha256": "58c2dc85e09670f01b55220ce75f111fd144689f383513cd0b81d5336f37acea",
+  "probeSha256": "31755210d1ec43a314a0d1c683cd0bc2c67bed0f22e6872bed5fb856bceeb007",
+  "packDelta": {
+    "nativeRuntime": [
+      "package/dist/native/toast/root/ToastRoot.native.js",
+      "package/dist/native/toast/utils/ToastNativeParts.native.js"
+    ],
+    "generatedWebPathComments": [
+      "package/dist/web-cjs/@react-native-web/createElement.cjs",
+      "package/dist/web/@react-native-web/createElement.js"
+    ],
+    "changedFiles": [
+      "package/dist/native/toast/root/ToastRoot.native.js",
+      "package/dist/native/toast/utils/ToastNativeParts.native.js",
+      "package/dist/toast/root/ToastRoot.native.tsx",
+      "package/dist/toast/utils/ToastNativeParts.native.ts",
+      "package/dist/types/native/toast/utils/ToastNativeParts.native.d.ts",
+      "package/dist/web-cjs/@react-native-web/createElement.cjs",
+      "package/dist/web/@react-native-web/createElement.js"
+    ]
+  },
+  "baseline": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "00e1484afae16028edb05deb4e513c43bd3a91655b3b09f6c867969fb16828e5",
+      "mapSha256": "ac60342f0b58b4565db559dbd4e2a7a6c079d72e34ec3e13210649288e574a0d",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "b3f61df79d82fb0935fbfc2e2692d5ae2a390984c6bc5cc7986f3ca3cff310c7",
+          "verifiedRegularFiles": 7592,
+          "metroMatchedNativeModules": 122
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "trials": [
+      {
+        "mode": "declared",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454090819.693,
+          "root": [36, 310, 210, 88],
+          "mode": "declared",
+          "rootTag": 38,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 32,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 34,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 36,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 38,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 12,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "gestureStartUptimeMs": 12999818.942458333,
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13000839.493,
+          "runnerMainThreadBusy": false,
+          "currentUptimeMs": 13000839.868833335,
+          "executionProfile": "timed-pan",
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "declared",
+            "receiver": "leaf",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 32
+          },
+          {
+            "mode": "declared",
+            "receiver": "tile",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 34
+          },
+          {
+            "mode": "declared",
+            "receiver": "declared-callback",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 36
+          },
+          {
+            "mode": "declared",
+            "receiver": "toast-root",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 38
+          }
+        ],
+        "state": [
+          {
+            "mode": "declared",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "declared",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "unmarked",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454094240.552,
+          "root": [36, 310, 210, 88],
+          "mode": "unmarked",
+          "rootTag": 54,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 48,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 50,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 52,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 54,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 42,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "runnerMainThreadBusy": false,
+          "gestureEndUptimeMs": 13003141.852416668,
+          "gestureStartUptimeMs": 13002234.109458333,
+          "currentUptimeMs": 13003145.187666668,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "unmarked",
+            "receiver": "leaf",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 48
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "tile",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 50
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "declared-callback",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 52
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "toast-root",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 54
+          }
+        ],
+        "state": [
+          {
+            "mode": "unmarked",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "unmarked",
+            "swiping": false
+          },
+          {
+            "mode": "unmarked",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "unmarked",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [735.45, [36, 300.3333330154419, 210, 88]],
+          [751.98, [36, 296.6666669845581, 210, 88]],
+          [783.42, [36, 292.6666660308838, 210, 88]],
+          [799.62, [36, 284.6666660308838, 210, 88]],
+          [815.95, [36, 280.3333339691162, 210, 88]],
+          [831.96, [36, 276, 210, 88]],
+          [863.95, [36, 271.6666679382324, 210, 88]],
+          [879.93, [36, 262.6666679382324, 210, 88]],
+          [911.56, [36, 258.3333320617676, 210, 88]],
+          [927.6, [36, 253.66666793823242, 210, 88]],
+          [943.78, [36, 245, 210, 88]],
+          [975.94, [36, 240.66666412353516, 210, 88]],
+          [991.57, [36, 236.33333587646484, 210, 88]],
+          [1008.25, [36, 232, 210, 88]],
+          [1023.51, [36, 227.66666412353516, 210, 88]],
+          [1039.68, [36, 223.66666412353516, 210, 88]],
+          [1071.48, [36, 219.66666412353516, 210, 88]],
+          [1087.97, [36, 215.66666412353516, 210, 88]],
+          [1103.03, [36, 208.33333587646484, 210, 88]],
+          [1135.48, [36, 202, 210, 88]],
+          [1151.97, [36, 199.66666412353516, 210, 88]],
+          [1183.9, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "declared-opaque-child",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454096479.862,
+          "root": [36, 310, 210, 88],
+          "mode": "declared-opaque-child",
+          "rootTag": 70,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 64,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 66,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 68,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 70,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 58,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "runnerMainThreadBusy": false,
+          "gestureEndUptimeMs": 13005311.929291667,
+          "gestureStartUptimeMs": 13004411.866458334,
+          "currentUptimeMs": 13005312.344125,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "leaf",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 64
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "tile",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 66
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "declared-callback",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 68
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "toast-root",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 70
+          }
+        ],
+        "state": [
+          {
+            "mode": "declared-opaque-child",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "declared-opaque-child",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "custom-forwards",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454098768.187,
+          "root": [36, 310, 210, 88],
+          "mode": "custom-forwards",
+          "rootTag": 84,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 80,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 82,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 84,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 74,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "runnerMainThreadBusy": false,
+          "gestureEndUptimeMs": 13007607.290291667,
+          "gestureStartUptimeMs": 13006706.405333335,
+          "currentUptimeMs": 13007607.745958334,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "custom-forwards",
+            "receiver": "leaf",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 80
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "tile",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 82
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "declared-callback",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 82
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "toast-root",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 84
+          }
+        ],
+        "state": [
+          {
+            "mode": "custom-forwards",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "custom-forwards",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "custom-drops",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454100944.43,
+          "root": [36, 310, 210, 88],
+          "mode": "custom-drops",
+          "rootTag": 98,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 94,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 96,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 98,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 88,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "runnerMainThreadBusy": false,
+          "gestureEndUptimeMs": 13010037.020083334,
+          "gestureStartUptimeMs": 13009139.681958333,
+          "currentUptimeMs": 13010037.413083334,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "custom-drops",
+            "receiver": "leaf",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 94
+          },
+          {
+            "mode": "custom-drops",
+            "receiver": "tile",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 96
+          },
+          {
+            "mode": "custom-drops",
+            "receiver": "toast-root",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 98
+          }
+        ],
+        "state": [
+          {
+            "mode": "custom-drops",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": false
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [927.99, [36, 300.3333330154419, 210, 88]],
+          [943.7, [36, 296.6666669845581, 210, 88]],
+          [959.29, [36, 292.6666660308838, 210, 88]],
+          [976.1, [36, 288.6666660308838, 210, 88]],
+          [992.09, [36, 284.6666660308838, 210, 88]],
+          [1007.72, [36, 280.3333339691162, 210, 88]],
+          [1023.25, [36, 276, 210, 88]],
+          [1039.98, [36, 271.6666679382324, 210, 88]],
+          [1071.66, [36, 267.3333320617676, 210, 88]],
+          [1087.76, [36, 262.6666679382324, 210, 88]],
+          [1104.39, [36, 258.3333320617676, 210, 88]],
+          [1119.27, [36, 253.66666793823242, 210, 88]],
+          [1136.14, [36, 249.33333206176758, 210, 88]],
+          [1152.13, [36, 245, 210, 88]],
+          [1168.12, [36, 240.66666412353516, 210, 88]],
+          [1183.62, [36, 236.33333587646484, 210, 88]],
+          [1199.42, [36, 232, 210, 88]],
+          [1216.16, [36, 227.66666412353516, 210, 88]],
+          [1232.12, [36, 223.66666412353516, 210, 88]],
+          [1247.3, [36, 219.66666412353516, 210, 88]],
+          [1264.1, [36, 215.66666412353516, 210, 88]],
+          [1279.53, [36, 212, 210, 88]],
+          [1295.74, [36, 208.33333587646484, 210, 88]],
+          [1312.1, [36, 205, 210, 88]],
+          [1327.72, [36, 202, 210, 88]],
+          [1343.48, [36, 199.66666412353516, 210, 88]],
+          [1376.08, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "internal-adapted",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454103327.5818,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-adapted",
+          "rootTag": 112,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 108,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 110,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 112,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 102,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "runnerMainThreadBusy": false,
+          "gestureEndUptimeMs": 13012137.489375,
+          "gestureStartUptimeMs": 13011242.712666668,
+          "currentUptimeMs": 13012137.774833335,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-adapted",
+            "receiver": "leaf",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 108
+          },
+          {
+            "mode": "internal-adapted",
+            "receiver": "tile",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 110
+          },
+          {
+            "mode": "internal-adapted",
+            "receiver": "toast-root",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 112
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-adapted",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-adapted",
+            "swiping": false
+          },
+          {
+            "mode": "internal-adapted",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "internal-adapted",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [640.25, [36, 300.3333330154419, 210, 88]],
+          [656.79, [36, 296.6666669845581, 210, 88]],
+          [688.96, [36, 292.6666660308838, 210, 88]],
+          [704.6, [36, 288.6666660308838, 210, 88]],
+          [721.26, [36, 284.6666660308838, 210, 88]],
+          [736.98, [36, 280.3333339691162, 210, 88]],
+          [752.44, [36, 276, 210, 88]],
+          [768.99, [36, 271.6666679382324, 210, 88]],
+          [784.72, [36, 267.3333320617676, 210, 88]],
+          [800.44, [36, 262.6666679382324, 210, 88]],
+          [816.19, [36, 258.3333320617676, 210, 88]],
+          [832.88, [36, 253.66666793823242, 210, 88]],
+          [849.0, [36, 249.33333206176758, 210, 88]],
+          [865.0, [36, 245, 210, 88]],
+          [880.99, [36, 240.66666412353516, 210, 88]],
+          [896.99, [36, 236.33333587646484, 210, 88]],
+          [912.98, [36, 232, 210, 88]],
+          [928.98, [36, 227.66666412353516, 210, 88]],
+          [944.92, [36, 223.66666412353516, 210, 88]],
+          [960.99, [36, 219.66666412353516, 210, 88]],
+          [976.68, [36, 215.66666412353516, 210, 88]],
+          [992.97, [36, 212, 210, 88]],
+          [1008.97, [36, 208.33333587646484, 210, 88]],
+          [1024.66, [36, 205, 210, 88]],
+          [1040.22, [36, 202, 210, 88]],
+          [1056.8, [36, 199.66666412353516, 210, 88]],
+          [1088.93, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "internal-unmarked",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454105392.067,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-unmarked",
+          "rootTag": 126,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 122,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 124,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 126,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 116,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13014237.04725,
+          "currentUptimeMs": 13014237.297375001,
+          "executionProfile": "timed-pan",
+          "gestureStartUptimeMs": 13013338.762958335,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-unmarked",
+            "receiver": "leaf",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 122
+          },
+          {
+            "mode": "internal-unmarked",
+            "receiver": "tile",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 124
+          },
+          {
+            "mode": "internal-unmarked",
+            "receiver": "toast-root",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 126
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-unmarked",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": false
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [688.49, [36, 300.3333330154419, 210, 88]],
+          [704.52, [36, 296.6666669845581, 210, 88]],
+          [720.31, [36, 292.6666660308838, 210, 88]],
+          [736.08, [36, 288.6666660308838, 210, 88]],
+          [752.53, [36, 284.6666660308838, 210, 88]],
+          [768.37, [36, 280.3333339691162, 210, 88]],
+          [784.04, [36, 276, 210, 88]],
+          [800.5, [36, 271.6666679382324, 210, 88]],
+          [815.92, [36, 267.3333320617676, 210, 88]],
+          [832.03, [36, 262.6666679382324, 210, 88]],
+          [847.65, [36, 258.3333320617676, 210, 88]],
+          [864.51, [36, 253.66666793823242, 210, 88]],
+          [880.48, [36, 249.33333206176758, 210, 88]],
+          [895.54, [36, 245, 210, 88]],
+          [912.47, [36, 240.66666412353516, 210, 88]],
+          [928.28, [36, 236.33333587646484, 210, 88]],
+          [943.75, [36, 232, 210, 88]],
+          [960.1, [36, 227.66666412353516, 210, 88]],
+          [976.19, [36, 223.66666412353516, 210, 88]],
+          [992.31, [36, 219.66666412353516, 210, 88]],
+          [1024.47, [36, 215.66666412353516, 210, 88]],
+          [1040.07, [36, 212, 210, 88]],
+          [1056.77, [36, 208.33333587646484, 210, 88]],
+          [1072.0, [36, 205, 210, 88]],
+          [1088.54, [36, 202, 210, 88]],
+          [1104.51, [36, 199.66666412353516, 210, 88]],
+          [1120.46, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "internal-raw",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454107504.55,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-raw",
+          "rootTag": 140,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 136,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 138,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 140,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 130,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13016327.2465,
+          "currentUptimeMs": 13016327.501916667,
+          "executionProfile": "timed-pan",
+          "gestureStartUptimeMs": 13015432.106083333,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-raw",
+            "receiver": "leaf",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 136
+          },
+          {
+            "mode": "internal-raw",
+            "receiver": "tile",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 138
+          },
+          {
+            "mode": "internal-raw",
+            "receiver": "toast-root",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 140
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-raw",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": false
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [671.02, [36, 300.3333330154419, 210, 88]],
+          [688.03, [36, 296.6666669845581, 210, 88]],
+          [703.5, [36, 292.6666660308838, 210, 88]],
+          [720.03, [36, 288.6666660308838, 210, 88]],
+          [735.19, [36, 284.6666660308838, 210, 88]],
+          [751.3, [36, 280.3333339691162, 210, 88]],
+          [767.27, [36, 276, 210, 88]],
+          [783.34, [36, 271.6666679382324, 210, 88]],
+          [799.15, [36, 267.3333320617676, 210, 88]],
+          [815.8, [36, 262.6666679382324, 210, 88]],
+          [832.0, [36, 258.3333320617676, 210, 88]],
+          [847.62, [36, 253.66666793823242, 210, 88]],
+          [863.18, [36, 249.33333206176758, 210, 88]],
+          [879.86, [36, 245, 210, 88]],
+          [911.88, [36, 240.66666412353516, 210, 88]],
+          [927.58, [36, 236.33333587646484, 210, 88]],
+          [944.22, [36, 232, 210, 88]],
+          [959.69, [36, 227.66666412353516, 210, 88]],
+          [975.11, [36, 223.66666412353516, 210, 88]],
+          [991.39, [36, 219.66666412353516, 210, 88]],
+          [1007.89, [36, 215.66666412353516, 210, 88]],
+          [1023.36, [36, 212, 210, 88]],
+          [1040.03, [36, 208.33333587646484, 210, 88]],
+          [1055.92, [36, 205, 210, 88]],
+          [1071.16, [36, 202, 210, 88]],
+          [1087.69, [36, 199.66666412353516, 210, 88]],
+          [1103.98, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      }
+    ],
+    "renderer": {
+      "suitesPassed": 3,
+      "testsPassed": 23,
+      "exactTitle": "<Toast.Root /> swipe behavior does not start swiping from elements with the data-base-ui-swipe-ignore attribute"
+    },
+    "restoration": {
+      "app": {
+        "power": "Shutdown",
+        "fileHashesMatch": true,
+        "metroExit": 0
+      },
+      "appFiles": {
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+      },
+      "preferences": {
+        "power": "Shutdown",
+        "matchingPreferences": {
+          "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+          "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+          "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+          "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+          "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+          ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+          "com.apple.FullKeyboardAccess.plist": null,
+          "com.apple.accessibility.api.plist": null
+        },
+        "restoredDomains": []
+      }
+    }
+  },
+  "candidate": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "00e1484afae16028edb05deb4e513c43bd3a91655b3b09f6c867969fb16828e5",
+      "mapSha256": "ee8918a39e5f4e5462c542ee41ae0e51ff6af5d30587a93b12b0dafe5f30317e",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "740c7e465a2ab0d2d2bb7ceea39b04e486fa4bdf6ac678b1bef5a51ebf7b0737",
+          "verifiedRegularFiles": 7592,
+          "metroMatchedNativeModules": 122
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 33
+        }
+      }
+    },
+    "trials": [
+      {
+        "mode": "declared",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454356940.068,
+          "root": [36, 310, 210, 88],
+          "mode": "declared",
+          "rootTag": 38,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 32,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 34,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 36,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 38,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 12,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "currentUptimeMs": 13267371.394833334,
+          "runnerMainThreadBusy": false,
+          "gestureStartUptimeMs": 13266340.084375,
+          "gestureEndUptimeMs": 13267371.108083334,
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "declared",
+            "receiver": "leaf",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 32
+          },
+          {
+            "mode": "declared",
+            "receiver": "tile",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 34
+          },
+          {
+            "mode": "declared",
+            "receiver": "declared-callback",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 36
+          },
+          {
+            "mode": "declared",
+            "receiver": "toast-root",
+            "target": 32,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 32,
+            "publicTargetType": 1,
+            "currentTargetTag": 38
+          }
+        ],
+        "state": [
+          {
+            "mode": "declared",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "declared",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "unmarked",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454360859.8052,
+          "root": [36, 310, 210, 88],
+          "mode": "unmarked",
+          "rootTag": 54,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 48,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 50,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 52,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 54,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 42,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13269762.735375002,
+          "gestureStartUptimeMs": 13268857.701375,
+          "currentUptimeMs": 13269762.967833335,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "unmarked",
+            "receiver": "leaf",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 48
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "tile",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 50
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "declared-callback",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 52
+          },
+          {
+            "mode": "unmarked",
+            "receiver": "toast-root",
+            "target": 48,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 48,
+            "publicTargetType": 1,
+            "currentTargetTag": 54
+          }
+        ],
+        "state": [
+          {
+            "mode": "unmarked",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "unmarked",
+            "swiping": false
+          },
+          {
+            "mode": "unmarked",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "unmarked",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [736.64, [36, 300.3333330154419, 210, 88]],
+          [752.31, [36, 296.6666669845581, 210, 88]],
+          [767.95, [36, 292.6666660308838, 210, 88]],
+          [784.75, [36, 288.6666660308838, 210, 88]],
+          [800.73, [36, 284.6666660308838, 210, 88]],
+          [832.74, [36, 280.3333339691162, 210, 88]],
+          [848.71, [36, 276, 210, 88]],
+          [864.15, [36, 271.6666679382324, 210, 88]],
+          [880.72, [36, 262.6666679382324, 210, 88]],
+          [912.71, [36, 253.66666793823242, 210, 88]],
+          [944.46, [36, 245, 210, 88]],
+          [976.68, [36, 240.66666412353516, 210, 88]],
+          [1008.19, [36, 236.33333587646484, 210, 88]],
+          [1024.33, [36, 232, 210, 88]],
+          [1040.94, [36, 227.66666412353516, 210, 88]],
+          [1056.41, [36, 219.66666412353516, 210, 88]],
+          [1088.72, [36, 215.66666412353516, 210, 88]],
+          [1103.75, [36, 212, 210, 88]],
+          [1120.2, [36, 208.33333587646484, 210, 88]],
+          [1136.81, [36, 205, 210, 88]],
+          [1152.44, [36, 202, 210, 88]],
+          [1168.9, [36, 199.66666412353516, 210, 88]],
+          [1200.67, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "declared-opaque-child",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454363147.5889,
+          "root": [36, 310, 210, 88],
+          "mode": "declared-opaque-child",
+          "rootTag": 70,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 64,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 66,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "declared-ancestor",
+              "tag": 68,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 70,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 58,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13272053.603791669,
+          "gestureStartUptimeMs": 13271127.360000001,
+          "currentUptimeMs": 13272054.363125,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "leaf",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 64
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "tile",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 66
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "declared-callback",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 68
+          },
+          {
+            "mode": "declared-opaque-child",
+            "receiver": "toast-root",
+            "target": 64,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 64,
+            "publicTargetType": 1,
+            "currentTargetTag": 70
+          }
+        ],
+        "state": [
+          {
+            "mode": "declared-opaque-child",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "declared-opaque-child",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "custom-forwards",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454365531.89,
+          "root": [36, 310, 210, 88],
+          "mode": "custom-forwards",
+          "rootTag": 84,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 80,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 82,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 84,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 74,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13274589.2365,
+          "gestureStartUptimeMs": 13273690.239083335,
+          "currentUptimeMs": 13274589.83125,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "custom-forwards",
+            "receiver": "leaf",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 80
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "tile",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 82
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "declared-callback",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 82
+          },
+          {
+            "mode": "custom-forwards",
+            "receiver": "toast-root",
+            "target": 80,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 80,
+            "publicTargetType": 1,
+            "currentTargetTag": 84
+          }
+        ],
+        "state": [
+          {
+            "mode": "custom-forwards",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "custom-forwards",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "custom-drops",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454368171.846,
+          "root": [36, 310, 210, 88],
+          "mode": "custom-drops",
+          "rootTag": 98,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 94,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 96,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 98,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 88,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "gestureStartUptimeMs": 13276423.562625,
+          "runnerMainThreadBusy": false,
+          "currentUptimeMs": 13277322.777541667,
+          "gestureEndUptimeMs": 13277321.968833335,
+          "executionProfile": "timed-pan",
+          "message": "Panned (141, 354) by (0, -112)",
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "custom-drops",
+            "receiver": "leaf",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 94
+          },
+          {
+            "mode": "custom-drops",
+            "receiver": "tile",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 96
+          },
+          {
+            "mode": "custom-drops",
+            "receiver": "toast-root",
+            "target": 94,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 94,
+            "publicTargetType": 1,
+            "currentTargetTag": 98
+          }
+        ],
+        "state": [
+          {
+            "mode": "custom-drops",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": false
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "custom-drops",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [992.36, [36, 300.3333330154419, 210, 88]],
+          [1008.0, [36, 296.6666669845581, 210, 88]],
+          [1024.0, [36, 292.6666660308838, 210, 88]],
+          [1040.32, [36, 288.6666660308838, 210, 88]],
+          [1056.44, [36, 284.6666660308838, 210, 88]],
+          [1071.78, [36, 280.3333339691162, 210, 88]],
+          [1088.73, [36, 276, 210, 88]],
+          [1104.08, [36, 271.6666679382324, 210, 88]],
+          [1120.25, [36, 267.3333320617676, 210, 88]],
+          [1136.73, [36, 262.6666679382324, 210, 88]],
+          [1151.73, [36, 258.3333320617676, 210, 88]],
+          [1167.75, [36, 253.66666793823242, 210, 88]],
+          [1184.7, [36, 249.33333206176758, 210, 88]],
+          [1200.7, [36, 245, 210, 88]],
+          [1232.53, [36, 240.66666412353516, 210, 88]],
+          [1248.57, [36, 232, 210, 88]],
+          [1280.17, [36, 227.66666412353516, 210, 88]],
+          [1296.41, [36, 223.66666412353516, 210, 88]],
+          [1312.27, [36, 219.66666412353516, 210, 88]],
+          [1328.97, [36, 215.66666412353516, 210, 88]],
+          [1344.72, [36, 212, 210, 88]],
+          [1359.98, [36, 208.33333587646484, 210, 88]],
+          [1376.19, [36, 205, 210, 88]],
+          [1392.71, [36, 202, 210, 88]],
+          [1408.26, [36, 199.66666412353516, 210, 88]],
+          [1424.58, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "internal-adapted",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454370987.6719,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-adapted",
+          "rootTag": 112,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 108,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 110,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 112,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 102,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "gestureStartUptimeMs": 13279177.852125002,
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13280080.798125,
+          "currentUptimeMs": 13280081.256333334,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-adapted",
+            "receiver": "leaf",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 108
+          },
+          {
+            "mode": "internal-adapted",
+            "receiver": "tile",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 110
+          },
+          {
+            "mode": "internal-adapted",
+            "receiver": "toast-root",
+            "target": 108,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 108,
+            "publicTargetType": 1,
+            "currentTargetTag": 112
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-adapted",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-adapted",
+            "swiping": false
+          }
+        ],
+        "rootSamplesElapsedMs": [[0.0, [36, 310, 210, 88]]],
+        "maxUpwardPoints": 0,
+        "removed": false,
+        "callbacks": []
+      },
+      {
+        "mode": "internal-unmarked",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454373501.189,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-unmarked",
+          "rootTag": 126,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 122,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 124,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 126,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 116,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "gestureStartUptimeMs": 13281665.709375,
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13282580.950791668,
+          "currentUptimeMs": 13282581.370041667,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-unmarked",
+            "receiver": "leaf",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 122
+          },
+          {
+            "mode": "internal-unmarked",
+            "receiver": "tile",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 124
+          },
+          {
+            "mode": "internal-unmarked",
+            "receiver": "toast-root",
+            "target": 122,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 122,
+            "publicTargetType": 1,
+            "currentTargetTag": 126
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-unmarked",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": false
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "internal-unmarked",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [911.01, [36, 300.3333330154419, 210, 88]],
+          [943.41, [36, 296.6666669845581, 210, 88]],
+          [959.43, [36, 292.6666660308838, 210, 88]],
+          [975.44, [36, 288.6666660308838, 210, 88]],
+          [990.53, [36, 284.6666660308838, 210, 88]],
+          [1007.42, [36, 280.3333339691162, 210, 88]],
+          [1023.41, [36, 271.6666679382324, 210, 88]],
+          [1055.41, [36, 267.3333320617676, 210, 88]],
+          [1070.54, [36, 262.6666679382324, 210, 88]],
+          [1087.38, [36, 258.3333320617676, 210, 88]],
+          [1103.12, [36, 253.66666793823242, 210, 88]],
+          [1119.26, [36, 249.33333206176758, 210, 88]],
+          [1135.36, [36, 245, 210, 88]],
+          [1166.67, [36, 240.66666412353516, 210, 88]],
+          [1183.01, [36, 236.33333587646484, 210, 88]],
+          [1199.61, [36, 232, 210, 88]],
+          [1215.0, [36, 223.66666412353516, 210, 88]],
+          [1231.43, [36, 219.66666412353516, 210, 88]],
+          [1246.45, [36, 215.66666412353516, 210, 88]],
+          [1279.43, [36, 208.33333587646484, 210, 88]],
+          [1311.02, [36, 205, 210, 88]],
+          [1327.42, [36, 199.66666412353516, 210, 88]],
+          [1358.55, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      },
+      {
+        "mode": "internal-raw",
+        "start": {
+          "tile": [48, 322, 186, 64],
+          "time": 1796454376412.184,
+          "root": [36, 310, 210, 88],
+          "mode": "internal-raw",
+          "rootTag": 140,
+          "hitPath": [
+            {
+              "id": "hit-leaf",
+              "tag": 136,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "tile",
+              "tag": 138,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "toast-root",
+              "tag": 140,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": "viewport",
+              "tag": 130,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 14,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 18,
+              "class": "RCTViewComponentView"
+            },
+            {
+              "id": null,
+              "tag": 11,
+              "class": "RCTRootComponentView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "RCTSurfaceHostingProxyRootView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UIDropShadowView"
+            },
+            {
+              "id": null,
+              "tag": 0,
+              "class": "UITransitionView"
+            }
+          ],
+          "leaf": [56, 330, 170, 48]
+        },
+        "gesture": {
+          "kind": "pan",
+          "durationMs": 640,
+          "pointerCount": 1,
+          "from": {
+            "x": 141,
+            "y": 354
+          },
+          "to": {
+            "x": 141,
+            "y": 242
+          },
+          "executionProfile": "timed-pan",
+          "gestureStartUptimeMs": 13284757.023541668,
+          "message": "Panned (141, 354) by (0, -112)",
+          "gestureEndUptimeMs": 13285661.131125001,
+          "currentUptimeMs": 13285661.751083335,
+          "runnerMainThreadBusy": false,
+          "timing": {
+            "executionProfile": "timed-pan",
+            "gestureDurationMs": 640
+          }
+        },
+        "touch": [
+          {
+            "mode": "internal-raw",
+            "receiver": "leaf",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 136
+          },
+          {
+            "mode": "internal-raw",
+            "receiver": "tile",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 138
+          },
+          {
+            "mode": "internal-raw",
+            "receiver": "toast-root",
+            "target": 136,
+            "pageX": 141,
+            "pageY": 354,
+            "publicTargetTag": 136,
+            "publicTargetType": 1,
+            "currentTargetTag": 140
+          }
+        ],
+        "state": [
+          {
+            "mode": "internal-raw",
+            "swiping": false,
+            "transition": "starting"
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": false
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": true,
+            "direction": "up"
+          },
+          {
+            "mode": "internal-raw",
+            "swiping": false,
+            "direction": "up",
+            "transition": "ending"
+          }
+        ],
+        "rootSamplesElapsedMs": [
+          [0.0, [36, 310, 210, 88]],
+          [1088.63, [36, 300.3333330154419, 210, 88]],
+          [1104.0, [36, 296.6666669845581, 210, 88]],
+          [1119.81, [36, 292.6666660308838, 210, 88]],
+          [1136.45, [36, 288.6666660308838, 210, 88]],
+          [1167.78, [36, 284.6666660308838, 210, 88]],
+          [1184.01, [36, 276, 210, 88]],
+          [1216.62, [36, 271.6666679382324, 210, 88]],
+          [1231.9, [36, 267.3333320617676, 210, 88]],
+          [1248.17, [36, 262.6666679382324, 210, 88]],
+          [1263.84, [36, 258.3333320617676, 210, 88]],
+          [1279.63, [36, 253.66666793823242, 210, 88]],
+          [1296.59, [36, 249.33333206176758, 210, 88]],
+          [1312.46, [36, 240.66666412353516, 210, 88]],
+          [1328.08, [36, 236.33333587646484, 210, 88]],
+          [1343.99, [36, 232, 210, 88]],
+          [1392.45, [36, 223.66666412353516, 210, 88]],
+          [1423.65, [36, 215.66666412353516, 210, 88]],
+          [1456.55, [36, 208.33333587646484, 210, 88]],
+          [1488.37, [36, 202, 210, 88]],
+          [1520.46, [36, 199.66666412353516, 210, 88]],
+          [1536.39, null]
+        ],
+        "maxUpwardPoints": 110.333,
+        "removed": true,
+        "callbacks": ["close", "remove"]
+      }
+    ],
+    "renderer": {
+      "suitesPassed": 32,
+      "testsPassed": 419,
+      "exactTitle": "<Toast.Root /> swipe behavior does not start swiping from elements with the data-base-ui-swipe-ignore attribute"
+    },
+    "restoration": {
+      "app": {
+        "power": "Shutdown",
+        "fileHashesMatch": true,
+        "metroExit": 0
+      },
+      "appFiles": {
+        "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+        "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+        "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+        "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+      },
+      "preferences": {
+        "power": "Shutdown",
+        "matchingPreferences": {
+          "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+          "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+          "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+          "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+          "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+          ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+          "com.apple.FullKeyboardAccess.plist": null,
+          "com.apple.accessibility.api.plist": null
+        },
+        "restoredDomains": []
+      }
+    }
+  }
+}

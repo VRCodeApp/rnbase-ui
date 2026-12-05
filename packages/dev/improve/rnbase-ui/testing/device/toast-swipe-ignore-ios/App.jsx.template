@@ -1,0 +1,205 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { host, PortalHost } from "@rnbase-ui/react/host";
+import { Toast } from "@rnbase-ui/react/toast";
+
+const cases = [
+  "declared",
+  "unmarked",
+  "declared-opaque-child",
+  "custom-forwards",
+  "custom-drops",
+  "internal-adapted",
+  "internal-unmarked",
+  "internal-raw",
+];
+const Adapted = host("div");
+const marker = { "data-base-ui-swipe-ignore": true };
+
+function record(event, value) {
+  console.log("TOAST_IGNORE_IOS " + JSON.stringify({ time: Date.now(), event, value }));
+}
+
+function touch(mode, receiver, event) {
+  const { target, pageX, pageY } = event.nativeEvent;
+  const publicTarget = event.target;
+  record("touch", {
+    mode,
+    receiver,
+    target,
+    pageX,
+    pageY,
+    publicTargetTag:
+      typeof publicTarget === "object" && publicTarget
+        ? findNodeHandle(publicTarget)
+        : publicTarget,
+    publicTargetType: publicTarget?.nodeType ?? null,
+    currentTargetTag:
+      typeof event.currentTarget === "object" && event.currentTarget
+        ? findNodeHandle(event.currentTarget)
+        : event.currentTarget,
+  });
+}
+
+function Hit({ mode }) {
+  return (
+    <View
+      collapsable={false}
+      testID="hit-leaf"
+      style={styles.hit}
+      onTouchStart={(event) => touch(mode, "leaf", event)}
+    >
+      <Text style={styles.caption}>Swipe target</Text>
+    </View>
+  );
+}
+
+function Tile({ mode, Component = View, onTouchStart, ...props }) {
+  return (
+    <Component
+      {...props}
+      testID="tile"
+      collapsable={false}
+      style={styles.tile}
+      onTouchStart={(event) => {
+        touch(mode, "tile", event);
+        onTouchStart?.(event);
+      }}
+    >
+      <Hit mode={mode} />
+    </Component>
+  );
+}
+
+function ForwardingTile(props) {
+  return <Tile {...props} />;
+}
+
+function OpaqueTile({ mode }) {
+  return <Tile mode={mode} />;
+}
+
+function InternallyMarkedTile({ mode }) {
+  const raw = mode === "internal-raw";
+  return (
+    <Tile
+      mode={mode}
+      Component={raw ? View : Adapted}
+      {...(mode !== "internal-unmarked" && marker)}
+    />
+  );
+}
+
+function renderTrialTarget(mode) {
+  const declaredTouch = (event) => touch(mode, "declared-callback", event);
+  if (mode === "declared-opaque-child") {
+    return (
+      <View {...marker} collapsable={false} testID="declared-ancestor" onTouchStart={declaredTouch}>
+        <OpaqueTile mode={mode} />
+      </View>
+    );
+  }
+  if (mode === "custom-forwards" || mode === "custom-drops") {
+    const Custom = mode === "custom-forwards" ? ForwardingTile : OpaqueTile;
+    return <Custom mode={mode} {...marker} onTouchStart={declaredTouch} />;
+  }
+  if (mode.startsWith("internal-")) return <InternallyMarkedTile mode={mode} />;
+  return (
+    <View
+      {...(mode === "declared" && marker)}
+      collapsable={false}
+      testID="declared-ancestor"
+      onTouchStart={declaredTouch}
+    >
+      <Tile mode={mode} />
+    </View>
+  );
+}
+
+function StateWitness({ mode, swiping, direction, transition }) {
+  React.useLayoutEffect(() => {
+    record("state", { mode, swiping, direction, transition });
+  }, [mode, swiping, direction, transition]);
+  return null;
+}
+
+function Trial({ mode }) {
+  const { add, toasts } = Toast.useToastManager();
+  React.useEffect(() => {
+    add({
+      id: mode,
+      title: "Swipe target",
+      timeout: 0,
+      onClose: () => record("close", { mode }),
+      onRemove: () => record("remove", { mode }),
+    });
+  }, [add, mode]);
+  return (
+    <Toast.Viewport testID="viewport" style={styles.viewport}>
+      {toasts.map((toast) => (
+        <Toast.Root
+          key={toast.id}
+          toast={toast}
+          testID="toast-root"
+          accessibilityLabel="Audit toast"
+          swipeDirection="up"
+          style={styles.root}
+          onTouchStart={(event) => touch(mode, "toast-root", event)}
+          render={(props, state) => (
+            <View {...props}>
+              <StateWitness
+                mode={mode}
+                swiping={state.swiping}
+                direction={state.swipeDirection}
+                transition={state.transitionStatus}
+              />
+              {props.children}
+            </View>
+          )}
+        >
+          {renderTrialTarget(mode)}
+        </Toast.Root>
+      ))}
+    </Toast.Viewport>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const mode = cases[index];
+  React.useEffect(() => {
+    record("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return (
+    <PortalHost style={styles.screen}>
+      <Text testID="mode" accessibilityLabel={mode} style={styles.mode}>
+        {mode}
+      </Text>
+      <Pressable
+        testID="next"
+        style={styles.next}
+        onPress={() => setIndex((i) => Math.min(i + 1, cases.length - 1))}
+      >
+        <Text>Next case</Text>
+      </Pressable>
+      <Toast.Provider key={mode}>
+        <Trial mode={mode} />
+      </Toast.Provider>
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  mode: { position: "absolute", left: 36, top: 92 },
+  next: { position: "absolute", left: 240, top: 82, padding: 10, backgroundColor: "#ddd" },
+  viewport: { position: "absolute", left: 36, top: 310, width: 210 },
+  root: { backgroundColor: "#b9d998", width: 210, padding: 12 },
+  tile: { width: 186, height: 64, backgroundColor: "#cdd9ed", padding: 8 },
+  hit: { width: 170, height: 48, padding: 10, backgroundColor: "#ede4c9" },
+  caption: { position: "absolute", left: 8, top: 4 },
+});

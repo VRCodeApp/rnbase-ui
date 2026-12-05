@@ -5,6 +5,7 @@ export default createModule(
   `"use client";
 import * as React from "react";
 import type { GestureResponderEvent, PointerEvent } from "react-native";
+import { closest } from "@base-ui/utils/shadowDom";
 import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
@@ -19,10 +20,6 @@ export function markToastControlEvent(event: SwipeStartEvent) {
   controlEvents.add(event.nativeEvent);
 }
 
-export function isToastControlEvent(event: SwipeStartEvent) {
-  return controlEvents.has(event.nativeEvent);
-}
-
 type SwipeIgnoreProps = {
   children?: React.ReactNode;
   "data-base-ui-swipe-ignore"?: unknown;
@@ -30,6 +27,15 @@ type SwipeIgnoreProps = {
   onTouchStart?: (event: GestureResponderEvent) => void;
   onPointerDown?: (event: PointerEvent) => void;
 };
+
+export function isToastSwipeIgnored(event: SwipeStartEvent, root: HTMLDivElement | null) {
+  if (controlEvents.has(event.nativeEvent)) return true;
+  if (!root || !event.target || typeof event.target !== "object") return false;
+  // An adapted host can publish the marker inside an opaque render override.
+  const target = event.target as unknown as HTMLDivElement;
+  const ignored = closest(target, "[data-base-ui-swipe-ignore]");
+  return ignored !== null && (ignored === root || root.contains?.(ignored) === true);
+}
 
 // A native target cannot expose arbitrary data props. Mark the same bubbled
 // event at a declared descendant that forwards its native event props.

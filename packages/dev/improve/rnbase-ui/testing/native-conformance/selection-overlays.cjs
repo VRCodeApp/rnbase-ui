@@ -2804,7 +2804,7 @@ const toastFocusCoverage = {
     "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe":
       "The renderer verifies responder slop, dominant-axis filtering, active ownership, and reset. An iOS ScrollView replay moved horizontally with the toast retained, then dismissed it on an upward swipe. The DOM touchmove.defaultPrevented assertion and Android scroll routing remain distinct.",
     "<Toast.Root /> › swipe behavior › does not start swiping from elements with the data-base-ui-swipe-ignore attribute":
-      "A declared native ancestor opts its descendants out of the swipe while preserving its touch callback and the neighboring unmarked swipe. Descendants rendered inside a custom component require the component to forward the handler.",
+      "On iPhone Fabric the declared ancestor, forwarding override and opaque adapted host each suppressed a swipe on a measured leaf while preserving touch delivery. The same-position unmarked control moved and closed. An opaque stock View with an internal marker requires a declared ancestor or a forwarded handler. The browser attribute query and physical mouse or pen delivery remain outside this replay.",
     "<Toast.Root /> › swipe behavior › does not start swiping from elements with the legacy data-swipe-ignore attribute":
       "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },

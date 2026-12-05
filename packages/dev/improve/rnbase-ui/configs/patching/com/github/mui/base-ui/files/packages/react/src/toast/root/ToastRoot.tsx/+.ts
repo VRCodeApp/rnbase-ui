@@ -52,7 +52,7 @@ import { useToastProviderContext } from "../provider/ToastProviderContext";`,
 
 import {
   ToastNativeLabelsContext,
-  isToastControlEvent,
+  isToastSwipeIgnored,
   protectToastSwipeTargets,
   updateToastHostFocus,
   useToastFocusHost,
@@ -243,10 +243,16 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           updateToastHostFocus(store, focusHost.current, false);
         },
         onTouchStart(event: GestureResponderEvent) {
-          swipe.startTouch((event.nativeEvent.touches?.length ?? 1) > 1 || isToastControlEvent(event));
+          swipe.startTouch(
+            (event.nativeEvent.touches?.length ?? 1) > 1 ||
+              isToastSwipeIgnored(event, focusHost.current),
+          );
         },
         onPointerDown(event: PointerEvent) {
-          swipe.startPointer(event, isNativeEventPrevented(event) || isToastControlEvent(event));
+          swipe.startPointer(
+            event,
+            isNativeEventPrevented(event) || isToastSwipeIgnored(event, focusHost.current),
+          );
         },
         onPointerMove: swipe.movePointer,
         onPointerUp: swipe.releasePointer,
