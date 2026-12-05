@@ -98,14 +98,13 @@ describe("<Drawer.Popup />", () => {
     const field = screen.getByLabelText("Field");
     await fireEvent(field, "focus", { nativeEvent: {} });
     const down = await nativeBubble(field, "onKeyDown", {
-      key: "ArrowDown",
       nativeEvent: { key: "ArrowDown" },
     });
     expect(fieldKey).toHaveBeenCalledTimes(1);
     expect(down.defaultPrevented).toBe(false);
     expect(parentKey).not.toHaveBeenCalled();
 
-    await nativeBubble(field, "onKeyDown", { key: "a", nativeEvent: { key: "a" } });
+    await nativeBubble(field, "onKeyDown", { nativeEvent: { key: "a" } });
     expect(fieldKey).toHaveBeenCalledTimes(2);
     expect(parentKey).toHaveBeenCalledTimes(1);
   });

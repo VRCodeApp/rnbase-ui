@@ -393,7 +393,7 @@ if (opening) {
         "aria-labelledby": titleId,
         "aria-describedby": descriptionId,
         onKeyDown(event: React.KeyboardEvent) {
-          if (COMPOSITE_KEYS.has(event.key)) {
+          if (COMPOSITE_KEYS.has(event.key ?? event.nativeEvent.key)) {
             event.stopPropagation();
           }
         },

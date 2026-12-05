@@ -1492,6 +1492,11 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  ...(process.env.RNBASE_DRAWER_POPUP_KEY_EXCHANGE && {
+    "drawer-popup-key-window.native.test.tsx": {
+      "<Drawer.Popup /> › stops composite navigation keys from escaping the popup": 1,
+    },
+  }),
   "navigation-menu-exit.native.test.tsx": {
     "native NavigationMenu exit › finishes automatically after a canceled exit and a subsequent controlled close": 1,
     "native NavigationMenu exit › honors a controlled close request's manual hold after the native animation finishes": 1,
@@ -2330,9 +2335,31 @@ behaviorResiduals.push(
   })),
   {
     file: "src/drawer/popup/DrawerPopup.test.tsx",
+    line: 97,
+    title: "<Drawer.Popup /> › defaults initial focus to the popup element",
+    remaining:
+      "The stock API 35 View.performClick opens the public nonmodal Drawer in both profiles. The stock editor and popup stay visible, and the Window has no input-focused View after four frames. The ordinary test still observes the default popup focus request. A matching native input focus assertion and other opening origins remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "failed",
+      nativeFile: "popup-initial-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/drawer-popup-focus.md",
+      scene: "drawer-default",
+    },
+  },
+  {
+    file: "src/drawer/popup/DrawerPopup.test.tsx",
+    line: 145,
     title: "<Drawer.Popup /> › stops composite navigation keys from escaping the popup",
     remaining:
-      "Native replays the key event through the mounted field and popup and verifies propagation while preserving default handling. Physical hardware-key delivery to the focused field remains to verify on-device.",
+      "With generic native key delivery enabled, stock API 35 ArrowDown reaches the focused ReactEditText and stops at the public Drawer Popup, while a reaches the outer callback. Both profiles insert a and preserve editor focus. The generic-off profile emits neither key to Fabric and supplies no propagation assertion. Installed native delivery remains separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "drawer-popup-key-window.native.test.tsx",
+      receipt: "android-focus-scope/drawer-popup-focus.md",
+      scene: "drawer-popup-145",
+    },
   },
   {
     file: "src/drawer/swipe-area/DrawerSwipeArea.test.tsx",

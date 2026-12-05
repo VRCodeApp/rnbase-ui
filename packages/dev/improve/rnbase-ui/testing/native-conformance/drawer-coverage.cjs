@@ -643,6 +643,7 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     [androidRetryTitle]:
       "The Android keyboard-event branch reissues one nonanimated command for a stationary scroller within four frames. The Android OS cancel/reveal race and browser viewport remain unverified.",
   };
+  const triggerFocusTitle = "leaves focus on the trigger when initial focus is disabled";
   const nestPopupResiduals = {
     "keeps a fixed height applied while a nested drawer closes":
       "At the first commit without the child, the native parent publishes its independent measured height and keeps the corresponding snap translation while the exit is retained. The browser inline height animation and OS layout delivery remain open.",
@@ -654,8 +655,8 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       "The public native backdrop receives the border-inclusive measured child height. Actual Yoga layout and the browser's separate offsetHeight and scrollHeight are outside this renderer.",
     "clears parent nested drawer state when a nested drawer starts closing before unmount":
       "Native asserts the ending state, clears parent ownership and completes the caller-owned exit. The pinned CSS animation timing is browser-specific.",
-    "leaves focus on the trigger when initial focus is disabled":
-      "The packed fixture asserts that opening schedules no imperatively focused popup or accessibility focus request. Actual focus retention on hardware remains a device check.",
+    [triggerFocusTitle]:
+      "Both stock API 35 mouse hits reach the nonmodal Drawer trigger. The trigger opens the visible popup once and keeps the same native focus identity across the opening commit and four frames with zero popup focus commands, in both key profiles. Installed React Native delivery and browser click timing remain separate.",
   };
   const gestureTargetResiduals = {
     "allows clicks on non-interactive elements without data-base-ui-swipe-ignore":
@@ -852,6 +853,16 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
       file: `src/${popup}`,
       title: `<Drawer.Popup /> › ${title}`,
       remaining,
+      ...(title === triggerFocusTitle && {
+        line: 124,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "popup-initial-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/drawer-popup-focus.md",
+          scene: "drawer-false",
+        },
+      }),
     })),
     {
       file: `src/${popup}`,

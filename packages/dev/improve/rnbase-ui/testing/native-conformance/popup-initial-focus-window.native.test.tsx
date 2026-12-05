@@ -69,6 +69,13 @@ const sharedCases = families.flatMap((family) => {
 });
 const drawerCases = [
   {
+    id: "drawer-default",
+    family: "drawer",
+    variant: "default",
+    line: 97,
+    title: "<Drawer.Popup /> › leaves the Window unfocused after a scripted default opening",
+  },
+  {
     id: "drawer-false",
     family: "drawer",
     variant: "false",
@@ -212,14 +219,19 @@ function Fixture({
           </Popover.Root>
         ) : family === "drawer" ? (
           <Drawer.Root modal={false} onOpenChange={onOuterOpenChange}>
+            {variant === "default" && (
+              <TextInput testID="outside-before" showSoftInputOnFocus={false} />
+            )}
             <Drawer.Trigger testID="trigger">
               <Text>Open</Text>
             </Drawer.Trigger>
             <Drawer.Portal>
               <Drawer.Viewport>
                 <Drawer.Popup testID="popup" initialFocus={initialFocus}>
-                  <Text>Drawer</Text>
-                  <TextInput testID="inside-2" ref={second} showSoftInputOnFocus={false} />
+                  {variant !== "default" && <Text>Drawer</Text>}
+                  {variant !== "false" && (
+                    <TextInput testID="inside-2" ref={second} showSoftInputOnFocus={false} />
+                  )}
                 </Drawer.Popup>
               </Drawer.Viewport>
             </Drawer.Portal>
@@ -240,7 +252,7 @@ function Fixture({
             </Dialog.Portal>
           </Dialog.Root>
         )}
-        <TextInput testID="outside-target" showSoftInputOnFocus={false} />
+        {family !== "drawer" && <TextInput testID="outside-target" showSoftInputOnFocus={false} />}
       </PortalHost>
     </View>
   );
@@ -263,6 +275,10 @@ type Frame = {
   focus: number;
   focusClass: string | null;
   genericKeys: boolean;
+  imperativeFocus?: boolean;
+  imperativeEvents?: boolean;
+  focusIdentity?: number;
+  windowFocused?: boolean;
   targetEnabled?: boolean;
   targetShown?: boolean;
   hit?: number;
@@ -334,7 +350,7 @@ afterEach(async () => {
     });
   }
 
-  write(id + "-plan", { initialFocusReplay: true });
+  write(id + "-plan", { initialFocusReplay: true, tracePopupFocus: family === "drawer" });
   await React.act(async () =>
     fabric.renderer.render(
       <Fixture
@@ -402,10 +418,16 @@ afterEach(async () => {
       focus: name(frame.focus),
       focusClass: frame.focusClass,
       genericKeys: frame.genericKeys,
+      ...(family === "drawer" && {
+        imperativeFocus: frame.imperativeFocus,
+        imperativeEvents: frame.imperativeEvents,
+        focusIdentity: frame.focusIdentity,
+        windowFocused: frame.windowFocused,
+      }),
       popup: Boolean(find("popup")),
       closeShown: frame.closeShown,
       touchMode: frame.touchMode,
-      ...(variant === "trigger-traversal" && target === "trigger"
+      ...((variant === "trigger-traversal" || family === "drawer") && target === "trigger"
         ? { targetEnabled: frame.targetEnabled, targetShown: frame.targetShown, hit: frame.hit }
         : {}),
       visible: frame.visibleTags.map(name),
@@ -487,6 +509,27 @@ afterEach(async () => {
         [true, "trigger-press"],
       ]);
     }
+    expect(trace.flatMap(({ rejectedCommands }) => rejectedCommands)).toEqual([]);
+    return;
+  }
+  if (family === "drawer" && variant === "default") {
+    await record("mounted before scripted click");
+    const clicked = await record("stock programmatic click", "view-click", "trigger");
+    expect(clicked.events).toContainEqual(
+      expect.objectContaining({ target: "trigger", type: "topClick" }),
+    );
+    expect(clicked.popup).toBe(true);
+    const mounted = await record("opening commit before animation frames");
+    expect(mounted.closeShown).toBe(true);
+    expect(mounted.visible).toContain("inside-2");
+    const settled = (await settle("opening")).at(-1)!;
+    expect(settled.focus).toBe(-1);
+    expect(settled.focusClass).toBeNull();
+    expect(settled.windowFocused).toBe(true);
+    expect(trace.flatMap(({ commands }) => commands)).toEqual([]);
+    expect(outerOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+      [true, "trigger-press"],
+    ]);
     expect(trace.flatMap(({ rejectedCommands }) => rejectedCommands)).toEqual([]);
     return;
   }
@@ -599,12 +642,23 @@ afterEach(async () => {
     expect(opening.flatMap(({ commands }) => commands)).toEqual([]);
   }
   if (family === "drawer") {
+    const trigger = find("trigger")!;
+    expect(down).toMatchObject({ hit: trigger.tag, targetShown: true, targetEnabled: true });
+    expect(up).toMatchObject({ hit: trigger.tag, targetShown: true, targetEnabled: true });
     expect(mounted.focus).toBe("trigger");
     expect(outerOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
       [true, "trigger-press"],
     ]);
     if (variant === "false") {
+      expect(find("popup")?.props).toMatchObject({ role: "dialog" });
+      expect(up.focusIdentity).toBe(mounted.focusIdentity);
       expect(opening.map(({ focus }) => focus)).toEqual(Array(4).fill("trigger"));
+      expect(
+        [mounted, ...opening].map(({ focusIdentity, windowFocused }) => ({
+          focusIdentity,
+          windowFocused,
+        })),
+      ).toEqual(Array(5).fill({ focusIdentity: up.focusIdentity, windowFocused: true }));
     }
   }
   if (variant === "button-first") expect(settled.focus).toBe("button");

@@ -10,8 +10,19 @@ from pathlib import Path
 
 POPUPS = "utils/popups/"
 FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
+DRAWER = "drawer/popup/DrawerPopup.native.js"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
+    "drawer-ignore-initial-false": (
+        DRAWER,
+        r"initialFocus: initialFocus \?\? popupRef,",
+        "initialFocus: initialFocus === false ? popupRef : initialFocus ?? popupRef,",
+    ),
+    "drawer-let-navigation-bubble": (
+        DRAWER,
+        r"COMPOSITE_KEYS\.has\(event\.key \?\? event\.nativeEvent\.key\)",
+        "COMPOSITE_KEYS.has(event.key)",
+    ),
     "ignore-checked-radio": (
         POPUPS + "focus/NativeOverlayFocusContext.native.js",
         r"if \(group && selectedGroups\.has\(group\)\)",
