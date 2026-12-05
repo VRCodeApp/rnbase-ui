@@ -22,6 +22,14 @@ Each control archive changes one generated module and runs the full exchange aga
 
 The neighboring exchanges passed all 40 popup final-focus cases and six Menu-to-Dialog cases. The packed renderer's original shared-focus suite passed all 26 cases. The original 166-case comparison passed 165 cases on the repaired archive and 164 on the baseline archive. The subsequent integration traced both Popover failures to the renderer fixture and replayed both cases together. [Original observations](popup-initial-focus-observations.json) · [Integration replay](focus-choice-integration.md)
 
+## Default Android keyboard and focus settings
+
+At `da450c3c` the default Android settings passed 21 of the 24 upstream initial-focus cases and all 21 neighboring controls. All 45 passed with generic keyboard events and imperative focus enabled. Both configurations selected the first eligible editor for an omitted prop or callback returning true or null, selected the second editor for an explicit ref or returned element, kept the trigger focused for false, and called the callback once across mouse opening and closing. Restricting initial focus discovery to registered hosts failed the nine first-editor cases. The 18 explicit-target, focus-preservation and related checks in that control run passed.
+
+The three default-setting failures were the interaction-type case at helper line 144 in modal Dialog, nonmodal Dialog and Popover. The first mouse opening kept focus on Open, but Escape on that trigger left Close visible. The failed sequences remain partial. [Original assertion](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/popupFocusPropsTests.tsx#L144)
+
+Add `-PpopupFocusDefaultFlags=true` to the Gradle command below to run the default keyboard and focus configuration. The Activity enables RN pointer dispatch for mouse input in both runs.
+
 ## Reproduce
 
 Build and pack React and Utils as in the [isolated package staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `fixture` to the native-conformance directory, `app` to the staged consumer, and `exchange` to a new directory. Use the same React archive for the renderer and Gradle with the [API 35 JVM dependencies](README.md). Start the renderer while Gradle prepares the Activity.

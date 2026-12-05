@@ -143,6 +143,7 @@ test {
         systemProperty 'rnbase.filterListFocusExchange', file(providers.gradleProperty('filterListFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    systemProperty 'rnbase.popupFocusDefaultFlags', providers.gradleProperty('popupFocusDefaultFlags').getOrElse('false')
     if (providers.gradleProperty('popupFinalFocusExchange').isPresent()) {
         systemProperty 'rnbase.popupFinalFocusExchange', file(providers.gradleProperty('popupFinalFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }

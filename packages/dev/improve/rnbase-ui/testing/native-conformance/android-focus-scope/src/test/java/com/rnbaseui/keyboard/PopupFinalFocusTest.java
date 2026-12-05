@@ -70,7 +70,7 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void applyPublicPopupFocusCommandsInTheActivity() throws Exception {
-    runExchange("rnbase.popupFinalFocusExchange", true);
+    runExchange("rnbase.popupFinalFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
   @Test public void dispatchFilterListFocusInTheActivity() throws Exception {
@@ -78,7 +78,7 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchPopupInitialFocusInputInTheActivity() throws Exception {
-    runExchange("rnbase.popupInitialFocusExchange", true);
+    runExchange("rnbase.popupInitialFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {

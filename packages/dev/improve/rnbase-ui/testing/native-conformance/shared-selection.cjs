@@ -410,97 +410,53 @@ for (const [file, fixtureTitle] of focusInvocations) {
       ...registration,
       nativeFile: "shared-focus-default.native.test.tsx",
     };
-    const initialFocusTransport =
-      " Installed Android Fabric input and frame transport remain open. See android-focus-scope/popup-initial-focus.md.";
-    for (const [title, mounted] of [
-      [
-        "focuses the element of a ref",
-        "The API 35 window focuses the second stock TextInput on the first opening frame.",
-      ],
-      [
-        "does not move focus when `false`",
-        "The API 35 window retains mouse focus on the stock trigger through the opening frames.",
-      ],
-      [
-        "is not called again when the popup closes",
-        "The API 35 window focuses the second stock TextInput and returns to the trigger after a mouse Close with one initial-focus callback total.",
-      ],
-      [
-        "passes the interaction type to a function, and does nothing when it returns undefined",
-        "The API 35 window delivers mouse, Enter, Escape and touch. The callback records mouse, keyboard and touch. The trigger keeps mouse focus and Enter moves focus to the second stock TextInput.",
-      ],
-      [
-        "focuses the first focusable element by default",
-        "The API 35 window focuses the first stock TextInput on the third opening frame.",
-      ],
-    ]) {
-      addCases(
-        { ...initialFocus, remaining: mounted + initialFocusTransport },
-        "prop: initialFocus",
-        [title],
-      );
-    }
+    addCases(initialFocus, "prop: initialFocus", [
+      "focuses the first focusable element by default",
+      "focuses the element of a ref",
+      "does not move focus when `false`",
+      "is not called again when the popup closes",
+    ]);
     addCases(
-      {
-        ...initialFocus,
-        nativeParameterNames: ["an element", "true", "null"],
-        remaining:
-          "The API 35 window focuses the explicit stock TextInput on the first frame or the first stock TextInput on the third frame for true and null. Each callback runs once." +
-          initialFocusTransport,
-      },
+      { ...initialFocus, nativeParameterNames: ["an element", "true", "null"] },
       "prop: initialFocus",
       ["focuses the right element when a function returns $name"],
       3,
     );
+    addCases(
+      {
+        ...initialFocus,
+        remaining:
+          "With Android generic keys enabled, the callback receives mouse, keyboard and touch, and the second editor gains focus on keyboard opening. With default key and focus flags, Escape from the focused trigger leaves the popup open. See android-focus-scope/popup-initial-focus.md.",
+      },
+      "prop: initialFocus",
+      ["passes the interaction type to a function, and does nothing when it returns undefined"],
+    );
   }
-  addCases(registration, "prop: finalFocus", ["focuses the element of a ref"]);
-  const focusTransport =
-    " Installed Android Fabric delivery and iOS focus remain open. See android-focus-scope/popup-final-focus.md.";
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The packed public popup returns input focus to the trigger after a stock mouse close in the API 35 Activity." +
-        focusTransport,
-    },
-    "prop: finalFocus",
-    ["focuses the trigger by default"],
-  );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The API 35 Activity supplies the mouse and Escape events. The callback records mouse then keyboard exactly once each, and the Activity focuses the trigger then the outside editor." +
-        focusTransport,
-    },
-    "prop: finalFocus",
-    ["passes the close type to a function"],
-  );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The API 35 Activity has no trigger focus after dismissal. The packed popup issues no return-focus command." +
-        (file.includes("/select/")
-          ? " The stock item remains attached in a hidden ancestor."
-          : " The close control is removed. The body-focus assertion remains browser coverage.") +
-        focusTransport,
-    },
-    "prop: finalFocus",
-    ["does not move focus when `false`"],
-  );
+  addCases(registration, "prop: finalFocus", [
+    "focuses the element of a ref",
+    "focuses the trigger by default",
+    "passes the close type to a function",
+  ]);
   addCases(
     {
       ...registration,
       nativeParameter: "name",
       nativeParameterNames: ["an element", "true", "null"],
-      remaining:
-        "The callback runs once per row. The API 35 Activity focuses the outside editor for the element result and the trigger for true and null." +
-        focusTransport,
     },
     "prop: finalFocus",
     ["focuses the right element when a function returns $name"],
     3,
+  );
+  addCases(
+    file.includes("/select/")
+      ? registration
+      : {
+          ...registration,
+          remaining:
+            "After the focused close control unmounts, the stock Android window sends no return-focus command and the trigger stays unfocused. The original also asserts focus on document.body. See android-focus-scope/popup-final-focus.md.",
+        },
+    "prop: finalFocus",
+    ["does not move focus when `false`"],
   );
 }
 
