@@ -7,12 +7,107 @@ import { useListNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/n
 import { gridNavigation } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/gridNavigation.js";
 import { nativePopupItemMetadata } from "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/nativePopupItemMetadata.native.js";
 import { host } from "../../../../../../npm/@rnbase-ui/react/dist/native/rn-host.native.js";
-import { NativeHardwarePopup } from "../../../../../../npm/@rnbase-ui/react/dist/native/internals/NativeHardwareKeyScope.native.js";
+import {
+  NativeHardwarePopup,
+  NativePopupViewFocusContext,
+  NativeToastKeyboardHost,
+} from "../../../../../../npm/@rnbase-ui/react/dist/native/internals/NativeHardwareKeyScope.native.js";
 import { nativeKeyboardEvent } from "../../../../../../npm/@rnbase-ui/react/dist/native/internals/nativeKeyboardEvent.native.js";
 import { createPrivateListStore } from "#private-list-store";
 
 const NavigationButton = host("button");
 const defaultLabels = ["one", "two", "three"];
+
+export function MouseNavigationFixture({ stockOnly, ...props }) {
+  const navigation = <MouseNavigation {...props} />;
+  return stockOnly ? (
+    navigation
+  ) : (
+    <NativeToastKeyboardHost toastShortcutsEnabled={false}>{navigation}</NativeToastKeyboardHost>
+  );
+}
+
+function MouseNavigation({ clipped, onNavigate, onOpening, ...options }) {
+  const [store] = React.useState(() => createPrivateListStore(false));
+  const [activeIndex, setActiveIndex] = React.useState(null);
+  const open = store.useState("open");
+  const listRef = React.useRef([]);
+  const floating = React.useRef(null);
+  const focusPopupView = React.useContext(NativePopupViewFocusContext);
+  const click = useClick(store);
+  const navigation = useListNavigation(store, {
+    ...options,
+    activeIndex,
+    listRef,
+    focusItemFallback: focusPopupView ?? undefined,
+    focusOnPointerLeave: () => {
+      const popup = floating.current;
+      if (popup && !focusPopupView?.(popup)) popup.focus();
+    },
+    onNavigate(index, event) {
+      setActiveIndex(index);
+      onNavigate(index, event);
+    },
+  });
+  React.useLayoutEffect(() => {
+    if (open) onOpening(store.context.openEvent);
+  }, [onOpening, open, store]);
+
+  return (
+    <>
+      <View
+        {...navigation.reference}
+        {...click.reference}
+        testID="reference"
+        focusable
+        style={{ position: "absolute", left: 36, top: 26, width: 124, height: 40 }}
+      />
+      <View
+        collapsable={false}
+        testID="outside"
+        style={{ position: "absolute", left: 260, top: 210, width: 90, height: 40 }}
+      />
+      {open && (
+        <View
+          {...navigation.floating}
+          ref={floating}
+          testID="floating"
+          focusable
+          style={{
+            position: "absolute",
+            left: 36,
+            top: 100,
+            width: 132,
+            height: clipped ? 40 : 106,
+            overflow: clipped ? "hidden" : "visible",
+          }}
+        >
+          {defaultLabels.map((label, index) => (
+            <View
+              {...navigation.item}
+              key={label}
+              testID={`item-${index}`}
+              focusable
+              ref={(node) => {
+                listRef.current[index] = node;
+              }}
+              accessibilityState={{ selected: activeIndex === index }}
+              style={{ position: "absolute", left: 0, top: 28 * index, width: 132, height: 28 }}
+            >
+              {index === 1 && (
+                <View
+                  testID="item-child"
+                  collapsable={false}
+                  style={{ position: "absolute", left: 8, top: 3, width: 68, height: 18 }}
+                />
+              )}
+            </View>
+          ))}
+        </View>
+      )}
+    </>
+  );
+}
 
 export function registerFocusRequest(host, id, onFocusRequest) {
   const original = Object.getOwnPropertyDescriptor(host, "focus");

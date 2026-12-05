@@ -210,6 +210,10 @@ const initialize = useStableCallback(() => {
     const event = lastOpenKey.current;
     const openEvent = store.context.openEvent;
     const eventType = openEvent?.type;
+    const openPointer = openEvent as Partial<PointerEvent> | undefined;
+    // Fabric's stock mouse click has pointer fields on nativeEvent without a DOM event type.
+    const mouseRelease = openPointer?.pointerType === "mouse" &&
+      openPointer.button === 0 && openPointer.buttons === 0;
     const keyboard = event != null || eventType === "keydown" || eventType === "keyup";
     const hasItems = navigateUnmounted
       ? listRef.current.length > 0
@@ -239,7 +243,7 @@ const initialize = useStableCallback(() => {
         // Keyboard navigation and a menu's native focus scheduler have their own timing.
         if (focusOnOpen === true && !virtual && !nativeInitialItem && !keyboard &&
             openEvent && !isNativeKeyboardActivation(openEvent) &&
-            (eventType === "click" || "changedTouches" in openEvent)) {
+            (eventType === "click" || mouseRelease || "changedTouches" in openEvent)) {
           pendingInitialFocus.current = { index };
         }
         navigate(index, event ?? undefined);
@@ -285,16 +289,22 @@ React.useLayoutEffect(() => {
       focusListItem(item);
       return undefined;
     }
-    pending.frame = requestAnimationFrame(() => {
+    function focusPendingItem() {
       if (pendingInitialFocus.current !== pending) return;
+      if (focusItemOnHover && pendingMouseLeave.current != null) {
+        // The same frame may still determine whether Android left the list or entered another row.
+        pending.frame = requestAnimationFrame(focusPendingItem);
+        return;
+      }
       pendingInitialFocus.current = null;
       if (store.select("open") && item && item.isConnected !== false &&
           listRef.current[activeIndex] === item) {
         focusListItem(item);
       }
-    });
+    }
+    pending.frame = requestAnimationFrame(focusPendingItem);
     return cancelInitialFocus;
-  }, [activeIndex, cancelInitialFocus, enabled, focusListItem, listRef, open, store, virtual]);`,
+  }, [activeIndex, cancelInitialFocus, enabled, focusItemOnHover, focusListItem, listRef, open, store, virtual]);`,
         );
         body.remove(
           "const anchorElement",

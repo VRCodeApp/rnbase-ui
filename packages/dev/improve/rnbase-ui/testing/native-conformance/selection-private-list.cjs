@@ -1,3 +1,5 @@
+const mouseWindow = require("#private-list-mouse-observations");
+
 const separatorFile = "utils/listbox-separator/ListboxSeparator.test.tsx";
 const typeaheadFile = "utils/popups/interactions/useTypeahead.test.tsx";
 const navigationFile = "utils/popups/interactions/useListNavigation.test.tsx";
@@ -206,14 +208,6 @@ const navigationResiduals = new Map(
       focusRequests +
         " Native has no CSS visibility property. The fixture registers a hidden but laid-out host.",
     ],
-    [
-      "prop: focusItemOnHover › cancels pending item focus when the pointer leaves before focus lands",
-      "A real native responder press selects the mounted item before the hook's deferred focus command. Mouse leave to a separate host clears selection, navigates to null and cancels the command without focusing the item or popup. The renderer also drains stale callbacks. Browser activeElement and physical pointer and focus delivery remain separate.",
-    ],
-    [
-      "prop: focusItemOnHover › clears the active item when the pointer leaves a clipped container while still within the item bounds",
-      "Checks the native pointer-leave payload, selected state, and null navigation callback. Actual clipped-container hit testing and native focus ownership require a device.",
-    ],
     ["focus management in nested lists", nestedFocus],
     ["keyboard navigation in nested menus lists", nestedFocus],
     ["keyboard navigation in nested menus with different orientation", nestedFocus],
@@ -257,6 +251,41 @@ navigationResiduals.set(
   scrollTitle,
   "Checks the public native Select's scrollTo command on open for the selected first item outside the supplied native viewport. The actual ScrollView position and frame timing require a device.",
 );
+
+const mouseResiduals = {
+  606: "Stock Android releases a primary mouse click on the reference. Row zero selects before the frame and takes Android focus on the next frame through the shipped popup focus bridge.",
+  614: "The same primary click leaves the active index empty and sends no navigation. The mounted window never focuses row zero through either frame.",
+  746: "A stock mouse leave reaches row zero before its deferred focus command. The first frame clears the active index and calls onNavigate(null). No focus command or native focus reaches the row or popup.",
+  801: "The real hit targets a nested View while the item is currentTarget. Row one selects, navigates and takes Android focus. Moving to bare popup space defers the clear and then focuses the popup.",
+  813: "A selected index of one leaves the active index empty before hover. Stock mouse movement over the child targets its owning row for navigation, active index and native focus.",
+  825: "The matched mouse enter and move reach the same physical child with hover focus disabled. No navigation, active row or native item focus follows.",
+  835: "The stock mounted Android View clips row one. Moving across the clip emits a leave even though the point is inside the row frame. The deferred callback clears navigation and focus returns to the popup.",
+};
+for (const [scene, { title, status }] of Object.entries(mouseWindow.upstream.mapped)) {
+  const native = mouseResiduals[scene];
+  if (
+    !native ||
+    !listNavigationTitles.includes(title) ||
+    status !== "passed" ||
+    mouseWindow.withFocusBridge[scene]?.status !== "passed"
+  ) {
+    throw new Error(`Missing private list mouse observations at line ${scene}`);
+  }
+  navigationResiduals.delete(title);
+  behaviorResiduals.push({
+    file: `src/${navigationFile}`,
+    title,
+    line: Number(scene),
+    remaining: `${native} Raw stock View commands leave the window unfocused in this touch-mode sequence. Browser event scheduling and installed-device delivery remain open.`,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status,
+      nativeFile: mouseWindow.fixture,
+      receipt: "android-focus-scope/private-list-mouse-observations.json",
+      scene,
+    },
+  });
+}
 for (const [title, remaining] of navigationResiduals) {
   behaviorResiduals.push({ file: `src/${navigationFile}`, title, remaining });
 }

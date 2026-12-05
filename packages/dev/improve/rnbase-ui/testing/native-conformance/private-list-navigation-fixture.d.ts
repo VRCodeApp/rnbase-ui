@@ -33,6 +33,15 @@ export interface NavigationFixtureProps {
 
 export function NavigationFixture(props: NavigationFixtureProps): JSX.Element;
 
+export function MouseNavigationFixture(
+  props: Pick<NavigationFixtureProps, "focusItemOnOpen" | "focusItemOnHover" | "selectedIndex"> & {
+    clipped?: boolean;
+    stockOnly: boolean;
+    onNavigate: (index: number | null, event?: SyntheticEvent) => void;
+    onOpening: (event: unknown) => void;
+  },
+): JSX.Element;
+
 export function WindowNavigationFixture(
   props: Omit<NavigationFixtureProps, "onNavigate" | "disabledIndices"> & {
     onNavigate?: (index: number | null, event?: SyntheticEvent) => void;

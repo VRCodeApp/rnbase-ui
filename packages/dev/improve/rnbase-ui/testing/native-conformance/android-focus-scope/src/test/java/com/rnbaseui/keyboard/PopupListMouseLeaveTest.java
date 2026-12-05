@@ -1,6 +1,7 @@
 package com.rnbaseui.keyboard;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
@@ -112,7 +113,13 @@ public class PopupListMouseLeaveTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       var projection = new PopupListScrollTest.Projection(context, root, true) {
         @Override void layout(View view, int left, int top, int width, int height) throws Exception {
-          String testId = previous.get(view.getId()).optString("testID");
+          JSONObject props = previous.get(view.getId());
+          if (id.startsWith("private-") && props.optString("position").equals("absolute")) {
+            left = props.optInt("left", 0);
+            top = props.optInt("top", 0);
+            width = props.optInt("width", width);
+          }
+          String testId = props.optString("testID");
           if ("popup".equals(testId)) height = 150;
           super.layout(view, left, top, width, height);
           if ("row-2".equals(testId)) {
@@ -124,6 +131,7 @@ public class PopupListMouseLeaveTest {
         }
       };
       KeyEvent held = null;
+      long mouseDownTime = 0;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
       for (int step = 0; ; step++) {
@@ -144,13 +152,22 @@ public class PopupListMouseLeaveTest {
             int x = name.equals("exit") ? root.getWidth() + 10 : action.getInt("x");
             int y = action.getInt("y");
             if (!name.equals("exit")) hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
-            var motion = mouse(name, x, y);
+            long now = SystemClock.uptimeMillis();
+            if (name.equals("down")) mouseDownTime = now;
+            long downTime = name.equals("up") && mouseDownTime != 0 ? mouseDownTime : now;
+            var motion = mouse(name, x, y, downTime, now);
             input.put("x", x).put("y", y).put("action", motion.getActionMasked())
-                .put("rootWidth", root.getWidth()).put("eventTime", motion.getEventTime());
+                .put("rootWidth", root.getWidth()).put("eventTime", motion.getEventTime())
+                .put("downTime", motion.getDownTime()).put("source", motion.getSource())
+                .put("tool", motion.getToolType(0)).put("buttons", motion.getButtonState());
             int[] origin = new int[2];
             root.getLocationInWindow(origin);
             motion.offsetLocation(origin[0], origin[1]);
             dispatch(window, motion);
+          }
+          case "focus" -> {
+            View target = root.findViewById(action.getInt("tag"));
+            assertTrue(target.requestFocus());
           }
           case "enter-down", "enter-up" -> {
             if (name.equals("enter-down")) {
@@ -164,9 +181,14 @@ public class PopupListMouseLeaveTest {
           default -> throw new AssertionError(action);
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
+        var hitPath = new JSONArray();
+        for (View view = root.findViewById(hit); view != null && view != root;
+            view = view.getParent() instanceof View parent ? parent : null) {
+          hitPath.put(view.getId());
+        }
         PopupListScrollTest.write(directory.resolve(prefix + "-result.json"),
             projection.result(hit, true, false).put("input", input).put("hoverIntercept", capturedHover[0])
-                .put("keyFocus", dispatchedKeyFocus[0]));
+                .put("keyFocus", dispatchedKeyFocus[0]).put("hitPath", hitPath));
       }
     }
   }
@@ -176,21 +198,20 @@ public class PopupListMouseLeaveTest {
     ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
   }
 
-  private static MotionEvent mouse(String name, int x, int y) {
+  private static MotionEvent mouse(String name, int x, int y, long downTime, long time) {
     var properties = new MotionEvent.PointerProperties();
     properties.id = 0;
     properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
     var coordinates = new MotionEvent.PointerCoords();
     coordinates.x = x;
     coordinates.y = y;
-    long time = SystemClock.uptimeMillis();
     int action = switch (name) {
       case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
       case "exit" -> MotionEvent.ACTION_HOVER_EXIT;
       case "down" -> MotionEvent.ACTION_DOWN;
       default -> MotionEvent.ACTION_UP;
     };
-    return MotionEvent.obtain(time, time, action, 1,
+    return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coordinates},
         0, name.equals("down") ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
         InputDevice.SOURCE_MOUSE, 0);

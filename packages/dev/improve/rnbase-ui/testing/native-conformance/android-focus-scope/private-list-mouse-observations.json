@@ -1,0 +1,3198 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/utils/popups/interactions/useListNavigation.test.tsx",
+    "blob": "50032c6b6f6a7b58f25dd5b9e528c01f367ee878",
+    "mapped": {
+      "606": {
+        "title": "useListNavigation \u203a prop: focusItemOnOpen \u203a focuses the first item on click when true",
+        "status": "passed"
+      },
+      "614": {
+        "title": "useListNavigation \u203a prop: focusItemOnOpen \u203a does not focus the first item on click when false",
+        "status": "passed"
+      },
+      "746": {
+        "title": "useListNavigation \u203a prop: focusItemOnHover \u203a cancels pending item focus when the pointer leaves before focus lands",
+        "status": "passed"
+      },
+      "801": {
+        "title": "useListNavigation \u203a prop: focusItemOnHover \u203a true - focuses item on hover and syncs the active index",
+        "status": "passed"
+      },
+      "813": {
+        "title": "useListNavigation \u203a prop: focusItemOnHover \u203a true - syncs an item on hover when activeIndex is null but selectedIndex matches",
+        "status": "passed"
+      },
+      "825": {
+        "title": "useListNavigation \u203a prop: focusItemOnHover \u203a false - does not focus item on hover and does not sync the active index",
+        "status": "passed"
+      },
+      "835": {
+        "title": "useListNavigation \u203a prop: focusItemOnHover \u203a clears the active item when the pointer leaves a clipped container while still within the item bounds",
+        "status": "passed"
+      }
+    }
+  },
+  "base": "33efef6f032d63f4bdfd75a51a2964e3f909f372",
+  "fixture": "private-list-mouse-window.native.test.tsx",
+  "platform": {
+    "sdk": 35,
+    "reactNative": "0.88.1",
+    "source": "SOURCE_MOUSE"
+  },
+  "archives": {
+    "base": {
+      "react": "b537af0ffa9e8587bc9011f5230e42f1eeebee7553ef368a6328d1c5f8cf296c",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "final": {
+      "react": "8edeec78988c7e9643651e6bd9d15835eedb05f47acc6e4322c1094228a2288d",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "click": {
+      "react": "472ce0c0074d61b76022f5a2b6f385e0a212644f9d2917421eb55bbfdf1f5d46",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "leave": {
+      "react": "e37399a655a41fbf4c8ba0862abd8460e041146e56430bbc9d19101cbd38ce6d",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "hover": {
+      "react": "69d708fbc1384e1a523240ffeae1d029aa75b6782fb9187fa4788854ace72234",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "withFocusBridge": {
+    "606": {
+      "title": "focuses the first item on click when true",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "first-frame": {
+          "focus": "item-0",
+          "activeIndex": 0,
+          "navigate": [0],
+          "focusCommands": [["focusPopupView", "item-0"]]
+        },
+        "second-frame": {
+          "focus": "item-0",
+          "activeIndex": 0,
+          "navigate": [0]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 2,
+          "nodeId": "-4294967290"
+        },
+        "outside": {
+          "tag": 4,
+          "nodeId": "-4294967289"
+        },
+        "surface": {
+          "tag": 8,
+          "nodeId": "-4294967292"
+        },
+        "item-0": {
+          "tag": 10,
+          "nodeId": "-4294967287"
+        },
+        "item-child": {
+          "tag": 12,
+          "nodeId": "-4294967285"
+        },
+        "item-1": {
+          "tag": 14,
+          "nodeId": "-4294967286"
+        },
+        "item-2": {
+          "tag": 16,
+          "nodeId": "-4294967284"
+        },
+        "floating": {
+          "tag": 18,
+          "nodeId": "-4294967288"
+        }
+      }
+    },
+    "614": {
+      "title": "does not focus the first item on click when false",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        }
+      },
+      "callbacks": [],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 20,
+          "nodeId": "-4294967277"
+        },
+        "outside": {
+          "tag": 22,
+          "nodeId": "-4294967276"
+        },
+        "surface": {
+          "tag": 26,
+          "nodeId": "-4294967279"
+        },
+        "item-0": {
+          "tag": 28,
+          "nodeId": "-4294967274"
+        },
+        "item-child": {
+          "tag": 30,
+          "nodeId": "-4294967272"
+        },
+        "item-1": {
+          "tag": 32,
+          "nodeId": "-4294967273"
+        },
+        "item-2": {
+          "tag": 34,
+          "nodeId": "-4294967271"
+        },
+        "floating": {
+          "tag": 36,
+          "nodeId": "-4294967275"
+        }
+      }
+    },
+    "746": {
+      "title": "cancels pending item focus when the pointer leaves before focus lands",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "item-0",
+          "point": [60, 110],
+          "pointerEvents": [
+            ["topPointerEnter", "item-0"],
+            ["topPointerMove", "item-0"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "outside",
+          "point": [300, 230],
+          "pointerEvents": [["topPointerLeave", "item-0"]]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        },
+        {
+          "index": null,
+          "target": "item-0",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 38,
+          "nodeId": "-4294967264"
+        },
+        "outside": {
+          "tag": 40,
+          "nodeId": "-4294967263"
+        },
+        "surface": {
+          "tag": 44,
+          "nodeId": "-4294967266"
+        },
+        "item-0": {
+          "tag": 46,
+          "nodeId": "-4294967261"
+        },
+        "item-child": {
+          "tag": 48,
+          "nodeId": "-4294967259"
+        },
+        "item-1": {
+          "tag": 50,
+          "nodeId": "-4294967260"
+        },
+        "item-2": {
+          "tag": 52,
+          "nodeId": "-4294967258"
+        },
+        "floating": {
+          "tag": 54,
+          "nodeId": "-4294967262"
+        }
+      }
+    },
+    "801": {
+      "title": "true - focuses item on hover and syncs the active index",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focusPopupView", "item-1"]]
+        },
+        "leave": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "floating",
+          "point": [60, 192],
+          "pointerEvents": [
+            ["topPointerLeave", "item-1"],
+            ["topPointerMove", "floating"]
+          ]
+        },
+        "first-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [1, null],
+          "focusCommands": [["focusPopupView", "floating"]]
+        },
+        "second-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [1, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": null,
+          "target": "item-1",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 56,
+          "nodeId": "-4294967251"
+        },
+        "outside": {
+          "tag": 58,
+          "nodeId": "-4294967250"
+        },
+        "surface": {
+          "tag": 62,
+          "nodeId": "-4294967253"
+        },
+        "item-0": {
+          "tag": 64,
+          "nodeId": "-4294967248"
+        },
+        "item-child": {
+          "tag": 66,
+          "nodeId": "-4294967246"
+        },
+        "item-1": {
+          "tag": 68,
+          "nodeId": "-4294967247"
+        },
+        "item-2": {
+          "tag": 70,
+          "nodeId": "-4294967245"
+        },
+        "floating": {
+          "tag": 72,
+          "nodeId": "-4294967249"
+        }
+      }
+    },
+    "813": {
+      "title": "true - syncs an item on hover when activeIndex is null but selectedIndex matches",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focusPopupView", "item-1"]]
+        },
+        "first-frame": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1]
+        },
+        "second-frame": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 74,
+          "nodeId": "-4294967238"
+        },
+        "outside": {
+          "tag": 76,
+          "nodeId": "-4294967237"
+        },
+        "surface": {
+          "tag": 80,
+          "nodeId": "-4294967240"
+        },
+        "item-0": {
+          "tag": 82,
+          "nodeId": "-4294967235"
+        },
+        "item-child": {
+          "tag": 84,
+          "nodeId": "-4294967233"
+        },
+        "item-1": {
+          "tag": 86,
+          "nodeId": "-4294967234"
+        },
+        "item-2": {
+          "tag": 88,
+          "nodeId": "-4294967232"
+        },
+        "floating": {
+          "tag": 90,
+          "nodeId": "-4294967236"
+        }
+      }
+    },
+    "825": {
+      "title": "false - does not focus item on hover and does not sync the active index",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        }
+      },
+      "callbacks": [],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 92,
+          "nodeId": "-4294967225"
+        },
+        "outside": {
+          "tag": 94,
+          "nodeId": "-4294967224"
+        },
+        "surface": {
+          "tag": 98,
+          "nodeId": "-4294967227"
+        },
+        "item-0": {
+          "tag": 100,
+          "nodeId": "-4294967222"
+        },
+        "item-child": {
+          "tag": 102,
+          "nodeId": "-4294967220"
+        },
+        "item-1": {
+          "tag": 104,
+          "nodeId": "-4294967221"
+        },
+        "item-2": {
+          "tag": 106,
+          "nodeId": "-4294967219"
+        },
+        "floating": {
+          "tag": 108,
+          "nodeId": "-4294967223"
+        }
+      }
+    },
+    "835": {
+      "title": "clears the active item when the pointer leaves a clipped container while still within the item bounds",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focusPopupView", "item-1"]]
+        },
+        "leave": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": null,
+          "point": [60, 150],
+          "pointerEvents": [["topPointerLeave", "item-1"]]
+        },
+        "first-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [1, null],
+          "focusCommands": [["focusPopupView", "floating"]]
+        },
+        "second-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [1, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": null,
+          "target": "item-1",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 40]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 110,
+          "nodeId": "-4294967212"
+        },
+        "outside": {
+          "tag": 112,
+          "nodeId": "-4294967211"
+        },
+        "surface": {
+          "tag": 116,
+          "nodeId": "-4294967214"
+        },
+        "item-0": {
+          "tag": 118,
+          "nodeId": "-4294967209"
+        },
+        "item-child": {
+          "tag": 120,
+          "nodeId": "-4294967207"
+        },
+        "item-1": {
+          "tag": 122,
+          "nodeId": "-4294967208"
+        },
+        "item-2": {
+          "tag": 124,
+          "nodeId": "-4294967206"
+        },
+        "floating": {
+          "tag": 126,
+          "nodeId": "-4294967210"
+        }
+      }
+    },
+    "delayed": {
+      "title": "lets initial focus land when the pointer leaves one frame later",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "item-0",
+          "point": [60, 110],
+          "pointerEvents": [
+            ["topPointerEnter", "item-0"],
+            ["topPointerMove", "item-0"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "before-delayed-leave": {
+          "focus": "item-0",
+          "activeIndex": 0,
+          "navigate": [0],
+          "focusCommands": [["focusPopupView", "item-0"]]
+        },
+        "leave": {
+          "focus": "item-0",
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "outside",
+          "point": [300, 230],
+          "pointerEvents": [["topPointerLeave", "item-0"]]
+        },
+        "first-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [0, null],
+          "focusCommands": [["focusPopupView", "floating"]]
+        },
+        "second-frame": {
+          "focus": "floating",
+          "activeIndex": null,
+          "navigate": [0, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        },
+        {
+          "index": null,
+          "target": "item-0",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 128,
+          "nodeId": "-4294967199"
+        },
+        "outside": {
+          "tag": 130,
+          "nodeId": "-4294967198"
+        },
+        "surface": {
+          "tag": 134,
+          "nodeId": "-4294967201"
+        },
+        "item-0": {
+          "tag": 136,
+          "nodeId": "-4294967196"
+        },
+        "item-child": {
+          "tag": 138,
+          "nodeId": "-4294967194"
+        },
+        "item-1": {
+          "tag": 140,
+          "nodeId": "-4294967195"
+        },
+        "item-2": {
+          "tag": 142,
+          "nodeId": "-4294967193"
+        },
+        "floating": {
+          "tag": 144,
+          "nodeId": "-4294967197"
+        }
+      }
+    },
+    "transit": {
+      "title": "preserves a row-to-row hover transition before the leave frame",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": "item-1",
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focusPopupView", "item-1"]]
+        },
+        "leave": {
+          "focus": "item-1",
+          "activeIndex": 2,
+          "navigate": [1, 2],
+          "hit": "item-2",
+          "point": [60, 170],
+          "pointerEvents": [
+            ["topPointerLeave", "item-1"],
+            ["topPointerEnter", "item-2"],
+            ["topPointerMove", "item-2"]
+          ]
+        },
+        "first-frame": {
+          "focus": "item-2",
+          "activeIndex": 2,
+          "navigate": [1, 2],
+          "focusCommands": [["focusPopupView", "item-2"]]
+        },
+        "second-frame": {
+          "focus": "item-2",
+          "activeIndex": 2,
+          "navigate": [1, 2]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": 2,
+          "target": "item-2",
+          "currentTarget": "item-2"
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 146,
+          "nodeId": "-4294967186"
+        },
+        "outside": {
+          "tag": 148,
+          "nodeId": "-4294967185"
+        },
+        "surface": {
+          "tag": 152,
+          "nodeId": "-4294967188"
+        },
+        "item-0": {
+          "tag": 154,
+          "nodeId": "-4294967183"
+        },
+        "item-child": {
+          "tag": 156,
+          "nodeId": "-4294967181"
+        },
+        "item-1": {
+          "tag": 158,
+          "nodeId": "-4294967182"
+        },
+        "item-2": {
+          "tag": 160,
+          "nodeId": "-4294967180"
+        },
+        "floating": {
+          "tag": 162,
+          "nodeId": "-4294967184"
+        }
+      }
+    }
+  },
+  "stockView": {
+    "606": {
+      "title": "focuses the first item on click when true",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "focusCommands": [["focus", "item-0"]]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 2,
+          "nodeId": "-4294967291"
+        },
+        "outside": {
+          "tag": 4,
+          "nodeId": "-4294967290"
+        },
+        "surface": {
+          "tag": 6,
+          "nodeId": "-4294967292"
+        },
+        "item-0": {
+          "tag": 8,
+          "nodeId": "-4294967288"
+        },
+        "item-child": {
+          "tag": 10,
+          "nodeId": "-4294967286"
+        },
+        "item-1": {
+          "tag": 12,
+          "nodeId": "-4294967287"
+        },
+        "item-2": {
+          "tag": 14,
+          "nodeId": "-4294967285"
+        },
+        "floating": {
+          "tag": 16,
+          "nodeId": "-4294967289"
+        }
+      }
+    },
+    "614": {
+      "title": "does not focus the first item on click when false",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        }
+      },
+      "callbacks": [],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 18,
+          "nodeId": "-4294967279"
+        },
+        "outside": {
+          "tag": 20,
+          "nodeId": "-4294967278"
+        },
+        "surface": {
+          "tag": 22,
+          "nodeId": "-4294967280"
+        },
+        "item-0": {
+          "tag": 24,
+          "nodeId": "-4294967276"
+        },
+        "item-child": {
+          "tag": 26,
+          "nodeId": "-4294967274"
+        },
+        "item-1": {
+          "tag": 28,
+          "nodeId": "-4294967275"
+        },
+        "item-2": {
+          "tag": 30,
+          "nodeId": "-4294967273"
+        },
+        "floating": {
+          "tag": 32,
+          "nodeId": "-4294967277"
+        }
+      }
+    },
+    "746": {
+      "title": "cancels pending item focus when the pointer leaves before focus lands",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "item-0",
+          "point": [60, 110],
+          "pointerEvents": [
+            ["topPointerEnter", "item-0"],
+            ["topPointerMove", "item-0"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "outside",
+          "point": [300, 230],
+          "pointerEvents": [["topPointerLeave", "item-0"]]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        },
+        {
+          "index": null,
+          "target": "item-0",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 34,
+          "nodeId": "-4294967267"
+        },
+        "outside": {
+          "tag": 36,
+          "nodeId": "-4294967266"
+        },
+        "surface": {
+          "tag": 38,
+          "nodeId": "-4294967268"
+        },
+        "item-0": {
+          "tag": 40,
+          "nodeId": "-4294967264"
+        },
+        "item-child": {
+          "tag": 42,
+          "nodeId": "-4294967262"
+        },
+        "item-1": {
+          "tag": 44,
+          "nodeId": "-4294967263"
+        },
+        "item-2": {
+          "tag": 46,
+          "nodeId": "-4294967261"
+        },
+        "floating": {
+          "tag": 48,
+          "nodeId": "-4294967265"
+        }
+      }
+    },
+    "801": {
+      "title": "true - focuses item on hover and syncs the active index",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focus", "item-1"]]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "floating",
+          "point": [60, 192],
+          "pointerEvents": [
+            ["topPointerLeave", "item-1"],
+            ["topPointerMove", "floating"]
+          ]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [1, null],
+          "focusCommands": [["focus", "floating"]]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [1, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": null,
+          "target": "item-1",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 50,
+          "nodeId": "-4294967255"
+        },
+        "outside": {
+          "tag": 52,
+          "nodeId": "-4294967254"
+        },
+        "surface": {
+          "tag": 54,
+          "nodeId": "-4294967256"
+        },
+        "item-0": {
+          "tag": 56,
+          "nodeId": "-4294967252"
+        },
+        "item-child": {
+          "tag": 58,
+          "nodeId": "-4294967250"
+        },
+        "item-1": {
+          "tag": 60,
+          "nodeId": "-4294967251"
+        },
+        "item-2": {
+          "tag": 62,
+          "nodeId": "-4294967249"
+        },
+        "floating": {
+          "tag": 64,
+          "nodeId": "-4294967253"
+        }
+      }
+    },
+    "813": {
+      "title": "true - syncs an item on hover when activeIndex is null but selectedIndex matches",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focus", "item-1"]]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 66,
+          "nodeId": "-4294967243"
+        },
+        "outside": {
+          "tag": 68,
+          "nodeId": "-4294967242"
+        },
+        "surface": {
+          "tag": 70,
+          "nodeId": "-4294967244"
+        },
+        "item-0": {
+          "tag": 72,
+          "nodeId": "-4294967240"
+        },
+        "item-child": {
+          "tag": 74,
+          "nodeId": "-4294967238"
+        },
+        "item-1": {
+          "tag": 76,
+          "nodeId": "-4294967239"
+        },
+        "item-2": {
+          "tag": 78,
+          "nodeId": "-4294967237"
+        },
+        "floating": {
+          "tag": 80,
+          "nodeId": "-4294967241"
+        }
+      }
+    },
+    "825": {
+      "title": "false - does not focus item on hover and does not sync the active index",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        }
+      },
+      "callbacks": [],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 82,
+          "nodeId": "-4294967231"
+        },
+        "outside": {
+          "tag": 84,
+          "nodeId": "-4294967230"
+        },
+        "surface": {
+          "tag": 86,
+          "nodeId": "-4294967232"
+        },
+        "item-0": {
+          "tag": 88,
+          "nodeId": "-4294967228"
+        },
+        "item-child": {
+          "tag": 90,
+          "nodeId": "-4294967226"
+        },
+        "item-1": {
+          "tag": 92,
+          "nodeId": "-4294967227"
+        },
+        "item-2": {
+          "tag": 94,
+          "nodeId": "-4294967225"
+        },
+        "floating": {
+          "tag": 96,
+          "nodeId": "-4294967229"
+        }
+      }
+    },
+    "835": {
+      "title": "clears the active item when the pointer leaves a clipped container while still within the item bounds",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focus", "item-1"]]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "surface",
+          "point": [60, 150],
+          "pointerEvents": [["topPointerLeave", "item-1"]]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [1, null],
+          "focusCommands": [["focus", "floating"]]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [1, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": null,
+          "target": "item-1",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 40]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 98,
+          "nodeId": "-4294967219"
+        },
+        "outside": {
+          "tag": 100,
+          "nodeId": "-4294967218"
+        },
+        "surface": {
+          "tag": 102,
+          "nodeId": "-4294967220"
+        },
+        "item-0": {
+          "tag": 104,
+          "nodeId": "-4294967216"
+        },
+        "item-child": {
+          "tag": 106,
+          "nodeId": "-4294967214"
+        },
+        "item-1": {
+          "tag": 108,
+          "nodeId": "-4294967215"
+        },
+        "item-2": {
+          "tag": 110,
+          "nodeId": "-4294967213"
+        },
+        "floating": {
+          "tag": 112,
+          "nodeId": "-4294967217"
+        }
+      }
+    },
+    "delayed": {
+      "title": "lets initial focus land when the pointer leaves one frame later",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "item-0",
+          "point": [60, 110],
+          "pointerEvents": [
+            ["topPointerEnter", "item-0"],
+            ["topPointerMove", "item-0"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0]
+        },
+        "before-delayed-leave": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "focusCommands": [["focus", "item-0"]]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 0,
+          "navigate": [0],
+          "hit": "outside",
+          "point": [300, 230],
+          "pointerEvents": [["topPointerLeave", "item-0"]]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null],
+          "focusCommands": [["focus", "floating"]]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [0, null]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 0,
+          "target": null,
+          "currentTarget": null
+        },
+        {
+          "index": null,
+          "target": "item-0",
+          "currentTarget": null
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 114,
+          "nodeId": "-4294967207"
+        },
+        "outside": {
+          "tag": 116,
+          "nodeId": "-4294967206"
+        },
+        "surface": {
+          "tag": 118,
+          "nodeId": "-4294967208"
+        },
+        "item-0": {
+          "tag": 120,
+          "nodeId": "-4294967204"
+        },
+        "item-child": {
+          "tag": 122,
+          "nodeId": "-4294967202"
+        },
+        "item-1": {
+          "tag": 124,
+          "nodeId": "-4294967203"
+        },
+        "item-2": {
+          "tag": 126,
+          "nodeId": "-4294967201"
+        },
+        "floating": {
+          "tag": 128,
+          "nodeId": "-4294967205"
+        }
+      }
+    },
+    "transit": {
+      "title": "preserves a row-to-row hover transition before the leave frame",
+      "status": "passed",
+      "phases": {
+        "focus-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-reference": {
+          "focus": "reference",
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerMove", "reference"]]
+        },
+        "down": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerDown", "reference"]]
+        },
+        "up": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": [],
+          "hit": "reference",
+          "point": [90, 44],
+          "pointerEvents": [["topPointerUp", "reference"]]
+        },
+        "before-frame": {
+          "focus": null,
+          "activeIndex": null,
+          "navigate": []
+        },
+        "hover-item": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "hit": "item-child",
+          "point": [60, 134],
+          "pointerEvents": [
+            ["topPointerEnter", "item-1"],
+            ["topPointerMove", "item-child"]
+          ]
+        },
+        "after-hover": {
+          "focus": null,
+          "activeIndex": 1,
+          "navigate": [1],
+          "focusCommands": [["focus", "item-1"]]
+        },
+        "leave": {
+          "focus": null,
+          "activeIndex": 2,
+          "navigate": [1, 2],
+          "hit": "item-2",
+          "point": [60, 170],
+          "pointerEvents": [
+            ["topPointerLeave", "item-1"],
+            ["topPointerEnter", "item-2"],
+            ["topPointerMove", "item-2"]
+          ]
+        },
+        "first-frame": {
+          "focus": null,
+          "activeIndex": 2,
+          "navigate": [1, 2],
+          "focusCommands": [["focus", "item-2"]]
+        },
+        "second-frame": {
+          "focus": null,
+          "activeIndex": 2,
+          "navigate": [1, 2]
+        }
+      },
+      "callbacks": [
+        {
+          "index": 1,
+          "target": "item-child",
+          "currentTarget": "item-1"
+        },
+        {
+          "index": 2,
+          "target": "item-2",
+          "currentTarget": "item-2"
+        }
+      ],
+      "frames": {
+        "item-0": [36, 100, 132, 28],
+        "item-child": [44, 131, 68, 18],
+        "item-1": [36, 128, 132, 28],
+        "item-2": [36, 156, 132, 28],
+        "floating": [36, 100, 132, 106]
+      },
+      "hosts": {
+        "reference": {
+          "tag": 130,
+          "nodeId": "-4294967195"
+        },
+        "outside": {
+          "tag": 132,
+          "nodeId": "-4294967194"
+        },
+        "surface": {
+          "tag": 134,
+          "nodeId": "-4294967196"
+        },
+        "item-0": {
+          "tag": 136,
+          "nodeId": "-4294967192"
+        },
+        "item-child": {
+          "tag": 138,
+          "nodeId": "-4294967190"
+        },
+        "item-1": {
+          "tag": 140,
+          "nodeId": "-4294967191"
+        },
+        "item-2": {
+          "tag": 142,
+          "nodeId": "-4294967189"
+        },
+        "floating": {
+          "tag": 144,
+          "nodeId": "-4294967193"
+        }
+      }
+    }
+  },
+  "neighbors": {
+    "publicMounted": 15,
+    "packedRenderer": 80
+  },
+  "controls": {
+    "baseline": {
+      "606": {
+        "title": "focuses the first item on click when true",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "second-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 2,
+            "nodeId": "-4294967290"
+          },
+          "outside": {
+            "tag": 4,
+            "nodeId": "-4294967289"
+          },
+          "surface": {
+            "tag": 8,
+            "nodeId": "-4294967292"
+          },
+          "item-0": {
+            "tag": 10,
+            "nodeId": "-4294967287"
+          },
+          "item-child": {
+            "tag": 12,
+            "nodeId": "-4294967285"
+          },
+          "item-1": {
+            "tag": 14,
+            "nodeId": "-4294967286"
+          },
+          "item-2": {
+            "tag": 16,
+            "nodeId": "-4294967284"
+          },
+          "floating": {
+            "tag": 18,
+            "nodeId": "-4294967288"
+          }
+        }
+      },
+      "746": {
+        "title": "cancels pending item focus when the pointer leaves before focus lands",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "hover-item": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "item-0",
+            "point": [60, 110],
+            "pointerEvents": [
+              ["topPointerEnter", "item-0"],
+              ["topPointerMove", "item-0"]
+            ]
+          },
+          "after-hover": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "outside",
+            "point": [300, 230],
+            "pointerEvents": [["topPointerLeave", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null],
+            "focusCommands": [["focusPopupView", "floating"]]
+          },
+          "second-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          },
+          {
+            "index": null,
+            "target": "item-0",
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 38,
+            "nodeId": "-4294967264"
+          },
+          "outside": {
+            "tag": 40,
+            "nodeId": "-4294967263"
+          },
+          "surface": {
+            "tag": 44,
+            "nodeId": "-4294967266"
+          },
+          "item-0": {
+            "tag": 46,
+            "nodeId": "-4294967261"
+          },
+          "item-child": {
+            "tag": 48,
+            "nodeId": "-4294967259"
+          },
+          "item-1": {
+            "tag": 50,
+            "nodeId": "-4294967260"
+          },
+          "item-2": {
+            "tag": 52,
+            "nodeId": "-4294967258"
+          },
+          "floating": {
+            "tag": 54,
+            "nodeId": "-4294967262"
+          }
+        }
+      },
+      "delayed": {
+        "title": "lets initial focus land when the pointer leaves one frame later",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "hover-item": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "item-0",
+            "point": [60, 110],
+            "pointerEvents": [
+              ["topPointerEnter", "item-0"],
+              ["topPointerMove", "item-0"]
+            ]
+          },
+          "after-hover": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "before-delayed-leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "outside",
+            "point": [300, 230],
+            "pointerEvents": [["topPointerLeave", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null],
+            "focusCommands": [["focusPopupView", "floating"]]
+          },
+          "second-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          },
+          {
+            "index": null,
+            "target": "item-0",
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 128,
+            "nodeId": "-4294967199"
+          },
+          "outside": {
+            "tag": 130,
+            "nodeId": "-4294967198"
+          },
+          "surface": {
+            "tag": 134,
+            "nodeId": "-4294967201"
+          },
+          "item-0": {
+            "tag": 136,
+            "nodeId": "-4294967196"
+          },
+          "item-child": {
+            "tag": 138,
+            "nodeId": "-4294967194"
+          },
+          "item-1": {
+            "tag": 140,
+            "nodeId": "-4294967195"
+          },
+          "item-2": {
+            "tag": 142,
+            "nodeId": "-4294967193"
+          },
+          "floating": {
+            "tag": 144,
+            "nodeId": "-4294967197"
+          }
+        }
+      }
+    },
+    "click": {
+      "606": {
+        "title": "focuses the first item on click when true",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "second-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 2,
+            "nodeId": "-4294967290"
+          },
+          "outside": {
+            "tag": 4,
+            "nodeId": "-4294967289"
+          },
+          "surface": {
+            "tag": 8,
+            "nodeId": "-4294967292"
+          },
+          "item-0": {
+            "tag": 10,
+            "nodeId": "-4294967287"
+          },
+          "item-child": {
+            "tag": 12,
+            "nodeId": "-4294967285"
+          },
+          "item-1": {
+            "tag": 14,
+            "nodeId": "-4294967286"
+          },
+          "item-2": {
+            "tag": 16,
+            "nodeId": "-4294967284"
+          },
+          "floating": {
+            "tag": 18,
+            "nodeId": "-4294967288"
+          }
+        }
+      },
+      "746": {
+        "title": "cancels pending item focus when the pointer leaves before focus lands",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "hover-item": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "item-0",
+            "point": [60, 110],
+            "pointerEvents": [
+              ["topPointerEnter", "item-0"],
+              ["topPointerMove", "item-0"]
+            ]
+          },
+          "after-hover": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "outside",
+            "point": [300, 230],
+            "pointerEvents": [["topPointerLeave", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null],
+            "focusCommands": [["focusPopupView", "floating"]]
+          },
+          "second-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          },
+          {
+            "index": null,
+            "target": "item-0",
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 38,
+            "nodeId": "-4294967264"
+          },
+          "outside": {
+            "tag": 40,
+            "nodeId": "-4294967263"
+          },
+          "surface": {
+            "tag": 44,
+            "nodeId": "-4294967266"
+          },
+          "item-0": {
+            "tag": 46,
+            "nodeId": "-4294967261"
+          },
+          "item-child": {
+            "tag": 48,
+            "nodeId": "-4294967259"
+          },
+          "item-1": {
+            "tag": 50,
+            "nodeId": "-4294967260"
+          },
+          "item-2": {
+            "tag": 52,
+            "nodeId": "-4294967258"
+          },
+          "floating": {
+            "tag": 54,
+            "nodeId": "-4294967262"
+          }
+        }
+      },
+      "delayed": {
+        "title": "lets initial focus land when the pointer leaves one frame later",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          },
+          "hover-item": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "item-0",
+            "point": [60, 110],
+            "pointerEvents": [
+              ["topPointerEnter", "item-0"],
+              ["topPointerMove", "item-0"]
+            ]
+          },
+          "after-hover": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "before-delayed-leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "leave": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "outside",
+            "point": [300, 230],
+            "pointerEvents": [["topPointerLeave", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null],
+            "focusCommands": [["focusPopupView", "floating"]]
+          },
+          "second-frame": {
+            "focus": "floating",
+            "activeIndex": null,
+            "navigate": [0, null]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          },
+          {
+            "index": null,
+            "target": "item-0",
+            "currentTarget": null
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 128,
+            "nodeId": "-4294967199"
+          },
+          "outside": {
+            "tag": 130,
+            "nodeId": "-4294967198"
+          },
+          "surface": {
+            "tag": 134,
+            "nodeId": "-4294967201"
+          },
+          "item-0": {
+            "tag": 136,
+            "nodeId": "-4294967196"
+          },
+          "item-child": {
+            "tag": 138,
+            "nodeId": "-4294967194"
+          },
+          "item-1": {
+            "tag": 140,
+            "nodeId": "-4294967195"
+          },
+          "item-2": {
+            "tag": 142,
+            "nodeId": "-4294967193"
+          },
+          "floating": {
+            "tag": 144,
+            "nodeId": "-4294967197"
+          }
+        }
+      }
+    },
+    "leave": {
+      "746": {
+        "title": "cancels pending item focus when the pointer leaves before focus lands",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "hover-item": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "item-0",
+            "point": [60, 110],
+            "pointerEvents": [
+              ["topPointerEnter", "item-0"],
+              ["topPointerMove", "item-0"]
+            ]
+          },
+          "after-hover": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0]
+          },
+          "leave": {
+            "focus": null,
+            "activeIndex": 0,
+            "navigate": [0],
+            "hit": "outside",
+            "point": [300, 230],
+            "pointerEvents": [["topPointerLeave", "item-0"]]
+          },
+          "first-frame": {
+            "focus": "floating",
+            "activeIndex": 0,
+            "navigate": [0, null, 0],
+            "focusCommands": [
+              ["focusPopupView", "item-0"],
+              ["focusPopupView", "floating"]
+            ]
+          },
+          "second-frame": {
+            "focus": "item-0",
+            "activeIndex": 0,
+            "navigate": [0, null, 0],
+            "focusCommands": [["focusPopupView", "item-0"]]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 0,
+            "target": null,
+            "currentTarget": null
+          },
+          {
+            "index": null,
+            "target": "item-0",
+            "currentTarget": null
+          },
+          {
+            "index": 0,
+            "target": "item-0",
+            "currentTarget": "item-0"
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 38,
+            "nodeId": "-4294967264"
+          },
+          "outside": {
+            "tag": 40,
+            "nodeId": "-4294967263"
+          },
+          "surface": {
+            "tag": 44,
+            "nodeId": "-4294967266"
+          },
+          "item-0": {
+            "tag": 46,
+            "nodeId": "-4294967261"
+          },
+          "item-child": {
+            "tag": 48,
+            "nodeId": "-4294967259"
+          },
+          "item-1": {
+            "tag": 50,
+            "nodeId": "-4294967260"
+          },
+          "item-2": {
+            "tag": 52,
+            "nodeId": "-4294967258"
+          },
+          "floating": {
+            "tag": 54,
+            "nodeId": "-4294967262"
+          }
+        }
+      }
+    },
+    "hover": {
+      "825": {
+        "title": "false - does not focus item on hover and does not sync the active index",
+        "status": "failed",
+        "phases": {
+          "focus-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-reference": {
+            "focus": "reference",
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerMove", "reference"]]
+          },
+          "down": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerDown", "reference"]]
+          },
+          "up": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": [],
+            "hit": "reference",
+            "point": [90, 44],
+            "pointerEvents": [["topPointerUp", "reference"]]
+          },
+          "before-frame": {
+            "focus": null,
+            "activeIndex": null,
+            "navigate": []
+          },
+          "hover-item": {
+            "focus": null,
+            "activeIndex": 1,
+            "navigate": [1],
+            "hit": "item-child",
+            "point": [60, 134],
+            "pointerEvents": [
+              ["topPointerEnter", "item-1"],
+              ["topPointerMove", "item-child"]
+            ]
+          },
+          "after-hover": {
+            "focus": "item-1",
+            "activeIndex": 1,
+            "navigate": [1],
+            "focusCommands": [["focusPopupView", "item-1"]]
+          },
+          "first-frame": {
+            "focus": "item-1",
+            "activeIndex": 1,
+            "navigate": [1]
+          },
+          "second-frame": {
+            "focus": "item-1",
+            "activeIndex": 1,
+            "navigate": [1]
+          }
+        },
+        "callbacks": [
+          {
+            "index": 1,
+            "target": "item-child",
+            "currentTarget": "item-1"
+          }
+        ],
+        "frames": {
+          "item-0": [36, 100, 132, 28],
+          "item-child": [44, 131, 68, 18],
+          "item-1": [36, 128, 132, 28],
+          "item-2": [36, 156, 132, 28],
+          "floating": [36, 100, 132, 106]
+        },
+        "hosts": {
+          "reference": {
+            "tag": 92,
+            "nodeId": "-4294967225"
+          },
+          "outside": {
+            "tag": 94,
+            "nodeId": "-4294967224"
+          },
+          "surface": {
+            "tag": 98,
+            "nodeId": "-4294967227"
+          },
+          "item-0": {
+            "tag": 100,
+            "nodeId": "-4294967222"
+          },
+          "item-child": {
+            "tag": 102,
+            "nodeId": "-4294967220"
+          },
+          "item-1": {
+            "tag": 104,
+            "nodeId": "-4294967221"
+          },
+          "item-2": {
+            "tag": 106,
+            "nodeId": "-4294967219"
+          },
+          "floating": {
+            "tag": 108,
+            "nodeId": "-4294967223"
+          }
+        }
+      }
+    }
+  }
+}
