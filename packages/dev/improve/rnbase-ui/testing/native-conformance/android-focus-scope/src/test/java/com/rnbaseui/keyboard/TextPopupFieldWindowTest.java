@@ -30,6 +30,7 @@ import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
@@ -130,13 +131,14 @@ public class TextPopupFieldWindowTest {
             view.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
           }
         }
-        layout(root, 0);
+        layout(root, 0, projection);
         shadowOf(Looper.getMainLooper()).idle();
         var mountEvents = PopupFinalFocusTest.collectEvents(true);
         int beforeCommands = tag(decor.findFocus());
         projection.applyCommands(request.getJSONArray("commands"));
         int beforeInput = tag(decor.findFocus());
         View target = root.findViewById(request.optInt("target", View.NO_ID));
+        int hit = View.NO_ID;
         switch (action) {
           case "focus" -> {
             assertNotNull(packet + " focus target", target);
@@ -149,14 +151,22 @@ public class TextPopupFieldWindowTest {
           case "mouse-down" -> {
             assertNotNull(packet + " pointer target", target);
             assertTrue(packet + " pointer target visible", target.isShown());
+            assertTrue(packet + " no pending mouse press", mouseTarget == null);
             mouseTarget = target;
             mouseDown = SystemClock.uptimeMillis();
+            hit = hit(root, mouseTarget);
             PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_DOWN, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
           }
-          case "mouse-up" -> {
+          case "mouse-move", "mouse-up", "mouse-cancel" -> {
             assertNotNull(packet + " preceding mouse press", mouseTarget);
-            PopupFinalFocusTest.pointer(window, mouseTarget, MotionEvent.ACTION_UP, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
-            mouseTarget = null;
+            int phase = switch (action) {
+              case "mouse-move" -> MotionEvent.ACTION_MOVE;
+              case "mouse-up" -> MotionEvent.ACTION_UP;
+              default -> MotionEvent.ACTION_CANCEL;
+            };
+            hit = hit(root, mouseTarget);
+            PopupFinalFocusTest.pointer(window, mouseTarget, phase, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            if (phase != MotionEvent.ACTION_MOVE) mouseTarget = null;
           }
           case "key-down" -> {
             long time = SystemClock.uptimeMillis();
@@ -261,6 +271,19 @@ public class TextPopupFieldWindowTest {
         View popup = root.findViewById(request.optInt("popup", View.NO_ID));
         result.put("popupVisible", popup != null && popup.isAttachedToWindow() && popup.isShown());
         result.put("touchMode", decor.isInTouchMode());
+        result.put("hit", hit).put("heldTarget", tag(mouseTarget));
+        if (request.optBoolean("traceMouse")) {
+          var bounds = new JSONObject();
+          for (var entry : projection.mounted.entrySet()) {
+            View view = entry.getValue();
+            if (!view.isAttachedToWindow()) continue;
+            int[] location = new int[2];
+            view.getLocationInWindow(location);
+            bounds.put(String.valueOf(entry.getKey()), new JSONArray()
+                .put(location[0]).put(location[1]).put(view.getWidth()).put(view.getHeight()));
+          }
+          result.put("bounds", bounds);
+        }
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
     }
@@ -322,23 +345,36 @@ public class TextPopupFieldWindowTest {
     };
   }
 
-  private static int layout(View view, int top) {
+  private static int layout(View view, int top, ToolbarFocusTest.Projection projection) {
     if (view.getVisibility() == View.GONE) return 0;
     if (view instanceof ViewGroup group && group.getChildCount() == 0
         && view instanceof RnbaseHardwareKeyScope) return 0;
     int height = 0;
     if (view instanceof ViewGroup group && !(view instanceof ReactEditText)) {
       for (int index = 0; index < group.getChildCount(); index++) {
-        height += layout(group.getChildAt(index), height);
+        height += layout(group.getChildAt(index), height, projection);
       }
     }
     height = Math.max(view instanceof ReactEditText editor && editor.getMaxLines() > 1 ? 100 : 48, height);
+    var props = projection.previous.get(view.getId());
+    if (props != null) height += props.optInt("paddingBottom");
     if (!(view instanceof ReactRootView)) {
       view.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY),
           View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
       view.layout(0, top, 240, top + height);
     }
     return height;
+  }
+
+  private static int hit(ReactRootView root, View target) {
+    int[] origin = new int[2];
+    int[] location = new int[2];
+    root.getLocationInWindow(origin);
+    target.getLocationInWindow(location);
+    return TouchTargetHelper.findTargetTagForTouch(
+        location[0] - origin[0] + target.getWidth() / 2f,
+        location[1] - origin[1] + target.getHeight() / 2f,
+        root);
   }
 
   private static void dispatch(Object window, KeyEvent event) {

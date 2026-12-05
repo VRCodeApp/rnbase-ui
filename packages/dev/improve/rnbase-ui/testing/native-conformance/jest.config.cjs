@@ -128,6 +128,9 @@ module.exports = {
     ...(process.env.RNBASE_EMPTY_COMPOSITION_EXCHANGE
       ? []
       : ["/combobox-empty-composition-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE
+      ? []
+      : ["/combobox-chips-mouse-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE
       ? []
       : ["/invalid-submit-window\\.native\\.test\\.tsx$"]),

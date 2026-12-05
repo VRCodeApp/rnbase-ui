@@ -1600,16 +1600,24 @@ const comboboxMultipleRestorationCases = {
   },
 };
 
+const comboboxChipsMouseCases = [
+  [
+    96,
+    "<Combobox.Chips /> › lets onMouseDown prevent the built-in focus and open behavior",
+    "A primary mouse down reaches the public Chips onPointerDown, which vetoes once. The mounted Android editor stays unfocused and the list stays closed through hold and release. The caller still receives one release click. Installed Fabric, physical mouse delivery, iOS and the DOM mousedown event remain unverified.",
+  ],
+  [
+    134,
+    "<Combobox.Chips /> › lets nested chip onMouseDown prevent the built-in focus and open behavior",
+    "The same stock Android down event bubbles from Chip to Chips with the child's veto already set. Hold, release and a separate pointer cancellation leave focus outside and the popup closed. Installed Fabric, physical mouse delivery, iOS and the DOM mousedown event remain unverified.",
+  ],
+];
 const comboboxPointerBoundaryCases = {
   "combobox/chips/ComboboxChips.test.tsx": {
     "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area":
       "The renderer observes focus through mounted native hosts and dispatches a press. DOM mousedown and physical focus delivery remain unverified.",
     "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal":
       "The renderer dispatches an actual press in the native portal tree and observes editor focus and list state. Physical pointer delivery remains unverified.",
-    "<Combobox.Chips /> › lets onMouseDown prevent the built-in focus and open behavior":
-      "The native onClick callback cancels the translated press, and the mounted input receives no focus command. DOM mousedown delivery remains outside the native assertion.",
-    "<Combobox.Chips /> › lets nested chip onMouseDown prevent the built-in focus and open behavior":
-      "The renderer delivers the translated child press and passes the same canceled public event to the parent press handler. Physical responder routing and DOM mousedown delivery remain unverified.",
     "<Combobox.Chips /> › lets nested chip onContextMenu call preventBaseUIHandler":
       "The mounted native host handler makes the callback event preventable. Physical context-menu delivery remains unverified.",
     "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed":
@@ -2229,9 +2237,10 @@ const dedicatedCases = {
     ]),
   ),
   "combobox/chips/ComboboxChips.test.tsx": {
-    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
-      comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"],
-    ),
+    "combobox-pointer-boundaries.native.test.tsx": [
+      ...Object.keys(comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"]),
+      ...comboboxChipsMouseCases.map(([, title]) => title),
+    ],
   },
   "combobox/input/ComboboxInput.test.tsx": {
     "combobox-multiline.native.test.tsx": [multilineEditorAccessibilityTitle],
@@ -3320,6 +3329,19 @@ behaviorResiduals.push(
   ),
 );
 behaviorResiduals.push(
+  ...comboboxChipsMouseCases.map(([line, title, remaining]) => ({
+    file: "src/combobox/chips/ComboboxChips.test.tsx",
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "combobox-chips-mouse-window.native.test.tsx",
+      receipt: "android-focus-scope/combobox-chips-mouse.md",
+      scene: `chips-${line}`,
+    },
+  })),
   ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
   ),
