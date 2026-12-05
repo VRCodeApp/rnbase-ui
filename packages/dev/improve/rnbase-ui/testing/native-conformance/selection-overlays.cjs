@@ -1894,6 +1894,9 @@ function recordToastLayout(file, title, line, scene, remaining) {
     },
   });
 }
+if (process.env.RNBASE_TOAST_FOCUS_EXCHANGE) {
+  nativeContracts["toast-focus-window.native.test.tsx"] = require("#toast-focus-window-cases");
+}
 if (process.env.RNBASE_TOAST_SWIPE_EXCHANGE) {
   nativeContracts["toast-swipe-window.native.test.tsx"] = Object.fromEntries(
     require("#toast-swipe-window-cases").map(({ id }) => [

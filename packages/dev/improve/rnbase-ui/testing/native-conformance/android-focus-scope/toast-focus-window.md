@@ -47,6 +47,8 @@ The public `onExit` callback holds each exiting View in the hierarchy until the 
 
 The Close control emits one stock click on Enter release. Android briefly focuses the preceding page button when the Close button becomes disabled, then the focus command selects the existing oldest toast on that commit. With a staged archive that accepts ending and limited candidates, the retained pair and reentrant dismissal stay on the closing root and the limited case selects the newly eligible oldest root. Reversing the search direction selects newest in the reentrant addition and the Close control. These archive controls leave React Native and the shipped Android scope identical to the regular run.
 
+The opt-in inventory registers all 26 window focus cases when `RNBASE_TOAST_FOCUS_EXCHANGE` is set. `RNBASE_TOAST_FOCUS_FILTER` selects the same scene IDs for the test and the catalog. The latest cases include the single-toast Escape sequence and the two focus destinations after closing an entire stack. [Toast root Escape](toast-root-escape.md) · [Closing the stack](toast-close-all.md)
+
 ## Reproduce
 
 Stage matching React and Utils archives using the [packed resolver setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the [Android API 35 dependency paths](README.md) and a fresh exchange directory. Run Jest and Gradle in separate processes. The Gradle task starts the Activity and Jest writes the committed trees into the shared directory.

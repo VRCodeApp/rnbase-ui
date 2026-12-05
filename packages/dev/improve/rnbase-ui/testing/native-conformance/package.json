@@ -65,6 +65,7 @@
     "#filter-trigger-keys": "./android-focus-scope/filter-trigger-keys.json",
     "#menu-filter-tail-catalog": "./menu-filter-tail-catalog.cjs",
     "#menu-keyboard-source": "./menu-keyboard-source.cjs",
+    "#toast-focus-window-cases": "./toast-focus-window-cases.cjs",
     "#toast-swipe-window-cases": "./toast-swipe-window-cases.cjs",
     "#menu-dialog-window-cases": "./menu-dialog-window-cases.json",
     "#menu-tab-cases": "./device/menu-tab/cases.json",
