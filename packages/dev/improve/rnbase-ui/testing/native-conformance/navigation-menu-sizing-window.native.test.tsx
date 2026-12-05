@@ -1,5 +1,4 @@
 import * as React from "react";
-import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -7,6 +6,7 @@ import {
   projectPopupWindow,
   type PopupWindowNode,
 } from "#popup-window-fabric";
+import { derivePopupYogaLayout, popupYogaStyles } from "#popup-yoga-fixture";
 
 jest.setTimeout(240_000);
 
@@ -49,21 +49,6 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 const wide: Size = [520, 760];
 const narrow: Size = [360, 700];
 const offset = 9;
-const styles = [
-  "display",
-  "position",
-  "flexDirection",
-  "flexWrap",
-  "alignItems",
-  "left",
-  "top",
-  "right",
-  "bottom",
-  "width",
-  "height",
-  "flex",
-  "flexShrink",
-] as const;
 
 function Leaf({ id, width, height }: { id: string; width: number; height: number }) {
   return <View testID={id} collapsable={false} style={{ width, height }} />;
@@ -233,36 +218,6 @@ async function read<T>(filename: string, timeout: number): Promise<T> {
   return JSON.parse(readFileSync(path, "utf-8")) as T;
 }
 
-function deriveLayout(tree: ReturnType<typeof projectPopupWindow>, size: Size) {
-  const rows: string[] = [];
-  function add(node: typeof tree, parent: number) {
-    const values = styles.flatMap((key) => {
-      const value = node.props[key];
-      if (value == null) return [];
-      if (typeof value !== "string" && typeof value !== "number") {
-        throw new Error(`Unsupported Yoga value for ${key}`);
-      }
-      return [[key, value]];
-    });
-    rows.push([node.tag, parent, values.length, ...values.flat()].join(" "));
-    for (const child of node.children) add(child, node.tag);
-  }
-  add(tree, 0);
-  const result = execFileSync(yoga, {
-    input: [size.join(" ") + " " + rows.length, ...rows].join("\n"),
-    encoding: "utf8",
-  });
-  return Object.fromEntries(
-    result
-      .trim()
-      .split("\n")
-      .map((line) => {
-        const [tag, ...box] = line.split(" ").map(Number);
-        return [tag, box];
-      }),
-  );
-}
-
 function emitDimensions([width, height]: Size) {
   const metrics = { ...Dimensions.get("window"), width, height };
   DeviceEventEmitter.emit("didUpdateDimensions", { window: metrics, screen: metrics });
@@ -354,14 +309,14 @@ it.each(cases)(
     }: { click?: string; resize?: Size; tested?: boolean } = {}): Promise<Sample> {
       const nodes = new Map<number, PopupWindowNode>();
       const tree = projectPopupWindow(fabric.find(surface, "surface")!, nodes, [
-        ...styles,
+        ...popupYogaStyles,
         "onLayout",
       ]);
       const command = `${id}-${packet++}`;
       const windowForMount = resize ?? window;
       write(command + "-send.json", {
         tree,
-        frames: deriveLayout(tree, windowForMount),
+        frames: derivePopupYogaLayout(yoga, tree, windowForMount),
         window: windowForMount,
         click: click ? fabric.find(surface, click)!.tag : undefined,
       });

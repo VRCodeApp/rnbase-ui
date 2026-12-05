@@ -93,13 +93,13 @@ public class NavigationMenuSizingWindowTest {
     }
   }
 
-  private static void measureAndLayout(View view, int x, int y, int width, int height) {
+  static void measureAndLayout(View view, int x, int y, int width, int height) {
     view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
         View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
     view.layout(x, y, x + width, y + height);
   }
 
-  private static void mountFrames(ViewGroup group, ToolbarFocusTest.Projection projection,
+  static void mountFrames(ViewGroup group, ToolbarFocusTest.Projection projection,
       JSONObject frames) throws Exception {
     for (int i = 0; i < group.getChildCount(); i++) {
       View view = group.getChildAt(i);

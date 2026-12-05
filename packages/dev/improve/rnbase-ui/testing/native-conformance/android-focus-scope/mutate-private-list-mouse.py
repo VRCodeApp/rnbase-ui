@@ -19,6 +19,10 @@ FAULTS = {
         "",
     ),
     "hover": (r"onPointerMove: focusItemOnHover \? onPointerMove : undefined,", "onPointerMove,"),
+    "filter-resting-mouse": (
+        r"(onChange: virtual \? \(\) => \{)\s*pointerModality\.current = false;\s*(\} : undefined)",
+        r"\1\2",
+    ),
     "refocus-on-selection-change": (
         r"\[activeIndex, cancelInitialFocus, enabled, focusItemOnHover, focusListItem, listRef, open, store, virtual\]",
         "[activeIndex, cancelInitialFocus, enabled, focusItemOnHover, focusListItem, listRef, open, selectedIndex, store, virtual]",

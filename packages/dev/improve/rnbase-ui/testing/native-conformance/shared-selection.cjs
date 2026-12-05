@@ -818,6 +818,15 @@ if (process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE) {
   );
 }
 
+if (process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE) {
+  nativeContracts["filter-resting-mouse-window.native.test.tsx"] = Object.fromEntries(
+    ["Menu", "Select"].map((part) => [
+      `${part} keeps the automatic highlight when typing moves it out from under the pointer`,
+      1,
+    ]),
+  );
+}
+
 for (const part of ["Menu", "Select"]) {
   const folder = part.toLowerCase();
   const registration = {
@@ -918,8 +927,15 @@ for (const part of ["Menu", "Select"]) {
     {
       ...registration,
       nativeFile: "filterable-editor.native.test.tsx",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "filter-resting-mouse-window.native.test.tsx",
+        receipt: "android-focus-scope/filter-resting-mouse.md",
+        scene: `${folder}-199`,
+      },
       remaining:
-        "The native renderer delivers a mouse move and leave to the item and checks the active item after filtering. Platform pointer hit testing and the movement of the painted rows remain unverified.",
+        "The mounted Android window checks row reflow, native hit testing, a same-point hover sample that delivers leave, and the active option on the focused editor. Browser IDREF and layout semantics, layout-triggered synthesis in an installed app, installed input delivery and UIKit remain open.",
     },
     "filterable popup conformance",
     ["keeps the automatic highlight when typing moves it out from under the pointer"],

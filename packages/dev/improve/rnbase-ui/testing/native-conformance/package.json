@@ -117,6 +117,7 @@
     "#popup-hover-delay-events": "./android-drawer-text-selection/popup-hover-delay-events.json",
     "#popover-button-tab-fixture": "./popover-button-tab-fixture.tsx",
     "#popup-window-fabric": "./popup-window-fabric.ts",
+    "#popup-yoga-fixture": "./popup-yoga-fixture.ts",
     "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",
     "#selection-popup-utilities": "./selection-popup-utilities.cjs",
     "#selection-private-list": "./selection-private-list.cjs",
