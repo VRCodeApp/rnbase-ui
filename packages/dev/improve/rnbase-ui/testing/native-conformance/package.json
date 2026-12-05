@@ -24,6 +24,7 @@
     "#collection-gaps": "./collection-gaps.cjs",
     "#collection-source": "./collection-source.cjs",
     "#controlled-trigger-order-keys": "./controlled-trigger-order-keys.json",
+    "#context-menu-pointer-observations": "./android-focus-scope/context-menu-pointer-observations.json",
     "#context-menu-release-observations": "./android-focus-scope/context-menu-release-observations.json",
     "#context-menu-tab-observations": "./android-focus-scope/context-menu-tab-observations.json",
     "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",

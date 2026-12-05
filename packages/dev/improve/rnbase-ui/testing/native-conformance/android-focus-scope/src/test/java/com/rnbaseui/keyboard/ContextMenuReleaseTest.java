@@ -188,7 +188,13 @@ public class ContextMenuReleaseTest {
       }
       shadowOf(Looper.getMainLooper()).idle();
       assertTrue(root.hasWindowFocus());
-      var result = projection.result(hit, false, true).put("input", input);
+      var path = new JSONArray();
+      for (View view = root.findViewById(hit); view != null;
+          view = view.getParent() instanceof View parent ? parent : null) {
+        if (view == root) break;
+        path.put(view.getId());
+      }
+      var result = projection.result(hit, false, true).put("input", input).put("hitPath", path);
       if (mouse != null) recordReleaseOwnership(result, mouse);
       ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
     }

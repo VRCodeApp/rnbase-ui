@@ -36,6 +36,8 @@ function rebaseEvent<T extends React.SyntheticEvent>(event: T, item: HTMLElement
   let stopped = false;
   return {
     ...event,
+    // Fabric's PointerEvent exposes nativeEvent on its prototype.
+    nativeEvent: event.nativeEvent,
     currentTarget: item,
     target: item,
     defaultPrevented: false,

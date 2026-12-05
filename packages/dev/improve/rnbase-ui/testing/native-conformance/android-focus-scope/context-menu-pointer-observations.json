@@ -1,0 +1,2507 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/context-menu/root/ContextMenuRoot.test.tsx",
+    "blob": "bb43620b18e732de479dd327985669fefb0f2794",
+    "mapped": {
+      "41": {
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a closes nested submenus when releasing the context menu pointer over an item",
+        "status": "passed"
+      },
+      "101": {
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate a submenu trigger when releasing the context menu pointer over it",
+        "status": "passed"
+      },
+      "151": {
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when the context menu spawns there",
+        "status": "passed"
+      },
+      "187": {
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when alignOffset is negative",
+        "status": "passed"
+      },
+      "223": {
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a allows mouseup after leaving the initial cursor point",
+        "status": "passed"
+      }
+    }
+  },
+  "base": "e3c974dc8a41aeb0889c708cd9ba3107db270efe",
+  "fixture": "context-menu-pointer-window.native.test.tsx",
+  "platform": {
+    "sdk": 35,
+    "reactNative": "0.88.1",
+    "layout": "w400dp-h720dp-mdpi",
+    "source": "SOURCE_MOUSE"
+  },
+  "archives": {
+    "base": {
+      "react": "8bb3b51c3fb25cec46df7728f3feb664d36d097da1e783f27d30c001da34dbd7",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "rebase": {
+      "react": "80f9e99eef9fa6d4c2f1776f8b0504c45b432799ac2e07fa9d518da1508df274",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "final": {
+      "react": "942cee1efe73a38ae0968feaedf2eae6bb3da51c99ff4fd0d17deda6981894d1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "no-payload": {
+      "react": "b14dab0985b8a95933820cfe774f370500f588eda0c16cbe2b855f61b2f8e863",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "nativeChanges": {
+    "package/dist/native/menu/item/useNativeMenuItemProps.native.js": "cfb43345af0659a3e39c51a233d2d37be5fa25736108199419f1c8c3c82b758b",
+    "package/dist/native/context-menu/trigger/useNativeContextMenuTrigger.native.js": "73de7ca39290628b5044d27022392d28057229cf876db3ea1c8413bc224cdeb7"
+  },
+  "final": {
+    "stockAndroid": {
+      "41": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a closes nested submenus when releasing the context menu pointer over an item",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [112, 75, 120, 28],
+          "root-popup": [112, 75, 120, 64],
+          "root-positioner": [112, 75, 120, 64],
+          "deep-action": [232, 75, 96, 30],
+          "submenu-popup": [232, 75, 96, 36],
+          "submenu-positioner": [232, 75, 96, 36]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [110, 80],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 8,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [172, 89],
+            "elapsedMs": 40,
+            "hit": "submenu-trigger",
+            "targetTag": 24,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [280, 90],
+            "elapsedMs": 80,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": [
+              "topTouchMove",
+              "topPointerLeave",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerMove"
+            ]
+          },
+          {
+            "phase": "up",
+            "point": [280, 90],
+            "elapsedMs": 100,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[42, 42]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": true
+        }
+      },
+      "101": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate a submenu trigger when releasing the context menu pointer over it",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [122, 85, 120, 28],
+          "root-popup": [122, 85, 120, 64],
+          "root-positioner": [122, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 62,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "submenu-trigger",
+            "targetTag": 78,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "submenu-trigger",
+            "targetTag": 78,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "151": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when the context menu spawns there",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [112, 77, 120, 32],
+          "root-popup": [112, 77, 120, 64],
+          "root-positioner": [112, 77, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [112, 82],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 98,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "up",
+            "point": [112, 82],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 114,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topTouchEnd",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[114, 114]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "187": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when alignOffset is negative",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [113, 83, 120, 32],
+          "root-popup": [113, 83, 120, 64],
+          "root-positioner": [113, 83, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [118, 88],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 134,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "up",
+            "point": [118, 88],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 150,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topTouchEnd",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[150, 150]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "223": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a allows mouseup after leaving the initial cursor point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 170,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[186, 186]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "edge-1": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the opening point within one point on both axes",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 206,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [121, 91],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 222,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [121, 91],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 222,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[222, 222]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "return": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores a release that returns to the opening point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 242,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [132, 102],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [120, 90],
+            "elapsedMs": 90,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topFocus", "topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [120, 90],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[258, 258]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "bare": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate an item when the release hits bare popup space",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 278,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 135],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 135],
+            "elapsedMs": 100,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topTouchStart", "topPointerEnter", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[294, 294]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "child": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a activates the current item when its opaque child receives the release",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "child": [120, 85, 120, 32],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 314,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[326, 328]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "outside-499": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the popup open on a backdrop release at 499 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 348,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 499,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 366,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[364, 364]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "outside-500": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a cancels opening on the same backdrop release at 500 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 384,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 394,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 500,
+            "hit": "unlabelled View",
+            "targetTag": 394,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [],
+        "activationTargets": [],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "cancel-open"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        }
+      },
+      "cancel": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate the item when the moved secondary contact cancels",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 420,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "cancel",
+            "point": [124, 94],
+            "pointerPoint": [0, 0],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchCancel",
+              "topPointerCancel",
+              "topPointerLeave"
+            ]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 438,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[436, 436]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      }
+    },
+    "macPolicy": {
+      "41": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a closes nested submenus when releasing the context menu pointer over an item",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [112, 75, 120, 28],
+          "root-popup": [112, 75, 120, 64],
+          "root-positioner": [112, 75, 120, 64],
+          "deep-action": [232, 75, 96, 30],
+          "submenu-popup": [232, 75, 96, 36],
+          "submenu-positioner": [232, 75, 96, 36]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [110, 80],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 8,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [172, 89],
+            "elapsedMs": 40,
+            "hit": "submenu-trigger",
+            "targetTag": 24,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [280, 90],
+            "elapsedMs": 80,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": [
+              "topTouchMove",
+              "topPointerLeave",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerMove"
+            ]
+          },
+          {
+            "phase": "up",
+            "point": [280, 90],
+            "elapsedMs": 100,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[42, 42]],
+        "activationTargets": [42],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "submenuChanges": [[false, "item-press"]],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        }
+      },
+      "101": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate a submenu trigger when releasing the context menu pointer over it",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [122, 85, 120, 28],
+          "root-popup": [122, 85, 120, 64],
+          "root-positioner": [122, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 62,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "submenu-trigger",
+            "targetTag": 78,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "submenu-trigger",
+            "targetTag": 78,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "151": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when the context menu spawns there",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [112, 77, 120, 32],
+          "root-popup": [112, 77, 120, 64],
+          "root-positioner": [112, 77, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [112, 82],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 98,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "up",
+            "point": [112, 82],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 114,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topTouchEnd",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[114, 114]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "187": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores mouseup directly under the cursor when alignOffset is negative",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [113, 83, 120, 32],
+          "root-popup": [113, 83, 120, 64],
+          "root-positioner": [113, 83, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [118, 88],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 134,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "up",
+            "point": [118, 88],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 150,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topTouchEnd",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[150, 150]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "223": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a allows mouseup after leaving the initial cursor point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 170,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[186, 186]],
+        "activationTargets": [186],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        }
+      },
+      "edge-1": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the opening point within one point on both axes",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 206,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [121, 91],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 222,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [121, 91],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 222,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[222, 222]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "return": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a ignores a release that returns to the opening point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 242,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [132, 102],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [120, 90],
+            "elapsedMs": 90,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topFocus", "topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [120, 90],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 258,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[258, 258]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "bare": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate an item when the release hits bare popup space",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 278,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 135],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 135],
+            "elapsedMs": 100,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topTouchStart", "topPointerEnter", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[294, 294]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "child": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a activates the current item when its opaque child receives the release",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "child": [120, 85, 120, 32],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 314,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[326, 328]],
+        "activationTargets": [328],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        }
+      },
+      "outside-499": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the popup open on a backdrop release at 499 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 348,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 499,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 366,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[364, 364]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      },
+      "outside-500": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a cancels opening on the same backdrop release at 500 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 384,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 394,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 500,
+            "hit": "unlabelled View",
+            "targetTag": 394,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [],
+        "activationTargets": [],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "cancel-open"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        }
+      },
+      "cancel": {
+        "status": "passed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate the item when the moved secondary contact cancels",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 420,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "cancel",
+            "point": [124, 94],
+            "pointerPoint": [0, 0],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchCancel",
+              "topPointerCancel",
+              "topPointerLeave"
+            ]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 438,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 436,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[436, 436]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        }
+      }
+    }
+  },
+  "neighbors": {
+    "mounted": {
+      "release": 5,
+      "ordinary-off": 7,
+      "ordinary-on": 7,
+      "tab-off": 12,
+      "tab-on": 12
+    },
+    "renderer": {
+      "suites": 7,
+      "passed": 75
+    }
+  },
+  "controls": {
+    "baselineMacPolicy": {
+      "41": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a closes nested submenus when releasing the context menu pointer over an item",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [112, 75, 120, 28],
+          "root-popup": [112, 75, 120, 64],
+          "root-positioner": [112, 75, 120, 64],
+          "deep-action": [232, 75, 96, 30],
+          "submenu-popup": [232, 75, 96, 36],
+          "submenu-positioner": [232, 75, 96, 36]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [110, 80],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 8,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [172, 89],
+            "elapsedMs": 40,
+            "hit": "submenu-trigger",
+            "targetTag": 24,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [280, 90],
+            "elapsedMs": 80,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": [
+              "topTouchMove",
+              "topPointerLeave",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerMove"
+            ]
+          },
+          {
+            "phase": "up",
+            "point": [280, 90],
+            "elapsedMs": 100,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[42, 42]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": true
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "223": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a allows mouseup after leaving the initial cursor point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 170,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[186, 186]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "bare": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate an item when the release hits bare popup space",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 278,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 135],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 135],
+            "elapsedMs": 100,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topTouchStart", "topPointerEnter", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[294, 294]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "child": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a activates the current item when its opaque child receives the release",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "child": [120, 85, 120, 32],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 314,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[326, 328]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "outside-499": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the popup open on a backdrop release at 499 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 348,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 499,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 366,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[364, 364]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      }
+    },
+    "withoutCapture": {
+      "bare": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a does not activate an item when the release hits bare popup space",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 278,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 135],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 135],
+            "elapsedMs": 100,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 296,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topBlur", "topTouchStart", "topPointerEnter", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 294,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[294, 294]],
+        "activationTargets": [294],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        },
+        "failure": "toHaveBeenCalledTimes"
+      },
+      "outside-499": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a keeps the popup open on a backdrop release at 499 ms",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 348,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [168, 385],
+            "elapsedMs": 80,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [168, 385],
+            "elapsedMs": 499,
+            "hit": "unlabelled View",
+            "targetTag": 358,
+            "path": ["surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topClick"]
+          },
+          {
+            "phase": "down",
+            "point": [124, 135],
+            "elapsedMs": 0,
+            "hit": "unlabelled View",
+            "targetTag": 366,
+            "path": ["root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": [
+              "topBlur",
+              "topTouchStart",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerDown"
+            ]
+          },
+          {
+            "phase": "move",
+            "point": [128, 98],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [128, 98],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 364,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topFocus", "topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[364, 364]],
+        "activationTargets": [364],
+        "rootChanges": [
+          [true, "trigger-press"],
+          [false, "item-press"]
+        ],
+        "submenuChanges": [],
+        "mounted": {
+          "root": false,
+          "submenu": false
+        },
+        "failure": "toHaveBeenCalledTimes"
+      }
+    },
+    "withoutPayload": {
+      "41": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a closes nested submenus when releasing the context menu pointer over an item",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "submenu-trigger": [112, 75, 120, 28],
+          "root-popup": [112, 75, 120, 64],
+          "root-positioner": [112, 75, 120, 64],
+          "deep-action": [232, 75, 96, 30],
+          "submenu-popup": [232, 75, 96, 36],
+          "submenu-positioner": [232, 75, 96, 36]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [110, 80],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 8,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [172, 89],
+            "elapsedMs": 40,
+            "hit": "submenu-trigger",
+            "targetTag": 24,
+            "path": ["submenu-trigger", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "move",
+            "point": [280, 90],
+            "elapsedMs": 80,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": [
+              "topTouchMove",
+              "topPointerLeave",
+              "topPointerEnter",
+              "topPointerEnter",
+              "topPointerMove"
+            ]
+          },
+          {
+            "phase": "up",
+            "point": [280, 90],
+            "elapsedMs": 100,
+            "hit": "deep-action",
+            "targetTag": 42,
+            "path": ["deep-action", "submenu-popup", "submenu-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": ["topTouchEnd", "topPointerUp", "topPointerLeave", "topClick"]
+          }
+        ],
+        "itemPointerUpTargets": [[42, 42]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": true
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "223": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a allows mouseup after leaving the initial cursor point",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 170,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "action",
+            "targetTag": 186,
+            "path": ["action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[186, 186]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      },
+      "child": {
+        "status": "failed",
+        "title": "<ContextMenu.Root /> \u203a interactions \u203a activates the current item when its opaque child receives the release",
+        "frames": {
+          "outside": [48, 360, 240, 50],
+          "pointer-trigger": [80, 50, 200, 100],
+          "child": [120, 85, 120, 32],
+          "action": [120, 85, 120, 32],
+          "root-popup": [120, 85, 120, 64],
+          "root-positioner": [120, 85, 120, 64]
+        },
+        "motion": [
+          {
+            "phase": "down",
+            "point": [120, 90],
+            "elapsedMs": 0,
+            "hit": "pointer-trigger",
+            "targetTag": 314,
+            "path": ["pointer-trigger", "surface"],
+            "button": 2,
+            "buttonState": 2,
+            "dispatch": ["topTouchStart", "topPointerDown"]
+          },
+          {
+            "phase": "move",
+            "point": [124, 94],
+            "elapsedMs": 80,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": -1,
+            "buttonState": 2,
+            "dispatch": ["topTouchMove", "topPointerEnter", "topPointerEnter", "topPointerMove"]
+          },
+          {
+            "phase": "up",
+            "point": [124, 94],
+            "elapsedMs": 100,
+            "hit": "child",
+            "targetTag": 326,
+            "path": ["child", "action", "root-popup", "root-positioner", "surface"],
+            "button": 2,
+            "buttonState": 0,
+            "dispatch": [
+              "topBlur",
+              "topFocus",
+              "topTouchEnd",
+              "topPointerUp",
+              "topPointerLeave",
+              "topClick"
+            ]
+          }
+        ],
+        "itemPointerUpTargets": [[326, 328]],
+        "activationTargets": [],
+        "rootChanges": [[true, "trigger-press"]],
+        "submenuChanges": [],
+        "mounted": {
+          "root": true,
+          "submenu": false
+        },
+        "failure": "Invalid value used as weak map key"
+      }
+    }
+  }
+}

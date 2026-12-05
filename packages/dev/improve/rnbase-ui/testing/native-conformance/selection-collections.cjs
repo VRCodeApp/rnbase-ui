@@ -12,6 +12,7 @@ const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
+const contextMenuPointer = require("#context-menu-pointer-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
 const contextMenuTab = require("#context-menu-tab-observations");
 const selectAutofill = require("#select-autofill-cases");
@@ -1699,15 +1700,15 @@ const contextMenuRootFile = "context-menu/root/ContextMenuRoot.test.tsx";
 const contextMenuSecondarySuite = "<ContextMenu.Root /> › interactions";
 const contextMenuSecondaryCases = {
   "closes nested submenus when releasing the context menu pointer over an item":
-    "RN pointer down at (10,10), pointer enter on the submenu trigger, and secondary pointer up at (0,0) on the nested item close both popups with the original release payload. The default-open submenu mirrors the original. macOS release retargeting across the portal and DOM mouse and click dispatch remain unverified.",
+    "The mounted Android API 35 window dispatches secondary down to the trigger, moves through the submenu trigger, and releases on the measured item in the separate submenu portal. With the pinned macOS policy, both public popups close with item-press and the same release payload. Browser contextmenu, DOM click synthesis and installed OS delivery remain open.",
   "does not activate a submenu trigger when releasing the context menu pointer over it":
-    "RN pointer down at (20,20), an outside move to (24,24), and secondary pointer up at (24,24) leave the submenu closed with no callback. The renderer chooses the recipient. DOM body and macOS cross-host routing remain unverified.",
+    "The mounted Android API 35 window routes the moved secondary release to the measured submenu trigger with openOnHover disabled. The submenu stays closed without a callback under both policies. DOM body dispatch and installed OS delivery remain open.",
   "ignores mouseup directly under the cursor when the context menu spawns there":
-    "RN pointer down and secondary pointer up at (12,12) with alignOffset 0 leave the popup open with one root callback. OS hit testing under the newly spawned popup remains unverified.",
+    "Android API 35 measures the zero-alignOffset popup and retargets the stationary release beneath the opening point to the newly mounted item. The popup stays open with one root callback under both policies. DOM mouseup and installed OS delivery remain open.",
   "ignores mouseup directly under the cursor when alignOffset is negative":
-    "RN pointer down and secondary pointer up at (18,18) with alignOffset -5 leave the popup open with one root callback. OS hit testing under the negatively aligned popup remains unverified.",
+    "Android API 35 measures the five-point shift and retargets the stationary release to the item in the negatively aligned popup. The popup stays open with one root callback under both policies. DOM mouseup and installed OS delivery remain open.",
   "allows mouseup after leaving the initial cursor point":
-    "RN pointer down at (20,20), an outside move to (24,24), and secondary pointer up at (24,24) activate once and close with item-press and the original native payload. DOM body routing, OS hit testing and DOM synthetic click dispatch remain unverified.",
+    "The mounted Android API 35 window releases on the measured item four points from the opening coordinate on both axes. The pinned macOS policy activates once and closes with item-press and the original payload. The stock Android non-Mac policy keeps the popup open. DOM body routing, browser click synthesis and installed OS delivery remain open.",
 };
 
 const submenuTriggerPath = "menu/submenu-trigger/MenuSubmenuTrigger.test.tsx";
@@ -3838,11 +3839,29 @@ for (const title of menuPositionerNodeCases) {
   });
 }
 
-for (const [title, remaining] of Object.entries(contextMenuSecondaryCases)) {
+for (const [scene, { title, status }] of Object.entries(contextMenuPointer.upstream.mapped)) {
+  const prefix = `${contextMenuSecondarySuite} › `;
+  const remaining = contextMenuSecondaryCases[title.slice(prefix.length)];
+  if (
+    !title.startsWith(prefix) ||
+    !remaining ||
+    status !== "passed" ||
+    contextMenuPointer.final.stockAndroid[scene]?.status !== "passed"
+  ) {
+    throw new Error(`Missing qualified ContextMenu pointer observations at line ${scene}`);
+  }
   behaviorResiduals.push({
     file: `src/${contextMenuRootFile}`,
-    title: `${contextMenuSecondarySuite} › ${title}`,
+    line: Number(scene),
+    title,
     remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status,
+      nativeFile: contextMenuPointer.fixture,
+      receipt: "android-focus-scope/context-menu-pointer-observations.json",
+      scene,
+    },
   });
 }
 

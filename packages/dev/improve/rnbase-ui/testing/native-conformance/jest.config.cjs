@@ -83,6 +83,9 @@ module.exports = {
     ...(process.env.RNBASE_CONTEXT_MENU_RELEASE_EXCHANGE
       ? []
       : ["/context-menu-release-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_CONTEXT_MENU_POINTER_EXCHANGE
+      ? []
+      : ["/context-menu-pointer-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_ORDINARY_MENU_RELEASE_EXCHANGE
       ? []
       : ["/ordinary-menu-release-window\\.native\\.test\\.tsx$"]),

@@ -30,6 +30,7 @@ const secondaryGestures = new WeakMap<ReleaseKey, {
   root: MenuStore<unknown>;
   owner: React.RefObject<HTMLDivElement | null>;
   opening: SecondaryPointer;
+  capturedRelease?: SecondaryPointer | null;
 }>();
 
 export function cancelNativeContextMenuSecondaryGesture(
@@ -61,6 +62,7 @@ export function takeNativeContextMenuSecondaryRelease(
     !gesture ||
     !gesture.root.select("open") ||
     gesture.root.context.openEvent !== gesture.opening ||
+    (gesture.capturedRelease !== undefined && gesture.capturedRelease !== pointer) ||
     !Number.isFinite(pointer.clientX) ||
     !Number.isFinite(pointer.clientY)
   ) {
@@ -126,6 +128,12 @@ export function useNativeContextMenuTrigger(
           context.actionsRef.current?.setOpen(false, createChangeEventDetails(
             REASONS.cancelOpen, release.nativeEvent as unknown as MouseEvent,
           ));
+        }, (release) => {
+          // A later contact can reuse the pointer ID after a release over bare content or the backdrop.
+          const gesture = secondaryGestures.get(releaseKey);
+          if (gesture?.opening === secondaryOpening) {
+            gesture.capturedRelease = release ?? null;
+          }
         });
         pendingRelease.current = { opening: secondaryOpening, forget };
       }
