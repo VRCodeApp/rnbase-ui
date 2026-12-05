@@ -252,6 +252,15 @@ public class TextPopupFieldWindowTest {
         if (request.has("inspect")) result.put("nodes", inspectNodes(root, request.getJSONArray("inspect")));
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
+        if (request.has("observeVisible")) {
+          var ids = request.getJSONArray("observeVisible");
+          var visible = new JSONArray();
+          for (int viewIndex = 0; viewIndex < ids.length(); viewIndex++) {
+            View view = root.findViewById(ids.getInt(viewIndex));
+            if (view != null && view.isAttachedToWindow() && view.isShown()) visible.put(view.getId());
+          }
+          result.put("visible", visible);
+        }
         if (request.has("observe")) {
           int tag = request.getInt("observe");
           View observed = root.findViewById(tag);

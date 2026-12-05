@@ -39,6 +39,10 @@ jest.mock("react-native", () => {
       textInputMode: "String",
       comboboxArrowBindings: "Array",
     }),
+    ...(process.env.RNBASE_MENU_FILTER_COMPOSITION_EXCHANGE && {
+      textInputMode: "String",
+      ...(!process.env.RNBASE_MENU_FILTER_LEGACY_BRIDGE && { otpComposition: "boolean" }),
+    }),
     buttonActivation: "boolean",
     keyBindings: "Array",
     menuBindings: "Array",

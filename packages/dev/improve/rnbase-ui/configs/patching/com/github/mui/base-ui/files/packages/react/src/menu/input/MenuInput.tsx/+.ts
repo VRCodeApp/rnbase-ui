@@ -16,7 +16,7 @@ import { REASONS } from '../../internals/reasons';
 import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
-import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
 import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
@@ -66,6 +66,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
   const activeItem = store.useState('highlightedItem');
   const direction = useDirection();
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const nativeCompositionRef = React.useRef<((event: NativeOtpCompositionEvent) => void) | null>(null);
   const [selection, setSelection] = React.useState<{ start: number; end: number }>();
   const caret = selection?.start === selection?.end ? selection?.start ?? value.length : null;
   const allowEditing = !disabled && !componentProps.disabled && !componentProps.readOnly &&
@@ -95,8 +96,11 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
         ? getNativeHardwareTextInput(value, heldEditor, false, componentProps) : undefined}
       targetRef={inputRef}
       onKeyDown={handleNativeKeyDown}
+      onOtpComposition={open && allowEditing
+        ? (event) => nativeCompositionRef.current?.(event) : undefined}
     >
-      <FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps} ref={mergedRefs} />
+      <FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps}
+        nativeCompositionRef={nativeCompositionRef} ref={mergedRefs} />
     </NativeHardwareInput>`,
     );
     after(

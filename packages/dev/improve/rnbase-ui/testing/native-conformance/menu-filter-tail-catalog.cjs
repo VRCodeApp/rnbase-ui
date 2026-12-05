@@ -68,8 +68,15 @@ const cases = {
       withProvider(
         "IME composition › filters on the committed text, not the composition in progress",
       ),
-      "A committed native edit to 日本 filters the public menu and calls the change callback once. On the same stock Android editor path, both marked Japanese edits emit ordinary text changes before finish and an unchanged finish emits no event. Menu.Input commits each native text change, so buffering にほ and filtering only after composition end still needs a composition-aware transport.",
+      "The registered Android filter editor displays marked にほ and 日本 while both items remain visible and the public query callback stays silent. A stock unchanged finish clears the span and the bridge commits 日本 once, leaving only 日本語 visible in both key modes. Installed Fabric and keyboard delivery, iOS, and the browser composition events remain unverified.",
       "filters the native query on the committed Japanese edit",
+      {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "menu-filter-composition-window.native.test.tsx",
+        receipt: "android-focus-scope/menu-filter-composition.md",
+        scenes: ["4912-default", "4912-generic"],
+      },
     ],
     [
       5114,
@@ -123,8 +130,18 @@ const dedicatedCases = Object.fromEntries(
   ]),
 );
 const behaviorResiduals = Object.entries(cases).flatMap(([file, rows]) =>
-  rows.flatMap(([line, title, remaining]) =>
-    remaining ? [{ file: `src/${file}`, line, title, remaining }] : [],
+  rows.flatMap(([line, title, remaining, , platformEvidence]) =>
+    remaining
+      ? [
+          {
+            file: `src/${file}`,
+            line,
+            title,
+            remaining,
+            ...(platformEvidence && { platformEvidence }),
+          },
+        ]
+      : [],
   ),
 );
 const nativeContracts = {
