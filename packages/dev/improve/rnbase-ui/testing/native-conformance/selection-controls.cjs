@@ -1472,7 +1472,18 @@ const dedicatedCases = {
       "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
       "<NumberField.ScrubArea /> › should increment or decrement the value when scrubbing with the pointer",
       "<NumberField.ScrubArea /> › clears the root scrubbing state when the scrub area unmounts mid-scrub",
-      "<NumberField.ScrubArea /> › syncs the visible input value when scrubbing after pasting",
+      {
+        line: 288,
+        title:
+          "<NumberField.ScrubArea /> › syncs the visible input value when scrubbing after pasting",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "number-field-paste-window.native.test.tsx",
+          receipt: "android-focus-scope/number-field-paste.md",
+          scene: "288-scrub-after-paste",
+        },
+      },
       "<NumberField.ScrubArea /> › calls onValueChange while scrubbing and onValueCommitted on pointerup",
       "<NumberField.ScrubArea /> › ignores pointer movement once the scrub has ended",
       "<NumberField.ScrubArea /> › prop: pixelSensitivity › does not change the value for a zero-distance move when sensitivity is 0",
@@ -2685,20 +2696,13 @@ const behaviorResiduals = [
       scene,
     },
   })),
-  ...[
-    [
-      "prop: teleportDistance › wraps the virtual cursor around the allowed bounds",
-      "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
-    ],
-    [
-      "syncs the visible input value when scrubbing after pasting",
-      "The renderer delivers replacement text through TextInput. Device clipboard delivery and selection replacement are unverified.",
-    ],
-  ].map(([title, remaining]) => ({
+  {
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
-    title: "<NumberField.ScrubArea /> › " + title,
-    remaining,
-  })),
+    title:
+      "<NumberField.ScrubArea /> › prop: teleportDistance › wraps the virtual cursor around the allowed bounds",
+    remaining:
+      "Delivers two mouse moves with the same sample deltas through stock Fabric. The packed cursor's center wraps to surface x=50 and x=170. Physical movement, native painting, and browser Pointer Lock remain outside the renderer.",
+  },
   ...[
     [
       75,

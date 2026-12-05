@@ -8,6 +8,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.graphics.PointF;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -68,8 +69,9 @@ public class NumberFieldCaretWindowTest {
       @Override public boolean enableImperativeFocus() { return true; }
       @Override public boolean enableImperativeEvents() { return true; }
     });
-    JSONArray scenarios = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150).getJSONArray("ids");
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    var config = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150);
+    JSONArray scenarios = config.getJSONArray("ids");
+    ReactFeatureFlags.dispatchPointerEvents = config.optBoolean("pointerEvents", true);
     try {
       for (int index = 0; index < scenarios.length(); index++) {
         replay(exchange, scenarios.getString(index), genericKeys);
@@ -90,7 +92,7 @@ public class NumberFieldCaretWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "NumberFieldCaret", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys, ReactFeatureFlags.dispatchPointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -101,7 +103,7 @@ public class NumberFieldCaretWindowTest {
 
       InputConnection connection = null;
       KeyEvent pressed = null;
-      View mouseTarget = null;
+      PointF mousePoint = null;
       long mouseDown = 0;
       for (int index = 0; ; index++) {
         String packet = id + "-" + index;
@@ -141,14 +143,19 @@ public class NumberFieldCaretWindowTest {
           case "mouse-down" -> {
             assertNotNull(packet + " pointer target", target);
             assertTrue(packet + " pointer target visible", target.isShown());
-            mouseTarget = target;
+            mousePoint = PopupFinalFocusTest.centerInWindow(target);
             mouseDown = SystemClock.uptimeMillis();
-            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_DOWN, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            PopupFinalFocusTest.pointer(window, mousePoint, MotionEvent.ACTION_DOWN, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+          }
+          case "mouse-move" -> {
+            assertNotNull(packet + " preceding mouse press", mousePoint);
+            mousePoint.x += (float) request.getDouble("deltaX") * context.getResources().getDisplayMetrics().density;
+            PopupFinalFocusTest.pointer(window, mousePoint, MotionEvent.ACTION_MOVE, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
           }
           case "mouse-up" -> {
-            assertNotNull(packet + " preceding mouse press", mouseTarget);
-            PopupFinalFocusTest.pointer(window, mouseTarget, MotionEvent.ACTION_UP, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
-            mouseTarget = null;
+            assertNotNull(packet + " preceding mouse press", mousePoint);
+            PopupFinalFocusTest.pointer(window, mousePoint, MotionEvent.ACTION_UP, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            mousePoint = null;
           }
           case "key-down" -> {
             long time = SystemClock.uptimeMillis();
@@ -195,10 +202,13 @@ public class NumberFieldCaretWindowTest {
         var reached = new JSONArray();
         for (int key = firstKey; key < activity.keys.length(); key++) reached.put(activity.keys.get(key));
         var focused = decor.findFocus();
+        float density = context.getResources().getDisplayMetrics().density;
         var result = new JSONObject()
             .put("before", before)
             .put("focus", focused == null ? View.NO_ID : focused.getId())
             .put("editorClass", editor.getClass().getSimpleName())
+            .put("editorIdentity", System.identityHashCode(editor))
+            .put("viewportSize", new JSONArray().put(root.getWidth() / density).put(root.getHeight() / density))
             .put("handled", handled)
             .put("contentMimeTypes", editor.getReceiveContentMimeTypes() == null
                 ? JSONObject.NULL : new JSONArray(editor.getReceiveContentMimeTypes()))

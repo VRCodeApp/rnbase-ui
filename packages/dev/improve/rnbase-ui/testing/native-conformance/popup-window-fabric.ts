@@ -234,7 +234,7 @@ jest.mock("react-native", () => {
 export function createPopupWindowHarness(
   options: Pick<
     NonNullable<Parameters<typeof createFabricHarness>[0]>,
-    "getBoundingClientRect" | "measureInWindow" | "viewFocus" | "imperativeEvents"
+    "getBoundingClientRect" | "getInnerSize" | "measureInWindow" | "viewFocus" | "imperativeEvents"
   >,
 ) {
   const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true, ...options });

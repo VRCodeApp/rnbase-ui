@@ -22,6 +22,12 @@ An IME commit and `SOURCE_APP` replacement with the same Persian glyphs both rep
 
 The previous iPhone result remains in [the UIKit paste-origin audit](../device/number-field-stepper-ios/paste-origin/scope/README.md). All four iPhone variants parsed to 123 with `input-change`. The stock iOS paste flag could also persist into a following typed edit after rejection by `maxLength`.
 
+## Scrubbing after a clipboard paste
+
+ScrubArea line 288 starts at 10. Android selected offsets 0–2 and pasted `20` into the stock editor. The primary mouse press landed on the ScrubArea at x=120. Moving to x=122 changed the same editor’s visible text to `22` and emitted a value change of 22 with reason `scrub` before release. Releasing the button committed 22 once. Both pointer-event settings passed. The responder-only run received touch events for the mouse gesture, and the pointer-enabled run also received a mouse pointer move with its primary button held. [Original assertion](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/number-field/scrub-area/NumberFieldScrubArea.test.tsx#L288) · [Mounted replay](../number-field-paste-window.native.test.tsx)
+
+The matched React archive was `d81bb4a8b11813387866c4e078ea88ead39804952be51cae8dba3c1f58eddfad` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Two independent single-module changes distinguished the failure modes. Starting the drag at the original value displayed `12`. Disabling text synchronization for scrubbing left `20` on screen. In both profiles, each change failed line 288 and preserved the wheel-after-paste and clipboard-selection controls. The measurements cover the Android API 35 JVM Window and packed Fabric replay.
+
 ## Wheel changes on the same editor
 
 Three additional NumberFieldRoot declarations ran on the package pair built from `44fbfa9d`. The API 35 Activity dispatched mouse scroll events directly to the focused stock editor. The packed wheel registration emitted the direction and input tag. The renderer applied the resulting text back to that editor. Both Android key profiles passed all 22 clipboard and wheel scenarios. The three wheel scenarios also passed with the clipboard capability withheld. [Event and text observations](number-field-paste.ndjson)

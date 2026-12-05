@@ -9,13 +9,18 @@ import {
 
 jest.setTimeout(360_000);
 
-const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [0, 0, 240, 48] });
+let viewportSize: [number, number] = [0, 0];
+const fabric = createPopupWindowHarness({
+  getBoundingClientRect: () => [0, 0, 240, 48],
+  getInnerSize: () => viewportSize,
+});
 const { TextInput, View } = require("react-native") as typeof import("react-native");
 const { NumberField } =
   require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
 
 const exchange = process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE;
 const legacy = process.env.RNBASE_NUMBER_FIELD_PASTE_LEGACY === "true";
+const pointerEvents = process.env.RNBASE_NUMBER_FIELD_PASTE_POINTER_EVENTS !== "false";
 const scripts = [
   ["2686-Persian", "۱۲۳"],
   ["2686-Arabic-Indic", "١٢٣"],
@@ -61,6 +66,7 @@ const scenarios = [
   "1558-wheel-commit",
   "1590-wheel-maximum",
   "1612-wheel-after-paste",
+  "288-scrub-after-paste",
   "2705-invalid",
   "2952-invalid",
   "2965-read-only",
@@ -82,6 +88,7 @@ const startingValues: Record<string, number> = {
   "1558-wheel-commit": 5,
   "1590-wheel-maximum": 5,
   "1612-wheel-after-paste": 10,
+  "288-scrub-after-paste": 10,
   "2705-invalid": 12,
   "2952-invalid": 1,
   "2965-read-only": 1,
@@ -95,6 +102,8 @@ type Event = { tag: number; type: string; payload: Record<string, unknown> };
 type Frame = {
   focus: number;
   editorClass: string;
+  editorIdentity: number;
+  viewportSize: [number, number];
   handled: boolean;
   contentMimeTypes: string[] | null;
   text: string;
@@ -108,6 +117,7 @@ type Options = {
   code?: number;
   target?: string;
   verticalAxis?: number;
+  deltaX?: number;
   modifier?: WheelTrial["modifier"];
 };
 
@@ -132,7 +142,12 @@ const find = (id: string) => fabric.find(surface, id)!;
 const commandsToProject = new Set(["focus", "blur", "setTextAndSelection", "focusReadOnlyInput"]);
 
 beforeAll(() => {
-  if (exchange) write("scenarios", { ids: scenarios });
+  if (exchange) {
+    write("scenarios", {
+      ids: scenarios,
+      pointerEvents,
+    });
+  }
 });
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
@@ -191,6 +206,7 @@ afterEach(async () => {
       target: options.target ? find(options.target).tag : undefined,
     });
     const frame = await read(prefix + "-receive", step === 1 ? 300_000 : 45_000);
+    viewportSize = frame.viewportSize;
     attempts.push(frame);
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload }) => {
@@ -276,6 +292,11 @@ afterEach(async () => {
                 consumerChanges.push({ text, eventCount })
               }
             />
+            {id === "288-scrub-after-paste" && (
+              <NumberField.ScrubArea testID="scrub">
+                <NumberField.ScrubAreaCursor />
+              </NumberField.ScrubArea>
+            )}
           </NumberField.Root>
         </View>,
         surface,
@@ -293,6 +314,51 @@ afterEach(async () => {
       editorClass: "ReactEditText",
       text: initialText,
     });
+
+    if (id === "288-scrub-after-paste") {
+      const originalEditor = focused.editorIdentity;
+      expect(await packet("select-all")).toMatchObject({ text: "10", selection: [0, 2] });
+      expectEdit(await packet("paste", { text: "20" }), "20", true);
+      expect(await packet("")).toMatchObject({ editorIdentity: originalEditor, text: "20" });
+      expect(changes).toEqual([[20, paste]]);
+      expect(renderedValue).toBe(20);
+
+      const down = await packet("mouse-down", { target: "scrub" });
+      const scrub = find("scrub").tag;
+      const start = down.events.find(({ tag, type }) => tag === scrub && type === "topTouchStart");
+      expect(start?.payload.pageX).toEqual(expect.any(Number));
+      const move = await packet("mouse-move", { deltaX: 2 });
+      expect(move.events).toContainEqual(
+        expect.objectContaining({
+          tag: scrub,
+          type: "topTouchMove",
+          payload: expect.objectContaining({
+            pageX: Number(start!.payload.pageX) + 2,
+            pageY: start!.payload.pageY,
+          }),
+        }),
+      );
+      const moves = move.events.filter(({ type }) => type === "topPointerMove");
+      expect(moves).toEqual(
+        pointerEvents
+          ? [
+              expect.objectContaining({
+                tag: scrub,
+                payload: expect.objectContaining({ pointerType: "mouse", buttons: 1 }),
+              }),
+            ]
+          : [],
+      );
+      expect(await packet("")).toMatchObject({ editorIdentity: originalEditor, text: "22" });
+      expect(changes).toEqual([
+        [20, paste],
+        [22, "scrub"],
+      ]);
+      expect(renderedValue).toBe(22);
+      await packet("mouse-up");
+      expect(commits).toEqual([[22, "scrub"]]);
+      return;
+    }
 
     if (wheelTrial) {
       const expectedChanges: [number, string][] = [];
