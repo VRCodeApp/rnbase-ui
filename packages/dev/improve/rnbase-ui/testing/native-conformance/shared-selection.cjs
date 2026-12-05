@@ -76,6 +76,27 @@ const popupRoles = {
 
 const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
+const popupCompletionWindowFile = "shared-popup-retention-window.native.test.tsx";
+const popupCompletionWindowCases = {
+  control:
+    "Popup conformance › prop: onOpenChangeComplete › ordinary Escape completes close without retention",
+  retain:
+    "Popup conformance › prop: onOpenChangeComplete › is not called on close when onOpenChange prevents unmounting after an await",
+  entry:
+    "Popup conformance › prop: onOpenChangeComplete › is called on open once the enter animation finishes",
+  "entry-unregistered":
+    "Popup conformance › prop: onOpenChangeComplete › completes open while an unregistered enter animation is running",
+  "entry-interrupted":
+    "Popup conformance › prop: onOpenChangeComplete › cancels the running enter and completes the reopened popup once",
+  exit: "Popup conformance › prop: onOpenChangeComplete › is called on close once the exit animation finishes",
+  "exit-unretained":
+    "Popup conformance › prop: onOpenChangeComplete › completes close before an unretained exit finishes",
+  "exit-native-select":
+    "Popup conformance › prop: onOpenChangeComplete › removes the native Select host on explicit release without keepMounted",
+  kept: "Popup conformance › animations › hides the kept-mounted popup once the exit animation finishes",
+  "kept-unreleased":
+    "Popup conformance › animations › keeps the finished exit mounted and shown until the caller releases it",
+};
 const popupHoverDelayFile = "shared-popup-hover-delay.native.test.tsx";
 const popupImeFile = "shared-popup-ime.native.test.tsx";
 const popupCompletionControls = {};
@@ -95,6 +116,9 @@ const nativeContracts = {
     "honors Select item, popup and root cancellation before moving Tab focus": 1,
   },
   [popupCompletionFile]: popupCompletionControls,
+  ...(process.env.RNBASE_POPUP_RETENTION_EXCHANGE && {
+    [popupCompletionWindowFile]: {},
+  }),
   [popupImeFile]: popupImeControls,
   [popupHoverDelayFile]: Object.fromEntries(
     ["PreviewCard", "Tooltip"].flatMap((part) =>
@@ -344,11 +368,29 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       nativeFile: popupCompletionFile,
       implementation: "native",
     };
+    const windowEvidence = (mode) => ({
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: popupCompletionWindowFile,
+      receipt: "android-focus-scope/shared-popup-animation.md",
+      scene: `${part}-${mode}`,
+    });
+    const windowContracts = nativeContracts[popupCompletionWindowFile];
+    if (windowContracts) {
+      const filter = new RegExp(process.env.RNBASE_POPUP_RETENTION_FILTER ?? ".");
+      for (const [mode, testTitle] of Object.entries(popupCompletionWindowCases)) {
+        if (mode === "exit-native-select" && part !== "Select") continue;
+        if (filter.test(`${part}-${mode}`)) {
+          windowContracts[`${file} › ${rootTitle(part)} › ${testTitle}`] = 1;
+        }
+      }
+    }
     addCases(
       {
         ...animated,
+        platformEvidence: windowEvidence("kept"),
         remaining:
-          "The caller holds a controlled React Native opacity exit with preventUnmountOnClose and releases after Animated.timing finishes. The same host stays visible during exit and becomes inaccessible after release. CSS keyframe discovery, Web Animations API state, and physical paint and timing remain unverified." +
+          "The caller retains the controlled React Native opacity exit and releases when Animated.timing finishes. The same Fabric ref and stock Android View stay attached and shown during the exit. The retained ancestor hides that View after release. CSS keyframe discovery, Web Animations API state and installed paint and accessibility delivery remain open." +
           (part === "Select"
             ? " The native Select portal uses keepMounted only after the first open."
             : ""),
@@ -359,6 +401,7 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     addCases(
       {
         ...animated,
+        platformEvidence: windowEvidence("retain"),
         remaining:
           "A stock Android API 35 window delivers Escape from the focused popup subtree. The same packed public popup remains attached after a caller-owned React Native opacity exit and reports close completion only after explicit release. Browser CSS keyframes, installed input delivery, and device paint remain unverified.",
       },
@@ -368,8 +411,9 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     addCases(
       {
         ...animated,
+        platformEvidence: windowEvidence("exit"),
         remaining:
-          "The caller arms public close retention before changing controlled open, then releases the host after Animated.timing finishes. Browser CSS exit discovery, Web Animations API state, and physical paint remain uncovered." +
+          "The caller arms public close retention before changing controlled open. The stock Android View stays attached with intermediate opacity and no close callback. The successful Animated callback releases that View, and the owner completes the close once. Browser CSS exit discovery, Web Animations API state and installed paint remain open." +
           (part === "Select"
             ? " The native fixture uses Select.Portal keepMounted after first opening to preserve the pinned hidden-host contract on explicit release."
             : ""),
@@ -380,8 +424,9 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     addCases(
       {
         ...animated,
+        platformEvidence: windowEvidence("entry"),
         remaining:
-          "Exercises public onEnter with React Native Animated.timing in the renderer. Browser CSS keyframe discovery, Web Animations API state, and physical paint and timing remain uncovered.",
+          "Public onEnter runs React Native Animated.timing. The same Fabric ref and stock Android View remain attached while opacity increases. The animation finishes before one true completion. Browser CSS keyframe discovery, Web Animations API state and installed paint remain open.",
       },
       completion,
       ["is called on open once the enter animation finishes"],
@@ -1115,4 +1160,4 @@ for (const [part, folder] of Object.entries(popupFamilies)) {
   }
 }
 
-module.exports = { sharedCases, sharedGaps, nativeContracts };
+module.exports = { sharedCases, sharedGaps, nativeContracts, popupCompletionWindowCases };

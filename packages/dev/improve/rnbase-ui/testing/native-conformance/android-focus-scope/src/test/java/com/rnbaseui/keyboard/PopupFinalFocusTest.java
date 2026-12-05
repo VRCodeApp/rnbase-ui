@@ -310,9 +310,10 @@ public class PopupFinalFocusTest {
       KeyEvent keyDown = null;
       long keyDownTime = 0;
       long shiftDown = 0;
+      int packetTimeoutSeconds = Integer.parseInt(System.getenv().getOrDefault("RNBASE_POPUP_RETENTION_PACKET_SECONDS", "40"));
       for (int i = 0; i < packets; i++) {
         String packet = id + "-" + i;
-        var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 40);
+        var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), packetTimeoutSeconds);
         var action = command.optString("action");
         if (action.equals("done")) break;
         focusTimeline[0] = traceSelectFieldFocus || tracePopupFocus ? new JSONArray() : null;
@@ -548,6 +549,7 @@ public class PopupFinalFocusTest {
                   .put("attached", host.isAttachedToWindow())
                   .put("shown", host.isShown())
                   .put("visibility", host.getVisibility());
+              if (command.optBoolean("observeHostOpacity")) observedHost.put("alpha", host.getAlpha());
               if (traceSelectSelection) observedHost.put("selected", host.isSelected());
               hosts.put(String.valueOf(tag), observedHost);
             }
