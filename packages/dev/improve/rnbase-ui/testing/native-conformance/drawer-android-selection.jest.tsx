@@ -27,6 +27,8 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 const { Platform, StyleSheet, Text, View } =
   require("react-native") as typeof import("react-native");
 
+// The initial JVM run compiles the fixture and starts Robolectric before any gesture is checked.
+const androidSetupTimeout = 5 * 60_000;
 const surface = 1;
 const paragraph = "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima";
 const ids = [
@@ -262,7 +264,7 @@ beforeAll(async () => {
       "test",
       ...Object.entries(gradleProperties).map(([key, value]) => `-P${key}=${value}`),
     ],
-    { stdio: "inherit", timeout: 100_000 },
+    { stdio: "inherit", timeout: androidSetupTimeout },
   );
   trials = JSON.parse(readFileSync(trialsPath, "utf8")) as NativeTrials;
   expect(contract.runId).toBeTruthy();
@@ -281,7 +283,7 @@ beforeAll(async () => {
     await fabric.dispatch(surface, id, "topLayout", { layout: trials.layouts[id] });
   }
   for (const touch of trials.setup) await dispatch(touch);
-});
+}, androidSetupTimeout + 30_000);
 
 beforeEach(() => {
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
