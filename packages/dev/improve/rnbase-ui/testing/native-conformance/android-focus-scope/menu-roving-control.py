@@ -1,4 +1,4 @@
-"""Pack a Menu keyboard regression by changing one generated native module."""
+"""Pack a focused regression by changing one native module in a React archive."""
 
 import argparse
 import gzip
@@ -9,6 +9,7 @@ from pathlib import Path
 
 MENU = "menu/root/MenuRoot.native.js"
 TYPEAHEAD = "utils/popups/interactions/useTypeahead.native.js"
+ANDROID_MENU = "android/src/main/java/com/rnbaseui/keyboard/RnbaseMenuKeyboard.java"
 CONTROLS = {
     "highlight-only": (
         "utils/popups/interactions/useListNavigation.native.js",
@@ -30,6 +31,22 @@ CONTROLS = {
         "stringRef.current += key;",
         "stringRef.current += key === 'ą' ? 'a' : key;",
     ),
+    "forward-tab-no-handoff": (
+        ANDROID_MENU,
+        "if (triggerKeyboard != null) triggerKeyboard.watchForwardTab(root, anchor, focused);",
+        "",
+    ),
+    "forward-tab-ignore-host": (
+        ANDROID_MENU,
+        "return commandRoot == root && root.hasWindowFocus() && !interrupted\n"
+        "          && (current == source || current == fallback || current == null);",
+        "return commandRoot == root && root.hasWindowFocus();",
+    ),
+    "toast-stale-height": (
+        "toast/root/ToastRoot.native.js",
+        "onLayout(event) {\n                    if (hidden) {",
+        "onLayout(event) {\n                    if (inactive) {",
+    ),
 }
 
 
@@ -41,7 +58,7 @@ def main():
     args = parser.parse_args()
 
     module, original, replacement = CONTROLS[args.control]
-    path = "package/dist/native/" + module
+    path = "package/" + (module if module.startswith("android/") else "dist/native/" + module)
     with tarfile.open(args.source) as source:
         contents = source.extractfile(path).read().decode()
         if contents.count(original) != 1:

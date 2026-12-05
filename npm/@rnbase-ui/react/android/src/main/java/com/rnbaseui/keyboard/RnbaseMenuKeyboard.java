@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -14,6 +15,8 @@ import java.util.function.Predicate;
 
 /** Resolves a portaled Menu's Tab destination from its trigger in native focus order. */
 final class RnbaseMenuKeyboard {
+  private static final long TAB_FOCUS_TIMEOUT_MS = 1000;
+
   interface Dispatch {
     boolean send(KeyEvent event, View source, int destinationTag);
   }
@@ -24,6 +27,8 @@ final class RnbaseMenuKeyboard {
   private final Map<Integer, Long> pressed = new HashMap<>();
   private int anchorTag;
   private boolean backwardOnly;
+  private ForwardTabFocus forwardTabFocus;
+  private final Runnable clearForwardTab = this::stopWatchingForwardTab;
 
   RnbaseMenuKeyboard(ViewGroup scope, Predicate<View> isMenuBoundary,
       Predicate<View> isDialogBoundary) {
@@ -41,6 +46,7 @@ final class RnbaseMenuKeyboard {
 
   void reset() {
     pressed.clear();
+    stopWatchingForwardTab();
   }
 
   boolean isBoundary() {
@@ -71,7 +77,13 @@ final class RnbaseMenuKeyboard {
     View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor, null);
     // Zero asks the trigger registration to search again when the controlled close commits.
     // Shift+Tab always sends the actual anchor tag, including when a new neighbor appears.
-    if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) return false;
+    RnbaseMenuKeyboard triggerKeyboard =
+        event.isShiftPressed() ? null : RnbaseHardwareKeyScope.menuKeyboardForTrigger(anchor);
+    if (triggerKeyboard != null) triggerKeyboard.watchForwardTab(root, anchor, focused);
+    if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) {
+      if (triggerKeyboard != null) triggerKeyboard.stopWatchingForwardTab();
+      return false;
+    }
 
     pressed.put(device, event.getDownTime());
     return true;
@@ -128,8 +140,11 @@ final class RnbaseMenuKeyboard {
   void moveFocus(int sourceTag, int destinationTag, int triggerTag) {
     View root = scope.getRootView();
     View current = root.findFocus();
-    // Preserve consumer focus. Android can fall back to the trigger when unmounting the source.
-    if (current != null && current.getId() != sourceTag
+    ForwardTabFocus handoff = forwardTabFocus;
+    if (handoff != null && handoff.sourceTag == sourceTag && handoff.triggerTag == triggerTag) {
+      stopWatchingForwardTab();
+      if (!handoff.canMove(root, current)) return;
+    } else if (current != null && current.getId() != sourceTag
         && (current.getId() != triggerTag || root.findViewById(sourceTag) != null)) return;
     View target;
     if (triggerTag > 0 && destinationTag != triggerTag) {
@@ -146,6 +161,70 @@ final class RnbaseMenuKeyboard {
       ((ReactEditText) target).requestFocusFromJS();
     } else {
       target.requestFocusFromTouch();
+    }
+  }
+
+  private void watchForwardTab(View root, View trigger, View source) {
+    stopWatchingForwardTab();
+    // The trigger registration survives removal of the portaled Menu and receives the command.
+    forwardTabFocus = new ForwardTabFocus(root, trigger, source);
+    scope.postDelayed(clearForwardTab, TAB_FOCUS_TIMEOUT_MS);
+  }
+
+  private void stopWatchingForwardTab() {
+    if (forwardTabFocus == null) return;
+    forwardTabFocus.detach();
+    forwardTabFocus = null;
+    scope.removeCallbacks(clearForwardTab);
+  }
+
+  private static final class ForwardTabFocus implements ViewTreeObserver.OnGlobalFocusChangeListener,
+      ViewTreeObserver.OnWindowFocusChangeListener {
+    private final View root;
+    private final View source;
+    private final ViewTreeObserver observer;
+    final int triggerTag;
+    final int sourceTag;
+    private View fallback;
+    private boolean sourceLostFocus;
+    private boolean interrupted;
+
+    ForwardTabFocus(View root, View trigger, View source) {
+      this.root = root;
+      this.source = source;
+      triggerTag = trigger.getId();
+      sourceTag = source.getId();
+      observer = root.getViewTreeObserver();
+      observer.addOnGlobalFocusChangeListener(this);
+      observer.addOnWindowFocusChangeListener(this);
+    }
+
+    @Override public void onGlobalFocusChanged(View previous, View current) {
+      if (interrupted || current == source) return;
+      // Android clears the focused child before assigning window focus after removal or hiding.
+      // A focus move while the source is still eligible belongs to the caller.
+      if (!sourceLostFocus && (previous == null || previous == source)
+          && (!source.isAttachedToWindow() || !source.isShown() || !source.isFocusable())) {
+        sourceLostFocus = true;
+        fallback = current;
+      } else {
+        interrupted = true;
+      }
+    }
+
+    @Override public void onWindowFocusChanged(boolean focused) {
+      if (!focused) interrupted = true;
+    }
+
+    boolean canMove(View commandRoot, View current) {
+      return commandRoot == root && root.hasWindowFocus() && !interrupted
+          && (current == source || current == fallback || current == null);
+    }
+
+    void detach() {
+      if (!observer.isAlive()) return;
+      observer.removeOnGlobalFocusChangeListener(this);
+      observer.removeOnWindowFocusChangeListener(this);
     }
   }
 }

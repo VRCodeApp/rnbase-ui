@@ -304,6 +304,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     menuKeyboard.moveFocus(sourceTag, destinationTag, menuTrigger ? inputTag : 0);
   }
 
+  static RnbaseMenuKeyboard menuKeyboardForTrigger(View trigger) {
+    RnbaseHardwareKeyScope owner = registeredInput(trigger);
+    return owner != null && owner.menuTrigger ? owner.menuKeyboard : null;
+  }
+
   void focusMenuTarget(int tag) {
     cancelMenuFocus();
     if (!isAttachedToWindow()) {

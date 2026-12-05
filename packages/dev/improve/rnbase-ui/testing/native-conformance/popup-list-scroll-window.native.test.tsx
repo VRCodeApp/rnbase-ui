@@ -186,6 +186,92 @@ const rovingCases = [
 ] as const;
 type RovingCase = (typeof rovingCases)[number];
 type RovingFixture = { original: RovingCase; detached: boolean; outer: boolean };
+type ForwardTabFixture = { detached: boolean; outer: boolean; close: "accept" | "veto" | "focus" };
+
+function ForwardTabMenu({
+  detached,
+  outer,
+  close,
+  onClose,
+}: ForwardTabFixture & { onClose: (reason: string) => void }) {
+  const [handle] = React.useState(() => new Menu.Handle());
+  const callerTarget = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const trigger = (
+    <Menu.Trigger testID="trigger" handle={detached ? handle : undefined}>
+      Toggle
+    </Menu.Trigger>
+  );
+  const content = (
+    <>
+      <TextInput testID="before" />
+      <Menu.Root
+        handle={detached ? handle : undefined}
+        modal={false}
+        onOpenChange={(open, details) => {
+          if (open) return;
+          onClose(details.reason);
+          if (close === "veto") details.cancel();
+          if (close === "focus") callerTarget.current?.focus();
+        }}
+      >
+        {!detached && trigger}
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup testID="popup">
+              <Menu.Item testID="row-0" style={row}>
+                Item 1
+              </Menu.Item>
+              <Menu.Item testID="row-1" style={row}>
+                Item 2
+              </Menu.Item>
+              <Menu.Item testID="row-2" style={row} disabled>
+                Item 3
+              </Menu.Item>
+              <Menu.SubmenuRoot>
+                <Menu.SubmenuTrigger testID="row-3" style={row}>
+                  Item 4
+                </Menu.SubmenuTrigger>
+                <Menu.Portal>
+                  <Menu.Positioner>
+                    <Menu.Popup>
+                      <Menu.Item>Item 4.1</Menu.Item>
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.SubmenuRoot>
+              <Menu.Item testID="row-4" style={row}>
+                Item 5
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      {detached && trigger}
+      <TextInput testID="after" />
+      {close === "focus" && <TextInput ref={callerTarget} testID="caller-target" />}
+    </>
+  );
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {outer ? (
+          <Popover.Root>
+            <Popover.Trigger testID="outer-trigger">Open outer</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="outer-popup" initialFocus={false}>
+                  {content}
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        ) : (
+          content
+        )}
+      </PortalHost>
+    </View>
+  );
+}
 
 function RovingMenu({
   original,
@@ -631,6 +717,7 @@ type Scenario = {
   line: number | "native";
   id: string;
   roving?: RovingFixture;
+  forwardTab?: ForwardTabFixture;
 };
 const menuSpaceScenarios = [
   "space-activation",
@@ -766,6 +853,24 @@ const scenarios = families
       })),
     ),
   )
+  .concat(
+    [false, true].flatMap((detached) =>
+      (
+        [
+          { outer: false, close: "accept" },
+          { outer: true, close: "accept" },
+          { outer: false, close: "veto" },
+          { outer: false, close: "focus" },
+        ] as const
+      ).map<Scenario>(({ outer, close }) => ({
+        family: "menu",
+        name: "forward-tab",
+        line: !outer && close === "accept" ? 1877 : "native",
+        id: `menu-forward-tab-${outer ? "outer" : close}-${detached ? "detached" : "contained"}`,
+        forwardTab: { detached, outer, close },
+      })),
+    ),
+  )
   .filter(({ id }) => filter.test(id));
 function write(name: string, value: unknown) {
   const path = join(exchange!, name + ".json");
@@ -810,10 +915,14 @@ type Action = {
 };
 (exchange ? test : test.skip).each(scenarios)(
   "Android popup list — $id (upstream $line)",
-  async ({ id, name, family, roving }) => {
+  async ({ id, name, family, roving, forwardTab }) => {
     const testsSearchTimeout = name === "typeahead-pause" || name === "typeahead-buffer";
     const usesTypeahead =
-      roving || name === "typeahead" || testsSearchTimeout || name === "space-canceled-release";
+      roving ||
+      forwardTab ||
+      name === "typeahead" ||
+      testsSearchTimeout ||
+      name === "space-canceled-release";
     if (usesTypeahead) {
       // Advance UI frames with Android and exclude time spent waiting for the exchange files.
       jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] });
@@ -829,6 +938,7 @@ type Action = {
       activeDescendant?: string;
     }[] = [];
     const activations: string[] = [];
+    const closeReasons: string[] = [];
     const selections: (string | null)[] = [];
     const arrowVeto = jest.fn();
     const submit = jest.fn((...args: Parameters<ObserveSubmission>) => {
@@ -859,7 +969,7 @@ type Action = {
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     const observeFocus =
-      Boolean(roving) ||
+      Boolean(roving || forwardTab) ||
       name === "pointer-opening" ||
       name === "disabled-first" ||
       name === "dialog-escape" ||
@@ -881,6 +991,8 @@ type Action = {
         fabric.renderer.render(
           roving ? (
             <RovingMenu {...roving} onActivate={(item) => activations.push(item)} />
+          ) : forwardTab ? (
+            <ForwardTabMenu {...forwardTab} onClose={(reason) => closeReasons.push(reason)} />
           ) : (
             <Fixture
               family={family}
@@ -1177,6 +1289,46 @@ type Action = {
       expect(isOpen()).toBe(true);
     }
 
+    async function verifyForwardTab({ outer, close }: ForwardTabFixture) {
+      await settle();
+      if (outer) {
+        await request({ name: "focus", tag: find("outer-trigger")!.tag });
+        await sendKey("Enter");
+      }
+      const outerTag = find("outer-popup")?.tag;
+      if (outer) expect(outerTag).toEqual(expect.any(Number));
+      await clickRovingTrigger();
+      const firstItem = find("row-0")!;
+      const after = find("after")!;
+      expect(after.name).toBe("AndroidTextInput");
+      await request({ name: "focus", tag: firstItem.tag });
+      await settle();
+      expectOwner("row-0");
+
+      const down = await request({ name: "down", key: "Tab" });
+      expect(down.events).toContainEqual(
+        expect.objectContaining({
+          type: "topHardwareKey",
+          payload: expect.objectContaining({
+            key: "Tab",
+            focusedTag: firstItem.tag,
+            menuTabTarget: after.tag,
+          }),
+        }),
+      );
+      await request({ name: "up", key: "Tab" });
+      await settle();
+      expect(closeReasons).toEqual(["focus-out"]);
+      if (close === "veto") {
+        expect(isOpen()).toBe(true);
+        expectOwner("row-0");
+      } else {
+        expect(find("popup")).toBeUndefined();
+        expectOwner(close === "focus" ? "caller-target" : "after");
+      }
+      if (outer) expect(find("outer-popup")?.tag).toBe(outerTag);
+    }
+
     async function verifyRovingMenu({ original, outer }: RovingFixture) {
       await settle();
       let outerPopupTag: number | undefined;
@@ -1313,6 +1465,10 @@ type Action = {
     }
 
     try {
+      if (forwardTab) {
+        await verifyForwardTab(forwardTab);
+        return;
+      }
       if (roving) {
         await verifyRovingMenu(roving);
         return;
@@ -1861,6 +2017,7 @@ type Action = {
         popupCommands,
         activations,
         selections,
+        closeReasons,
         ...(observesNavigation && { navigationTrace }),
       });
       write(`${id}-${step}-request`, { action: { name: "done" } });

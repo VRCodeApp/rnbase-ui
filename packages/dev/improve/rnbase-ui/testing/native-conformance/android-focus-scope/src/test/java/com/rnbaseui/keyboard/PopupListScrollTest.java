@@ -91,7 +91,7 @@ public class PopupListScrollTest {
 
   private static void replay(Path directory, String id) throws Exception {
     boolean navigationDefault = id.contains("-navigation-default");
-    boolean rovingMenu = id.startsWith("menu-roving-");
+    boolean rovingMenu = id.startsWith("menu-roving-") || id.startsWith("menu-forward-tab-");
     boolean enableGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popupScrollGenericKeys", "true"))
         && !id.equals("menu-space-no-generic");
     boolean useDefaultFlags = !enableGenericKeys &&
@@ -471,6 +471,9 @@ public class PopupListScrollTest {
         height = 28;
       } else if (id.equals("after") || id.equals("submit")) {
         top = id.equals("submit") ? 350 : 300;
+        height = 40;
+      } else if (id.equals("caller-target")) {
+        top = 355;
         height = 40;
       } else if (id.equals("trigger")) {
         if (hasOutsideButtons) {

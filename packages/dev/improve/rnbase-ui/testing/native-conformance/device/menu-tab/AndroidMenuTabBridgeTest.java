@@ -2,6 +2,7 @@ package com.rnbaseui.keyboard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -339,6 +340,67 @@ public class AndroidMenuTabBridgeTest {
       assertSame(change, target, root.findFocus());
       root.removeView(popup);
       assertSame(change, target, root.findFocus());
+    }
+  }
+
+  @Test
+  public void forwardTabDistinguishesWindowFallbackFromCallerFocus() {
+    for (String move : new String[] {
+        "fallback", "explicit-before", "explicit-trigger", "after-clear", "window-lost"
+    }) {
+      LinearLayout root = column();
+      Button before = button(21);
+      root.addView(before);
+      ReactViewGroup trigger = new ReactViewGroup(context);
+      trigger.setId(23);
+      trigger.setFocusable(true);
+      root.addView(trigger, new LinearLayout.LayoutParams(200, 48));
+      Button after = button(25);
+      root.addView(after);
+      RnbaseHardwareKeyScope registration = scope(27);
+      manager.setInputTag(registration, trigger.getId());
+      manager.setMenuTrigger(registration, true);
+      root.addView(registration);
+      RnbaseHardwareKeyScope popup = scope(29);
+      Button inside = button(31);
+      popup.addView(inside);
+      root.addView(popup);
+      arm(popup, trigger, false, inside);
+      mount(root, inside);
+      EventBridge.events.clear();
+
+      assertTrue(popup.dispatchKeyEvent(tab(601, KeyEvent.ACTION_DOWN, false)));
+      assertTarget(inside, after, false);
+      View destination = switch (move) {
+        case "explicit-before" -> before;
+        case "explicit-trigger" -> trigger;
+        default -> null;
+      };
+      if (destination != null) assertTrue(destination.requestFocus());
+      if (move.equals("after-clear")) {
+        before.setFocusable(false);
+        after.setFocusable(false);
+        trigger.setFocusable(false);
+      }
+      root.removeView(popup);
+      if (move.equals("after-clear")) {
+        assertNull(root.findFocus());
+        after.setFocusable(true);
+        trigger.setFocusable(true);
+        before.setFocusable(true);
+        destination = before;
+        assertTrue(destination.requestFocus());
+      } else {
+        assertSame(move, destination == null ? before : destination, root.findFocus());
+      }
+      if (move.equals("window-lost")) {
+        controller.windowFocusChanged(false);
+        controller.windowFocusChanged(true);
+      }
+      manager.receiveCommand(registration, "focusMenuTabTarget",
+          JavaOnlyArray.of(inside.getId(), after.getId()));
+      View expected = move.equals("fallback") ? after : destination == null ? before : destination;
+      assertSame(move, expected, root.findFocus());
     }
   }
 
