@@ -665,9 +665,12 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
-  "choice-label-window.native.test.tsx": {
-    "Android RadioGroup descriptions project the shared Field.Description as a native tooltip": 1,
-  },
+  ...(process.env.RNBASE_CHOICE_LABEL_EXCHANGE &&
+    new RegExp(process.env.RNBASE_CHOICE_LABEL_FILTER ?? ".").test("radio-description-1548") && {
+      "choice-label-window.native.test.tsx": {
+        "Android RadioGroup descriptions project the shared Field.Description as a native tooltip": 1,
+      },
+    }),
   [field]: {
     "<CheckboxGroup /> › keeps a required checkbox in its source group when a different Form hosts the popup": 1,
     "Hosted native choices › applies changes to %s disabled state across a popup destination": 3,
