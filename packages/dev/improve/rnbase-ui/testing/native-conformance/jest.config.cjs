@@ -146,6 +146,9 @@ module.exports = {
     ...(process.env.RNBASE_HOVER_TRIGGER_WINDOW_RETURN_EXCHANGE
       ? []
       : ["/hover-trigger-window-return\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_HOVER_POPUP_DISMISS_FOCUS_EXCHANGE
+      ? []
+      : ["/hover-popup-dismissal-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE
       ? []
       : ["/retained-filter-editor-window\\.native\\.test\\.tsx$"]),

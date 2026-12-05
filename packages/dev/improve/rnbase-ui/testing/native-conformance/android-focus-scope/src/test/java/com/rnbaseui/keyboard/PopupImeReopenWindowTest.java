@@ -57,13 +57,15 @@ public class PopupImeReopenWindowTest {
       @Override public boolean enableImperativeEvents() { return true; }
     });
     Path directory = Path.of(exchange);
-    var scenarios = ToolbarFocusTest.read(directory.resolve("ime-scenarios.json"), 150).getJSONArray("ids");
+    var plan = ToolbarFocusTest.read(directory.resolve("ime-scenarios.json"), 150);
+    var scenarios = plan.getJSONArray("ids");
     for (int index = 0; index < scenarios.length(); index++) {
-      replay(directory, scenarios.getString(index), genericKeys);
+      replay(directory, scenarios.getString(index), genericKeys, plan.optBoolean("waitForWindow"));
     }
   }
 
-  private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
+  private static void replay(Path directory, String id, boolean genericKeys, boolean waitForWindow)
+      throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -104,6 +106,9 @@ public class PopupImeReopenWindowTest {
       InputConnection connection = null;
       KeyEvent held = null;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
+      if (waitForWindow) {
+        ToolbarFocusTest.write(directory.resolve(id + "-ready.json"), new JSONObject());
+      }
 
       for (int index = 0; ; index++) {
         String packet = id + "-" + index;
@@ -131,6 +136,12 @@ public class PopupImeReopenWindowTest {
             currentEditor.requestFocusFromJS();
             assertEquals(currentEditor, root.findFocus());
           }
+          case "focus-host" -> {
+            View target = root.findViewById(request.getInt("target"));
+            assertNotNull(target);
+            assertTrue(target.requestFocus());
+            assertEquals(target, root.findFocus());
+          }
           case "compose" -> {
             assertNotNull(currentEditor);
             assertEquals(currentEditor, root.findFocus());
@@ -146,8 +157,11 @@ public class PopupImeReopenWindowTest {
           case "down", "up" -> {
             if (action.equals("down")) {
               long now = SystemClock.uptimeMillis();
-              held = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ESCAPE, 0,
-                  0, 7, 0, 0, InputDevice.SOURCE_KEYBOARD);
+              boolean tab = request.optBoolean("tab");
+              int meta = request.optBoolean("shift") ? KeyEvent.META_SHIFT_ON : 0;
+              held = new KeyEvent(now, now, KeyEvent.ACTION_DOWN,
+                  tab ? KeyEvent.KEYCODE_TAB : KeyEvent.KEYCODE_ESCAPE, 0,
+                  meta, 7, 0, 0, InputDevice.SOURCE_KEYBOARD);
             }
             assertNotNull(held);
             KeyEvent event = action.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
@@ -166,7 +180,10 @@ public class PopupImeReopenWindowTest {
             .put("editor", editorState(currentEditor))
             .put("originalEditor", editorState(composingEditor))
             .put("focus", tag(root.findFocus()))
+            .put("focusIdentity", root.findFocus() == null ? 0 : System.identityHashCode(root.findFocus()))
             .put("windowFocused", decor.hasWindowFocus())
+            .put("popupIdentity", popup == null ? 0 : System.identityHashCode(popup))
+            .put("popupAttached", popup != null && popup.isAttachedToWindow())
             .put("popupShown", popup != null && popup.isAttachedToWindow() && popup.isShown())
             .put("genericKeys", genericKeys)
             .put("inputAction", inputAction)

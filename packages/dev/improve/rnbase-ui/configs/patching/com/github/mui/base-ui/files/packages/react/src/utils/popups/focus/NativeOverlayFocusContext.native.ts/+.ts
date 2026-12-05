@@ -279,10 +279,15 @@ export function recordNativeOverlayFocus(
   if (modal) modalFocusByContext.set(store.context, { store, target });
 }
 
-export function getClosedNativeOverlayTrigger(target: NativeFocusTarget | null): NativeFocusTarget | null {
+export function getClosedNativeOverlayTrigger(
+  target: NativeFocusTarget | null,
+  owner?: PopupInteractionStore,
+): NativeFocusTarget | null {
   const origin = target ? popupOriginByTarget.get(target) : undefined;
   // A source popup may be kept mounted but hidden when its item opens another overlay.
-  return origin && !origin.store.select("open") ? getNativeFocusTarget(origin.anchor) : null;
+  return origin && (!owner || origin.store === owner) && !origin.store.select("open")
+    ? getNativeFocusTarget(origin.anchor)
+    : null;
 }
 
 export function recordNativeItemClose(

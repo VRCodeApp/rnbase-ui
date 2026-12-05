@@ -1508,6 +1508,16 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  ...(process.env.RNBASE_HOVER_POPUP_DISMISS_FOCUS_EXCHANGE && {
+    "hover-popup-dismissal-focus-window.native.test.tsx": Object.fromEntries(
+      ["tooltip", "preview-card"]
+        .flatMap((family) => ["accepted", "veto"].map((mode) => `${family}-${mode}`))
+        .filter((id) =>
+          new RegExp(process.env.RNBASE_HOVER_POPUP_DISMISS_FOCUS_FILTER ?? ".").test(id),
+        )
+        .map((id) => [`${id} holds the dismissal through popup focus return`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_DRAWER_POPUP_KEY_EXCHANGE && {
     "drawer-popup-key-window.native.test.tsx": {
       "<Drawer.Popup /> › stops composite navigation keys from escaping the popup": 1,
@@ -2408,8 +2418,16 @@ behaviorResiduals.push(
         ? "src/preview-card/root/PreviewCardRoot.test.tsx"
         : "src/tooltip/root/TooltipRoot.test.tsx",
     title: `<${family}.Root /> › close requests › reports the active trigger for an Escape close`,
+    line: family === "PreviewCard" ? 885 : 1688,
     remaining:
-      "The native renderer invokes the registered BackHandler callback and verifies the reason and active host identity. Physical Escape delivery remains unverified.",
+      "The renderer checks BackHandler, and the API 35 Window checks one accepted Escape request against the original trigger ref. With a focused popup editor, the same trigger receives focus as the popup detaches and stays closed. A veto retains the editor and popup hosts. Literal DOM and installed key delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "hover-popup-dismissal-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/hover-popup-dismissal-focus.md",
+      scene: family === "PreviewCard" ? "preview-card-accepted" : "tooltip-accepted",
+    },
   })),
   {
     file: "src/drawer/popup/DrawerPopup.test.tsx",

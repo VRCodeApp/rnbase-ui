@@ -22,7 +22,7 @@ import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";`,
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 
-import { getLastNativePopupFocusEvent, NativeOverlayFocusContext } from "../focus/NativeOverlayFocusContext.native";
+import { getClosedNativeOverlayTrigger, getLastNativePopupFocusEvent, getNativeFocusTarget, getPreviousNativeOverlayFocus, NativeOverlayFocusContext, type NativeFocusTarget } from "../focus/NativeOverlayFocusContext.native";
 
 import { REASONS } from "../../../internals/reasons";`,
       );
@@ -55,6 +55,8 @@ export type { UseFocusProps } from "./useFocus.ts";`,
       module.after(
         "import from ../types",
         `
+import type { FloatingUIOpenChangeDetails } from "../../../internals/types";
+
 interface TriggerFocusVisit {
   element: Element;
   blurred: boolean;
@@ -191,12 +193,41 @@ function useTriggerWindowFocus(
   const windowFocus = useTriggerWindowFocus(
     store, triggerElementRef, enabled && preserveWindowDismissal, timeout.clear,
   );
+  const dismissedPopupFocus = React.useRef<NativeFocusTarget | null>(null);
+  React.useLayoutEffect(() => {
+    if (Platform.OS !== "android" || !enabled || !preserveWindowDismissal || !focusScope) {
+      return undefined;
+    }
+    const { events } = store.context;
+    function trackDismissal(details: FloatingUIOpenChangeDetails) {
+      dismissedPopupFocus.current =
+        !details.open && details.reason === REASONS.escapeKey &&
+        details.triggerElement === triggerElementRef?.current
+          ? focusScope.current.focused
+          : null;
+    }
+    events.on("openChange", trackDismissal);
+    return () => {
+      events.off("openChange", trackDismissal);
+      dismissedPopupFocus.current = null;
+    };
+  }, [enabled, focusScope, preserveWindowDismissal, store, triggerElementRef]);
   const onFocus = useStableCallback((event: React.FocusEvent) => {
     blurFrame.cancel();
     if (windowFocus.onFocus(event) || isNativeEventPrevented(event)) {
       return;
     }
     const trigger = triggerElementRef?.current ?? event.currentTarget;
+    if (event.target === event.currentTarget) {
+      const dismissed = dismissedPopupFocus.current;
+      dismissedPopupFocus.current = null;
+      // Android can focus the opener when it removes the focused descendant of a dismissed popup.
+      const opener = getNativeFocusTarget(trigger);
+      if (dismissed && dismissed === getPreviousNativeOverlayFocus(event) &&
+          opener && getClosedNativeOverlayTrigger(dismissed, store) === opener) {
+        return;
+      }
+    }
     const details = createChangeEventDetails(REASONS.triggerFocus, event.nativeEvent, trigger);
     if (store.select("open") || !delay) {
       store.setOpen(true, details);
