@@ -96,7 +96,7 @@ import { createNullMenuStore } from '../store/MenuStore';
 import { menuOpeningKeys } from '../utils/nativeMenuHardware.native';
 import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../utils/useNativeMenuOpenMethod.native';
 
-const inactiveTouchStore = createNullMenuStore();`,
+const inactiveTriggerStore = createNullMenuStore();`,
     );
     replace(
       "useButton({ disabled, native: nativeButton })",
@@ -104,7 +104,9 @@ const inactiveTouchStore = createNullMenuStore();`,
     );
     after(
       find("const isOpenedByThisTrigger = store.useState('isOpenedByTrigger', thisTriggerId);"),
-      "\n  const filterOpen = Boolean(store.useState('open') && store.context.virtualFocusRef);",
+      `
+  const filterStore = store.context.virtualFocusRef ? store : inactiveTriggerStore;
+  const filterOpen = filterStore.useState('open');`,
     );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
@@ -239,7 +241,7 @@ const inactiveTouchStore = createNullMenuStore();`,
     after(
       find("const parent = useMenuParent();"),
       `
-  const touchStore = isOpenedByThisTrigger ? store : inactiveTouchStore;
+    const touchStore = isOpenedByThisTrigger ? store : inactiveTriggerStore;
   const hasTriggerCutout = touchStore.useState('parent').type === undefined;
   const modal = touchStore.useState('modal');
   const openMethod = touchStore.useState('openMethod');
