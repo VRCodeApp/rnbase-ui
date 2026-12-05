@@ -483,7 +483,7 @@ const behaviorResiduals = [
   ...residual(
     itemPath,
     [heldItems[7]],
-    "The renderer verifies selection, focus requests and navigation from the selected item. The mounted Android mouse replay verifies related releases, while OS focus and ArrowDown delivery after this multiple-selection gesture remain open.",
+    "A mounted Android API 35 window delivers the trigger press and held mouse movement with hover highlighting disabled. Releasing on two selects it and gives it input focus. ArrowDown reaches three without changing the selection. Installed Fabric, physical mouse and keyboard delivery, iOS focus, and browser DOM event delivery remain open. See android-focus-scope/select-focus.md.",
   ),
   ...residual(
     itemPath,

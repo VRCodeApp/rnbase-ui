@@ -18,6 +18,7 @@ import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { mergeProps } from '../../merge-props';
 import { useNativePopupClosePressProps } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { Platform } from 'react-native';
+import { NativePopupViewFocusContext } from '../../internals/NativeHardwareKeyScope.native';
 import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemRef, moveNativeSelectMouse, releaseNativeSelectMouseItem, resetNativeSelectMouse, suppressNativeSelectOpeningPress } from '../utils/nativeSelect.native';`,
     );
     const collection = find("const listItem = useCompositeListItem($PARAMS);");
@@ -27,6 +28,7 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
       disabled,
       `
   const closePressProps = useNativePopupClosePressProps(true);
+  const focusPopupView = React.useContext(NativePopupViewFocusContext);
   const mouseRelease = React.useRef<PointerEvent | null>(null);
   const open = store.useState('open');
   const id = resolveRenderedId(componentProps, componentProps.id);
@@ -90,7 +92,9 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
         mouseRelease.current = event.nativeEvent;
       }
       if (!releaseNativeSelectMouseItem(store, event, selected) || disabled) return;
-      if (!store.context.filterable) event.currentTarget.focus();
+      if (!store.context.filterable && (!multiple || !focusPopupView?.(event.currentTarget))) {
+        event.currentTarget.focus();
+      }
       activateNativeSelectItem(event.currentTarget, event);
     },
   };`,

@@ -62,6 +62,14 @@ The packages built from `ce08fca0` had SHA-256 digests `1666ff606108b6e97f018f69
 
 Use the exchange commands below with `RNBASE_SELECT_FOCUS_FILTER='item-493|^item-152$'`. Set `RNBASE_SELECT_FOCUS_DEFAULT_FLAGS=1` for the renderer and `-PselectFocusDefaultFlags=true` for Gradle to run the stock flags. Omit both for the generic-key configuration. The measurements cover stock Android input focus under Robolectric and the packed JavaScript Fabric renderer. Input delivery in an installed app and iOS traversal remain unmeasured.
 
+## Focus follows a held mouse release in multiple selection
+
+Select.Item line 956 holds the primary mouse button on the trigger and moves over `two` with hover highlighting disabled. It expects `two` to receive selection and focus only after release, then expects ArrowDown to focus `three`. The mounted API 35 window sends primary `ACTION_DOWN`, two held `ACTION_MOVE` events eight points apart over `two`, and `ACTION_UP` after the 500 ms wait. The stock window initially focuses the popup and then focuses `two` after release. ArrowDown reaches `three` and the public value callback still contains one `item-press` for `["two"]`. The same sequence runs with stock and generic key flags. [Pinned test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/item/SelectItem.test.tsx#L956)
+
+On the `d8594fda` archive, release selects `two` once but focus stays on the popup. ArrowDown goes to `one`. The repaired item uses the existing scoped popup focus command for an accepted held release in a non-filterable multiple Select. The repaired archive differs only in the generated native `SelectItem` source and JavaScript. The fast release with no movement leaves `two` unselected and unfocused, and the line 152 keyboard control still advances across all three rows.
+
+Use `RNBASE_SELECT_FOCUS_FILTER='item-956|^item-152$'` with the exchange below and repeat with both flag profiles. The exchange supplies layout and substitutes for Fabric JNI delivery. Installed Fabric delivery, hardware on a physical device, iOS, and browser DOM behavior remain outside the replay.
+
 ## Reproduce
 
 Build and pack the pristine and candidate React and Utils in separate staging directories as in the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `app` to the extracted consumer and `react_archive` to the same React archive. Use a fresh `exchange` directory for each run. Set the API 35 SDK and dependency paths described in the [Gradle setup](README.md).

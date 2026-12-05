@@ -154,6 +154,11 @@ const cases = [
   ["item-493", "<Select.Item /> › should focus the selected item upon opening the popup"],
   ["control-item-493-mouse", "reopens a selected option with a primary mouse press"],
   ["control-item-493-key", "reopens a selected option with Enter on the trigger"],
+  [
+    "item-956",
+    "<Select.Item /> › quick selection › focuses the selected item after drag-to-select so arrow navigation continues from it",
+  ],
+  ["control-item-956-quick-release", "a quick off-trigger release without drag does not select"],
   ["control-pointer", "a mouse item press reports mouse close type"],
   [
     "control-refresh-hover",
@@ -238,10 +243,11 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const boundary = id === "popup-96";
   const listViewport = id === "control-list-viewport";
   const hoverExit = id === "root-7019" || id === "control-outside-focus";
+  const dragSelection = id.includes("item-956");
   const hoverDisabled = id === "root-7195" || listViewport;
   const disabledItem = id === "item-220" || id === "item-281";
   const selectedOnReopen = id.includes("item-493");
-  const itemCase = id.startsWith("item-") || selectedOnReopen;
+  const itemCase = id.startsWith("item-") || selectedOnReopen || dragSelection;
   const fieldCase = id.replace(/-form$/, "");
   const fieldFocus =
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
@@ -252,7 +258,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const [controlled, setControlled] = React.useState<string | null>("b");
   const values =
     itemCase || nested
-      ? id === "item-152" || selectedOnReopen
+      ? id === "item-152" || selectedOnReopen || dragSelection
         ? ["one", "two", "three"]
         : ["one", "two"]
       : fieldCase === "control-field-keyboard"
@@ -325,12 +331,14 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       readOnly={id === "root-3202"}
       required={id === "root-4399"}
       modal={nested ? false : undefined}
-      highlightItemOnHover={hoverDisabled ? false : undefined}
-      {...(multiple
-        ? { multiple: true, value: ["a"] }
-        : id === "root-7419"
-          ? { value: controlled }
-          : {})}
+      highlightItemOnHover={hoverDisabled || dragSelection ? false : undefined}
+      {...(dragSelection
+        ? { multiple: true }
+        : multiple
+          ? { multiple: true, value: ["a"] }
+          : id === "root-7419"
+            ? { value: controlled }
+            : {})}
       onValueChange={(value, details) => {
         calls.value(value, details);
         if (id === "root-7419" && (value == null || typeof value === "string"))
@@ -486,6 +494,7 @@ type NativeEvent = {
     key?: string;
     focusedTag?: number;
     pointerType?: string;
+    buttons?: number;
     button?: number;
     pointerId?: number;
     timestamp?: number;
@@ -496,6 +505,8 @@ type NativeEvent = {
 };
 type Frame = {
   focus: number;
+  hit: number;
+  mouseInput?: { action: string; buttons: number; downTime: number; y: number }[];
   before: number;
   beforeCommands: number;
   targetEnabled?: boolean;
@@ -610,7 +621,7 @@ afterEach(async () => {
       else failures.push(result);
     }
   };
-  async function packet(action?: string, testID?: string, key?: string) {
+  async function packet(action?: string, testID?: string, key?: string, mouseOffsetY?: number) {
     const timeout = step === 0 ? 150_000 : 40_000;
     const prefix = id + "-" + step++;
     const previous = nodes;
@@ -639,6 +650,7 @@ afterEach(async () => {
       action,
       target,
       key,
+      mouseOffsetY,
       trigger: find("trigger")?.tag,
     });
     const frame = await read(prefix + "-receive", timeout);
@@ -659,6 +671,7 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       before: name(frame.before),
       focus: name(frame.focus),
+      ...(id.includes("item-956") && { hit: name(frame.hit), mouseInput: frame.mouseInput }),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
       targetClass: frame.targetClass,
@@ -677,6 +690,7 @@ afterEach(async () => {
         key: payload.key,
         focusedTarget: payload.focusedTag == null ? undefined : name(payload.focusedTag),
         pointerType: payload.pointerType,
+        ...(id.includes("item-956") && { buttons: payload.buttons }),
         button: payload.button,
         pointerId: payload.pointerId,
         timestamp: payload.timestamp,
@@ -735,6 +749,7 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: id === "popup-49",
     selectReplay: true,
+    tracePopupFocus: id.includes("item-956"),
     traceSelectFieldFocus: tracedField,
   });
   try {
@@ -754,6 +769,46 @@ afterEach(async () => {
         await key("ArrowDown");
         await key("Enter");
         check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["two"]));
+      }
+    } else if (id.includes("item-956")) {
+      expectFocus(await packet("focus", "trigger"), "trigger");
+      const down = await packet("mouse-down", "trigger");
+      check(() => expect(down.hit).toBe("trigger"));
+      check(() => expect(isOpen()).toBe(true));
+      if (id === "item-956") {
+        const enter = await packet("mouse-drag", "two", undefined, -8);
+        const move = await packet("mouse-drag", "two");
+        check(() => expect(enter.hit).toBe("two"));
+        check(() => expect(move.hit).toBe("two"));
+        check(() => expect((move.mouseInput?.[0].y ?? 0) - (enter.mouseInput?.[0].y ?? 0)).toBe(8));
+        check(() =>
+          expect(move.events).toContainEqual(
+            expect.objectContaining({
+              target: "two",
+              type: "topPointerMove",
+              pointerType: "mouse",
+              buttons: 1,
+            }),
+          ),
+        );
+        check(() => expect(move.focus).not.toBe("two"));
+        check(() => expect(values()).toEqual([]));
+        await packet("hold-mouse");
+      }
+      const release = await packet("mouse-up", "two");
+      check(() => expect(release.hit).toBe("two"));
+      check(() => expect(release.mouseInput?.[0].downTime).toBe(down.mouseInput?.[0].downTime));
+      const after = await packet();
+      if (id === "item-956") {
+        check(() => expect(values()).toEqual([["two"]]));
+        check(() => expect(calls.itemState.get("two")?.selected).toBe(true));
+        expectFocus(after, "two");
+        expectFocus((await key("ArrowDown")).after, "three");
+        check(() => expect(values()).toEqual([["two"]]));
+      } else {
+        check(() => expect(values()).toEqual([]));
+        check(() => expect(calls.itemState.get("two")?.selected).toBe(false));
+        check(() => expect(after.focus).not.toBe("two"));
       }
     } else if (id.includes("item-493")) {
       async function openTrigger() {

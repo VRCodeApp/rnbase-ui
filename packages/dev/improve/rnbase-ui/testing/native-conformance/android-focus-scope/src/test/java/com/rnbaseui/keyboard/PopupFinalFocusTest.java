@@ -260,6 +260,15 @@ public class PopupFinalFocusTest {
             }
             hit = mouse(window, root, point, phase, pointerDown, mouseInput, 0);
           }
+        } else if (action.equals("mouse-drag")) {
+          assertTrue(id + " drag has a mounted destination and a held down event",
+              target != null && target.isShown() && pointerDown != 0);
+          PointF point = centerInWindow(target);
+          point.y += command.optInt("mouseOffsetY");
+          hit = mouse(window, root, point, MotionEvent.ACTION_MOVE, pointerDown, mouseInput, 0);
+        } else if (action.equals("hold-mouse")) {
+          assertTrue(id + " mouse is held", pointerDown != 0);
+          shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
         } else if ((initialFocusReplay || filterListReplay)
             && (action.equals("touch-down") || action.equals("touch-up"))) {
           assertTrue(id + " touch target is shown", target != null && target.isShown());
@@ -340,7 +349,7 @@ public class PopupFinalFocusTest {
             .put("visibleTags", visibleTags(root, command.optJSONArray("observeTags")))
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
-        if (navigationReplay || initialFocusReplay) result.put("mouseInput", mouseInput);
+        if (navigationReplay || initialFocusReplay || tracePopupFocus) result.put("mouseInput", mouseInput);
         if (initialFocusReplay || tracePopupFocus) {
           result.put("focusClass", focused == null ? JSONObject.NULL : focused.getClass().getSimpleName());
           result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
@@ -612,9 +621,10 @@ public class PopupFinalFocusTest {
     var coords = new MotionEvent.PointerCoords();
     coords.x = point.x;
     coords.y = point.y;
-    coords.pressure = action == MotionEvent.ACTION_DOWN ? 1 : 0;
+    boolean held = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE;
+    coords.pressure = held ? 1 : 0;
     boolean mouse = toolType == MotionEvent.TOOL_TYPE_MOUSE;
-    int buttons = mouse && action == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;
+    int buttons = mouse && held ? MotionEvent.BUTTON_PRIMARY : 0;
     long time = SystemClock.uptimeMillis();
     return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{pointer}, new MotionEvent.PointerCoords[]{coords},
