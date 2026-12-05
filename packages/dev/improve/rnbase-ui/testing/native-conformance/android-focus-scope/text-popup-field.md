@@ -21,7 +21,7 @@ The candidate makes the open trigger-only dialog focusable and defers the trigge
 
 Two controls exercise the same popup boundary. The onSubmit control moves outside and becomes touched with validation still idle. The wrong-focus control delivers an outside focus notification, touches the field and invalidates the untouched entry claim. Independent keyboard controls use arrows and Enter to select valid b then invalid a in Combobox and valid two then invalid one in Autocomplete.
 
-The candidate passes all 14 window scenarios and controls. The adjacent packed renderer run passes 2,547 tests across 173 suites, including the Combobox test that disables an already-focused trigger. The standalone conformance typecheck reports four existing errors in the Select window fixture.
+The candidate passes all 14 window scenarios and controls. The adjacent packed renderer run passes 2,547 tests across 173 suites, including the Combobox test that disables an already-focused trigger. The integrated source at `b8632d6e` passed the conformance typecheck, all 14 mounted cases and 109 neighboring renderer checks.
 
 The replay leaves installed Fabric event transport, physical input and installed IME delivery, and other native platforms open. It ran without an APK build.
 

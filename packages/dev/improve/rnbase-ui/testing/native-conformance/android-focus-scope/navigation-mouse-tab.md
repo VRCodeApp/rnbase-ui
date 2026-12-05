@@ -19,7 +19,7 @@ The packed exchange passed all 21 original scenarios and both added veto control
 
 Both hover mutations reproduced the stationary release leave and closed Root 1492. Withholding the mouse focus command broke the mouse-to-keyboard sequence in 1492, 1520, and 1725. The keyboard switch control still passed. Withholding the Tab binding broke both portal traversal cases, 1567 and 2436. The Enter-opening control still passed.
 
-The replay measures stock Android window dispatch over a projected ReactFabric tree. Browser mouse and focus guards, installed Fabric delivery, and iOS remain outside this measurement. The native-conformance typecheck still reports the four existing errors in the Select focus fixture.
+The replay measures stock Android window dispatch over a projected ReactFabric tree. Browser mouse and focus guards, installed Fabric delivery, and iOS remain outside this measurement. After integration at `b3a60e29`, the native-conformance typecheck passed. The same packed React archive (`e50fef2b12a9df414264ba4a710591e06ad0d7b760a661c92e1480d0b15da4c9`) passed all 23 NavigationMenu window cases, 104 neighboring window cases and 356 neighboring renderer checks.
 
 ## Reproduce
 
