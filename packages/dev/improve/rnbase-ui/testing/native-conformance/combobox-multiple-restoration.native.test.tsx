@@ -2,6 +2,7 @@ import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
+import { ComboboxRestorationProbe } from "#combobox-restoration-probe";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
@@ -26,6 +27,7 @@ function MultiplePopupCombobox({
       defaultValue={defaultValue}
       onItemHighlighted={onItemHighlighted}
     >
+      <ComboboxRestorationProbe />
       <Combobox.Trigger testID="trigger" ref={comboboxEditingRef("trigger", false)}>
         Open
       </Combobox.Trigger>
@@ -70,10 +72,23 @@ function option(name: string) {
   return screen.getByRole("option", { name });
 }
 
-function expectActive(name: string) {
+function expectIndex(index: number | null) {
+  expect(screen.getByTestId("active-index")).toHaveTextContent(new RegExp(`^${index}$`));
+}
+
+function expectValues(value: string | string[] | null) {
+  expect(screen.getByTestId("selected-values").props.children).toEqual(JSON.stringify(value));
+}
+
+function expectOrder(...names: string[]) {
+  expect(screen.getAllByRole("option")).toEqual(names.map(option));
+}
+
+function expectActive(name: string, index: number) {
   const item = option(name);
   expect(item).toHaveProp("data-highlighted", "");
   expect(input()).toHaveProp("aria-activedescendant", item.props.nativeID);
+  expectIndex(index);
 }
 
 function expectSelected(name: string, selected: boolean) {
@@ -96,7 +111,9 @@ describe("<Combobox.Root />", () => {
         expect(input()).toHaveDisplayValue("");
         expectSelected("apple", true);
         expectSelected("banana", true);
-        await waitFor(() => expectActive("apple"));
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple", "banana"]);
+        await waitFor(() => expectActive("apple", 0));
         expect(onItemHighlighted).toHaveBeenCalledWith(
           "apple",
           expect.objectContaining({ reason: "none", index: 0 }),
@@ -113,7 +130,10 @@ describe("<Combobox.Root />", () => {
         await clickOption("banana");
 
         await waitFor(() => expect(input()).toHaveDisplayValue(""));
-        await waitFor(() => expectActive("apple"));
+        await waitFor(() => expectActive("apple", 0));
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple"]);
+        expectSelected("banana", false);
         expect(option("banana")).not.toHaveProp("data-highlighted");
         expect(onItemHighlighted).toHaveBeenLastCalledWith(
           "apple",
@@ -130,7 +150,10 @@ describe("<Combobox.Root />", () => {
 
         await comboboxClear(input());
 
-        await waitFor(() => expectActive("apple"));
+        await waitFor(() => expectActive("apple", 0));
+        expect(input()).toHaveDisplayValue("");
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple", "banana"]);
         expect(onItemHighlighted).toHaveBeenCalledTimes(1);
         expect(onItemHighlighted).toHaveBeenCalledWith(
           "apple",
@@ -142,7 +165,7 @@ describe("<Combobox.Root />", () => {
         const onItemHighlighted = jest.fn();
         const { user } = await open({ onItemHighlighted, defaultValue: ["apple"] });
         await user.type(input(), "cherry", { skipBlur: true });
-        await screen.findByRole("option", { name: "cherry" });
+        const cherry = await screen.findByRole("option", { name: "cherry" });
         onItemHighlighted.mockClear();
 
         await clickOption("cherry");
@@ -151,7 +174,10 @@ describe("<Combobox.Root />", () => {
         expect(queryNativeRole("getByRole", "list")).toBeOnTheScreen();
         expectSelected("apple", true);
         await waitFor(() => expectSelected("cherry", true));
-        await waitFor(() => expectActive("cherry"));
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple", "cherry"]);
+        expect(option("cherry")).toBe(cherry);
+        await waitFor(() => expectActive("cherry", 2));
         expect(onItemHighlighted).toHaveBeenCalledWith(
           "cherry",
           expect.objectContaining({ reason: "none", index: 2 }),
@@ -161,7 +187,7 @@ describe("<Combobox.Root />", () => {
       it("keeps the toggled item highlighted when deselecting a selected item", async () => {
         const onItemHighlighted = jest.fn();
         await open({ onItemHighlighted });
-        await waitFor(() => expectActive("apple"));
+        await waitFor(() => expectActive("apple", 0));
         onItemHighlighted.mockClear();
 
         await clickOption("banana");
@@ -170,7 +196,9 @@ describe("<Combobox.Root />", () => {
         expect(queryNativeRole("getByRole", "list")).toBeOnTheScreen();
         expectSelected("apple", true);
         expect(option("apple")).not.toHaveProp("data-highlighted");
-        expectActive("banana");
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple"]);
+        expectActive("banana", 1);
         expect(onItemHighlighted).toHaveBeenLastCalledWith(
           "banana",
           expect.objectContaining({ index: 1 }),
@@ -180,12 +208,17 @@ describe("<Combobox.Root />", () => {
       it("clears the highlight when filtering deselects the only selected item", async () => {
         const { user } = await open({ defaultValue: ["banana"] });
         await user.type(input(), "banana", { skipBlur: true });
+        const banana = await screen.findByRole("option", { name: "banana" });
 
         await clickOption("banana");
 
         await waitFor(() => expect(input()).toHaveDisplayValue(""));
         await waitFor(() => expectSelected("banana", false));
+        expect(option("banana")).toBe(banana);
         expect(input()).not.toHaveProp("aria-activedescendant");
+        expectIndex(null);
+        expectValues([]);
+        expectOrder("apple", "banana", "cherry");
         for (const item of screen.getAllByRole("option")) {
           expect(item).not.toHaveProp("data-highlighted");
         }
@@ -203,7 +236,9 @@ describe("<Combobox.Root />", () => {
         await pressTrigger();
 
         expect(input()).toHaveDisplayValue("");
-        await waitFor(() => expectActive("apple"));
+        await waitFor(() => expectActive("apple", 0));
+        expectOrder("apple", "banana", "cherry");
+        expectValues(["apple", "banana"]);
         expect(onItemHighlighted).toHaveBeenCalledWith(
           "apple",
           expect.objectContaining({ reason: "none", index: 0 }),
@@ -222,6 +257,7 @@ describe("<Combobox.Root />", () => {
             autoHighlight
             onItemHighlighted={onItemHighlighted}
           >
+            <ComboboxRestorationProbe />
             <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
             <Combobox.Portal keepMounted>
               <Combobox.Positioner>
@@ -249,6 +285,7 @@ describe("<Combobox.Root />", () => {
           screen.getByRole("option", { name: "banana", includeHiddenElements: true }),
         ).not.toHaveProp("data-highlighted");
         expect(onItemHighlighted).not.toHaveBeenCalled();
+        expectIndex(null);
       });
 
       it("consumes a query-clear restore when the selected item is absent", async () => {
@@ -270,6 +307,7 @@ describe("<Combobox.Root />", () => {
               autoHighlight
               onItemHighlighted={onItemHighlighted}
             >
+              <ComboboxRestorationProbe />
               <Combobox.Portal>
                 <Combobox.Positioner>
                   <Combobox.Popup>
@@ -296,7 +334,7 @@ describe("<Combobox.Root />", () => {
         }
         const { user } = await renderComboboxEditing(renderFixture, <App />);
         await user.type(input(), "a", { skipBlur: true });
-        await waitFor(() => expectActive("apple"));
+        await waitFor(() => expectActive("apple", 0));
         expect(onItemHighlighted).toHaveBeenCalledWith(
           "apple",
           expect.objectContaining({ index: 0 }),
@@ -311,6 +349,9 @@ describe("<Combobox.Root />", () => {
         expect(option("apple")).not.toHaveProp("data-highlighted");
         expect(option("cherry")).not.toHaveProp("data-highlighted");
         expect(onItemHighlighted.mock.calls.some(([value]) => value === "banana")).toBe(false);
+        expectIndex(null);
+        expectValues("banana");
+        expectOrder("apple", "cherry");
       });
     });
   });

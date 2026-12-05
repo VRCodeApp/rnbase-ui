@@ -1,0 +1,43 @@
+# Combobox restoration indexes in a mounted Android window
+
+The replay reads the shipped `useComboboxRootContext` under the public Combobox and subscribes separately to `activeIndex`, `selectedIndex` and the selected value. The option highlight, ordered items, native IDs, input query and callback receipts come from the public parts and the stock Window exchange. [Pinned source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/root/ComboboxRoot.test.tsx) · [Archive hashes and observations](combobox-restoration-index-observations.json)
+
+| Pinned line | Portable checkpoint                                                                                                                                                                                                                                                                       |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3124        | The trigger opens a blank editor. Apple and banana are selected, apple is first in rendered order, and `activeIndex` is 0. The first highlight reports `none` at 0 and the editor points to apple's mounted native ID.                                                                    |
+| 3475        | Selecting the filtered banana deselects it. The query clears, full order returns, apple remains selected and receives `activeIndex` 0.                                                                                                                                                    |
+| 3501        | Clearing the banana query without selecting restores apple at 0 and its mounted ID. Exactly one highlight reports `none` at 0 after the clear.                                                                                                                                            |
+| 3537        | Selecting the filtered cherry retains the open list and both selected values. The same cherry host moves from index 0 to index 2. The blank editor resolves cherry's updated native ID and the highlight reports `none` at 2.                                                             |
+| 3579        | An ordinary moved mouse click deselects banana. Apple stays selected, banana stays highlighted at 1 and the editor resolves banana's mounted ID.                                                                                                                                          |
+| 3603        | Deselecting the only value while filtered clears the query and selection. The same banana host remains in the full list. Every option is unhighlighted and `activeIndex` is null.                                                                                                         |
+| 3626        | Escape closes the filtered popup and the trigger reopens it with a blank query, full list, apple highlighted at 0 and its mounted ID. The open requests report trigger, Escape and trigger in order.                                                                                      |
+| 2440        | Six stock edits produce `banana` while the controlled popup remains closed. Its hidden list still contains banana, the editor has no active descendant, the highlight callback stays silent and `activeIndex` is null.                                                                    |
+| 2738        | Typing `a` highlights apple at 0. The caller removes banana from its rendered data before the clear, which restores the order apple, cherry with `activeIndex` null and no Banana highlight callback. The controlled query and the retained value `banana` stay independently observable. |
+| 963         | Escape enters a retained native exit. Clicking the trigger reuses the popup and editor, ends the exit, restores the full order and blank query, and reports `selectedIndex` 1 with Banana highlighted and the editor pointing to its mounted ID.                                          |
+| 1221        | ArrowDown on the focused portalled control produces a stock key event for that control, and the open list stays at `activeIndex` null. Moving focus to the editor and dispatching the same key produces Apple at 0 with the `keyboard` reason.                                            |
+
+The mounted route uses API 35, stock RN 0.88.1 view managers and Android's InputConnection for text. The Window receives the mouse hover, down and up phases and both keyboard phases. The generic key profile delivers ArrowDown to an ordinary focused View and the archive's scoped keyboard event to the editor. Escape reaches the editor scope on release. The exchange projects committed Fabric hosts to Android and returns native payloads across a substituted JNI transport. The 963 row retains the CSS animation residual and the 1221 row retains the ReactDOM portal-to-body residual. Physical input and installed Fabric delivery remain outside the exchange.
+
+A one-member control changes `AriaCombobox.native.js` to store the first out-of-range index when a controlled closed auto-highlight list has a nonempty query. It reproduces a stale index of 1 in line 2440 after filtering to a single rendered item. The hidden list, query, absent active descendant, absent visible highlight and silent highlight callback still satisfy the existing assertions. The new private subscription catches the stale index in both the renderer and mounted Window. The seven other restoration declarations and the absent-selection case still pass in the mutated renderer.
+
+## Reproduce
+
+Stage the React and Utils archives together under `$packed/node_modules/@rnbase-ui`. Run the JVM and Fabric halves with a common fresh exchange directory. A scenario filter accepts the pinned source lines. [Android JVM dependencies](README.md) · [Packed resolver](../README.md#native-useclick-phases)
+
+```sh
+fixture="$checkout/packages/dev/improve/rnbase-ui/testing/native-conformance"
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*TextPopupFieldWindowTest.dispatchFieldInputInTheActivity' \
+  -PtextPopupFieldExchange="$exchange" -PtextPopupFieldGenericKeys=true \
+  -PrnbaseTarball="$packed/rnbase-ui-react-0.1.0.tgz" \
+  -PandroidJar="$androidJar" -PdependencyJars="$dependencyJars" -ProbolectricSdk="$robolectricSdk"
+```
+
+```sh
+fixture="$checkout/packages/dev/improve/rnbase-ui/testing/native-conformance"
+SELECT_PACKAGE_STAGE="$packed" SELECT_PEER_ROOT="$checkout/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" RNBASE_COMBOBOX_RESTORATION_EXCHANGE="$exchange" \
+  node "$fixture/node_modules/jest/bin/jest.js" --runInBand \
+  --config "$fixture/jest.config.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
+  --testPathPattern='combobox-restoration-index-window[.]native[.]test'
+```

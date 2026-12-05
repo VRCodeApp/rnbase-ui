@@ -1,0 +1,1981 @@
+{
+  "basis": "28b7254efe412540a23bf575cc8abb250e6f6773",
+  "pinned": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "sourceBlob": "a630eae0cecc4ec2c4e604c9b34211abe9ac9119",
+    "file": "packages/react/src/combobox/root/ComboboxRoot.test.tsx"
+  },
+  "archives": {
+    "reactSHA256": "0b4da48f36f870058b0ebc87162262c887cc332b8abb7d901e3cdad92c7d5820",
+    "utilsSHA256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "rebuiltAtBasisMatchesTestedArchives": true
+  },
+  "profile": {
+    "androidApi": 35,
+    "rn": "0.88.1",
+    "genericKeys": true,
+    "runtime": "Android JVM Window and separate ReactFabric processes"
+  },
+  "mounted": {
+    "nativeFile": "combobox-restoration-index-window.native.test.tsx",
+    "passed": 11,
+    "failed": 0,
+    "suites": 1
+  },
+  "packedRendererNeighbors": {
+    "passed": 65,
+    "failed": 0,
+    "suites": 7
+  },
+  "scenes": {
+    "root-3124": {
+      "final": {
+        "query": "",
+        "inputTag": 18,
+        "popupTag": 40,
+        "active": "base-ui-_r_0_-0",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 24,
+            "nativeID": "base-ui-_r_0_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 30,
+            "nativeID": "base-ui-_r_0_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 36,
+            "nativeID": "base-ui-_r_0_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": []
+      },
+      "mountedActiveOption": {
+        "tag": 24,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_0_-0",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 6,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 6,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 6,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 6,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": []
+    },
+    "root-3475": {
+      "final": {
+        "query": "",
+        "inputTag": 68,
+        "popupTag": 90,
+        "active": "base-ui-_r_6_-0",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 106,
+            "nativeID": "base-ui-_r_6_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 80,
+            "nativeID": "base-ui-_r_6_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 112,
+            "nativeID": "base-ui-_r_6_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "banana",
+            "reason": "pointer",
+            "index": 0
+          },
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          },
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "value": "ba",
+            "reason": "input-change"
+          },
+          {
+            "value": "ban",
+            "reason": "input-change"
+          },
+          {
+            "value": "bana",
+            "reason": "input-change"
+          },
+          {
+            "value": "banan",
+            "reason": "input-change"
+          },
+          {
+            "value": "banana",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-clear"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": [
+          {
+            "value": ["apple"],
+            "reason": "item-press"
+          }
+        ]
+      },
+      "mountedActiveOption": {
+        "tag": 106,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_6_-0",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 56,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 56,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 56,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 56,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-hover",
+          "target": "banana",
+          "hit": 80,
+          "pointer": [
+            {
+              "type": "topPointerMove",
+              "tag": 80,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "banana",
+          "hit": 80,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 80,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "banana",
+          "hit": 80,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 80,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "b", "b", 68],
+        ["text", "a", "ba", 68],
+        ["text", "n", "ban", 68],
+        ["text", "a", "bana", 68],
+        ["text", "n", "banan", 68],
+        ["text", "a", "banana", 68]
+      ]
+    },
+    "root-3501": {
+      "final": {
+        "query": "",
+        "inputTag": 130,
+        "popupTag": 152,
+        "active": "base-ui-_r_c_-0",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 168,
+            "nativeID": "base-ui-_r_c_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 142,
+            "nativeID": "base-ui-_r_c_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 174,
+            "nativeID": "base-ui-_r_c_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "value": "ba",
+            "reason": "input-change"
+          },
+          {
+            "value": "ban",
+            "reason": "input-change"
+          },
+          {
+            "value": "bana",
+            "reason": "input-change"
+          },
+          {
+            "value": "banan",
+            "reason": "input-change"
+          },
+          {
+            "value": "banana",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-change"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": []
+      },
+      "mountedActiveOption": {
+        "tag": 168,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_c_-0",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 118,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 118,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 118,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 118,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "b", "b", 130],
+        ["text", "a", "ba", 130],
+        ["text", "n", "ban", 130],
+        ["text", "a", "bana", 130],
+        ["text", "n", "banan", 130],
+        ["text", "a", "banana", 130],
+        ["replace-text", "", "", 130]
+      ]
+    },
+    "root-3537": {
+      "final": {
+        "query": "",
+        "inputTag": 192,
+        "popupTag": 214,
+        "active": "base-ui-_r_i_-2",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 230,
+            "nativeID": "base-ui-_r_i_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 236,
+            "nativeID": "base-ui-_r_i_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 210,
+            "nativeID": "base-ui-_r_i_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 2,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "cherry"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "cherry"]
+        },
+        {
+          "activeIndex": 2,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "cherry"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "cherry",
+            "reason": "pointer",
+            "index": 0
+          },
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          },
+          {
+            "value": "cherry",
+            "reason": "none",
+            "index": 2
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "c",
+            "reason": "input-change"
+          },
+          {
+            "value": "ch",
+            "reason": "input-change"
+          },
+          {
+            "value": "che",
+            "reason": "input-change"
+          },
+          {
+            "value": "cher",
+            "reason": "input-change"
+          },
+          {
+            "value": "cherr",
+            "reason": "input-change"
+          },
+          {
+            "value": "cherry",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-clear"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": [
+          {
+            "value": ["apple", "cherry"],
+            "reason": "item-press"
+          }
+        ]
+      },
+      "mountedActiveOption": {
+        "tag": 210,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_i_-2",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 180,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 180,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 180,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 180,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-hover",
+          "target": "cherry",
+          "hit": 210,
+          "pointer": [
+            {
+              "type": "topPointerMove",
+              "tag": 210,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "cherry",
+          "hit": 210,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 210,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "cherry",
+          "hit": 210,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 210,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "c", "c", 192],
+        ["text", "h", "ch", 192],
+        ["text", "e", "che", 192],
+        ["text", "r", "cher", 192],
+        ["text", "r", "cherr", 192],
+        ["text", "y", "cherry", 192]
+      ],
+      "afterHover": {
+        "query": "cherry",
+        "inputTag": 192,
+        "popupTag": 214,
+        "active": "base-ui-_r_i_-0",
+        "exit": false,
+        "order": ["cherry"],
+        "options": [
+          {
+            "value": "cherry",
+            "tag": 210,
+            "nativeID": "base-ui-_r_i_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["apple"]
+        }
+      }
+    },
+    "root-3579": {
+      "final": {
+        "query": "",
+        "inputTag": 254,
+        "popupTag": 276,
+        "active": "base-ui-_r_o_-1",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 260,
+            "nativeID": "base-ui-_r_o_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 266,
+            "nativeID": "base-ui-_r_o_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 272,
+            "nativeID": "base-ui-_r_o_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 1,
+          "selectedIndex": 0,
+          "selectedValue": ["apple"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 0,
+          "selectedValue": ["apple"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "banana",
+            "reason": "pointer",
+            "index": 1
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": [
+          {
+            "value": ["apple"],
+            "reason": "item-press"
+          }
+        ]
+      },
+      "mountedActiveOption": {
+        "tag": 266,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_o_-1",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 242,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 242,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 242,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 242,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-hover",
+          "target": "banana",
+          "hit": 266,
+          "pointer": [
+            {
+              "type": "topPointerMove",
+              "tag": 266,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "banana",
+          "hit": 266,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 266,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "banana",
+          "hit": 266,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 266,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [],
+      "afterHover": {
+        "query": "",
+        "inputTag": 254,
+        "popupTag": 276,
+        "active": "base-ui-_r_o_-1",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 260,
+            "nativeID": "base-ui-_r_o_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 266,
+            "nativeID": "base-ui-_r_o_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 272,
+            "nativeID": "base-ui-_r_o_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 1,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      }
+    },
+    "root-3603": {
+      "final": {
+        "query": "",
+        "inputTag": 304,
+        "popupTag": 326,
+        "active": null,
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 342,
+            "nativeID": "base-ui-_r_u_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 316,
+            "nativeID": "base-ui-_r_u_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 348,
+            "nativeID": "base-ui-_r_u_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": []
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": ["banana"]
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 1,
+          "selectedValue": ["banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": []
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": []
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "banana",
+            "reason": "pointer",
+            "index": 0
+          },
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          },
+          {
+            "value": null,
+            "reason": "none",
+            "index": -1
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "value": "ba",
+            "reason": "input-change"
+          },
+          {
+            "value": "ban",
+            "reason": "input-change"
+          },
+          {
+            "value": "bana",
+            "reason": "input-change"
+          },
+          {
+            "value": "banan",
+            "reason": "input-change"
+          },
+          {
+            "value": "banana",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-clear"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": [
+          {
+            "value": [],
+            "reason": "item-press"
+          }
+        ]
+      },
+      "mountedActiveOption": null,
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 292,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 292,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 292,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 292,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-hover",
+          "target": "banana",
+          "hit": 316,
+          "pointer": [
+            {
+              "type": "topPointerMove",
+              "tag": 316,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "banana",
+          "hit": 316,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 316,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "banana",
+          "hit": 316,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 316,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "b", "b", 304],
+        ["text", "a", "ba", 304],
+        ["text", "n", "ban", 304],
+        ["text", "a", "bana", 304],
+        ["text", "n", "banan", 304],
+        ["text", "a", "banana", 304]
+      ],
+      "afterHover": {
+        "query": "banana",
+        "inputTag": 304,
+        "popupTag": 326,
+        "active": "base-ui-_r_u_-0",
+        "exit": false,
+        "order": ["banana"],
+        "options": [
+          {
+            "value": "banana",
+            "tag": 316,
+            "nativeID": "base-ui-_r_u_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": ["banana"]
+        }
+      }
+    },
+    "root-3626": {
+      "final": {
+        "query": "",
+        "inputTag": 400,
+        "popupTag": 422,
+        "active": "base-ui-_r_14_-0",
+        "exit": false,
+        "order": ["apple", "banana", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 406,
+            "nativeID": "base-ui-_r_14_-0"
+          },
+          {
+            "value": "banana",
+            "tag": 412,
+            "nativeID": "base-ui-_r_14_-1"
+          },
+          {
+            "value": "cherry",
+            "tag": 418,
+            "nativeID": "base-ui-_r_14_-2"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "apple",
+            "reason": "none",
+            "index": 0
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "c",
+            "reason": "input-change"
+          },
+          {
+            "value": "ch",
+            "reason": "input-change"
+          },
+          {
+            "value": "che",
+            "reason": "input-change"
+          },
+          {
+            "value": "cher",
+            "reason": "input-change"
+          },
+          {
+            "value": "cherr",
+            "reason": "input-change"
+          },
+          {
+            "value": "cherry",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-clear"
+          },
+          {
+            "value": "",
+            "reason": "none"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          },
+          {
+            "value": false,
+            "reason": "escape-key"
+          },
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": []
+      },
+      "mountedActiveOption": {
+        "tag": 406,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_14_-0",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 354,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 354,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 354,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 354,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 354,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 354,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 354,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 354,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [
+        {
+          "action": "key-down",
+          "focus": 366,
+          "key": "Escape",
+          "events": []
+        },
+        {
+          "action": "key-up",
+          "focus": 366,
+          "key": "Escape",
+          "events": [["topHardwareKey", 398, 366, "Escape"]]
+        }
+      ],
+      "stockTextTransactions": [
+        ["text", "c", "c", 366],
+        ["text", "h", "ch", 366],
+        ["text", "e", "che", 366],
+        ["text", "r", "cher", 366],
+        ["text", "r", "cherr", 366],
+        ["text", "y", "cherry", 366]
+      ],
+      "afterEscape": {
+        "query": null,
+        "inputTag": null,
+        "popupTag": null,
+        "active": null,
+        "exit": false,
+        "order": [],
+        "options": [],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": ["apple", "banana"]
+        }
+      }
+    },
+    "root-2440": {
+      "final": {
+        "query": "banana",
+        "inputTag": 434,
+        "popupTag": 460,
+        "active": null,
+        "exit": false,
+        "order": ["banana"],
+        "options": [
+          {
+            "value": "banana",
+            "tag": 456,
+            "nativeID": "base-ui-_r_1c_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": null
+        }
+      },
+      "windowListVisible": false,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": null
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [],
+        "input": [
+          {
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "value": "ba",
+            "reason": "input-change"
+          },
+          {
+            "value": "ban",
+            "reason": "input-change"
+          },
+          {
+            "value": "bana",
+            "reason": "input-change"
+          },
+          {
+            "value": "banan",
+            "reason": "input-change"
+          },
+          {
+            "value": "banana",
+            "reason": "input-change"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "input-change"
+          },
+          {
+            "value": true,
+            "reason": "input-change"
+          },
+          {
+            "value": true,
+            "reason": "input-change"
+          },
+          {
+            "value": true,
+            "reason": "input-change"
+          },
+          {
+            "value": true,
+            "reason": "input-change"
+          },
+          {
+            "value": true,
+            "reason": "input-change"
+          }
+        ],
+        "value": []
+      },
+      "mountedActiveOption": null,
+      "mousePackets": [],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "b", "b", 434],
+        ["text", "a", "ba", 434],
+        ["text", "n", "ban", 434],
+        ["text", "a", "bana", 434],
+        ["text", "n", "banan", 434],
+        ["text", "a", "banana", 434]
+      ]
+    },
+    "root-2738": {
+      "final": {
+        "query": "",
+        "inputTag": 480,
+        "popupTag": 508,
+        "active": null,
+        "exit": false,
+        "order": ["apple", "cherry"],
+        "options": [
+          {
+            "value": "apple",
+            "tag": 492,
+            "nativeID": "base-ui-_r_1h_-0"
+          },
+          {
+            "value": "cherry",
+            "tag": 524,
+            "nativeID": "base-ui-_r_1h_-1"
+          }
+        ],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": "banana"
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": "banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": "banana"
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 1,
+          "selectedValue": "banana"
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": 1,
+          "selectedValue": "banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": "banana"
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": null,
+            "reason": "none",
+            "index": -1
+          }
+        ],
+        "input": [
+          {
+            "value": "a",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-change"
+          }
+        ],
+        "open": [],
+        "value": []
+      },
+      "mountedActiveOption": null,
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "remove-selected",
+          "hit": 486,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 486,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "remove-selected",
+          "hit": 486,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 486,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [],
+      "stockTextTransactions": [
+        ["text", "a", "a", 480],
+        ["replace-text", "", "", 480]
+      ]
+    },
+    "root-963": {
+      "final": {
+        "query": "",
+        "inputTag": 542,
+        "popupTag": 558,
+        "active": "base-ui-_r_1m_-1",
+        "exit": false,
+        "order": ["Apple", "Banana"],
+        "options": [
+          {
+            "value": "Apple",
+            "tag": 574,
+            "nativeID": "base-ui-_r_1m_-0"
+          },
+          {
+            "value": "Banana",
+            "tag": 554,
+            "nativeID": "base-ui-_r_1m_-1"
+          }
+        ],
+        "store": {
+          "activeIndex": 1,
+          "selectedIndex": 1,
+          "selectedValue": "Banana"
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 1,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": null,
+          "selectedIndex": 1,
+          "selectedValue": "Banana"
+        },
+        {
+          "activeIndex": 1,
+          "selectedIndex": 1,
+          "selectedValue": "Banana"
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "Banana",
+            "reason": "none",
+            "index": 1
+          },
+          {
+            "value": null,
+            "reason": "none",
+            "index": -1
+          },
+          {
+            "value": "Banana",
+            "reason": "none",
+            "index": 1
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          },
+          {
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "value": "ba",
+            "reason": "input-change"
+          },
+          {
+            "value": "ban",
+            "reason": "input-change"
+          },
+          {
+            "value": "bana",
+            "reason": "input-change"
+          },
+          {
+            "value": "banan",
+            "reason": "input-change"
+          },
+          {
+            "value": "banana",
+            "reason": "input-change"
+          },
+          {
+            "value": "",
+            "reason": "input-clear"
+          }
+        ],
+        "open": [
+          {
+            "value": true,
+            "reason": "trigger-press"
+          },
+          {
+            "value": false,
+            "reason": "escape-key"
+          },
+          {
+            "value": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "value": []
+      },
+      "mountedActiveOption": {
+        "tag": 554,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_1m_-1",
+        "genericKeys": true
+      },
+      "mousePackets": [
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 530,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 530,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 530,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 530,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        },
+        {
+          "action": "mouse-down",
+          "target": "trigger",
+          "hit": 530,
+          "pointer": [
+            {
+              "type": "topPointerDown",
+              "tag": 530,
+              "pointerType": "mouse",
+              "buttons": 1
+            }
+          ]
+        },
+        {
+          "action": "mouse-up",
+          "target": "trigger",
+          "hit": 530,
+          "pointer": [
+            {
+              "type": "topPointerUp",
+              "tag": 530,
+              "pointerType": "mouse",
+              "buttons": 0
+            }
+          ]
+        }
+      ],
+      "keyPackets": [
+        {
+          "action": "key-down",
+          "focus": 542,
+          "key": "Escape",
+          "events": []
+        },
+        {
+          "action": "key-up",
+          "focus": 542,
+          "key": "Escape",
+          "events": [["topHardwareKey", 568, 542, "Escape"]]
+        }
+      ],
+      "stockTextTransactions": [
+        ["text", "b", "b", 542],
+        ["text", "a", "ba", 542],
+        ["text", "n", "ban", 542],
+        ["text", "a", "bana", 542],
+        ["text", "n", "banan", 542],
+        ["text", "a", "banana", 542]
+      ],
+      "afterEscape": {
+        "query": "banana",
+        "inputTag": 542,
+        "popupTag": 558,
+        "active": null,
+        "exit": true,
+        "order": ["Banana"],
+        "options": [
+          {
+            "value": "Banana",
+            "tag": 554,
+            "nativeID": "base-ui-_r_1m_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": 0,
+          "selectedValue": "Banana"
+        }
+      }
+    },
+    "root-1221": {
+      "final": {
+        "query": "",
+        "inputTag": 592,
+        "popupTag": 602,
+        "active": "base-ui-_r_1s_-0",
+        "exit": false,
+        "order": ["Apple"],
+        "options": [
+          {
+            "value": "Apple",
+            "tag": 598,
+            "nativeID": "base-ui-_r_1s_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": null
+        }
+      },
+      "windowListVisible": true,
+      "storeCommits": [
+        {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": null
+        },
+        {
+          "activeIndex": 0,
+          "selectedIndex": null,
+          "selectedValue": null
+        }
+      ],
+      "callbackCallsAtLastCheckpoint": {
+        "highlight": [
+          {
+            "value": "Apple",
+            "reason": "keyboard",
+            "index": 0
+          }
+        ],
+        "input": [
+          {
+            "value": "",
+            "reason": "none"
+          }
+        ],
+        "open": [],
+        "value": []
+      },
+      "mountedActiveOption": {
+        "tag": 598,
+        "className": "ReactViewGroup",
+        "focused": false,
+        "focusable": true,
+        "nativeID": "base-ui-_r_1s_-0",
+        "genericKeys": true
+      },
+      "mousePackets": [],
+      "keyPackets": [
+        {
+          "action": "key-down",
+          "focus": 614,
+          "key": "ArrowDown",
+          "events": [["topKeyDown", 614, null, "ArrowDown"]]
+        },
+        {
+          "action": "key-up",
+          "focus": 614,
+          "key": "ArrowDown",
+          "events": [["topKeyUp", 614, null, "ArrowDown"]]
+        },
+        {
+          "action": "key-down",
+          "focus": 592,
+          "key": "ArrowDown",
+          "events": [["topHardwareKey", 612, 592, "ArrowDown"]]
+        },
+        {
+          "action": "key-up",
+          "focus": 592,
+          "key": "ArrowDown",
+          "events": []
+        }
+      ],
+      "stockTextTransactions": [],
+      "afterPortalledArrowDown": {
+        "query": "",
+        "inputTag": 592,
+        "popupTag": 602,
+        "active": null,
+        "exit": false,
+        "order": ["Apple"],
+        "options": [
+          {
+            "value": "Apple",
+            "tag": 598,
+            "nativeID": "base-ui-_r_1s_-0"
+          }
+        ],
+        "store": {
+          "activeIndex": null,
+          "selectedIndex": null,
+          "selectedValue": null
+        },
+        "highlightCalls": []
+      },
+      "projectedHostPaths": {
+        "popup": [588, 586, 584, 610, 608, 606, 604, 602],
+        "input": [588, 586, 584, 610, 608, 606, 604, 602, 592],
+        "portalled-control": [588, 586, 584, 620, 618, 616, 614]
+      }
+    }
+  },
+  "fault": {
+    "reactSHA256": "1bf92c23f4103967bd3a4692dda7b82a90d90f2ef87bf3aa1ecbc384a798cc54",
+    "changedMembers": ["package/dist/native/combobox/root/AriaCombobox.native.js"],
+    "renderer": {
+      "passed": 8,
+      "failed": 1,
+      "suites": 1
+    },
+    "mounted": {
+      "passed": 0,
+      "failed": 1,
+      "suites": 1
+    },
+    "failingLine": 2440,
+    "query": "banana",
+    "visibleList": false,
+    "renderOrder": ["banana"],
+    "activeDescendant": null,
+    "highlightCallbacks": [],
+    "activeIndex": 1
+  }
+}

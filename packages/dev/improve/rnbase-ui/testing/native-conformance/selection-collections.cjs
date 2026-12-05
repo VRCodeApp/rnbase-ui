@@ -1584,26 +1584,25 @@ const menuIndicatorExitCases = [
 ];
 const menuIndicatorInterruption =
   "cancels an interrupted indicator exit and ignores its obsolete completion";
+const comboboxRestorationIndexEvidence = (line) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "combobox-restoration-index-window.native.test.tsx",
+  receipt: "android-focus-scope/combobox-restoration-index-observations.json",
+  scene: `root-${line}`,
+});
+
 const comboboxMultipleRestorationCases = {
   "combobox/root/ComboboxRoot.test.tsx": {
-    "<Combobox.Root /> › selection behavior › multiple › opens with an empty input and highlights the first selected item (input inside popup)":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › restores the anchor rather than the toggled item when deselecting while filtering":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › restores the highlight to the first selected item when clearing (input inside popup)":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › keeps the popup open and highlights the newly selected item after clearing its query":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › keeps the toggled item highlighted when deselecting a selected item":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › clears the highlight when filtering deselects the only selected item":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › clears a closing query and restores the first selected item on reopen":
-      "The native option and editor expose the active-descendant relationship and highlight callback index without the private activeIndex probe. Physical keyboard, pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › single › does not navigate kept-mounted items while controlled closed":
-      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › single › consumes a query-clear restore when the selected item is absent":
-      "The renderer retains the native list and observes the visible options, active-descendant relationship and highlight callbacks. The private activeIndex probe and physical text delivery remain unverified.",
+    "<Combobox.Root /> › selection behavior › multiple › opens with an empty input and highlights the first selected item (input inside popup)": 3124,
+    "<Combobox.Root /> › selection behavior › multiple › restores the anchor rather than the toggled item when deselecting while filtering": 3475,
+    "<Combobox.Root /> › selection behavior › multiple › restores the highlight to the first selected item when clearing (input inside popup)": 3501,
+    "<Combobox.Root /> › selection behavior › multiple › keeps the popup open and highlights the newly selected item after clearing its query": 3537,
+    "<Combobox.Root /> › selection behavior › multiple › keeps the toggled item highlighted when deselecting a selected item": 3579,
+    "<Combobox.Root /> › selection behavior › multiple › clears the highlight when filtering deselects the only selected item": 3603,
+    "<Combobox.Root /> › selection behavior › multiple › clears a closing query and restores the first selected item on reopen": 3626,
+    "<Combobox.Root /> › selection behavior › single › does not navigate kept-mounted items while controlled closed": 2440,
+    "<Combobox.Root /> › selection behavior › single › consumes a query-clear restore when the selected item is absent": 2738,
   },
 };
 
@@ -1636,7 +1635,7 @@ const comboboxPointerBoundaryCases = {
     "<Combobox.Root /> › does not dismiss when pressing portalled content inside the popup but outside the list":
       "The renderer dispatches the touch sequence to portalled content outside the list and observes popup and callback state. Physical touch delivery remains unverified.",
     "<Combobox.Root /> › does not navigate the list with arrow keys from portalled controls inside the popup":
-      "The native active option, active-descendant relationship and callback report the unchanged highlight. The private browser probe and physical key delivery remain unverified.",
+      "Stock Android ArrowDown reaches a focused control in a separate native PortalHost slot and leaves the subscribed activeIndex null. The same key reaches the editor and sets index 0. The original ReactDOM portal into document.body and physical key delivery remain outside the exchange.",
     "<Combobox.Root /> › prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights":
       "The renderer checks the original native payload by identity for pointer move and leave. Browser MouseEvent and PointerEvent classes and physical delivery remain unverified.",
     "<Combobox.Root /> › prop: onItemHighlighted › reports no keyboard reason when the clear button clears the highlight":
@@ -2440,9 +2439,13 @@ const dedicatedCases = {
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
-    "combobox-multiple-restoration.native.test.tsx": Object.keys(
+    "combobox-multiple-restoration.native.test.tsx": Object.entries(
       comboboxMultipleRestorationCases["combobox/root/ComboboxRoot.test.tsx"],
-    ),
+    ).map(([title, line]) => ({
+      title,
+      line,
+      platformEvidence: comboboxRestorationIndexEvidence(line),
+    })),
     "combobox-editor-boundaries.native.test.tsx": Object.keys(
       comboboxEditorBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -3364,22 +3367,29 @@ behaviorResiduals.push(
     },
   })),
   ...Object.entries(comboboxPointerBoundaryCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
-  ),
-);
-behaviorResiduals.push(
-  ...Object.entries(comboboxMultipleRestorationCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+    Object.entries(cases).map(([title, remaining]) => ({
+      file: `src/${file}`,
+      title,
+      remaining,
+      ...(title.includes("arrow keys from portalled controls") && {
+        line: 1221,
+        platformEvidence: comboboxRestorationIndexEvidence(1221),
+      }),
+    })),
   ),
 );
 behaviorResiduals.push(
   ...comboboxInterruptedSelectionCases.map((title) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
+    ...(title.includes("restores the selection") && {
+      line: 963,
+      platformEvidence: comboboxRestorationIndexEvidence(963),
+    }),
     remaining: title.includes("restores focus")
       ? "The mounted Android window delivers typed ban, ArrowDown and Enter, restores focus to the trigger labeled Banana, and reopens with the focused blank editor and Banana selected and highlighted. Both key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified."
       : title.includes("restores the selection")
-        ? "Native close retention and the emitted highlight index verify the reopened selection. The browser stylesheet duration and private selectedIndex probe remain outside the renderer assertion."
+        ? "Stock Android text, Escape and a trigger click reopen the same retained popup and editor. The live selectedIndex returns to 1 and the editor points to Banana's mounted ID. The native fixture requests retention through preventUnmountOnClose; the original CSS animation duration and physical delivery remain outside the exchange."
         : "The public preventUnmountOnClose event detail retains the native ending phase. Browser animation timing and physical gesture delivery remain unverified.",
   })),
 );

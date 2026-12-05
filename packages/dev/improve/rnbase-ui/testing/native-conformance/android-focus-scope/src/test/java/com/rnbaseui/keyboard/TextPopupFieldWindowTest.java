@@ -149,6 +149,14 @@ public class TextPopupFieldWindowTest {
             assertNotNull(packet + " focus target", target);
             assertTrue(packet + " focus target accepts request", target.requestFocusFromTouch());
           }
+          case "mouse-hover" -> {
+            assertNotNull(packet + " hover target", target);
+            assertTrue(packet + " hover target visible", target.isShown());
+            assertTrue(packet + " no pending mouse press", mouseTarget == null);
+            hit = hit(root, target);
+            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_HOVER_MOVE,
+                SystemClock.uptimeMillis(), MotionEvent.TOOL_TYPE_MOUSE);
+          }
           case "mouse-down" -> {
             assertNotNull(packet + " pointer target", target);
             assertTrue(packet + " pointer target visible", target.isShown());

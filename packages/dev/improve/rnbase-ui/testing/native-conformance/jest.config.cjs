@@ -164,6 +164,9 @@ module.exports = {
     ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE
       ? []
       : ["/text-popup-field-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE
+      ? []
+      : ["/combobox-restoration-index-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_EMPTY_COMPOSITION_EXCHANGE
       ? []
       : ["/combobox-empty-composition-window\\.native\\.test\\.tsx$"]),

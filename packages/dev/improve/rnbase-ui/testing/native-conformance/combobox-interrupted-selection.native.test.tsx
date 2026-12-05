@@ -2,6 +2,7 @@ import { Combobox } from "@rnbase-ui/react/combobox";
 import { screen, waitFor } from "@testing-library/react-native";
 import { useState } from "react";
 import { Pressable, Text } from "react-native";
+import { ComboboxRestorationProbe } from "#combobox-restoration-probe";
 
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
@@ -137,6 +138,7 @@ describe("<Combobox.Root />", () => {
           onItemHighlighted={onItemHighlighted}
         >
           <Trigger />
+          <ComboboxRestorationProbe />
           <Suggestions empty />
         </Combobox.Root>,
       );
@@ -157,6 +159,7 @@ describe("<Combobox.Root />", () => {
       );
       const banana = screen.getByRole("option", { name: "Banana" });
       expect(input()).toHaveProp("aria-activedescendant", banana.props.nativeID);
+      expect(screen.getByTestId("selected-index")).toHaveTextContent(/^1$/);
       expect(onItemHighlighted).toHaveBeenCalledWith(
         "Banana",
         expect.objectContaining({ index: 1 }),
