@@ -1,0 +1,539 @@
+{
+  "source": "aeb18372cbd9cf801659a063b89f1751663cb1ca",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx",
+  "platform": "React Native 0.88.1, API 35 Robolectric Activity Window, projected committed Fabric tags and measured Android Views",
+  "motion": {
+    "source": 8194,
+    "toolType": 3,
+    "action": 7,
+    "pointerId": 0,
+    "buttons": 0,
+    "windowOrigin": {
+      "x": 17,
+      "y": 95
+    }
+  },
+  "baseAndRebuiltArchiveSHA256": {
+    "rnbase-ui-react-0.1.0.tgz": "7b38503a073045a9040653a430cbf3d37fdc560122e40c6c5539c8c4c71a2338",
+    "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "packedNativeResolutions": {
+    "react": 2,
+    "utils": 50
+  },
+  "scenes": {
+    "584": {
+      "initialHostBounds": {
+        "a": {
+          "local": [0, 0, 56, 44],
+          "root": [20, 56, 56, 44],
+          "window": [37, 151, 56, 44],
+          "shown": true
+        },
+        "b": {
+          "local": [0, 0, 56, 44],
+          "root": [108, 56, 56, 44],
+          "window": [125, 151, 56, 44],
+          "shown": true
+        },
+        "list": {
+          "local": [0, 0, 180, 100],
+          "root": [10, 30, 180, 100],
+          "window": [27, 125, 180, 100],
+          "shown": true
+        }
+      },
+      "finalHostBounds": {
+        "b": {
+          "local": [0, 0, 56, 44],
+          "root": [108, 56, 56, 44],
+          "window": [125, 151, 56, 44],
+          "shown": true
+        },
+        "list": {
+          "local": [0, 0, 180, 100],
+          "root": [10, 30, 180, 100],
+          "window": [27, 125, 180, 100],
+          "shown": true
+        },
+        "inline-a": {
+          "local": [0, 0, 56, 44],
+          "root": [20, 56, 56, 44],
+          "window": [37, 151, 56, 44],
+          "shown": true
+        },
+        "positioner": {
+          "local": [225, 40, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        },
+        "content-b": {
+          "local": [0, 0, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        },
+        "link-b": {
+          "local": [0, 0, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        }
+      },
+      "checkpoints": [
+        {
+          "atMs": 0,
+          "checkpoint": "enter A",
+          "nativeUptimeMs": 207,
+          "elapsedNativeMs": 0,
+          "localPoint": [48, 78],
+          "windowPoint": [65, 173],
+          "hit": "owner-a",
+          "hitTag": 4,
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 4,
+            "b": 8,
+            "list": 12
+          },
+          "nativeEvents": [
+            ["topPointerEnter", 4, "owner-a"],
+            ["topPointerMove", 4, "owner-a"]
+          ]
+        },
+        {
+          "atMs": 49,
+          "checkpoint": "one millisecond before A opens",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 4,
+            "b": 8,
+            "list": 12
+          }
+        },
+        {
+          "atMs": 50,
+          "checkpoint": "A open with the pointer still on A",
+          "active": {
+            "a": true,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 4,
+            "b": 8,
+            "list": 12,
+            "positioner": 32,
+            "content-a": 40,
+            "link-a": 38
+          }
+        },
+        {
+          "atMs": 50,
+          "checkpoint": "same-pointer commit removes A and closes",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "b": 8,
+            "list": 12,
+            "inline-a": 42
+          }
+        },
+        {
+          "atMs": 50,
+          "checkpoint": "cross onto B",
+          "nativeUptimeMs": 259,
+          "elapsedNativeMs": 52,
+          "localPoint": [135, 78],
+          "windowPoint": [152, 173],
+          "hit": "owner-b",
+          "hitTag": 8,
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "b": 8,
+            "list": 12,
+            "inline-a": 42
+          },
+          "nativeEvents": [
+            ["topPointerLeave", 4, null],
+            ["topPointerEnter", 8, "owner-b"],
+            ["topPointerMove", 8, "owner-b"]
+          ]
+        },
+        {
+          "atMs": 99,
+          "checkpoint": "one millisecond before B opens",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "b": 8,
+            "list": 12,
+            "inline-a": 42
+          }
+        },
+        {
+          "atMs": 100,
+          "checkpoint": "B opens",
+          "active": {
+            "a": false,
+            "b": true
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "b": 8,
+            "list": 12,
+            "inline-a": 42,
+            "positioner": 48,
+            "content-b": 56,
+            "link-b": 54
+          }
+        },
+        {
+          "atMs": 100,
+          "checkpoint": "B's committed content is hit",
+          "nativeUptimeMs": 310,
+          "elapsedNativeMs": 103,
+          "localPoint": [246, 82],
+          "windowPoint": [263, 177],
+          "hit": "owner-link-b",
+          "hitTag": 54,
+          "active": {
+            "a": false,
+            "b": true
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "b": 8,
+            "list": 12,
+            "inline-a": 42,
+            "positioner": 48,
+            "content-b": 56,
+            "link-b": 54
+          },
+          "nativeEvents": [
+            ["topPointerLeave", 8, "owner-b"],
+            ["topPointerEnter", 50, "RCTView"],
+            ["topPointerEnter", 44, "RCTView"],
+            ["topPointerMove", 54, "owner-link-b"]
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "value": "a",
+          "reason": "trigger-hover",
+          "time": 50
+        },
+        {
+          "value": "b",
+          "reason": "trigger-hover",
+          "time": 100
+        }
+      ]
+    },
+    "625": {
+      "initialHostBounds": {
+        "a": {
+          "local": [0, 0, 56, 44],
+          "root": [20, 56, 56, 44],
+          "window": [37, 151, 56, 44],
+          "shown": true
+        },
+        "b": {
+          "local": [0, 0, 56, 44],
+          "root": [108, 56, 56, 44],
+          "window": [125, 151, 56, 44],
+          "shown": true
+        },
+        "list": {
+          "local": [0, 0, 180, 100],
+          "root": [10, 30, 180, 100],
+          "window": [27, 125, 180, 100],
+          "shown": true
+        },
+        "positioner": {
+          "local": [225, 40, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": false
+        }
+      },
+      "finalHostBounds": {
+        "a": {
+          "local": [0, 0, 56, 44],
+          "root": [20, 56, 56, 44],
+          "window": [37, 151, 56, 44],
+          "shown": true
+        },
+        "b": {
+          "local": [0, 0, 56, 44],
+          "root": [108, 56, 56, 44],
+          "window": [125, 151, 56, 44],
+          "shown": true
+        },
+        "list": {
+          "local": [0, 0, 180, 100],
+          "root": [10, 30, 180, 100],
+          "window": [27, 125, 180, 100],
+          "shown": true
+        },
+        "positioner": {
+          "local": [225, 40, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        },
+        "content-b": {
+          "local": [0, 0, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        },
+        "link-b": {
+          "local": [0, 0, 145, 90],
+          "root": [225, 40, 145, 90],
+          "window": [242, 135, 145, 90],
+          "shown": true
+        }
+      },
+      "checkpoints": [
+        {
+          "atMs": 0,
+          "checkpoint": "enter A",
+          "nativeUptimeMs": 312,
+          "elapsedNativeMs": 0,
+          "localPoint": [48, 78],
+          "windowPoint": [65, 173],
+          "hit": "owner-a",
+          "hitTag": 60,
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          },
+          "nativeEvents": [
+            ["topPointerEnter", 60, "owner-a"],
+            ["topPointerMove", 60, "owner-a"]
+          ]
+        },
+        {
+          "atMs": 10,
+          "checkpoint": "leave A for the outside before opening",
+          "nativeUptimeMs": 322,
+          "elapsedNativeMs": 10,
+          "localPoint": [249, 174],
+          "windowPoint": [266, 269],
+          "hit": "owner-outside",
+          "hitTag": 58,
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          },
+          "nativeEvents": [
+            ["topPointerLeave", 60, "owner-a"],
+            ["topPointerMove", 58, "owner-outside"]
+          ]
+        },
+        {
+          "atMs": 50,
+          "checkpoint": "the canceled open deadline",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          }
+        },
+        {
+          "atMs": 60,
+          "checkpoint": "the closed leave deadline",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          }
+        },
+        {
+          "atMs": 60,
+          "checkpoint": "cross onto B",
+          "nativeUptimeMs": 372,
+          "elapsedNativeMs": 60,
+          "localPoint": [135, 78],
+          "windowPoint": [152, 173],
+          "hit": "owner-b",
+          "hitTag": 64,
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          },
+          "nativeEvents": [
+            ["topPointerEnter", 64, "owner-b"],
+            ["topPointerMove", 64, "owner-b"]
+          ]
+        },
+        {
+          "atMs": 109,
+          "checkpoint": "one millisecond before B opens",
+          "active": {
+            "a": false,
+            "b": false
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84
+          }
+        },
+        {
+          "atMs": 110,
+          "checkpoint": "B opens",
+          "active": {
+            "a": false,
+            "b": true
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84,
+            "content-b": 92,
+            "link-b": 90
+          }
+        },
+        {
+          "atMs": 110,
+          "checkpoint": "B's committed content is hit",
+          "nativeUptimeMs": 423,
+          "elapsedNativeMs": 111,
+          "localPoint": [246, 82],
+          "windowPoint": [263, 177],
+          "hit": "owner-link-b",
+          "hitTag": 90,
+          "active": {
+            "a": false,
+            "b": true
+          },
+          "listPointerEvents": "auto",
+          "tags": {
+            "a": 60,
+            "b": 64,
+            "list": 68,
+            "positioner": 84,
+            "content-b": 92,
+            "link-b": 90
+          },
+          "nativeEvents": [
+            ["topPointerLeave", 64, "owner-b"],
+            ["topPointerEnter", 86, "RCTView"],
+            ["topPointerEnter", 80, "RCTView"],
+            ["topPointerMove", 90, "owner-link-b"]
+          ]
+        }
+      ],
+      "callbacks": [
+        {
+          "value": "b",
+          "reason": "trigger-hover",
+          "time": 110
+        }
+      ]
+    }
+  },
+  "controls": {
+    "stickyListAfterClose": {
+      "member": "package/dist/native/navigation-menu/list/NavigationMenuList.native.js",
+      "originalSHA256": "3953c7400dd5712fc6c5d5fa0716248e89567c157bad8b6ed452c9f615a0b94d",
+      "mutantSHA256": "39501022113640523576ad64ea78adf375d31fa0631abe189b5f5054645459aa",
+      "reactSHA256": "e1dfdc424d39e78837f419328d2ef34a486b3a1b6f8d4242133293e9b59bf970",
+      "utilsSHA256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "failedLine": 584,
+      "passedLine": 625,
+      "point": [135, 78],
+      "hit": "owner-root",
+      "hitTag": 14,
+      "bHostTag": 8,
+      "bHostShown": true,
+      "listPointerEvents": "none"
+    },
+    "ignoreLeaveWhileClosed": {
+      "member": "package/dist/native/navigation-menu/root/NavigationMenuRoot.native.js",
+      "originalSHA256": "7a66f1c8ba515a42fe61e9031e2c717c700d1adab23aef5119e561b45ba3a6ea",
+      "mutantSHA256": "9d6d962767a3a7f98ce9122916c79b67cd83f04108105d5a61b26e27fca1fa40",
+      "reactSHA256": "6089cf4b21d5fc76aedd4acc312b74806a62c3344713a8640b2eef6d327d7623",
+      "utilsSHA256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "failedLine": 625,
+      "passedLine": 584,
+      "leaveTarget": "owner-a",
+      "hoverMoveTarget": "owner-outside",
+      "shownLinkA": true,
+      "callbacks": [
+        {
+          "value": "a",
+          "reason": "trigger-hover",
+          "time": 50
+        }
+      ]
+    }
+  },
+  "neighbors": {
+    "neighbors": 6,
+    "popup": 17,
+    "polygon": 13,
+    "focus-stock": 2,
+    "focus-generic": 2
+  }
+}

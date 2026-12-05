@@ -1235,6 +1235,22 @@ const navigationTriggerHoverCases = cases(
   "releases the pointer-events lock on the list when the open trigger unmounts",
   "releases the pointer-events lock when the pointer sweeps across a trigger without the menu opening",
 );
+const navigationTriggerOwnership = [
+  {
+    line: 584,
+    nativeTitle:
+      "mounted NavigationMenu pointer ownership › 584 releases the open trigger after a controlled close and detach",
+    remaining:
+      "API 35 Window hover opens A, removes its trigger and visible content on the external close without another mouse event, then hits the original B host and opens its content. Replaying with a stale native list mask redirects B's coordinates to the root. The upstream CSS pointer-events lock and installed pointer delivery remain unverified.",
+  },
+  {
+    line: 625,
+    nativeTitle:
+      "mounted NavigationMenu pointer ownership › 625 cancels the pending trigger during a quick sweep with a retained portal",
+    remaining:
+      "API 35 Window hover enters and leaves A before its open deadline. The portal stays mounted, A emits no change, and the next physical hit opens B. A fault that ignores the early leave opens A at the canceled deadline. The upstream eager CSS pointer-events lock and installed pointer delivery remain unverified.",
+  },
+];
 
 const navigationContentAfterHydration = cases(
   "<NavigationMenu.Content />",
@@ -1534,14 +1550,17 @@ const nativeContracts = {
   "navigation-menu-hover-requests.native.test.tsx": {
     "native hover request ownership › cancels an unopened trigger's request when the trigger unmounts": 1,
   },
-  "navigation-menu-hover-hit.native.test.tsx": Object.fromEntries(
-    ["top", "inline"].flatMap((scope) =>
+  "navigation-menu-hover-hit.native.test.tsx": Object.fromEntries([
+    ...["top", "inline"].flatMap((scope) =>
       [
         "activates a directly hovered sibling outside the path",
         "closes after a stationary pointer leaves the active trigger",
       ].map((title) => [`${scope} NavigationMenu › ${title}`, 1]),
     ),
-  ),
+    ...(process.env.RNBASE_NAVIGATION_TRIGGER_OWNERSHIP_EXCHANGE
+      ? navigationTriggerOwnership.map(({ nativeTitle }) => [nativeTitle, 1])
+      : []),
+  ]),
   "navigation-menu-keyboard.native.test.tsx": {
     "native inline submenu ownership › dismisses the submenu when pressing inside the parent panel": 1,
   },
@@ -1681,17 +1700,26 @@ for (const { file, titles, remaining } of [
     remaining:
       "The renderer checks sibling activation, path reset, and caller-owned pointer props. The Android hit-test fixture also verifies crossing a sibling trigger, switching outside the path, and keeping unrelated views hittable. CSS list and body locks and physical mouse delivery remain browser or device assertions.",
   },
-  {
-    file: "trigger/NavigationMenuTrigger.test.tsx",
-    titles: navigationTriggerHoverCases,
-    remaining:
-      "Native verifies that the first panel closes or stays closed and a sibling can still open. DOM pointer-event locks and physical pointer routing remain outside this renderer fixture.",
-  },
 ]) {
   for (const title of titles) {
     behaviorResiduals.push({ file: `src/navigation-menu/${file}`, title, remaining });
   }
 }
+navigationTriggerOwnership.forEach(({ line, remaining }, index) => {
+  behaviorResiduals.push({
+    file: "src/navigation-menu/trigger/NavigationMenuTrigger.test.tsx",
+    line,
+    title: navigationTriggerHoverCases[index],
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "navigation-menu-hover-hit.native.test.tsx",
+      receipt: "android-focus-scope/navigation-trigger-ownership-observations.json",
+      scene: String(line),
+    },
+  });
+});
 behaviorResiduals.push({
   file: "src/navigation-menu/root/NavigationMenuRoot.test.tsx",
   title:

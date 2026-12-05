@@ -7,6 +7,7 @@ import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import android.widget.FrameLayout;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
@@ -96,7 +97,8 @@ public class MountedHoverTest {
           float x = request.getInt("x");
           float y = request.getInt("y");
           response.put("hit", TouchTargetHelper.findTargetTagForTouch(x, y, root));
-          hover(root, x, y, measure ? response : null);
+          hover(root, request.optBoolean("windowMotion") ? activity.getWindow() : null,
+              x, y, measure ? response : null);
         }
         if (request.has("observe")) {
           ReactViewGroup view = views.get(request.getInt("observe"));
@@ -164,7 +166,7 @@ public class MountedHoverTest {
     while (view.getChildCount() > children.length()) view.removeViewAt(children.length());
   }
 
-  private static void hover(ReactInputTestRoot root, float x, float y, JSONObject response)
+  private static void hover(ReactInputTestRoot root, Window window, float x, float y, JSONObject response)
       throws Exception {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
@@ -172,6 +174,12 @@ public class MountedHoverTest {
     var coords = new MotionEvent.PointerCoords();
     coords.x = x;
     coords.y = y;
+    if (window != null) {
+      int[] location = new int[2];
+      root.getLocationInWindow(location);
+      coords.x += location[0];
+      coords.y += location[1];
+    }
     long now = SystemClock.uptimeMillis();
     var event = MotionEvent.obtain(now, now, MotionEvent.ACTION_HOVER_MOVE, 1,
         new MotionEvent.PointerProperties[] { pointer }, new MotionEvent.PointerCoords[] { coords },
@@ -183,7 +191,11 @@ public class MountedHoverTest {
             .put("action", event.getActionMasked()).put("buttons", event.getButtonState())
             .put("x", event.getX()).put("y", event.getY()).put("time", event.getEventTime()));
       }
-      root.dispatchGenericMotionEvent(event);
+      if (window == null) {
+        root.dispatchGenericMotionEvent(event);
+      } else {
+        window.superDispatchGenericMotionEvent(event);
+      }
     } finally {
       event.recycle();
     }
