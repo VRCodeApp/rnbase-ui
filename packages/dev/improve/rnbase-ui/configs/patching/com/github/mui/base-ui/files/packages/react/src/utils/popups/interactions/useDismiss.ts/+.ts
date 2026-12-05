@@ -18,6 +18,7 @@ import { REASONS } from "../../../internals/reasons";
 
 import {
   dismissNativeKeyboardEscape,
+  isNativePopupEditorEscape,
   NativeOverlayContext,
   registerNativeMouseDocument,
   registerNativeOverlay,
@@ -126,6 +127,9 @@ React.useLayoutEffect(() => {
   }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, hoverEscape, parent, store]);
 
 const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
+    // This event is delivered to the editor, then its owning responder boundary.
+    // Leave it available for callers on the intervening popup path to veto.
+    if (isNativePopupEditorEscape(event.nativeEvent)) return;
     dismissNativeKeyboardEscape(event, isScopedNativeHardwareKey(event.nativeEvent) ? store : undefined);
   });
 

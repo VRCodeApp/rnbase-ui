@@ -1,0 +1,145 @@
+{
+  "base": "28b7254e",
+  "simulator": {
+    "model": "iPhone 17e",
+    "runtime": "iOS 27.2",
+    "reactNative": "0.88.1",
+    "fabric": true
+  },
+  "sha256": {
+    "reactArchive": "7a905458f79339dfa35ef6181c971ed8054ec70a0f695d25f114b5c506f70c0c",
+    "utilsArchive": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "loadedDylib": "0e58ecf890a247e82c32ad22d5e49b3a7ba486915c9d146fbec87e72c0b15556",
+    "fixture": "9056c7fbb1d14128022d540f4d7bb1d3bb65ae2778e0082024613891488a4a5d"
+  },
+  "standaloneDialog": {
+    "keys": ["dialog-editor", "dialog-popup"],
+    "close": [["dialog", "escape-key", false]]
+  },
+  "externalCombobox": {
+    "keys": ["combobox-editor"],
+    "close": [["combobox", "escape-key", false]],
+    "afterPrintableKey": {
+      "focused": true,
+      "text": "b",
+      "rect": {
+        "x": 17,
+        "y": 200,
+        "width": 279.3333435058594,
+        "height": 40
+      }
+    },
+    "afterTwoSeparateEscapes": {
+      "focused": true,
+      "text": "",
+      "rect": {
+        "x": 17,
+        "y": 200,
+        "width": 279.3333435058594,
+        "height": 40
+      }
+    },
+    "beforeClose": {
+      "host": 224,
+      "firstResponder": true,
+      "marked": false,
+      "text": "",
+      "hostClass": "RnbasePopupEditorEscapeInputView"
+    },
+    "afterClose": {
+      "host": 224,
+      "firstResponder": true,
+      "marked": false,
+      "text": "",
+      "hostClass": "RCTTextInputComponentView"
+    }
+  },
+  "nestedDialog": {
+    "keys": ["inner-editor", "inner-popup", "nested-editor", "nested-popup"],
+    "close": [
+      ["inner", "escape-key", false],
+      ["nested", "escape-key", false]
+    ]
+  },
+  "outsideEditor": {
+    "focused": true,
+    "text": "b",
+    "rect": {
+      "x": 17,
+      "y": 158,
+      "width": 356,
+      "height": 40
+    }
+  },
+  "markedDialog": {
+    "beforeMark": {
+      "host": 282,
+      "firstResponder": true,
+      "marked": false,
+      "text": ""
+    },
+    "afterFirstEscape": {
+      "host": 282,
+      "firstResponder": true,
+      "marked": true,
+      "text": "a"
+    },
+    "markAfterSameTextAssignment": null,
+    "keys": ["hosted-editor", "hosted-popup"],
+    "close": [["hosted", "escape-key", false]]
+  },
+  "editorVeto": {
+    "keys": ["hosted-editor", "hosted-popup", "hosted-editor", "hosted-popup"],
+    "close": [["hosted", "close-press", false]],
+    "afterPrintableKey": {
+      "focused": true,
+      "text": "b",
+      "rect": {
+        "x": 45,
+        "y": 363,
+        "width": 300,
+        "height": 40
+      }
+    }
+  },
+  "controlledVeto": {
+    "keys": ["hosted-editor", "hosted-popup", "hosted-editor", "hosted-popup"],
+    "close": [
+      ["hosted", "escape-key", true],
+      ["hosted", "escape-key", true]
+    ],
+    "accessibilityEscape": {
+      "acceptedByUIKit": true,
+      "owner": "hosted-editor",
+      "after": {
+        "focused": true,
+        "text": "",
+        "rect": {
+          "x": 45,
+          "y": 363,
+          "width": 300,
+          "height": 40
+        }
+      }
+    }
+  },
+  "unlinkedControl": {
+    "keys": [],
+    "close": [["dialog", "close-press", false]],
+    "afterEscapeAndPrintableKey": {
+      "focused": true,
+      "text": "b",
+      "rect": {
+        "x": 29,
+        "y": 164,
+        "width": 332,
+        "height": 40
+      }
+    }
+  },
+  "restoration": {
+    "simulatorState": "Shutdown",
+    "preferencesSha256": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "appFiles": ["HelloWorld", "HelloWorld.debug.dylib", "Info.plist"]
+  }
+}

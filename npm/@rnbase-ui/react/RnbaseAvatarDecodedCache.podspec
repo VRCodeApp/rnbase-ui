@@ -5,7 +5,7 @@ package = JSON.parse(File.read(File.join(__dir__, "package.json")))
 Pod::Spec.new do |s|
   s.name = "RnbaseAvatarDecodedCache"
   s.version = package["version"]
-  s.summary = "Native iOS support for RNBase Avatar images and OTP text composition."
+  s.summary = "Native iOS support for RNBase images, text composition and popup editor Escape."
   s.homepage = package["homepage"]
   s.license = package["license"]
   s.author = "RNBase UI contributors"

@@ -5,7 +5,7 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, Platform, TurboModuleRegistry, View, findNodeHandle, type HostComponent, type KeyDownEvent, type TurboModule, type ViewProps } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import type { REASONS } from "../../../internals/reasons";
@@ -299,6 +299,96 @@ export function requestNativeDismiss(
   const details = createChangeEventDetails(reason, event);
   store.setOpen(false, details);
   return details;
+}
+
+interface EscapeModule extends TurboModule {
+  prepare(): string | null;
+  bindEditor(owner: string, tag: number | null): void;
+}
+
+let EscapeScope: HostComponent<ViewProps> | undefined;
+const subscribeToNothing = () => () => {};
+
+export function isNativePopupEditorEscape(event: object) {
+  return "rnbasePopupEditorEscape" in event && event.rnbasePopupEditorEscape === true;
+}
+
+function prepare() {
+  const runtime = globalThis as typeof globalThis & { RN$Bridgeless?: boolean };
+  if (Platform.OS !== "ios" || runtime.RN$Bridgeless !== true) return null;
+  const bridge = TurboModuleRegistry.get<EscapeModule>("RnbasePopupEditorEscape");
+  if (typeof bridge?.prepare !== "function") return null;
+  try {
+    const token = bridge.prepare();
+    return token ? { token, bridge } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function NativePopupEditorEscapeScope({
+  store,
+  enabled,
+  editor,
+  children,
+}: {
+  store: PopupInteractionStore;
+  enabled: boolean;
+  editor?: Element | null | undefined;
+  children: React.ReactNode;
+}) {
+  const [native] = React.useState(prepare);
+  const owner = React.useId();
+  const external = editor !== undefined;
+  const active = React.useSyncExternalStore(
+    native && enabled ? subscribeToNativeDismissalLayer : subscribeToNothing,
+    () => enabled && getNativeDismissalStore() === store,
+  );
+  React.useLayoutEffect(() => {
+    if (!native || !active || !editor || typeof native.bridge.bindEditor !== "function") return;
+    let tag: number | null;
+    try {
+      tag = findNodeHandle(editor as unknown as React.Component);
+    } catch {
+      return;
+    }
+    if (tag == null) return;
+    native.bridge.bindEditor(owner, tag);
+    return () => native.bridge.bindEditor(owner, null);
+  }, [active, editor, native, owner]);
+  if (!native) return children;
+
+  if (!EscapeScope) {
+    const { get } = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+    EscapeScope = get("RnbasePopupEditorEscapeScope", () => ({
+      uiViewClassName: "RnbasePopupEditorEscapeScope",
+      bubblingEventTypes: {
+        topKeyDown: {
+          phasedRegistrationNames: { captured: "onKeyDownCapture", bubbled: "onKeyDown" },
+        },
+      },
+      validAttributes: { onKeyDown: true },
+    })) as HostComponent<ViewProps>;
+    // The external editor uses its existing native host. Register the event
+    // even if this scope does not need to mount the native responder view.
+    require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get("RnbasePopupEditorEscapeScope");
+  }
+
+  function onKeyDown(event: KeyDownEvent) {
+    // The editor and popup callers saw this event on its original Fabric path.
+    if (enabled && getNativeDismissalStore() === store && isNativePopupEditorEscape(event.nativeEvent)) {
+      dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, store);
+    }
+  }
+  if (external) return React.createElement(View, { style: { display: "contents" }, onKeyDown }, children);
+  return React.createElement(EscapeScope, {
+    collapsable: false,
+    accessible: false,
+    style: { display: "contents" },
+    nativeID: active ? native.token : undefined,
+    onKeyDown,
+    children,
+  });
 }
 `,
 );

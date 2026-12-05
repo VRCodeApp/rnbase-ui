@@ -1,0 +1,305 @@
+#import <React/RCTBridgeModule.h>
+
+#if __has_include(<cxxreact/ReactNativeVersion.h>)
+#include <cxxreact/ReactNativeVersion.h>
+#endif
+
+#if !defined(RCT_REMOVE_LEGACY_MODULE_INTEROP) && defined(REACT_NATIVE_VERSION_MAJOR) && \
+    REACT_NATIVE_VERSION_MAJOR == 0 && REACT_NATIVE_VERSION_MINOR == 88 && REACT_NATIVE_VERSION_PATCH == 1
+#import <React/RCTComponentViewFactory.h>
+#import <React/RCTComponentViewRegistry.h>
+#import <React/RCTMountingManager.h>
+#import <React/RCTScheduler.h>
+#import <React/RCTSurfacePresenter.h>
+#import <React/RCTTextInputComponentView.h>
+#import <React/RCTViewComponentView.h>
+#import <objc/runtime.h>
+
+#include <react/renderer/components/view/ConcreteViewShadowNode.h>
+#include <react/renderer/core/ConcreteComponentDescriptor.h>
+#include <react/renderer/uimanager/UIManager.h>
+
+using namespace facebook::react;
+
+namespace {
+const char scopeName[] = "RnbasePopupEditorEscapeScope";
+
+struct EscapeScopeProps final : ViewProps {
+  using ViewProps::ViewProps;
+};
+
+class EscapeScopeShadowNode final : public ConcreteViewShadowNode<scopeName, EscapeScopeProps> {
+ public:
+  EscapeScopeShadowNode(const ShadowNodeFragment &fragment, const ShadowNodeFamily::Shared &family,
+                        ShadowNodeTraits traits)
+      : ConcreteViewShadowNode(fragment, family, traits)
+  {
+    traits_.unset(ShadowNodeTraits::ForceFlattenView);
+  }
+
+  EscapeScopeShadowNode(const ShadowNode &source, const ShadowNodeFragment &fragment)
+      : ConcreteViewShadowNode(source, fragment)
+  {
+    traits_.unset(ShadowNodeTraits::ForceFlattenView);
+  }
+};
+
+using EscapeScopeDescriptor = ConcreteComponentDescriptor<EscapeScopeShadowNode>;
+
+NSMapTable<NSString *, RCTSurfacePresenter *> *presenters()
+{
+  static NSMapTable<NSString *, RCTSurfacePresenter *> *table;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    table = [NSMapTable strongToWeakObjectsMapTable];
+  });
+  return table;
+}
+
+UIView<UITextInput> *focusedEditor(UIView *root)
+{
+  if (root.isFirstResponder && [root conformsToProtocol:@protocol(UITextInput)]) {
+    return (UIView<UITextInput> *)root;
+  }
+  for (UIView *child in root.subviews) {
+    if (UIView<UITextInput> *editor = focusedEditor(child)) return editor;
+  }
+  return nil;
+}
+
+BOOL hasUnmarkedEditor(UIView *root)
+{
+  UIView<UITextInput> *editor = focusedEditor(root);
+  UITextRange *mark = editor.markedTextRange;
+  return editor != nil && (mark == nil || mark.empty);
+}
+
+NSArray<UIKeyCommand *> *editorCommands(NSArray<UIKeyCommand *> *ancestors)
+{
+  UIKeyCommand *escape = [UIKeyCommand keyCommandWithInput:UIKeyInputEscape
+                                            modifierFlags:0
+                                                   action:NSSelectorFromString(@"handleEditorEscape:")];
+  escape.wantsPriorityOverSystemBehavior = YES;
+  return [ancestors ?: @[] arrayByAddingObject:escape];
+}
+
+void sendEditorEscape(RCTTextInputComponentView *host, NSString *token, UIKeyCommand *command)
+{
+  if (!host || ![command.input isEqualToString:UIKeyInputEscape] || command.modifierFlags != 0) return;
+  RCTSurfacePresenter *presenter;
+  @synchronized (presenters()) { presenter = [presenters() objectForKey:token]; }
+  RCTScheduler *scheduler = presenter.scheduler;
+  if (!scheduler || [presenter.mountingManager.componentViewRegistry
+      findComponentViewWithTag:host.tag] != host) return;
+  const auto node = scheduler.uiManager->findShadowNodeByTag_DEPRECATED((Tag)host.tag);
+  if (!node || !node->getEventEmitter()) return;
+
+  // Target the stock TextInput so its React handlers run before popup dismissal.
+  // Keep this separate from UIKit's accessibility Escape and text input events.
+  node->getEventEmitter()->dispatchEvent("keyDown", folly::dynamic::object
+      ("target", host.tag)("key", "Escape")("code", "Escape")("isComposing", false)
+      ("rnbasePopupEditorEscape", true), RawEvent::Category::Discrete);
+}
+} // namespace
+
+@interface RnbasePopupEditorEscapeScopeView : RCTViewComponentView
+@end
+
+@implementation RnbasePopupEditorEscapeScopeView
+
++ (ComponentDescriptorProvider)componentDescriptorProvider
+{
+  return concreteComponentDescriptorProvider<EscapeScopeDescriptor>();
+}
+
+- (instancetype)initWithFrame:(CGRect)frame
+{
+  if ((self = [super initWithFrame:frame])) {
+    _props = EscapeScopeShadowNode::defaultSharedProps();
+  }
+  return self;
+}
+
+// Yoga positions our children relative to the surrounding layout box.
+// Give UIKit that same coordinate space for accessibility and hit testing.
+- (void)syncResponderFrame
+{
+  if (UIView *parent = self.superview) {
+    self.frame = (CGRect){CGPointZero, parent.bounds.size};
+  }
+}
+
+- (void)didMoveToSuperview
+{
+  [super didMoveToSuperview];
+  self.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  [self syncResponderFrame];
+}
+
+- (void)updateLayoutMetrics:(const LayoutMetrics &)layoutMetrics
+           oldLayoutMetrics:(const LayoutMetrics &)oldLayoutMetrics
+{
+  [super updateLayoutMetrics:layoutMetrics oldLayoutMetrics:oldLayoutMetrics];
+  [self syncResponderFrame];
+}
+
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event
+{
+  if (self.hidden || !self.userInteractionEnabled || self.alpha < 0.01) return nil;
+  for (UIView *child in self.subviews.reverseObjectEnumerator) {
+    UIView *hit = [child hitTest:[child convertPoint:point fromView:self] withEvent:event];
+    if (hit) return hit;
+  }
+  return nil;
+}
+
+- (RCTTextInputComponentView *)editorHost
+{
+  if (self.nativeId.length == 0 || !self.window) return nil;
+  UIView<UITextInput> *editor = focusedEditor(self);
+  UITextRange *mark = editor.markedTextRange;
+  if (mark && !mark.empty) return nil;
+  for (UIView *view = editor.superview; view && view != self; view = view.superview) {
+    if ([view isKindOfClass:RCTTextInputComponentView.class]) {
+      return (RCTTextInputComponentView *)view;
+    }
+  }
+  return nil;
+}
+
+- (NSArray<UIKeyCommand *> *)keyCommands
+{
+  if (![self editorHost]) return [super keyCommands];
+  return editorCommands([super keyCommands]);
+}
+
+- (BOOL)canPerformAction:(SEL)action withSender:(id)sender
+{
+  if (action == @selector(handleEditorEscape:)) return [self editorHost] != nil;
+  return [super canPerformAction:action withSender:sender];
+}
+
+- (void)handleEditorEscape:(UIKeyCommand *)command
+{
+  sendEditorEscape([self editorHost], self.nativeId, command);
+}
+
+@end
+
+// An external Combobox editor has caller-owned Yoga layout. Attach the command
+// to its existing Fabric host for the active scope, without wrapping or
+// changing the UIKit field and without altering the stock class globally.
+@interface RnbasePopupEditorEscapeInputView : RCTTextInputComponentView
+@end
+
+namespace {
+char inputOwnerKey;
+char inputPresenterKey;
+
+void releaseEditor(RCTTextInputComponentView *view)
+{
+  objc_setAssociatedObject(view, &inputOwnerKey, nil, OBJC_ASSOCIATION_COPY_NONATOMIC);
+  objc_setAssociatedObject(view, &inputPresenterKey, nil, OBJC_ASSOCIATION_COPY_NONATOMIC);
+  if (object_getClass(view) == RnbasePopupEditorEscapeInputView.class) {
+    object_setClass(view, RCTTextInputComponentView.class);
+  }
+}
+}
+
+@implementation RnbasePopupEditorEscapeInputView
+
+- (NSArray<UIKeyCommand *> *)keyCommands
+{
+  return hasUnmarkedEditor(self) ? editorCommands([super keyCommands]) : [super keyCommands];
+}
+
+- (BOOL)canPerformAction:(SEL)action withSender:(id)sender
+{
+  if (action == @selector(handleEditorEscape:)) return hasUnmarkedEditor(self);
+  return [super canPerformAction:action withSender:sender];
+}
+
+- (void)handleEditorEscape:(UIKeyCommand *)command
+{
+  if (hasUnmarkedEditor(self)) {
+    sendEditorEscape(self, objc_getAssociatedObject(self, &inputPresenterKey), command);
+  }
+}
+
+- (void)prepareForRecycle
+{
+  [super prepareForRecycle];
+  releaseEditor(self);
+}
+
+@end
+
+@interface RnbasePopupEditorEscape : NSObject <RCTBridgeModule>
+@end
+
+@implementation RnbasePopupEditorEscape {
+  __weak RCTSurfacePresenter *_presenter;
+  NSString *_token;
+  NSMapTable<NSString *, RCTTextInputComponentView *> *_editors;
+}
+
+RCT_EXPORT_MODULE()
+
++ (BOOL)requiresMainQueueSetup { return NO; }
+
+- (void)setSurfacePresenter:(id<RCTSurfacePresenterStub>)presenter
+{
+  if ([presenter isKindOfClass:RCTSurfacePresenter.class]) _presenter = (RCTSurfacePresenter *)presenter;
+}
+
+RCT_EXPORT_BLOCKING_SYNCHRONOUS_METHOD(prepare)
+{
+  RCTSurfacePresenter *presenter = _presenter;
+  if (!presenter) return (id)kCFNull;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    [[RCTComponentViewFactory currentComponentViewFactory]
+        registerComponentViewClass:RnbasePopupEditorEscapeScopeView.class];
+  });
+  @synchronized (presenters()) {
+    _token = _token ?: [NSUUID UUID].UUIDString;
+    [presenters() setObject:presenter forKey:_token];
+    return _token;
+  }
+}
+
+RCT_EXPORT_METHOD(bindEditor:(NSString *)owner tag:(NSNumber *)tag)
+{
+  dispatch_async(dispatch_get_main_queue(), ^{
+    if (!self->_editors) self->_editors = [NSMapTable strongToWeakObjectsMapTable];
+    RCTTextInputComponentView *previous = [self->_editors objectForKey:owner];
+    if (previous && [objc_getAssociatedObject(previous, &inputOwnerKey) isEqual:owner]) {
+      releaseEditor(previous);
+    }
+    [self->_editors removeObjectForKey:owner];
+    if (!tag) return;
+    UIView *host = [self->_presenter.mountingManager.componentViewRegistry findComponentViewWithTag:tag.intValue];
+    if (object_getClass(host) != RCTTextInputComponentView.class) return;
+    objc_setAssociatedObject(host, &inputOwnerKey, owner, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    objc_setAssociatedObject(host, &inputPresenterKey, self->_token, OBJC_ASSOCIATION_COPY_NONATOMIC);
+    object_setClass(host, RnbasePopupEditorEscapeInputView.class);
+    [self->_editors setObject:(RCTTextInputComponentView *)host forKey:owner];
+  });
+}
+
+- (void)invalidate
+{
+  @synchronized (presenters()) {
+    if (_token) [presenters() removeObjectForKey:_token];
+  }
+  dispatch_async(dispatch_get_main_queue(), ^{
+    for (NSString *owner in self->_editors) {
+      RCTTextInputComponentView *host = [self->_editors objectForKey:owner];
+      if ([objc_getAssociatedObject(host, &inputOwnerKey) isEqual:owner]) releaseEditor(host);
+    }
+    [self->_editors removeAllObjects];
+  });
+}
+
+@end
+#endif

@@ -1,0 +1,137 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const log = (event, fields = {}) => console.log("EDITOR_ESCAPE " + JSON.stringify({ event, ...fields }));
+const buttonStyle = { minHeight: 42, borderWidth: 1, borderColor: "#999", padding: 8 };
+const popupStyle = {
+  marginTop: 130,
+  marginHorizontal: 12,
+  padding: 16,
+  backgroundColor: "white",
+};
+const items = ["Apple", "Banana"];
+
+function Toggle({ id, children, onPress }) {
+  return <Pressable testID={id} style={buttonStyle} onPress={onPress}><Text>{children}</Text></Pressable>;
+}
+
+function keyHandler(owner, veto) {
+  return (event) => {
+    const key = event.key ?? event.nativeEvent.key;
+    log("key", { owner, key, scoped: event.nativeEvent.rnbasePopupEditorEscape === true });
+    if (key === "Escape" && veto) event.preventDefault();
+  };
+}
+
+function editorProps(owner, veto) {
+  return {
+    autoCapitalize: "none",
+    autoCorrect: false,
+    accessibilityLabel: owner,
+    style: buttonStyle,
+    onKeyDown: keyHandler(owner, veto),
+    onFocus: () => log("focus", { owner }),
+    onBlur: () => log("blur", { owner }),
+    onChangeText: (text) => log("text", { owner, text }),
+    onKeyPress: ({ nativeEvent }) => log("keyPress", { owner, key: nativeEvent.key }),
+    onAccessibilityEscape: () => log("accessibilityEscape", { owner }),
+  };
+}
+
+function DialogTrial({ owner, hosted = false, veto, nested = false }) {
+  const [open, setOpen] = React.useState(false);
+  const dialog = (
+    <Dialog.Root open={open} onOpenChange={(next, details) => {
+      if (veto === "change" && details.reason === "escape-key") details.cancel();
+      log("openChange", { owner, open: next, reason: details.reason, canceled: details.isCanceled });
+      if (!details.isCanceled) setOpen(next);
+    }}>
+      <Dialog.Trigger testID={owner + "-open"} style={buttonStyle}>Open {owner}</Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Popup testID={owner + "-popup"} style={[popupStyle, nested && { marginTop: 60 }]}
+          onKeyDown={keyHandler(owner + "-popup", veto === "popup")}>
+          <Dialog.Title>{owner} popup</Dialog.Title>
+          <TextInput
+            testID={owner + "-editor"}
+            {...editorProps(owner + "-editor", veto === "editor")}
+          />
+          {nested && <DialogTrial owner="inner" />}
+          <Dialog.Close testID={owner + "-close"} style={buttonStyle}>Close {owner}</Dialog.Close>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+  return hosted ? <PortalHost>{dialog}</PortalHost> : dialog;
+}
+
+function ComboTrial({ veto }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <Combobox.Root
+      items={items}
+      open={open}
+      openOnInputClick
+      onOpenChange={(next, details) => {
+        if (veto === "change" && details.reason === "escape-key") details.cancel();
+        log("openChange", { owner: "combobox", open: next, reason: details.reason, canceled: details.isCanceled });
+        if (!details.isCanceled) setOpen(next);
+      }}
+    >
+      <View style={{ flexDirection: "row", gap: 8 }}>
+        <Combobox.Input
+          testID="combobox-editor"
+          {...editorProps("combobox-editor", veto === "editor")}
+          style={[buttonStyle, { flex: 1 }]}
+        />
+        <Combobox.Trigger testID="combobox-trigger" style={buttonStyle}>Options</Combobox.Trigger>
+      </View>
+      <Combobox.Portal>
+        <Combobox.Positioner style={{ backgroundColor: "white" }}>
+          <Combobox.Popup testID="combobox-popup">
+            <Combobox.List>{(item) => (
+              <Combobox.Item key={item} value={item} style={buttonStyle}>{item}</Combobox.Item>
+            )}</Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState("dialog");
+  const [veto, setVeto] = React.useState("none");
+  React.useEffect(() => {
+    log("runtime", {
+      fabric: !!global.nativeFabricUIManager,
+      linked: !!NativeModules.RnbasePopupEditorEscape,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return (
+    <View style={{ flex: 1, paddingTop: 56, paddingHorizontal: 16 }}>
+      <Text>Popup editor Escape</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {["dialog", "hosted", "combobox", "nested"].map((value) => (
+          <Toggle key={value} id={"mode-" + value} onPress={() => { log("mode", { mode: value }); setMode(value); }}>
+            {value}
+          </Toggle>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row" }}>
+        {["none", "editor", "popup", "change"].map((value) => (
+          <Toggle key={value} id={"veto-" + value} onPress={() => { log("veto", { veto: value }); setVeto(value); }}>
+            {value}
+          </Toggle>
+        ))}
+      </View>
+      <TextInput testID="outside-editor" {...editorProps("outside-editor", false)} />
+      {mode === "combobox"
+        ? <ComboTrial key={mode} veto={veto} />
+        : <DialogTrial key={mode} owner={mode} hosted={mode === "hosted" || mode === "nested"} nested={mode === "nested"} veto={veto} />}
+    </View>
+  );
+}

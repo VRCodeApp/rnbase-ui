@@ -37,6 +37,7 @@ import {
   dismissNativeBack,
   dispatchNativeHardwareEscape,
   NativeOverlayContext,
+  NativePopupEditorEscapeScope,
 } from "./NativeOverlayLayer.native";
 
 import {
@@ -275,14 +276,20 @@ const bridged = (
   </NativePortalAccessibilityContext.Provider>
 );
 
+const editorScope = store ? (
+  <NativePopupEditorEscapeScope store={store} enabled={!hidden}>
+    {bridged}
+  </NativePopupEditorEscapeScope>
+) : bridged;
+
 const scoped = (
     <NativeOverlayContext.Provider value={context}>
       {store && hasNativeHardwareInput ? (
         <HardwarePortalBoundary store={store} portaled={destination != null} hidden={hidden} hardwareMenu={hardwareMenu} dialogKeyboardMode={dialogKeyboardMode}>
-          {bridged}
+          {editorScope}
         </HardwarePortalBoundary>
       ) : (
-        bridged
+        editorScope
       )}
     </NativeOverlayContext.Provider>
   );

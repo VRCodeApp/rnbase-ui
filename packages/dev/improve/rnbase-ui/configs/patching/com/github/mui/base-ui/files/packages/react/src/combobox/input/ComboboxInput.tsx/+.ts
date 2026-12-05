@@ -27,7 +27,7 @@ import { useNativeLabelAction } from '../../internals/labelable-provider/NativeL
 import { NativeFormContext, useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
-import { dispatchNativeHardwareEscape, NativeOverlayContext } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { dispatchNativeHardwareEscape, NativeOverlayContext, NativePopupEditorEscapeScope } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
@@ -54,7 +54,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       find("const store = useComboboxRootContext();"),
-      "\n  const autofillTargetRef = React.useRef<HTMLInputElement | null>(null);\n  const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'input');",
+      "\n  const autofillTargetRef = React.useRef<HTMLInputElement | null>(null);\n  const escapeEditor = store.useState('inputElement');\n  const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'input');",
     );
     replace(
       "[forwardedRef, store.context.inputRef, setInputElement]",
@@ -280,7 +280,11 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         onKeyDown={hardwareKeyDown}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
-        {renderedInput}
+        {hasPositionerParent ? renderedInput : (
+          <NativePopupEditorEscapeScope store={store.interactions} enabled={!inline && !disabled} editor={escapeEditor}>
+            {renderedInput}
+          </NativePopupEditorEscapeScope>
+        )}
       </NativeHardwareInput>
       {receivesAutofill && (
         <NativeTextInputAutofill

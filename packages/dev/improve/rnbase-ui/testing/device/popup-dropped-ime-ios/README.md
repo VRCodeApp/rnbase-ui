@@ -4,6 +4,8 @@ On the iPhone 17e simulator with iOS 27.2, a focused stock TextInput inside Dial
 
 All four trials produced zero JavaScript key, accessibility Escape or close callbacks after Escape. A subsequent keyboard `b` produced one editor `onKeyPress` and changed its text to `ab` or `b` on the same focused host. Tapping the stock Dialog.Close then produced one `close-press` dismissal in each trial. The matched Android JVM and renderer tests cover a delivered Escape. The iOS Dialog dismissal remains unmet for this simulator and package. UIKit supplied the marked text in this replay. Delivery by a particular iOS input method and the other iOS popup families remain open. [Android tests and upstream mapping](../../native-conformance/ime-composition-coverage.md)
 
+The later scoped-module replay exercises the same retained executable with a package-owned responder loaded into its Debug process. It covers actual HID Escape in Dialog and external-editor Combobox while keeping the above stock-binary result. [Scoped responder replay](../popup-editor-escape-ios/README.md)
+
 ## Replay
 
 1. Stage the React and utils archives from `7cf63776` with the fixture as the fourth argument to the shared staging script. Start Stim in that disposable workspace and open its Metro port in the retained Fabric simulator app. The fixture logs events under `POPUP_IME`. [Staging script](../select-ios-page-scroll/stage.py)
