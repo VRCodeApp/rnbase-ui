@@ -148,8 +148,11 @@ public class ComboboxDialogPatternTest {
         }
         if (root.findViewById(request.optInt("editor", View.NO_ID)) instanceof ReactEditText editor) {
           assertSame(packet, ReactEditText.class, editor.getClass());
-          result.put("text", editor.getText().toString()).put("editorShown", editor.isShown());
+          result.put("text", editor.getText().toString()).put("editorShown", editor.isShown())
+              .put("editorEnabled", editor.isEnabled());
         }
+        View list = projection.mounted.get(request.optInt("list", View.NO_ID));
+        if (list != null) result.put("listShown", list.isShown());
         if (request.has("activeId")) {
           View option = ReactFindViewUtil.findView(root, request.getString("activeId"));
           result.put("activeIdTag", tag(option));

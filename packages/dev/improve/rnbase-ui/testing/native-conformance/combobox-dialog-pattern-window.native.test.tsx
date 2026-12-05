@@ -16,6 +16,8 @@ const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { AsyncFruitDialog } =
+  require("#combobox-dialog-async-fixture") as typeof import("#combobox-dialog-async-fixture");
 const fruits = ["Apple", "Apricot", "Banana", "Grape", "Orange"];
 const unboundFruits = ["Apple", "Banana", "Cherry"];
 const exchange = process.env.RNBASE_COMBOBOX_DIALOG_EXCHANGE!;
@@ -37,6 +39,8 @@ type Frame = {
   focusClass?: string;
   text?: string;
   editorShown?: boolean;
+  editorEnabled?: boolean;
+  listShown?: boolean;
   activeIdTag?: number;
   events: NativeRecord[];
   key?: [code: number, action: number, target: number];
@@ -53,6 +57,14 @@ const retainedCases = [false, true].flatMap((multiple) =>
   })),
 );
 const scenarios = [
+  {
+    id: "11703",
+    title: "does not let pending dialog initial focus steal focus from an async-enabled combobox",
+  },
+  {
+    id: "11703-before-press",
+    title: "keeps Name focused through the pending frames when the user has not pressed Fruit",
+  },
   ...retainedCases,
   ...(["preventDefault", "stopPropagation"] as const).map((veto) => ({
     id: `veto-retained-${veto}`,
@@ -230,6 +242,76 @@ function activeId() {
   return handle?.stateNode.canonical.currentProps["aria-activedescendant"];
 }
 
+async function replayDeferredDialogFocus(
+  beforePress: boolean,
+  settle: () => Promise<Frame>,
+  clickEditor: () => Promise<Frame>,
+) {
+  const frames = new Map<number, FrameRequestCallback>();
+  let nextFrame = 0;
+  const request = jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((fn) => {
+    frames.set(++nextFrame, fn);
+    return nextFrame;
+  });
+  const cancel = jest.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((handle) => {
+    if (handle != null) frames.delete(handle);
+  });
+  try {
+    async function renderLoading(loading: boolean) {
+      await React.act(async () => {
+        fabric.renderer.render(
+          <View testID="surface">
+            <PortalHost>
+              <AsyncFruitDialog loading={loading} />
+            </PortalHost>
+          </View>,
+          surface,
+          null,
+          true,
+        );
+      });
+      return settle();
+    }
+    async function flushFrames() {
+      // Flush the original opening frame, then the native editor-discovery frames it can schedule.
+      expect(frames.size).toBeGreaterThan(0);
+      for (let index = 0; index < 3; index++) {
+        const scheduled = [...frames.values()];
+        frames.clear();
+        await React.act(async () => {
+          for (const callback of scheduled) callback(performance.now());
+        });
+        await settle();
+      }
+      return settle();
+    }
+    const disabled = await renderLoading(true);
+    const editor = tag("editor");
+    expect(disabled.editorEnabled).toBe(false);
+    const enabled = await renderLoading(false);
+    expect(enabled.editorEnabled).toBe(true);
+    expect(tag("editor")).toBe(editor);
+    if (beforePress) {
+      expect(enabled.focus).toBe(tag("name"));
+      const focused = await flushFrames();
+      expect(focused.focus).toBe(tag("name"));
+      expect(focused.listShown).toBeUndefined();
+    } else {
+      const clicked = await clickEditor();
+      expect(clicked.focus).toBe(editor);
+      expect(clicked.listShown).toBe(true);
+      const list = tag("list");
+      const settled = await flushFrames();
+      expect(settled.focus).toBe(editor);
+      expect(settled.listShown).toBe(true);
+      expect(tag("list")).toBe(list);
+    }
+  } finally {
+    request.mockRestore();
+    cancel.mockRestore();
+  }
+}
+
 it.each(selected)("$id $title", async (scenario) => {
   const { id } = scenario;
   const options = id === "11548" ? unboundFruits : fruits;
@@ -258,6 +340,7 @@ it.each(selected)("$id $title", async (scenario) => {
       tree,
       editor: find("editor")?.tag,
       activeId: activeId(),
+      list: find("list")?.tag,
     });
     let frame!: Frame;
     await React.act(async () => {
@@ -339,6 +422,14 @@ it.each(selected)("$id $title", async (scenario) => {
   }
 
   try {
+    if (id.startsWith("11703")) {
+      await replayDeferredDialogFocus(
+        id === "11703-before-press",
+        () => packet("settle"),
+        () => click("editor"),
+      );
+      return;
+    }
     await React.act(async () =>
       fabric.renderer.render(
         <Fixture scenario={scenario} report={(notice) => callbacks.push(notice)} />,

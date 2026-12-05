@@ -1867,10 +1867,6 @@ const comboboxRootResidualCases = {
     "<Combobox.Root /> › within Composite › should navigate between combobox and composite items":
       "The public native Composite and stock editor receive the original two arrow keys, and the renderer verifies each focus destination, source host and default cancellation. Physical keyboard and focus delivery remain unverified.",
   },
-  "combobox-dialog-async-focus.native.test.tsx": {
-    "<Combobox.Root /> › dialog pattern › does not let pending dialog initial focus steal focus from an async-enabled combobox":
-      "Real native editors remain mounted through async enable and deferred Dialog focus. The renderer verifies that the request preserves the focused Combobox editor and leaves the other editor and popup unfocused. OS first-responder delivery remains unverified.",
-  },
 };
 
 const inputGroupNestedPortalTitle =
@@ -2369,6 +2365,9 @@ const dedicatedCases = {
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     ...comboboxAutofill.dedicated("combobox/root/ComboboxRoot.test.tsx"),
+    "combobox-dialog-async-focus.native.test.tsx": [
+      "<Combobox.Root /> › dialog pattern › does not let pending dialog initial focus steal focus from an async-enabled combobox",
+    ],
     "combobox-dialog-single.native.test.tsx": comboboxDialogPattern.declarations
       .filter(({ mode }) => mode === "single")
       .map(({ title }) => title),
