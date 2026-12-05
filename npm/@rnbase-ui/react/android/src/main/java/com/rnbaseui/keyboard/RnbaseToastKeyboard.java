@@ -1,7 +1,9 @@
 package com.rnbaseui.keyboard;
 
 import android.os.Build;
+import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -10,6 +12,8 @@ import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -24,11 +28,18 @@ final class RnbaseToastKeyboard {
   private final RnbaseHardwareKeyScope host;
   private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = this::onFocusChanged;
   private final ViewTreeObserver.OnWindowFocusChangeListener windowFocusListener = focused -> {
-    if (!focused) clearCloseHandoff();
+    if (!focused) {
+      clearCloseHandoff();
+      clearMouseContact();
+    }
   };
   private final Runnable expireCloseHandoff = this::clearCloseHandoff;
   private final Map<Integer, Viewport> viewports = new LinkedHashMap<>();
   private ViewTreeObserver observer;
+  private RnbaseViewKeyCapture touchCapture;
+  private final Runnable onWindowTouch = this::clearMouseContact;
+  private MousePress mousePress;
+  private MouseRelease mouseRelease;
   private View entryView;
   private boolean entryFocusable;
   private boolean entryFocusableInTouchMode;
@@ -55,7 +66,12 @@ final class RnbaseToastKeyboard {
           Set<Integer> ending = new HashSet<>();
           ReadableArray endingTags = spec.hasKey("endingTags") ? spec.getArray("endingTags") : null;
           for (int j = 0; endingTags != null && j < endingTags.size(); j++) ending.add(endingTags.getInt(j));
-          viewports.put(spec.getInt("tag"), new Viewport(spec.getBoolean("active"), spec.getInt("firstTag"), ending));
+          ReadableMap mouse = spec.hasKey("mouseOrigin") ? spec.getMap("mouseOrigin") : null;
+          MouseOrigin mouseOrigin = mouse == null ? null : new MouseOrigin(
+              mouse.getInt("buttonTag"), mouse.getInt("target"), mouse.getInt("pointer"),
+              (long) mouse.getDouble("time"));
+          viewports.put(spec.getInt("tag"),
+              new Viewport(spec.getBoolean("active"), spec.getInt("firstTag"), ending, mouseOrigin));
         }
       }
     }
@@ -74,6 +90,8 @@ final class RnbaseToastKeyboard {
       observer.addOnGlobalFocusChangeListener(focusListener);
       observer.addOnWindowFocusChangeListener(windowFocusListener);
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.attach(host);
+      var context = (ThemedReactContext) host.getContext();
+      touchCapture = RnbaseViewKeyCapture.observeTouch(host, context.getCurrentActivity(), onWindowTouch);
       onFocusChanged(null, host.findFocus());
     } else if (viewports.isEmpty()) {
       stopObserving();
@@ -88,6 +106,11 @@ final class RnbaseToastKeyboard {
 
   private void stopObserving() {
     clearCloseHandoff();
+    clearMouseContact();
+    if (touchCapture != null) {
+      touchCapture.stopObservingTouch(onWindowTouch);
+      touchCapture = null;
+    }
     if (observer != null) {
       if (observer.isAlive()) {
         observer.removeOnGlobalFocusChangeListener(focusListener);
@@ -96,6 +119,44 @@ final class RnbaseToastKeyboard {
       observer = null;
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.detach(host);
     }
+  }
+
+  private void clearMouseContact() {
+    mousePress = null;
+    mouseRelease = null;
+  }
+
+  void onTouch(MotionEvent event) {
+    if (touchCapture == null || !event.isFromSource(InputDevice.SOURCE_MOUSE)
+        || event.getPointerCount() != 1 || event.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE) return;
+    int action = event.getActionMasked();
+    if (action == MotionEvent.ACTION_DOWN && event.getButtonState() == MotionEvent.BUTTON_PRIMARY) {
+      int target = TouchTargetHelper.findTargetTagForTouch(event.getX(), event.getY(), host);
+      mousePress = new MousePress(target, event.getPointerId(0), event.getDeviceId(), event.getDownTime());
+    } else if (action == MotionEvent.ACTION_UP && mousePress != null) {
+      int target = TouchTargetHelper.findTargetTagForTouch(event.getX(), event.getY(), host);
+      if (mousePress.equals(new MousePress(target, event.getPointerId(0), event.getDeviceId(), event.getDownTime()))) {
+        mouseRelease = new MouseRelease(target, event.getPointerId(0), event.getEventTime());
+      }
+      mousePress = null;
+    }
+  }
+
+  private View matchedMouseOrigin(View viewport) {
+    MouseRelease release = mouseRelease;
+    clearMouseContact();
+    Viewport registration = viewports.get(viewport.getId());
+    MouseOrigin saved = registration == null ? null : registration.mouseOrigin;
+    if (saved == null || release == null || touchCapture == null || !touchCapture.isInstalled()
+        || saved.target() != release.target() || saved.pointer() != release.pointer()
+        || saved.time() != release.time()) return null;
+    View button = host.findViewById(saved.buttonTag());
+    if (!canFocus(button) || viewportOf(button) != null) return null;
+    for (View hit = host.findViewById(release.target()); hit != null;
+        hit = hit.getParent() instanceof View parent ? parent : null) {
+      if (hit == button) return button;
+    }
+    return null;
   }
 
   boolean handle(KeyEvent event, View focused) {
@@ -185,7 +246,7 @@ final class RnbaseToastKeyboard {
     if (tag == host.getId()) {
       if ("F6".equals(key) && host.getRootView().findFocus() == null) {
         View active = firstActive();
-        if (active != null) enter(active, null);
+        if (active != null) enter(active, matchedMouseOrigin(active));
       }
       return;
     }
@@ -199,6 +260,7 @@ final class RnbaseToastKeyboard {
       View viewport = viewportOf(focused);
       if (viewport == null) {
         View active = firstActive();
+        clearMouseContact();
         if (active != null) enter(active, focused);
       } else if (viewport == entryView) {
         restore();
@@ -324,6 +386,7 @@ final class RnbaseToastKeyboard {
   }
 
   private void onFocusChanged(View from, View to) {
+    if (to != null) clearMouseContact();
     View fromViewport = viewportOf(from);
     View toViewport = viewportOf(to);
     if (closeHandoff != null && to != closeHandoff.fallback) clearCloseHandoff();
@@ -352,6 +415,9 @@ final class RnbaseToastKeyboard {
   }
 
   private record CloseHandoff(View source, View origin, View fallback) {}
+  private record MousePress(int target, int pointer, int device, long downTime) {}
+  private record MouseRelease(int target, int pointer, long time) {}
+  private record MouseOrigin(int buttonTag, int target, int pointer, long time) {}
 
   private boolean contains(View view) {
     for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
@@ -391,11 +457,13 @@ final class RnbaseToastKeyboard {
     final boolean active;
     final int firstTag;
     final Set<Integer> endingTags;
+    final MouseOrigin mouseOrigin;
 
-    Viewport(boolean active, int firstTag, Set<Integer> endingTags) {
+    Viewport(boolean active, int firstTag, Set<Integer> endingTags, MouseOrigin mouseOrigin) {
       this.active = active;
       this.firstTag = firstTag;
       this.endingTags = endingTags;
+      this.mouseOrigin = mouseOrigin;
     }
   }
 }

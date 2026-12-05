@@ -11,7 +11,11 @@ import type { GestureResponderEvent, PressableProps } from "react-native";
 
 import { isNativeEventPrevented } from "../internals/nativeEventPrevented.native";
 
-import { useNativeButtonKeyboard } from "../internals/NativeHardwareKeyScope.native";
+import { NativeToastKeyboardContext, useNativeButtonKeyboard } from "../internals/NativeHardwareKeyScope.native";
+
+import { ToastContext } from "../toast/provider/ToastProviderContext";
+
+import { rememberToastMouseOrigin } from "../toast/utils/ToastNativeParts.native";
 
 import { useCompositeRootContext } from "../internals/composite/root/CompositeRootContext";
 
@@ -76,6 +80,8 @@ const disabled = Boolean(disabledProp || fieldset?.disabled);`,
           "const { getButtonProps",
           `const composite = useCompositeRootContext(true) !== undefined;
 const stockButton = nativeButton && !render;
+const toastStore = React.useContext(ToastContext);
+const toastKeyboard = React.useContext(NativeToastKeyboardContext);
 const compositeStockButton = stockButton && composite;
 const keyboardTarget = React.useRef<HTMLElement>(null);
 // A composite handles Space on keydown. Claim Android's paired stock press
@@ -113,7 +119,19 @@ const element = useRenderElement("button", componentProps, {
           }
         },
       },
-      elementProps,
+      stockButton && !disabled && type === "button" && toastStore && toastKeyboard && elementProps.onClick
+        ? {
+            ...elementProps,
+            onClick(event: Parameters<NonNullable<ButtonProps["onClick"]>>[0]) {
+              const target = buttonRef.current;
+              const previous = toastStore.state.toasts;
+              elementProps.onClick?.(event);
+              if (target && !isNativeEventPrevented(event)) {
+                rememberToastMouseOrigin(toastStore, previous, target, event);
+              }
+            },
+          }
+        : elementProps,
       getButtonProps,
     ],
   });

@@ -4,16 +4,20 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.Window;
 import androidx.appcompat.view.WindowCallbackWrapper;
 import com.facebook.react.ReactRootView;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /** Routes linked View keys that need to be delivered before generic ReactRootView dispatch. */
 final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   private final Window window;
   private int registrations;
+  private final Set<Runnable> touchObservers = new LinkedHashSet<>();
 
   private RnbaseViewKeyCapture(Window window, Window.Callback callback) {
     super(callback);
@@ -28,6 +32,18 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   }
 
   static RnbaseViewKeyCapture attach(View target, Activity activity) {
+    RnbaseViewKeyCapture capture = install(target, activity);
+    if (capture != null) capture.registrations++;
+    return capture;
+  }
+
+  static RnbaseViewKeyCapture observeTouch(View target, Activity activity, Runnable observer) {
+    RnbaseViewKeyCapture capture = install(target, activity);
+    if (capture != null) capture.touchObservers.add(observer);
+    return capture;
+  }
+
+  private static RnbaseViewKeyCapture install(View target, Activity activity) {
     if (!hasReactRoot(target)) return null;
     if (activity == null) {
       for (Context context = target.getContext(); context instanceof ContextWrapper;
@@ -49,14 +65,36 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
       capture = new RnbaseViewKeyCapture(window, callback);
       window.setCallback(capture);
     }
-    capture.registrations++;
     return capture;
   }
 
   void detach() {
-    if (--registrations == 0 && window.getCallback() == this) {
+    registrations--;
+    removeIfUnused();
+  }
+
+  void stopObservingTouch(Runnable observer) {
+    touchObservers.remove(observer);
+    removeIfUnused();
+  }
+
+  boolean isInstalled() {
+    return window.getCallback() == this;
+  }
+
+  private void removeIfUnused() {
+    if (registrations == 0 && touchObservers.isEmpty() && isInstalled()) {
       window.setCallback(getWrapped());
     }
+  }
+
+  @Override public boolean dispatchTouchEvent(MotionEvent event) {
+    if (event.getActionMasked() == MotionEvent.ACTION_DOWN
+        || event.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN
+        || event.getActionMasked() == MotionEvent.ACTION_CANCEL) {
+      for (Runnable observer : touchObservers) observer.run();
+    }
+    return super.dispatchTouchEvent(event);
   }
 
   @Override public boolean dispatchKeyEvent(KeyEvent event) {

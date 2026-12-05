@@ -80,11 +80,19 @@ type ToastScopeFocusEvent = NativeSyntheticEvent<{
   focusedTag: number;
 }>;
 
+export interface NativeToastMouseOrigin {
+  buttonTag: number;
+  target: number;
+  pointer: number;
+  time: number;
+}
+
 interface ToastViewportBinding {
   tag: number;
   active: boolean;
   firstTag: number;
   endingTags?: readonly number[] | undefined;
+  mouseOrigin?: NativeToastMouseOrigin | undefined;
 }
 
 interface ToastViewportRegistration extends ToastViewportBinding {
@@ -1181,6 +1189,7 @@ export function NativeToastKeyboardHost({
       setEntries((current) => {
         const old = current.get(entry.tag);
         if (old?.active === entry.active && old.firstTag === entry.firstTag &&
+            old.mouseOrigin === entry.mouseOrigin &&
             old.onFocusChange === entry.onFocusChange && old.endingTags.length === entry.endingTags.length &&
             old.endingTags.every((tag, index) => tag === entry.endingTags[index])) {
           return current;
@@ -1206,8 +1215,9 @@ export function NativeToastKeyboardHost({
   }), []);
   const toastViewports = React.useMemo(
     () => toastShortcutsEnabled
-      ? [...entries.values()].map(({ tag, active, firstTag, endingTags }) => ({
+      ? [...entries.values()].map(({ tag, active, firstTag, endingTags, mouseOrigin }) => ({
           tag, active, firstTag, ...(endingTags.length && { endingTags }),
+          ...(mouseOrigin && { mouseOrigin }),
         }))
       : [],
     [entries, toastShortcutsEnabled],

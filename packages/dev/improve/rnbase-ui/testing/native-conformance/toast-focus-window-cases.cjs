@@ -5,8 +5,18 @@ const groups = {
     "viewport-666": "keeps expanded during an active touch swipe even if mouseleave fires",
     "viewport-666-hovered-release":
       "keeps mouse hover expanded when a concurrent short touch swipe ends",
+    "viewport-162": "gets focused when F6 is pressed",
+    "viewport-180": "focuses first toast upon tab after viewport is focused",
     "viewport-199": "returns focus to previous element when pressing shift+Tab on first toast",
     "viewport-219": "returns focus to previous element when pressing shift+Tab on last toast",
+    "viewport-246": "returns focus to previous element when F6 is pressed from inside the viewport",
+    "viewport-mouse-veto": "keeps focus inside when a mouse-origin return is vetoed",
+    "viewport-mouse-empty": "leaves F6 unclaimed after an unrelated click with no toasts",
+    "viewport-mouse-unrelated": "does not use a later unrelated click as a Toast origin",
+    "viewport-mouse-repeat": "routes a held F6 once after the Add mouse click",
+    "viewport-mouse-finger": "clears a pending Toast mouse origin on a later finger contact",
+    "viewport-mouse-programmatic":
+      "does not attribute a later programmatic toast to an unrelated click",
     "viewport-461-entry":
       "handles F6 in the focused viewport with an F6 origin before other providers",
     "viewport-461-direct":

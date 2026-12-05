@@ -3010,6 +3010,13 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
+const toastMouseFocusRows = [
+  [162, "gets focused when F6 is pressed"],
+  [180, "focuses first toast upon tab after viewport is focused"],
+  [199, "returns focus to previous element when pressing shift+Tab on first toast"],
+  [219, "returns focus to previous element when pressing shift+Tab on last toast"],
+  [246, "returns focus to previous element when F6 is pressed from inside the viewport"],
+];
 dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"].push({
   line: 1889,
   title:
@@ -3036,12 +3043,6 @@ const scopedToastCases = {
     "After an F6 visit ends, the manually focused Android viewport receives the Shift+Tab chord without a Toast command. Ordinary platform traversal after delegation and DOM dispatch remain open.",
   "real browser input › leaves F6 to the browser when its origin becomes $name":
     "The mounted Android view owns both F6 phases when the original target is hidden, disabled, or beneath an ancestor that blocks descendant focus. The public renderer checks the unavailable editor and retained expansion. HTML inert and real hardware dispatch remain open.",
-  "gets focused when F6 is pressed":
-    "Android hardware F6 moves focus from a stock TextInput to the viewport within one registered PortalHost. The renderer checks the scoped key and resulting focus notification. Browser-global entry and the HTML button origin remain platform-specific.",
-  "focuses first toast upon tab after viewport is focused":
-    "Android hardware Tab moves real focus from the F6-focused viewport to the first eligible toast. The renderer verifies the first host tag and focus notification. Browser focus guards differ.",
-  "returns focus to previous element when F6 is pressed from inside the viewport":
-    "The Android replay sends F6, Tab, and F6 and observes the stock TextInput regain focus. The renderer checks delivery from the toast and relinquishing viewport focus.",
   "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
     "The real Android viewport focus callback redirects to its toast with two active providers, then Shift+Tab restores the exact origin. The renderer verifies the consumer focus request and that the other viewport remains unexpanded.",
   "returns focus to the F6 origin when focusing the viewport closes the last toast":
@@ -3064,6 +3065,17 @@ dedicatedCases[scopedToastViewportFile] = {
   ...dedicatedCases[scopedToastViewportFile],
   "toast-scoped-keyboard.native.test.tsx": [
     ...Object.keys(scopedToastCases).map((title) => scopedToastViewport + title),
+    ...toastMouseFocusRows.map(([line, title]) => ({
+      line,
+      title: scopedToastViewport + title,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "toast-focus-window.native.test.tsx",
+        receipt: "android-focus-scope/toast-viewport-mouse-focus.md",
+        scene: `viewport-${line}`,
+      },
+    })),
     { title: noOriginToastTitle, parameterTitles: () => [noOriginToastTitle] },
   ],
 };
@@ -3180,6 +3192,11 @@ for (const { receipt, recording } of toastFocusRecordings) {
     if (!scenes.length || scenes.some((id) => !recording.observations[id]?.keyPhases.length)) {
       throw new Error(`Missing Android Toast focus observations for ${file}:${line}`);
     }
+    if (
+      file === `src/${scopedToastViewportFile}` &&
+      toastMouseFocusRows.some(([mouseLine]) => mouseLine === line)
+    )
+      continue;
     dedicatedCases[file.slice(4)][rendererFile].push(title);
     behaviorResiduals.push({
       file,

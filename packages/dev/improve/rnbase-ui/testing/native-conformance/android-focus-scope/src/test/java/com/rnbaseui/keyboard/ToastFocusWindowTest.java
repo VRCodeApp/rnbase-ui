@@ -109,7 +109,8 @@ public class ToastFocusWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Toast focus", 1);
-      var root = genericKeys || pointerReplay || id.equals("root-715")
+      boolean activityMouse = id.matches("viewport-(162|180|199|219|246|mouse-.*)");
+      var root = genericKeys || pointerReplay || id.equals("root-715") || activityMouse
           ? PopupFinalFocusTest.inputRoot(context, genericKeys, pointerReplay)
           : new ReactRootView(context);
       root.setIsFabric(true);
@@ -185,6 +186,10 @@ public class ToastFocusWindowTest {
           case "up" -> {
             assertNotNull(packet, pressed);
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
+          }
+          case "repeat" -> {
+            assertNotNull(packet, pressed);
+            dispatch(window, KeyEvent.changeTimeRepeat(pressed, SystemClock.uptimeMillis(), 1));
           }
           case "settle" -> {}
           case "frame" -> shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(16));
@@ -264,7 +269,10 @@ public class ToastFocusWindowTest {
         mouse && held ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
         mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN, 0);
     result.put("hit", TouchTargetHelper.findTargetTagForTouch(coords.x - origin[0], coords.y - origin[1], root))
-        .put("point", new JSONArray().put(coords.x).put(coords.y));
+        .put("point", new JSONArray().put(coords.x).put(coords.y))
+        .put("contact", new JSONObject().put("source", event.getSource())
+            .put("buttons", event.getButtonState()).put("pointer", event.getPointerId(0))
+            .put("time", event.getEventTime()));
     dispatch(window, event);
   }
 

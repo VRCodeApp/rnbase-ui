@@ -6,7 +6,7 @@ export default createModule(
 import * as React from "react";
 import type { GestureResponderEvent, PointerEvent } from "react-native";
 import { closest } from "@base-ui/utils/shadowDom";
-import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
+import { nativeHardwareMenuTag, type NativeToastMouseOrigin } from "../../internals/NativeHardwareKeyScope.native";
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 import { focusNativeOverlayTarget } from "../../utils/popups/focus/FloatingFocusManager.native";
 import { getNativeFocusTarget } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
@@ -15,6 +15,33 @@ import type { ToastRootToastObject } from "../root/ToastRoot.tsx";
 
 type SwipeStartEvent = GestureResponderEvent | PointerEvent;
 const controlEvents = new WeakSet<object>();
+
+const mouseOrigins = new WeakMap<ToastStore, { toast: string; origin: NativeToastMouseOrigin }>();
+
+export function rememberToastMouseOrigin(
+  store: ToastStore,
+  previous: ToastStore["state"]["toasts"],
+  button: HTMLElement,
+  event: GestureResponderEvent,
+) {
+  const toast = store.state.toasts[0];
+  if (!toast || toast.limited || toast.transitionStatus === "ending" ||
+      previous.some(({ id }) => id === toast.id)) return;
+  const { changedTouches, target, identifier, timestamp } = event.nativeEvent;
+  const buttonTag = nativeHardwareMenuTag(button);
+  if (buttonTag != null && changedTouches?.length === 1 && Number.isFinite(target) &&
+      Number.isFinite(identifier) && Number.isFinite(timestamp)) {
+    // Only the window can distinguish a mouse from the stock compatibility touch payload.
+    mouseOrigins.set(store, { toast: toast.id, origin: { buttonTag, target, pointer: identifier, time: timestamp } });
+  }
+}
+
+export function toastMouseOrigin(store: ToastStore) {
+  const recorded = mouseOrigins.get(store);
+  const first = store.state.toasts[0];
+  return recorded && first?.id === recorded.toast && !first.limited &&
+    first.transitionStatus !== "ending" ? recorded.origin : undefined;
+}
 
 export function markToastControlEvent(event: SwipeStartEvent) {
   controlEvents.add(event.nativeEvent);

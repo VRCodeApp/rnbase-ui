@@ -41,6 +41,7 @@ type Android = {
   ancestors: number[];
   hit?: number;
   point?: [number, number];
+  contact?: { source: number; buttons: number; pointer: number; time: number };
   delegated: [code: number, action: number, target: number][];
   genericKeys: boolean;
   imperativeFocus: boolean;
@@ -65,8 +66,17 @@ type Case =
   | "viewport-1705"
   | "viewport-1780"
   | "viewport-1813"
+  | "viewport-162"
+  | "viewport-180"
   | "viewport-199"
   | "viewport-219"
+  | "viewport-246"
+  | "viewport-mouse-veto"
+  | "viewport-mouse-empty"
+  | "viewport-mouse-unrelated"
+  | "viewport-mouse-repeat"
+  | "viewport-mouse-finger"
+  | "viewport-mouse-programmatic"
   | "reverse"
   | "veto"
   | "root-326"
@@ -134,6 +144,8 @@ async function mount(id: Case) {
   const transaction = /^(viewport-(1734|1975|2017|2063)|close-control)$/.test(id);
   const heldTraversal = id.startsWith("viewport-1643");
   const expandedReplay = /^viewport-(641|666)/.test(id);
+  const mouseViewport = /^viewport-(162|180|199|219|246|mouse-)/.test(id);
+  const unrelatedMouse = /^viewport-mouse-(empty|unrelated|finger|programmatic)$/.test(id);
   const heldToastIds =
     id === "viewport-1643-between" ? ["oldest", "middle", "newest"] : ["oldest", "newest"];
   const replacement = id === "viewport-1813";
@@ -150,6 +162,7 @@ async function mount(id: Case) {
   const observedTags = new Set<number>();
   let vetoAction = false;
   let additions = 0;
+  let ordinaryClicks = 0;
   let setRootState: React.Dispatch<React.SetStateAction<RootState>>;
   function Fixture() {
     const { add, toasts } = Toast.useToastManager();
@@ -177,7 +190,7 @@ async function mount(id: Case) {
       <>
         {heldTraversal && <Button testID="origin">Origin</Button>}
         {(indexKeys || multipleProviders) && origin}
-        <Button testID="before">Before</Button>
+        {!mouseViewport && <Button testID="before">Before</Button>}
         {replacement && <Button testID="origin">Origin</Button>}
         <Toast.Viewport
           testID="viewport"
@@ -187,7 +200,9 @@ async function mount(id: Case) {
             const native = event.nativeEvent as unknown as Record<string, unknown>;
             if (
               native.rnbaseToastKey &&
-              ((id === "veto" && native.key === "Tab" && native.shiftKey) ||
+              (((id === "veto" || id === "viewport-mouse-veto") &&
+                native.key === "Tab" &&
+                native.shiftKey) ||
                 (id === "viewport-461-veto" && native.key === "F6"))
             ) {
               vetoes.push(Number(native.target));
@@ -271,8 +286,13 @@ async function mount(id: Case) {
             </Toast.Root>
           ))}
         </Toast.Viewport>
-        <Button testID="after">After</Button>
+        {!mouseViewport && <Button testID="after">After</Button>}
         {!indexKeys && !multipleProviders && !replacement && origin}
+        {unrelatedMouse && (
+          <Button testID="other" onClick={() => ordinaryClicks++}>
+            Other
+          </Button>
+        )}
       </>
     );
   }
@@ -372,7 +392,7 @@ async function mount(id: Case) {
       const close = fabric.find(surface, "dismiss-middle");
       if (close) observedTags.add(close.tag);
     }
-    if (expandedReplay || id === "root-715") {
+    if (expandedReplay || id === "root-715" || mouseViewport) {
       for (const name of [
         "viewport",
         "root-0",
@@ -381,6 +401,10 @@ async function mount(id: Case) {
         "action-0",
         "origin",
         "after",
+        "root-1",
+        "close-1",
+        "action-1",
+        "other",
       ]) {
         const node = fabric.find(surface, name);
         if (node) observedTags.add(node.tag);
@@ -423,10 +447,22 @@ async function mount(id: Case) {
     expect(ready.focus).toBe(tag(name));
     return ready;
   }
-  async function press(key: Key, from: string | null, to: string, scoped = false) {
+  async function press(
+    key: Key,
+    from: string | null,
+    to: string | null,
+    scoped: boolean | "either" = false,
+    hold = false,
+  ) {
     const start = applied.length;
     const source = from == null ? -1 : tag(from);
     const down = await packet("down", { key });
+    if (hold) {
+      const repeated = await packet("repeat");
+      expect(repeated.focus).toBe(source);
+      expect(repeated.events.filter(({ payload }) => payload.rnbaseToastKey)).toEqual([]);
+      expect(repeated.delegated).toEqual([]);
+    }
     const up = await packet("up");
     const settled = await settle();
     const toastEvents = [...down.events, ...up.events].filter(
@@ -434,8 +470,9 @@ async function mount(id: Case) {
     );
     evidence.push({ key, from, to, source, destination: settled.focus, expanded: expanded() });
     expect(down.before).toBe(source);
-    expect(settled.focus).toBe(tag(to));
-    if (scoped) {
+    const destination = to == null ? -1 : tag(to);
+    expect(settled.focus).toBe(destination);
+    if (scoped === true || (scoped === "either" && toastEvents.length > 0)) {
       expect(down.focus).toBe(source);
       expect(up.focus).toBe(source);
       expect(toastEvents).toEqual([
@@ -452,10 +489,30 @@ async function mount(id: Case) {
     } else {
       expect(toastEvents).toEqual([]);
       if (key === "Tab" || key === "Shift+Tab") {
-        expect([down.focus, up.focus]).toEqual([tag(to), tag(to)]);
+        expect([down.focus, up.focus]).toEqual([destination, destination]);
       }
     }
     return { down, up, settled, commands: applied.slice(start) };
+  }
+
+  async function clickByMouse(name: "origin" | "other") {
+    const target = tag(name);
+    const counts = [additions, ordinaryClicks];
+    const down = await packet("mouse-down", { target });
+    expect([additions, ordinaryClicks]).toEqual(counts);
+    const up = await packet("mouse-up", { target });
+    const settled = await settle();
+    expect([down.hit, up.hit]).toEqual([target, target]);
+    expect(down.point).toBeDefined();
+    expect(up.point).toEqual(down.point);
+    expect(down.contact).toMatchObject({ source: 0x2002, buttons: 1 });
+    expect(up.contact).toMatchObject({ source: 0x2002, buttons: 0 });
+    expect(up.contact?.pointer).toBe(down.contact?.pointer);
+    expect([additions, ordinaryClicks]).toEqual(
+      name === "origin" ? [counts[0] + 1, counts[1]] : [counts[0], counts[1] + 1],
+    );
+    expect(settled.hosts?.[target]?.identity).toBe(down.hosts?.[target]?.identity);
+    return settled;
   }
 
   return {
@@ -551,14 +608,13 @@ async function mount(id: Case) {
       await press("Enter", addButton, addButton);
       expect(additions).toBe(count + 1);
     },
+    clickByMouse,
     async addByMouse() {
-      const target = tag("origin");
-      const down = await packet("mouse-down", { target });
-      const up = await packet("mouse-up", { target });
-      const settled = await settle();
-      expect([down.hit, up.hit]).toEqual([target, target]);
-      expect(additions).toBe(1);
-      return settled;
+      return clickByMouse("origin");
+    },
+    async addProgrammatically() {
+      await React.act(async () => primary.add({ title: "Programmatically added" }));
+      await settle();
     },
     enter: async () => {
       await press("F6", "origin", "viewport", true);
@@ -829,6 +885,32 @@ async function checkSwipeExpansion(
 }
 
 describe("<Toast.Viewport />", () => {
+  async function enterFromMouse(
+    scene: Awaited<ReturnType<typeof mount>>,
+    additions = 1,
+    hold = false,
+  ) {
+    let origin: string | null = null;
+    for (let index = 0; index < additions; index++) {
+      const added = await scene.addByMouse();
+      const root = scene.tag("root-0");
+      expect(added.hosts?.[root]).toMatchObject({ shown: true, focusable: true });
+      expect([-1, scene.tag("origin")]).toContain(added.focus);
+      origin = added.focus === -1 ? null : "origin";
+    }
+    await scene.press("F6", origin, "viewport", true, hold);
+  }
+
+  windowCase("viewport-162", "gets focused when F6 is pressed", enterFromMouse);
+  windowCase(
+    "viewport-180",
+    "focuses first toast upon tab after viewport is focused",
+    async (scene) => {
+      await enterFromMouse(scene);
+      await scene.press("Tab", "viewport", "root-0", true);
+    },
+  );
+
   windowCase(
     "viewport-641",
     "keeps expanded on mouseleave when focus-visible is inside",
@@ -1021,8 +1103,8 @@ describe("<Toast.Viewport />", () => {
     "viewport-199",
     "returns focus to previous element when pressing shift+Tab on first toast",
     async (scene) => {
-      await scene.add();
-      await scene.enter();
+      await enterFromMouse(scene);
+      await scene.press("Tab", "viewport", "root-0", true);
       await scene.press("Shift+Tab", "root-0", "origin", true);
       expect(scene.expanded()).toBe(false);
     },
@@ -1032,14 +1114,100 @@ describe("<Toast.Viewport />", () => {
     "viewport-219",
     "returns focus to previous element when pressing shift+Tab on last toast",
     async (scene) => {
-      await scene.add();
-      await scene.add();
-      await scene.enter();
+      await enterFromMouse(scene, 2);
+      await scene.press("Tab", "viewport", "root-0", true);
       for (let i = 1; i < route.length; i++) {
         await scene.press("Tab", route[i - 1]!, route[i]!);
       }
-      await scene.press("Tab", "action-1", "origin", true);
+      await scene.press("Tab", "action-1", "origin", "either");
       expect(scene.expanded()).toBe(false);
+    },
+  );
+
+  windowCase(
+    "viewport-246",
+    "returns focus to previous element when F6 is pressed from inside the viewport",
+    async (scene) => {
+      await enterFromMouse(scene);
+      await scene.press("Tab", "viewport", "root-0", true);
+      await scene.press("F6", "root-0", "origin", true);
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-veto",
+    "keeps focus inside when a mouse-origin return is vetoed",
+    async (scene) => {
+      await enterFromMouse(scene);
+      await scene.press("Tab", "viewport", "root-0", true);
+      const vetoed = await scene.press("Shift+Tab", "root-0", "root-0", true);
+      expect(vetoed.commands).toEqual([]);
+      expect(scene.vetoes).toEqual([scene.tag("root-0")]);
+      expect(scene.expanded()).toBe(true);
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-repeat",
+    "routes a held F6 once after the Add mouse click",
+    async (scene) => {
+      await enterFromMouse(scene, 1, true);
+      await scene.press("Tab", "viewport", "root-0", true);
+      await scene.press("F6", "root-0", "origin", true, true);
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-empty",
+    "leaves F6 unclaimed after an unrelated click with no toasts",
+    async (scene) => {
+      const clicked = await scene.clickByMouse("other");
+      expect(clicked.focus).toBe(-1);
+      const ignored = await scene.press("F6", null, null);
+      expect(ignored.commands).toEqual([]);
+      expect(scene.expanded()).toBe(false);
+      expect(fabric.find(surface, "root-0")).toBeUndefined();
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-unrelated",
+    "does not use a later unrelated click as a Toast origin",
+    async (scene) => {
+      await scene.addByMouse();
+      const clicked = await scene.clickByMouse("other");
+      expect(clicked.focus).toBe(-1);
+      await scene.press("F6", null, "viewport", true);
+      await scene.press("Tab", "viewport", "root-0", true);
+      await scene.press("F6", "root-0", null, true);
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-finger",
+    "clears a pending Toast mouse origin on a later finger contact",
+    async (scene) => {
+      await scene.addByMouse();
+      const target = scene.tag("other");
+      const down = await scene.packet("touch-down", { target });
+      const up = await scene.packet("touch-up", { target });
+      expect([down.hit, up.hit]).toEqual([target, target]);
+      expect(down.contact).toMatchObject({ source: 0x1002, buttons: 0 });
+      await scene.press("F6", null, "viewport", true);
+      await scene.press("Tab", "viewport", "root-0", true);
+      await scene.press("F6", "root-0", null, true);
+    },
+  );
+
+  windowCase(
+    "viewport-mouse-programmatic",
+    "does not attribute a later programmatic toast to an unrelated click",
+    async (scene) => {
+      await scene.clickByMouse("other");
+      await scene.addProgrammatically();
+      await scene.press("F6", null, "viewport", true);
+      await scene.press("Tab", "viewport", "root-0", true);
+      await scene.press("F6", "root-0", null, true);
     },
   );
 
