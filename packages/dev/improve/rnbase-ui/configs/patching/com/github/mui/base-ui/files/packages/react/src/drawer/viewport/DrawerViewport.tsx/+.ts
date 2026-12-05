@@ -198,6 +198,9 @@ const {
 
 const [drag, setDrag] = React.useState<number | null>(null);
 
+// A popup can still hold a style getter from before the responder claimed the gesture.
+const liveDrag = React.useRef<number | null>(null);
+
 const [dismissOffset, setDismissOffset] = React.useState<number | null>(null);
 
 const [previousOpen, setPreviousOpen] = React.useState(open);
@@ -347,6 +350,7 @@ const pan = useNativeDrawerPan({
       const movement = useSnaps
         ? getSnapPointSwipeMovement(startOffset, distance)
         : Math.max(0, distance);
+      liveDrag.current = movement;
       setDrag(movement);
     },
     onRelease({ distance, velocity, releaseVelocity, attributed, event }) {
@@ -395,6 +399,7 @@ const pan = useNativeDrawerPan({
       }
     },
     onFinish() {
+      liveDrag.current = null;
       setDrag(null);
     },
   });`,
@@ -439,14 +444,12 @@ const pan = useNativeDrawerPan({
           `const swipe = {
     swiping,
     swipeStrength: null,
-    getDragStyles: () =>
-      ({
-        // Retained exits can receive fresh layout before they are removed.
-        transform: drawerTransform(
-          swipeDirection,
-          dismissOffset === null ? startOffset + (drag ?? 0) : size || dismissOffset,
-        ),
-      }) as unknown as React.CSSProperties,
+    getDragStyles() {
+      const movement = open ? liveDrag.current ?? 0 : 0;
+      // Retained exits can receive fresh layout before they are removed.
+      const offset = dismissOffset === null ? startOffset + movement : size || dismissOffset;
+      return { transform: drawerTransform(swipeDirection, offset) } as unknown as React.CSSProperties;
+    },
     setSwipeDismissed: (value: boolean) => setDismissOffset(value ? size : null),
   };`,
         );

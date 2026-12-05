@@ -166,7 +166,7 @@ describe("useSwipeDismiss", () => {
     );
     // Same function from the last non-swiping render, then the current provider and actual host.
     expect(initialGetDragStyles).toBe(beforeGesture);
-    expect(beforeGesture()).toEqual({ transform: rest });
+    expect(beforeGesture()).toEqual({ transform: active });
     expect(currentSwipe!.swiping).toBe(true);
     const duringGesture = currentSwipe!.getDragStyles;
     expect(duringGesture()).toEqual({ transform: active });
@@ -177,7 +177,7 @@ describe("useSwipeDismiss", () => {
     expect(moveCommits).toBeGreaterThan(0);
     await React.act(async () => retry());
     expect(hostProps()).toMatchObject({ accessibilityLabel: "Revised", transform: active });
-    expect(beforeGesture().transform).toEqual(rest);
+    expect(beforeGesture().transform).toEqual(active);
     expect(currentSwipe!.getDragStyles().transform).toEqual(active);
     expect(commits.length).toBeGreaterThan(moveCommits);
     for (const transform of commits) expect(transform).toEqual(active);
@@ -186,13 +186,13 @@ describe("useSwipeDismiss", () => {
     await touch("topTouchEnd", 40, 1400);
     expect(currentSwipe!.swiping).toBe(false);
     expect(currentSwipe!.getDragStyles().transform).toEqual(rest);
-    expect(duringGesture().transform).toEqual(active);
+    expect(duringGesture().transform).toEqual(rest);
     expect(beforeGesture().transform).toEqual(rest);
     expect(hostProps()?.transform).toEqual(rest);
     await touch("topTouchStart", 0, 2000);
     await touch("topTouchMove", 0, 2100);
     await touch("topTouchMove", 16, 2200);
-    expect(beforeGesture().transform).toEqual(rest);
+    expect(beforeGesture().transform).toEqual([{ translateY: 16 }]);
     expect(currentSwipe!.getDragStyles().transform).toEqual([{ translateY: 16 }]);
     expect(hostProps()?.transform).toEqual([{ translateY: 16 }]);
     await touch("topTouchCancel", 16, 2400);

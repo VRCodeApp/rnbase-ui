@@ -110,7 +110,7 @@ const remainingByTitle = {
   ...velocityResiduals,
   ...phaseResiduals,
   [laggingRender]:
-    "After down at 0, a baseline move at 0 and a move to 40, the saved native DrawerViewport getter still returns translateY 0. The current getter and mounted Drawer.Popup View reach 40 and every Fabric commit through the suspended render's retry keeps 40. The web test reads a live pre-gesture getter, checks transition: none on both the element and returned style, and checks translate3d(0px, 40px, 0) on the returned style. Calling that getter models a lagging ReactDOM commit. Mouse delivery, imperative inline CSS and ReactDOM reconciliation are browser-specific. Screen paint is outside this renderer.",
+    "The pre-gesture DrawerViewport getter, current getter and mounted Drawer.Popup all report translateY 40 during the drag and through the suspended render's retry. The saved getters reset at release and cancellation and track the next drag. The original checks inline CSS transition and translate3d using DOM mouse events. OS frame presentation remains unmeasured. See swipe-dismiss-render.md.",
 };
 
 const behaviorResiduals = [

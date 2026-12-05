@@ -1,6 +1,6 @@
 # Drawer drag styling during a suspended render
 
-The saved native style getter returned `translateY: 0` during a 40-point drag. The mounted popup reached `translateY: 40` and kept it through every Fabric commit of the move and retry. The public popup reads the getter from its current viewport context each time it renders. This replay found no public transform rollback.
+The style getter captured before a native Drawer gesture now reports the current movement. On a 40-point drag the saved getter, current getter and mounted popup all report `translateY: 40` through the retry of a suspended render. The popup keeps the same Fabric host. On the baseline, the popup reached 40 while the saved getter still returned zero.
 
 ## Pinned assertion
 
@@ -13,15 +13,28 @@ The fixture mounts the exported Drawer inside Strict Mode with a concurrent Reac
 | Checkpoint                                 | Saved idle getter | Current getter | Mounted popup                    |
 | ------------------------------------------ | ----------------: | -------------: | -------------------------------- |
 | Down and stationary move                   |                 0 |              0 | Original label, 0                |
-| Move to 40 while the transition is pending |                 0 |             40 | Original label, 40               |
-| Retry with the gesture active              |                 0 |             40 | Revised label, 40, same host tag |
+| Move to 40 while the transition is pending |                40 |             40 | Original label, 40               |
+| Retry with the gesture active              |                40 |             40 | Revised label, 40, same host tag |
 | Release below the dismissal threshold      |                 0 |              0 | 0                                |
-| Next gesture moves to 16                   |                 0 |             16 | 16                               |
+| Next gesture moves to 16                   |                16 |             16 | 16                               |
 | Cancel the next gesture                    |                 0 |              0 | 0, same host tag                 |
 
-The getter captured at 40 continued to return 40 after release. Neither gesture requested dismissal. Each native value above is the numeric `translateY` entry of a React Native transform array. The evidence ends at the renderer commit. Physical mouse delivery and OS frame presentation require separate observations.
+The getter captured at 40 returned zero after release. Neither gesture requested dismissal. Each value in the table is the numeric `translateY` entry of a React Native transform array. Physical mouse delivery, OS frame presentation and the original inline CSS transition remain outside this Fabric replay.
 
-## Package evidence
+## Reproducing the stale getter
+
+The React archive at `bb487c7e` failed the saved-getter assertion on the first 40-point movement. With the repair, all 208 packed tests in 21 Drawer and gesture suites passed. The same archives passed 20 adjacent Android API 35 velocity cases across 110 mouse events. Those cases exercise responder and release behavior separately from the suspended-render test. [Fabric fixture](utility-swipe-dismiss-render.native.test.tsx) · [Android velocity replay](drawer-android-velocity-evidence.md)
+
+Changing only the movement read in `dist/native/drawer/viewport/DrawerViewport.native.js` from `liveDrag.current` to the render's `drag` reproduced the zero on the first move. The other 33 swipe tests in the control run passed. The Utils archive was identical in all three runs.
+
+| Package                | SHA-256                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| Baseline React         | `a7c5335cc58ea60f5c5dafee676dcbfbbb819b39b459f1e343baa7c82da6c2ca` |
+| Repaired React         | `f4baf00465f945ca388bde1b59e76e8e6d50a7a4f05676ab85f54e0580821ab4` |
+| Reverted movement read | `63042347039689f8ba0f22679411c1c07ff2ee2676f7c0fe74b01eded1d8c159` |
+| Utils                  | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+## Earlier package evidence
 
 The archives were built locally from `56a5f4f0be3c4c54904fba66cbb91d89423e62a5` and packed with `pnpm pack --ignore-scripts`. The tests used React 19.3.1, React Native 0.88.1 and Jest 29.7.0. The packed resolver loaded `@rnbase-ui/react/drawer` and `@rnbase-ui/react/host` under the `react-native` export condition. The viewport, popup, pan hook and private context resolved inside the same archive. The observer, provider and popup loaded the same `DrawerViewportContext.js`.
 
