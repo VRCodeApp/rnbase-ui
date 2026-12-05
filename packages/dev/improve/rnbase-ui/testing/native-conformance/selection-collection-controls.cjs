@@ -584,6 +584,8 @@ const toolbarDialogCases = [
     nativeFile: "popover-toolbar-window.native.test.tsx",
     scenarios: [scenario],
     receipt: "android-focus-scope/toolbar-dialog-focus.md",
+    browserBoundary:
+      "The mounted Android Window replay measures native focus and trigger identity under stock defaults, generic keys alone, pointer dispatch alone, and imperative focus profiles. Installed Fabric delivery and browser DOM focus remain outside this replay.",
   },
 }));
 const toolbarListPopupCases = [

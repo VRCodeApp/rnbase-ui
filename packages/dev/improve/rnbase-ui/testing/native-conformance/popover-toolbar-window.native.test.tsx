@@ -9,10 +9,12 @@ import {
 } from "#popup-window-fabric";
 
 const pointerEvents = process.env.RNBASE_POPOVER_TOOLBAR_POINTER_EVENTS !== "0";
+const imperativeFlags = process.env.RNBASE_POPOVER_TOOLBAR_IMPERATIVE_FLAGS;
+const imperativeFocus = imperativeFlags === undefined ? pointerEvents : imperativeFlags === "1";
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: () => [80, 48, 80, 48],
-  viewFocus: pointerEvents,
-  imperativeEvents: pointerEvents,
+  viewFocus: imperativeFocus,
+  imperativeEvents: imperativeFocus,
 });
 const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
@@ -30,18 +32,40 @@ const { Toolbar } =
 const directory = process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE;
 const genericKeys = process.env.RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS !== "0";
 const surface = 1;
-const toolbarInteraction = (component: "Dialog" | "Popover") =>
-  "<Toolbar.Button /> › rendering other Base UI components › " +
-  component +
-  " › handles interactions";
+const toolbarInteraction = (
+  component: "AlertDialog" | "Dialog" | "Popover",
+  assertion = "handles interactions",
+) => "<Toolbar.Button /> › rendering other Base UI components › " + component + " › " + assertion;
 const cases = [
   { id: "210", title: "does not relay composite keys from the popup to the toolbar" },
   { id: "242", title: "keeps composite keys working inside the popup content" },
   { id: "inner", title: "keeps the nested Toolbar's directional navigation and caller veto" },
   { id: "ordinary", title: "keeps ordinary directional navigation in the outer Toolbar" },
-  { id: "dialog-arrow", title: "keeps focus on a nonmodal Dialog opened from a Toolbar" },
-  { id: "alert-arrow", title: "keeps focus on an AlertDialog opened from a Toolbar" },
-  { id: "alert-return", title: "returns keyboard focus to the Toolbar button after Escape" },
+  {
+    id: "dialog-arrow",
+    title: toolbarInteraction("Dialog", "prevents composite keydowns from escaping"),
+  },
+  {
+    id: "alert-arrow",
+    title: toolbarInteraction("AlertDialog", "prevents composite keydowns from escaping"),
+  },
+  {
+    id: "alert-arrow-touch",
+    title: "keeps the touch-opened AlertDialog popup focused without editing",
+  },
+  { id: "alert-return", title: toolbarInteraction("AlertDialog") },
+  {
+    id: "alert-return-veto",
+    title: "keeps the modal popup focused when the caller cancels Escape",
+  },
+  {
+    id: "alert-return-final-focus",
+    title: "honors a Toolbar AlertDialog finalFocus callback returning false",
+  },
+  {
+    id: "alert-return-caller-editor",
+    title: "preserves the caller's outside editor on AlertDialog close",
+  },
   { id: "dialog-opt-out", title: "honors disabled initial focus inside a Toolbar" },
   { id: "dialog-editor", title: "keeps the caller's editor as the initial focus target" },
   { id: "dialog-enabled", title: toolbarInteraction("Dialog") },
@@ -92,7 +116,15 @@ const cases = [
 ] as const;
 const filter = new RegExp(process.env.RNBASE_POPOVER_TOOLBAR_FILTER ?? ".");
 const selected = cases.filter(({ id }) => filter.test(id));
-const listKeyCodes = { Tab: 61, Enter: 66, " ": 62, ArrowDown: 20, ArrowUp: 19, Escape: 111 };
+const listKeyCodes = {
+  Tab: 61,
+  Enter: 66,
+  " ": 62,
+  ArrowDown: 20,
+  ArrowUp: 19,
+  ArrowRight: 22,
+  Escape: 111,
+};
 type ID = (typeof cases)[number]["id"];
 type Frame = {
   before: number;
@@ -106,7 +138,10 @@ type Frame = {
   attachedTags: number[];
   hit: number;
   genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   pointerEvents: boolean;
+  windowFocused: boolean;
   mouseInput: {
     action: string;
     source: number;
@@ -147,7 +182,9 @@ function isDialogCase(id: ID) {
 
 function isKeyboardOpen(id: ID) {
   return (
-    id === "alert-return" || id.startsWith("dialog-enabled") || id.startsWith("popover-enabled")
+    id.startsWith("alert-return") ||
+    id.startsWith("dialog-enabled") ||
+    id.startsWith("popover-enabled")
   );
 }
 
@@ -351,7 +388,7 @@ function Fixture({
   function overlayChange(value: boolean, details: { reason: string; cancel(): void }) {
     onChange(`${value}:${details.reason}`);
     if (!value && veto) details.cancel();
-    if (!value && id === "dialog-enabled-caller-editor") returnEditor.current!.focus();
+    if (!value && id.endsWith("caller-editor")) returnEditor.current!.focus();
   }
   if (isListPopup(id)) return <ListPopup id={id} onChange={onChange} onAttempt={onAttempt} />;
   if (isDialogCase(id)) {
@@ -362,7 +399,10 @@ function Fixture({
       <View testID="surface" collapsable={false}>
         <PortalHost>
           <View testID="before" focusable />
-          <Toolbar.Root data-testid="toolbar">
+          <Toolbar.Root
+            data-testid="toolbar"
+            onKeyDown={(event) => onKey("outer", event.nativeEvent.key)}
+          >
             <parts.Root {...(!modal && { modal: false })} onOpenChange={overlayChange}>
               <Toolbar.Button render={<parts.Trigger testID="trigger" />}>dialog</Toolbar.Button>
               <parts.Portal>
@@ -372,9 +412,18 @@ function Fixture({
                   initialFocus={
                     id === "dialog-opt-out" ? false : id === "dialog-editor" ? editor : undefined
                   }
-                  finalFocus={id === "dialog-enabled-opt-out" ? false : undefined}
+                  finalFocus={
+                    id === "dialog-enabled-opt-out"
+                      ? false
+                      : id === "alert-return-final-focus"
+                        ? (type) => {
+                            onChange(`finalFocus:${type}`);
+                            return false;
+                          }
+                        : undefined
+                  }
                 >
-                  {id === "dialog-editor" && (
+                  {(id === "dialog-editor" || id === "alert-arrow-touch") && (
                     <TextInput
                       ref={editor}
                       testID="editor"
@@ -388,7 +437,7 @@ function Fixture({
             </parts.Root>
             {!keyboard && <Toolbar.Button data-testid="last">empty</Toolbar.Button>}
           </Toolbar.Root>
-          {id === "dialog-enabled-caller-editor" && (
+          {id.endsWith("caller-editor") && (
             <TextInput ref={returnEditor} testID="return-editor" showSoftInputOnFocus={false} />
           )}
         </PortalHost>
@@ -576,7 +625,8 @@ afterEach(async () => {
       target: target && tag(target),
       trigger: tag("trigger"),
       observeTags: [...knownTags],
-      observeHosts: isListPopup(id) || isKeyboardOpen(id) ? [...knownTags] : undefined,
+      observeHosts:
+        isListPopup(id) || isKeyboardOpen(id) || isDialogCase(id) ? [...knownTags] : undefined,
     });
     const result = await read(file + "-receive");
     await fabric.dispatchBatch(
@@ -629,13 +679,18 @@ afterEach(async () => {
   write(id + "-plan", {
     popoverToolbar: true,
     tracePopupFocus: true,
-    filterListReplay: isMouseVeto(id),
+    filterListReplay: isMouseVeto(id) || id === "alert-arrow-touch",
   });
   try {
-    await render(true, id.endsWith("enabled-veto"));
+    const vetoClose = id.endsWith("enabled-veto") || id === "alert-return-veto";
+    await render(true, vetoClose);
     const mounted = await settle("mounted");
     check("the Window uses the requested stock RN key flags", () => {
       expect(mounted.genericKeys).toBe(genericKeys);
+      expect(mounted.imperativeFocus).toBe(imperativeFocus);
+      expect(mounted.imperativeEvents).toBe(imperativeFocus);
+      expect(mounted.pointerEvents).toBe(pointerEvents);
+      expect(mounted.windowFocused).toBe(true);
     });
     if (isKeyboardOpen(id)) {
       const trigger = tag("trigger");
@@ -665,7 +720,7 @@ afterEach(async () => {
         expect(changes).toEqual(["true:trigger-press"]);
       });
       const expected = ["true:trigger-press", "false:escape-key"];
-      if (id.endsWith("enabled-veto")) {
+      if (vetoClose) {
         const canceled = await listKey("Escape", "vetoed Escape");
         focused(canceled, openOwner, "the veto keeps the same Window focus owner");
         check("Escape reaches the caller before the veto", () => {
@@ -682,16 +737,24 @@ afterEach(async () => {
       }
       const closed = await listKey("Escape");
       const legacyReturn = process.env.RNBASE_POPOVER_TOOLBAR_CONTROL === "legacy-return";
-      if (id === "dialog-enabled-opt-out") {
+      if (id === "dialog-enabled-opt-out" || id === "alert-return-final-focus") {
+        if (id === "alert-return-final-focus") {
+          expected.push("finalFocus:keyboard");
+          focused(
+            closed,
+            "before",
+            "the Window uses its ordinary fallback when the caller vetoes return",
+          );
+        }
         check("explicit false leaves the trigger unfocused", () =>
           expect(closed.focus).not.toBe(trigger),
         );
-      } else if (id === "dialog-enabled-caller-editor") {
+      } else if (id.endsWith("caller-editor")) {
         focused(closed, "return-editor", "the caller's editor receives and keeps Window focus");
         check("the caller used a stock editor", () =>
           expect(closed.focusClass).toBe("ReactEditText"),
         );
-      } else if (!pointerEvents && legacyReturn && isDialogCase(id)) {
+      } else if (!imperativeFocus && legacyReturn && isDialogCase(id)) {
         focused(
           closed,
           "before",
@@ -705,6 +768,12 @@ afterEach(async () => {
       }
       check("Escape closes once and removes the content", () => {
         expect(changes).toEqual(expected);
+        if (id.startsWith("alert-return")) {
+          expect(
+            (find("toolbar")?.props as { toolbarFocus?: unknown } | undefined)?.toolbarFocus,
+          ).toMatchObject({ active: trigger });
+          expect(closed.observedHosts?.[trigger!]?.identity).toBe(entered.focusIdentity);
+        }
         expect(tag("trigger")).toBe(trigger);
         expect(closed.attachedTags).not.toContain(popup);
         expect(find("title")).toBeUndefined();
@@ -911,12 +980,48 @@ afterEach(async () => {
         expect(find("popup")).toBeUndefined();
         expect(changes).toEqual([]);
       });
-      const down = await packet("mouse presses trigger", "mouse-down", "trigger");
-      const up = await packet("mouse releases trigger", "mouse-up", "trigger");
-      check("both mouse phases hit the composed trigger", () => {
-        expect(down.hit).toBe(trigger);
-        expect(up.hit).toBe(trigger);
+      const touch = id === "alert-arrow-touch";
+      const down = await packet(
+        touch ? "finger presses trigger" : "mouse presses trigger",
+        touch ? "touch-down" : "mouse-down",
+        "trigger",
+      );
+      check("pressing the trigger leaves the popup closed until the accepted activation", () => {
+        expect(changes).toEqual([]);
+        expect(find("popup")).toBeUndefined();
       });
+      const up = await packet(
+        touch ? "finger releases trigger" : "mouse releases trigger",
+        touch ? "touch-up" : "mouse-up",
+        "trigger",
+      );
+      if (!touch) {
+        check("both mouse phases hit the composed trigger", () => {
+          expect(down.hit).toBe(trigger);
+          expect(up.hit).toBe(trigger);
+          expect(
+            down.events.filter(({ type }) => type === "topPointerDown").map(({ tag }) => tag),
+          ).toEqual(pointerEvents ? [trigger] : []);
+          expect(
+            up.events.filter(({ type }) => type === "topPointerUp").map(({ tag }) => tag),
+          ).toEqual(pointerEvents ? [trigger] : []);
+          expect(down.mouseInput).toEqual([
+            expect.objectContaining({
+              action: "ACTION_DOWN",
+              source: 8194,
+              buttons: 1,
+            }),
+          ]);
+          expect(up.mouseInput).toEqual([
+            expect.objectContaining({
+              action: "ACTION_UP",
+              source: 8194,
+              buttons: 0,
+              downTime: down.mouseInput[0]?.downTime,
+            }),
+          ]);
+        });
+      }
       const opened = await settle("Dialog opening focus");
       const popup = tag("popup");
       if (id === "dialog-opt-out" || id === "dialog-editor") {
@@ -936,8 +1041,18 @@ afterEach(async () => {
         expect(opened.focusAncestors).not.toContain(tag("toolbar"));
         expect(opened.focusIdentity).not.toBe(0);
       });
+      if (touch) {
+        check("the nested editor stays unfocused on a genuine finger press", () => {
+          expect(opened.attachedTags).toContain(tag("editor"));
+          expect(opened.focus).not.toBe(tag("editor"));
+        });
+        expect(issues).toEqual([]);
+        return;
+      }
       const arrow = await press("ArrowRight");
       check("the same popup keeps focus through both phases of ArrowRight", () => {
+        expect(arrow.down.keyInput).toMatchObject({ action: 0, source: 257, keyCode: 22 });
+        expect(arrow.up.keyInput).toMatchObject({ ...arrow.down.keyInput, action: 1 });
         expect(arrow.down.before).toBe(popup);
         expect(arrow.down.stockRightCandidate).toBe(tag("last"));
         expect(tag("last")).toBeDefined();
@@ -947,6 +1062,10 @@ afterEach(async () => {
           expect(result.focusTimeline.some((phase) => phase[2] === tag("last"))).toBe(false);
         }
         expect(changes).toEqual(["true:trigger-press"]);
+        expect(keys).not.toContain("outer:ArrowRight");
+        expect(
+          (find("toolbar")?.props as { toolbarFocus?: unknown } | undefined)?.toolbarFocus,
+        ).toMatchObject({ active: trigger });
       });
       expect(issues).toEqual([]);
       return;

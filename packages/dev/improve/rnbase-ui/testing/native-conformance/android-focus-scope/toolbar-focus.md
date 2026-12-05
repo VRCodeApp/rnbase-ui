@@ -87,7 +87,7 @@ Toolbar.Button lines 597 and 794 both start closed, Tab to the public trigger, o
 
 Reverting the single packaged focus-manager member reproduces the nonmodal Dialog return failure in the stock profile. In the generic profile the default View ref still restores focus, but it overrides the caller's outside editor. Hiding only the existing native popup return capability leaves stock focus on the preceding view and preserves the generic fallback and the caller's editor. Omitting the editor focus request makes both Button transfer controls fail in both profiles.
 
-The separate modal AlertDialog return case at line 703 passes with imperative View focus enabled. With that flag off it returns to the preceding view on both exact parent and candidate. The new repair is scoped to the default nonmodal Toolbar Dialog. The browser's DOM delivery, installed Fabric transport and UIKit remain outside the mounted checks.
+In that nonmodal repair, the separate modal AlertDialog return at line 703 passed with imperative View focus enabled. With that flag off it returned to the preceding view on both revisions. The later stock AlertDialog audit covers that return and both arrow originals. [Stock Dialog and AlertDialog results](toolbar-dialog-focus.md#stock-android-flags)
 
 The full 28-case portal suite passes with imperative View focus enabled in both key modes. With stock flags on both revisions, the mouse opens the Popover in `PopoverPopup.test.tsx:242`, and the Window has no focused editor at the caret precondition. Running the other 27 stock cases changes only the default Dialog return and the accepted return after a veto. Seven neighbor failures reproduce on both revisions. [Scenario results](toolbar-stock-reconciliation.json)
 

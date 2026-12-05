@@ -846,8 +846,10 @@ const runInitialFocus = useStableCallback((
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
       focusNativeOverlayTarget(target, keyboardFocused || target === element || touchPopup);
+      // With pointer events off, a stock mouse release takes the touch route.
+      // The Toolbar's default popup is also the intended focus owner for a real touch.
       if ((!owner || owner === store) && defaultDialogPopup && target === popup &&
-          (type === "keyboard" || type === "mouse") && anchor) {
+          (type === "keyboard" || type === "mouse" || openInteractionType === "touch") && anchor) {
         const tag = nativeHardwareMenuTag(target);
         if (tag != null) popoverFocus?.focusToolbarDialog?.(tag);
       }
@@ -926,8 +928,8 @@ const restore = useStableCallback(
           (target === previous || target === itemTrigger) &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         let toolbarDialogReturn = false;
-        if (defaultDialogPopup && !wasModal.current && closingFromEscape.current &&
-            option === undefined && target === reference) {
+        if (defaultDialogPopup && closingFromEscape.current && option === undefined &&
+            target === reference) {
           for (let owner = (target as unknown as HTMLElement).parentElement; owner; owner = owner.parentElement) {
             if (owner.tagName === "RN:RnbaseToolbarFocus") {
               toolbarDialogReturn = true;

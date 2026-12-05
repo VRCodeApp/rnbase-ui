@@ -158,7 +158,10 @@ public class PopupFinalFocusTest {
   public void dispatchPopoverToolbarArrows() throws Exception {
     boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarGenericKeys", "true"));
     boolean pointerEvents = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarPointerEvents", "true"));
-    runExchange("rnbase.popoverToolbarExchange", true, !pointerEvents, genericKeys);
+    boolean imperative = Boolean.parseBoolean(System.getProperty(
+        "rnbase.popoverToolbarImperativeFlags", Boolean.toString(pointerEvents)));
+    runExchange("rnbase.popoverToolbarExchange", imperative, !imperative && !genericKeys,
+        genericKeys, imperative, pointerEvents);
   }
 
   @Test public void dispatchMenubarTabInTheActivity() throws Exception {
@@ -202,6 +205,11 @@ public class PopupFinalFocusTest {
 
   private static void runExchange(String property, boolean stockFocus, boolean defaultFlags,
       boolean genericKeys) throws Exception {
+    runExchange(property, stockFocus, defaultFlags, genericKeys, true, false);
+  }
+
+  private static void runExchange(String property, boolean stockFocus, boolean defaultFlags,
+      boolean genericKeys, boolean imperativeEvents, boolean toolbarPointerEvents) throws Exception {
     String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
@@ -214,7 +222,7 @@ public class PopupFinalFocusTest {
       ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
         @Override public boolean enableKeyEvents() { return genericKeys; }
         @Override public boolean enableImperativeFocus() { return stockFocus; }
-        @Override public boolean enableImperativeEvents() { return true; }
+        @Override public boolean enableImperativeEvents() { return imperativeEvents; }
       });
     }
     boolean dispatchGenericKeys = ReactNativeFeatureFlags.enableKeyEvents();
@@ -228,8 +236,9 @@ public class PopupFinalFocusTest {
     }
     JSONArray scenarios = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150)
         .getJSONArray("ids");
-    if (property.equals("rnbase.popoverToolbarExchange") && defaultFlags) {
-      assertFalse(ReactFeatureFlags.dispatchPointerEvents);
+    if (property.equals("rnbase.popoverToolbarExchange")) {
+      if (defaultFlags) assertFalse(ReactFeatureFlags.dispatchPointerEvents);
+      ReactFeatureFlags.dispatchPointerEvents = toolbarPointerEvents;
     } else if (property.equals("rnbase.menuFocusOwnershipExchange")) {
       ReactFeatureFlags.dispatchPointerEvents = Boolean.parseBoolean(
           System.getProperty("rnbase.menuFocusOwnershipPointerEvents", "true"));
