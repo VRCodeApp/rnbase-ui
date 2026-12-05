@@ -1837,10 +1837,18 @@ const toastSwipeResiduals = {
     "The browser styles on primary pointerdown before movement. Native keeps the root unclaimed on an initial touch for control and scroll arbitration, and applies data-swiping when movement obtains the responder.",
 };
 const toastInterruptResiduals = {
-  "resets drag state after releasing a far swipe even when the release lands on the document":
-    "Browser document release fallback, CSS transition and CSS variable serialization remain browser checks. The native owner receives release after the far opposite-direction sample and resets native translations and styling, and a new gesture dismisses.",
-  "resets drag state after a document pointercancel":
-    "Browser document-level pointercancel and CSS transition and variable serialization remain browser checks. Native responder termination returns both translations to rest, clears styling and leaves the same toast open.",
+  "resets drag state after releasing a far swipe even when the release lands on the document": {
+    line: 1555,
+    scene: "far-release",
+    remaining:
+      "Android delivers the held touch to its original Toast outside the Window. Both input routes reset the damped translation and accept the next primary swipe. Browser document dispatch and literal CSS remain open. See android-focus-scope/toast-outside-release.md.",
+  },
+  "resets drag state after a document pointercancel": {
+    line: 1588,
+    scene: "window-cancel",
+    remaining:
+      "A stock Android ACTION_CANCEL clears the active swipe and both translations on the same Toast. Browser document dispatch and literal CSS remain open. See android-focus-scope/toast-outside-release.md.",
+  },
 };
 const toastRootFile = "toast/root/ToastRoot.test.tsx";
 const toastLayoutReceipt = "../device/toast-layout/observations.json";
@@ -1867,6 +1875,15 @@ function recordToastLayout(file, title, line, scene, remaining) {
     },
   });
 }
+if (process.env.RNBASE_TOAST_SWIPE_EXCHANGE) {
+  nativeContracts["toast-swipe-window.native.test.tsx"] = Object.fromEntries(
+    require("#toast-swipe-window-cases").map(({ id }) => [
+      `stock Android Toast swipe from ${id}`,
+      1,
+    ]),
+  );
+}
+
 const toastPointerSuite = "<Toast.Root /> › swipe behavior";
 const toastSecondaryPointer = `${toastPointerSuite} › does not start a swipe from a non-primary pointer button`;
 dedicatedCases[toastRootFile]["toast-pointer-swipe.native.test.tsx"] = [toastSecondaryPointer];
@@ -1983,7 +2000,6 @@ for (const [title, { line, scene, remaining }] of Object.entries(toastRootLayout
 for (const [suite, residuals] of [
   ["<Toast.Root />", toastRootLifecycle],
   ["<Toast.Root /> › swipe behavior", toastSwipeResiduals],
-  ["<Toast.Root /> › drag behavior regression", toastInterruptResiduals],
   ["<Toast.Root /> › object identity", toastObjectResiduals],
 ]) {
   behaviorResiduals.push(
@@ -1993,6 +2009,21 @@ for (const [suite, residuals] of [
       remaining,
     })),
   );
+}
+for (const [title, { line, scene, remaining }] of Object.entries(toastInterruptResiduals)) {
+  behaviorResiduals.push({
+    file: `src/${toastRootFile}`,
+    line,
+    title: `<Toast.Root /> › drag behavior regression › ${title}`,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      scene,
+      nativeFile: "toast-swipe-window.native.test.tsx",
+      receipt: "android-focus-scope/toast-outside-release.md",
+    },
+  });
 }
 recordToastLayout(
   toastPositionerFile,

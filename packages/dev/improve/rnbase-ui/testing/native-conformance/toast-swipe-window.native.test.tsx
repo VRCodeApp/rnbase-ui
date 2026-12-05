@@ -14,7 +14,7 @@ type Point = [number, number];
 type Device = "primary" | "secondary" | "touch";
 type Action =
   | { name: "settle" }
-  | { name: "down" | "move" | "up"; point: Point; elapsed: number; device: Device };
+  | { name: "down" | "move" | "up" | "cancel"; point: Point; elapsed: number; device: Device };
 type NativePacket = {
   pointerEvents: boolean;
   bounds: Record<number, [number, number, number, number]>;
@@ -53,16 +53,8 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
 const { Toast } = require("@rnbase-ui/react/toast") as typeof import("@rnbase-ui/react/toast");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const scenarios = [
-  { id: "secondary", device: "secondary" },
-  { id: "primary", device: "primary" },
-  { id: "finger", device: "touch" },
-  { id: "secondary-then-primary", device: "secondary", next: "primary" },
-  { id: "secondary-then-finger", device: "secondary", next: "touch" },
-  { id: "veto", device: "primary", veto: true },
-] as const;
-const filter = new RegExp(process.env.RNBASE_TOAST_SWIPE_FILTER ?? ".");
-const selected = scenarios.filter(({ id }) => filter.test(id) && (id !== "veto" || pointerEvents));
+type SwipeScenario = { id: string; device: Device; next?: Device; veto?: boolean };
+const selected: SwipeScenario[] = require("#toast-swipe-window-cases");
 
 function write(name: string, data: unknown) {
   const path = join(exchange, name + ".json");
@@ -111,7 +103,9 @@ function readTranslation(transform: ViewStyle["transform"]): Point {
 }
 
 it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
-  const { id, device, next, veto } = { next: undefined, veto: false, ...scenario };
+  const { id, device, next, veto } = scenario;
+  const outside = id.startsWith("outside-");
+  const interrupt = outside || id === "far-release" || id === "window-cancel";
   const manager = Toast.createToastManager();
   const calls: Calls = [];
   const trace: unknown[] = [];
@@ -147,7 +141,7 @@ it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
               key={toast.id}
               toast={toast}
               testID="toast-root"
-              swipeDirection="right"
+              swipeDirection={interrupt ? undefined : "right"}
               style={({ swiping, swipeDirection }) => ({
                 borderBottomWidth: swiping ? 2 : 0,
                 borderRightWidth: swipeDirection === "right" ? 2 : 0,
@@ -358,6 +352,86 @@ it.each(selected)("stock Android Toast swipe from $id", async (scenario) => {
       expect(grants).toHaveLength(dismiss && (!pointerEvents || !mouse) ? 1 : 0);
     }
 
+    if (interrupt) {
+      const cancel = id.endsWith("-cancel");
+      const start: Point = cancel ? origin : [x + width - 12, origin[1]];
+      const delta = outside ? 5300 : cancel ? 100 : -5300;
+      const end: Point = [start[0] + delta, start[1]];
+      const down = await send({ name: "down", device, point: start, elapsed: 0 });
+      await send({
+        name: "move",
+        device,
+        point: [start[0] + Math.sign(delta), start[1]],
+        elapsed: 15,
+      });
+      const move = await send({ name: "move", device, point: end, elapsed: 65 });
+      const translated = await send({ name: "settle" });
+      const release = await send({
+        name: cancel ? "cancel" : "up",
+        device,
+        point: end,
+        elapsed: 130,
+      });
+      await frame();
+      const reset = await send({ name: "settle" });
+      expect(down.packet.hit).toBe(toastTag);
+      expect(release.packet.input?.downTime).toBe(down.packet.input?.downTime);
+      expect(release.packet.input?.action).toBe(cancel ? 3 : 1);
+      expect(release.packet.events).toContainEqual(
+        expect.objectContaining({
+          tag: toastTag,
+          type: cancel ? "topTouchCancel" : "topTouchEnd",
+        }),
+      );
+      if (outside) {
+        expect(release.packet.hitPath).not.toContain(toastTag);
+        expect(move.state).toMatchObject({ swiping: true, right: true });
+        expect(translated.packet.observed?.translation).toEqual([5300, 0]);
+        if (!cancel) {
+          expect(reset.state).toMatchObject({ mounted: false, closeCalls: 1 });
+          expect(reset.packet.observed).toBeNull();
+          return;
+        }
+      } else if (cancel) {
+        expect(move.state).toMatchObject({ swiping: true, right: true });
+        expect(translated.packet.observed?.translation).toEqual([100, 0]);
+      } else {
+        expect(release.packet.hitPath).not.toContain(toastTag);
+        expect(move.state).toMatchObject({ swiping: true, right: false });
+        expect(translated.packet.observed?.translation[0]).toBeCloseTo(-Math.sqrt(5300), 3);
+        expect(translated.packet.observed?.translation[1]).toBe(0);
+      }
+      expect(reset.packet.observed).toMatchObject({ identity, shown: true, translation: [0, 0] });
+      expect(reset.state).toMatchObject({
+        mounted: true,
+        swiping: false,
+        right: false,
+        closeCalls: 0,
+      });
+      if (!cancel) {
+        const fresh = await send({ name: "down", device, point: origin, elapsed: 0 });
+        expect(fresh.packet.input?.downTime).toBeGreaterThanOrEqual(
+          release.packet.input!.downTime + 130,
+        );
+        if (pointerEvents) {
+          expect(fresh.packet.events).toContainEqual(
+            expect.objectContaining({
+              type: "topPointerDown",
+              tag: toastTag,
+              payload: expect.objectContaining({ button: -1, buttons: 1 }),
+            }),
+          );
+        }
+        await send({ name: "move", device, point: [origin[0] + 1, origin[1]], elapsed: 15 });
+        const accepted: Point = [origin[0] + 50, origin[1]];
+        await send({ name: "move", device, point: accepted, elapsed: 65 });
+        await send({ name: "up", device, point: accepted, elapsed: 130 });
+        await frame();
+        const dismissed = await send({ name: "settle" });
+        expect(dismissed.state).toMatchObject({ mounted: false, closeCalls: 1 });
+      }
+      return;
+    }
     await drag(device, device !== "secondary" && !veto);
     if (next) await drag(next, true);
   } finally {

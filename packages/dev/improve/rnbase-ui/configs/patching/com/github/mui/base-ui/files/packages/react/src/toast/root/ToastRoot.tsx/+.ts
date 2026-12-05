@@ -251,6 +251,9 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
               isToastSwipeIgnored(event, focusHost.current),
           );
         },
+        onTouchMove(event: GestureResponderEvent) { swipe.outsideTouch(event, "move"); },
+        onTouchEnd(event: GestureResponderEvent) { swipe.outsideTouch(event, "end"); },
+        onTouchCancel(event: GestureResponderEvent) { swipe.outsideTouch(event, "cancel"); },
         onPointerDown(event: PointerEvent) {
           swipe.startPointer(
             event,

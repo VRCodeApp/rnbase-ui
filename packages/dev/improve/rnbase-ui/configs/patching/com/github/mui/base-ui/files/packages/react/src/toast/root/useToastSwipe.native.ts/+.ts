@@ -3,8 +3,8 @@ import { createModule } from "#patch";
 export default createModule(
   "Derive swipe dismissal from native responder and pointer displacement.",
   `import * as React from "react";
-import { PanResponder } from "react-native";
-import type { PanResponderInstance, PointerEvent } from "react-native";
+import { Dimensions, PanResponder, Platform } from "react-native";
+import type { GestureResponderEvent, PanResponderInstance, PointerEvent } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import {
   applyDirectionalDamping,
@@ -19,7 +19,7 @@ import type { ToastRootState } from "./ToastRoot.tsx";
 type Direction = NonNullable<ToastRootState["swipeDirection"]>;
 type Point = { x: number; y: number };
 type PointerInput = PointerEvent["nativeEvent"];
-type PointerContact = Pick<PointerInput, "pointerId" | "pointerType"> & { origin: Point | null };
+type PointerContact = Pick<PointerInput, "pointerId" | "pointerType"> & { origin: Point | null; target?: number };
 type Contact = {
   grantedAt: Point | undefined;
   skip: boolean;
@@ -41,6 +41,7 @@ interface ToastSwipe {
   direction: Direction | undefined;
   handlers: PanResponderInstance["panHandlers"];
   startTouch(skip: boolean): void;
+  outsideTouch(event: GestureResponderEvent, phase: "move" | "end" | "cancel"): void;
   startPointer(event: PointerEvent, skip: boolean): void;
   movePointer(event: PointerEvent): void;
   releasePointer(event: PointerEvent): void;
@@ -220,7 +221,7 @@ export function useToastSwipe(
   );
 
   function startPointer(event: PointerEvent, skip: boolean) {
-    const { button, clientX, clientY, pointerId, pointerType } = event.nativeEvent;
+    const { button, buttons, clientX, clientY, pointerId, pointerType } = event.nativeEvent;
     if (
       !enabled ||
       !(horizontal || vertical) ||
@@ -230,8 +231,12 @@ export function useToastSwipe(
     ) {
       return;
     }
-    const origin = button === 0 && !skip ? { x: clientX, y: clientY } : null;
-    pointer.current = { pointerId, pointerType, origin };
+    // After a release with no hit path, Android can retain its previous button
+    // mask. The next DOWN then has button -1 and the current primary-only mask.
+    const primary = button === 0 || (Platform.OS === "android" && button === -1 && buttons === 1);
+    const origin = primary && !skip ? { x: clientX, y: clientY } : null;
+    const target = (event.nativeEvent as PointerInput & { target?: number }).target;
+    pointer.current = { pointerId, pointerType, origin, target };
     // A native mouse or pen contact may also start a touch before its pointerdown.
     // Discard that unclaimed touch even when the pointer button cannot swipe.
     contact.current = origin ? createContact(false) : null;
@@ -246,15 +251,38 @@ export function useToastSwipe(
     return active?.pointerId === pointerId && active.pointerType === pointerType ? active : null;
   }
 
-  function movePointer({ nativeEvent }: PointerEvent) {
-    const origin = matchPointer(nativeEvent)?.origin;
-    if (!origin) {
-      return;
-    }
-    const x = nativeEvent.clientX - origin.x;
-    const y = nativeEvent.clientY - origin.y;
+  function trackPointerPoint(origin: Point, currentX: number, currentY: number) {
+    const x = currentX - origin.x;
+    const y = currentY - origin.y;
     if (contact.current?.grantedAt || shouldClaim(x, y, 1)) {
       track({ x, y }, 1);
+    }
+  }
+
+  function movePointer({ nativeEvent }: PointerEvent) {
+    const origin = matchPointer(nativeEvent)?.origin;
+    if (origin) trackPointerPoint(origin, nativeEvent.clientX, nativeEvent.clientY);
+  }
+
+  // The Android pointer dispatcher needs a hit inside the root. The touch
+  // dispatcher continues delivering the held contact to its original target.
+  function outsideTouch(event: GestureResponderEvent, phase: "move" | "end" | "cancel") {
+    const active = pointer.current;
+    if (Platform.OS !== "android" || !active || typeof active.target !== "number") return;
+    const sample = event.nativeEvent.changedTouches?.find((touch) =>
+      Number(touch.identifier) === active.pointerId && Number(touch.target) === active.target);
+    if (!sample) return;
+    const { pageX, pageY } = sample;
+    const window = Dimensions.get("window");
+    const outside = pageX < 0 || pageY < 0 ||
+      (window.width > 0 && pageX >= window.width) || (window.height > 0 && pageY >= window.height);
+    if (!outside) return;
+    if (phase === "move") {
+      if (active.origin) trackPointerPoint(active.origin, pageX, pageY);
+    } else {
+      pointer.current = null;
+      if (phase === "cancel") reset();
+      else release();
     }
   }
 
@@ -277,6 +305,7 @@ export function useToastSwipe(
     direction,
     handlers: responder.panHandlers,
     startTouch,
+    outsideTouch,
     startPointer,
     movePointer,
     releasePointer,
