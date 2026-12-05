@@ -84,7 +84,27 @@ const drawerCases = [
     title: "<Drawer.Popup /> › moves focus to the explicit editor when initial focus is enabled",
   },
 ] as const;
-const cases = [...sharedCases, ...drawerCases];
+const triggerOriginals = [
+  { family: "dialog-non-modal", part: "Dialog", stock: 35, custom: 59 },
+  { family: "popover", part: "Popover", stock: 48, custom: 71 },
+] as const;
+const triggerCases = triggerOriginals.flatMap(({ family, part, ...lines }) => {
+  const file = `src/${part.toLowerCase()}/trigger/${part}Trigger.test.tsx`;
+  return (["stock", "custom"] as const).flatMap((host) =>
+    [true, false].map((disabled) => ({
+      family,
+      variant: "trigger-traversal" as const,
+      custom: host === "custom",
+      disabled,
+      id: `${family}-trigger-${host}-${disabled ? "disabled" : "enabled"}`,
+      line: disabled ? lines[host] : null,
+      title: disabled
+        ? `${file} › <${part}.Trigger /> › prop: disabled › ${host === "custom" ? "custom element" : "disables the " + part.toLowerCase()}`
+        : `<${part}.Trigger /> › ${host} enabled trigger takes Tab and opens`,
+    })),
+  );
+});
+const cases = [...sharedCases, ...drawerCases, ...triggerCases];
 type Scenario = (typeof cases)[number];
 type TriggerKeyDown = NonNullable<React.ComponentProps<typeof Dialog.Trigger>["onKeyDown"]>;
 type InitialFocus = React.ComponentProps<typeof Dialog.Popup>["initialFocus"];
@@ -133,6 +153,13 @@ function Fixture({
       };
       break;
   }
+  const triggerProps =
+    scenario.variant === "trigger-traversal"
+      ? {
+          disabled: scenario.disabled,
+          ...(scenario.custom ? { render: <View />, nativeButton: false } : {}),
+        }
+      : {};
   const first = <TextInput testID="inside-1" ref={firstRef} showSoftInputOnFocus={false} />;
   const content = (
     <>
@@ -169,7 +196,7 @@ function Fixture({
         <TextInput testID="outside-before" showSoftInputOnFocus={false} />
         {family === "popover" ? (
           <Popover.Root onOpenChange={onOuterOpenChange}>
-            <Popover.Trigger testID="trigger" onKeyDown={onTriggerKeyDown}>
+            <Popover.Trigger testID="trigger" onKeyDown={onTriggerKeyDown} {...triggerProps}>
               <Text>Open</Text>
             </Popover.Trigger>
             <Popover.Portal>
@@ -199,7 +226,7 @@ function Fixture({
           </Drawer.Root>
         ) : (
           <Dialog.Root modal={family === "dialog-modal"} onOpenChange={onOuterOpenChange}>
-            <Dialog.Trigger testID="trigger" onKeyDown={onTriggerKeyDown}>
+            <Dialog.Trigger testID="trigger" onKeyDown={onTriggerKeyDown} {...triggerProps}>
               <Text>Open</Text>
             </Dialog.Trigger>
             <Dialog.Portal>
@@ -236,6 +263,9 @@ type Frame = {
   focus: number;
   focusClass: string | null;
   genericKeys: boolean;
+  targetEnabled?: boolean;
+  targetShown?: boolean;
+  hit?: number;
   events: NativeRecord[];
   touchMode: boolean;
   closeShown: boolean;
@@ -375,6 +405,9 @@ afterEach(async () => {
       popup: Boolean(find("popup")),
       closeShown: frame.closeShown,
       touchMode: frame.touchMode,
+      ...(variant === "trigger-traversal" && target === "trigger"
+        ? { targetEnabled: frame.targetEnabled, targetShown: frame.targetShown, hit: frame.hit }
+        : {}),
       visible: frame.visibleTags.map(name),
       calls: callback.mock.calls.map(([type]) => type),
       commands: commands.map(({ tag, name: command, args }) => ({
@@ -409,6 +442,54 @@ afterEach(async () => {
     return frames;
   }
 
+  if (scenario.variant === "trigger-traversal") {
+    const { disabled } = scenario;
+    const trigger = find("trigger")!;
+    await record("mounted");
+    const before = await record("focus preceding editor", "focus", "outside-before");
+    expect(before.focus).toBe("outside-before");
+
+    if (disabled) {
+      const down = await record("mouse down", "mouse-down", "trigger");
+      const up = await record("mouse up", "mouse-up", "trigger");
+      expect(down.targetShown).toBe(true);
+      expect(down.events).toContainEqual(
+        expect.objectContaining({ type: "topPointerDown", pointerType: "mouse" }),
+      );
+      expect(up.events).toContainEqual(
+        expect.objectContaining({ type: "topPointerUp", pointerType: "mouse" }),
+      );
+      const closed = (await settle("after disabled press")).at(-1)!;
+      expect(closed.popup).toBe(false);
+      expect(outerOpenChange).not.toHaveBeenCalled();
+      // Set the origin after the pointer interaction switches the Window to touch mode.
+      const origin = await record("keyboard origin", "focus", "outside-before");
+      expect(origin.focus).toBe("outside-before");
+    }
+
+    await record("Tab down", "key-down", undefined, "Tab");
+    const tab = await record("Tab up", "key-up");
+    expect(tab.focus).toBe(disabled ? "outside-target" : "trigger");
+    expect(tab.popup).toBe(false);
+    expect(trigger.props?.accessibilityState?.disabled).toBe(disabled);
+    if (disabled) {
+      await record("reverse Tab down", "key-down", undefined, "Shift+Tab");
+      const reverse = await record("reverse Tab up", "key-up");
+      expect(reverse.focus).toBe("outside-before");
+      expect(trace.find(({ label }) => label === "mouse down")?.targetEnabled).toBe(false);
+    } else {
+      const down = await record("enabled mouse down", "mouse-down", "trigger");
+      expect(down).toMatchObject({ targetEnabled: true, targetShown: true, hit: trigger.tag });
+      await record("enabled mouse up", "mouse-up", "trigger");
+      const opened = (await settle("after enabled press")).at(-1)!;
+      expect(opened.popup).toBe(true);
+      expect(outerOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+        [true, "trigger-press"],
+      ]);
+    }
+    expect(trace.flatMap(({ rejectedCommands }) => rejectedCommands)).toEqual([]);
+    return;
+  }
   const input = variant === "touch-default" ? "touch" : "mouse";
   await record("initial commit");
   const down = await record(`${input} press`, `${input}-down`, "trigger");

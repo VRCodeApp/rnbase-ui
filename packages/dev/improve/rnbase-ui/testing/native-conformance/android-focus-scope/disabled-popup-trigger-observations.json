@@ -1,0 +1,217 @@
+{
+  "fixtureBase": "227962234452546d3c917e72d94a6c1870d846c6",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "platform": "Android API 35 Robolectric Activity and packed React Native Fabric renderer",
+  "archives": {
+    "react": "ed4a6aadcd9d233a8cefbfd61086336a384ba0e68effe6fe33e0e16d7fe5f0fe",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "scenes": {
+    "dialog-non-modal-trigger-custom-disabled": {
+      "line": 59,
+      "title": "src/dialog/trigger/DialogTrigger.test.tsx \u203a <Dialog.Trigger /> \u203a prop: disabled \u203a custom element",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2276,
+          "mouseDownHit": 2280,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2276,
+          "mouseDownHit": 2280,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        }
+      ]
+    },
+    "dialog-non-modal-trigger-custom-enabled": {
+      "line": null,
+      "title": "<Dialog.Trigger /> \u203a custom enabled trigger takes Tab and opens",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2294,
+          "mouseDownHit": 2294,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2294,
+          "mouseDownHit": 2294,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        }
+      ]
+    },
+    "dialog-non-modal-trigger-stock-disabled": {
+      "line": 35,
+      "title": "src/dialog/trigger/DialogTrigger.test.tsx \u203a <Dialog.Trigger /> \u203a prop: disabled \u203a disables the dialog",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2220,
+          "mouseDownHit": 2224,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2220,
+          "mouseDownHit": 2224,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        }
+      ]
+    },
+    "dialog-non-modal-trigger-stock-enabled": {
+      "line": null,
+      "title": "<Dialog.Trigger /> \u203a stock enabled trigger takes Tab and opens",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2238,
+          "mouseDownHit": 2238,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2238,
+          "mouseDownHit": 2238,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        }
+      ]
+    },
+    "popover-trigger-custom-disabled": {
+      "line": 71,
+      "title": "src/popover/trigger/PopoverTrigger.test.tsx \u203a <Popover.Trigger /> \u203a prop: disabled \u203a custom element",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2390,
+          "mouseDownHit": 2394,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2390,
+          "mouseDownHit": 2394,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        }
+      ]
+    },
+    "popover-trigger-custom-enabled": {
+      "line": null,
+      "title": "<Popover.Trigger /> \u203a custom enabled trigger takes Tab and opens",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2408,
+          "mouseDownHit": 2408,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2408,
+          "mouseDownHit": 2408,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        }
+      ]
+    },
+    "popover-trigger-stock-disabled": {
+      "line": 48,
+      "title": "src/popover/trigger/PopoverTrigger.test.tsx \u203a <Popover.Trigger /> \u203a prop: disabled \u203a disables the popover",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2332,
+          "mouseDownHit": 2336,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2332,
+          "mouseDownHit": 2336,
+          "targetEnabled": false,
+          "tabFocus": "outside-target",
+          "reverseTabFocus": "outside-before",
+          "popupOpenAfterClick": false
+        }
+      ]
+    },
+    "popover-trigger-stock-enabled": {
+      "line": null,
+      "title": "<Popover.Trigger /> \u203a stock enabled trigger takes Tab and opens",
+      "profiles": [
+        {
+          "genericKeyEvents": false,
+          "triggerTag": 2350,
+          "mouseDownHit": 2350,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        },
+        {
+          "genericKeyEvents": true,
+          "triggerTag": 2350,
+          "mouseDownHit": 2350,
+          "targetEnabled": true,
+          "tabFocus": "trigger",
+          "reverseTabFocus": null,
+          "popupOpenAfterClick": true
+        }
+      ]
+    }
+  },
+  "stockAndGenericCompleteExchange": [58, 58],
+  "controls": {
+    "tabIndexOnly": {
+      "react": "90acfb8539e73b13d1554f7da50c4eb2eb99b8e76f6624043571a8d10859acea",
+      "passed": 8,
+      "observation": "Keeping accessibilityState.disabled set still excluded the trigger when the packed useButton stopped suppressing its tabIndex."
+    },
+    "unboundDisabledProps": {
+      "react": "f90ddc2b54025e05f9c4031e62777d3ebef204299c262cf03d40fc7ac898a7b8",
+      "passed": 4,
+      "failed": 4,
+      "observation": "All four disabled presses still left the popup closed. Forward Tab focused the trigger in all four disabled scenarios."
+    }
+  }
+}

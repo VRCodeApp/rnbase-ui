@@ -2651,15 +2651,25 @@ dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"][
 behaviorResiduals.push(
   ...["dialog", "popover"].flatMap((family) => {
     const part = family === "dialog" ? "Dialog" : "Popover";
-    return cases(
-      `<${part}.Trigger /> › prop: disabled`,
-      `disables the ${family}`,
-      "custom element",
-    ).map((title) => ({
+    const stock = family === "dialog" ? 35 : 48;
+    const custom = family === "dialog" ? 59 : 71;
+    const scope = family === "dialog" ? "dialog-non-modal" : "popover";
+    return [
+      { line: stock, host: "stock", name: `disables the ${family}` },
+      { line: custom, host: "custom", name: "custom element" },
+    ].map(({ line, host, name }) => ({
       file: `src/${family}/trigger/${part}Trigger.test.tsx`,
-      title,
+      line,
+      title: `<${part}.Trigger /> › prop: disabled › ${name}`,
       remaining:
-        "Native asserts the disabled accessibility state, focus eligibility, and absence of open requests after press. Hardware Tab traversal through the disabled host remains device-only.",
+        "The mounted API 35 Window skips the disabled trigger in both Tab directions after a primary mouse press. The enabled control receives focus and opens. Installed input delivery, UIKit traversal and literal HTML disabled attributes remain separate.",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "popup-initial-focus-window.native.test.tsx",
+        receipt: "android-focus-scope/disabled-popup-trigger-observations.json",
+        scene: `${scope}-trigger-${host}-disabled`,
+      },
     }));
   }),
   {

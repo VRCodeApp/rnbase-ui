@@ -32,6 +32,14 @@ With the repair, the focused open trigger tracks Escape through release and send
 
 Add `-PpopupFocusDefaultFlags=true` to the Gradle command below to run the default keyboard and focus configuration. The Activity enables RN pointer dispatch for mouse input in both runs.
 
+## Disabled Dialog and Popover triggers
+
+Dialog.Trigger lines 35 and 59 and Popover.Trigger lines 48 and 71 compare the stock trigger with a custom View. The API 35 Activity dispatches a primary mouse press and release at the trigger’s center. Android reports the target shown and disabled. Neither popup opens. From the preceding stock editor, Tab reaches the following editor and Shift+Tab returns to the first editor. Each corresponding enabled trigger receives Tab, takes the mouse hit at the same coordinates and opens its popup once. Both keyboard configurations passed these eight scenarios and all 50 earlier initial-focus scenarios. [Window observations and archive digests](disabled-popup-trigger-observations.json)
+
+The first packed control removed tab-index suppression in `useButton`. Android continued to skip the disabled Views. The second control exposed enabled button properties on the host while retaining the disabled press handlers. The four disabled clicks still left the popup closed, then Tab reached the trigger in each case and failed the original traversal check. The four enabled counterparts passed. The ordinary renderer separately checks the disabled state and custom-host props. Installed Android input and the HTML attribute assertions remain outside this replay. [Pinned Dialog cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/trigger/DialogTrigger.test.tsx#L35-L82) · [Pinned Popover cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/trigger/PopoverTrigger.test.tsx#L48-L93)
+
+Use `RNBASE_POPUP_INITIAL_FOCUS_FILTER='trigger-(stock|custom)'` with the exchange below to repeat the eight trigger scenarios.
+
 ## Reproduce
 
 Build and pack React and Utils as in the [isolated package staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `fixture` to the native-conformance directory, `app` to the staged consumer, and `exchange` to a new directory. Use the same React archive for the renderer and Gradle with the [API 35 JVM dependencies](README.md). Start the renderer while Gradle prepares the Activity.
