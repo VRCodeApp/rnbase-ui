@@ -1442,6 +1442,19 @@ const comboboxPopupInstantCases = [
   "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
 ].map((title) => `<Combobox.Popup /> › data-instant › ${title}`);
 
+const comboboxPopupInstantWindow = "combobox-popup-instant-window.native.test.tsx";
+const comboboxPopupInstantWindowCases = {
+  ...Object.fromEntries(
+    [231, 245, 298, 311, 341, 444, 456, 469].map((line, index) => [
+      line,
+      comboboxPopupInstantCases[index],
+    ]),
+  ),
+  326: "<Combobox.Popup /> › data-instant › is absent when a mouse press on an item closes the popup",
+  space: "Combobox trigger Space opens once with a keyboard instant on both hosts",
+  composing: "A composing Escape preserves the popup before an independent Escape dismisses it",
+};
+
 const comboboxRetainedFilterCases = [
   'clears the pending filter with the "input-clear" reason when reopening interrupts the close animation',
   "releases the frozen query when reopening during the close animation with the input outside the popup",
@@ -2707,6 +2720,19 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_POPUP_INSTANT_EXCHANGE && {
+    [comboboxPopupInstantWindow]: Object.fromEntries(
+      ["linked", "generic"].flatMap((profile) =>
+        Object.entries(comboboxPopupInstantWindowCases)
+          .filter(([id]) =>
+            new RegExp(process.env.RNBASE_COMBOBOX_POPUP_INSTANT_FILTER ?? ".").test(
+              `${profile}-${id}`,
+            ),
+          )
+          .map(([, title]) => [`${profile} › ${title}`, 1]),
+      ),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_EXCHANGE && {
     "combobox-closed-trigger-window.native.test.tsx": Object.fromEntries(
       ["1058-false", "1058-true", "1100", "reorder-three-matches", "read-only", "outside"]
@@ -3818,13 +3844,29 @@ behaviorResiduals.push(
   })),
   comboboxFilteredExitResidual,
 );
+const comboboxPopupInstantObservations = {
+  231: "Stock editor mouse input opens the popup; Escape unmounts it after a first closed state of dismiss.",
+  245: "The same native hosts stay shown with dismiss during a caller-owned Animated exit, then detach on completion.",
+  298: "Stock Enter on the focused outside trigger opens once with click on both native parts.",
+  311: "ArrowDown highlights Apple; stock editor Enter selects it once and unmounts the popup after a first closed state of click.",
+  341: "Escape unmounts the popup; an external stock mouse press reopens it on new hosts with the instant state cleared.",
+  444: "The accepting controlled parent keeps dismiss on the same hosts during the Animated exit.",
+  456: "A direct controlled prop close clears the opening click at the first ending render. A kept-mounted native host is then hidden.",
+  469: "Direct controlled reopening mid-exit clears dismiss, cancels Animated, and retains the same shown native hosts.",
+};
 behaviorResiduals.push(
-  ...comboboxPopupInstantCases.map((title) => ({
+  ...Object.entries(comboboxPopupInstantObservations).map(([line, observation]) => ({
     file: "src/combobox/popup/ComboboxPopup.test.tsx",
-    title,
-    remaining: /exit animation|controlled `open` prop/.test(title)
-      ? "The renderer verifies transition state using the public native popup lifecycle. CSS animation timing and physical hardware keys remain unverified."
-      : "The renderer delivers the keyboard event to the native host. Physical hardware delivery remains unverified.",
+    line: Number(line),
+    title: comboboxPopupInstantWindowCases[line],
+    remaining: `${observation} The API 35 exchange covers both key profiles. Literal DOM data attributes${["245", "444", "456", "469"].includes(line) ? " and CSS-owned exit timing" : ""}, installed Fabric delivery, and iOS remain outside the run.`,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: comboboxPopupInstantWindow,
+      receipt: "android-focus-scope/combobox-popup-instant.md",
+      scene: line,
+    },
   })),
 );
 behaviorResiduals.push(
@@ -4339,6 +4381,7 @@ module.exports = {
   behaviorCases,
   behaviorGaps,
   behaviorResiduals,
+  comboboxPopupInstantWindowCases,
   dedicatedCases,
   nativeContracts,
 };

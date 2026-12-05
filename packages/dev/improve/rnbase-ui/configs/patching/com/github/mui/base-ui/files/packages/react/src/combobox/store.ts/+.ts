@@ -9,7 +9,10 @@ export default definePatch({
     );
     after(
       from("../internals/itemEquality"),
-      "\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';\nimport { REASONS } from '../internals/reasons';",
+      `
+import { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';
+import { REASONS } from '../internals/reasons';
+import { nativePopupItemPressType } from '../utils/popups/interactions/nativePopupItemMetadata.native';`,
     );
     after(
       property("popupElementId"),
@@ -48,8 +51,11 @@ export default definePatch({
 
   protected prepareOpenChange(nextOpen: boolean, details: AriaCombobox.OpenChangeEventDetails) {
     const state = super.prepareOpenChange(nextOpen, details);
-    const keyboardPress = (details.reason === REASONS.triggerPress || details.reason === REASONS.itemPress) &&
-      isNativeKeyboardActivation(details.event);
+    const keyboardPress = details.reason === REASONS.triggerPress
+      ? isNativeKeyboardActivation(details.event)
+      : details.reason === REASONS.itemPress &&
+        // ReactEditText submit has no key in its native payload. Item activation records its origin.
+        (isNativeKeyboardActivation(details.event) || nativePopupItemPressType.get(details.event) === 'keyboard');
     return keyboardPress ? { ...state, instantType: 'click' as const } : state;
   }`,
     );

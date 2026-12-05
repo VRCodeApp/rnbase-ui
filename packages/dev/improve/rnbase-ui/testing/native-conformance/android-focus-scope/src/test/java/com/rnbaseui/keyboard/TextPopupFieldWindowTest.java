@@ -35,6 +35,7 @@ import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -252,6 +253,9 @@ public class TextPopupFieldWindowTest {
             if (!down) tapDown = 0;
           }
           case "key-down" -> {
+            if (request.optBoolean("freshKeyClock")) {
+              shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
+            }
             long time = SystemClock.uptimeMillis();
             pressed = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(request.getString("key")),
                 0, request.optInt("keyModifiers"), KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
@@ -340,11 +344,13 @@ public class TextPopupFieldWindowTest {
           result.put("focusIdentity", System.identityHashCode(focused));
         }
         if (inputKey != null) {
-          result.put("inputKey", new JSONObject().put("keyCode", inputKey.getKeyCode())
+          var keyInput = new JSONObject().put("keyCode", inputKey.getKeyCode())
               .put("action", inputKey.getAction()).put("metaState", inputKey.getMetaState())
               .put("source", inputKey.getSource())
               .put("capsLock", inputKey.isCapsLockOn()).put("shift", inputKey.isShiftPressed())
-              .put("ctrl", inputKey.isCtrlPressed()).put("unicode", inputKey.getUnicodeChar()));
+              .put("ctrl", inputKey.isCtrlPressed()).put("unicode", inputKey.getUnicodeChar());
+          if (request.optBoolean("freshKeyClock")) keyInput.put("downTime", inputKey.getDownTime());
+          result.put("inputKey", keyInput);
         }
         if (tapInput != null) result.put("tapInput", tapInput);
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
@@ -378,6 +384,20 @@ public class TextPopupFieldWindowTest {
             if (view != null && view.isAttachedToWindow() && view.isShown()) visible.put(view.getId());
           }
           result.put("visible", visible);
+        }
+        if (request.has("observeHosts")) {
+          var tags = request.getJSONArray("observeHosts");
+          var hosts = new JSONObject();
+          for (int hostIndex = 0; hostIndex < tags.length(); hostIndex++) {
+            int tag = tags.getInt(hostIndex);
+            View view = root.findViewById(tag);
+            if (view != null && view.isAttachedToWindow()) {
+              assertSame(packet + " observed object is the projected host", projection.mounted.get(tag), view);
+              hosts.put(String.valueOf(tag), new JSONObject().put("identity", System.identityHashCode(view))
+                  .put("shown", view.isShown()).put("alpha", view.getAlpha()));
+            }
+          }
+          result.put("observedHosts", hosts);
         }
         if (request.has("observe")) {
           int tag = request.getInt("observe");

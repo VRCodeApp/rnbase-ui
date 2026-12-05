@@ -840,6 +840,20 @@ export function useNativeChoiceKeyboard(targetRef: React.RefObject<HTMLElement |
     : { choiceScopeRef: undefined, activate: undefined };
 }
 
+// Add activation to a View's existing registration so arrows and typeahead keep one owner.
+export function useNativeViewButtonKeyboard(targetRef: React.RefObject<HTMLElement | null>, enabled: boolean): {
+  buttonScopeRef: HardwareScopeRef | undefined;
+  activate: ((event: React.KeyboardEvent) => void) | undefined;
+} {
+  const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const activate = React.useCallback((event: React.KeyboardEvent) => {
+    dispatchLinkedButtonActivation(scopeRef.current, nativeHardwareMenuTag(targetRef.current), event);
+  }, [targetRef]);
+  return buttonCommands && enabled
+    ? { buttonScopeRef: scopeRef, activate }
+    : { buttonScopeRef: undefined, activate: undefined };
+}
+
 export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLElement> & {
   filterTrigger?: boolean;
   imperativeFocus?: boolean;
@@ -858,14 +872,17 @@ export function NativeHardwareViewTarget({
   filterTrigger = false,
   excludeFromTab = false,
   choiceScopeRef,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined }) {
+  buttonScopeRef,
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
   const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
-  const scopeRef = choiceScopeRef ?? localScopeRef;
+  const scopeRef = choiceScopeRef ?? buttonScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
   const canFocusNonTabStop = focusNonTabStop && Platform.OS === "android" && scopeProps?.focusNonTabStop != null;
   const usesNativeFocus = imperativeFocus || canFocusNonTabStop;
-  const viewKeys = focusNonTabStop && !canFocusNonTabStop ? none : keys;
+  const viewKeys = focusNonTabStop && !canFocusNonTabStop
+    ? none
+    : buttonScopeRef ? [...keys, ...buttonActivationKeys] : keys;
   const target = targets[0];
   React.useLayoutEffect(() => {
     if (!hasNativeHardwareMenu) {
@@ -936,6 +953,7 @@ export function NativeHardwareViewTarget({
         menuTrigger
         focusNonTabStop={canFocusNonTabStop || undefined}
         choiceActivation={choiceScopeRef ? true : undefined}
+        buttonActivation={buttonScopeRef ? true : undefined}
         skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
         filterTrigger={(hasNativeFilterTrigger && filterTrigger) || undefined}
         keyBindings={viewKeys}

@@ -15,7 +15,7 @@ export default definePatch({
       `
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
-import { NativeHardwareViewTarget, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { NativeHardwareViewTarget, useNativeViewButtonKeyboard, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
@@ -114,6 +114,17 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
       "\n          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);",
     );
     replace(
+      "const { buttonRef, getButtonProps } = useButton({ native: nativeButton, disabled });",
+      `// A trigger beside an editor is outside the tab order. Android's stock View
+  // does not provide keyboard clicks once that focused host is non-focusable.
+  const keyboard = useNativeViewButtonKeyboard(triggerRef, !inputInsidePopup && !disabled);
+  const { buttonRef, getButtonProps } = useButton({
+    native: nativeButton,
+    disabled,
+    activateKeyboardClick: keyboard.activate,
+  });`,
+    );
+    replace(
       "return element;",
       `const keys: NativeHardwareKey[] = [];
   if (!disabled && !open) {
@@ -127,6 +138,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     <NativeHardwareViewTarget
       targetRef={triggerRef}
       menuFocus={inputInsidePopup && !disabled}
+      buttonScopeRef={keyboard.buttonScopeRef}
       keys={keys}
       onKeyDown={(element?.props as React.ComponentPropsWithoutRef<'button'> | undefined)?.onKeyDown}
     >

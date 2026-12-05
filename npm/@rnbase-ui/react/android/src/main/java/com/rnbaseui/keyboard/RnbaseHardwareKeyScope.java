@@ -316,7 +316,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void activateButton(int tag, String key, boolean alt, boolean ctrl, boolean meta, boolean shift) {
     View target = input;
-    boolean acceptsKey = (buttonActivation && bindings.contains(key))
+    boolean acceptsKey = (isButtonKey(key) && bindings.contains(key))
         || (choiceActivation && isChoiceKey(key));
     if (!acceptsKey || target == null || target.getId() != tag
         || registeredInput(target) != this || !target.isFocused() || !target.hasWindowFocus()) {
@@ -928,7 +928,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return owner.handleChoiceKey(event, focused, key);
     }
     // The stock Button down/up are sufficient. Only repeats need their metadata restored.
-    return owner.buttonActivation && key != null && owner.bindings.contains(key)
+    return owner.isButtonKey(key) && owner.bindings.contains(key)
         && event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() != 0 && !event.isCanceled()
         && event.isFromSource(InputDevice.SOURCE_KEYBOARD) && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0
         && owner.emitButtonKey(event, focused, key);
@@ -1241,7 +1241,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return false;
     }
     // Pre-IME scopes can consume a key before ReactRootView even sees it.
-    boolean capturedByRoot = buttonActivation && !preIme && ReactNativeFeatureFlags.enableKeyEvents()
+    boolean buttonKey = isButtonKey(key);
+    boolean capturedByRoot = buttonKey && !preIme && ReactNativeFeatureFlags.enableKeyEvents()
         && RnbaseViewKeyCapture.hasReactRoot(focused);
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) {
@@ -1250,7 +1251,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.remove(id);
       // Wait for Escape release so it cannot reach Android's modal-close handler
       // after React unmounts the inner owner in response to the same press.
-      if (buttonActivation && !event.isCanceled() && bindings.contains(key)) {
+      if (buttonKey && !event.isCanceled() && bindings.contains(key)) {
         if (!capturedByRoot) emitButtonKey(event, focused, key);
       } else if (escape && !event.isCanceled() && accepts(event, focused, key)) {
         if (toastDescendantEscape) {
@@ -1268,7 +1269,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return false;
     }
     if (!escape && !rootHandlesArrow && !capturedByRoot
-        && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
+        && !(buttonKey ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
       return false;
     }
     pressed.put(id, event.getDownTime());
@@ -1428,7 +1429,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean accepts(KeyEvent event, View focused, String key) {
-    if (buttonActivation) {
+    if (isButtonKey(key)) {
       return bindings.contains(key);
     }
     Set<String> menuKeys = focused instanceof EditText ? null : menuBindings.get(focused.getId());
@@ -1436,6 +1437,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.hasModifiers(KeyEvent.META_SHIFT_ON) && bindings.contains("Shift+" + key))
         || ((event.hasModifiers(KeyEvent.META_CTRL_ON) || event.hasModifiers(KeyEvent.META_META_ON))
             && bindings.contains("Mod+" + key));
+  }
+
+  private boolean isButtonKey(String key) {
+    return buttonActivation && ("Enter".equals(key) || " ".equals(key));
   }
 
   private boolean isComposingEscapePress(KeyEvent event, EditText editor, long id) {
