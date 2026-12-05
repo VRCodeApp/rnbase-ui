@@ -2,6 +2,7 @@ package com.rnbaseui.keyboard;
 
 import android.graphics.Rect;
 import android.os.Build;
+import android.text.TextUtils;
 import android.util.SparseLongArray;
 import android.view.InputDevice;
 import android.view.KeyEvent;
@@ -78,6 +79,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean sliderThumb;
   private boolean skipKeyboardTab;
   private View input;
+  private String comboboxActiveOption;
+  private String appliedComboboxOption;
+  private CharSequence previousInputStateDescription;
   private ViewTreeObserver inputObserver;
   private RnbaseButtonKeyCapture buttonKeyCapture;
   private String textInputMode;
@@ -104,6 +108,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setInputTag(int tag) {
     inputTag = tag;
+  }
+
+  void setComboboxActiveOption(String label) {
+    comboboxActiveOption = label;
   }
 
   void setCompositeEndpointTags(ReadableArray tags) {
@@ -448,7 +456,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       // ReactRootView dispatches its generic events before calling the focused child.
       return !ReactNativeFeatureFlags.enableKeyEvents();
     }
-    return menuTrigger || textInputMode != null || !bindings.isEmpty();
+    return menuTrigger || textInputMode != null || comboboxActiveOption != null || !bindings.isEmpty();
   }
 
   void attachInput() {
@@ -466,6 +474,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void updateInputMode() {
+    updateComboboxOption(comboboxActiveOption);
     if ("readonly".equals(textInputMode) && readOnlyText != null) {
       if (readOnlyInput == null) {
         readOnlyInput = new RnbaseReadOnlyInput((ReactEditText) input);
@@ -511,6 +520,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
+    updateComboboxOption(null);
     if (buttonKeyCapture != null) {
       buttonKeyCapture.detach();
       buttonKeyCapture = null;
@@ -530,6 +540,24 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       // no public getter to tell whether application code replaced it, so do not clear it.
     }
     input = null;
+  }
+
+  private void updateComboboxOption(String label) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R || !(input instanceof ReactEditText)) return;
+    CharSequence description = input.getStateDescription();
+    if (label != null) {
+      if (appliedComboboxOption == null || !TextUtils.equals(description, appliedComboboxOption)) {
+        previousInputStateDescription = description;
+      }
+      // Android exposes this on the editor node without replacing its name or editable text.
+      input.setStateDescription(label);
+    } else if (appliedComboboxOption != null) {
+      if (TextUtils.equals(description, appliedComboboxOption)) {
+        input.setStateDescription(previousInputStateDescription);
+      }
+      previousInputStateDescription = null;
+    }
+    appliedComboboxOption = label;
   }
 
   private static RnbaseHardwareKeyScope registeredInput(View view) {

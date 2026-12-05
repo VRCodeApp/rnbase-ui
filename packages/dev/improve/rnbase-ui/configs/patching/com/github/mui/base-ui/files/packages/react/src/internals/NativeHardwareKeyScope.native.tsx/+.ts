@@ -137,6 +137,7 @@ interface ScopeProps extends ViewProps {
   popupViewFocus?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
+  comboboxActiveOption?: string | undefined;
   navigationMenuTabBindings?: readonly NavigationMenuTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
@@ -176,6 +177,7 @@ const filterCommands = hasNativeFilterTrigger
 export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
+const hasNativeComboboxActiveOption = scopeProps?.comboboxActiveOption != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
 const hasNativePopupTab = scopeProps?.popupTabBindings != null;
@@ -367,6 +369,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   targetRef: React.RefObject<unknown>;
   onKeyDown?: React.KeyboardEventHandler<T> | undefined;
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
+  comboboxActiveOption?: string | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
 }
 
@@ -400,6 +403,7 @@ function LinkedInput<T extends Element>({
   targetRef,
   onKeyDown,
   textInput,
+  comboboxActiveOption,
   onOtpComposition,
   scope: Scope,
 }: NativeHardwareInputProps<T> & { scope: NonNullable<typeof HardwareScope> }) {
@@ -410,6 +414,7 @@ function LinkedInput<T extends Element>({
     textInputMode = textInput.disabled ? "disabled" : textInput.readOnly ? "readonly" : "editable";
   }
   const observeOtp = hasNativeOtpComposition && textInputMode === "editable" && !!onOtpComposition;
+  const activeOption = hasNativeComboboxActiveOption ? comboboxActiveOption : undefined;
 
   React.useLayoutEffect(() => {
     setTag(findNodeHandle(targetRef.current as React.Component | null));
@@ -444,10 +449,11 @@ function LinkedInput<T extends Element>({
   return (
     <>
       {children}
-      {tag != null && (textInputMode || (keys.length !== 0 && onKeyDown)) && (
+      {tag != null && (textInputMode || activeOption || (keys.length !== 0 && onKeyDown)) && (
         <Scope
           ref={scopeRef}
           inputTag={tag}
+          comboboxActiveOption={activeOption}
           textInputMode={textInputMode}
           readOnlyText={textInputMode === "readonly" ? textInput?.value : undefined}
           {...(observeOtp && {

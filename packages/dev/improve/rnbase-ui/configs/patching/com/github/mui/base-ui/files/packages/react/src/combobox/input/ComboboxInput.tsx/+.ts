@@ -212,7 +212,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     );
     after(
       find("const mounted = store.useState('mounted');"),
-      "\n  const grid = store.useState('grid');\n  const activeIndex = store.useState('activeIndex');",
+      "\n  const grid = store.useState('grid');\n  const activeIndex = store.useState('activeIndex');\n  const activeItemLabel = store.useState('activeItemLabel');",
     );
     const renderedInput = find("const renderedInput = $INPUT;");
     after(
@@ -261,6 +261,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         targetRef={store.context.inputRef}
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
+        comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
         {renderedInput}
       </NativeHardwareInput>

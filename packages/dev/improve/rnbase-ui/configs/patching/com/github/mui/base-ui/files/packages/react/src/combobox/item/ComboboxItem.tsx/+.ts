@@ -144,17 +144,21 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
       nativeComboboxItemActivation.delete(node);
     };
   }, [disabled, id, isRow, onClick, activationPress]);
+  const activeItemLabel = highlighted
+    ? (renderedItem.props['aria-label'] ?? renderedItem.props.accessibilityLabel ??
+        getNativeLabelText(renderedItem.props.children))
+    : undefined;
   useIsoLayoutEffect(() => {
     if (!highlighted || !id) {
       return undefined;
     }
-    store.set('activeItemId', id);
+    store.update({ activeItemId: id, activeItemLabel });
     return () => {
       if (store.state.activeItemId === id) {
-        store.set('activeItemId', undefined);
+        store.update({ activeItemId: undefined, activeItemLabel: undefined });
       }
     };
-  }, [highlighted, id, store]);`,
+  }, [activeItemLabel, highlighted, id, store]);`,
     );
     replace(
       "<ComboboxItemContext.Provider value={contextValue}>{element}</ComboboxItemContext.Provider>",

@@ -265,7 +265,7 @@ import { clearNativeComboboxOpeningDrag, hasNativeComboboxOpeningDrag, isNativeC
     );
     after(
       pair("listElement", "null"),
-      ",\n          listId: undefined,\n          activeItemId: undefined",
+      ",\n          listId: undefined,\n          activeItemId: undefined,\n          activeItemLabel: undefined",
     );
     after(pair("labelId", "undefined"), ",\n          nativeLabel: undefined");
     after(
