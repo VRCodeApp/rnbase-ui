@@ -61,7 +61,14 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
     if (geometryChanged) geometry.current = { height, content };
     const max = getMaxScrollOffset(content, height);
     const position = normalizeScrollOffset(offset, max);
-    store.update({ scrollUpArrowVisible: position > 0, scrollDownArrowVisible: position < max });
+    store.update({
+      scrollUpArrowVisible: position > 0,
+      scrollDownArrowVisible: position < max,
+      ...(part === "popup" && {
+        popupScrollOffset: Math.max(0, offset),
+        popupScrollRemaining: Math.max(0, max - offset),
+      }),
+    });
     applyScrollCorrection();
     if (geometryChanged && needsReveal.current) revealCurrentItem();
   });
@@ -179,9 +186,13 @@ export function useNativeSelectScroll(store: SelectStore, part: ViewportPart, en
   React.useLayoutEffect(() => {
     if (!mounted && !open) {
       reset();
-      if (enabled) store.update({ scrollUpArrowVisible: false, scrollDownArrowVisible: false });
+      if (enabled) store.update({
+        scrollUpArrowVisible: false,
+        scrollDownArrowVisible: false,
+        ...(part === "popup" && { popupScrollOffset: 0, popupScrollRemaining: 0 }),
+      });
     }
-  }, [enabled, mounted, open, reset, store]);
+  }, [enabled, mounted, open, part, reset, store]);
 
   React.useLayoutEffect(() => {
     if (!open) {

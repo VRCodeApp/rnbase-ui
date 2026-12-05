@@ -10,7 +10,7 @@ module.exports = {
     "/node_modules/",
     ...(process.env.RNBASE_SELECT_ARROW_GEOMETRY_EXCHANGE
       ? []
-      : ["/select-arrow-geometry-window\\.native\\.test\\.tsx$"]),
+      : ["/select-(arrow-geometry|aligned-growth)-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE
       ? []
       : ["/slider-focus-window\\.native\\.test\\.tsx$"]),

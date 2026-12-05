@@ -561,11 +561,20 @@ const behaviorResiduals = [
     [alignedHover],
     "Verifies measured native popup geometry and ScrollView commands at both edges, then checks that ArrowUp still reveals its focus target. Physical mouse movement, platform focus and browser geometry remain unverified.",
   ),
-  ...residual(
-    rootPath,
-    [alignedGrowth],
-    "The iOS Fabric replay measured popup growth, simultaneous early-row visibility and the final ScrollView offset after fixture-dispatched keys. Simulator HID moved the native editor's caret after a trigger focus request. The stock trigger did not receive ArrowDown or focus, and OS item focus remains unverified.",
-  ),
+  {
+    file: `src/${rootPath}`,
+    line: 7358,
+    title: alignedGrowth,
+    remaining:
+      "The mounted Android window dispatches the 25 ArrowDown presses through the packed Select scope, focuses each highlighted option, and measures the stock popup growing from 220 to 300 to 400 points. Items 0 and 9 are fully visible together, and offset 380 fully reveals Item 25. The iPhone relay matched the sizes and offset. Installed hardware delivery and OS item focus on iOS remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "select-aligned-growth-window.native.test.tsx",
+      receipt: "android-focus-scope/select-arrow-edges-and-aligned-growth-observations.json",
+      scene: "aligned-growth",
+    },
+  },
   ...residual(
     rootPath,
     [touchHighlight],

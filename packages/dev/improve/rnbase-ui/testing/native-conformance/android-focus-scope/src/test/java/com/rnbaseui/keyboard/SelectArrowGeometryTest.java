@@ -122,7 +122,9 @@ public class SelectArrowGeometryTest {
         for (View view : projection.mounted.values()) {
           var props = projection.previous.get(view.getId());
           String testId = props.optString("testID");
-          if (testId.equals("up") || testId.equals("down")) layoutArrow(view, testId, viewportHeight);
+          if ((testId.equals("up") || testId.equals("down")) && view.isAttachedToWindow()) {
+            layoutArrow(view, props);
+          }
         }
 
         var commands = request.getJSONArray("commands");
@@ -140,6 +142,7 @@ public class SelectArrowGeometryTest {
 
         var bounds = new JSONObject();
         var visible = new JSONObject();
+        var offsets = new JSONObject();
         var viewportClip = new Rect();
         assertTrue(viewport.getGlobalVisibleRect(viewportClip));
         for (View view : projection.mounted.values()) {
@@ -148,17 +151,19 @@ public class SelectArrowGeometryTest {
           view.getLocationInWindow(position);
           String tag = Integer.toString(view.getId());
           bounds.put(tag, rect(position[0], position[1], view.getWidth(), view.getHeight(), density));
+          if (view instanceof ReactScrollView scroller) offsets.put(tag, scroller.getScrollY());
           var clip = new Rect();
           if (view.isShown() && view.getGlobalVisibleRect(clip)) {
             // RN applies overflow clipping while drawing. Android's global rect can include offscreen rows.
-            boolean row = projection.previous.get(view.getId()).optString("testID").startsWith("item-");
-            if (row && !clip.intersect(viewportClip)) continue;
+            String testId = projection.previous.get(view.getId()).optString("testID");
+            if ((testId.startsWith("item-") || testId.equals("up") || testId.equals("down"))
+                && !clip.intersect(viewportClip)) continue;
             visible.put(tag, rect(clip.left, clip.top, clip.width(), clip.height(), density));
           }
         }
         assertTrue(activity.getWindow().getDecorView().hasWindowFocus());
         ToolbarFocusTest.write(exchange.resolve(prefix + "-result.json"), new JSONObject()
-            .put("bounds", bounds).put("visible", visible).put("events", layoutEvents)
+            .put("bounds", bounds).put("visible", visible).put("events", layoutEvents).put("offsets", offsets)
             .put("density", density).put("scrollers", scrollers).put("kind", viewport.getClass().getSimpleName())
             .put("viewportPx", viewport.getHeight()).put("contentPx", content.getHeight())
             .put("offsetPx", viewport.getScrollY()).put("receipts", receipts));
@@ -177,7 +182,7 @@ public class SelectArrowGeometryTest {
       left = px(40);
       top = px(75);
     } else if (id.equals("up") || id.equals("down")) {
-      layoutArrow(view, id, height);
+      // Arrow positioning depends on the mounted content parent's height.
       return;
     } else if (id.startsWith("item-")) {
       JSONArray row = rows.getJSONArray(Integer.parseInt(id.substring(5)));
@@ -201,13 +206,13 @@ public class SelectArrowGeometryTest {
     frame(view, left, top, width, viewHeight);
   }
 
-  private static void frame(View view, int left, int top, int width, int height) {
+  static void frame(View view, int left, int top, int width, int height) {
     view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
         View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
     view.layout(left, top, left + width, top + height);
   }
 
-  private static JSONObject layoutEvent(View view) throws Exception {
+  static JSONObject layoutEvent(View view) throws Exception {
     float density = PixelUtil.getDisplayMetricDensity();
     var layout = new JSONObject().put("x", view.getLeft() / density).put("y", view.getTop() / density)
         .put("width", view.getWidth() / density).put("height", view.getHeight() / density);
@@ -219,18 +224,19 @@ public class SelectArrowGeometryTest {
     return Math.round(PixelUtil.toPixelFromDIP(dp));
   }
 
-  private static void layoutArrow(View arrow, String direction, int viewportHeight) {
+  private static void layoutArrow(View arrow, JSONObject props) {
     boolean shown = arrow.getVisibility() == View.VISIBLE;
-    int top = direction.equals("up") ? 0 : viewportHeight - px(12);
+    int top = props.has("top") ? px(props.optDouble("top"))
+        : ((View) arrow.getParent()).getHeight() - px(12) - px(props.optDouble("bottom", 0));
     frame(arrow, 0, top, shown ? px(200) : 0, shown ? px(12) : 0);
   }
 
-  private static JSONArray rect(int x, int y, int width, int height, float density) throws Exception {
+  static JSONArray rect(int x, int y, int width, int height, float density) throws Exception {
     return new JSONArray().put(x / (double) density).put(y / (double) density)
         .put(width / (double) density).put(height / (double) density);
   }
 
-  private static void scroll(ReactScrollViewManager manager, ReactScrollView target, double x,
+  static void scroll(ReactScrollViewManager manager, ReactScrollView target, double x,
       double y, boolean animated, String origin, JSONArray receipts) throws Exception {
     int before = target.getScrollY();
     manager.receiveCommand(target, "scrollTo", JavaOnlyArray.of(x, y, animated));

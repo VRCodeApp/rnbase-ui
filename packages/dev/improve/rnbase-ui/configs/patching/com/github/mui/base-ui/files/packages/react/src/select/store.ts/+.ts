@@ -15,6 +15,8 @@ export default definePatch({
   popupNativeId: string | undefined;
   triggerId: string | undefined;
   nativeLabel: string | undefined;
+  popupScrollOffset: number;
+  popupScrollRemaining: number;
   typing: boolean;
   autoComplete: string | undefined`,
     );
@@ -28,6 +30,8 @@ export default definePatch({
       "popupNativeId",
       "triggerId",
       "nativeLabel",
+      "popupScrollOffset",
+      "popupScrollRemaining",
       "typing",
       "autoComplete",
       "itemToStringValue",

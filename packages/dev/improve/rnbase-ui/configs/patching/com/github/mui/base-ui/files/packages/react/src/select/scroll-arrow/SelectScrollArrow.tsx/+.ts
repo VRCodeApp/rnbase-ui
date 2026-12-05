@@ -20,6 +20,8 @@ import { useSelectRootContext } from "../root/SelectRootContext";
 
 import { useNativeAnimation, type NativeAnimation } from "../../internals/useNativeAnimation.native";
 
+import type { ScrollView } from "react-native";
+
 import { scrollNativeSelect } from "../utils/useNativeSelectScroll.native";
 
 import type { SelectScrollArrowProps, SelectScrollArrowState } from "./SelectScrollArrow.tsx";
@@ -70,6 +72,15 @@ const method = store.useState("openMethod");`,
           "const scrollArrowRef",
           `const hoverRun = React.useRef<object | null>(null);
 const lastMove = React.useRef<{ pointerId: number; x: number; y: number } | null>(null);
+const [element, setElement] = React.useState<HTMLElement | null>(null);
+const popup = store.useState("popupElement") as unknown as ScrollView | null;
+const list = store.useState("listElement");
+const popupInset = store.useState(isUp ? "popupScrollOffset" : "popupScrollRemaining");
+const scroller = popup?.getNativeScrollRef?.();
+// A direct popup child is positioned in the scrolling content's coordinates.
+const inset = !list && scroller != null && element?.parentElement?.parentElement === scroller
+  ? popupInset
+  : 0;
 
 const stop = React.useCallback(() => {
     hoverRun.current = null;
@@ -122,7 +133,7 @@ React.useLayoutEffect(() => stop, [stop, visible]);`,
           "return",
           `return useRenderElement("div", componentProps, {
     enabled: visible || ending || keepMounted === true,
-    ref: forwardedRef,
+    ref: [forwardedRef, setElement],
     state,
     stateAttributesMapping: transitionStatusMapping,
     props: [
@@ -131,7 +142,7 @@ React.useLayoutEffect(() => stop, [stop, visible]);`,
         hidden: !visible && !ending,
         pointerEvents: ending ? "none" : undefined,
         focusable: false,
-        style: { position: "absolute", [isUp ? "top" : "bottom"]: 0, zIndex: 1 },
+        style: { position: "absolute", [isUp ? "top" : "bottom"]: inset, zIndex: 1 },
         children: isUp ? "▲" : "▼",
         onClick() {
           void advance(() => true);

@@ -3586,10 +3586,6 @@ const selectScrollResiduals = {
     "The packed renderer checks all five exact CSS inputs. The stock Android scroller reaches all five target offsets with mounted row bounds and one command per case. At 3× density the two 598-by-440 cases round their initial offsets to 215/3 and 217/3 points, and the upper row starts at 215/3 instead of 71.5. The literal fractional CSS geometry remains renderer coverage.",
   "does not start auto-scrolling for a mouse move that did not move the pointer":
     "The renderer delivers the zero-movement sample and observes no command. Stock Android drops an unchanged hover coordinate before delivering pointer moves. Browser synthesis when content moves beneath the cursor remains open.",
-  "reflects scrollability on the %s arrow when the popup has no registered items":
-    "Both directions check visible state with reported content at offset 100. The mounted native replay still needs the item-less popup's own geometry and hover.",
-  "hides the arrow when an item-less popup is already scrolled to its edge":
-    "The renderer observes the absent visibility marker at offset 200. The mounted native replay still needs the item-less popup at the edge.",
   "ignores pointer interaction when the arrow has no scrollable popup":
     "The renderer verifies an inert handler when explicitly delivered to the hidden arrow. The hidden mounted arrow offers no native pointer target for that delivery.",
 };
@@ -3599,7 +3595,11 @@ for (const test of findAll(readSource(join(upstreamReact, "src", selectScrollPat
     title.endsWith("does not let continuous pointer movement postpone the scheduled scroll") ||
     title.endsWith("stops auto-scrolling once the pointer leaves the arrow") ||
     title.endsWith("snaps a sub-pixel offset to the exact top edge and then stops scrolling") ||
-    title.endsWith("scrolls the popup itself when no Select.List is rendered")
+    title.endsWith("scrolls the popup itself when no Select.List is rendered") ||
+    title.endsWith(
+      "reflects scrollability on the %s arrow when the popup has no registered items",
+    ) ||
+    title.endsWith("hides the arrow when an item-less popup is already scrolled to its edge")
   )
     continue;
   behaviorResiduals.push({

@@ -1,0 +1,711 @@
+{
+  "basis": "96908efb43c07ffa79e3db08de557378b0d5be8f",
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "scrollArrow": {
+      "path": "packages/react/src/select/scroll-arrow/SelectScrollArrow.test.tsx",
+      "sha256": "cbf64e28bc6ea7f51f06be7a62f4a02624be404a8040a18bbc5d5a46b188d3da",
+      "cases": {
+        "empty-popup-up": {
+          "line": 327,
+          "title": "reflects scrollability on the up arrow when the popup has no registered items"
+        },
+        "empty-popup-down": {
+          "line": 327,
+          "title": "reflects scrollability on the down arrow when the popup has no registered items"
+        },
+        "empty-popup-at-bottom": {
+          "line": 345,
+          "title": "hides the arrow when an item-less popup is already scrolled to its edge"
+        }
+      }
+    },
+    "root": {
+      "path": "packages/react/src/select/root/SelectRoot.test.tsx",
+      "sha256": "ffdd83f617e81f61fc0628a317dc068483310f76696e5350939bf305f77d5b4c",
+      "line": 7358,
+      "title": "keeps the highlighted item visible while keyboard navigation grows the popup"
+    }
+  },
+  "platform": {
+    "api": 35,
+    "reactNative": "0.88.1"
+  },
+  "archives": {
+    "baseline": {
+      "react": "f58fec57b1a1a930f10444641afd97f0a62da1961722da2406699fbc8792d149",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired": {
+      "react": "63602b0f44ec84fdce96fc1145e562ef1ccd203177204b8b8f28e1efd9182861",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "changedNativeRuntimeMembers": [
+    "dist/native/select/root/SelectRoot.native.js",
+    "dist/native/select/scroll-arrow/SelectScrollArrow.native.js",
+    "dist/native/select/store.native.js",
+    "dist/native/select/utils/useNativeSelectScroll.native.js"
+  ],
+  "counts": {
+    "baselineArrows": {
+      "passed": 15,
+      "failed": [
+        "empty-popup-up",
+        "empty-popup-down",
+        "registered-popup-rows",
+        "unregistered-popup-rows"
+      ]
+    },
+    "repairedArrows": 19,
+    "baselineKeyboard": 2,
+    "repairedKeyboard": 2,
+    "focusedPackedRenderer": 68
+  },
+  "preservedScenes": [
+    "matched-list",
+    "fractional-bottom-cap",
+    "row-bottom-before-cap",
+    "fractional-visible-bottom",
+    "row-bottom-outside-tolerance",
+    "trailing-content",
+    "fractional-visible-top",
+    "row-top-outside-tolerance",
+    "leading-content",
+    "top-snap",
+    "top-hidden-control",
+    "stock-popup"
+  ],
+  "arrows": {
+    "empty-popup-up": {
+      "baseline": {
+        "line": 327,
+        "title": "reflects scrollability on the up arrow when the popup has no registered items",
+        "direction": "up",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -25, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 363, 200, 12],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 100
+      },
+      "repaired": {
+        "line": 327,
+        "title": "reflects scrollability on the up arrow when the popup has no registered items",
+        "direction": "up",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 75, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 33,
+            "arrowBounds": [40, 75, 200, 12],
+            "commands": [[0, 33.33333333333333, false]]
+          },
+          {
+            "elapsedMs": 80,
+            "offsetPx": 0,
+            "arrowBounds": null,
+            "commands": [[0, 0, false]]
+          },
+          {
+            "elapsedMs": 480,
+            "offsetPx": 0,
+            "arrowBounds": null,
+            "commands": []
+          }
+        ]
+      }
+    },
+    "empty-popup-down": {
+      "baseline": {
+        "line": 327,
+        "title": "reflects scrollability on the down arrow when the popup has no registered items",
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -25, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 363, 200, 12],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 100
+      },
+      "repaired": {
+        "line": 327,
+        "title": "reflects scrollability on the down arrow when the popup has no registered items",
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 167,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": [[0, 166.66666666666669, false]]
+          },
+          {
+            "elapsedMs": 80,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": [[0, 200, false]]
+          },
+          {
+            "elapsedMs": 480,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          }
+        ]
+      }
+    },
+    "empty-popup-at-bottom": {
+      "baseline": {
+        "line": 345,
+        "title": "hides the arrow when an item-less popup is already scrolled to its edge",
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -125, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 263, 0, 0],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 200,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          },
+          {
+            "elapsedMs": 440,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          }
+        ]
+      },
+      "repaired": {
+        "line": 345,
+        "title": "hides the arrow when an item-less popup is already scrolled to its edge",
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 0, 0],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 200,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          },
+          {
+            "elapsedMs": 440,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          }
+        ]
+      }
+    },
+    "empty-popup-at-bottom-with-hit": {
+      "baseline": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -125, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 200,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 440,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          }
+        ]
+      },
+      "repaired": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 200,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 440,
+            "offsetPx": 200,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          }
+        ]
+      }
+    },
+    "unregistered-popup-rows": {
+      "baseline": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -25, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 363, 200, 12],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 100
+      },
+      "repaired": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 167,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": [[0, 166.66666666666669, false]]
+          }
+        ]
+      }
+    },
+    "registered-popup-rows": {
+      "baseline": {
+        "direction": "down",
+        "registeredItems": 10,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, -25, 200, 12],
+            "visibleBounds": null
+          },
+          "down": {
+            "bounds": [40, 363, 200, 12],
+            "visibleBounds": null
+          }
+        },
+        "mouseMovesOnTarget": [],
+        "initialOffsetPx": 100
+      },
+      "repaired": {
+        "direction": "down",
+        "registeredItems": 10,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "popup",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 120,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": [[0, 120, false]]
+          }
+        ]
+      }
+    },
+    "empty-explicit-list": {
+      "baseline": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "list",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 167,
+            "arrowBounds": [40, 263, 200, 12],
+            "commands": [[0, 166.66666666666669, false]]
+          },
+          {
+            "elapsedMs": 80,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": [[0, 200, false]]
+          },
+          {
+            "elapsedMs": 480,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "commands": []
+          }
+        ]
+      },
+      "repaired": {
+        "direction": "down",
+        "registeredItems": 0,
+        "density": 1,
+        "contentPx": 400,
+        "viewport": [40, 75, 200, 200],
+        "owner": "list",
+        "arrowsAtHover": {
+          "up": {
+            "bounds": [40, 75, 200, 12],
+            "visibleBounds": [40, 75, 200, 12]
+          },
+          "down": {
+            "bounds": [40, 263, 200, 12],
+            "visibleBounds": [40, 263, 200, 12]
+          }
+        },
+        "mouseMovesOnTarget": ["mouse"],
+        "initialOffsetPx": 100,
+        "ticks": [
+          {
+            "elapsedMs": 39,
+            "offsetPx": 100,
+            "arrowBounds": [40, 263, 200, 12],
+            "outerPopupOffsetPx": 0,
+            "commands": []
+          },
+          {
+            "elapsedMs": 40,
+            "offsetPx": 167,
+            "arrowBounds": [40, 263, 200, 12],
+            "outerPopupOffsetPx": 0,
+            "commands": [[0, 166.66666666666669, false]]
+          },
+          {
+            "elapsedMs": 80,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "outerPopupOffsetPx": 0,
+            "commands": [[0, 200, false]]
+          },
+          {
+            "elapsedMs": 480,
+            "offsetPx": 200,
+            "arrowBounds": null,
+            "outerPopupOffsetPx": 0,
+            "commands": []
+          }
+        ]
+      }
+    }
+  },
+  "keyboard": {
+    "archiveComparison": "identical checkpoints and scroll receipts",
+    "aligned-growth": {
+      "keyPresses": 25,
+      "keyReleases": 25,
+      "cap": 400,
+      "checkpoints": {
+        "1": {
+          "active": [[1, true]],
+          "positioner": [20, 500, 180, 220],
+          "popup": [20, 500, 180, 220],
+          "content": 900,
+          "offset": 0,
+          "item": [20, 530, 180, 30],
+          "visible": [20, 530, 180, 30],
+          "itemZero": [20, 500, 180, 30],
+          "visibleZero": [20, 500, 180, 30]
+        },
+        "9": {
+          "active": [[9, true]],
+          "positioner": [20, 420, 180, 300],
+          "popup": [20, 420, 180, 300],
+          "content": 900,
+          "offset": 0,
+          "item": [20, 690, 180, 30],
+          "visible": [20, 690, 180, 30],
+          "itemZero": [20, 420, 180, 30],
+          "visibleZero": [20, 420, 180, 30]
+        },
+        "25": {
+          "active": [[25, true]],
+          "positioner": [20, 320, 180, 400],
+          "popup": [20, 320, 180, 400],
+          "content": 900,
+          "offset": 380,
+          "item": [20, 690, 180, 30],
+          "visible": [20, 690, 180, 30],
+          "itemZero": [20, -60, 180, 30],
+          "visibleZero": null
+        }
+      },
+      "scrollOffsets": [20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350, 380]
+    },
+    "fixed-cap": {
+      "keyPresses": 25,
+      "keyReleases": 25,
+      "cap": 220,
+      "checkpoints": {
+        "1": {
+          "active": [[1, true]],
+          "positioner": [20, 500, 180, 220],
+          "popup": [20, 500, 180, 220],
+          "content": 900,
+          "offset": 0,
+          "item": [20, 530, 180, 30],
+          "visible": [20, 530, 180, 30],
+          "itemZero": [20, 500, 180, 30],
+          "visibleZero": [20, 500, 180, 30]
+        },
+        "9": {
+          "active": [[9, true]],
+          "positioner": [20, 500, 180, 220],
+          "popup": [20, 500, 180, 220],
+          "content": 900,
+          "offset": 80,
+          "item": [20, 690, 180, 30],
+          "visible": [20, 690, 180, 30],
+          "itemZero": [20, 420, 180, 30],
+          "visibleZero": null
+        },
+        "25": {
+          "active": [[25, true]],
+          "positioner": [20, 500, 180, 220],
+          "popup": [20, 500, 180, 220],
+          "content": 900,
+          "offset": 560,
+          "item": [20, 690, 180, 30],
+          "visible": [20, 690, 180, 30],
+          "itemZero": [20, -60, 180, 30],
+          "visibleZero": null
+        }
+      },
+      "scrollOffsets": [
+        20, 50, 80, 110, 140, 170, 200, 230, 260, 290, 320, 350, 380, 410, 440, 470, 500, 530, 560
+      ]
+    }
+  },
+  "iphone": {
+    "triggerKeysObservedAfterHid": [],
+    "popupOpenedAfterHid": false,
+    "relay": [
+      {
+        "item": 1,
+        "height": 220,
+        "offset": 0
+      },
+      {
+        "item": 9,
+        "height": 300,
+        "offset": 0
+      },
+      {
+        "item": 25,
+        "height": 400,
+        "offset": 380
+      }
+    ]
+  }
+}

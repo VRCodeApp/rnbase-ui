@@ -215,7 +215,7 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
     const initial = pair("highlightedItem", "undefined");
     after(
       initial,
-      ",\n          listId: undefined, popupNativeId: undefined, triggerId: undefined, nativeLabel: undefined",
+      ",\n          listId: undefined, popupNativeId: undefined, triggerId: undefined, nativeLabel: undefined, popupScrollOffset: 0, popupScrollRemaining: 0",
     );
     for (const call of ["mergedTriggerProps", "popupProps"]) {
       const declaration = find(`const ${call} = React.useMemo($FN, $DEPS);`);
