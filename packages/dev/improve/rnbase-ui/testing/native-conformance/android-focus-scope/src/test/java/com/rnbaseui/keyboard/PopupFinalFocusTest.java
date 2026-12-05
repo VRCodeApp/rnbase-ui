@@ -80,6 +80,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupInitialFocusExchange", true);
   }
 
+  @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
+    runExchange("rnbase.popoverTabExchange", false, true);
+  }
+
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
     runExchange("rnbase.selectFocusExchange", true);
   }
@@ -94,29 +98,35 @@ public class PopupFinalFocusTest {
   }
 
   private static void runExchange(String property, boolean stockFocus) throws Exception {
+    runExchange(property, stockFocus, false);
+  }
+
+  private static void runExchange(String property, boolean stockFocus, boolean defaultFlags) throws Exception {
     String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
-      @Override public boolean enableImperativeFocus() { return stockFocus; }
-      @Override public boolean enableImperativeEvents() { return true; }
-    });
+    if (!defaultFlags) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableKeyEvents() { return true; }
+        @Override public boolean enableImperativeFocus() { return stockFocus; }
+        @Override public boolean enableImperativeEvents() { return true; }
+      });
+    }
 
     JSONArray scenarios = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150)
         .getJSONArray("ids");
     ReactFeatureFlags.dispatchPointerEvents = true;
     try {
       for (int i = 0; i < scenarios.length(); i++) {
-        exchange(directory, scenarios.getString(i));
+        exchange(directory, scenarios.getString(i), defaultFlags);
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
   }
 
-  private static void exchange(Path directory, String id) throws Exception {
+  private static void exchange(Path directory, String id, boolean defaultFlags) throws Exception {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
@@ -134,7 +144,7 @@ public class PopupFinalFocusTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
-      var root = inputRoot(context);
+      var root = inputRoot(context, !defaultFlags);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -315,6 +325,10 @@ public class PopupFinalFocusTest {
   }
 
   static ReactRootView inputRoot(ThemedReactContext context) {
+    return inputRoot(context, true);
+  }
+
+  private static ReactRootView inputRoot(ThemedReactContext context, boolean genericKeys) {
     var events = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
     var root = new ReactRootView(context) {
       private final JSKeyDispatcher keys = new JSKeyDispatcher();
@@ -322,9 +336,11 @@ public class PopupFinalFocusTest {
       private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
 
       @Override public boolean dispatchKeyEvent(KeyEvent event) {
-        View focused = findFocus();
-        keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
-        keys.handleKeyEvent(event, events, 1);
+        if (genericKeys) {
+          View focused = findFocus();
+          keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
+          keys.handleKeyEvent(event, events, 1);
+        }
         return super.dispatchKeyEvent(event);
       }
 

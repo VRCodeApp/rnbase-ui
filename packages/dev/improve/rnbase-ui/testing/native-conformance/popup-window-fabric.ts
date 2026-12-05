@@ -39,6 +39,10 @@ jest.mock("react-native", () => {
     popoverTabBindings: "Array",
     retainedExitTabAnchor: "number",
     popupTabBindings: "Array",
+    ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE && {
+      comboboxTabBindings: "Array",
+      skipKeyboardTab: "boolean",
+    }),
   };
   const Scope = registry.get(scope, () => ({
     uiViewClassName: scope,

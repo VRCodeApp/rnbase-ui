@@ -3,8 +3,29 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, one, removeImports } = createComboboxesEdits(root, file);
+    const { edits, one, kind, after, from, replace, removeImports } = createComboboxesEdits(
+      root,
+      file,
+    );
     removeImports("@base-ui/utils/visuallyHidden");
+    after(
+      from("react"),
+      "\nimport { useNativeButtonKeyboard } from '../../internals/NativeHardwareKeyScope.native';",
+    );
+    replace(
+      "const mergedRef = useMergedRefs(forwardedRef, buttonRef);",
+      `const dismissRef = React.useRef<HTMLSpanElement>(null);
+    const { registration } = useNativeButtonKeyboard(dismissRef, false, true);
+    const mergedRef = useMergedRefs(forwardedRef, buttonRef, dismissRef);`,
+    );
+    const dismiss = kind(
+      "jsx_self_closing_element",
+      (node) => node.field("name")?.text() === "span",
+      "dismiss button",
+    );
+    const start = dismiss.range().start.index;
+    edits.push({ startPos: start, endPos: start, insertedText: "<>" });
+    after(dismiss, "{registration}</>");
     const style = one(
       root.findAll({
         rule: {

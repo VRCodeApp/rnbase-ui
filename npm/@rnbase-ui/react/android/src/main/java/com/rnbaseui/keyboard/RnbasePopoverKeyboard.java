@@ -6,10 +6,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.EditText;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /** Handles popup Tab boundaries and resolves controlled exits against committed host order. */
 final class RnbasePopoverKeyboard {
@@ -95,6 +97,65 @@ final class RnbasePopoverKeyboard {
     if (!Long.valueOf(event.getDownTime()).equals(pressed.get(device))) return false;
     if (event.getAction() == KeyEvent.ACTION_UP) pressed.remove(device);
     return true;
+  }
+
+  boolean handleEditorTab(KeyEvent event, ViewGroup host, View source,
+      RnbaseComboboxKeyboard comboboxes) {
+    if (event.getKeyCode() != KeyEvent.KEYCODE_TAB || !source.isFocused()
+        || !source.hasWindowFocus() || !source.isShown()
+        || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+        || event.getRepeatCount() != 0
+        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
+
+    Binding binding = findPopupBoundary(source, popupBoundaries, triggerBoundaries);
+    if (binding == null || binding.backwardOnly) return false;
+    View popup = host.findViewById(binding.popup);
+    View trigger = host.findViewById(binding.trigger);
+    if (!(popup instanceof ViewGroup group) || !popup.isShown() || !isEligible(trigger)) return false;
+
+    boolean backward = event.isShiftPressed();
+    if (source == trigger && backward) return false;
+    Predicate<View> inside = candidate -> candidate != popup && isTabStop(candidate);
+    ArrayList<View> focusable = new ArrayList<>();
+    group.addFocusables(focusable, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
+    focusable.removeIf(inside.negate());
+    if (focusable.stream().noneMatch(view -> view instanceof EditText)) return false;
+
+    // The portaled editors belong immediately after the trigger in the Tab order.
+    int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+    int edgeDirection = source == trigger || backward ? View.FOCUS_FORWARD : View.FOCUS_BACKWARD;
+    // Android 15 returns no relative search result when only one tabbable host exists.
+    View edge = focusable.size() == 1 ? focusable.get(0) : nextTabStop(group, null, edgeDirection, inside);
+    View target;
+    if (source == trigger) {
+      target = edge;
+    } else if (source == edge) {
+      target = backward ? trigger : nextTabStop(host, trigger, View.FOCUS_FORWARD,
+          candidate -> isTabStop(candidate) && !contains(trigger, candidate)
+              && !contains(popup, candidate) && !comboboxes.isPortaledFrom(host, group, candidate));
+    } else {
+      target = nextTabStop(group, source, direction, inside);
+    }
+    // Focus events keep dismissal, cancellation and final focus in the popup stores.
+    if (target == null || !RnbaseDialogKeyboard.requestFocus(target, false)) return false;
+    pressed.put(event.getDeviceId(), event.getDownTime());
+    return true;
+  }
+
+  private static boolean isTabStop(View view) {
+    return view.getId() > 0 && isEligible(view) && !RnbaseHardwareKeyScope.skipsKeyboardTab(view);
+  }
+
+  private static View nextTabStop(ViewGroup root, View from, int direction, Predicate<View> filter) {
+    FocusFinder finder = FocusFinder.getInstance();
+    Set<View> visited = new HashSet<>();
+    visited.add(from);
+    for (View next = finder.findNextFocus(root, from, direction);
+        next != null && visited.add(next);
+        next = finder.findNextFocus(root, next, direction)) {
+      if (next != root && filter.test(next)) return next;
+    }
+    return null;
   }
 
   boolean handleTab(KeyEvent event, View focused, Dispatch dispatch) {
@@ -197,18 +258,8 @@ final class RnbasePopoverKeyboard {
   }
 
   private static View outside(ViewGroup root, View trigger, View popup, boolean backward) {
-    FocusFinder finder = FocusFinder.getInstance();
-    int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
-    Set<View> visited = new HashSet<>();
-    visited.add(trigger);
-    for (View next = finder.findNextFocus(root, trigger, direction);
-        next != null && visited.add(next);
-        next = finder.findNextFocus(root, next, direction)) {
-      if (next != root && next.getId() > 0 && isEligible(next)
-          && !RnbaseHardwareKeyScope.skipsKeyboardTab(next)
-          && !contains(trigger, next) && !contains(popup, next)) return next;
-    }
-    return null;
+    return nextTabStop(root, trigger, backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD,
+        candidate -> isTabStop(candidate) && !contains(trigger, candidate) && !contains(popup, candidate));
   }
 
   static void moveFocus(View scope, int sourceTag, int triggerTag, int popupTag, boolean backward) {

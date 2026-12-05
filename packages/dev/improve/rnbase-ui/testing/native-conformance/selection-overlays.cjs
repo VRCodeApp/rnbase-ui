@@ -3307,13 +3307,16 @@ const popoverForwardTraversal = [
     popoverSeparatedFocus,
     "moves focus to the element following the trigger when tabbing forward from the open popup",
   ),
-  ...cases(popoverPrecedingFocus, popoverLeaveForward),
 ];
 const popoverReverseReentry = [
   ...cases(popoverAdjacentFocus, popoverReturnIntoPopup),
   ...cases(popoverSeparatedFocus, popoverReturnIntoPopup),
-  ...cases(popoverPrecedingFocus, popoverReturnIntoPopup),
 ];
+const popoverPrecedingTraversal = cases(
+  popoverPrecedingFocus,
+  popoverLeaveForward,
+  popoverReturnIntoPopup,
+);
 const popoverReverseExit = cases(
   popoverSeparatedFocus,
   "closes and moves focus before the trigger when tabbing backward from the focused trigger",
@@ -3354,6 +3357,7 @@ Object.assign(dedicatedCases[popoverRootFile], {
   [popoverTraversalFixture]: [
     ...popoverForwardTraversal,
     ...popoverReverseReentry,
+    ...popoverPrecedingTraversal,
     ...popoverReverseExit,
   ],
   "popover-subtree-focus.native.test.tsx": [
@@ -3404,13 +3408,19 @@ for (const { file, titles, remaining } of [
     file: popoverRootFile,
     titles: popoverForwardTraversal,
     remaining:
-      "All three arrangements leave delivered Tab unconsumed and close on focus accepted by the pinned following input. The nine exact Android forward captures across the retained packages reached the trigger and left the popup open. Physical selection of the following input remains open.",
+      "All three trigger arrangements reach the input immediately after the trigger in the mounted stock Android API 35 window and close without stealing focus. The installed Android transport, iOS traversal and DOM focus guards remain unverified.",
   },
   {
     file: popoverRootFile,
     titles: popoverReverseReentry,
     remaining:
-      "All three arrangements leave delivered Shift+Tab and Tab unconsumed, keep the same popup open when the trigger accepts focus, and accept focus again on the inside editor. The separated layout requests native Input focus in the renderer. The physical contained rows close on Shift+Tab to the trailing editor and then go to the trigger. Physical initial focus and the required reverse round trip remain open.",
+      "All three trigger arrangements initially focus the editor in the mounted stock Android API 35 window. Shift+Tab moves to the active trigger and the following Tab returns to the same editor without closing. The installed Android transport, iOS traversal and DOM focus guards remain unverified.",
+  },
+  {
+    file: popoverRootFile,
+    titles: popoverPrecedingTraversal,
+    remaining:
+      "The renderer verifies the following input for the forward exit and the trigger-to-editor round trip in all three arrangements. In the retained installed Android captures the portal-before-trigger layout chose the trigger on forward Tab and closed on Shift+Tab to the trailing editor. The exact layout has yet to be replayed with the new bridge.",
   },
   {
     file: popoverRootFile,
@@ -3482,13 +3492,13 @@ for (const { file, titles, remaining } of [
     file: popoverRootFile,
     titles: [popoverComboFocus[0]],
     remaining:
-      "All three trigger arrangements leave Tab unconsumed and keep both popups open on blur without a destination. Delivered focus on the specified outside input closes both layers. The Android replay records the physical destination and the remaining traversal mismatch separately.",
+      "All three trigger arrangements initially focus the Combobox editor in the mounted stock Android API 35 window. Tab moves to the input after the trigger, hides the kept-mounted Popover and removes the nested options. The installed Android transport, iOS traversal and browser guard behavior remain unverified.",
   },
   {
     file: popoverRootFile,
     titles: [popoverComboFocus[1]],
     remaining:
-      "All three arrangements leave Shift+Tab unconsumed and close only the Combobox when the original trigger accepts focus. The Android replay distinguishes actual reverse traversal from playback started with an explicit input tap. Automatic initial input focus and any unverified or mismatching physical order remain open.",
+      "All three trigger arrangements initially focus the Combobox editor in the mounted stock Android API 35 window. Shift+Tab focuses the original trigger and removes only the nested options. The installed Android transport, iOS traversal and browser guard behavior remain unverified.",
   },
   {
     file: popoverRootFile,

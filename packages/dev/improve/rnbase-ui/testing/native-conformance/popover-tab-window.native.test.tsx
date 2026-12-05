@@ -1,0 +1,354 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  createPopupWindowHarness,
+  projectPopupWindow,
+  takePopupFocusCommands,
+  type PopupWindowNode,
+} from "#popup-window-fabric";
+
+const fabric = createPopupWindowHarness({
+  getBoundingClientRect: () => [24, 48, 144, 48],
+  viewFocus: false,
+});
+const { TextInput, View } = require("react-native") as typeof import("react-native");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Combobox } =
+  require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+
+const arrangements = ["contained", "detached", "multiple"] as const;
+const originals = [1162, 1187, 1238, 1287, 1351, 1378] as const;
+const cases = [
+  ...originals.flatMap((line) =>
+    arrangements.map((arrangement) => ({ line, arrangement, control: "" })),
+  ),
+  ...["siblings", "veto-parent", "veto-child", "close-return"].map(
+    (control) =>
+      ({
+        line: control === "veto-parent" ? 1187 : control === "veto-child" ? 1238 : 1378,
+        arrangement: "contained",
+        control,
+      }) as const,
+  ),
+].map((entry) => ({ ...entry, id: entry.control || `${entry.line}-${entry.arrangement}` }));
+type Scenario = (typeof cases)[number];
+
+function Editor({ id }: { id: string }) {
+  return <TextInput testID={id} showSoftInputOnFocus={false} />;
+}
+
+function Fixture({
+  scenario,
+  onChange,
+}: {
+  scenario: Scenario;
+  onChange: (record: string) => void;
+}) {
+  const handle = React.useMemo(() => Popover.createHandle(), []);
+  const { arrangement, line, control } = scenario;
+  const nested = line === 1187 || line === 1238;
+  const hasFollowing = line === 1162 || line === 1187 || line === 1351 || line === 1378;
+  const triggers = (
+    <>
+      <Popover.Trigger testID="trigger" handle={arrangement !== "contained" ? handle : undefined}>
+        Toggle
+      </Popover.Trigger>
+      {hasFollowing && <Editor id="following" />}
+      {arrangement === "multiple" && (
+        <Popover.Trigger testID="trigger-2" handle={handle}>
+          Toggle another
+        </Popover.Trigger>
+      )}
+    </>
+  );
+  return (
+    <View testID="surface" collapsable={false}>
+      <PortalHost>
+        {!nested && <Editor id="before" />}
+        {arrangement !== "contained" && triggers}
+        <Popover.Root
+          defaultOpen
+          handle={arrangement !== "contained" ? handle : undefined}
+          onOpenChange={(open, details) => {
+            onChange(`popover:${open}:${details.reason}`);
+            if (!open && control === "veto-parent") details.cancel();
+          }}
+        >
+          {arrangement === "contained" && triggers}
+          <Popover.Portal keepMounted={nested}>
+            <Popover.Positioner>
+              <Popover.Popup testID="popup">
+                {nested ? (
+                  <Combobox.Root
+                    items={["a", "b"]}
+                    onOpenChange={(open, details) => {
+                      onChange(`combo:${open}:${details.reason}`);
+                      if (!open && control === "veto-child") details.cancel();
+                    }}
+                  >
+                    <Combobox.Input testID="editor" showSoftInputOnFocus={false} />
+                    <Combobox.Portal>
+                      <Combobox.Positioner>
+                        <Combobox.Popup testID="combo-popup">
+                          <Combobox.List testID="list">
+                            <Combobox.Item value="a" testID="a">
+                              a
+                            </Combobox.Item>
+                            <Combobox.Item value="b" testID="b">
+                              b
+                            </Combobox.Item>
+                          </Combobox.List>
+                        </Combobox.Popup>
+                      </Combobox.Positioner>
+                    </Combobox.Portal>
+                  </Combobox.Root>
+                ) : (
+                  <Editor id="editor" />
+                )}
+                {control === "siblings" && <Button testID="sibling">Sibling</Button>}
+                {control === "close-return" && <Popover.Close testID="close">Close</Popover.Close>}
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+        {!nested && <Editor id="trailing" />}
+      </PortalHost>
+    </View>
+  );
+}
+
+const exchange = process.env.RNBASE_POPOVER_TAB_EXCHANGE;
+const filter = new RegExp(process.env.RNBASE_POPOVER_TAB_FILTER ?? ".");
+const selected = cases.filter(({ id }) => filter.test(id));
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id);
+const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor"];
+
+function write(name: string, value: unknown) {
+  const file = join(exchange!, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+
+type Result = {
+  focus: number;
+  focusClass: string | null;
+  visibleTags: number[];
+  rejectedCommands: unknown[];
+  events: { tag: number; type: string; payload: { key?: string } }[];
+};
+
+type Checkpoint = {
+  label: string;
+  focus: string | number;
+  focusClass: string | null;
+  open: boolean;
+  combo: boolean;
+  items: string[];
+  activeItem: unknown;
+  triggerHidden: boolean;
+  popupHost: number | null;
+  shown: (string | number)[];
+  changes: string[];
+  rejected: unknown[];
+  events: [string | number, string, string | undefined][];
+};
+
+async function read(name: string): Promise<Result> {
+  const file = join(exchange!, name + ".json");
+  const deadline = Date.now() + 160_000;
+  while (!existsSync(file) && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+(exchange ? test : test.skip).each(selected)(
+  "$id",
+  async (scenario) => {
+    const { id, line, control } = scenario;
+    const focusChanges: string[] = [];
+    const frames = new Map<number, FrameRequestCallback>();
+    let frame = 0;
+    let index = 0;
+    let nodes = new Map<number, PopupWindowNode>();
+    const trace: Checkpoint[] = [];
+    jest.spyOn(globalThis, "requestAnimationFrame").mockImplementation((run) => {
+      frames.set(++frame, run);
+      return frame;
+    });
+    jest.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((id) => {
+      if (id != null) frames.delete(id);
+    });
+
+    async function packet(label: string, action?: string, target?: string, key?: string) {
+      const name = (tag: number) =>
+        nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+      const file = `${id}-${index++}`;
+      const previous = nodes;
+      nodes = new Map();
+      const tree = projectPopupWindow(find("surface")!, nodes, [
+        "comboboxTabBindings",
+        "skipKeyboardTab",
+        "accessibilityLabel",
+        "aria-activedescendant",
+      ]);
+      const commands = takePopupFocusCommands(fabric);
+      write(file + "-send", {
+        tree,
+        commands,
+        action,
+        key,
+        target: target && find(target)?.tag,
+        observeTags: observed.flatMap((part) => find(part)?.tag ?? []),
+      });
+      const result = await read(file + "-receive");
+      await fabric.dispatchBatch(
+        result.events.flatMap(({ tag, type, payload }) => {
+          const node = nodes.get(tag) ?? previous.get(tag);
+          return node ? [{ node, type, payload }] : [];
+        }),
+      );
+      const editorProps = find("editor")?.props as Record<string, unknown> | undefined;
+      const trigger = find("trigger")?.props as Record<string, unknown> | undefined;
+      const checkpoint: Checkpoint = {
+        label,
+        focus: name(result.focus),
+        focusClass: result.focusClass,
+        open: find("trigger")?.props?.accessibilityState?.expanded === true,
+        combo: Boolean(find("list")),
+        items: result.visibleTags.map(name).filter((part) => part === "a" || part === "b"),
+        activeItem: editorProps?.["aria-activedescendant"] ?? null,
+        triggerHidden: trigger?.importantForAccessibility === "no-hide-descendants",
+        popupHost: find("popup")?.tag ?? null,
+        shown: result.visibleTags.map(name),
+        changes: [...focusChanges],
+        rejected: result.rejectedCommands,
+        events: result.events.map(({ tag, type, payload }) => [name(tag), type, payload.key]),
+      };
+      trace.push(checkpoint);
+      return checkpoint;
+    }
+
+    async function settle(label: string) {
+      let checkpoint = await packet(label);
+      for (let tick = 1; tick <= 4; tick++) {
+        const callbacks = [...frames.values()];
+        frames.clear();
+        await React.act(async () => callbacks.forEach((run) => run(performance.now())));
+        checkpoint = await packet(`${label} frame ${tick}`);
+      }
+      return checkpoint;
+    }
+
+    async function press(key: string) {
+      const down = await packet(key + " down", "key-down", undefined, key);
+      const up = await packet(key + " up", "key-up");
+      return { down, up, settled: await settle(key) };
+    }
+
+    write(id + "-plan", { initialFocusReplay: true });
+    try {
+      await React.act(async () =>
+        fabric.renderer.render(
+          <Fixture scenario={scenario} onChange={(record) => focusChanges.push(record)} />,
+          surface,
+          null,
+          true,
+        ),
+      );
+      const initial = await settle("initial");
+      const nested = line === 1187 || line === 1238;
+      // These three original cases explicitly focus the editor before sending a key.
+      if ([1162, 1287, 1351].includes(line))
+        await packet("original explicit focus", "focus", "editor");
+      if (nested) {
+        await packet("editor mouse press", "mouse-down", "editor");
+        await packet("editor mouse release", "mouse-up", "editor");
+        const expanded = await settle("expanded");
+        expect(expanded).toMatchObject({
+          focus: "editor",
+          open: true,
+          combo: true,
+          items: ["a", "b"],
+          activeItem: null,
+          triggerHidden: false,
+        });
+      }
+      if (control === "close-return") {
+        await packet("close mouse press", "mouse-down", "close");
+        await packet("close mouse release", "mouse-up", "close");
+      }
+      const reverse = line === 1238 || line === 1287 || line === 1378;
+      const firstPress =
+        control === "close-return"
+          ? null
+          : await press(control === "siblings" ? "Tab" : reverse ? "Shift+Tab" : "Tab");
+      const first = firstPress?.settled ?? (await settle("closed"));
+      const roundTrip = !control && (line === 1287 || line === 1378) ? await press("Tab") : null;
+      const siblingReturn = control === "siblings" ? await press("Shift+Tab") : null;
+
+      expect(initial).toMatchObject({
+        focus: "editor",
+        focusClass: "ReactEditText",
+        open: true,
+        combo: false,
+      });
+      const focus =
+        control === "siblings"
+          ? "sibling"
+          : reverse || control === "close-return"
+            ? "trigger"
+            : "following";
+      const state = {
+        focus,
+        open: control === "close-return" ? false : reverse || control === "veto-parent",
+        combo: control === "veto-child",
+        items: control === "veto-child" ? ["a", "b"] : [],
+        activeItem: null,
+      };
+      expect(first).toMatchObject(state);
+      if (firstPress) {
+        expect(firstPress.down.focus).toBe(focus);
+        expect(firstPress.up.focus).toBe(focus);
+      }
+      if (nested && !control && line === 1187) {
+        expect(first.popupHost).toBe(initial.popupHost);
+        expect(first.shown).not.toContain("popup");
+      }
+      if (line === 1162 || line === 1351) expect(first.popupHost).toBeNull();
+      if (state.open) expect(first.popupHost).toBe(initial.popupHost);
+      for (const returning of [roundTrip, siblingReturn]) {
+        if (!returning) continue;
+        const state = { focus: "editor", open: true, popupHost: initial.popupHost, changes: [] };
+        expect(returning.down).toMatchObject(state);
+        expect(returning.up).toMatchObject(state);
+        expect(returning.settled).toMatchObject(state);
+      }
+      if (control === "veto-parent" || control === "veto-child")
+        expect(first.changes.filter((call) => call.endsWith(":focus-out"))).toContain(
+          control === "veto-parent" ? "popover:false:focus-out" : "combo:false:focus-out",
+        );
+      expect(trace.flatMap((step) => step.rejected)).toEqual([]);
+      expect(trace.flatMap((step) => step.events.map((event) => event[1]))).not.toContain(
+        "topKeyDown",
+      );
+    } finally {
+      write(`${id}-${index}-send`, { action: "done" });
+      write(id + "-summary", trace);
+    }
+  },
+  180_000,
+);

@@ -26,6 +26,15 @@ final class RnbaseComboboxKeyboard {
     bindings.put(input, popup);
   }
 
+  boolean isPortaledFrom(ViewGroup host, ViewGroup owner, View candidate) {
+    for (Map.Entry<Integer, Integer> binding : bindings.entrySet()) {
+      View popup = host.findViewById(binding.getValue());
+      if (popup instanceof ViewGroup group && inside(group, candidate)
+          && inside(owner, host.findViewById(binding.getKey()))) return true;
+    }
+    return false;
+  }
+
   void reset() {
     pressed.clear();
   }
@@ -100,6 +109,7 @@ final class RnbaseComboboxKeyboard {
     // owns their keyboard highlight. Other controls inside the popup still take Tab.
     Object role = view.getTag(com.facebook.react.R.id.role);
     return view != popup && role != Role.OPTION && role != Role.LIST
+        && !RnbaseHardwareKeyScope.skipsKeyboardTab(view)
         && view.isFocusable() && view.isEnabled() && view.isShown();
   }
 

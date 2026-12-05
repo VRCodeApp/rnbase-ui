@@ -35,6 +35,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_INITIAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-initial-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
+      ? []
+      : ["/popover-tab-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MENU_DIALOG_EXCHANGE
       ? []
       : ["/menu-dialog-window\\.native\\.test\\.tsx$"]),

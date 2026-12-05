@@ -689,6 +689,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     if (comboboxKeyboard.handleTab(event, this, focused)) return true;
     if (navigationMenuKeyboard.handleTab(event, this, focused)) return true;
+    if (popoverKeyboard.handleEditorTab(event, this, focused, comboboxKeyboard)) return true;
     return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy, destination) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
       data.putInt(legacy ? "popoverTabBinding" : "popupTabBinding", id);
