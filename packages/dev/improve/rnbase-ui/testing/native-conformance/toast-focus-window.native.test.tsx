@@ -26,9 +26,25 @@ const find = (id: string) => {
 
 type Key = "F6" | "Enter" | "Tab" | "Shift+Tab" | "Escape";
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
-type Android = { before: number; focus: number; events: NativeEvent[] };
+type Android = {
+  before: number;
+  focus: number;
+  events: NativeEvent[];
+  ancestors: number[];
+  delegated: [code: number, action: number, target: number][];
+  genericKeys: boolean;
+};
 const route = ["root-0", "close-0", "action-0", "root-1", "close-1", "action-1"];
-type Case = "viewport-199" | "viewport-219" | "reverse" | "veto" | "root-648";
+type Case =
+  | "viewport-199"
+  | "viewport-219"
+  | "reverse"
+  | "veto"
+  | "root-648"
+  | "root-737"
+  | "viewport-461-entry"
+  | "viewport-461-direct"
+  | "viewport-461-veto";
 const cases: Case[] = [];
 
 function write(name: string, data: unknown) {
@@ -72,8 +88,15 @@ function windowCase(
 
 async function mount(id: Case) {
   const indexKeys = id === "root-648";
+  const portaled = id === "root-737";
+  const multipleProviders = id.startsWith("viewport-461-");
+  const primary = Toast.createToastManager();
+  const secondary = Toast.createToastManager();
+  const portalKeys: [string, string][] = [];
+  const actionEscapes: number[] = [];
   const closed: number[] = [];
   const vetoes: number[] = [];
+  let vetoAction = false;
   let additions = 0;
   function Fixture() {
     const { add, toasts } = Toast.useToastManager();
@@ -96,14 +119,19 @@ async function mount(id: Case) {
     );
     return (
       <>
-        {indexKeys && origin}
+        {(indexKeys || multipleProviders) && origin}
         <Button testID="before">Before</Button>
         <Toast.Viewport
           testID="viewport"
+          render={id === "viewport-461-direct" ? <View focusable /> : undefined}
           style={({ expanded }) => ({ borderTopWidth: expanded ? 2 : 0 })}
           onKeyDown={(event) => {
             const native = event.nativeEvent as unknown as Record<string, unknown>;
-            if (id === "veto" && native.rnbaseToastKey && native.key === "Tab" && native.shiftKey) {
+            if (
+              native.rnbaseToastKey &&
+              ((id === "veto" && native.key === "Tab" && native.shiftKey) ||
+                (id === "viewport-461-veto" && native.key === "F6"))
+            ) {
               vetoes.push(Number(native.target));
               event.preventDefault();
             }
@@ -121,19 +149,59 @@ async function mount(id: Case) {
               })}
             >
               <Toast.Title />
-              {!indexKeys && (
+              {portaled ? (
                 <>
-                  <Toast.Description />
-                  <Toast.Close testID={`close-${index}`} accessibilityLabel="Close" />
-                  <Toast.Action testID={`action-${index}`} />
+                  <Toast.Action
+                    testID="action-0"
+                    onKeyDown={(event) => {
+                      const key = event.nativeEvent as unknown as { key: string; target: number };
+                      if (key.key === "Escape") {
+                        actionEscapes.push(key.target);
+                        if (vetoAction) event.preventDefault();
+                      }
+                    }}
+                  />
+                  <Toast.Portal testID="portal">
+                    <Button
+                      testID="portaled"
+                      onKeyDown={(event) => portalKeys.push(["down", event.nativeEvent.key])}
+                      onKeyUp={(event) => portalKeys.push(["up", event.nativeEvent.key])}
+                    >
+                      Portaled
+                    </Button>
+                  </Toast.Portal>
                 </>
+              ) : (
+                !indexKeys && (
+                  <>
+                    <Toast.Description />
+                    <Toast.Close testID={`close-${index}`} accessibilityLabel="Close" />
+                    <Toast.Action testID={`action-${index}`} />
+                  </>
+                )
               )}
             </Toast.Root>
           ))}
         </Toast.Viewport>
         <Button testID="after">After</Button>
-        {!indexKeys && origin}
+        {!indexKeys && !multipleProviders && origin}
       </>
+    );
+  }
+
+  function OtherViewport() {
+    const { toasts } = Toast.useToastManager();
+    return (
+      <Toast.Viewport
+        testID="other-viewport"
+        style={({ expanded }) => ({ borderTopWidth: expanded ? 2 : 0 })}
+      >
+        {toasts.map((toast) => (
+          <Toast.Root key={toast.id} toast={toast} testID="other-root">
+            <Toast.Title />
+          </Toast.Root>
+        ))}
+      </Toast.Viewport>
     );
   }
 
@@ -141,9 +209,14 @@ async function mount(id: Case) {
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
-          <Toast.Provider timeout={0}>
+          <Toast.Provider timeout={0} toastManager={primary}>
             <Fixture />
           </Toast.Provider>
+          {multipleProviders && (
+            <Toast.Provider timeout={0} toastManager={secondary}>
+              <OtherViewport />
+            </Toast.Provider>
+          )}
         </PortalHost>
       </View>,
       surface,
@@ -154,11 +227,13 @@ async function mount(id: Case) {
 
   let step = 0;
   const evidence: unknown[] = [];
+  const applied: ReturnType<typeof takePopupFocusCommands> = [];
   async function packet(action: string, extra: { key?: Key; target?: number } = {}) {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
     const tree = projectPopupWindow(find("surface"), nodes);
     const commands = takePopupFocusCommands(fabric);
+    applied.push(...commands);
     write(prefix + "-send", { action, ...extra, commands, tree });
     let reply!: Android;
     await React.act(async () => {
@@ -175,12 +250,18 @@ async function mount(id: Case) {
   }
 
   const tag = (name: string) => find(name).tag;
-  const expanded = () => find("viewport").props?.borderTopWidth === 2;
+  const expanded = (provider = "viewport") => find(provider).props?.borderTopWidth === 2;
   const settle = async () => {
     await packet("settle");
     return packet("settle");
   };
+  async function focus(name: string) {
+    const ready = await packet("focus", { target: tag(name) });
+    expect(ready.focus).toBe(tag(name));
+    return ready;
+  }
   async function press(key: Key, from: string, to: string, scoped = false) {
+    const start = applied.length;
     const source = tag(from);
     const down = await packet("down", { key });
     const up = await packet("up");
@@ -210,6 +291,7 @@ async function mount(id: Case) {
         expect([down.focus, up.focus]).toEqual([tag(to), tag(to)]);
       }
     }
+    return { down, up, settled, commands: applied.slice(start) };
   }
 
   return {
@@ -217,11 +299,23 @@ async function mount(id: Case) {
     press,
     closed,
     vetoes,
+    portalKeys,
+    actionEscapes,
+    setActionVeto(value: boolean) {
+      vetoAction = value;
+    },
     expanded,
+    focus,
+    async addSecond() {
+      await React.act(async () => {
+        secondary.add({ id: "other", title: "Other" });
+      });
+      await settle();
+      expect(find("other-root")).toBeDefined();
+    },
     async add() {
       if (!additions) {
-        const ready = await packet("focus", { target: tag("origin") });
-        expect(ready.focus).toBe(tag("origin"));
+        await focus("origin");
       }
       const count = additions;
       await press("Enter", "origin", "origin");
@@ -234,7 +328,7 @@ async function mount(id: Case) {
     },
     finish() {
       write(`${id}-${step}-send`, { action: "done" });
-      write(`${id}-summary`, { id, evidence, closed, vetoes });
+      write(`${id}-summary`, { id, evidence, closed, vetoes, portalKeys, actionEscapes });
     },
   };
 }
@@ -263,6 +357,50 @@ describe("<Toast.Viewport />", () => {
       }
       await scene.press("Tab", "action-1", "origin", true);
       expect(scene.expanded()).toBe(false);
+    },
+  );
+
+  windowCase(
+    "viewport-461-entry",
+    "handles F6 in the focused viewport with an F6 origin before other providers",
+    async (scene) => {
+      await scene.add();
+      await scene.addSecond();
+      await scene.press("F6", "origin", "viewport", true);
+      expect(scene.expanded()).toBe(true);
+      expect(scene.expanded("other-viewport")).toBe(false);
+      const returned = await scene.press("F6", "viewport", "origin", true);
+      expect([...returned.down.delegated, ...returned.up.delegated]).toEqual([]);
+      expect(returned.commands).toEqual([
+        expect.objectContaining({
+          name: "applyToastShortcut",
+          args: [scene.tag("viewport"), "F6", false],
+        }),
+      ]);
+      expect(scene.expanded()).toBe(false);
+      expect(scene.expanded("other-viewport")).toBe(false);
+    },
+  );
+
+  windowCase(
+    "viewport-461-direct",
+    "handles F6 in the focused viewport without an F6 origin before other providers",
+    async (scene) => {
+      await scene.addSecond();
+      await scene.add();
+      await scene.focus("viewport");
+      const delegated = await scene.press("F6", "viewport", "viewport");
+      expect([...delegated.down.delegated, ...delegated.up.delegated]).toEqual([
+        [136, 0, scene.tag("viewport")],
+        [136, 1, scene.tag("viewport")],
+      ]);
+      expect(delegated.commands).toEqual([]);
+      expect(scene.expanded()).toBe(true);
+      expect(scene.expanded("other-viewport")).toBe(false);
+      await scene.focus("origin");
+      await scene.press("F6", "origin", "other-viewport", true);
+      expect(scene.expanded()).toBe(false);
+      expect(scene.expanded("other-viewport")).toBe(true);
     },
   );
 });
@@ -297,6 +435,22 @@ describe("native Toast window focus", () => {
       expect(scene.expanded()).toBe(true);
     },
   );
+
+  windowCase(
+    "viewport-461-veto",
+    "keeps the visited provider focused when F6 return is vetoed",
+    async (scene) => {
+      await scene.add();
+      await scene.addSecond();
+      await scene.press("F6", "origin", "viewport", true);
+      const vetoed = await scene.press("F6", "viewport", "viewport", true);
+      expect(vetoed.commands).toEqual([]);
+      expect([...vetoed.down.delegated, ...vetoed.up.delegated]).toEqual([]);
+      expect(scene.vetoes).toEqual([scene.tag("viewport")]);
+      expect(scene.expanded()).toBe(true);
+      expect(scene.expanded("other-viewport")).toBe(false);
+    },
+  );
 });
 
 describe("<Toast.Root />", () => {
@@ -323,4 +477,44 @@ describe("<Toast.Root />", () => {
       expect(scene.expanded()).toBe(true);
     },
   );
+
+  windowCase("root-737", "ignores Escape when focus is in portaled content", async (scene) => {
+    await scene.add();
+    const portaled = scene.tag("portaled");
+    const focused = await scene.focus("portaled");
+    expect(focused.ancestors).toContain(scene.tag("portal"));
+    expect(focused.ancestors).not.toContain(scene.tag("root-0"));
+    expect(focused.ancestors).not.toContain(scene.tag("viewport"));
+    const escape = await scene.press("Escape", "portaled", "portaled");
+    expect([escape.down.focus, escape.up.focus]).toEqual([portaled, portaled]);
+    expect([...escape.down.delegated, ...escape.up.delegated]).toEqual([
+      [111, 0, portaled],
+      [111, 1, portaled],
+    ]);
+    expect(escape.commands).toEqual([]);
+    expect(scene.closed).toEqual([]);
+    expect(scene.tag("portaled")).toBe(portaled);
+    expect(scene.portalKeys).toEqual(
+      escape.down.genericKeys
+        ? [
+            ["down", "Escape"],
+            ["up", "Escape"],
+          ]
+        : [],
+    );
+
+    await scene.focus("origin");
+    await scene.enter();
+    await scene.press("Tab", "root-0", "action-0");
+    const action = scene.tag("action-0");
+    scene.setActionVeto(true);
+    const vetoed = await scene.press("Escape", "action-0", "action-0");
+    expect(vetoed.commands).toEqual([]);
+    expect(scene.actionEscapes).toEqual([action]);
+    expect(scene.closed).toEqual([]);
+    scene.setActionVeto(false);
+    await scene.press("Escape", "action-0", "origin");
+    expect(scene.actionEscapes).toEqual([action, action]);
+    expect(scene.closed).toEqual([1]);
+  });
 });

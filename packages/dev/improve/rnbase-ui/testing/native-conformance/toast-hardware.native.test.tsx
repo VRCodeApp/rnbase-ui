@@ -92,7 +92,7 @@ async function renderStack(onKeyDown?: KeyDown) {
   const scope = scopes().find((item) => item.props.inputTag === frontTag);
   expect(frontTag).not.toBeNull();
   expect(nextTag).not.toBe(frontTag);
-  expect(scope).toHaveProp("keyBindings", ["Escape"]);
+  expect(scope).toHaveProp("keyBindings", ["Escape", "ToastDescendantEscape"]);
   async function sendEscape(focusedTag = frontTag) {
     const event = {
       nativeEvent: { key: "Escape", focusedTag },

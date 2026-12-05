@@ -717,6 +717,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.getAction() != KeyEvent.ACTION_UP && RnbaseFilterKeyboard.key(event) == null))) {
       return false;
     }
+    boolean toastDescendantEscape = event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
+        && !ReactNativeFeatureFlags.enableKeyEvents();
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
       if (parent instanceof RnbaseHardwareKeyScope) {
         RnbaseHardwareKeyScope scope = (RnbaseHardwareKeyScope) parent;
@@ -734,6 +736,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         }
         if (typeaheadKey ? scope.handleTypeaheadKey(event, focused)
             : scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
+          return true;
+        }
+      }
+      // Use the mounted ancestry, so a control rendered into a portal keeps Escape.
+      // Inner keyboard scopes get the first chance to handle the press.
+      if (toastDescendantEscape) {
+        RnbaseHardwareKeyScope toast = registeredInput((View) parent);
+        if (toast != null && toast.bindings.contains("ToastDescendantEscape")
+            && toast.handle(event, focused, preIme, true)) {
           return true;
         }
       }
@@ -765,6 +776,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean handle(KeyEvent event, View focused, boolean preIme) {
+    return handle(event, focused, preIme, false);
+  }
+
+  private boolean handle(KeyEvent event, View focused, boolean preIme, boolean toastDescendantEscape) {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
       return false;
     }
@@ -851,7 +866,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (buttonActivation && !event.isCanceled() && bindings.contains(key)) {
         if (!capturedByRoot) emitButtonKey(event, focused, key);
       } else if (escape && !event.isCanceled() && accepts(event, focused, key)) {
-        emit(event, focused, key);
+        if (toastDescendantEscape) {
+          // Dispatch from the descendant so its own handler can veto before the Toast.
+          WritableMap data = viewKeyPayload(event, focused, key);
+          data.putBoolean("rnbaseToastEscape", true);
+          emitOnView(focused, "topKeyDown", data);
+        } else {
+          emit(event, focused, key);
+        }
       }
       return true;
     }

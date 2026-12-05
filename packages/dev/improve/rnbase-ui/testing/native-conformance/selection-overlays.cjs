@@ -31,7 +31,16 @@ const { behaviorGaps } = require("#overlay-gaps");
 const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 const navigationFocusObservations = require("#navigation-focus-observations");
-const toastFocusObservations = require("#toast-focus-observations");
+const toastFocusRecordings = [
+  {
+    receipt: "android-focus-scope/toast-focus-observations.json",
+    recording: require("#toast-focus-observations"),
+  },
+  {
+    receipt: "android-focus-scope/toast-focus-followup-observations.json",
+    recording: require("#toast-focus-followup-observations"),
+  },
+];
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
 
@@ -1350,7 +1359,6 @@ const dedicatedCases = {
     "toast-public-contracts.native.test.tsx": cases(
       "<Toast.Root />",
       "closes when pressing escape",
-      "ignores Escape when focus is in portaled content",
       "sets the vertical offset CSS variable",
     ),
   },
@@ -2029,8 +2037,6 @@ behaviorResiduals.push(
   ...Object.entries({
     "closes when pressing escape":
       "Verifies dismissal for a delivered Escape. A companion renderer test verifies the Android bridge binds Escape to the exact toast host and requests native focus on the next active toast. Physical Escape, F6 entry, and Tab traversal remain unverified.",
-    "ignores Escape when focus is in portaled content":
-      "Dispatches Escape to the real portaled child and the original toast separately. The physical focus transfer and Escape delivery remain device assertions.",
   }).map(([title, remaining]) => ({
     file: "src/toast/root/ToastRoot.test.tsx",
     title: `<Toast.Root /> › ${title}`,
@@ -2805,8 +2811,6 @@ const scopedToastCases = {
     "The empty Android providers leave the stock TextInput focused after F6. The renderer verifies inactive bindings and no command for an unscoped key. A browser key event's dispatchEvent return value has no native equivalent.",
   "returns focus to the page on $name after F6 with two providers":
     "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
-  "handles F6 in the focused viewport $name before other providers":
-    "With an F6 origin the renderer sends one restore command. Without an origin the renderer delegates and keeps the focused viewport expanded. Mounted Android controls exercise both key phases with a second provider. Physical Android evidence covers the F6 entry. Ordinary device focus and browser dispatch remain open.",
   "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
   "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
@@ -2836,31 +2840,35 @@ nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
 
-for (const {
-  file,
-  line,
-  title,
-  scene,
-  rendererFile,
-  remaining,
-} of toastFocusObservations.declarations) {
-  if (!toastFocusObservations.observations[scene]?.keyPhases.length) {
-    throw new Error(`Missing Android Toast focus observations for ${file}:${line}`);
-  }
-  dedicatedCases[file.slice(4)][rendererFile].push(title);
-  behaviorResiduals.push({
+for (const { receipt, recording } of toastFocusRecordings) {
+  for (const {
     file,
     line,
     title,
+    scene,
+    variants,
+    rendererFile,
     remaining,
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "toast-focus-window.native.test.tsx",
-      receipt: "android-focus-scope/toast-focus-observations.json",
-      scene,
-    },
-  });
+  } of recording.declarations) {
+    const scenes = variants?.map((variant) => variant.scene) ?? [scene];
+    if (!scenes.length || scenes.some((id) => !recording.observations[id]?.keyPhases.length)) {
+      throw new Error(`Missing Android Toast focus observations for ${file}:${line}`);
+    }
+    dedicatedCases[file.slice(4)][rendererFile].push(title);
+    behaviorResiduals.push({
+      file,
+      line,
+      title,
+      remaining,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "toast-focus-window.native.test.tsx",
+        receipt,
+        ...(variants ? { variants } : { scene }),
+      },
+    });
+  }
 }
 
 behaviorResiduals.push({

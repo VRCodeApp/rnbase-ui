@@ -1,0 +1,141 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/toast/root/ToastRoot.test.tsx": "eac783106444f48b3d36ceffe8621234834532b1",
+      "src/toast/viewport/ToastViewport.test.tsx": "0d86248c30fd7dc186bdc832f91e6b9dfbc2291f"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "baseSource": "7a704bd903a9fec4c1dbddd5acfc0bd3e7e1ec15",
+    "pristineReact": "dd5ffb07628d7f1f99496e6060010c4bcc559fbe305d56bceba7c852afab8d74",
+    "repairedReact": "4a513c488d0a96d6bef3354052f69d94d21162e1a1c3994559bd35b3a7f10485",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "changedFiles": [
+      "android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java",
+      "dist/internals/NativeHardwareKeyScope.native.tsx",
+      "dist/native/toast/root/ToastRoot.native.js",
+      "dist/toast/root/ToastRoot.native.tsx",
+      "dist/types/native/internals/NativeHardwareKeyScope.native.d.ts"
+    ]
+  },
+  "declarations": [
+    {
+      "file": "src/toast/root/ToastRoot.test.tsx",
+      "line": 737,
+      "title": "<Toast.Root /> › ignores Escape when focus is in portaled content",
+      "rendererFile": "toast-public-contracts.native.test.tsx",
+      "scene": "root-737",
+      "remaining": "A stock Android button mounted in the public Toast.Portal outlet keeps the same focus through both Escape phases and the toast stays open. The inline Action vetoes Escape and then allows exactly one dismissal. React DOM portal bubbling and current installed Fabric and iOS delivery remain outside this replay."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 461,
+      "title": "<Toast.Viewport /> › handles F6 in the focused viewport $name before other providers",
+      "rendererFile": "toast-scoped-keyboard.native.test.tsx",
+      "variants": [
+        {
+          "name": "with an F6 origin",
+          "scene": "viewport-461-entry"
+        },
+        {
+          "name": "without an F6 origin",
+          "scene": "viewport-461-direct"
+        }
+      ],
+      "remaining": "With two active providers, F6 from the visited viewport restores the exact Add button. From a directly focused viewport, both F6 phases reach the Activity and focus remains on that viewport even though the other provider has activation priority. The browser dispatchEvent return value and current installed Fabric and iOS delivery remain outside this replay."
+    }
+  ],
+  "keyPhaseColumns": ["key", "beforeDown", "afterDown", "afterUp", "afterCommands"],
+  "delegatedColumns": ["androidKeyCode", "action", "focusedTag"],
+  "observations": {
+    "root-737": {
+      "keyPhases": [
+        ["Escape", 512, 512, 512, 512],
+        ["F6", 484, 484, 484, 472],
+        ["Tab", 472, 472, 472, 504],
+        ["Tab", 504, 502, 502, 502],
+        ["Escape", 502, 502, 502, 502],
+        ["Escape", 502, 502, 502, 484]
+      ],
+      "delegated": [
+        [111, 0, 512],
+        [111, 1, 512],
+        [61, 0, 504],
+        [61, 1, 502]
+      ],
+      "genericKeyPhases": [
+        ["Escape", 512, 512, 512, 512],
+        ["F6", 484, 484, 484, 472],
+        ["Tab", 472, 472, 472, 504],
+        ["Tab", 504, 502, 502, 502],
+        ["Escape", 502, 502, 502, 502],
+        ["Escape", 502, 502, 484, 484]
+      ],
+      "portalFocusAncestors": [512, 514, 516, 488, 490, 492],
+      "portalKeysWithGenericCapture": [
+        ["down", "Escape"],
+        ["up", "Escape"]
+      ],
+      "actionEscapes": [502, 502],
+      "closed": [1]
+    },
+    "viewport-461-entry": {
+      "keyPhases": [
+        ["F6", 122, 122, 122, 130],
+        ["F6", 130, 130, 130, 122]
+      ],
+      "delegated": []
+    },
+    "viewport-461-direct": {
+      "keyPhases": [
+        ["F6", 188, 188, 188, 188],
+        ["F6", 180, 180, 180, 196]
+      ],
+      "delegated": [
+        [136, 0, 188],
+        [136, 1, 188]
+      ]
+    },
+    "viewport-461-veto": {
+      "keyPhases": [
+        ["F6", 354, 354, 354, 362],
+        ["F6", 362, 362, 362, 362]
+      ],
+      "delegated": [],
+      "vetoes": [362]
+    }
+  },
+  "pristineInlineEscape": {
+    "keyPhase": ["Escape", 502, 502, 502, 502],
+    "delegated": [
+      [111, 0, 502],
+      [111, 1, 502]
+    ],
+    "closed": []
+  },
+  "wrongProviderControl": {
+    "react": "7137c485173c01473ca3ffa6c26f16d845d72b5dfff59ba7dc7f14ad78718de1",
+    "changedFile": "android/src/main/java/com/rnbaseui/keyboard/RnbaseToastKeyboard.java",
+    "operation": "Choose the last eligible provider for global F6 entry.",
+    "failedScenes": {
+      "viewport-461-entry": {
+        "keyPhase": ["F6", 122, 122, 122, 138],
+        "expectedFocus": 130
+      },
+      "viewport-461-direct": {
+        "keyPhase": ["F6", 180, 180, 180, 188],
+        "expectedFocus": 196
+      },
+      "viewport-461-veto": {
+        "keyPhase": ["F6", 354, 354, 354, 370],
+        "expectedFocus": 362
+      }
+    }
+  }
+}

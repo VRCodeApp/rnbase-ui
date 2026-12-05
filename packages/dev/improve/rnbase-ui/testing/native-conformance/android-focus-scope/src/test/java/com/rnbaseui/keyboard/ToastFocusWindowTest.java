@@ -40,6 +40,31 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
 })
 public class ToastFocusWindowTest {
+  public static class KeyboardActivity extends Activity {
+    private JSONArray delegated = new JSONArray();
+
+    @Override public boolean onKeyDown(int code, KeyEvent event) {
+      recordKey(event);
+      return super.onKeyDown(code, event);
+    }
+
+    @Override public boolean onKeyUp(int code, KeyEvent event) {
+      recordKey(event);
+      return super.onKeyUp(code, event);
+    }
+
+    private void recordKey(KeyEvent event) {
+      delegated.put(new JSONArray().put(event.getKeyCode()).put(event.getAction())
+          .put(tag(getWindow().getDecorView().findFocus())));
+    }
+
+    JSONArray takeDelegatedKeys() {
+      JSONArray keys = delegated;
+      delegated = new JSONArray();
+      return keys;
+    }
+  }
+
   @Test public void exchangesPackedToastFocus() throws Exception {
     String path = System.getProperty("rnbase.toastFocusExchange");
     Assume.assumeNotNull(path);
@@ -62,8 +87,8 @@ public class ToastFocusWindowTest {
   }
 
   private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
-    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
-      Activity activity = controller.get();
+    try (var controller = Robolectric.buildActivity(KeyboardActivity.class).setup().visible()) {
+      KeyboardActivity activity = controller.get();
       var react = new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
@@ -124,8 +149,16 @@ public class ToastFocusWindowTest {
           assertSame(packet, projection.mounted.get(focused.getId()), focused);
         }
         assertTrue(packet, decor.hasWindowFocus());
+        var ancestors = new JSONArray();
+        for (View ancestor = focused; ancestor != null;
+            ancestor = ancestor.getParent() instanceof View view ? view : null) {
+          ancestors.put(ancestor.getId());
+        }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result
             .put("focus", tag(focused))
+            .put("ancestors", ancestors)
+            .put("delegated", activity.takeDelegatedKeys())
+            .put("genericKeys", genericKeys)
             .put("events", PopupFinalFocusTest.collectEvents(true)));
       }
     }

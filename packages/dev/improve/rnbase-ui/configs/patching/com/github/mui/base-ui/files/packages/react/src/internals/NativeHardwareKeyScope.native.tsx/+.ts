@@ -31,6 +31,7 @@ export type NativeHardwareKey =
   | "Home"
   | "End"
   | "Escape"
+  | "ToastDescendantEscape"
   | "Tab"
   | "Backspace"
   | "Delete"

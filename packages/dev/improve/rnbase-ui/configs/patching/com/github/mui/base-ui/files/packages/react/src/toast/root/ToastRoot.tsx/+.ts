@@ -109,7 +109,7 @@ export type { ToastRootToastObject } from "./ToastRoot.tsx";`,
         "export namespace ToastRoot",
         `const defaultDirections = ["down", "right"] as const;
 
-const escapeKey = ["Escape"] as const;
+const escapeKeys = ["Escape", "ToastDescendantEscape"] as const;
 const noKeys = [] as const;
 
 const stateAttributesMapping = {
@@ -253,16 +253,17 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
         onPointerCancel: swipe.cancelPointer,
         onPointerLeave: swipe.cancelPointer,
         onKeyDown(event: React.KeyboardEvent) {
+          const native = event.nativeEvent as KeyboardEvent & { rnbaseToastEscape?: boolean };
           if (
             !inactive &&
             !isNativeEventPrevented(event) &&
-            (event.nativeEvent?.key ?? event.key) === "Escape"
+            (native?.key ?? event.key) === "Escape"
           ) {
             event.preventDefault();
             event.stopPropagation();
             // The Android scope has verified keyboard focus even if the View
             // did not deliver a separate focus event.
-            if (isScopedNativeHardwareKey(event.nativeEvent)) {
+            if (native?.rnbaseToastEscape || isScopedNativeHardwareKey(event.nativeEvent)) {
               updateToastHostFocus(store, focusHost.current, true);
             }
             store.closeToast(toast.id);
@@ -295,7 +296,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
     <ToastRootContext.Provider value={context}>
       <ToastNativeLabelsContext.Provider value={registerLabel}>
         <NativeHardwareViewTarget
-          keys={inactive ? noKeys : escapeKey}
+          keys={inactive ? noKeys : escapeKeys}
           menuFocus={!inactive}
           imperativeFocus={!inactive && keyboard !== null}
           targetRef={focusHost}

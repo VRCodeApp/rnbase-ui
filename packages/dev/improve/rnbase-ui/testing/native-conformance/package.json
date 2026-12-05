@@ -119,6 +119,7 @@
     "#temporal-cases": "./temporal-cases.cjs",
     "#text-popup-field-observations": "./android-focus-scope/text-popup-field-observations.json",
     "#toolbar-focus-coverage": "./toolbar-focus-coverage.cjs",
+    "#toast-focus-followup-observations": "./android-focus-scope/toast-focus-followup-observations.json",
     "#toast-focus-observations": "./android-focus-scope/toast-focus-observations.json",
     "#upstream": "./upstream.cjs",
     "#utility-button-fixture": "./utility-button-fixture.jsx",
