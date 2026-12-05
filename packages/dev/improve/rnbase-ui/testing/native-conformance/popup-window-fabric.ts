@@ -7,9 +7,13 @@ jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
 jest.unmock("react-native/Libraries/Text/Text");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
-jest.mock("react-native/Libraries/Utilities/Platform", () =>
-  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
-);
+jest.mock("react-native/Libraries/Utilities/Platform", () => {
+  const android = jest.requireActual("react-native/Libraries/Utilities/Platform.android");
+  if (process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE) {
+    Object.defineProperty(android.default ?? android, "Version", { get: () => 35 });
+  }
+  return android;
+});
 jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
   jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
 );
@@ -25,6 +29,11 @@ jest.mock("react-native", () => {
       }),
     inputTag: "number",
     toastViewports: "Array",
+    ...(process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE && {
+      textInputMode: "String",
+      readOnlyText: "String",
+      ...(!process.env.RNBASE_NUMBER_FIELD_PASTE_LEGACY && { numberFieldPaste: "boolean" }),
+    }),
     ...((process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE ||
       process.env.RNBASE_SELECTION_FILTER_EXCHANGE) && {
       filterTrigger: "boolean",
@@ -85,6 +94,7 @@ jest.mock("react-native", () => {
       topOtpComposition: { registrationName: "onOtpComposition" },
       topOtpBatchBackspace: { registrationName: "onOtpBatchBackspace" },
       topOtpPaste: { registrationName: "onOtpPaste" },
+      topNumberFieldPaste: { registrationName: "onNumberFieldPaste" },
       topToastScopeFocus: { registrationName: "onToastScopeFocus" },
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),

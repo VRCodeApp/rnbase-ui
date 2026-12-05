@@ -1,0 +1,364 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import {
+  createPopupWindowHarness,
+  projectPopupWindow,
+  type PopupWindowNode,
+} from "#popup-window-fabric";
+
+jest.setTimeout(360_000);
+
+const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [0, 0, 240, 48] });
+const { TextInput, View } = require("react-native") as typeof import("react-native");
+const { NumberField } =
+  require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
+
+const exchange = process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE;
+const legacy = process.env.RNBASE_NUMBER_FIELD_PASTE_LEGACY === "true";
+const scripts = [
+  ["2686-Persian", "۱۲۳"],
+  ["2686-Arabic-Indic", "١٢٣"],
+  ["2686-fullwidth", "１２３"],
+  ["2686-Han", "一二三"],
+] as const;
+const scenarios = [
+  ...scripts.map(([id]) => id),
+  "2705-invalid",
+  "2952-invalid",
+  "2965-read-only",
+  "2976-at-caret",
+  "2989-selection",
+  "3000-caret",
+  "352-composition",
+  "ime-same-glyphs",
+  "app-same-glyphs",
+  "consecutive-sources",
+  "max-length-rejected-then-key",
+  "identical-paste-then-key",
+  "empty-paste-then-key",
+  "veto",
+  "stock-outside",
+].filter((id) => new RegExp(process.env.RNBASE_NUMBER_FIELD_PASTE_FILTER ?? ".").test(id));
+
+type Range = [number, number];
+type Event = { tag: number; type: string; payload: Record<string, unknown> };
+type Frame = {
+  focus: number;
+  editorClass: string;
+  handled: boolean;
+  contentMimeTypes: string[] | null;
+  text: string;
+  selection: Range;
+  activityKeys: [action: number, code: number, source: number, handled: boolean][];
+  events: Event[];
+};
+type Options = { text?: string; selection?: Range; code?: number; target?: string };
+
+function write(name: string, value: unknown) {
+  const file = join(exchange!, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+
+async function read(name: string, timeout: number): Promise<Frame> {
+  const file = join(exchange!, name + ".json");
+  const deadline = Date.now() + timeout;
+  while (!existsSync(file) && Date.now() < deadline) {
+    await React.act(async () => new Promise((resolve) => setTimeout(resolve, 10)));
+  }
+  if (!existsSync(file)) throw new Error(`Android did not respond to ${name}`);
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id)!;
+const commandsToProject = new Set(["focus", "blur", "setTextAndSelection", "focusReadOnlyInput"]);
+
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: scenarios });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+(exchange ? test : test.skip).each(scenarios)("%s through the Android editor", async (id) => {
+  const script = scripts.find(([scenario]) => id === scenario)?.[1];
+  const outside = id === "stock-outside";
+  const editorRef = React.createRef<React.ComponentRef<typeof TextInput>>();
+  const readOnly = id === "2965-read-only";
+  const initial =
+    id === "2705-invalid"
+      ? 12
+      : id === "352-composition"
+        ? null
+        : /^29(52|65)/.test(id)
+          ? 1
+          : /^(2976|2989|3000)/.test(id)
+            ? 123
+            : 0;
+  const initialText = initial === null ? "" : String(initial);
+  const changes: [number | null, string][] = [];
+  const commits: [number | null, string][] = [];
+  const consumerChanges: { text: string; eventCount: number }[] = [];
+  const attempts: Frame[] = [];
+  const renderedValues: (number | null)[] = [];
+  let renderedValue: number | null = initial;
+  const paste = legacy || readOnly || outside ? "input-change" : "input-paste";
+  let step = 0;
+  let nodes = new Map<number, PopupWindowNode>();
+  let editorTag: number;
+
+  async function packet(action: string, options: Options = {}) {
+    const prefix = id + "-" + step++;
+    const previous = nodes;
+    nodes = new Map();
+    const tree = projectPopupWindow(find("surface"), nodes, [
+      "maxLength",
+      "keyboardType",
+      "onSelectionChange",
+      "textInputMode",
+      "readOnlyText",
+      "numberFieldPaste",
+    ]);
+    const commands = fabric.dispatchCommand.mock.calls
+      .filter(([node, name]) => nodes.has(node.tag) && commandsToProject.has(name))
+      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
+    fabric.dispatchCommand.mockClear();
+    editorTag = find(outside ? "stock" : "input").tag;
+    write(prefix + "-send", {
+      tree,
+      commands,
+      action,
+      ...options,
+      input: editorTag,
+      target: options.target ? find(options.target).tag : undefined,
+    });
+    const frame = await read(prefix + "-receive", step === 1 ? 300_000 : 45_000);
+    attempts.push(frame);
+    await fabric.dispatchBatch(
+      frame.events.flatMap(({ tag, type, payload }) => {
+        const node = nodes.get(tag) ?? previous.get(tag);
+        return node ? [{ node, type, payload }] : [];
+      }),
+    );
+    renderedValues.push(renderedValue);
+    return frame;
+  }
+
+  function expectEdit(frame: Frame, text: string, clipboard: boolean) {
+    const edits = frame.events.filter(
+      (event) => event.type === "topChange" && event.tag === editorTag,
+    );
+    expect(edits).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ text }) }),
+    ]);
+    const markers = frame.events.filter((event) => event.type === "topNumberFieldPaste");
+    if (clipboard && !legacy && !outside) {
+      expect(markers).toEqual([
+        {
+          type: "topNumberFieldPaste",
+          tag: editorTag,
+          payload: expect.objectContaining({
+            target: editorTag,
+            complete: false,
+            eventCount: expect.any(Number),
+          }),
+        },
+        {
+          type: "topNumberFieldPaste",
+          tag: editorTag,
+          payload: expect.objectContaining({
+            target: editorTag,
+            complete: true,
+            eventCount: edits[0].payload.eventCount,
+          }),
+        },
+      ]);
+      expect(frame.events.indexOf(markers[0])).toBeLessThan(frame.events.indexOf(edits[0]));
+      expect(frame.events.indexOf(edits[0])).toBeLessThan(frame.events.indexOf(markers[1]));
+    } else {
+      expect(markers).toEqual([]);
+    }
+  }
+
+  async function typeFour() {
+    const down = await packet("key-down", { code: 11 });
+    await packet("key-up");
+    expect(down.activityKeys).toEqual([[0, 11, 257, true]]);
+    return down;
+  }
+
+  try {
+    await React.act(async () =>
+      fabric.renderer.render(
+        <View testID="surface">
+          <View testID="outside" focusable />
+          <TextInput testID="stock" defaultValue="0" />
+          <NumberField.Root
+            defaultValue={initial ?? undefined}
+            readOnly={readOnly}
+            render={(props, state) => {
+              renderedValue = state.value;
+              return <View {...props} />;
+            }}
+            onValueChange={(value, details) => {
+              changes.push([value, details.reason]);
+              if (id === "veto" && value === 123) details.cancel();
+            }}
+            onValueCommitted={(value, details) => commits.push([value, details.reason])}
+          >
+            <NumberField.Input
+              testID="input"
+              ref={editorRef}
+              maxLength={id === "max-length-rejected-then-key" ? 1 : undefined}
+              onChange={({ nativeEvent: { text, eventCount } }) =>
+                consumerChanges.push({ text, eventCount })
+              }
+            />
+          </NumberField.Root>
+        </View>,
+        surface,
+        null,
+        true,
+      ),
+    );
+
+    const editor = outside ? "stock" : "input";
+    if (readOnly) await React.act(async () => editorRef.current!.focus());
+    const focused = await packet(readOnly ? "" : "focus", { target: editor });
+    expect(focused).toMatchObject({
+      focus: editorTag!,
+      editorClass: "ReactEditText",
+      text: initialText,
+    });
+
+    if (id === "352-composition") {
+      await packet("composing", { text: "n" });
+      await packet("composing", { text: "ni" });
+      await packet("finish-composing");
+      expect(changes).toEqual([]);
+      expect(commits).toEqual([]);
+      await packet("select-all");
+      expectEdit(await packet("ime", { text: "一" }), "一", false);
+      expect(changes).toEqual([[1, "input-change"]]);
+      expect(commits).toEqual([]);
+      await packet("focus", { target: "outside" });
+      expect(commits).toEqual([[1, "input-blur"]]);
+      return;
+    }
+
+    const range: Range =
+      id === "2976-at-caret"
+        ? [3, 3]
+        : id === "2989-selection" || id === "3000-caret"
+          ? [1, 2]
+          : id === "max-length-rejected-then-key" || id === "empty-paste-then-key"
+            ? [1, 1]
+            : [0, initialText.length];
+    const selected = await packet(
+      range[0] === 0 && range[1] === initialText.length ? "select-all" : "select",
+      { selection: range },
+    );
+    expect(selected).toMatchObject({ text: initialText, focus: editorTag!, selection: range });
+
+    if (id.endsWith("then-key")) {
+      const result = await packet("paste", {
+        text: id === "empty-paste-then-key" ? "" : id === "identical-paste-then-key" ? "0" : "4",
+      });
+      expect(result).toMatchObject({ handled: true, text: "0" });
+      expect(
+        result.events.filter(({ type }) => type === "topNumberFieldPaste" || type === "topChange"),
+      ).toEqual([]);
+      expect(changes).toEqual([]);
+      await packet("select-all");
+      expectEdit(await typeFour(), "4", false);
+      expect(await packet("")).toMatchObject({ text: "4", selection: [1, 1] });
+      expect(changes).toEqual([[4, "input-change"]]);
+      return;
+    }
+
+    const action =
+      id === "ime-same-glyphs" ? "ime" : id === "app-same-glyphs" ? "app-content" : "paste";
+    const invalid = id.endsWith("invalid");
+    const input = invalid
+      ? "abc"
+      : id === "2976-at-caret"
+        ? "5"
+        : /^29(65|89)|^3000/.test(id)
+          ? "9"
+          : (script ?? "۱۲۳");
+    const expected = id === "2976-at-caret" ? "1235" : /^(2989|3000)/.test(id) ? "193" : input;
+    const received = await packet(action, { text: input });
+    const settled = await packet("");
+
+    if (readOnly) {
+      expect(settled).toMatchObject({ text: "1", focus: editorTag! });
+      expect(changes).toEqual([]);
+      expect(
+        received.events.filter(
+          ({ type }) => type === "topNumberFieldPaste" || type === "topChange",
+        ),
+      ).toEqual([]);
+    } else {
+      expect(received).toMatchObject({ handled: true, text: expected, focus: editorTag! });
+      expect(settled).toMatchObject({
+        text: invalid ? initialText : expected,
+        focus: editorTag!,
+        ...(!invalid && { selection: [range[0] + input.length, range[0] + input.length] }),
+      });
+      expect(changes).toEqual(
+        invalid || outside
+          ? []
+          : [
+              [
+                expected === input ? 123 : Number(expected),
+                action === "paste" ? paste : "input-change",
+              ],
+            ],
+      );
+      expect(renderedValue).toBe(
+        invalid || outside || id === "veto" ? initial : expected === input ? 123 : Number(expected),
+      );
+      expectEdit(received, expected, action === "paste");
+      expect(consumerChanges).toEqual(
+        outside
+          ? []
+          : [
+              {
+                text: expected,
+                eventCount: received.events.find(({ type }) => type === "topChange")?.payload
+                  .eventCount,
+              },
+            ],
+      );
+    }
+    expect(commits).toEqual([]);
+
+    if (id === "veto" || id === "consecutive-sources") {
+      await packet("select-all");
+      expectEdit(await typeFour(), "4", false);
+      expect(changes).toEqual([
+        [123, paste],
+        [4, "input-change"],
+      ]);
+      expect(renderedValue).toBe(4);
+    }
+    if (id === "veto") {
+      await packet("focus", { target: "outside" });
+      expect(commits).toEqual([[4, "input-blur"]]);
+    }
+  } finally {
+    write(id + "-" + step + "-send", { action: "done" });
+    write(id + "-trace", {
+      id,
+      legacy,
+      changes,
+      commits,
+      consumerChanges,
+      renderedValues,
+      attempts,
+    });
+  }
+});

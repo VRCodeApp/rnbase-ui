@@ -6,9 +6,12 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
+import android.view.ContentInfo;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
@@ -100,6 +103,7 @@ public class NumberFieldCaretWindowTest {
       KeyEvent pressed = null;
       View mouseTarget = null;
       long mouseDown = 0;
+      InputConnection connection = null;
       for (int index = 0; ; index++) {
         String packet = id + "-" + index;
         var request = ToolbarFocusTest.read(exchange.resolve(packet + "-send.json"), index == 0 ? 150 : 45);
@@ -112,6 +116,7 @@ public class NumberFieldCaretWindowTest {
         View target = root.findViewById(request.optInt("target", View.NO_ID));
         int before = decor.findFocus() == null ? View.NO_ID : decor.findFocus().getId();
         int firstKey = activity.keys.length();
+        boolean handled = true;
         switch (action) {
           case "focus" -> {
             assertNotNull(packet + " setup focus target", target);
@@ -157,6 +162,29 @@ public class NumberFieldCaretWindowTest {
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
             pressed = null;
           }
+          case "select-all" -> handled = editor.onTextContextMenuItem(android.R.id.selectAll);
+          case "select" -> {
+            JSONArray selection = request.getJSONArray("selection");
+            editor.setSelection(selection.getInt(0), selection.getInt(1));
+          }
+          case "paste" -> {
+            activity.getSystemService(ClipboardManager.class)
+                .setPrimaryClip(ClipData.newPlainText("NumberField", request.getString("text")));
+            handled = editor.onTextContextMenuItem(android.R.id.paste);
+          }
+          case "app-content" -> {
+            var clip = ClipData.newPlainText("NumberField", request.getString("text"));
+            handled = editor.performReceiveContent(new ContentInfo.Builder(clip, ContentInfo.SOURCE_APP).build()) == null;
+          }
+          case "ime", "composing", "finish-composing" -> {
+            if (connection == null) connection = editor.onCreateInputConnection(new EditorInfo());
+            assertNotNull(packet + " stock input connection", connection);
+            handled = switch (action) {
+              case "ime" -> connection.commitText(request.getString("text"), 1);
+              case "composing" -> connection.setComposingText(request.getString("text"), 1);
+              default -> connection.finishComposingText();
+            };
+          }
           case "" -> {}
           default -> throw new AssertionError(packet + " unknown action " + action);
         }
@@ -171,6 +199,9 @@ public class NumberFieldCaretWindowTest {
             .put("before", before)
             .put("focus", focused == null ? View.NO_ID : focused.getId())
             .put("editorClass", editor.getClass().getSimpleName())
+            .put("handled", handled)
+            .put("contentMimeTypes", editor.getReceiveContentMimeTypes() == null
+                ? JSONObject.NULL : new JSONArray(editor.getReceiveContentMimeTypes()))
             .put("text", editor.getText().toString())
             .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()))
             .put("composing", new JSONArray().put(BaseInputConnection.getComposingSpanStart(editor.getText()))

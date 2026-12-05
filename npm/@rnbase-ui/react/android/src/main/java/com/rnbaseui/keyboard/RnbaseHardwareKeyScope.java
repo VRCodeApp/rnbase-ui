@@ -112,7 +112,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean observesOtpBatchBackspace;
   private RnbaseOtpComposition otpComposition;
   private boolean receivesOtpPaste;
-  private RnbaseOtpPaste otpPaste;
+  private boolean observesNumberFieldPaste;
+  private RnbaseClipboardPaste clipboardPaste;
   private boolean pendingFocus;
   private Runnable pendingMenuFocus;
   private Runnable restoreMenuTargetFocusability;
@@ -505,14 +506,20 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     receivesOtpPaste = enabled;
   }
 
+  void setNumberFieldPaste(boolean enabled) {
+    observesNumberFieldPaste = enabled;
+  }
+
+  boolean ownsClipboardInput(ReactEditText editor) {
+    return input == editor && isAttachedToWindow() && reactContext.hasActiveReactInstance();
+  }
+
   boolean emitOtpPaste(ReactEditText editor, String text) {
-    if (input != editor || !isAttachedToWindow() || !reactContext.hasActiveReactInstance()) {
-      return false;
-    }
+    if (!ownsClipboardInput(editor)) return false;
     WritableMap data = Arguments.createMap();
     data.putInt("focusedTag", editor.getId());
     data.putString("text", text);
-    return emitOnView(this, RnbaseOtpPaste.EVENT, data);
+    return emitOnView(this, RnbaseClipboardPaste.OTP_EVENT, data);
   }
 
   void focusReadOnlyInput() {
@@ -712,13 +719,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     } else {
       releaseOtpComposition();
     }
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && receivesOtpPaste
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && (receivesOtpPaste || observesNumberFieldPaste)
         && "editable".equals(textInputMode) && input instanceof ReactEditText editor) {
-      if (otpPaste == null) {
-        otpPaste = RnbaseOtpPaste.attach(editor, this);
+      boolean numberField = observesNumberFieldPaste && !receivesOtpPaste;
+      if (clipboardPaste != null && clipboardPaste.isNumberField() != numberField) {
+        releaseClipboardPaste();
       }
+      if (clipboardPaste == null) clipboardPaste = RnbaseClipboardPaste.attach(editor, this, numberField);
     } else {
-      releaseOtpPaste();
+      releaseClipboardPaste();
     }
   }
 
@@ -729,10 +738,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
-  private void releaseOtpPaste() {
-    if (otpPaste != null) {
-      otpPaste.release();
-      otpPaste = null;
+  private void releaseClipboardPaste() {
+    if (clipboardPaste != null) {
+      clipboardPaste.release();
+      clipboardPaste = null;
     }
   }
 
@@ -754,7 +763,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       pressed.clear();
     }
     releaseOtpComposition();
-    releaseOtpPaste();
+    releaseClipboardPaste();
     if (readOnlyInput != null) {
       readOnlyInput.release(null);
       readOnlyInput = null;

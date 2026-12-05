@@ -11,7 +11,7 @@ export default definePatch({
       `import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
-import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, hasNativeNumberFieldPaste, NativeHardwareInput, type NativeHardwareKey, type NativeNumberFieldPasteEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill, type NativeTextInputAutofillEvent } from '../../internals/NativeTextInputAutofill.native';
 import { NativeNumberFieldWheel, useNativeNumberFieldInput } from './useNativeNumberFieldInput.native';
 import { useNativeFieldConstraint } from '../../field/root/useFieldValidation.native';
@@ -42,13 +42,35 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
       `const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);
-  const selectionRef = useNativeFormInputSelection(() => inputValue, componentProps);`,
+  const selectionRef = useNativeFormInputSelection(() => inputValue, componentProps);
+  type NativeEdit = import('react-native').TextInputChangeEvent['nativeEvent'];
+  const clipboardEdit = React.useRef<{ target: number; firstCount: number; change?: NativeEdit } | null>(null);
+
+  function onNumberFieldPaste({ nativeEvent }: NativeNumberFieldPasteEvent) {
+    const { target, eventCount, complete } = nativeEvent;
+    if (!complete) {
+      clipboardEdit.current = { target, firstCount: eventCount };
+      return;
+    }
+
+    const edit = clipboardEdit.current;
+    clipboardEdit.current = null;
+    if (!edit || edit.target !== target || edit.change?.eventCount !== eventCount || disabled || readOnly) return;
+    const text = edit.change.text;
+    const parsed = parseNumber(text, locale, formatOptionsRef.current);
+    if (parsed === null) return;
+
+    allowInputSyncRef.current = false;
+    setValue(parsed, createChangeEventDetails(REASONS.inputPaste, edit.change));
+    setInputValue(text);
+  }`,
     );
     replace("useIsoLayoutEffect(() => { if (pendingCaretRef.current != null) { $$$BODY } });");
     replace("import { useIsoLayoutEffect } from '@base-ui/utils/useIsoLayoutEffect';");
     replace("import { SafeReact } from '@base-ui/utils/safeReact';");
     replace("import { warn } from '@base-ui/utils/warn';");
     inputProps("...nativeInput.props");
+    inputProps("...(hasNativeNumberFieldPaste && { onNumberFieldPaste })");
     prop("autoCorrect", "autoCorrect: false");
     prop("spellCheck", "spellCheck: false");
     replace(
@@ -59,6 +81,13 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     replace(
       "if (event.nativeEvent.defaultPrevented) { return; }",
       `const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent);
+      const edit = clipboardEdit.current;
+      if (edit && edit.target === event.nativeEvent.target && event.nativeEvent.eventCount >= edit.firstCount) {
+        if (!event.nativeEvent.defaultPrevented && !isNativeEventPrevented(event)) {
+          edit.change = event.nativeEvent;
+        }
+        return;
+      }
       if (rejectedEdit || event.nativeEvent.defaultPrevented || isNativeEventPrevented(event) || disabled || readOnly) { return; }`,
     );
     replace(
@@ -156,6 +185,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
         targetRef={inputRef}
         keys={hardwareKeys}
         textInput={textInput}
+        numberFieldPaste
         onKeyDown={(event) => {
           // The Android scope handles keys that the TextInput does not emit as keypress events.
           const props = element?.props as import('react-native').TextInputProps | undefined;

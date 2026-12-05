@@ -2529,17 +2529,29 @@ const behaviorResiduals = [
   },
   ...[
     [
+      2686,
       "integration: exotic inputs and IME › pastes %s numerals through the input contract",
-      "Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. Every callback reported input-change. After a paste hit maxLength, the next ordinary keystroke also carried the stock iOS paste flag. The upstream callback expects input-paste.",
+      "On mounted Android API 35, each system paste replaces the selected zero, retains its Persian, Arabic-Indic, fullwidth or Han glyphs while focused, and reports 123 once as input-paste. Installed Android Fabric transport remains open. Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. Every iPhone callback reported input-change. After a paste hit maxLength, the next ordinary keystroke also carried the stock iOS paste flag.",
+      ["2686-Persian", "2686-Arabic-Indic", "2686-fullwidth", "2686-Han"],
     ],
     [
+      2965,
       "pasting at the caret › does not paste into a readOnly field",
-      "On iPhone a paste left the read-only editor at 1 with no change callback. The stock read-only UITextField did not acquire focus or select the text.",
+      "The mounted read-only Android editor focuses through its public ref, selects 1 and retains it when the stock Paste action is requested. On iPhone a paste left the read-only editor at 1 with no change callback. The stock read-only UITextField did not acquire focus or select the text.",
+      ["2965-read-only"],
     ],
-  ].map(([title, remaining]) => ({
+  ].map(([line, title, remaining, scenes]) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    line,
     title: "<NumberField /> › " + title,
     remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-paste-window.native.test.tsx",
+      receipt: "android-focus-scope/number-field-paste.ndjson",
+      scenes,
+    },
   })),
   ...[
     [

@@ -35,6 +35,9 @@ module.exports = {
     ...(process.env.RNBASE_NUMBER_FIELD_CARET_EXCHANGE
       ? []
       : ["/number-field-caret-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE
+      ? []
+      : ["/number-field-paste-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_IME_REOPEN_EXCHANGE
       ? []
       : ["/popup-ime-reopen-window\\.native\\.test\\.tsx$"]),

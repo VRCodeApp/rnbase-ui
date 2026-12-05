@@ -221,6 +221,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setOtpPaste(enabled);
   }
 
+  @ReactProp(name = "numberFieldPaste")
+  public void setNumberFieldPaste(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setNumberFieldPaste(enabled);
+  }
+
   @ReactProp(name = "toastViewports")
   public void setToastViewports(ReactViewGroup view, ReadableArray viewports) {
     ((RnbaseHardwareKeyScope) view).toastKeyboard.setViewports(viewports);
@@ -277,16 +282,13 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
 
   @Override
   public Map<String, Object> getExportedCustomDirectEventTypeConstants() {
-    return MapBuilder.of(
-        RnbaseHardwareKeyScope.KEY_EVENT,
-        MapBuilder.of("registrationName", "onHardwareKey"),
-        RnbaseOtpComposition.EVENT,
-        MapBuilder.of("registrationName", "onOtpComposition"),
-        RnbaseOtpBatchBackspace.EVENT,
-        MapBuilder.of("registrationName", "onOtpBatchBackspace"),
-        RnbaseOtpPaste.EVENT,
-        MapBuilder.of("registrationName", "onOtpPaste"),
-        RnbaseToastKeyboard.FOCUS_EVENT,
-        MapBuilder.of("registrationName", "onToastScopeFocus"));
+    return MapBuilder.<String, Object>builder()
+        .put(RnbaseHardwareKeyScope.KEY_EVENT, MapBuilder.of("registrationName", "onHardwareKey"))
+        .put(RnbaseOtpComposition.EVENT, MapBuilder.of("registrationName", "onOtpComposition"))
+        .put(RnbaseOtpBatchBackspace.EVENT, MapBuilder.of("registrationName", "onOtpBatchBackspace"))
+        .put(RnbaseClipboardPaste.OTP_EVENT, MapBuilder.of("registrationName", "onOtpPaste"))
+        .put(RnbaseClipboardPaste.NUMBER_FIELD_EVENT, MapBuilder.of("registrationName", "onNumberFieldPaste"))
+        .put(RnbaseToastKeyboard.FOCUS_EVENT, MapBuilder.of("registrationName", "onToastScopeFocus"))
+        .build();
   }
 }

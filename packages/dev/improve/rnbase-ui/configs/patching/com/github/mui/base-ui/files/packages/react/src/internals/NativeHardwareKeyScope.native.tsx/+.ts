@@ -183,6 +183,7 @@ interface ScopeProps extends ViewProps {
   otpBatchBackspace?: boolean | undefined;
   onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
   otpPaste?: boolean | undefined;
+  numberFieldPaste?: boolean | undefined;
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
   onToastScopeFocus?: ((event: ToastScopeFocusEvent) => void) | undefined;
@@ -210,6 +211,13 @@ export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativeOtpBatchBackspace = scopeProps?.otpBatchBackspace != null;
 const hasNativeOtpPaste = scopeProps?.otpPaste != null;
+export const hasNativeNumberFieldPaste =
+  Platform.OS === "android" && Platform.Version >= 31 && scopeProps?.numberFieldPaste != null;
+export type NativeNumberFieldPasteEvent = NativeSyntheticEvent<{
+  target: number;
+  eventCount: number;
+  complete: boolean;
+}>;
 const hasNativeComboboxActiveOption = scopeProps?.comboboxActiveOption != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
@@ -432,6 +440,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   onKeyDown?: React.KeyboardEventHandler<T> | undefined;
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
   comboboxActiveOption?: string | undefined;
+  numberFieldPaste?: boolean | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
   onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
@@ -471,6 +480,7 @@ function LinkedInput<T extends Element>({
   onOtpComposition,
   onOtpBatchBackspace,
   onOtpPaste,
+  numberFieldPaste,
   scope: Scope,
 }: NativeHardwareInputProps<T> & { scope: NonNullable<typeof HardwareScope> }) {
   const [tag, setTag] = React.useState<number | null>(null);
@@ -548,6 +558,9 @@ function LinkedInput<T extends Element>({
                 onOtpPaste(event);
               }
             },
+          })}
+          {...(textInputMode === "editable" && hasNativeNumberFieldPaste && numberFieldPaste && {
+            numberFieldPaste: true,
           })}
           keyBindings={keys}
           style={styles.registration}
