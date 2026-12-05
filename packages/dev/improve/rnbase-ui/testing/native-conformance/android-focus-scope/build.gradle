@@ -242,6 +242,11 @@ test {
         systemProperty 'rnbase.popoverTabExchange', file(providers.gradleProperty('popoverTabExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('popoverToolbarExchange').isPresent()) {
+        systemProperty 'rnbase.popoverToolbarExchange', file(providers.gradleProperty('popoverToolbarExchange').get()).absolutePath
+        systemProperty 'rnbase.popoverToolbarGenericKeys', providers.gradleProperty('popoverToolbarGenericKeys').getOrElse('true')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('menubarTabExchange').isPresent()) {
         systemProperty 'rnbase.menubarTabExchange', file(providers.gradleProperty('menubarTabExchange').get()).absolutePath
         outputs.upToDateWhen { false }

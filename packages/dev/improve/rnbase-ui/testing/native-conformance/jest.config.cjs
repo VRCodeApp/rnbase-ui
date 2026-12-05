@@ -11,6 +11,9 @@ module.exports = {
     ...(process.env.RNBASE_COMPOSITE_MOUNT_EXCHANGE
       ? []
       : ["/composite-mount-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE
+      ? []
+      : ["/popover-toolbar-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SELECT_ARROW_GEOMETRY_EXCHANGE
       ? []
       : ["/select-(arrow-geometry|aligned-growth)-window\\.native\\.test\\.tsx$"]),

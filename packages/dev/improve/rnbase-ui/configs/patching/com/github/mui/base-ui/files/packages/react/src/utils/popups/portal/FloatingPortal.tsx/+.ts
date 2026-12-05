@@ -9,6 +9,7 @@ export default definePatch({
 
 import {
   hasNativeHardwareInput,
+  nativeHardwareMenuTag,
   NativeHardwarePopup,
   type NativeHardwareMenuTarget,
 } from "../../../internals/NativeHardwareKeyScope.native";`,
@@ -49,6 +50,7 @@ import {
 } from "./NativePortalHost.native";
 
 import { useNativePortalBridge } from "./useNativePortalBridge.native";
+import { PopoverStore } from "../../../popover/store/PopoverStore";
 import { recordNativeOverlayFocus } from "../focus/NativeOverlayFocusContext.native";
 
 import type { FloatingPortalLiteProps } from "./FloatingPortalLite.tsx";
@@ -218,7 +220,7 @@ const bridged = (
 const scoped = (
     <NativeOverlayContext.Provider value={context}>
       {store && hasNativeHardwareInput ? (
-        <HardwarePortalBoundary store={store} hidden={hidden} hardwareMenu={hardwareMenu} dialogKeyboardMode={dialogKeyboardMode}>
+        <HardwarePortalBoundary store={store} portaled={destination != null} hidden={hidden} hardwareMenu={hardwareMenu} dialogKeyboardMode={dialogKeyboardMode}>
           {bridged}
         </HardwarePortalBoundary>
       ) : (
@@ -284,18 +286,21 @@ if (destination || targetRef) {
         "export interface FloatingPortalState",
         `function HardwarePortalBoundary({
   store,
+  portaled,
   hidden,
   hardwareMenu,
   dialogKeyboardMode,
   children,
 }: {
   store: PopupInteractionStore;
+  portaled: boolean;
   hidden?: boolean | undefined;
   hardwareMenu?: NativePortalMenuHardware | undefined;
   dialogKeyboardMode?: NativeFloatingPortalProps<unknown>["dialogKeyboardMode"];
   children: React.ReactNode;
 }) {
   const open = store.useState("open");
+  const activeTrigger = store.useState("activeTriggerElement");
   return (
     <NativeHardwarePopup
       open={open && !hidden}
@@ -303,6 +308,7 @@ if (destination || targetRef) {
       menuTabAnchor={hardwareMenu?.tabAnchor}
       dialogKeyboardMode={dialogKeyboardMode}
       dialogFocusStore={store}
+      popoverTriggerTag={portaled && store instanceof PopoverStore ? nativeHardwareMenuTag(activeTrigger) ?? undefined : undefined}
       onKeyDown={(event, focusedTag) => {
         const popupEvent = hardwareMenu ? hardwareMenu.onKeyDown(event, focusedTag) : event;
         if (popupEvent) {

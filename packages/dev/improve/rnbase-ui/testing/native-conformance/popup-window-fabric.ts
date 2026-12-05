@@ -49,6 +49,7 @@ jest.mock("react-native", () => {
     dialogKeyboardMode: "String",
     menuTabAnchor: "Map",
     popoverFocusTag: "number",
+    ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && { popoverTriggerTag: "number" }),
     popupViewFocus: "boolean",
     contextMenuTab: "boolean",
     popoverTabBindings: "Array",
@@ -71,6 +72,21 @@ jest.mock("react-native", () => {
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
   const radioGroup = "RnbaseRadioGroup";
+  const toolbar = "RnbaseToolbarFocus";
+  const toolbarExchange = Boolean(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE);
+  const Toolbar = toolbarExchange
+    ? registry.get(toolbar, () => {
+        const base =
+          require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+            "RCTView",
+          );
+        return {
+          ...base,
+          uiViewClassName: toolbar,
+          validAttributes: { ...base.validAttributes, toolbarFocus: true },
+        };
+      })
+    : undefined;
   const hasRadioGroup = Boolean(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE);
   const Group = hasRadioGroup
     ? registry.get(radioGroup, () => ({
@@ -87,18 +103,25 @@ jest.mock("react-native", () => {
           ...native.UIManager,
           hasViewManagerConfig: (name: string) =>
             name === scope ||
+            (toolbarExchange && name === toolbar) ||
             (hasRadioGroup && name === radioGroup) ||
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
-            name === scope ? { NativeProps: props } : native.UIManager.getViewManagerConfig(name),
+            name === scope
+              ? { NativeProps: props }
+              : toolbarExchange && name === toolbar
+                ? { NativeProps: { toolbarFocus: "Map" } }
+                : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")
         return (name: string) =>
           name === scope
             ? Scope
-            : name === radioGroup && Group
-              ? Group
-              : native.requireNativeComponent(name);
+            : name === toolbar && Toolbar
+              ? Toolbar
+              : name === radioGroup && Group
+                ? Group
+                : native.requireNativeComponent(name);
       return Reflect.get(target, key, receiver);
     },
   });
@@ -169,6 +192,7 @@ const hosts = new Set([
   "RCTView",
   "AndroidTextInput",
   "RnbaseHardwareKeyScope",
+  "RnbaseToolbarFocus",
   "RnbaseRadioGroup",
   "RCTScrollView",
   "RCTScrollContentView",

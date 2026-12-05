@@ -144,6 +144,7 @@ interface ScopeProps extends ViewProps {
   popoverTabBindings?: readonly PopoverTabBinding[] | undefined;
   popupTabBindings?: readonly PopupTabBinding[] | undefined;
   popoverFocusTag?: number | undefined;
+  popoverTriggerTag?: number | undefined;
   popupViewFocus?: boolean | undefined;
   contextMenuTab?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
@@ -772,6 +773,7 @@ export function NativeHardwarePopup({
   menuTabAnchor,
   dialogKeyboardMode,
   dialogFocusStore,
+  popoverTriggerTag,
 }: {
   open: boolean;
   children: React.ReactNode;
@@ -780,6 +782,7 @@ export function NativeHardwarePopup({
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
   dialogKeyboardMode?: ScopeProps["dialogKeyboardMode"];
   dialogFocusStore?: object | undefined;
+  popoverTriggerTag?: number | undefined;
 }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [popoverFocusTag, setPopoverFocusTag] = React.useState<number>();
@@ -831,6 +834,7 @@ export function NativeHardwarePopup({
       retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}
+      popoverTriggerTag={open && scopeProps?.popoverTriggerTag != null ? popoverTriggerTag : undefined}
       style={StyleSheet.absoluteFill}
       pointerEvents="box-none"
       onHardwareKey={(event) => {

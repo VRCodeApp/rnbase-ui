@@ -4,6 +4,7 @@ import android.util.LongSparseArray;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.inputmethod.BaseInputConnection;
 import com.facebook.react.R;
@@ -38,6 +39,15 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
   @ReactProp(name = "toolbarFocus")
   public void setToolbarFocus(ReactViewGroup view, ReadableMap value) {
     ((ToolbarView) view).setFocusPolicy(value);
+  }
+
+  static View toolbarAncestor(View view) {
+    if (view instanceof ToolbarView) return view;
+    for (ViewParent parent = view == null ? null : view.getParent(); parent != null;
+        parent = parent.getParent()) {
+      if (parent instanceof ToolbarView toolbar) return toolbar;
+    }
+    return null;
   }
 
   private static final class ToolbarView extends ReactViewGroup {

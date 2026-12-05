@@ -3218,9 +3218,9 @@ behaviorResiduals.push({
 const toolbarPopupKeys = "<Popover.Popup /> › inside a toolbar";
 const toolbarPopupKeyChecks = {
   "does not relay composite keys from the popup to the toolbar":
-    "The renderer delivers native key events to mounted hosts and observes the real focus commands. It focuses First explicitly and passes an initialFocus ref for Inside. Verify OS Tab entry, default initial focus and hardware key delivery on device.",
+    "The packed Android API 35 Window replay uses stock Tab, ArrowRight, and Enter through a public Toolbar and PortalHost. Inside receives default focus and retains its Window host through ArrowRight, while Last never takes focus. The original React DOM portal propagation and installed keyboard transport remain outside this replay.",
   "keeps composite keys working inside the popup content":
-    "The focused native TextInput starts with selection at zero. Its ArrowRight reaches the popup content, stays unprevented, and never asks the outer Toolbar to focus Last. Verify the OS caret advances to one with a physical keyboard.",
+    "A stock Android Window mouse press opens the packed Popover. The focused ReactEditText keeps the same host and text, advances its caret from zero to one on ArrowRight, and leaves Last unfocused. The DOM selection API, React DOM portal propagation, and installed keyboard transport remain outside this replay.",
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"]["popover-toolbar.native.test.tsx"] = cases(
   toolbarPopupKeys,

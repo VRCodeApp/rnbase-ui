@@ -112,6 +112,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).popoverFocus.setPopupTag(tag);
   }
 
+  @ReactProp(name = "popoverTriggerTag")
+  public void setPopoverTriggerTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).popoverTriggerTag = tag;
+  }
+
   @ReactProp(name = "popupViewFocus")
   public void setPopupViewFocus(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;

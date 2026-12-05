@@ -48,6 +48,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.annotation.RealObject;
@@ -122,6 +123,12 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popoverTabExchange", false, true);
   }
 
+  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  public void dispatchPopoverToolbarArrows() throws Exception {
+    boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popoverToolbarGenericKeys", "true"));
+    runExchange("rnbase.popoverToolbarExchange", true, false, genericKeys);
+  }
+
   @Test public void dispatchMenubarTabInTheActivity() throws Exception {
     runExchange("rnbase.menubarTabExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
@@ -149,6 +156,11 @@ public class PopupFinalFocusTest {
   }
 
   private static void runExchange(String property, boolean stockFocus, boolean defaultFlags) throws Exception {
+    runExchange(property, stockFocus, defaultFlags, !defaultFlags);
+  }
+
+  private static void runExchange(String property, boolean stockFocus, boolean defaultFlags,
+      boolean genericKeys) throws Exception {
     String exchange = System.getProperty(property);
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
@@ -159,25 +171,31 @@ public class PopupFinalFocusTest {
       assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     } else {
       ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-        @Override public boolean enableKeyEvents() { return true; }
+        @Override public boolean enableKeyEvents() { return genericKeys; }
         @Override public boolean enableImperativeFocus() { return stockFocus; }
         @Override public boolean enableImperativeEvents() { return true; }
       });
     }
 
+    if (property.equals("rnbase.popoverToolbarExchange")) {
+      try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
+        DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(startup.get());
+      }
+      ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
+    }
     JSONArray scenarios = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150)
         .getJSONArray("ids");
     ReactFeatureFlags.dispatchPointerEvents = true;
     try {
       for (int i = 0; i < scenarios.length(); i++) {
-        exchange(directory, scenarios.getString(i), defaultFlags);
+        exchange(directory, scenarios.getString(i), genericKeys);
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
   }
 
-  private static void exchange(Path directory, String id, boolean defaultFlags) throws Exception {
+  private static void exchange(Path directory, String id, boolean genericKeys) throws Exception {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean traceSelectFieldFocus = scenario.optBoolean("traceSelectFieldFocus");
@@ -188,6 +206,7 @@ public class PopupFinalFocusTest {
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
+    boolean popoverToolbar = scenario.optBoolean("popoverToolbar");
     boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || pressFocusReplay
         || filterListReplay || invalidSubmitReplay || retainedFilterEditor;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
@@ -204,7 +223,7 @@ public class PopupFinalFocusTest {
         }
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
-      var root = inputRoot(context, !defaultFlags);
+      var root = inputRoot(context, genericKeys);
       int focusPolicy = root.getDescendantFocusability();
       activity.setContentView(root);
       controller.windowFocusChanged(true);
@@ -250,6 +269,7 @@ public class PopupFinalFocusTest {
         }
         layoutColumn(root, 0, height(root, recordStockPayloads), projection, recordStockPayloads,
             scenario.optBoolean("horizontal"), scenario.optBoolean("reverseNavigationList"));
+        if (popoverToolbar) layoutPopoverToolbar(projection);
         View beforeCommands = decor.findFocus();
         var rejectedCommands = new JSONArray();
         var commands = command.getJSONArray("commands");
@@ -326,6 +346,9 @@ public class PopupFinalFocusTest {
           assertTrue(id + " stock click listener", target.performClick());
         } else if (action.equals("focus")) {
           if (target != null) focusAccepted = target.requestFocus();
+        } else if (popoverToolbar && action.equals("selection-start")) {
+          assertTrue(id + " focused stock editor", target instanceof ReactEditText && target == before);
+          ((ReactEditText) target).setSelection(0);
         } else if (action.equals("focus-from-touch")) {
           assertTrue(id + " focus target is shown", target != null && target.isShown());
           focusAccepted = target.requestFocusFromTouch();
@@ -402,6 +425,19 @@ public class PopupFinalFocusTest {
         if (tracePopupFocus) {
           result.put("windowFocused", decor.hasWindowFocus())
               .put("focusTimeline", focusTimeline[0]);
+        }
+        if (popoverToolbar && before != null) {
+          View rightCandidate = before.focusSearch(View.FOCUS_RIGHT);
+          result.put("stockRightCandidate", rightCandidate == null ? View.NO_ID : rightCandidate.getId());
+        }
+        if (popoverToolbar) {
+          var attached = new JSONArray();
+          var observed = command.getJSONArray("observeTags");
+          for (int index = 0; index < observed.length(); index++) {
+            View host = root.findViewById(observed.getInt(index));
+            if (host != null && host.isAttachedToWindow()) attached.put(host.getId());
+          }
+          result.put("attachedTags", attached);
         }
         if (projection.reconcileChildOrder) {
           ViewGroup orderHost = root.findViewById(command.getInt("orderHost"));
@@ -561,6 +597,23 @@ public class PopupFinalFocusTest {
 
   static void layoutPopupWindow(View root, ToolbarFocusTest.Projection projection) {
     layoutColumn(root, 0, height(root, true), projection, true, false, false);
+  }
+
+  private static void layoutPopoverToolbar(ToolbarFocusTest.Projection projection) {
+    for (var entry : projection.previous.entrySet()) {
+      String id = entry.getValue().optString("testID");
+      if (!id.equals("toolbar") && !id.equals("popup") && !id.equals("inner-toolbar")) continue;
+      if (!(projection.mounted.get(entry.getKey()) instanceof ViewGroup group)
+          || !group.isAttachedToWindow()) continue;
+      int width = id.equals("toolbar") ? 240 : 80;
+      int left = id.equals("popup") ? 80 : group.getLeft();
+      layoutAt(group, left, group.getTop(), width, 48);
+      int count = group.getChildCount();
+      for (int index = 0; index < count; index++) {
+        int childWidth = width / count;
+        layoutAt(group.getChildAt(index), index * childWidth, 0, childWidth, 48);
+      }
+    }
   }
 
   private static void layoutColumn(View view, int top, int height,
