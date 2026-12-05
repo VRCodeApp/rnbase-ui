@@ -353,6 +353,7 @@ import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardE
 
 import { getNativeDismissalStore, nativeOverlayDescendantContains, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 import { NativePortalAccessibilityContext } from "../portal/NativePortalHost.native";
+import { FloatingRootStore } from "../floating-root/FloatingRootStore";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../../internals/reasons";
 
@@ -419,6 +420,7 @@ export type FloatingFocusManagerProps = Omit<
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
 const nativeContextMenuOrigin = Symbol();
+const unregisteredEditors: ReadonlySet<NativeFocusTarget> = new Set();
 
 function resolveFocus(
   option: NativeOverlayFocus | undefined,
@@ -765,7 +767,11 @@ React.useLayoutEffect(() => {
 
 const runInitialFocus = useStableCallback((
     accessibilityActivation: boolean,
-    deferStockEditor?: (popup: NativeFocusTarget, target: NativeFocusTarget) => void,
+    deferStockEditor?: (
+      popup: NativeFocusTarget,
+      target: NativeFocusTarget,
+      candidates: ReadonlySet<NativeFocusTarget>,
+    ) => void,
   ) => {
     // A sibling Dialog opened by an item has no trigger event of its own.
     const type = openInteractionType ??
@@ -776,21 +782,29 @@ const runInitialFocus = useStableCallback((
     const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
     const modalFromMenu = Platform.OS === "android" && modal && restoreItemTrigger &&
       hasNativeHardwareMenuTarget(anchor);
-    if (initialFocusCandidates && resolved !== false && resolved !== undefined) {
+    const opening = store.context.openEvent;
+    // Private nonmodal popups do not register candidates for their stock editors.
+    const discoverEditor = Platform.OS === "android" && !modal && initialFocus === undefined &&
+      initialFocusCandidates === undefined && store instanceof FloatingRootStore && opening &&
+      (opening.type === "click" || "changedTouches" in opening ||
+        ("pointerType" in opening && opening.pointerType === "mouse" &&
+          "button" in opening && opening.button === 0));
+    const candidates = initialFocusCandidates ?? (discoverEditor ? unregisteredEditors : undefined);
+    if (candidates && resolved !== false && resolved !== undefined) {
       const current = getNativeFocusTarget(
         TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
       );
-      if (current && (initialFocusCandidates.has(current) || popup?.contains?.(current))) return;
+      if (current && (candidates.has(current) || popup?.contains?.(current))) return;
     }
-    if (initialFocusCandidates && (selectInitial || (resolved === null && type !== "touch"))) {
+    if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverEditor)))) {
       const owner = getNativeDismissalStore();
       if (owner && owner !== store) return;
       // A registered Menu item remains the native key owner until focus reaches
       // the Dialog. Include stock Pressables which have no Base UI registration.
-      const first = firstNativePopupInitialFocus(initialFocusCandidates, popup, modalFromMenu);
-      if (popup && first && !initialFocusCandidates.has(first) &&
+      const first = firstNativePopupInitialFocus(candidates, popup, modalFromMenu);
+      if (popup && first && !candidates.has(first) &&
           typeof (first as React.ComponentRef<typeof TextInput>).clear === "function" && deferStockEditor) {
-        deferStockEditor(popup, first);
+        deferStockEditor(popup, first, candidates);
         return;
       }
       target = first ?? popup;
@@ -1093,7 +1107,7 @@ React.useLayoutEffect(() => {
       const focused = TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused;
       let frame = requestAnimationFrame(() => {
         if (!store.select("open")) return;
-        runInitialFocus(false, (popup, target) => {
+        runInitialFocus(false, (popup, target, candidates) => {
           // A newly mounted TextInput can become first responder before its
           // focus event reaches JavaScript. Wait for native mount and dispatch.
           function focusDiscoveredEditor() {
@@ -1102,7 +1116,7 @@ React.useLayoutEffect(() => {
             if (store.select("open") && (!owner || owner === store) &&
                 focusScope?.current.interactions === interactions &&
                 !(current && (current !== focused || popup.contains?.(current))) &&
-                initialFocusCandidates && firstNativePopupInitialFocus(initialFocusCandidates, popup) === target) {
+                firstNativePopupInitialFocus(candidates, popup) === target) {
               focusNativeOverlayTarget(target);
             }
           }

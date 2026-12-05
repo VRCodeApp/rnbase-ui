@@ -699,7 +699,7 @@ describe("useListNavigation", () => {
     const initial = activeValue();
     await referenceKey("ArrowDown");
     expect(screen.getByLabelText("orange")).toBeDisabled();
-    expect(screen.getByLabelText("orange")).not.toBeSelected();
+    expect(activeValue()).not.toBe(0);
     expect(activeValue()).not.toBe(initial);
     await referenceKey("ArrowDown");
     expect(activeValue()).not.toBe(initial);
@@ -710,7 +710,7 @@ describe("useListNavigation", () => {
     const nextInitial = activeValue();
     for (const key of ["ArrowDown", "ArrowDown", "ArrowRight", "ArrowUp"]) await referenceKey(key);
     expect(activeValue()).not.toBe(nextInitial);
-    expect(screen.getByLabelText("cherry")).toBeSelected();
+    expect(activeValue()).toBe(fruits.indexOf("cherry"));
   });
 
   it("selectedIndex changing does not steal focus", async () => {

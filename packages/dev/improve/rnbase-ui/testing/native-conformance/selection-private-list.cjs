@@ -217,14 +217,6 @@ const navigationResiduals = new Map(
       "Home or End key press is ignored for typeable combobox reference",
       "The public native Combobox keeps focus in its TextInput. Checks its key adapter, highlighted host and active descendant through the same key sequence. Actual caret and hardware focus delivery require a device.",
     ],
-    [
-      "grid navigation with changing list items",
-      "Checks the same query, replacement items and active indices in the native grid. Actual initial focus in the search input requires a device.",
-    ],
-    [
-      "grid navigation with disabled list items",
-      "Checks the same filtered and fresh grid sequences, disabled orange, and active cherry. Actual initial focus in the search input requires a device.",
-    ],
   ].map(([title, remaining]) => [listNavigationTitle(title), remaining]),
 );
 
@@ -303,6 +295,40 @@ behaviorResiduals.push({
     scene: "1398",
   },
 });
+const emojiGridWindow = "private-emoji-grid-window.native.test.tsx";
+const emojiGridCases = [
+  {
+    line: 1310,
+    title: "grid navigation with changing list items",
+    scenes: ["1310-appl"],
+    remaining:
+      "A primary Android click opens the portaled picker. The nonmodal manager focuses the stock search editor with a working input connection. Hardware typing filters to apple and pineapple, and both Down presses keep the same editor focused with a numeric virtual active index. The browser focus and data-active-index assertions and installed delivery remain open.",
+  },
+  {
+    line: 1340,
+    title: "grid navigation with disabled list items",
+    scenes: ["1340-o", "1340-fresh"],
+    remaining:
+      "The same mounted editor retains input focus through native typing and virtual navigation. Typing o leaves orange disabled and inactive. A fresh open and Down, Down, Right, Up make cherry active while Android still reports it unselected. Browser data-active and installed input delivery remain open.",
+  },
+];
+for (const { line, title, scenes, remaining } of emojiGridCases) {
+  const exactTitle = listNavigationTitle(title);
+  navigationResiduals.delete(exactTitle);
+  behaviorResiduals.push({
+    file: `src/${navigationFile}`,
+    title: exactTitle,
+    line,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: emojiGridWindow,
+      receipt: "android-focus-scope/private-emoji-grid.md",
+      scenes,
+    },
+  });
+}
 for (const [title, remaining] of navigationResiduals) {
   behaviorResiduals.push({ file: `src/${navigationFile}`, title, remaining });
 }
@@ -358,6 +384,14 @@ module.exports = {
   privateListApiImport,
   privateListDisposition,
   nativeContracts: {
+    ...(process.env.RNBASE_PRIVATE_EMOJI_GRID_EXCHANGE && {
+      [emojiGridWindow]: Object.fromEntries(
+        [...emojiGridCases.flatMap(({ scenes }) => scenes), "explicit-opt-out"].map((id) => [
+          `mounted private EmojiPicker ${id}`,
+          1,
+        ]),
+      ),
+    }),
     ...(process.env.RNBASE_PRIVATE_LIST_SELECTION_EXCHANGE && {
       [selectionWindowSuite]: {
         [selectionFocusTitle]: 1,

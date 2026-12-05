@@ -152,6 +152,9 @@ module.exports = {
     ...(process.env.RNBASE_DRAWER_POPUP_KEY_EXCHANGE
       ? []
       : ["/drawer-popup-key-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_PRIVATE_EMOJI_GRID_EXCHANGE
+      ? []
+      : ["/private-emoji-grid-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_EXCHANGE
       ? []
       : ["/private-floating-initial-focus-window\\.native\\.test\\.tsx$"]),

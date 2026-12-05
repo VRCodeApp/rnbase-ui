@@ -317,6 +317,12 @@ public class TextPopupFieldWindowTest {
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
+          if (request.optBoolean("probeInputConnection")) {
+            var info = new EditorInfo();
+            boolean accepted = decor.findFocus() == input && input.onCreateInputConnection(info) != null;
+            result.put("editorConnection", new JSONObject().put("accepted", accepted)
+                .put("selection", new JSONArray().put(info.initialSelStart).put(info.initialSelEnd)));
+          }
           if (traceComposition) {
             result.put("composingSpan", new JSONArray()
                 .put(BaseInputConnection.getComposingSpanStart(input.getText()))
@@ -418,7 +424,7 @@ public class TextPopupFieldWindowTest {
           .put("visible", info.isVisibleToUser()).put("shown", view.isShown())
           .put("important", view.getImportantForAccessibility())
           .put("ignoredAncestor", ignoredAncestor).put("actions", actions);
-      if (traceIdentity) node.put("identity", System.identityHashCode(view));
+      if (traceIdentity) node.put("identity", System.identityHashCode(view)).put("enabled", info.isEnabled());
       result.put(node);
     }
     return result;
@@ -437,6 +443,9 @@ public class TextPopupFieldWindowTest {
       case "Backspace" -> KeyEvent.KEYCODE_DEL;
       case " " -> KeyEvent.KEYCODE_SPACE;
       case "a" -> KeyEvent.KEYCODE_A;
+      case "l" -> KeyEvent.KEYCODE_L;
+      case "o" -> KeyEvent.KEYCODE_O;
+      case "p" -> KeyEvent.KEYCODE_P;
       default -> throw new IllegalArgumentException(key);
     };
   }
