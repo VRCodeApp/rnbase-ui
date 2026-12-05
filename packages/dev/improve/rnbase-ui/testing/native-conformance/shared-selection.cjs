@@ -77,7 +77,9 @@ const popupRoles = {
 const newPopupEntryParts = new Set(["PreviewCard", "Select", "Tooltip"]);
 const popupCompletionFile = "shared-popup-completion.native.test.tsx";
 const popupHoverDelayFile = "shared-popup-hover-delay.native.test.tsx";
+const popupImeFile = "shared-popup-ime.native.test.tsx";
 const popupCompletionControls = {};
+const popupImeControls = {};
 const nativeContracts = {
   "shared-focus-default.native.test.tsx": {
     "public popup editor discovery › skips a noneditable stock editor and an editor inside a hidden subtree": 1,
@@ -93,6 +95,7 @@ const nativeContracts = {
     "honors Select item, popup and root cancellation before moving Tab focus": 1,
   },
   [popupCompletionFile]: popupCompletionControls,
+  [popupImeFile]: popupImeControls,
   [popupHoverDelayFile]: Object.fromEntries(
     ["PreviewCard", "Tooltip"].flatMap((part) =>
       [
@@ -296,14 +299,17 @@ for (const [part, file] of Object.entries(rootInvocations)) {
     );
   }
   const ime = `${popup} › IME dismissal`;
+  popupImeControls[
+    `${file} › ${registration.fixtureTitle} › ${ime} › preserves the popup for a caller-supplied numeric IME marker`
+  ] = 1;
   addCases(
     {
       ...registration,
-      nativeFile: "shared-popup-ime.native.test.tsx",
+      nativeFile: popupImeFile,
       implementation: "native",
-      nativeParameterNames: ["isComposing", "keyCode 229"],
+      nativeParameterNames: ["isComposing"],
       remaining:
-        "Both delivered Escape payloads keep the mounted popup open. An ordinary Escape closes it once. The numeric 229 case exercises a caller-supplied compatibility field. The stock Android bridge uses a composing span, and physical delivery of the legacy field and browser focus remain unverified.",
+        "The delivered RN isComposing flag keeps the popup visible and silent. A fresh Escape closes it once. The exact keyCode 229 variant uses the browser's legacy IME sentinel. RN KeyDownEvent has no numeric keyCode, and Android key 229 is KEYCODE_LAST_CHANNEL. Installed editor delivery of a marked Escape and DOM activeElement targeting remain open.",
     },
     ime,
     ["preserves the popup for an IME Escape identified by $name"],

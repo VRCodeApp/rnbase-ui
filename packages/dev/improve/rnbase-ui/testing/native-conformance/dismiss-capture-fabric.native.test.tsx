@@ -1,11 +1,16 @@
 import * as React from "react";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 import type { PointerEvent } from "react-native";
+import stockKeys from "#popup-stock-ime-keys";
 
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
 jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
   jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
 );
@@ -15,7 +20,7 @@ const registry = require("react-native/Libraries/NativeComponent/NativeComponent
 registry.setRuntimeConfigProvider(() => ({ native: false, verify: false }));
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const { View } = require("react-native") as typeof import("react-native");
+const { TextInput, View } = require("react-native") as typeof import("react-native");
 const surface = 1;
 
 afterEach(async () => {
@@ -23,7 +28,7 @@ afterEach(async () => {
   fabric.reset();
 });
 
-async function mount() {
+async function mount(child?: React.ReactNode) {
   const close = jest.fn();
   const stopped = jest.fn((event: PointerEvent) => {
     event.stopPropagation();
@@ -58,7 +63,7 @@ async function mount() {
                 }}
               >
                 <Dialog.Portal>
-                  <Dialog.Popup testID="child" />
+                  <Dialog.Popup testID="child">{child}</Dialog.Popup>
                 </Dialog.Portal>
               </Dialog.Root>
             </Dialog.Popup>
@@ -208,13 +213,21 @@ it("keeps the layer open for canceled, secondary and retargeted stopped presses"
 });
 
 it("preserves nested Dialogs for a delivered process-key Escape then dismisses the child on ordinary Escape", async () => {
-  const { close } = await mount();
-  const ordinary = { key: "Escape", code: "Escape", isComposing: false, keyCode: 27 };
-  await fabric.dispatch(surface, "child", "topKeyDown", { ...ordinary, keyCode: 229 });
+  const { close } = await mount(<TextInput testID="child-editor" />);
+  const editor = fabric.find(surface, "child-editor")!;
+  const lastChannel = { ...stockKeys.lastChannel, target: editor.tag };
+  const ordinary = { ...stockKeys.escapeAfterFinish, target: editor.tag };
+  await fabric.dispatchNode(editor, "topKeyDown", lastChannel);
+  expect(close).not.toHaveBeenCalled();
+  await fabric.dispatchNode(editor, "topKeyDown", {
+    ...ordinary,
+    isComposing: false,
+    keyCode: 229,
+  });
   expect(close).not.toHaveBeenCalled();
   expect(fabric.find(surface, "child")).toBeDefined();
   expect(fabric.find(surface, "parent")).toBeDefined();
-  await fabric.dispatch(surface, "child", "topKeyDown", ordinary);
+  await fabric.dispatchNode(editor, "topKeyDown", ordinary);
   expect(close.mock.calls.map(([id, reason]) => [id, reason])).toEqual([["child", "escape-key"]]);
   expect(close.mock.calls[0]?.[2]).toMatchObject(ordinary);
   expect(fabric.find(surface, "child")).toBeUndefined();

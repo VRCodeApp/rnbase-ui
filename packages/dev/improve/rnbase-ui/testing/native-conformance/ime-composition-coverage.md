@@ -55,20 +55,30 @@ The optional iOS module samples the stock single-line editor's marked range duri
 
 ## Public popup conformance
 
-The public popup fixture runs both parameter rows from pinned `popupConformanceTests.tsx:90` for every registration. It delivers Escape once with `isComposing: true, keyCode: 27` and in a separate test with `isComposing: false, keyCode: 229`. In either case the same mounted popup stays visible, the key remains available to the editor, and the close callback stays silent. A subsequent ordinary Escape closes once with the original event and reason `escape-key`. [Shared native fixture](shared-popup-ime.native.test.tsx)
+The public popup fixture preserves the default-open setup from pinned `popupConformanceTests.tsx:90`. It verifies one native parameter per registration by delivering the RN `isComposing` flag without a numeric key code. The same mounted popup stays visible, default prevention stays false, and no close callback fires. A separate compatibility check supplies `isComposing: false, keyCode: 229` to each public popup and verifies the same outcomes. Both tests use a captured Android Escape for the ordinary-key control and confirm one close with that event and reason `escape-key`. [Pinned fixture](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/popupConformanceTests.tsx#L90-L107) · [Native fixture](shared-popup-ime.native.test.tsx)
 
-| Registration                              | Call site line | `isComposing` native row | `keyCode 229` native row |
-| ----------------------------------------- | -------------: | ------------------------ | ------------------------ |
-| `AlertDialogRoot.test.tsx`                |             21 | Executed                 | Executed                 |
-| `ComboboxRoot.test.tsx`                   |            251 | Executed                 | Executed                 |
-| `DialogRoot.test.tsx`                     |             36 | Executed                 | Executed                 |
-| `MenuRoot.test.tsx`                       |            195 | Executed                 | Executed                 |
-| `PopoverRoot.test.tsx`                    |            320 | Executed                 | Executed                 |
-| `PreviewCardRoot.test.tsx`                |             82 | Executed                 | Executed                 |
-| `SelectRoot.test.tsx` under `conformance` |            442 | Executed                 | Executed                 |
-| `TooltipRoot.test.tsx`                    |             78 | Executed                 | Executed                 |
+| Registration                              | Call site line | `isComposing` native row | Exact `keyCode 229` row |
+| ----------------------------------------- | -------------: | ------------------------ | ----------------------- |
+| `AlertDialogRoot.test.tsx`                |             21 | Renderer                 | Browser-only            |
+| `ComboboxRoot.test.tsx`                   |            251 | Renderer                 | Browser-only            |
+| `DialogRoot.test.tsx`                     |             36 | Renderer                 | Browser-only            |
+| `MenuRoot.test.tsx`                       |            195 | Renderer                 | Browser-only            |
+| `PopoverRoot.test.tsx`                    |            320 | Renderer                 | Browser-only            |
+| `PreviewCardRoot.test.tsx`                |             82 | Renderer                 | Browser-only            |
+| `SelectRoot.test.tsx` under `conformance` |            442 | Renderer                 | Browser-only            |
+| `TooltipRoot.test.tsx`                    |             78 | Renderer                 | Browser-only            |
 
-The baseline closed seven popups for the caller-supplied numeric payload. Combobox already handled it. A separate replay dispatches both payloads through the stock Android Fabric renderer to a nested Dialog, then verifies the ordinary Escape closes only the child. The numeric field represents a compatible input source. Stock Android identifies the editor’s composition through a span. Its generic keyboard bridge emits an Escape key without a numeric IME sentinel. Delivery of that numeric field by an installed keyboard remains unobserved. [Fabric Dialog control](dismiss-capture-fabric.native.test.tsx) · [Android key-scope controls](android-focus-scope/src/test/java/com/rnbaseui/keyboard/PopupImeEscapeTest.java)
+The exact original title is `preserves the popup for an IME Escape identified by keyCode 229`. The inventory records two original parameters and one native parameter per registration. It counts the eight caller-supplied numeric checks as native contracts. Substituting the exact numeric title for the mapped `isComposing` title fails all eight mappings in the catalog control. [Inventory control](exact-catalog.node-test.cjs)
+
+### Android keyboard transport
+
+The Android 15 JVM fixture calls `setComposingText("a", 1)` and `finishComposingText()` on a focused stock ReactEditText. It gives React Native 0.88.1's `JSKeyDispatcher` Escape down before and after finish, with the same target. The dispatcher serializes identical key fields for both. Passing Android's numeric key 229 (`KEYCODE_LAST_CHANNEL`) gives `key: "Unidentified"` and `code: "Unidentified"`. The three samples contain no `keyCode`, `which`, or `isComposing`. The fixture checks the independently assigned timestamp and omits it from the deterministic receipt. This isolates the generic serializer. The package's default Android scope instead reads the composing span and leaves the marked Escape with the IME, so the corresponding test observes no popup key. [Android fixture](android-focus-scope/src/test/java/com/rnbaseui/keyboard/PopupImeEscapeTest.java) · [Captured key fields](android-focus-scope/popup-stock-ime-keys.json)
+
+The packed private `useDismiss` fixture replays the captured Escape after a delivered composing key or after reopening with a replacement editor. It adds `isComposing` only to the delivered guard cases. The packed Fabric Dialog control replays the stock last-channel key and the caller-supplied numeric Escape at a child TextInput. Both leave parent and child open. The stock Escape closes only the child. Actual Android routing when RN's generic key events are enabled, installed language keyboards, the iOS Escape path, and DOM active-element and composition ordering remain separate. [Private fixture](utility-use-dismiss.native.test.tsx) · [Fabric Dialog control](dismiss-capture-fabric.native.test.tsx)
+
+The archive built from `ff3edee7` passed all 79 renderer tests across five focused suites and all seven Android JVM tests. The unchanged pinned jsdom reference passed all 16 public variants and all four private IME declarations, including Safari's event order as supplied by the test. Removing the composition and numeric checks from `dismissNativeKeyboardEscape` and the Combobox input key handler in a copy of the extracted package failed all 16 public renderer checks, three private `useDismiss` cases, and the nested Dialog control. The other 42 tests in those suites passed.
+
+To recapture the stock serializer fields, set `RNBASE_POPUP_STOCK_KEYS_CAPTURE` to an absolute path and run the [Android focus Gradle project](android-focus-scope/README.md) with `--tests '*PopupImeEscapeTest' --rerun-tasks`. With the variable unset, the test compares the serialized fields against the checked-in receipt. Use the [packed resolver](../device/select-aligned/README.md#replay) to run `shared-popup-ime.native.test.tsx`, `utility-use-dismiss.native.test.tsx`, and `dismiss-capture-fabric.native.test.tsx` against the same React and Utils packages.
 
 At `popupConformanceTests.tsx:72`, the browser starts composition on the popup, omits `compositionend` and sends Escape. The Android replay calls `setComposingText("a", 1)` on a focused ReactEditText, observes the mark over offsets 0–1 and removes its composing spans while retaining the text and focus. The first Escape down produces no bridge callback. Its release produces one event carrying the editor's tag. Combobox receives it on its editor registration. An editor with no individual binding sends it to its ancestor popup scope.
 

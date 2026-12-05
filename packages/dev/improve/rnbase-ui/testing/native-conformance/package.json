@@ -48,6 +48,7 @@
     "#e2e-scenarios": "./e2e-scenarios.cjs",
     "#fixture": "./fixture.jsx",
     "#popup-dropped-mark-key": "./android-focus-scope/popup-dropped-mark-key.json",
+    "#popup-stock-ime-keys": "./android-focus-scope/popup-stock-ime-keys.json",
     "#floating-focus-replay-fixture": "./floating-focus-replay-fixture.ts",
     "#floating-focus-selection": "./floating-focus-selection.cjs",
     "#hover-trigger-window-return-observations": "./android-focus-scope/hover-trigger-window-return-observations.json",

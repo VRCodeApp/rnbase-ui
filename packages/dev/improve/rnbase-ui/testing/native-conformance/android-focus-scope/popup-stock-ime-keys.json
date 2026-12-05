@@ -1,0 +1,29 @@
+{
+  "escapeWhileMarked": {
+    "shiftKey": false,
+    "code": "Escape",
+    "ctrlKey": false,
+    "metaKey": false,
+    "altKey": false,
+    "key": "Escape",
+    "target": 301
+  },
+  "escapeAfterFinish": {
+    "shiftKey": false,
+    "code": "Escape",
+    "ctrlKey": false,
+    "metaKey": false,
+    "altKey": false,
+    "key": "Escape",
+    "target": 301
+  },
+  "lastChannel": {
+    "shiftKey": false,
+    "code": "Unidentified",
+    "ctrlKey": false,
+    "metaKey": false,
+    "altKey": false,
+    "key": "Unidentified",
+    "target": 301
+  }
+}

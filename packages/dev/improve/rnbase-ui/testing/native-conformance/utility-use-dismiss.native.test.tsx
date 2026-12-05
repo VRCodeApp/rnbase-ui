@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { type KeyDownEvent, Pressable, Text, TextInput, View } from "react-native";
+import { findNodeHandle, Pressable, Text, TextInput, View } from "react-native";
 import {
   focusFixtureInput,
   nativeBubble,
@@ -20,6 +20,7 @@ import {
   type DismissOptions,
   type OnChange,
 } from "#popup-focus-dismiss-fixture";
+import stockKeys from "#popup-stock-ime-keys";
 
 interface LayerProps {
   id?: string;
@@ -124,14 +125,10 @@ function PersistentImeDismiss({
 }
 
 async function imeEscape(target: ReturnType<typeof opened>, isComposing?: boolean) {
-  const nativeEvent: KeyDownEvent["nativeEvent"] = {
-    key: "Escape",
-    code: "Escape",
-    altKey: false,
-    ctrlKey: false,
-    metaKey: false,
-    shiftKey: false,
-    isComposing,
+  const nativeEvent = {
+    ...(isComposing ? stockKeys.escapeWhileMarked : stockKeys.escapeAfterFinish),
+    target: findNodeHandle(nativePublicHost(target)),
+    ...(isComposing && { isComposing }),
   };
   const { defaultPrevented } = await nativeBubble(target, "onKeyDown", { nativeEvent });
   return { defaultPrevented, nativeEvent };

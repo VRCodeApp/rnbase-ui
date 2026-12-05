@@ -73,6 +73,52 @@ function result(suite, title) {
   return { ancestorTitles: [suite], title, fullName: `${suite} ${title}`, status: "passed" };
 }
 
+void test("does not count caller-supplied popup process keys as upstream native parameter runs", () => {
+  const nativeFile = "shared-popup-ime.native.test.tsx";
+  const upstreamTitle = "preserves the popup for an IME Escape identified by $name";
+  const nativeTitle = upstreamTitle.replace("$name", "isComposing");
+  const contractTitle = "preserves the popup for a caller-supplied numeric IME marker";
+  const cases = inventory().cases.filter((row) => row.nativeFile === nativeFile);
+  const originals = cases.filter((row) => row.status === "dedicated-shared-partial");
+  assert.equal(originals.length, 8);
+  for (const row of originals) {
+    assert.equal(row.helperLine, 90);
+    assert.equal(row.parameterRows, 2);
+    assert.equal(row.nativeParameterRows, 1);
+    assert.equal(row.exactNativeTitles, true);
+    assert.deepEqual(row.nativeTitleVariants, [row.nativeTitle.replace("$name", "isComposing")]);
+    assert.match(row.remaining, /keyCode 229.*browser/);
+  }
+
+  const runs = (title) =>
+    originals.flatMap((row) => {
+      const suite = row.nativeTitle.slice(0, -(upstreamTitle.length + " › ".length));
+      return [result(suite, title), result(suite, contractTitle)];
+    });
+  function audit(title) {
+    return attachNativeResults(
+      { cases: structuredClone(cases) },
+      {
+        testResults: [{ name: nativeFile, assertionResults: runs(title) }],
+        numPassedTests: 16,
+        numFailedTests: 0,
+        numPendingTests: 0,
+      },
+    ).jest;
+  }
+
+  const correct = audit(nativeTitle);
+  assert.equal(correct.mappedRuns, 8);
+  assert.equal(correct.nativeContractRuns, 8);
+  assert.equal(correct.mappingMismatches, 0);
+  assert.equal(correct.duplicateMappings, 0);
+  assert.deepEqual(correct.unmatchedTests, []);
+  const numeric = audit(upstreamTitle.replace("$name", "keyCode 229"));
+  assert.equal(numeric.mappedRuns, 0);
+  assert.equal(numeric.mappingMismatches, 8);
+  assert.equal(numeric.unmatchedTests.length, 8);
+});
+
 void test("maps all four pinned useClick phase declarations by exact title", () => {
   const nativeFile = "private-click-phases.native.test.tsx";
   const declarations = new Map([
