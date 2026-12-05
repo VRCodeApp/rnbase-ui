@@ -10,6 +10,9 @@ module.exports = {
     ...(process.env.RNBASE_TYPEAHEAD_EXCHANGE
       ? []
       : ["/private-typeahead-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE
+      ? []
+      : ["/tooltip-disabled-target-window\\.native\\.test\\.tsx$"]),
     "/node_modules/",
     ...(process.env.RNBASE_HOVER_TRIGGER_BLOCK_EXCHANGE
       ? []

@@ -114,6 +114,21 @@ jest.mock("react-native", () => {
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
   const wheel = "RnbaseNumberFieldWheel";
+  const disabledRegistration = "RnbaseDisabledFocusRegistration";
+  const disabledProps = {
+    targetTag: "number",
+    targetDisabled: "boolean",
+    mouseFocusTimestamp: "number",
+    ...(process.env.RNBASE_TOOLTIP_DISABLED_TARGET_LEGACY !== "1" && {
+      targetHoverable: "boolean",
+    }),
+  };
+  const DisabledRegistration = process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE
+    ? registry.get(disabledRegistration, () => ({
+        uiViewClassName: disabledRegistration,
+        validAttributes: Object.fromEntries(Object.keys(disabledProps).map((key) => [key, true])),
+      }))
+    : undefined;
   const Wheel = process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE
     ? registry.get(wheel, () => ({
         uiViewClassName: wheel,
@@ -164,29 +179,34 @@ jest.mock("react-native", () => {
             (hasScope && name === scope) ||
             (toolbarExchange && name === toolbar) ||
             (Wheel !== undefined && name === wheel) ||
+            (DisabledRegistration !== undefined && name === disabledRegistration) ||
             (SliderControl !== undefined && name === slider) ||
             (hasRadioGroup && name === radioGroup) ||
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
             hasScope && name === scope
               ? { NativeProps: props }
-              : toolbarExchange && name === toolbar
-                ? { NativeProps: { toolbarFocus: "Map" } }
-                : native.UIManager.getViewManagerConfig(name),
+              : DisabledRegistration && name === disabledRegistration
+                ? { NativeProps: disabledProps }
+                : toolbarExchange && name === toolbar
+                  ? { NativeProps: { toolbarFocus: "Map" } }
+                  : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")
         return (name: string) =>
           name === wheel && Wheel
             ? Wheel
-            : name === slider && SliderControl
-              ? SliderControl
-              : hasScope && name === scope
-                ? Scope
-                : name === toolbar && Toolbar
-                  ? Toolbar
-                  : name === radioGroup && Group
-                    ? Group
-                    : native.requireNativeComponent(name);
+            : name === disabledRegistration && DisabledRegistration
+              ? DisabledRegistration
+              : name === slider && SliderControl
+                ? SliderControl
+                : hasScope && name === scope
+                  ? Scope
+                  : name === toolbar && Toolbar
+                    ? Toolbar
+                    : name === radioGroup && Group
+                      ? Group
+                      : native.requireNativeComponent(name);
       return Reflect.get(target, key, receiver);
     },
   });

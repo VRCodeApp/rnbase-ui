@@ -1497,6 +1497,25 @@ const nativeContracts = {
       "<Drawer.Popup /> › stops composite navigation keys from escaping the popup": 1,
     },
   }),
+  ...(process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE && {
+    "tooltip-disabled-target-window.native.test.tsx": Object.fromEntries(
+      [
+        ["116-disabled-toolbar", "delayed disabled Toolbar.Button"],
+        ["control-enabled-toolbar", "delayed enabled Toolbar.Button"],
+        ["718-rendered-disabled", "handoff to the rendered disabled button"],
+        ["control-rendered-enabled", "handoff to the rendered enabled button"],
+        ["control-logically-disabled-hover", "a logically disabled trigger does not own hover"],
+        [
+          "574-logically-disabled-focus",
+          "focus on a logically disabled trigger closes the open Tooltip",
+        ],
+      ]
+        .filter(([id]) =>
+          new RegExp(process.env.RNBASE_TOOLTIP_DISABLED_TARGET_FILTER ?? ".").test(id),
+        )
+        .map(([id, title]) => [id + " " + title, 1]),
+    ),
+  }),
   "navigation-menu-exit.native.test.tsx": {
     "native NavigationMenu exit › finishes automatically after a canceled exit and a subsequent controlled close": 1,
     "native NavigationMenu exit › honors a controlled close request's manual hold after the native animation finishes": 1,
@@ -2471,6 +2490,19 @@ extendBehaviorCases(
   },
 );
 
+function tooltipDisabledTargetEvidence(line, scene) {
+  return {
+    line,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "tooltip-disabled-target-window.native.test.tsx",
+      receipt: "android-focus-scope/tooltip-disabled-target-observations.json",
+      scene,
+    },
+  };
+}
+
 behaviorResiduals.push(
   {
     file: "src/tooltip/root/TooltipRoot.test.tsx",
@@ -2484,14 +2516,16 @@ behaviorResiduals.push(
     title:
       "<Tooltip.Root /> › multiple detached triggers › should switch to a rendered disabled button trigger when trigger hover is enabled",
     remaining:
-      "The renderer dispatches pointer enter to the disabled native host handler and verifies the exact payload and trigger handoff. Verify Fabric pointer delivery to a disabled Pressable with an attached mouse.",
+      "A stock Android API 35 mouse move reaches the rendered button while its accessibility node stays disabled. The original popup host survives the handoff to payload 2, with one hover request from each trigger. The DOM test uses scripted events with pointer-events none. Installed Fabric and physical input remain unverified.",
+    ...tooltipDisabledTargetEvidence(718, "718-rendered-disabled"),
   },
   {
     file: "src/tooltip/trigger/TooltipTrigger.test.tsx",
     title:
       "<Tooltip.Trigger /> › opens on delayed hover when rendered as a disabled toolbar button",
     remaining:
-      "The disabled native toolbar host preserves its accessibility state and opens on delayed pointer enter. Verify pointer delivery to the disabled toolbar control on device.",
+      "The stock Android API 35 window hits the accessibility-disabled Toolbar.Button and opens its tooltip once at 20 ms without moving focus. Literal DOM disabled attributes, installed Fabric and physical input remain open.",
+    ...tooltipDisabledTargetEvidence(116, "116-disabled-toolbar"),
   },
   {
     file: "src/tooltip/root/TooltipRoot.test.tsx",
@@ -3049,7 +3083,7 @@ const tooltipRemainingCoverage = {
     "<Tooltip.Root /> › handle-backed root ownership › keeps a default-open root open while a detached trigger migrates after the initial commit":
       "The retained iPhone also verifies the root-first same-commit case. Fabric migrated onto the original trigger before the first sampled microtask and kept the trigger, popup and handle open through 240 ms with zero close requests. The rollback closed the missing-trigger control. The original ReactDOM scheduling and console checks remain unobserved.",
     "<Tooltip.Root /> › multiple detached triggers › should close when focusing a disabled trigger while another trigger is open":
-      "Delivered blur and focus across native hosts in the same handle close the tooltip without opening the disabled trigger. Physical focus eligibility and native related-target delivery remain unverified.",
+      "Stock Android API 35 focus moves from the first detached trigger to the logically disabled second trigger. Its accessibility node stays disabled and the first popup closes once without opening the second. Installed Fabric and physical focus traversal remain unverified.",
   },
   "tooltip/root/TooltipRoot.test.tsx": {
     "<Tooltip.Root /> › when using $name › animations › unmounts an exiting tooltip when another tooltip opens":
@@ -3095,6 +3129,9 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
       file: `src/${path}`,
       title,
       remaining,
+      ...(title.endsWith(
+        "should close when focusing a disabled trigger while another trigger is open",
+      ) && tooltipDisabledTargetEvidence(574, "574-logically-disabled-focus")),
       ...(title === tooltipWindowReturn.title && {
         line: tooltipWindowReturn.line,
         platformEvidence: tooltipWindowReturn.platformEvidence,

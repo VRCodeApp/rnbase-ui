@@ -1,0 +1,1300 @@
+{
+  "basis": "f833ebd26ce5df0f5af045d46c5de12f55a1059b",
+  "pinned": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "sourceBlobs": {
+      "packages/react/src/tooltip/trigger/TooltipTrigger.test.tsx": "ec8c6156932832b7568431325053b4124665ab6c",
+      "packages/react/src/tooltip/root/TooltipRoot.detached-triggers.test.tsx": "9f1551a5256d712d30315bc34477173a0ec08ff9"
+    },
+    "rows": [
+      {
+        "file": "src/tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+        "line": 574,
+        "status": "dedicated-partial",
+        "scene": "574-logically-disabled-focus"
+      },
+      {
+        "file": "src/tooltip/root/TooltipRoot.detached-triggers.test.tsx",
+        "line": 718,
+        "status": "generated-partial",
+        "scene": "718-rendered-disabled"
+      },
+      {
+        "file": "src/tooltip/trigger/TooltipTrigger.test.tsx",
+        "line": 116,
+        "status": "generated-partial",
+        "scene": "116-disabled-toolbar"
+      }
+    ]
+  },
+  "runtime": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "widthDp": 400,
+    "heightDp": 720,
+    "projection": "Stock View managers and Android Window dispatch, with ReactFabric events exchanged offline",
+    "imperativeFocusEvents": true,
+    "imperativeFocusCommands": false
+  },
+  "archiveSHA256": {
+    "baseline": {
+      "react": "1f7f8b95a141a5cfd88cc4777437d7fb632b1fcfbd9907e1d362a0efac6c3f90",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "react": "3c840bb2e5935f29b02b53c9a1d65614341d4e46eebfc5fdc78b428865a34749",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "changedReactMembers": [
+    "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseDisabledFocusManager.java",
+    "package/dist/native/rn-host.native.js",
+    "package/dist/native/tooltip/trigger/TooltipTrigger.native.js",
+    "package/dist/rn-host.native.tsx",
+    "package/dist/tooltip/trigger/TooltipTrigger.native.tsx"
+  ],
+  "rollbackMembers": {
+    "hover": {
+      "reactMutated": "3db6fedf8d84fa286e992db78ea574896e86436ef2f5665505d18bf0583d3ae5",
+      "utilsShared": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "changedArchiveMembers": ["package/dist/native/tooltip/trigger/TooltipTrigger.native.js"]
+    },
+    "focus": {
+      "reactMutated": "c3630d9457714659406c29db7a499d4bc0d38ab26a31242d98116f29dc199e61",
+      "utilsShared": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "changedArchiveMembers": ["package/dist/native/tooltip/trigger/TooltipTrigger.native.js"]
+    }
+  },
+  "results": {
+    "base": {
+      "passed": 4,
+      "failed": [
+        "718-rendered-disabled handoff to the rendered disabled button",
+        "574-logically-disabled-focus focus on a logically disabled trigger closes the open Tooltip"
+      ]
+    },
+    "packed": {
+      "passed": 6,
+      "failed": []
+    },
+    "hoverRollback": {
+      "passed": 1,
+      "failed": ["718-rendered-disabled handoff to the rendered disabled button"]
+    },
+    "focusRollback": {
+      "passed": 0,
+      "failed": [
+        "574-logically-disabled-focus focus on a logically disabled trigger closes the open Tooltip"
+      ]
+    },
+    "olderBridge": {
+      "passed": 5,
+      "failed": ["718-rendered-disabled handoff to the rendered disabled button"]
+    },
+    "retainedHover": {
+      "passed": 11,
+      "failed": []
+    },
+    "disabledUseButton": {
+      "passed": 3,
+      "failed": []
+    },
+    "hoverWindowReturn": {
+      "passed": 6,
+      "failed": []
+    }
+  },
+  "assertions": {
+    "ordinaryRendererPassed": 187,
+    "ordinaryDiscovery": 811,
+    "optInDiscovery": 812,
+    "baselineFixtureDiagnostics": [
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        110,
+        2352
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        138,
+        2345
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        139,
+        2345
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        141,
+        2345
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        144,
+        2345
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        145,
+        2345
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        162,
+        2339
+      ],
+      [
+        "packages/dev/improve/rnbase-ui/testing/native-conformance/toast-swipe-window.native.test.tsx",
+        179,
+        2339
+      ]
+    ],
+    "packedStrictMode": ["nodenext", "bundler"],
+    "exactCatalogDeclarations": 10726
+  },
+  "scenes": {
+    "base": {
+      "116-disabled-toolbar": {
+        "first hover move": {
+          "at": 0,
+          "focus": 2,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "hit": 16,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1343969407
+          },
+          "events": [[16, "topPointerMove"]],
+          "openChanges": []
+        },
+        "one millisecond before open": {
+          "at": 19,
+          "focus": 2,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1343969407
+          },
+          "openChanges": []
+        },
+        "delay elapsed": {
+          "at": 20,
+          "focus": 2,
+          "popup": {
+            "tag": 26,
+            "text": "Nothing to push",
+            "windowIdentity": 2120226851,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1343969407
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 20
+            }
+          ]
+        }
+      },
+      "control-enabled-toolbar": {
+        "first hover move": {
+          "at": 0,
+          "focus": 36,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "hit": 50,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 50,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 1817199241
+          },
+          "events": [[50, "topPointerMove"]],
+          "openChanges": []
+        },
+        "delay elapsed": {
+          "at": 20,
+          "focus": 36,
+          "popup": {
+            "tag": 58,
+            "text": "Nothing to push",
+            "windowIdentity": 1178386555,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 50,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 1817199241
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 20
+            }
+          ]
+        }
+      },
+      "718-rendered-disabled": {
+        "first popup committed": {
+          "at": 0,
+          "focus": 68,
+          "popup": {
+            "tag": 94,
+            "text": "1",
+            "windowIdentity": 1047531005,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 88,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1967121762
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "move onto second": {
+          "at": 0,
+          "focus": 68,
+          "popup": {
+            "tag": 94,
+            "text": "1",
+            "windowIdentity": 1047531005,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "hit": 70,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 88,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1967121762
+          },
+          "events": [
+            [82, "topPointerLeave"],
+            [70, "topPointerOver"],
+            [70, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 68,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 88,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1967121762
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": false,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 40
+            }
+          ]
+        }
+      },
+      "control-rendered-enabled": {
+        "first popup committed": {
+          "at": 0,
+          "focus": 106,
+          "popup": {
+            "tag": 132,
+            "text": "1",
+            "windowIdentity": 113631121,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 126,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 1939611778
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "move onto second": {
+          "at": 0,
+          "focus": 106,
+          "popup": {
+            "tag": 132,
+            "text": "2",
+            "windowIdentity": 113631121,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "hit": 126,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 126,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 1939611778
+          },
+          "events": [
+            [120, "topPointerLeave"],
+            [126, "topPointerOver"],
+            [126, "topPointerEnter"],
+            [126, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 106,
+          "popup": {
+            "tag": 132,
+            "text": "2",
+            "windowIdentity": 113631121,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "host": {
+            "tag": 126,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 1939611778
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        }
+      },
+      "control-logically-disabled-hover": {
+        "move onto second": {
+          "at": 0,
+          "focus": 146,
+          "popup": {
+            "tag": 172,
+            "text": "1",
+            "windowIdentity": 385628481,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "hit": 148,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 166,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 696632091
+          },
+          "events": [
+            [160, "topPointerLeave"],
+            [148, "topPointerOver"],
+            [148, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 146,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 166,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 696632091
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": false,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 40
+            }
+          ]
+        }
+      },
+      "574-logically-disabled-focus": {
+        "focus first host": {
+          "at": 0,
+          "focus": 198,
+          "popup": {
+            "tag": 210,
+            "text": "1"
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "focusAccepted": true,
+          "host": {
+            "tag": 204,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1681001934
+          },
+          "events": [
+            [184, "topBlur"],
+            [198, "topFocus"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "focus disabled second host": {
+          "at": 0,
+          "focus": 198,
+          "popup": {
+            "tag": 210,
+            "text": "1",
+            "windowIdentity": 871291105,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "focusAccepted": false,
+          "host": {
+            "tag": 204,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1681001934
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "focus close committed": {
+          "at": 60,
+          "focus": 198,
+          "popup": {
+            "tag": 210,
+            "text": "1",
+            "windowIdentity": 871291105,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 204,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1681001934
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        }
+      }
+    },
+    "packed": {
+      "116-disabled-toolbar": {
+        "first hover move": {
+          "at": 0,
+          "focus": 2,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "hit": 16,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 670455981
+          },
+          "events": [[16, "topPointerMove"]],
+          "openChanges": []
+        },
+        "one millisecond before open": {
+          "at": 19,
+          "focus": 2,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 670455981
+          },
+          "openChanges": []
+        },
+        "delay elapsed": {
+          "at": 20,
+          "focus": 2,
+          "popup": {
+            "tag": 26,
+            "text": "Nothing to push",
+            "windowIdentity": 1863064538,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 16,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 670455981
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 20
+            }
+          ]
+        }
+      },
+      "control-enabled-toolbar": {
+        "first hover move": {
+          "at": 0,
+          "focus": 36,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "hit": 50,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 50,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 2036526426
+          },
+          "events": [[50, "topPointerMove"]],
+          "openChanges": []
+        },
+        "delay elapsed": {
+          "at": 20,
+          "focus": 36,
+          "popup": {
+            "tag": 58,
+            "text": "Nothing to push",
+            "windowIdentity": 370496778,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 50,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 2036526426
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 20
+            }
+          ]
+        }
+      },
+      "718-rendered-disabled": {
+        "first popup committed": {
+          "at": 0,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "1",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 88,
+            "enabled": true,
+            "focusable": false,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "move onto second": {
+          "at": 0,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "2",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "hit": 88,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 88,
+            "enabled": true,
+            "focusable": false,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "events": [
+            [82, "topPointerLeave"],
+            [88, "topPointerOver"],
+            [88, "topPointerEnter"],
+            [88, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "2",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "host": {
+            "tag": 88,
+            "enabled": true,
+            "focusable": false,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "rendered disabled host declines focus": {
+          "at": 60,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "2",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "focusAccepted": false,
+          "host": {
+            "tag": 88,
+            "enabled": true,
+            "focusable": false,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "same disabled host opts out of tooltip hover": {
+          "at": 60,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "2",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "host": {
+            "tag": 88,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "reenter opted-out disabled host": {
+          "at": 60,
+          "focus": 68,
+          "popup": {
+            "tag": 96,
+            "text": "2",
+            "windowIdentity": 912125800,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "hit": 70,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 88,
+            "enabled": false,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1691498348
+          },
+          "events": [
+            [70, "topPointerOver"],
+            [70, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        }
+      },
+      "control-rendered-enabled": {
+        "first popup committed": {
+          "at": 0,
+          "focus": 110,
+          "popup": {
+            "tag": 136,
+            "text": "1",
+            "windowIdentity": 64628660,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "host": {
+            "tag": 130,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 639260462
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "move onto second": {
+          "at": 0,
+          "focus": 110,
+          "popup": {
+            "tag": 136,
+            "text": "2",
+            "windowIdentity": 64628660,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "hit": 130,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 130,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 639260462
+          },
+          "events": [
+            [124, "topPointerLeave"],
+            [130, "topPointerOver"],
+            [130, "topPointerEnter"],
+            [130, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 110,
+          "popup": {
+            "tag": 136,
+            "text": "2",
+            "windowIdentity": 64628660,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": false,
+            "second": true
+          },
+          "host": {
+            "tag": 130,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": true,
+            "identity": 639260462
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "second",
+              "at": 0
+            }
+          ]
+        }
+      },
+      "control-logically-disabled-hover": {
+        "move onto second": {
+          "at": 0,
+          "focus": 150,
+          "popup": {
+            "tag": 178,
+            "text": "1",
+            "windowIdentity": 850531251,
+            "visibleBounds": [40, 125, 100, 35]
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "hit": 170,
+          "motion": [7, 8194, 3, 0],
+          "host": {
+            "tag": 170,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1120239953
+          },
+          "events": [
+            [164, "topPointerLeave"],
+            [170, "topPointerOver"],
+            [170, "topPointerEnter"],
+            [170, "topPointerMove"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "after handoff": {
+          "at": 60,
+          "focus": 150,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 170,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1120239953
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": false,
+              "reason": "trigger-hover",
+              "owner": "first",
+              "at": 40
+            }
+          ]
+        }
+      },
+      "574-logically-disabled-focus": {
+        "focus first host": {
+          "at": 0,
+          "focus": 204,
+          "popup": {
+            "tag": 218,
+            "text": "1"
+          },
+          "active": {
+            "first": true,
+            "second": false
+          },
+          "focusAccepted": true,
+          "host": {
+            "tag": 210,
+            "enabled": true,
+            "focusable": true,
+            "focused": false,
+            "axEnabled": false,
+            "identity": 1506097626
+          },
+          "events": [
+            [190, "topBlur"],
+            [204, "topFocus"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "focus disabled second host": {
+          "at": 0,
+          "focus": 210,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "focusAccepted": true,
+          "host": {
+            "tag": 210,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "axEnabled": false,
+            "identity": 1506097626
+          },
+          "events": [
+            [204, "topBlur"],
+            [210, "topFocus"]
+          ],
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": false,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        },
+        "focus close committed": {
+          "at": 60,
+          "focus": 210,
+          "popup": null,
+          "active": {
+            "first": false,
+            "second": false
+          },
+          "host": {
+            "tag": 210,
+            "enabled": true,
+            "focusable": true,
+            "focused": true,
+            "axEnabled": false,
+            "identity": 1506097626
+          },
+          "openChanges": [
+            {
+              "open": true,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            },
+            {
+              "open": false,
+              "reason": "trigger-focus",
+              "owner": "first",
+              "at": 0
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -43,6 +43,11 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     ((Registration) view).setTargetDisabled(disabled);
   }
 
+  @ReactProp(name = "targetHoverable")
+  public void setTargetHoverable(ReactViewGroup view, boolean hoverable) {
+    ((Registration) view).setTargetHoverable(hoverable);
+  }
+
   @ReactProp(name = "mouseFocusTimestamp", defaultDouble = -1)
   public void setMouseFocusTimestamp(ReactViewGroup view, double timestamp) {
     ((Registration) view).recoverMouseFocus(timestamp);
@@ -104,8 +109,10 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private int targetTag;
     private ReactViewGroup target;
     private UIManager uiManager;
-    private boolean enabledForFocus;
+    private boolean enabledForInteraction;
     private boolean suppressedClick;
+    private boolean suppressedFocus;
+    private boolean targetHoverable;
     private boolean pendingFocus;
     private boolean retainFocusOnDisable;
     private boolean targetHadFocus;
@@ -114,6 +121,14 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private long focusLossInputTime = -1;
     private boolean restoringDisabledFocus;
     private View fallbackFocus;
+
+    void setTargetHoverable(boolean hoverable) {
+      if (targetHoverable != hoverable) {
+        targetHoverable = hoverable;
+        if (!hoverable) restoreFocusability();
+        syncTarget();
+      }
+    }
 
     void setTargetDisabled(Boolean disabled) {
       boolean retain = disabled != null;
@@ -150,7 +165,7 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
           post(stopListening);
         }
       }
-      if (lostTarget && !enabledForFocus && !target.isEnabled()) {
+      if (lostTarget && !enabledForInteraction && !target.isEnabled()) {
         restoringDisabledFocus = true;
         fallbackFocus = next;
         if (uiManager == null) post(settle);
@@ -284,16 +299,21 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
         }
       }
       if (target == null || !target.isAttachedToWindow() || target.getParent() != parent
-          || !target.isFocusable() || !isAccessibilityDisabled(target)) {
+          || !(target.isFocusable() || targetHoverable) || !isAccessibilityDisabled(target)) {
         restoreTarget();
         return null;
       }
 
-      // RN's delegate keeps the node disabled. Enable the Android View for
-      // focus and suppress the View's stock click action.
+      // React Native may make an accessible View focusable even with focusable=false.
+      if (targetHoverable && target.isFocusable()) {
+        target.setFocusable(false);
+        suppressedFocus = true;
+      }
+      // RN's delegate keeps the node disabled. Enable native hit testing or
+      // focus and suppress the stock click action on the registered View.
       if (!target.isEnabled()) {
         target.setEnabled(true);
-        enabledForFocus = true;
+        enabledForInteraction = true;
       }
       if (target.isClickable()) {
         target.setClickable(false);
@@ -329,15 +349,23 @@ public final class RnbaseDisabledFocusManager extends ReactViewManager {
     private void restoreTarget() {
       // A detached stock RCTView can be recycled with a different React tag.
       if (target != null && target.getId() == targetTag) {
-        if (enabledForFocus && isAccessibilityDisabled(target)) {
+        if (enabledForInteraction && isAccessibilityDisabled(target)) {
           target.setEnabled(false);
         }
         if (suppressedClick && target.hasOnClickListeners()) {
           target.setClickable(true);
         }
       }
-      enabledForFocus = false;
+      restoreFocusability();
+      enabledForInteraction = false;
       suppressedClick = false;
+    }
+
+    private void restoreFocusability() {
+      if (suppressedFocus && target != null && target.getId() == targetTag && !target.isFocusable()) {
+        target.setFocusable(true);
+      }
+      suppressedFocus = false;
     }
 
     private static boolean isAccessibilityDisabled(View view) {

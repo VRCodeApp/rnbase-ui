@@ -19,6 +19,7 @@ import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
@@ -43,13 +44,26 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 })
 public class HoverWrapperOwnershipTest {
   @Test public void dispatchesStockMouseHoverBetweenWrapperChildren() throws Exception {
-    String path = System.getProperty("rnbase.hoverWrapperOwnershipExchange");
+    exchange("rnbase.hoverWrapperOwnershipExchange", false);
+  }
+
+  @Test public void dispatchesTooltipHoverAndFocusOnStockViews() throws Exception {
+    exchange("rnbase.tooltipDisabledTargetExchange", true);
+  }
+
+  private static void exchange(String property, boolean focusEvents) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+    if (focusEvents) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableImperativeEvents() { return true; }
+      });
+    }
     assertFalse(ReactNativeFeatureFlags.enableKeyEvents());
-    assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
+    assertEquals(focusEvents, ReactNativeFeatureFlags.enableImperativeEvents());
     assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
     boolean wasEnabled = ReactFeatureFlags.dispatchPointerEvents;
     ReactFeatureFlags.dispatchPointerEvents = true;
@@ -101,16 +115,26 @@ public class HoverWrapperOwnershipTest {
           }
           int[] origin = new int[2];
           root.getLocationInWindow(origin);
-          MotionEvent motion = hover(x + origin[0], y + origin[1]);
+          MotionEvent motion = hover(x + origin[0], y + origin[1],
+              request.optBoolean("enter") ? MotionEvent.ACTION_HOVER_ENTER : MotionEvent.ACTION_HOVER_MOVE);
           result.put("point", point).put("hit", hit).put("ancestors", ancestors)
               .put("rootOrigin", new JSONArray().put(origin[0]).put(origin[1]))
               .put("motion", new JSONArray().put(motion.getActionMasked()).put(motion.getSource())
                   .put(motion.getToolType(0)).put(motion.getButtonState()));
           ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
         }
+        if (request.has("focus")) {
+          View target = root.findViewById(request.getInt("focus"));
+          assertTrue(target != null && target.isAttachedToWindow() && target.isShown());
+          result.put("focusAccepted", target.requestFocus());
+        }
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(decor.hasWindowFocus());
         assertSame(root.findFocus(), activity.getWindow().getCurrentFocus());
+        if (request.optBoolean("inspectFocus")) {
+          View focused = root.findFocus();
+          result.put("focus", focused == null ? View.NO_ID : focused.getId());
+        }
         JSONArray measure = request.optJSONArray("measure");
         if (measure != null) {
           var bounds = new JSONObject();
@@ -127,12 +151,19 @@ public class HoverWrapperOwnershipTest {
               opacity *= ancestor.getAlpha();
             }
             boolean visible = opacity > 0 && view.isShown() && view.getGlobalVisibleRect(clip);
-            bounds.put(String.valueOf(tag), new JSONObject()
+            var observation = new JSONObject()
                 .put("bounds", new JSONArray().put(location[0]).put(location[1])
                     .put(view.getWidth()).put(view.getHeight()))
                 .put("visible", visible ? new JSONArray().put(clip.left).put(clip.top)
                     .put(clip.width()).put(clip.height()) : JSONObject.NULL)
-                .put("identity", System.identityHashCode(view)));
+                .put("identity", System.identityHashCode(view));
+            if (request.optBoolean("inspectFocus")) {
+              var node = view.createAccessibilityNodeInfo();
+              observation.put("enabled", view.isEnabled()).put("focusable", view.isFocusable())
+                  .put("focused", view.isFocused()).put("axEnabled", node.isEnabled())
+                  .put("axClickable", node.isClickable());
+            }
+            bounds.put(String.valueOf(tag), observation);
           }
           result.put("bounds", bounds).put("density", activity.getResources().getDisplayMetrics().density);
         }
@@ -161,7 +192,7 @@ public class HoverWrapperOwnershipTest {
     }
   }
 
-  private static MotionEvent hover(float x, float y) {
+  private static MotionEvent hover(float x, float y, int action) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
@@ -169,7 +200,7 @@ public class HoverWrapperOwnershipTest {
     coords.x = x;
     coords.y = y;
     long now = SystemClock.uptimeMillis();
-    return MotionEvent.obtain(now, now, MotionEvent.ACTION_HOVER_MOVE, 1,
+    return MotionEvent.obtain(now, now, action, 1,
         new MotionEvent.PointerProperties[]{pointer}, new MotionEvent.PointerCoords[]{coords},
         0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
   }

@@ -446,13 +446,23 @@ const disabledFocusRegistrationName = "RnbaseDisabledFocusRegistration";
 const DisabledFocusRegistration =
   Platform.OS === "android" && UIManager.hasViewManagerConfig?.(disabledFocusRegistrationName)
     ? requireNativeComponent<
-        ViewProps & { targetTag: number; targetDisabled?: boolean; mouseFocusTimestamp?: number }
+        ViewProps & {
+          targetTag: number;
+          targetDisabled?: boolean;
+          targetHoverable?: boolean;
+          mouseFocusTimestamp?: number;
+        }
       >(disabledFocusRegistrationName)
     : null;
 
 const supportsDisabledFocusRetention = Boolean(
   DisabledFocusRegistration &&
   UIManager.getViewManagerConfig?.(disabledFocusRegistrationName)?.NativeProps?.targetDisabled,
+);
+
+const supportsDisabledHover = Boolean(
+  DisabledFocusRegistration &&
+  UIManager.getViewManagerConfig?.(disabledFocusRegistrationName)?.NativeProps?.targetHoverable,
 );
 
 const supportsMouseFocusRecovery = Boolean(
@@ -555,6 +565,7 @@ function RegisterDisabledFocus({
   element,
   forwardedRef,
   focusableDisabled,
+  hoverableDisabled,
   retainFocusOnDisable,
   registration: Registration,
 }: {
@@ -567,6 +578,7 @@ function RegisterDisabledFocus({
   }>;
   forwardedRef: React.ForwardedRef<React.ComponentRef<typeof View>>;
   focusableDisabled: boolean;
+  hoverableDisabled: boolean;
   retainFocusOnDisable: boolean;
   registration: NonNullable<typeof DisabledFocusRegistration>;
 }) {
@@ -578,7 +590,7 @@ function RegisterDisabledFocus({
 
   React.useLayoutEffect(() => {
     const host = hostRef.current;
-    if ((!focusableDisabled && !retainFocusOnDisable) || !host) {
+    if ((!focusableDisabled && !hoverableDisabled && !retainFocusOnDisable) || !host) {
       return;
     }
     setTag(findNodeHandle(host) ?? null);
@@ -602,7 +614,7 @@ function RegisterDisabledFocus({
         }
       }
     };
-  }, [element.type, focusableDisabled, retainFocusOnDisable]);
+  }, [element.type, focusableDisabled, hoverableDisabled, retainFocusOnDisable]);
 
   // The public ref still points to the actual RN host.
   React.useImperativeHandle(forwardedRef, () => hostRef.current!, [element.type]);
@@ -641,7 +653,7 @@ function RegisterDisabledFocus({
               }
             },
           }),
-        ...(focusableDisabled && {
+        ...((focusableDisabled || hoverableDisabled) && {
           ...(element.type === Pressable && { disabled: true }),
           accessibilityActions:
             accessibilityActions?.filter(({ name }) => name !== "activate") ?? [],
@@ -655,10 +667,11 @@ function RegisterDisabledFocus({
             : undefined,
         }),
       })}
-      {(focusableDisabled || retainFocusOnDisable) && tag != null && (
+      {(focusableDisabled || hoverableDisabled || retainFocusOnDisable) && tag != null && (
         <Registration
           ref={setRegistrationRef}
           targetTag={tag}
+          {...(hoverableDisabled && { targetHoverable: true })}
           {...(retainFocusOnDisable && { targetDisabled: focusableDisabled })}
           {...(retainFocusOnDisable &&
             supportsMouseFocusRecovery &&
@@ -685,6 +698,17 @@ function renderNativeHost(
   const retainFocusOnDisable =
     supportsDisabledFocusRetention && props.rnbaseRetainFocusOnDisable === true;
   if (props.rnbaseRetainFocusOnDisable !== undefined) delete nativeProps.rnbaseRetainFocusOnDisable;
+  delete nativeProps.rnbaseHoverableWhenDisabled;
+  const focusableDisabled =
+    nativeProps.disabled !== true &&
+    nativeProps.focusable === true &&
+    nativeProps.accessibilityState?.disabled === true;
+  const hoverableDisabled =
+    supportsDisabledHover &&
+    props.rnbaseHoverableWhenDisabled === true &&
+    tag === "button" &&
+    nativeProps.accessibilityState?.disabled === true &&
+    !focusableDisabled;
   const { children } = nativeProps;
   const wrapped = component === View || component === Pressable || component === ScrollView;
   let viewComponent = component;
@@ -744,11 +768,8 @@ function renderNativeHost(
         element={element}
         retainFocusOnDisable={retainFocusOnDisable}
         forwardedRef={ref}
-        focusableDisabled={
-          nativeProps.disabled !== true &&
-          nativeProps.focusable === true &&
-          nativeProps.accessibilityState?.disabled === true
-        }
+        focusableDisabled={focusableDisabled}
+        hoverableDisabled={hoverableDisabled}
         registration={DisabledFocusRegistration}
       />
     ) : (

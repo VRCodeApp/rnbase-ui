@@ -68,6 +68,7 @@ export default definePatch({
         importFrom("./TooltipTriggerDataAttributes"),
         "\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { closestNativeTooltipTrigger, containsNativeTooltipTarget as contains, getNativeTooltipTarget as getTargetElement, useNativeTooltipTriggerRegistration } from './nativeTooltipTargets.native';",
       );
+      addAfter(importFrom("react"), '\nimport { Platform } from "react-native";');
       const openDelay = findKind(
         "function_declaration",
         (node) => node.field("name")?.text() === "getOpenDelay",
@@ -140,7 +141,12 @@ export default definePatch({
       );
       edits.push(
         pair("id", "thisTriggerId").replace(
-          "id: thisTriggerId, disabled, delayLongPress: Math.max(450, getOpenDelay())",
+          `id: thisTriggerId,
+        ...(Platform.OS === 'android' && disabled && !rootDisabled && !componentProps.render
+          ? { 'aria-disabled': true, focusable: true }
+          : { disabled }),
+        rnbaseHoverableWhenDisabled: !disabled && Boolean(componentProps.render) || undefined,
+        delayLongPress: Math.max(450, getOpenDelay())`,
         ),
       );
     } else {
