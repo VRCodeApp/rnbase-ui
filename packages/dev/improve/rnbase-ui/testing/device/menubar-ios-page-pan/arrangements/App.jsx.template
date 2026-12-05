@@ -1,0 +1,130 @@
+import React from "react";
+import { NativeModules, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Menubar } from "@rnbase-ui/react/menubar";
+
+const options = [
+  { id: "wide", wide: true, modal: true },
+  { id: "wide-kept", wide: true, modal: true, keep: true },
+  { id: "narrow", modal: true },
+  { id: "narrow-kept", modal: true, keep: true },
+  { id: "handoff", wide: true, modal: true, edit: true },
+  { id: "handoff-kept", wide: true, modal: true, edit: true, keep: true },
+  { id: "nonmodal", wide: true },
+  { id: "closed", wide: true, modal: true },
+];
+
+function log(event, value) {
+  console.log("MENUBAR_MATRIX_IOS " + JSON.stringify({ event, value }));
+}
+
+function TopMenu({ name, width, keep, record, updateOwner }) {
+  const first = name === "File" ? "Open" : "Copy";
+  return (
+    <Menu.Root onOpenChange={(open, details) => {
+      record("open-change", { name, open, reason: details.reason });
+      updateOwner(name, open);
+    }}>
+      <Menu.Trigger testID={`${name}-trigger`} style={styles.trigger}>{name}</Menu.Trigger>
+      <Menu.Portal keepMounted={keep}>
+        <Menu.Positioner testID={`${name}-positioner`} style={{ width }}>
+          <Menu.Popup testID={`${name}-popup`} style={styles.popup}>
+            <ScrollView testID={`${name}-scroll`} contentInsetAdjustmentBehavior="never"
+              style={styles.list}
+              onScrollBeginDrag={({ nativeEvent }) => record("list-drag", { name, y: nativeEvent.contentOffset.y })}>
+              {Array.from({ length: 12 }, (_, index) => (
+                <Menu.Item key={index} testID={`${name}-item-${index}`} style={styles.item}
+                  onClick={() => record("item-click", { name, index })}>
+                  {index === 0 ? first : `${name} item ${index + 1}`}
+                </Menu.Item>
+              ))}
+            </ScrollView>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+function Page({ trial, scenario }) {
+  const { width } = useWindowDimensions();
+  const [owners, setOwners] = React.useState({ File: false, Edit: false });
+  const record = (event, value) => log(event, { trial, scenario: scenario.id, ...value });
+  const updateOwner = (name, open) => setOwners((previous) => ({ ...previous, [name]: open }));
+  return (
+    <View style={styles.body}>
+      <Text testID="trial-marker" accessibilityLabel={String(trial)} style={styles.marker}>
+        {`${scenario.id} ${owners.File ? "File" : owners.Edit ? "Edit" : "closed"}`}
+      </Text>
+      <ScrollView testID="page" contentInsetAdjustmentBehavior="never" style={styles.body}
+        onScrollBeginDrag={({ nativeEvent }) => record("page-drag", { y: nativeEvent.contentOffset.y })}>
+        <View style={styles.lead}>
+          <Menubar testID="menubar" modal={Boolean(scenario.modal)} style={styles.bar}>
+            <TopMenu name="File" width={scenario.wide ? width - 10 : 240}
+              keep={Boolean(scenario.keep)} record={record} updateOwner={updateOwner} />
+            {scenario.edit && (
+              <TopMenu name="Edit" width={240} keep={Boolean(scenario.keep)}
+                record={record} updateOwner={updateOwner} />
+            )}
+            <View testID="bar-cutout" collapsable={false} style={styles.fill} />
+          </Menubar>
+        </View>
+        {Array.from({ length: 28 }, (_, index) => (
+          <View key={index} style={styles.row}><Text>Page row {index + 1}</Text></View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+export default function App() {
+  const [selection, setSelection] = React.useState({ trial: 0, scenario: options[0] });
+  const touch = (phase) => ({ nativeEvent }) => {
+    const { pageX: x, pageY: y, timestamp, target, identifier, touches } = nativeEvent;
+    log(phase, {
+      trial: selection.trial, scenario: selection.scenario.id,
+      x, y, timestamp, target, identifier, contacts: touches.length,
+    });
+  };
+  React.useEffect(() => {
+    log("ready", {
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+    });
+  }, []);
+  return (
+    <PortalHost testID="portal-host" style={styles.host}
+      onTouchStartCapture={touch("touch-start")}
+      onTouchEndCapture={touch("touch-end")}
+      onTouchCancelCapture={touch("touch-cancel")}>
+      <View style={styles.controls}>
+        {options.map((option) => (
+          <Pressable key={option.id} testID={`setup-${option.id}`} accessibilityRole="button"
+            onPress={() => setSelection(({ trial }) => ({ trial: trial + 1, scenario: option }))}
+            style={styles.control}>
+            <Text>{option.id}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Page key={selection.trial} {...selection} />
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  host: { flex: 1, paddingTop: 64, backgroundColor: "#eef4fa" },
+  body: { flex: 1 },
+  controls: { height: 76, flexDirection: "row", flexWrap: "wrap", justifyContent: "center" },
+  control: { width: "24%", height: 32, margin: 1, alignItems: "center", justifyContent: "center", backgroundColor: "#d9e8f6" },
+  marker: { height: 26, textAlign: "center" },
+  lead: { paddingTop: 120, paddingBottom: 12, alignItems: "center" },
+  bar: { width: 350, height: 48, flexDirection: "row", backgroundColor: "#c4d8ea" },
+  trigger: { width: 90, height: 48, justifyContent: "center", alignItems: "center", backgroundColor: "#a6bfd9" },
+  fill: { flex: 1 },
+  row: { height: 86, borderTopWidth: 1, borderColor: "#aac0d2", padding: 14 },
+  popup: { backgroundColor: "#f4dea3", borderWidth: 1, borderColor: "#8b703b" },
+  list: { height: 168 },
+  item: { height: 46, padding: 12, justifyContent: "center" },
+});

@@ -4204,7 +4204,7 @@ behaviorResiduals.push(
     file: `src/${menubarFile}`,
     title,
     remaining:
-      "The iOS Fabric renderer verifies touch ownership at the menubar and its triggers for measured wide and narrow menus and a switch between them. Browser document lock styles, OS scrolling through the menubar cutout, and other platform input routes remain open.",
+      "The renderer verifies touch ownership, and the retained iPhone measures stock page scrolling through the menubar triggers and bar cutout for wide, narrow, and handed-off menus. Browser document lock styles and other platform input routes remain open.",
   })),
 );
 nativeContracts["menubar-touch-scroll.native.test.tsx"] = {

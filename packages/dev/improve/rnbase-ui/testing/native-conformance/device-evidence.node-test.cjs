@@ -26,7 +26,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 33, knownRows: 43, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 36, knownRows: 55, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -94,6 +94,21 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     assert.equal(nativeTitle, title);
     assert.equal(remaining, undefined);
     assert.deepEqual(deviceFixture.remaining, []);
+  }
+  const menubarPans = rendererPartials.filter(({ deviceFixture }) =>
+    deviceFixture.id.startsWith("ios-menubar-page-pan-"),
+  );
+  assert.deepEqual(
+    menubarPans.map(({ line, parameterRows }) => [line, parameterRows]),
+    [
+      [902, 6],
+      [936, 3],
+      [962, 3],
+    ],
+  );
+  for (const { exactNativeTitles, remaining } of menubarPans) {
+    assert.equal(exactNativeTitles, true);
+    assert.match(remaining, /Browser document lock styles/);
   }
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",

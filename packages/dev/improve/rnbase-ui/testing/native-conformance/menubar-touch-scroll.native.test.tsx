@@ -8,7 +8,7 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 
 async function openBar(
   width: number,
-  { keepMounted = false, modal = true, hostInsideBar = false } = {},
+  { keepMounted = false, modal = true, hostInsideBar = false, showEdit = false } = {},
 ) {
   const filePortal = (
     <Menu.Portal keepMounted={keepMounted}>
@@ -26,16 +26,18 @@ async function openBar(
         <Menu.Trigger testID="trigger">File</Menu.Trigger>
         {hostInsideBar ? <PortalHost>{filePortal}</PortalHost> : filePortal}
       </Menu.Root>
-      <Menu.Root>
-        <Menu.Trigger testID="edit">Edit</Menu.Trigger>
-        <Menu.Portal>
-          <Menu.Positioner testID="edit-positioner" style={{ width: 240 }}>
-            <Menu.Popup testID="edit-list">
-              <Menu.Item>Copy</Menu.Item>
-            </Menu.Popup>
-          </Menu.Positioner>
-        </Menu.Portal>
-      </Menu.Root>
+      {showEdit && (
+        <Menu.Root>
+          <Menu.Trigger testID="edit">Edit</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner testID="edit-positioner" style={{ width: 240 }}>
+              <Menu.Popup testID="edit-list">
+                <Menu.Item>Copy</Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      )}
     </Menubar>,
   );
 }
@@ -53,7 +55,7 @@ async function checkPanStart(target: string, boundary?: number | null) {
 const arrangements = ["contained triggers", "detached triggers", "multiple contained triggers"];
 
 describe("<Menubar />", () => {
-  // All three upstream callback bodies use a contained File menu.
+  // The pinned bodies use a contained File menu under every outer table label.
   describe.each(arrangements)("when using %s", () => {
     describe("scroll locking", () => {
       it.each([
@@ -75,7 +77,7 @@ describe("<Menubar />", () => {
         expect(fabric.find(surface, "list")).toBeDefined();
       });
       it("updates scroll lock when handing off between top-level touch-opened menus", async () => {
-        const boundary = await openBar(380);
+        const boundary = await openBar(380, { showEdit: true });
         expect(boundary).not.toBeNull();
         await checkPanStart("bar", boundary);
         await touch("topTouchStart", 3, "edit");

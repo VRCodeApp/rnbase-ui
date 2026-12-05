@@ -1,0 +1,5127 @@
+{
+  "sourceCommit": "5c8a547df56a5c644d084b9d6041553bb21c95f1",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "archiveMember": {
+    "path": "package/dist/native/menubar/Menubar.native.js",
+    "matched": "8746750f1a29bc06ffeeadebe82fd9d60bb6b4df4f2e5e5227105bbb2b407079",
+    "fault": "a2c8f71366b37d51c5cb18339a946adc11be6f36033f686f351dbdd010b02bc8"
+  },
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "4d6309b35f77c2ebc4712fdafc42eb7da229391bdf08c3110f9fa06964ef2502",
+      "mapSha256": "343505ed34bbfab5162822c6f1ee307308105263b63a92cba8bd9d3344e89b93",
+      "runtime": {
+        "scriptURL": "http://127.0.0.1:21865/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "bd3897870dc59093d7df26d56189eb621738c53d26b4829fae9a8bd354145c14",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 254
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 38
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": ["com.apple.Accessibility.plist"]
+    },
+    "cases": [
+      {
+        "scenario": "wide",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 322,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 320,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 324,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 554,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 318, "RCTParagraphComponentView"],
+              ["File-trigger", 320, "RCTViewComponentView"],
+              ["menubar", 324, "RCTViewComponentView"],
+              [null, 552, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 554, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39362202.875042,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39362269.111125,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 318, "RCTParagraphComponentView"],
+              ["File-trigger", 320, "RCTViewComponentView"],
+              ["menubar", 324, "RCTViewComponentView"],
+              [null, 552, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 554, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39366304.293417,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39367003.98925,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-scroll",
+            "point": [195, 419],
+            "hit": [
+              ["File-item-1", 572, "RCTViewComponentView"],
+              [null, 634, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["File-scroll", 636, "RCTScrollViewComponentView"],
+              ["File-popup", 638, "RCTViewComponentView"],
+              ["File-positioner", 640, "RCTViewComponentView"],
+              [null, 642, "RCTViewComponentView"],
+              [null, 644, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 419,
+                  "timestamp": 39371732.19025,
+                  "target": 572,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "list-drag",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 314,
+                  "timestamp": 39372432.19025,
+                  "target": 572,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 93,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "press",
+            "target": "File-item-2",
+            "point": [195, 357],
+            "hit": [
+              [null, 576, "RCTParagraphComponentView"],
+              ["File-item-2", 578, "RCTViewComponentView"],
+              [null, 634, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["File-scroll", 636, "RCTScrollViewComponentView"],
+              ["File-popup", 638, "RCTViewComponentView"],
+              ["File-positioner", 640, "RCTViewComponentView"],
+              [null, 642, "RCTViewComponentView"],
+              [null, 644, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 357,
+                  "timestamp": 39377285.579375,
+                  "target": 576,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "item-click",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "index": 2
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "open": false,
+                  "reason": "item-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 357,
+                  "timestamp": 39377352.246042,
+                  "target": 576,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "wide",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 668,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 666,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 670,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 900,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 664, "RCTParagraphComponentView"],
+              ["File-trigger", 666, "RCTViewComponentView"],
+              ["menubar", 670, "RCTViewComponentView"],
+              [null, 898, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 900, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39385694.157042,
+                  "target": 664,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39385760.823708,
+                  "target": 664,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 668,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 984,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 986,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 982,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 666,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 670,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 900,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 668, "RCTViewComponentView"],
+              ["menubar", 670, "RCTViewComponentView"],
+              [null, 898, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 900, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39390632.715125,
+                  "target": 668,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39391332.715125,
+                  "target": 668,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 668,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 984,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 986,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 982,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 666,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 670,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 900,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "wide-kept",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1014,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1012,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1016,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 1246,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1010, "RCTParagraphComponentView"],
+              ["File-trigger", 1012, "RCTViewComponentView"],
+              ["menubar", 1016, "RCTViewComponentView"],
+              [null, 1244, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1246, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 3,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39404334.491625,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 3,
+                  "scenario": "wide-kept",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 3,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39404401.158292,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1014,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1326,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1328,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1324,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1012,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1016,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1246,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1010, "RCTParagraphComponentView"],
+              ["File-trigger", 1012, "RCTViewComponentView"],
+              ["menubar", 1016, "RCTViewComponentView"],
+              [null, 1244, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1246, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 3,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39410332.018042,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 3,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39411032.018042,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1014,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1326,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1328,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1324,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1012,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1016,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1246,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "wide-kept",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1360,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1358,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1362,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 1592,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1356, "RCTParagraphComponentView"],
+              ["File-trigger", 1358, "RCTViewComponentView"],
+              ["menubar", 1362, "RCTViewComponentView"],
+              [null, 1590, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1592, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 4,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39421331.165458,
+                  "target": 1356,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 4,
+                  "scenario": "wide-kept",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 4,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39421397.832125,
+                  "target": 1356,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1360,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1672,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1674,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1670,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1358,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1362,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1592,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 1360, "RCTViewComponentView"],
+              ["menubar", 1362, "RCTViewComponentView"],
+              [null, 1590, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1592, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 4,
+                  "scenario": "wide-kept",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39426024.182125,
+                  "target": 1360,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 4,
+                  "scenario": "wide-kept",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39426724.182125,
+                  "target": 1360,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1360,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1672,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1674,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1670,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1358,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1362,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1592,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "narrow",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1706,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1704,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1708,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 1938,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1702, "RCTParagraphComponentView"],
+              ["File-trigger", 1704, "RCTViewComponentView"],
+              ["menubar", 1708, "RCTViewComponentView"],
+              [null, 1936, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1938, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39439690.375083,
+                  "target": 1702,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39439757.04175,
+                  "target": 1702,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1706,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2022,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2024,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2020,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1704,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1708,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1938,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1702, "RCTParagraphComponentView"],
+              ["File-trigger", 1704, "RCTViewComponentView"],
+              ["menubar", 1708, "RCTViewComponentView"],
+              [null, 1936, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1938, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39444169.064917,
+                  "target": 1702,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 5,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39444869.064917,
+                  "target": 1702,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1706,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2022,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2024,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2020,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1704,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1708,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1938,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "narrow",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2052,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2050,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2054,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 2284,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 2048, "RCTParagraphComponentView"],
+              ["File-trigger", 2050, "RCTViewComponentView"],
+              ["menubar", 2054, "RCTViewComponentView"],
+              [null, 2282, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2284, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39456720.332958,
+                  "target": 2048,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39456786.999625,
+                  "target": 2048,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2052,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2368,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2370,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2366,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2050,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2054,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2284,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 2052, "RCTViewComponentView"],
+              ["menubar", 2054, "RCTViewComponentView"],
+              [null, 2282, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2284, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39461691.187292,
+                  "target": 2052,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 6,
+                  "scenario": "narrow",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39462390.291208,
+                  "target": 2052,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2052,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2368,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2370,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2366,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2050,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2054,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2284,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "narrow-kept",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2398,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2396,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2400,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 2630,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 2394, "RCTParagraphComponentView"],
+              ["File-trigger", 2396, "RCTViewComponentView"],
+              ["menubar", 2400, "RCTViewComponentView"],
+              [null, 2628, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2630, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39474122.817792,
+                  "target": 2394,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39474189.484458,
+                  "target": 2394,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2398,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2710,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2712,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2708,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2396,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2400,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2630,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 2394, "RCTParagraphComponentView"],
+              ["File-trigger", 2396, "RCTViewComponentView"],
+              ["menubar", 2400, "RCTViewComponentView"],
+              [null, 2628, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2630, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39477626.736875,
+                  "target": 2394,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 7,
+                  "scenario": "narrow-kept",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39478326.736875,
+                  "target": 2394,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2398,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2710,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2712,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2708,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2396,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2400,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2630,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "handoff",
+        "panTarget": "Edit-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [200, 286, 170, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2750,
+            "visible": true
+          },
+          "Edit-trigger": {
+            "frame": [110, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2748,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2742,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 2752,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 2982,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 2740, "RCTParagraphComponentView"],
+              ["File-trigger", 2742, "RCTViewComponentView"],
+              ["menubar", 2752, "RCTViewComponentView"],
+              [null, 2980, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2982, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39487860.493667,
+                  "target": 2740,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39487926.537125,
+                  "target": 2740,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3066,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3068,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3064,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "Edit-trigger",
+            "point": [155, 310],
+            "hit": [
+              [null, 2746, "RCTParagraphComponentView"],
+              ["Edit-trigger", 2748, "RCTViewComponentView"],
+              ["menubar", 2752, "RCTViewComponentView"],
+              [null, 2980, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2982, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39494065.795958,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 205,
+                  "timestamp": 39494765.795958,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3066,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3068,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3064,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "press",
+            "target": "Edit-trigger",
+            "point": [155, 310],
+            "hit": [
+              [null, 2746, "RCTParagraphComponentView"],
+              ["Edit-trigger", 2748, "RCTViewComponentView"],
+              ["menubar", 2752, "RCTViewComponentView"],
+              [null, 2980, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2982, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39499092.722708,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "Edit",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39499158.620958,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "File",
+                  "open": false,
+                  "reason": "sibling-open"
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-popup": {
+                "frame": [110, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3162,
+                "visible": true
+              },
+              "Edit-positioner": {
+                "frame": [110, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3164,
+                "visible": true
+              },
+              "Edit-scroll": {
+                "frame": [111, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3160,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "Edit-trigger",
+            "point": [155, 310],
+            "hit": [
+              [null, 2746, "RCTParagraphComponentView"],
+              ["Edit-trigger", 2748, "RCTViewComponentView"],
+              ["menubar", 2752, "RCTViewComponentView"],
+              [null, 2980, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 2982, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39503034.66175,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 155,
+                  "y": 205,
+                  "timestamp": 39503734.66175,
+                  "target": 2746,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 192.33333333333331, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-popup": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3162,
+                "visible": true
+              },
+              "Edit-positioner": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3164,
+                "visible": true
+              },
+              "Edit-scroll": {
+                "frame": [111, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3160,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "Edit-scroll",
+            "point": [230, 325],
+            "hit": [
+              ["Edit-item-1", 3096, "RCTViewComponentView"],
+              ["", 3158, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["Edit-scroll", 3160, "RCTScrollViewComponentView"],
+              ["Edit-popup", 3162, "RCTViewComponentView"],
+              ["Edit-positioner", 3164, "RCTViewComponentView"],
+              ["", 3166, "RCTViewComponentView"],
+              [null, 3168, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 230,
+                  "y": 325,
+                  "timestamp": 39508772.103333,
+                  "target": 3096,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "list-drag",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "Edit",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 230,
+                  "y": 220,
+                  "timestamp": 39509472.091958,
+                  "target": 3096,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 192.33333333333331, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-popup": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3162,
+                "visible": true
+              },
+              "Edit-positioner": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3164,
+                "visible": true
+              },
+              "Edit-scroll": {
+                "frame": [111, 241.3333282470703, 238, 168],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3160,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "press",
+            "target": "Edit-item-2",
+            "point": [230, 263],
+            "hit": [
+              [null, 3100, "RCTParagraphComponentView"],
+              ["Edit-item-2", 3102, "RCTViewComponentView"],
+              ["", 3158, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["Edit-scroll", 3160, "RCTScrollViewComponentView"],
+              ["Edit-popup", 3162, "RCTViewComponentView"],
+              ["Edit-positioner", 3164, "RCTViewComponentView"],
+              ["", 3166, "RCTViewComponentView"],
+              [null, 3168, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 230,
+                  "y": 263,
+                  "timestamp": 39514419.207958,
+                  "target": 3100,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "item-click",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "Edit",
+                  "index": 2
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "name": "Edit",
+                  "open": false,
+                  "reason": "item-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 8,
+                  "scenario": "handoff",
+                  "x": 230,
+                  "y": 263,
+                  "timestamp": 39514485.778792,
+                  "target": 3100,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 192.33333333333331, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2750,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2748,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2742,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 2752,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 2982,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "handoff-kept",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [200, 286, 170, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3200,
+            "visible": true
+          },
+          "Edit-trigger": {
+            "frame": [110, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3198,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3192,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3202,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 3432,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 3190, "RCTParagraphComponentView"],
+              ["File-trigger", 3192, "RCTViewComponentView"],
+              ["menubar", 3202, "RCTViewComponentView"],
+              [null, 3430, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3432, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39521631.933042,
+                  "target": 3190,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39521698.599708,
+                  "target": 3190,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3200,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3198,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3512,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3514,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3510,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3192,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3202,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3432,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "Edit-trigger",
+            "point": [155, 310],
+            "hit": [
+              [null, 3196, "RCTParagraphComponentView"],
+              ["Edit-trigger", 3198, "RCTViewComponentView"],
+              ["menubar", 3202, "RCTViewComponentView"],
+              [null, 3430, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3432, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39525257.454708,
+                  "target": 3196,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 155,
+                  "y": 205,
+                  "timestamp": 39525957.454708,
+                  "target": 3196,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3200,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3198,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3512,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3514,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3510,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3192,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3202,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3432,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "press",
+            "target": "Edit-trigger",
+            "point": [155, 310],
+            "hit": [
+              [null, 3196, "RCTParagraphComponentView"],
+              ["Edit-trigger", 3198, "RCTViewComponentView"],
+              ["menubar", 3202, "RCTViewComponentView"],
+              [null, 3430, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3432, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39529345.855708,
+                  "target": 3196,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "name": "Edit",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 155,
+                  "y": 310,
+                  "timestamp": 39529411.728667,
+                  "target": 3196,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "name": "File",
+                  "open": false,
+                  "reason": "sibling-open"
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 286, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3200,
+                "visible": true
+              },
+              "Edit-popup": {
+                "frame": [110, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3596,
+                "visible": true
+              },
+              "Edit-positioner": {
+                "frame": [110, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3598,
+                "visible": true
+              },
+              "Edit-scroll": {
+                "frame": [111, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3594,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3198,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3192,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3202,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3432,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [285, 310],
+            "hit": [
+              ["bar-cutout", 3200, "RCTViewComponentView"],
+              ["menubar", 3202, "RCTViewComponentView"],
+              [null, 3430, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3432, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 285,
+                  "y": 310,
+                  "timestamp": 39532553.691875,
+                  "target": 3200,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 9,
+                  "scenario": "handoff-kept",
+                  "x": 285,
+                  "y": 205,
+                  "timestamp": 39533253.605,
+                  "target": 3200,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [200, 192.33333333333331, 170, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3200,
+                "visible": true
+              },
+              "Edit-popup": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3596,
+                "visible": true
+              },
+              "Edit-positioner": {
+                "frame": [110, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3598,
+                "visible": true
+              },
+              "Edit-scroll": {
+                "frame": [111, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3594,
+                "visible": true
+              },
+              "Edit-trigger": {
+                "frame": [110, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3198,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3192,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3202,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3432,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "nonmodal",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3644,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3642,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3646,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 3876,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 3640, "RCTParagraphComponentView"],
+              ["File-trigger", 3642, "RCTViewComponentView"],
+              ["menubar", 3646, "RCTViewComponentView"],
+              [null, 3874, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3876, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39540702.695875,
+                  "target": 3640,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39540769.362542,
+                  "target": 3640,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3644,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3958,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3960,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3956,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3642,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3646,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3876,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 3640, "RCTParagraphComponentView"],
+              ["File-trigger", 3642, "RCTViewComponentView"],
+              ["menubar", 3646, "RCTViewComponentView"],
+              [null, 3874, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 3876, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39543903.588208,
+                  "target": 3640,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 10,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39544603.588208,
+                  "target": 3640,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3644,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3958,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3960,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 241.3333282470703, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3956,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3642,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3646,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 3876,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "nonmodal",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3978,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3976,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 3980,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 4210,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 3974, "RCTParagraphComponentView"],
+              ["File-trigger", 3976, "RCTViewComponentView"],
+              ["menubar", 3980, "RCTViewComponentView"],
+              [null, 4208, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 4210, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39553935.544917,
+                  "target": 3974,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39554001.242083,
+                  "target": 3974,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3978,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4292,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4294,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4290,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3976,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3980,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4210,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 3978, "RCTViewComponentView"],
+              ["menubar", 3980, "RCTViewComponentView"],
+              [null, 4208, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 4210, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39557688.367208,
+                  "target": 3978,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 11,
+                  "scenario": "nonmodal",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39558388.367208,
+                  "target": 3978,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3978,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4292,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4294,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 241.3333282470703, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4290,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3976,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 3980,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4210,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "closed",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4312,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4310,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4314,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 4544,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 4308, "RCTParagraphComponentView"],
+              ["File-trigger", 4310, "RCTViewComponentView"],
+              ["menubar", 4314, "RCTViewComponentView"],
+              [null, 4542, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 4544, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 12,
+                  "scenario": "closed",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39569015.074083,
+                  "target": 4308,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 12,
+                  "scenario": "closed",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 12,
+                  "scenario": "closed",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39569715.074083,
+                  "target": 4308,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 193, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4312,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 193, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4310,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 193, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4314,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4544,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "closed",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4558,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4556,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 4560,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 4790,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 4558, "RCTViewComponentView"],
+              ["menubar", 4560, "RCTViewComponentView"],
+              [null, 4788, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 4790, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 13,
+                  "scenario": "closed",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39575476.467708,
+                  "target": 4558,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 13,
+                  "scenario": "closed",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 13,
+                  "scenario": "closed",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39576176.467708,
+                  "target": 4558,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 193, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4558,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 193, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4556,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 193, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 4560,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 4790,
+                "visible": true
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "renderer": {
+      "passed": 38,
+      "failed": []
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "4d6309b35f77c2ebc4712fdafc42eb7da229391bdf08c3110f9fa06964ef2502",
+      "mapSha256": "b0e93a0542b0096f5a2fd05e5a8b182cf0ab778348229dc36aca5c83848f2b6c",
+      "runtime": {
+        "scriptURL": "http://127.0.0.1:21866/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "7291865b2da19ff0ac6c9818fd6821cc2314af8a9b227167673dcf0d47862044",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 254
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 38
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": ["com.apple.Accessibility.plist"]
+    },
+    "cases": [
+      {
+        "scenario": "wide",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 322,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 320,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 324,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 554,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 318, "RCTParagraphComponentView"],
+              ["File-trigger", 320, "RCTViewComponentView"],
+              ["menubar", 324, "RCTViewComponentView"],
+              [null, 552, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 554, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39688674.563875,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39688740.270417,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 318, "RCTParagraphComponentView"],
+              ["File-trigger", 320, "RCTViewComponentView"],
+              ["menubar", 324, "RCTViewComponentView"],
+              [null, 552, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 554, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39692251.476333,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39692950.602625,
+                  "target": 318,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 241.3333282470703, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-scroll",
+            "point": [195, 325],
+            "hit": [
+              ["File-item-1", 572, "RCTViewComponentView"],
+              [null, 634, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["File-scroll", 636, "RCTScrollViewComponentView"],
+              ["File-popup", 638, "RCTViewComponentView"],
+              ["File-positioner", 640, "RCTViewComponentView"],
+              [null, 642, "RCTViewComponentView"],
+              [null, 644, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 325,
+                  "timestamp": 39696220.0965,
+                  "target": 572,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "list-drag",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 220,
+                  "timestamp": 39696920.0965,
+                  "target": 572,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 638,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 640,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 241.3333282470703, 378, 168],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 636,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "press",
+            "target": "File-item-2",
+            "point": [195, 263],
+            "hit": [
+              [null, 576, "RCTParagraphComponentView"],
+              ["File-item-2", 578, "RCTViewComponentView"],
+              [null, 634, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["File-scroll", 636, "RCTScrollViewComponentView"],
+              ["File-popup", 638, "RCTViewComponentView"],
+              ["File-positioner", 640, "RCTViewComponentView"],
+              [null, 642, "RCTViewComponentView"],
+              [null, 644, "RCTViewComponentView"],
+              [null, 300, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 263,
+                  "timestamp": 39700415.906083,
+                  "target": 576,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "item-click",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "index": 2
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "name": "File",
+                  "open": false,
+                  "reason": "item-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 1,
+                  "scenario": "wide",
+                  "x": 195,
+                  "y": 263,
+                  "timestamp": 39700482.57275,
+                  "target": 576,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 322,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 320,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 324,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 554,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "wide-kept",
+        "panTarget": "bar-cutout",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 668,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 666,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 670,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 900,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 664, "RCTParagraphComponentView"],
+              ["File-trigger", 666, "RCTViewComponentView"],
+              ["menubar", 670, "RCTViewComponentView"],
+              [null, 898, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 900, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39706346.301667,
+                  "target": 664,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39706412.968333,
+                  "target": 664,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 668,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 980,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 334, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 982,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 335, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 978,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 666,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 670,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 900,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "bar-cutout",
+            "point": [240, 310],
+            "hit": [
+              ["bar-cutout", 668, "RCTViewComponentView"],
+              ["menubar", 670, "RCTViewComponentView"],
+              [null, 898, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 900, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "x": 240,
+                  "y": 310,
+                  "timestamp": 39709442.082792,
+                  "target": 668,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 2,
+                  "scenario": "wide-kept",
+                  "x": 240,
+                  "y": 205,
+                  "timestamp": 39710142.082792,
+                  "target": 668,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 668,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 980,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [5, 240.3333282470703, 380, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 982,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [6, 241.3333282470703, 378, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 978,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 666,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 670,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 900,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "narrow",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1014,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1012,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1016,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 1246,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "press",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1010, "RCTParagraphComponentView"],
+              ["File-trigger", 1012, "RCTViewComponentView"],
+              ["menubar", 1016, "RCTViewComponentView"],
+              [null, 1244, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1246, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": null,
+            "pointerCount": null,
+            "durationMs": null,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39720498.128833,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "open-change",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "name": "File",
+                  "open": true,
+                  "reason": "trigger-press"
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39720564.760042,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 286, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1014,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1330,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 334, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1332,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 335, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1328,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 286, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1012,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 286, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1016,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1246,
+                "visible": true
+              }
+            }
+          },
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1010, "RCTParagraphComponentView"],
+              ["File-trigger", 1012, "RCTViewComponentView"],
+              ["menubar", 1016, "RCTViewComponentView"],
+              [null, 1244, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1246, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39724916.569833,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 3,
+                  "scenario": "narrow",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39725616.569833,
+                  "target": 1010,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1014,
+                "visible": true
+              },
+              "File-popup": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1330,
+                "visible": true
+              },
+              "File-positioner": {
+                "frame": [20, 240.3333282470703, 240, 170],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1332,
+                "visible": true
+              },
+              "File-scroll": {
+                "frame": [21, 241.3333282470703, 238, 168],
+                "offset": 0,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1328,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1012,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1016,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1246,
+                "visible": true
+              }
+            }
+          }
+        ]
+      },
+      {
+        "scenario": "closed",
+        "panTarget": "File-trigger",
+        "viewport": [390, 844],
+        "before": {
+          "bar-cutout": {
+            "frame": [110, 286, 260, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1360,
+            "visible": true
+          },
+          "File-trigger": {
+            "frame": [20, 286, 90, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1358,
+            "visible": true
+          },
+          "menubar": {
+            "frame": [20, 286, 350, 48],
+            "offset": null,
+            "scrollClass": null,
+            "tag": 1362,
+            "visible": true
+          },
+          "page": {
+            "frame": [0, 166, 390, 678],
+            "offset": 0,
+            "scrollClass": "RCTEnhancedScrollView",
+            "tag": 1592,
+            "visible": true
+          }
+        },
+        "steps": [
+          {
+            "action": "pan",
+            "target": "File-trigger",
+            "point": [65, 310],
+            "hit": [
+              [null, 1356, "RCTParagraphComponentView"],
+              ["File-trigger", 1358, "RCTViewComponentView"],
+              ["menubar", 1362, "RCTViewComponentView"],
+              [null, 1590, "RCTViewComponentView"],
+              [null, 0, "UIView"],
+              [null, 0, "RCTEnhancedScrollView"],
+              ["page", 1592, "RCTScrollViewComponentView"],
+              [null, 298, "RCTViewComponentView"],
+              ["portal-host", 302, "RCTViewComponentView"]
+            ],
+            "gesture": "timed-pan",
+            "pointerCount": 1,
+            "durationMs": 700,
+            "events": [
+              {
+                "event": "touch-start",
+                "value": {
+                  "trial": 4,
+                  "scenario": "closed",
+                  "x": 65,
+                  "y": 310,
+                  "timestamp": 39739195.715958,
+                  "target": 1356,
+                  "identifier": 0,
+                  "contacts": 1
+                }
+              },
+              {
+                "event": "page-drag",
+                "value": {
+                  "trial": 4,
+                  "scenario": "closed",
+                  "y": 0
+                }
+              },
+              {
+                "event": "touch-end",
+                "value": {
+                  "trial": 4,
+                  "scenario": "closed",
+                  "x": 65,
+                  "y": 205,
+                  "timestamp": 39739895.715958,
+                  "target": 1356,
+                  "identifier": 0,
+                  "contacts": 0
+                }
+              }
+            ],
+            "after": {
+              "bar-cutout": {
+                "frame": [110, 192.33333333333331, 260, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1360,
+                "visible": true
+              },
+              "File-trigger": {
+                "frame": [20, 192.33333333333331, 90, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1358,
+                "visible": true
+              },
+              "menubar": {
+                "frame": [20, 192.33333333333331, 350, 48],
+                "offset": null,
+                "scrollClass": null,
+                "tag": 1362,
+                "visible": true
+              },
+              "page": {
+                "frame": [0, 166, 390, 678],
+                "offset": 93.66666666666667,
+                "scrollClass": "RCTEnhancedScrollView",
+                "tag": 1592,
+                "visible": true
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "renderer": {
+      "passed": 28,
+      "failed": [
+        "<Menubar /> when using contained triggers scroll locking applies scroll lock when a touch-opened submenu unmounted while closed covers the viewport width",
+        "<Menubar /> when using contained triggers scroll locking applies scroll lock when a touch-opened submenu kept mounted while closed covers the viewport width",
+        "<Menubar /> when using contained triggers scroll locking updates scroll lock when handing off between top-level touch-opened menus",
+        "<Menubar /> when using detached triggers scroll locking applies scroll lock when a touch-opened submenu unmounted while closed covers the viewport width",
+        "<Menubar /> when using detached triggers scroll locking applies scroll lock when a touch-opened submenu kept mounted while closed covers the viewport width",
+        "<Menubar /> when using detached triggers scroll locking updates scroll lock when handing off between top-level touch-opened menus",
+        "<Menubar /> when using multiple contained triggers scroll locking applies scroll lock when a touch-opened submenu unmounted while closed covers the viewport width",
+        "<Menubar /> when using multiple contained triggers scroll locking applies scroll lock when a touch-opened submenu kept mounted while closed covers the viewport width",
+        "<Menubar /> when using multiple contained triggers scroll locking updates scroll lock when handing off between top-level touch-opened menus",
+        "leaves an inline menu free to scroll inside the locked menubar cutout"
+      ]
+    }
+  }
+}

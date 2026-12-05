@@ -44,7 +44,7 @@ def bundle_identity(app, archives, runtime, port, fixture_dir, entries, fixture_
 
 def capture(
     args, fixture_dir, entries, primary_id, prefix, measure,
-    fixture_name="App.jsx.template", open_timeout=90000, open_flags=(),
+    fixture_name="App.jsx.template", open_timeout=90000, open_flags=(), shutdown=None,
 ):
     run, udid, bundle_id = args.run, args.udid, args.app_id
     metro = json.loads((run / "metro.json").read_text())
@@ -108,7 +108,9 @@ def capture(
         )
     finally:
         try:
-            if state() != "Shutdown":
+            if shutdown is not None:
+                shutdown(device, state)
+            elif state() != "Shutdown":
                 device("close", "--shutdown")
         finally:
             prefs.write_bytes(original)

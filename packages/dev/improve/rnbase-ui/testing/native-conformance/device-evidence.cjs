@@ -1,5 +1,6 @@
 const { readFileSync, statSync } = require("node:fs");
 const { join } = require("node:path");
+const { menubarFile, menubarRows } = require("#anchored-touch-scroll-catalog");
 
 const drawer = "../device/drawer-android-selection";
 const drawerManifest = `${drawer}/cases.json`;
@@ -601,6 +602,48 @@ function comboboxPortalledPressEvidence(upstreamCommit) {
   }));
 }
 
+function menubarPagePanEvidence(upstreamCommit) {
+  const directory = "../device/menubar-ios-page-pan/arrangements";
+  const identity = `${directory}/observations.json`;
+  const { upstreamCommit: pinned, sourceCommit, matched, fault } = read(identity);
+  const pan = (lane, scenario, target) =>
+    lane.cases
+      .find((entry) => entry.scenario === scenario && entry.panTarget === target)
+      ?.steps.findLast((step) => step.action === "pan" && step.target === target);
+  if (
+    pinned !== upstreamCommit ||
+    pan(matched, "wide", "File-trigger")?.after.page.offset !== 0 ||
+    pan(matched, "wide-kept", "bar-cutout")?.after.page.offset !== 0 ||
+    !(pan(matched, "narrow", "File-trigger")?.after.page.offset > 60) ||
+    !(pan(matched, "handoff", "Edit-trigger")?.after.page.offset > 60) ||
+    !(pan(fault, "wide", "File-trigger")?.after.page.offset > 60)
+  ) {
+    throw new Error(`Invalid Menubar page-pan evidence in ${identity}`);
+  }
+  const deviceSteps = [
+    ["wide/File-trigger", "wide/bar-cutout", "wide-kept/File-trigger", "wide-kept/bar-cutout"],
+    ["narrow/File-trigger", "narrow/bar-cutout"],
+    ["handoff/Edit-trigger", "handoff-kept/bar-cutout"],
+  ];
+  return menubarRows.map(({ line, title, nativeTitle }, index) => ({
+    file: `src/${menubarFile}`,
+    line,
+    title,
+    nativeTitle,
+    rendererStatus: "dedicated-partial",
+    nativeFile: "menubar-touch-scroll.native.test.tsx",
+    fixture: {
+      id: `ios-menubar-page-pan-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit,
+      identity,
+      verifier: `${directory}/verify.py`,
+      deviceSteps: deviceSteps[index],
+    },
+  }));
+}
+
 function numberFieldStepperEvidence(upstreamCommit) {
   const directory = "../device/number-field-stepper-ios/quick-touch";
   const identity = `${directory}/observations.json`;
@@ -802,6 +845,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     ...choiceIndicatorEvidence(upstreamCommit),
     ...comboboxCaretEvidence(upstreamCommit),
     ...comboboxPortalledPressEvidence(upstreamCommit),
+    ...menubarPagePanEvidence(upstreamCommit),
     ...numberFieldStepperEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );
