@@ -47,6 +47,12 @@ The candidate emits exactly one stock keydown and one stock keyup for every prin
 
 After the host restart interrupted the second full build, the final test archive reused the completed package from the first build with the generated native typeahead output and current Java scope source. The React archive SHA-256 is `cc8820d8d9d7fd0d1cc5d6326c95a4c9b93e16a63fc682e8e593f090a0ba55c6`. The control archive SHA-256 is `79c829019c2c3e55a5e4778db5523c010d0f1510e08f72e3c25ac955567f1833`.
 
+## Starting a new search after a pause
+
+The pinned helper at line 800 opens Menu and Select with ArrowDown and types `b` against Alpha, Bravo and Charlie. In the Android window, Bravo highlighted and took input focus. After the renderer clock advanced one second, typing `c` moved both to Charlie. An immediate second character kept Bravo focused in both components. The exchange checks each native key down and release on the focused row. [Pinned helper](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/popupListConformanceTests.tsx#L800)
+
+Both Android keyboard configurations passed all eight cases for the two families, including the full-label search at line 786 and the modifier and cancellation controls. Increasing the timeout fivefold in the packed native typeahead module failed both one-second cases at Bravo. Both immediate searches and both full-label searches still passed. The two helper declarations account for four upstream registrations. The renderer controls the elapsed search time and the Android Activity delivers the keystrokes. [Window fixture](../popup-list-scroll-window.native.test.tsx)
+
 ## Menu Space during typeahead
 
 The Menu.Root registration at line 427 runs the helper declaration at line 786, “reveals an item reached by typing its label.” It opens with ArrowDown, types `Item 9`, and checks highlight index 9 and full visibility. The mounted case also checks the focused row and the measured stock offset. The inventory keeps one mapping to the shared renderer case and records the mounted replay as additional evidence. The Space activation and cancellation checks exercise native behavior around that declaration. [Menu registration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/root/MenuRoot.test.tsx#L427) · [Shared renderer](../shared-list-scroll.native.test.tsx) · [Mounted fixture](../popup-list-scroll-window.native.test.tsx)

@@ -515,18 +515,12 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     ...registration,
     nativeFile: "shared-list-scroll.native.test.tsx",
   };
-  const measuredScroll = (observed, open) => ({
-    ...scrollList,
-    remaining: `${observed} ${open} See android-focus-scope/popup-list-scroll.md.`,
-  });
-  const keyDelivery =
-    (part === "Select" ? "The Select scrolling replay enables RN's generic key capture. " : "") +
-    "Installed hardware delivery and the browser's keyboard and DOM geometry remain open.";
   addCases(
-    measuredScroll(
-      "A mounted stock Android ScrollView moves under the held mouse coordinates, and the packed Fabric highlight survives the resulting boundary events. An Android mouse move then changes the highlight.",
-      "Installed mouse and key delivery and the Chromium and WebKit pointer behavior remain open.",
-    ),
+    {
+      ...scrollList,
+      remaining:
+        "A mounted stock Android ScrollView moves under the held mouse coordinates, and the packed Fabric highlight survives the resulting boundary events. An Android mouse move then changes the highlight. Installed mouse and key delivery and the Chromium and WebKit pointer behavior remain open. See android-focus-scope/popup-list-scroll.md.",
+    },
     "Popup list conformance › pointer",
     ["keeps the keyboard highlight while the list scrolls under a resting pointer"],
   );
@@ -548,14 +542,9 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     addCases(scrollList, "Popup list conformance › keyboard", [
       "scrolls the last and first items into view with End and Home",
     ]);
-    addCases(
-      measuredScroll(
-        `The mounted Android window and packed ${part} type Item 9 with RN generic capture either off or on. The popup stays open and Item 9 has native focus, the only highlight, and full visibility at stock offset 200.`,
-        "Installed hardware delivery and the browser's keyboard and DOM geometry remain open.",
-      ),
-      "Popup list conformance › keyboard",
-      ["reveals an item reached by typing its label"],
-    );
+    addCases(scrollList, "Popup list conformance › keyboard", [
+      "reveals an item reached by typing its label",
+    ]);
   }
   addConditionalCase(
     scrollList,
@@ -713,15 +702,9 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     ["ignores right clicks on the trigger and on items"],
   );
   if (part !== "Combobox") {
-    addCases(
-      {
-        ...registration,
-        remaining:
-          "The mounted list receives b and c on the focused native hosts a second apart and matches each item independently. OS keyboard delivery remains unverified.",
-      },
-      "Popup list conformance › keyboard",
-      ["starts a new typeahead search after a pause"],
-    );
+    addCases(registration, "Popup list conformance › keyboard", [
+      "starts a new typeahead search after a pause",
+    ]);
     addCases(
       registration,
       "Popup list conformance › opening",

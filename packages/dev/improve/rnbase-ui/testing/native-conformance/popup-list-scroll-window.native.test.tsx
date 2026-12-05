@@ -127,6 +127,7 @@ const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 
 const items = Array.from({ length: 12 }, (_, i) => `Item ${i}`);
+const searchLabels = ["Alpha", "Bravo", "Charlie"];
 const activeOptionEvidence = process.env.RNBASE_POPUP_ACTIVE_OPTION;
 const listStyle = { height: 100, padding: 0 };
 const row = ({ highlighted }: { highlighted: boolean }) => ({
@@ -170,12 +171,15 @@ function Fixture({
         <TextInput testID="typeahead-editor" />
       </View>
     ) : null;
+  const searchItems = scenario === "typeahead-pause" || scenario === "typeahead-buffer";
   const options =
     removeActive || scenario === "boundary-empty"
       ? []
       : scenario === "boundary-single"
         ? items.slice(0, 1)
-        : items;
+        : searchItems
+          ? searchLabels
+          : items;
   function isDisabled(index: number) {
     if (scenario === "boundary-disabled") return true;
     if (scenario === "keys-disabled-ends" || scenario === "disabled-end-activation") {
@@ -511,6 +515,7 @@ const scenarios = families
         ["keys-disabled-ends", 735],
         ["end-home", 718],
         ["typeahead", 786],
+        ["typeahead-pause", 800],
       );
     }
     if (family === "combobox" && activeOptionEvidence) {
@@ -550,6 +555,14 @@ const scenarios = families
       family,
       name: "selected-nearby",
       id: family + "-selected-nearby",
+      line: "native",
+    })),
+  )
+  .concat(
+    (["menu", "select"] as const).map<Scenario>((family) => ({
+      family,
+      name: "typeahead-buffer",
+      id: family + "-typeahead-buffer",
       line: "native",
     })),
   )
@@ -612,7 +625,9 @@ type Action = {
 (exchange ? test : test.skip).each(scenarios)(
   "Android popup list — $id (upstream $line)",
   async ({ id, name, family }) => {
-    const usesTypeahead = name === "typeahead" || name === "space-canceled-release";
+    const testsSearchTimeout = name === "typeahead-pause" || name === "typeahead-buffer";
+    const usesTypeahead =
+      name === "typeahead" || testsSearchTimeout || name === "space-canceled-release";
     if (usesTypeahead) {
       // Advance UI frames with Android and exclude time spent waiting for the exchange files.
       jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] });
@@ -646,7 +661,8 @@ type Action = {
       name.startsWith("veto-") ||
       name.startsWith("hover-") ||
       name.startsWith("keys-") ||
-      name === "typeahead-guards";
+      name === "typeahead-guards" ||
+      testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
     const render = (removeActive = false) =>
       React.act(async () =>
@@ -1273,6 +1289,19 @@ type Action = {
         expect(hit).toBeGreaterThanOrEqual(0);
         expect(hit).not.toBe(9);
         await hover(46, hit);
+      } else if (testsSearchTimeout) {
+        await open("ArrowDown");
+        focusOnItem(0);
+        await pressPrintable("b");
+        focusOnItem(1);
+        if (name === "typeahead-pause") {
+          await React.act(async () => {
+            jest.advanceTimersByTime(1000);
+          });
+        }
+        await pressPrintable("c");
+        focusOnItem(name === "typeahead-pause" ? 2 : 1);
+        expect(isOpen()).toBe(true);
       } else if (name === "typeahead-guards") {
         await open("ArrowDown");
         focusOnItem(0);
