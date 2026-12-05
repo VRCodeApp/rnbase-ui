@@ -115,6 +115,7 @@ export const NativePopupTabContext = React.createContext<{
 export const NativePopoverFocusContext = React.createContext<{
   register: (popupTag: number) => () => void;
   focus: (popupTag: number, targetTag: number) => boolean;
+  focusToolbarDialog?: (popupTag: number) => void;
   recoverHiddenPress: (popupTag: number, targetTag: number) => void;
 } | null>(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement) => boolean) | null>(null);
@@ -152,6 +153,7 @@ export const NativeToastKeyboardContext = React.createContext<{
 interface ScopeProps extends ViewProps {
   popoverTabBindings?: readonly PopoverTabBinding[] | undefined;
   popupTabBindings?: readonly PopupTabBinding[] | undefined;
+  toolbarDialogTriggerTag?: number | undefined;
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
   popupViewFocus?: boolean | undefined;
@@ -325,6 +327,12 @@ const toastCommands = scopeProps?.toastViewports != null
         backward: boolean,
       ) => void;
     }>({ supportedCommands: ["applyToastShortcut"] })
+  : null;
+export const hasNativeToolbarDialogFocus = Platform.OS === "android" && scopeProps?.toolbarDialogTriggerTag != null;
+const toolbarDialogCommands = hasNativeToolbarDialogFocus
+  ? codegenNativeCommands<{
+      focusToolbarDialogPopup: (ref: React.ComponentRef<NonNullable<typeof HardwareScope>>, tag: number) => void;
+    }>({ supportedCommands: ["focusToolbarDialogPopup"] })
   : null;
 const dialogCommands = scopeProps?.dialogKeyboardMode != null
   ? codegenNativeCommands<{
@@ -875,6 +883,7 @@ export function NativeHardwarePopup({
   dialogKeyboardMode,
   dialogFocusStore,
   popoverTriggerTag,
+  toolbarDialogTriggerTag,
 }: {
   open: boolean;
   children: React.ReactNode;
@@ -884,6 +893,7 @@ export function NativeHardwarePopup({
   dialogKeyboardMode?: ScopeProps["dialogKeyboardMode"];
   dialogFocusStore?: object | undefined;
   popoverTriggerTag?: number | undefined;
+  toolbarDialogTriggerTag?: number | undefined;
 }) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [popoverFocusTag, setPopoverFocusTag] = React.useState<number>();
@@ -898,6 +908,9 @@ export function NativeHardwarePopup({
         if (!scopeRef.current) return false;
         popoverFocusCommands.focusPopoverTarget(scopeRef.current, popupTag, targetTag);
         return true;
+      },
+      focusToolbarDialog(popupTag: number) {
+        if (scopeRef.current) toolbarDialogCommands?.focusToolbarDialogPopup(scopeRef.current, popupTag);
       },
       recoverHiddenPress(popupTag: number, targetTag: number) {
         if (scopeRef.current) {
@@ -942,6 +955,7 @@ export function NativeHardwarePopup({
       retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}
+      toolbarDialogTriggerTag={open && toolbarDialogCommands ? toolbarDialogTriggerTag : undefined}
       popoverTriggerTag={open && scopeProps?.popoverTriggerTag != null ? popoverTriggerTag : undefined}
       style={StyleSheet.absoluteFill}
       pointerEvents="box-none"

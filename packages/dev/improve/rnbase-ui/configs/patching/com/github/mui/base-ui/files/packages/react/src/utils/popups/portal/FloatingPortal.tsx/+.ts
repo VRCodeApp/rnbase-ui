@@ -9,6 +9,7 @@ export default definePatch({
 
 import {
   hasNativeHardwareInput,
+  hasNativeToolbarDialogFocus,
   nativeHardwareMenuTag,
   NativeHardwarePopup,
   type NativeHardwareMenuTarget,
@@ -52,6 +53,7 @@ import {
 } from "./NativePortalHost.native";
 
 import { useNativePortalBridge } from "./useNativePortalBridge.native";
+import { DialogStore } from "../../../dialog/store/DialogStore";
 import { PopoverStore } from "../../../popover/store/PopoverStore";
 import { recordNativeOverlayFocus } from "../focus/NativeOverlayFocusContext.native";
 
@@ -369,14 +371,15 @@ function HardwarePortalBoundary({
   children: React.ReactNode;
 }) {
   const open = store.useState("open");
-  // Only portaled Popovers need to relay this trigger to the originating Toolbar.
-  const popoverStore = portaled && store instanceof PopoverStore ? store : null;
+  // These stores expose the trigger used to open the portal from a native Toolbar.
+  const toolbarDialog = hasNativeToolbarDialogFocus && store instanceof DialogStore;
+  const triggerStore = portaled && (store instanceof PopoverStore || toolbarDialog) ? store : null;
   const getActiveTrigger = React.useCallback(
-    () => popoverStore?.select("activeTriggerElement") ?? null,
-    [popoverStore],
+    () => triggerStore?.select("activeTriggerElement") ?? null,
+    [triggerStore],
   );
   const activeTrigger = React.useSyncExternalStore(
-    popoverStore?.subscribe ?? subscribeToNoPopoverTrigger,
+    triggerStore?.subscribe ?? subscribeToNoPopoverTrigger,
     getActiveTrigger,
     getActiveTrigger,
   );
@@ -387,7 +390,8 @@ function HardwarePortalBoundary({
       menuTabAnchor={hardwareMenu?.tabAnchor}
       dialogKeyboardMode={dialogKeyboardMode}
       dialogFocusStore={store}
-      popoverTriggerTag={nativeHardwareMenuTag(activeTrigger) ?? undefined}
+      popoverTriggerTag={store instanceof PopoverStore ? nativeHardwareMenuTag(activeTrigger) ?? undefined : undefined}
+      toolbarDialogTriggerTag={toolbarDialog ? nativeHardwareMenuTag(activeTrigger) ?? undefined : undefined}
       onKeyDown={(event, focusedTag) => {
         const popupEvent = hardwareMenu ? hardwareMenu.onKeyDown(event, focusedTag) : event;
         if (popupEvent) {

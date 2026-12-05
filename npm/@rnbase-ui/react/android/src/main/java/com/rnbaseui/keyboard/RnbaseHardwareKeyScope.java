@@ -956,11 +956,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || popoverKeyboard.consumeContinuation(event) || dispatchToScope(event, false)
         || dialogKeyboard.consumeContinuation(event) || super.dispatchKeyEvent(event)
         || dialogKeyboard.handleTab(event) || handlePortalTab(event)
-        || preventPopoverArrowIntoToolbar(event);
+        || preventPortalArrowIntoToolbar(event);
   }
 
-  private boolean preventPopoverArrowIntoToolbar(KeyEvent event) {
-    if (popoverTriggerTag == 0 || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+  private boolean preventPortalArrowIntoToolbar(KeyEvent event) {
+    int triggerTag = popoverTriggerTag != 0 ? popoverTriggerTag : dialogKeyboard.toolbarTrigger();
+    if (triggerTag == 0 || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
         || !event.hasNoModifiers() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
     int direction = switch (event.getKeyCode()) {
@@ -973,12 +974,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (direction == 0) return false;
     View focused = findFocus();
     if (focused == null || !focused.hasWindowFocus()) return false;
-    View trigger = getRootView().findViewById(popoverTriggerTag);
+    View trigger = getRootView().findViewById(triggerTag);
     View toolbar = RnbaseToolbarFocusManager.toolbarAncestor(trigger);
     if (toolbar == null) return false;
     View candidate = focused.focusSearch(direction);
     // Let content handle the key first. Suppress only the Window's fallback into the Toolbar
-    // that opened this portaled Popover.
+    // that opened this portal.
     if (candidate == null || candidate == this
         || toolbar != RnbaseToolbarFocusManager.toolbarAncestor(candidate)) return false;
     for (ViewParent parent = candidate.getParent(); parent != null; parent = parent.getParent()) {

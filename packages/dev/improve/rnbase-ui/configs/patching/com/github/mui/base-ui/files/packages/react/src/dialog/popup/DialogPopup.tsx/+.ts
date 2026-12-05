@@ -14,7 +14,7 @@ export default definePatch({
     );
     addAfter(
       focusManager.field("name")!,
-      " restoreItemTrigger menuModalFocusFallback={menuModalFocusFallback} selectInitiallyOpenFocus={focusProgrammaticModal || focusProgrammaticAlert || (initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap)} initialFocusCandidates={focusCandidates} initialFocusViaScope={focusProgrammaticAlert ? true : focusProgrammaticModal ? 'descendant' : false}",
+      " restoreItemTrigger defaultDialogPopup={defaultDialogPopup} menuModalFocusFallback={menuModalFocusFallback} selectInitiallyOpenFocus={focusProgrammaticModal || focusProgrammaticAlert || (initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap)} initialFocusCandidates={focusCandidates} initialFocusViaScope={focusProgrammaticAlert ? true : focusProgrammaticModal ? 'descendant' : false}",
     );
     addAfter(
       importFrom("../../internals/useRenderElement"),
@@ -48,9 +48,10 @@ import { NativeInitialFocusContext, registerNativeInitialFocusPopup, type Native
     Platform.OS === 'android' && initialFocus === undefined && openMethod === null;
   const focusProgrammaticAlert = defaultProgrammaticFocus && role === 'alertdialog';
   const focusProgrammaticModal = defaultProgrammaticFocus && modal === true;
-  const menuModalFocusFallback =
-    modal === true && render === undefined && elementProps.tabIndex === undefined &&
-    (elementProps as { focusable?: boolean }).focusable === undefined
+  const stockPopup = render === undefined && elementProps.tabIndex === undefined &&
+    (elementProps as { focusable?: boolean }).focusable === undefined;
+  const defaultDialogPopup = stockPopup && initialFocus === undefined;
+  const menuModalFocusFallback = modal === true && stockPopup
       ? initialFocus === undefined ? 'implicit' : 'resolved'
       : undefined;`,
     );

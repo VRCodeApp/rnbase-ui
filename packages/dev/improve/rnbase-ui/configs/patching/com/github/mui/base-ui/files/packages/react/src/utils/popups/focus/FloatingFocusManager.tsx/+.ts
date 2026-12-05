@@ -399,6 +399,7 @@ export type FloatingFocusManagerProps = Omit<
 > & {
   initialFocus?: NativeOverlayFocus | undefined;
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
+  defaultDialogPopup?: boolean | undefined;
   menuModalFocusFallback?: "implicit" | "resolved" | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
   initialFocusViaScope?: boolean | "descendant" | undefined;
@@ -622,6 +623,7 @@ function useNativeFocusBoundary(
   closeOnFocusOut,
   initialFocus,
   initialFocusCandidates,
+  defaultDialogPopup = false,
   menuModalFocusFallback,
   selectInitiallyOpenFocus = false,
   initialFocusViaScope = false,
@@ -819,6 +821,11 @@ const runInitialFocus = useStableCallback((
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
       focusNativeOverlayTarget(target, keyboardFocused || target === element || touchPopup);
+      if ((!owner || owner === store) && defaultDialogPopup && target === popup &&
+          (type === "keyboard" || type === "mouse") && anchor) {
+        const tag = nativeHardwareMenuTag(target);
+        if (tag != null) popoverFocus?.focusToolbarDialog?.(tag);
+      }
     }
   });
 

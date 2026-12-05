@@ -127,6 +127,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).popoverTriggerTag = tag;
   }
 
+  @ReactProp(name = "toolbarDialogTriggerTag")
+  public void setToolbarDialogTriggerTag(ReactViewGroup view, int tag) {
+    ((RnbaseHardwareKeyScope) view).dialogKeyboard.setToolbarTrigger(tag);
+  }
+
   @ReactProp(name = "popupViewFocus")
   public void setPopupViewFocus(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;
@@ -278,6 +283,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusMenuTabTarget(args.getInt(0), args.getInt(1));
     } else if ("focusControlledPopupTabTarget".equals(commandId) && args != null && args.size() == 4) {
       RnbasePopoverKeyboard.moveFocus(view, args.getInt(0), args.getInt(1), args.getInt(2), args.getBoolean(3));
+    } else if ("focusToolbarDialogPopup".equals(commandId) && args != null && args.size() == 1) {
+      ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusToolbarPopup(args.getInt(0));
     } else if ("focusDialogTarget".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).dialogKeyboard.focusInitial(args.getInt(0), args.getBoolean(1));
     } else if ("focusPopoverTarget".equals(commandId) && args != null && args.size() == 2) {

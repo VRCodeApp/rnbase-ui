@@ -85,7 +85,10 @@ jest.mock("react-native", () => {
     dialogKeyboardMode: "String",
     menuTabAnchor: "Map",
     popoverFocusTag: "number",
-    ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && { popoverTriggerTag: "number" }),
+    ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && {
+      popoverTriggerTag: "number",
+      toolbarDialogTriggerTag: "number",
+    }),
     popupViewFocus: "boolean",
     contextMenuTab: "boolean",
     popoverTabBindings: "Array",

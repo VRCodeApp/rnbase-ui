@@ -21,6 +21,8 @@ final class RnbaseDialogKeyboard {
   private final BiPredicate<View, View> isTriggerPopup;
   private final Map<Integer, Long> pressed = new HashMap<>();
   private String mode;
+  private int toolbarTriggerTag;
+  private boolean toolbarOwnsFallback;
   private View popupFallback;
   private boolean fallbackFocusable;
   private boolean fallbackFocusableInTouchMode;
@@ -61,6 +63,29 @@ final class RnbaseDialogKeyboard {
     }
   }
 
+  void setToolbarTrigger(int tag) {
+    if (toolbarTriggerTag == tag) return;
+    toolbarTriggerTag = tag;
+    if (toolbarOwnsFallback) {
+      cancelPendingFocus();
+      restorePopup();
+    }
+  }
+
+  int toolbarTrigger() {
+    return toolbarTriggerTag;
+  }
+
+  void focusToolbarPopup(int tag) {
+    View trigger = scope.getRootView().findViewById(toolbarTriggerTag);
+    if (RnbaseToolbarFocusManager.toolbarAncestor(trigger) == null) return;
+    View focused = scope.getRootView().findFocus();
+    if (focused != null && focused != trigger && focused.getId() != tag) return;
+    cancelPendingFocus();
+    toolbarOwnsFallback = true;
+    focusInitial(tag, true, focused, 3, true);
+  }
+
   void focusInitial(int tag, boolean fallback) {
     if (!acceptsInitialFocus(fallback)) return;
     cancelPendingFocus();
@@ -69,18 +94,19 @@ final class RnbaseDialogKeyboard {
       scope.postOnAnimation(pendingFocus);
       return;
     }
-    focusInitial(tag, fallback, scope.getRootView().findFocus(), 3);
+    focusInitial(tag, fallback, scope.getRootView().findFocus(), 3, false);
   }
 
-  private void focusInitial(int tag, boolean fallback, View previous, int frames) {
+  private void focusInitial(int tag, boolean fallback, View previous, int frames, boolean fromToolbar) {
     pendingFocus = null;
-    if (!acceptsInitialFocus(fallback) || !scope.isAttachedToWindow()
+    if ((!fromToolbar && !acceptsInitialFocus(fallback)) || !scope.isAttachedToWindow()
         || scope.getRootView().findFocus() != previous) return;
     View target = scope.findViewById(tag);
     if (target != null && isInScope(target) && target.isShown()
         && target.isEnabled() && !(target instanceof ReactEditText)) {
       if (fallback && popupFallback != target) {
         restorePopup();
+        toolbarOwnsFallback = fromToolbar;
         popupFallback = target;
         fallbackFocusable = target.isFocusable();
         fallbackFocusableInTouchMode = target.isFocusableInTouchMode();
@@ -91,7 +117,7 @@ final class RnbaseDialogKeyboard {
       if (requestFocus(target, fallback)) return;
     }
     if (frames > 0) {
-      pendingFocus = () -> focusInitial(tag, fallback, previous, frames - 1);
+      pendingFocus = () -> focusInitial(tag, fallback, previous, frames - 1, fromToolbar);
       scope.postOnAnimation(pendingFocus);
     }
   }
@@ -101,6 +127,7 @@ final class RnbaseDialogKeyboard {
   }
 
   private void restorePopup() {
+    toolbarOwnsFallback = false;
     View target = popupFallback;
     if (target == null) return;
     popupFallback = null;

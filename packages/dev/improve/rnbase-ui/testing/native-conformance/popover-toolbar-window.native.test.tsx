@@ -14,6 +14,9 @@ const fabric = createPopupWindowHarness({
 });
 const { TextInput, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
+const { AlertDialog } =
+  require("@rnbase-ui/react/alert-dialog") as typeof import("@rnbase-ui/react/alert-dialog");
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -28,12 +31,18 @@ const cases = [
   { id: "242", title: "keeps composite keys working inside the popup content" },
   { id: "inner", title: "keeps the nested Toolbar's directional navigation and caller veto" },
   { id: "ordinary", title: "keeps ordinary directional navigation in the outer Toolbar" },
+  { id: "dialog-arrow", title: "keeps focus on a nonmodal Dialog opened from a Toolbar" },
+  { id: "alert-arrow", title: "keeps focus on an AlertDialog opened from a Toolbar" },
+  { id: "alert-return", title: "returns keyboard focus to the Toolbar button after Escape" },
+  { id: "dialog-opt-out", title: "honors disabled initial focus inside a Toolbar" },
+  { id: "dialog-editor", title: "keeps the caller's editor as the initial focus target" },
 ] as const;
 type ID = (typeof cases)[number]["id"];
 type Frame = {
   before: number;
   focus: number;
   focusClass: string | null;
+  focusIdentity: number;
   focusAncestors: number[];
   focusTimeline: [string, number, number][];
   selection?: [number, number];
@@ -59,6 +68,10 @@ const observed = [
 const find = (id: string) => fabric.find(surface, id);
 const tag = (id: string) => find(id)?.tag;
 
+function isDialogCase(id: ID) {
+  return id.startsWith("dialog-") || id.startsWith("alert-");
+}
+
 function Fixture({
   id,
   show,
@@ -73,6 +86,47 @@ function Fixture({
   onKey: (host: string, key: string) => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const editor = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  if (isDialogCase(id)) {
+    const modal = id.startsWith("alert-");
+    const parts = modal ? AlertDialog : Dialog;
+    const keyboard = id === "alert-return";
+    return (
+      <View testID="surface" collapsable={false}>
+        <PortalHost>
+          <View testID="before" focusable />
+          <Toolbar.Root data-testid="toolbar">
+            <parts.Root
+              {...(!modal && { modal: false })}
+              onOpenChange={(value, details) => onChange(`${value}:${details.reason}`)}
+            >
+              <Toolbar.Button render={<parts.Trigger testID="trigger" />}>dialog</Toolbar.Button>
+              <parts.Portal>
+                {keyboard && <parts.Backdrop />}
+                <parts.Popup
+                  testID="popup"
+                  initialFocus={
+                    id === "dialog-opt-out" ? false : id === "dialog-editor" ? editor : undefined
+                  }
+                >
+                  {id === "dialog-editor" && (
+                    <TextInput
+                      ref={editor}
+                      testID="editor"
+                      defaultValue="ab"
+                      showSoftInputOnFocus={false}
+                    />
+                  )}
+                  {keyboard && <parts.Title testID="title">title text</parts.Title>}
+                </parts.Popup>
+              </parts.Portal>
+            </parts.Root>
+            {!keyboard && <Toolbar.Button data-testid="last">empty</Toolbar.Button>}
+          </Toolbar.Root>
+        </PortalHost>
+      </View>
+    );
+  }
   return (
     <View testID="surface" collapsable={false}>
       <PortalHost>
@@ -203,9 +257,13 @@ afterEach(async () => {
   async function packet(label: string, action?: string, target?: string, key?: string) {
     const previous = nodes;
     nodes = new Map();
-    const tree = projectPopupWindow(find("surface")!, nodes, ["toolbarFocus", "popoverTriggerTag"]);
+    const tree = projectPopupWindow(find("surface")!, nodes, [
+      "toolbarFocus",
+      "popoverTriggerTag",
+      "toolbarDialogTriggerTag",
+    ]);
     const file = `${id}-${step++}`;
-    const commands = takePopupFocusCommands(fabric, ["activateButton"]);
+    const commands = takePopupFocusCommands(fabric, ["activateButton", "focusToolbarDialogPopup"]);
     const tags = Object.fromEntries(observed.map((name) => [name, tag(name)]));
     for (const value of Object.values(tags)) {
       if (value != null) knownTags.add(value);
@@ -261,6 +319,73 @@ afterEach(async () => {
     check("the Window uses the requested stock RN key flags", () => {
       expect(mounted.genericKeys).toBe(genericKeys);
     });
+    if (isDialogCase(id)) {
+      const trigger = tag("trigger");
+      const keyboard = id === "alert-return";
+      check("the Dialog starts closed", () => {
+        expect(trigger).toBeDefined();
+        expect(find("popup")).toBeUndefined();
+        expect(changes).toEqual([]);
+      });
+      if (keyboard) {
+        await packet("focus before Toolbar", "focus", "before");
+        focused((await press("Tab")).settled, "trigger", "Tab focuses the Toolbar trigger");
+        check("entering the Toolbar keeps the Dialog closed", () => expect(changes).toEqual([]));
+        await press("Enter");
+      } else {
+        const down = await packet("mouse presses trigger", "mouse-down", "trigger");
+        const up = await packet("mouse releases trigger", "mouse-up", "trigger");
+        check("both mouse phases hit the composed trigger", () => {
+          expect(down.hit).toBe(trigger);
+          expect(up.hit).toBe(trigger);
+        });
+      }
+      const opened = await settle("Dialog opening focus");
+      const popup = tag("popup");
+      if (id === "dialog-opt-out" || id === "dialog-editor") {
+        const owner = id === "dialog-opt-out" ? "trigger" : "editor";
+        focused(opened, owner, "the caller controls initial focus");
+        check("the Dialog stays open with the caller's focus policy", () => {
+          expect(opened.attachedTags).toContain(popup);
+          expect(changes).toEqual(["true:trigger-press"]);
+        });
+        expect(issues).toEqual([]);
+        return;
+      }
+      focused(opened, "popup", "the stock Window focuses the Dialog popup");
+      check("the same public trigger opens the portalled Dialog once", () => {
+        expect(changes).toEqual(["true:trigger-press"]);
+        expect(opened.attachedTags).toContain(popup);
+        expect(opened.focusAncestors).not.toContain(tag("toolbar"));
+        expect(opened.focusIdentity).not.toBe(0);
+      });
+      if (keyboard) {
+        check("Enter displays the AlertDialog title", () => expect(find("title")).toBeDefined());
+        const closed = (await press("Escape")).settled;
+        focused(closed, "trigger", "Escape restores the original Toolbar trigger");
+        check("the Dialog closes once and its title leaves the tree", () => {
+          expect(tag("trigger")).toBe(trigger);
+          expect(changes).toEqual(["true:trigger-press", "false:escape-key"]);
+          expect(find("title")).toBeUndefined();
+          expect(closed.attachedTags).not.toContain(popup);
+        });
+      } else {
+        const arrow = await press("ArrowRight");
+        check("the same popup keeps focus through both phases of ArrowRight", () => {
+          expect(arrow.down.before).toBe(popup);
+          expect(arrow.down.stockRightCandidate).toBe(tag("last"));
+          expect(tag("last")).toBeDefined();
+          for (const result of [arrow.down, arrow.up, arrow.settled]) {
+            expect(result.focus).toBe(popup);
+            expect(result.focusIdentity).toBe(opened.focusIdentity);
+            expect(result.focusTimeline.some((phase) => phase[2] === tag("last"))).toBe(false);
+          }
+          expect(changes).toEqual(["true:trigger-press"]);
+        });
+      }
+      expect(issues).toEqual([]);
+      return;
+    }
     if (id !== "242") {
       await packet("before Toolbar", "focus", "before");
       focused((await press("Tab")).settled, "first", "stock Tab enters First");

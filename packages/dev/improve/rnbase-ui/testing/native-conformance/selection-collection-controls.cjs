@@ -559,7 +559,24 @@ const toolbarInteractionCases = {
     "<Toolbar.Input /> › disabled › does not trap keyboard focus when disabled",
   ],
 };
-const selectedToolbarInput = new Map(toolbarSelectedEntry.map((entry) => [entry.title, entry]));
+const toolbarDialogCases = [
+  [669, "Dialog", "prevents composite keydowns from escaping", "dialog-arrow"],
+  [703, "AlertDialog", "handles interactions", "alert-return"],
+  [745, "AlertDialog", "prevents composite keydowns from escaping", "alert-arrow"],
+].map(([line, component, test, scenario]) => ({
+  line,
+  title: `<Toolbar.Button /> › rendering other Base UI components › ${component} › ${test}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popover-toolbar-window.native.test.tsx",
+    scenarios: [scenario],
+    receipt: "android-focus-scope/toolbar-dialog-focus.md",
+  },
+}));
+const mountedToolbarCases = new Map(
+  [...toolbarSelectedEntry, ...toolbarDialogCases].map((entry) => [entry.title, entry]),
+);
 const toolbarHostCases = {
   "toolbar/button/ToolbarButton.test.tsx": {
     "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false":
@@ -714,7 +731,7 @@ const dedicatedCases = {
       file,
       {
         "toolbar-interactions.native.test.tsx": titles.map(
-          (title) => selectedToolbarInput.get(title) ?? title,
+          (title) => mountedToolbarCases.get(title) ?? title,
         ),
         "toolbar-host-semantics.native.test.tsx": Object.keys(toolbarHostCases[file]),
       },
@@ -892,7 +909,7 @@ module.exports = {
     },
     ...Object.entries(toolbarInteractionCases).flatMap(([file, titles]) =>
       titles
-        .filter((title) => !selectedToolbarInput.has(title))
+        .filter((title) => !mountedToolbarCases.has(title))
         .map((title) => ({
           file: `src/${file}`,
           title,
