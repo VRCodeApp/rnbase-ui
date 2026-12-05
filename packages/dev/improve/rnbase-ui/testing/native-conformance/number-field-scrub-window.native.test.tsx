@@ -6,8 +6,10 @@ import type { ViewProps } from "react-native";
 
 jest.setTimeout(360_000);
 jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
+jest.unmock("react-native/Libraries/Components/Pressable/Pressable");
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Text/Text");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
 jest.mock("react-native/Libraries/Utilities/Platform", () =>
@@ -24,6 +26,7 @@ const rects: Record<string, Rect> = {
   input: [0, 0, 200, 20],
   first: [20, 24, 60, 24],
   second: [110, 24, 60, 24],
+  amount: [30, 28, 24, 16],
 };
 const fabric = createFabricHarness({
   getBoundingClientRect: (node) => rectFor(node),
@@ -37,6 +40,7 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { NumberField } =
   require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
+const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
 const exchange = process.env.RNBASE_NUMBER_FIELD_SCRUB_EXCHANGE!;
 const find = (id: string) => fabric.find(surface, id)!;
 type Node = NonNullable<ReturnType<typeof fabric.find>>;
@@ -78,7 +82,12 @@ function project(node: Node, nodes: Map<number, Node>, parentRect = scene): obje
     rect,
     move: Boolean(props?.onPointerMove),
     pointerEvents: props?.pointerEvents,
-    children: node.children.map((child) => project(child, nodes, rect)),
+    ...(node.name === "RCTText" && {
+      text: node.children.map((child) => child.props?.text ?? "").join(""),
+    }),
+    children: node.children
+      .filter(({ name }) => name !== "RCTRawText")
+      .map((child) => project(child, nodes, rect)),
   };
 }
 
@@ -93,6 +102,40 @@ afterEach(async () => {
   fabric.reset();
 });
 afterAll(() => write(`request-${request}`, { done: true }));
+
+function mountContactStream(tool = 3) {
+  const retained = new Map<number, Node>();
+  let attach = true;
+  return async (phase: Pointer, x: number) => {
+    const step = request++;
+    const nodes = new Map<number, Node>();
+    const tree = project(find("root"), nodes);
+    write(`request-${step}`, {
+      tree,
+      ...(attach && { pointerEvents: true }),
+      tool,
+      action: actions[phase][0],
+      buttons: tool === 3 && (phase === "down" || phase === "move") ? 1 : 0,
+      contacts: [[1, x, 36]],
+    });
+    attach = false;
+    const path = join(exchange, `response-${step}.json`);
+    const deadline = Date.now() + (step === 0 ? 300_000 : 30_000);
+    while (!existsSync(path)) {
+      if (Date.now() > deadline) throw new Error(`No Android result for ${phase} at ${x}`);
+      await new Promise<void>((resolve) => setTimeout(resolve, 10));
+    }
+    const frame = JSON.parse(readFileSync(path, "utf8")) as Frame;
+    const events = frame.events.map(({ type, payload }) => {
+      const node = nodes.get(payload.target) ?? retained.get(payload.target);
+      if (!node) throw new Error(`No Fabric host for ${type} tag ${payload.target}`);
+      return { node, type, payload };
+    });
+    for (const [tag, node] of nodes) retained.set(tag, node);
+    await fabric.dispatchBatch(events);
+    return frame;
+  };
+}
 
 async function verify(
   id: string,
@@ -111,8 +154,7 @@ async function mount() {
   const commits: [number | null, string][] = [];
   const clicks: Control[] = [];
   const trace: object[] = [];
-  const retained = new Map<number, Node>();
-  let attach = true;
+  const contact = mountContactStream();
   await React.act(async () => {
     fabric.renderer.render(
       <NumberField.Root
@@ -147,36 +189,10 @@ async function mount() {
   }
   let eventTime = 0;
   async function mouse(phase: Pointer, x: number, area: Control, late = false) {
-    const step = request++;
-    const nodes = new Map<number, Node>();
-    const tree = project(find("root"), nodes);
-    const [action, eventName] = actions[phase];
-    write(`request-${step}`, {
-      tree,
-      ...(attach && { pointerEvents: true }),
-      tool: 3,
-      action,
-      buttons: phase === "down" || phase === "move" ? 1 : 0,
-      contacts: [[1, x, 36]],
-    });
-    attach = false;
-    const path = join(exchange, `response-${step}.json`);
-    const deadline = Date.now() + (step === 0 ? 300_000 : 30_000);
-    while (!existsSync(path)) {
-      if (Date.now() > deadline) throw new Error(`No Android result for ${phase} on ${area}`);
-      await new Promise<void>((resolve) => setTimeout(resolve, 10));
-    }
-    const frame = JSON.parse(readFileSync(path, "utf8")) as Frame;
+    const frame = await contact(phase, x);
     eventTime = frame.eventTime;
-    const events = frame.events.map(({ type, payload }) => {
-      const node = nodes.get(payload.target) ?? retained.get(payload.target);
-      if (!node) throw new Error(`No Fabric host for ${type} tag ${payload.target}`);
-      return { node, type, payload };
-    });
-    for (const [tag, node] of nodes) retained.set(tag, node);
-    await fabric.dispatchBatch(events);
     const tag = find(area).tag;
-    const pointer = frame.events.find(({ type }) => type === eventName);
+    const pointer = frame.events.find(({ type }) => type === actions[phase][1]);
     const state = {
       ...snapshot(),
       captured: controls.filter((control) =>
@@ -303,5 +319,125 @@ test("cancel and a late release leave the next scrub area free to take ownership
       commits: [[20, "scrub"]],
       clicks: [],
     });
+  });
+});
+
+async function replayChildContact(
+  id: string,
+  journey: [phase: Pointer, x: number][],
+  touch = false,
+) {
+  const childClick = jest.fn();
+  const childPress = jest.fn();
+  const scrubClick = jest.fn();
+  const changes: [number | null, string][] = [];
+  const commits: [number | null, string][] = [];
+  const contact = mountContactStream(touch ? 1 : 3);
+  await React.act(async () =>
+    fabric.renderer.render(
+      <NumberField.Root
+        testID="root"
+        defaultValue={0}
+        style={({ scrubbing }) => ({ opacity: scrubbing ? 0.5 : 1 })}
+        onValueChange={(value, details) => changes.push([value, details.reason])}
+        onValueCommitted={(value, details) => commits.push([value, details.reason])}
+      >
+        <NumberField.ScrubArea testID="first" onClick={scrubClick}>
+          {touch ? (
+            <Pressable testID="amount" pointerEvents="box-only" onPress={childPress}>
+              <Text>Amount</Text>
+            </Pressable>
+          ) : (
+            <View testID="amount" pointerEvents="box-only" onClick={childClick}>
+              <Text>Amount</Text>
+            </View>
+          )}
+          <NumberField.ScrubAreaCursor testID="first-cursor" />
+        </NumberField.ScrubArea>
+      </NumberField.Root>,
+      surface,
+      null,
+      true,
+    ),
+  );
+  const child = find("amount").tag;
+  const parent = find("first").tag;
+  const trace = [];
+  for (const [phase, x] of journey) {
+    const frame = await contact(phase, x);
+    trace.push({
+      phase,
+      x,
+      ...frame,
+      scrubbing: find("root").props?.opacity === 0.5,
+      childClicks: childClick.mock.calls.map(([event]) => event.nativeEvent.target),
+      childPresses: childPress.mock.calls.map(([event]) => event.nativeEvent.target),
+      scrubClicks: scrubClick.mock.calls.map(([event]) => event.nativeEvent.target),
+      changes: [...changes],
+      commits: [...commits],
+    });
+  }
+  write(id, { child, parent, trace });
+  return { child, parent, trace };
+}
+
+test("an ordinary Android mouse click calls both Amount and its scrub area once", async () => {
+  const { child, trace } = await replayChildContact("child-click", [
+    ["down", 40],
+    ["up", 40],
+  ]);
+  const [down, up] = trace;
+  expect(down).toMatchObject({ hit: child, childClicks: [], scrubClicks: [], changes: [] });
+  expect(up).toMatchObject({
+    hit: child,
+    childClicks: [child],
+    scrubClicks: [child],
+    childPresses: [],
+    changes: [],
+    commits: [[0, "scrub"]],
+    scrubbing: false,
+  });
+  expect(down!.events).toContainEqual(expect.objectContaining({ type: "topTouchStart" }));
+  expect(up!.events).toContainEqual(expect.objectContaining({ type: "topTouchEnd" }));
+  expect(up!.events.filter(({ type }) => type === "topClick")).toEqual([
+    expect.objectContaining({
+      payload: expect.objectContaining({ target: child, pointerType: "mouse" }),
+    }),
+  ]);
+});
+
+test("dragging from Amount to its scrub area only commits the scrub", async () => {
+  const { child, parent, trace } = await replayChildContact("child-drag", [
+    ["down", 40],
+    ["move", 60],
+    ["up", 60],
+  ]);
+  expect(trace.map(({ hit }) => hit)).toEqual([child, parent, parent]);
+  expect(trace[2]).toMatchObject({
+    childClicks: [],
+    scrubClicks: [],
+    changes: [[20, "scrub"]],
+    commits: [[20, "scrub"]],
+    scrubbing: false,
+  });
+});
+
+test("a nested Pressable owns its Android touch without scrubbing", async () => {
+  const { child, trace } = await replayChildContact(
+    "child-touch",
+    [
+      ["down", 40],
+      ["up", 40],
+    ],
+    true,
+  );
+  expect(trace[0]).toMatchObject({ hit: child, scrubbing: false, childPresses: [] });
+  expect(trace[1]).toMatchObject({
+    hit: child,
+    childPresses: [child],
+    scrubClicks: [],
+    changes: [],
+    commits: [],
+    scrubbing: false,
   });
 });

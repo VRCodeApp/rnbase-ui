@@ -2083,9 +2083,17 @@ const behaviorResiduals = [
   },
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    line: 307,
     title: "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     remaining:
       "A JVM Android mouse MotionEvent reaches the mounted stock ReactEditText, prevents ScrollView motion and emits the direct payload. The packed NumberField uses it for one wheel change from 4 to 5 and one wheel commit. Physical delivery through a rebuilt Fabric app remains unverified. The retained binary still scrolls the ancestor.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-wheel.native.test.tsx",
+      receipt: "android-number-field-wheel/wheel-events.json",
+      scene: "0",
+    },
   },
   {
     file: "src/fieldset/legend/FieldsetLegend.test.tsx",
@@ -2101,9 +2109,17 @@ const behaviorResiduals = [
   },
   {
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+    line: 667,
     title: "<NumberField.ScrubArea /> › should fire onClick on child elements",
     remaining:
-      "The React Native responder dispatcher grants the nested Pressable its contact and delivers one child press without scrubbing. An independent parent contact delivers one scrubber click. The browser original also bubbles the child's click to the ancestor for the same gesture.",
+      "One mounted Android mouse contact on the Amount label calls both the child and the scrub area once. The child receives the stock click and the scrub area reports its click from pointer-up. The separate Pressable touch stays with its native responder. Installed pointer capture and the browser's bubbling click and Pointer Lock synthesis remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-scrub-window.native.test.tsx",
+      receipt: "android-drawer-text-selection/number-field-wheel-child-click-observations.json",
+      scene: "child-click",
+    },
   },
   ...[
     [

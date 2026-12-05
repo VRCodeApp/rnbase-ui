@@ -1,0 +1,361 @@
+{
+  "basis": "7967321b2f03dd042f69f8b3cd4834413c395c9f",
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "wheel": {
+      "file": "packages/react/src/number-field/root/NumberFieldRoot.test.tsx",
+      "line": 307,
+      "title": "includes the reason for wheel scrubbing",
+      "sha256": "06dc181414291f3649bf52b13f22b91cb507991459b8ec9a4483bd3391f612cb"
+    },
+    "childClick": {
+      "file": "packages/react/src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+      "line": 667,
+      "title": "should fire onClick on child elements",
+      "sha256": "fef97c52d220e8ede7d772a066a5ff407c9b071099f0560af10e58c339c356d5"
+    }
+  },
+  "platform": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "execution": "Robolectric window and ReactFabric exchange"
+  },
+  "archives": {
+    "react": "0ec7f8452f5f2e8e72c4df612c24090e48f7c19ac4f0e18a1856cbca7d6de5f7",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "wheel": {
+    "wheel-events.json": {
+      "events": 12,
+      "committedSHA256": "a16f99edc65ac85e80c27269b563a0b965561806dacdc3c019227aa57d94c7de",
+      "freshSHA256": "a16f99edc65ac85e80c27269b563a0b965561806dacdc3c019227aa57d94c7de",
+      "matchesCommittedJSON": true
+    },
+    "wheel-parent-events.json": {
+      "events": 6,
+      "committedSHA256": "31e83cc491a822087800922f9cc31fda328e18986b2ec4b41eacb15d5c3fb688",
+      "freshSHA256": "31e83cc491a822087800922f9cc31fda328e18986b2ec4b41eacb15d5c3fb688",
+      "matchesCommittedJSON": true
+    },
+    "notch": {
+      "shiftKey": false,
+      "deltaX": 0,
+      "deltaY": -100,
+      "ctrlKey": false,
+      "defaultPrevented": true,
+      "metaKey": false,
+      "altKey": false,
+      "inputTag": 21,
+      "direction": 1
+    }
+  },
+  "scenes": {
+    "child-click": {
+      "child": 50,
+      "parent": 52,
+      "trace": [
+        {
+          "phase": "down",
+          "x": 40,
+          "hit": 50,
+          "eventTime": 420,
+          "events": [
+            {
+              "type": "topTouchStart",
+              "target": 50
+            },
+            {
+              "type": "topPointerDown",
+              "target": 50,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 1
+            }
+          ],
+          "scrubbing": true,
+          "childClicks": [],
+          "childPresses": [],
+          "scrubClicks": [],
+          "changes": [],
+          "commits": []
+        },
+        {
+          "phase": "up",
+          "x": 40,
+          "hit": 50,
+          "eventTime": 437,
+          "events": [
+            {
+              "type": "topTouchEnd",
+              "target": 50
+            },
+            {
+              "type": "topPointerUp",
+              "target": 50,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 0
+            },
+            {
+              "type": "topClick",
+              "target": 50,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 0
+            }
+          ],
+          "scrubbing": false,
+          "childClicks": [50],
+          "childPresses": [],
+          "scrubClicks": [50],
+          "changes": [],
+          "commits": [[0, "scrub"]]
+        }
+      ]
+    },
+    "child-drag": {
+      "child": 64,
+      "parent": 66,
+      "trace": [
+        {
+          "phase": "down",
+          "x": 40,
+          "hit": 64,
+          "eventTime": 471,
+          "events": [
+            {
+              "type": "topTouchStart",
+              "target": 64
+            },
+            {
+              "type": "topPointerDown",
+              "target": 64,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 1
+            }
+          ],
+          "scrubbing": true,
+          "childClicks": [],
+          "childPresses": [],
+          "scrubClicks": [],
+          "changes": [],
+          "commits": []
+        },
+        {
+          "phase": "move",
+          "x": 60,
+          "hit": 66,
+          "eventTime": 488,
+          "events": [
+            {
+              "type": "topTouchMove",
+              "target": 64
+            },
+            {
+              "type": "topPointerMove",
+              "target": 66,
+              "pointerType": "mouse",
+              "button": -1,
+              "buttons": 1
+            }
+          ],
+          "scrubbing": true,
+          "childClicks": [],
+          "childPresses": [],
+          "scrubClicks": [],
+          "changes": [[20, "scrub"]],
+          "commits": []
+        },
+        {
+          "phase": "up",
+          "x": 60,
+          "hit": 66,
+          "eventTime": 504,
+          "events": [
+            {
+              "type": "topTouchEnd",
+              "target": 64
+            },
+            {
+              "type": "topPointerUp",
+              "target": 66,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 0
+            },
+            {
+              "type": "topClick",
+              "target": 66,
+              "pointerType": "mouse",
+              "button": 0,
+              "buttons": 0
+            }
+          ],
+          "scrubbing": false,
+          "childClicks": [],
+          "childPresses": [],
+          "scrubClicks": [],
+          "changes": [[20, "scrub"]],
+          "commits": [[20, "scrub"]]
+        }
+      ]
+    },
+    "child-touch": {
+      "child": 78,
+      "parent": 80,
+      "trace": [
+        {
+          "phase": "down",
+          "x": 40,
+          "hit": 78,
+          "eventTime": 538,
+          "events": [
+            {
+              "type": "topTouchStart",
+              "target": 78
+            },
+            {
+              "type": "topPointerDown",
+              "target": 78,
+              "pointerType": "touch",
+              "button": 0,
+              "buttons": 1
+            }
+          ],
+          "scrubbing": false,
+          "childClicks": [],
+          "childPresses": [],
+          "scrubClicks": [],
+          "changes": [],
+          "commits": []
+        },
+        {
+          "phase": "up",
+          "x": 40,
+          "hit": 78,
+          "eventTime": 554,
+          "events": [
+            {
+              "type": "topTouchEnd",
+              "target": 78
+            },
+            {
+              "type": "topPointerUp",
+              "target": 78,
+              "pointerType": "touch",
+              "button": 0,
+              "buttons": 0
+            },
+            {
+              "type": "topClick",
+              "target": 78,
+              "pointerType": "touch",
+              "button": 0,
+              "buttons": 1
+            }
+          ],
+          "scrubbing": false,
+          "childClicks": [],
+          "childPresses": [78],
+          "scrubClicks": [],
+          "changes": [],
+          "commits": []
+        }
+      ]
+    }
+  },
+  "controls": {
+    "wrong-wheel-reason": {
+      "member": "dist/native/number-field/root/NumberFieldRoot.native.js",
+      "react": "35ca892215d34f1a7544c0e8b9dfde9f217438b491753dce769107b86c8188a9",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "tests": {
+        "<NumberField /> \u203a prop: onValueChange \u203a includes the reason for wheel scrubbing": "failed",
+        "<NumberField /> \u203a prop: allowWheelScrub \u203a does not scrub on wheel when disabled": "passed",
+        "<NumberField /> \u203a prop: allowWheelScrub \u203a should allow the user to scrub the input value with the mouse wheel": "passed"
+      }
+    },
+    "skip-ancestor-click": {
+      "member": "dist/native/number-field/scrub-area/NumberFieldScrubArea.native.js",
+      "react": "a55a991be45e97a6e8f3e5f524e1d4eb41ebdc9af33424d33c6fd266f71f5da6",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "tests": {
+        "a quick mouse contact leaves a separate 10-point drag free to commit": "passed",
+        "an ordinary Android mouse drag commits once at release": "passed",
+        "cancel and a late release leave the next scrub area free to take ownership": "passed",
+        "an ordinary Android mouse click calls both Amount and its scrub area once": "failed",
+        "dragging from Amount to its scrub area only commits the scrub": "passed",
+        "a nested Pressable owns its Android touch without scrubbing": "passed"
+      },
+      "scene": {
+        "child": 50,
+        "parent": 52,
+        "trace": [
+          {
+            "phase": "down",
+            "x": 40,
+            "hit": 50,
+            "eventTime": 420,
+            "events": [
+              {
+                "type": "topTouchStart",
+                "target": 50
+              },
+              {
+                "type": "topPointerDown",
+                "target": 50,
+                "pointerType": "mouse",
+                "button": 0,
+                "buttons": 1
+              }
+            ],
+            "scrubbing": true,
+            "childClicks": [],
+            "childPresses": [],
+            "scrubClicks": [],
+            "changes": [],
+            "commits": []
+          },
+          {
+            "phase": "up",
+            "x": 40,
+            "hit": 50,
+            "eventTime": 437,
+            "events": [
+              {
+                "type": "topTouchEnd",
+                "target": 50
+              },
+              {
+                "type": "topPointerUp",
+                "target": 50,
+                "pointerType": "mouse",
+                "button": 0,
+                "buttons": 0
+              },
+              {
+                "type": "topClick",
+                "target": 50,
+                "pointerType": "mouse",
+                "button": 0,
+                "buttons": 0
+              }
+            ],
+            "scrubbing": false,
+            "childClicks": [50],
+            "childPresses": [],
+            "scrubClicks": [],
+            "changes": [],
+            "commits": [[0, "scrub"]]
+          }
+        ]
+      }
+    }
+  },
+  "passed": {
+    "stockWheel": 5,
+    "mountedScrub": 6,
+    "packedNeighbors": 55
+  }
+}
