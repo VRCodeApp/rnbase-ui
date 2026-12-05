@@ -373,7 +373,7 @@ async function replay(scenario: Scenario) {
   const tabKey = jest.fn<void, [unknown]>();
   const tabClick = jest.fn<void, [unknown, number | null]>();
   const focusCallback = jest.fn<void, [Host, unknown]>();
-  const change = jest.fn<void, [unknown, ChangeDetails]>();
+  const change = jest.fn<void, [unknown, Pick<ChangeDetails, "reason" | "event">]>();
   let updateValue: React.Dispatch<React.SetStateAction<number>>;
   let showLast: React.Dispatch<React.SetStateAction<boolean>>;
   function Fixture() {
