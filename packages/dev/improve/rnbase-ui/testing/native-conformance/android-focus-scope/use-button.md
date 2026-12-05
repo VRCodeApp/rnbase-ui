@@ -31,6 +31,26 @@ In the unregistered Android baseline, Enter reached the consumer as a stock clic
 
 With the registration and generic RN capture enabled, all 22 original variants and four additional controls passed. The two repeat controls failed. React Native 0.88.1's generic Android key payload omits the repeat flag, so a held composite Space and a held standalone Enter produce extra activations. The registered key dispatcher carries the repeat flag when generic capture is disabled.
 
+### Generic capture repair
+
+The repeat cases extend the pinned `useButton › event handlers › key: Space fires keydown then click on composite buttons` (line 311) and `useButton › event handlers › key: Enter fires keydown then click on non-native buttons` (line 787). The standalone release control follows `useButton › event handlers › key: Space fires keyup then click on non-composite buttons` (line 282). The replay also retains `useButton › event handlers › key: Enter does not click non-native buttons when keydown calls preventDefault` (line 635), `useButton › event handlers › key: Space does not click non-native buttons when keyup calls preventDefault` (line 662), and `useButton › event handlers › does not fire duplicate clicks for Space on native composite buttons` (line 463). The held-key variants are Android controls. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/internals/use-button/useButton.test.tsx)
+
+The parent delivered a stock `KeyDownEvent` with no `repeat` for both the first down and the repeated down. The root takes this snapshot before invoking the focused stock View's listener. The packed renderer processed the repeat as a fresh down, sent a second `activateButton` command, and the native scope emitted an extra `topClick` in response. In a native ancestor scope, Android's pre-IME dispatch consumed the key before it reached the root and the parent emitted no key at all.
+
+The candidate intercepts only linked hardware repeats before the Activity's generic root dispatch. That path emits one bubbling `topKeyDown` with `repeat: true`, the same key and target, and zero activation commands or click events. Initial downs, releases, and unowned keys continue through the existing Activity callback and stock root. A native ancestor that consumes a key during pre-IME dispatch emits its linked phase directly. When generic capture is disabled, the existing registration delivers the three phases. The public stock Button still receives a stock native click on release, and a focused descendant retains the stock key events while the enclosing Button issues no activation command.
+
+| Archive                      | SHA-256                                                            |
+| ---------------------------- | ------------------------------------------------------------------ |
+| React at `55185bba`          | `660774721b801a50f912d3767e6d7d7acef98711faed0dcb5d83a9a0b2412657` |
+| React with the repeat repair | `424e8cc73fb13aa0601a09b23bc2a37fba655d3a37d4993b7cebe0492dc4c1e6` |
+| Utils at both revisions      | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+The expanded generic replay passed 36 of 36 on the candidate and 29 of 36 on the parent. The eight added cases cover stock and custom public Buttons, a containing native scope, ancestor capture, callback veto, focus leaving and returning during a hold, and a separately focused descendant. The Activity supplies repeat counts 1 and 3. The replay checks key order and payloads on both sides, command counts, and stock or command-driven clicks separately. Both default registered runs passed 28 cases. Two candidate controls passed with the bridge's `buttonActivation` capability hidden. The candidate also passed the 76 choice and Form cases, 46 Toolbar and standalone Button cases, 40 popup final-focus cases, six Menu-to-Dialog cases, and 36 focused generated, server and composite Form renderer cases.
+
+Gradle compiled the Android sources unpacked from each React archive, and the Fabric replay resolved native modules from the corresponding extracted pair. The Activity ran Android API 35 key dispatch and stock React Native 0.88.1 Views. The fixture exchanged events and commands at the JNI boundary. Installed app transport and physical keyboard input remain unmeasured.
+
+### Historical guard controls
+
 An isolated copy of the React archive changed three guards in `dist/native/internals/use-button/useButton.native.js`. The JVM exchange completed and Jest detected five expected failures. The switch and custom stock Pressable passed.
 
 | Removed guard                                              | Discriminating result                                                                              |

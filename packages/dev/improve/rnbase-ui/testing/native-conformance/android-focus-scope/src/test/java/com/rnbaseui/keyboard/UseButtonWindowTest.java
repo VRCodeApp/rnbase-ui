@@ -153,12 +153,13 @@ public class UseButtonWindowTest {
         if (input.has("tree")) mounted.replace(input.getJSONObject("tree"));
         mounted.commands(input.getJSONArray("commands"));
         switch (step.getString("phase")) {
-          case "focus", "replace" -> {}
+          case "focus", "focus-after", "focus-child", "replace" -> {}
           case "down" -> {
             start = SystemClock.uptimeMillis();
             dispatch(window, key(step.getString("key"), start, KeyEvent.ACTION_DOWN, 0));
           }
-          case "repeat" -> dispatch(window, key(step.getString("key"), start, KeyEvent.ACTION_DOWN, 1));
+          case "repeat" -> dispatch(window, key(step.getString("key"), start, KeyEvent.ACTION_DOWN,
+              step.optInt("repeatCount", 1)));
           case "up" -> dispatch(window, key(step.getString("key"), start, KeyEvent.ACTION_UP, 0));
           case "tap" -> {
             var target = mounted.named.get("probe");
@@ -275,10 +276,10 @@ public class UseButtonWindowTest {
     // Fabric normally supplies these layout frames. Registrations have no hit area.
     private int layout(ReactViewGroup view, int top) {
       int height = 0;
+      for (int i = 0; i < view.getChildCount(); i++) {
+        height += layout((ReactViewGroup) view.getChildAt(i), height);
+      }
       if (managers.get(view.getId()) == manager) {
-        for (int i = 0; i < view.getChildCount(); i++) {
-          height += layout((ReactViewGroup) view.getChildAt(i), height);
-        }
         height = Math.max(48, height);
       }
       view.layout(0, top, 240, top + height);
@@ -328,6 +329,7 @@ public class UseButtonWindowTest {
         }
         var data = event.internal_getEventData$ReactAndroid();
         records.put(new JSONObject().put("type", event.getEventName()).put("tag", event.getViewTag())
+            .put("nativeClass", event.getClass().getSimpleName())
             .put("payload", data == null ? new JSONObject() : new JSONObject(data.toHashMap())));
       }
       events.clear();
@@ -345,6 +347,7 @@ public class UseButtonWindowTest {
     int code = switch (name) {
       case "Tab" -> KeyEvent.KEYCODE_TAB;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
+      case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case " " -> KeyEvent.KEYCODE_SPACE;
       default -> throw new AssertionError(name);
     };

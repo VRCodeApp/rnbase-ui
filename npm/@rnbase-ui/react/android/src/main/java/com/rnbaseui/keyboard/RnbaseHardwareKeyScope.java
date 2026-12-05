@@ -79,6 +79,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean skipKeyboardTab;
   private View input;
   private ViewTreeObserver inputObserver;
+  private RnbaseButtonKeyCapture buttonKeyCapture;
   private String textInputMode;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
@@ -207,7 +208,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void setButtonActivation(boolean enabled) {
-    buttonActivation = enabled;
+    if (buttonActivation != enabled) {
+      detachInput();
+      pressed.clear();
+      buttonActivation = enabled;
+    }
   }
 
   void setChoiceActivation(boolean enabled) {
@@ -431,6 +436,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
+      if (buttonActivation && ReactNativeFeatureFlags.enableKeyEvents()) {
+        buttonKeyCapture = RnbaseButtonKeyCapture.attach(view, reactContext.getCurrentActivity());
+      }
       updateInputMode();
     }
   }
@@ -503,7 +511,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
-    if (sliderThumb || choiceActivation) {
+    if (buttonKeyCapture != null) {
+      buttonKeyCapture.detach();
+      buttonKeyCapture = null;
+    }
+    if (sliderThumb || choiceActivation || buttonActivation) {
       pressed.clear();
     }
     releaseOtpComposition();
@@ -523,6 +535,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private static RnbaseHardwareKeyScope registeredInput(View view) {
     WeakReference<RnbaseHardwareKeyScope> ref = inputs.get(view);
     return ref == null ? null : ref.get();
+  }
+
+  static boolean captureButtonRepeat(KeyEvent event, View focused) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() == 0 || event.isCanceled()
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD) || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0
+        || focused == null || !focused.hasWindowFocus()) {
+      return false;
+    }
+    RnbaseHardwareKeyScope owner = registeredInput(focused);
+    if (owner == null || !owner.buttonActivation) return false;
+    String key = keyName(event);
+    return key != null && owner.bindings.contains(key) && owner.emitButtonKey(event, focused, key);
   }
 
   @Override
@@ -751,6 +775,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         && otpComposition != null && otpComposition.hasActiveMark()) {
       return false;
     }
+    // Pre-IME scopes can consume a key before ReactRootView even sees it.
+    boolean capturedByRoot = buttonActivation && !preIme && ReactNativeFeatureFlags.enableKeyEvents()
+        && RnbaseButtonKeyCapture.hasReactRoot(focused);
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) {
         return false;
@@ -759,7 +786,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       // Wait for Escape release so it cannot reach Android's modal-close handler
       // after React unmounts the inner owner in response to the same press.
       if (buttonActivation && !event.isCanceled() && bindings.contains(key)) {
-        emitButtonKey(event, focused, key);
+        if (!capturedByRoot) emitButtonKey(event, focused, key);
       } else if (escape && !event.isCanceled() && accepts(event, focused, key)) {
         emit(event, focused, key);
       }
@@ -768,7 +795,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (event.getAction() != KeyEvent.ACTION_DOWN || (!tracked && !accepts(event, focused, key))) {
       return false;
     }
-    if (!escape && !rootHandlesArrow && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
+    if (!escape && !rootHandlesArrow && !capturedByRoot
+        && !(buttonActivation ? emitButtonKey(event, focused, key) : emit(event, focused, key))) {
       return false;
     }
     pressed.put(id, event.getDownTime());
@@ -888,12 +916,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean emitButtonKey(KeyEvent event, View focused, String key) {
-    // ReactRootView already delivers these phases when its generic key events are enabled.
-    if (ReactNativeFeatureFlags.enableKeyEvents()) {
-      return true;
-    }
-    WritableMap data = keyboardPayload(event, focused, key);
-    data.putInt("target", focused.getId());
+    WritableMap data = viewKeyPayload(event, focused, key);
+    data.putString("code", " ".equals(key) ? "Space"
+        : event.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER ? "NumpadEnter" : key);
     data.putBoolean("rnbaseButtonKey", true);
     return emitOnView(focused, event.getAction() == KeyEvent.ACTION_UP ? "topKeyUp" : "topKeyDown", data);
   }
