@@ -73,8 +73,25 @@ const drawerCases = [
     family: "drawer",
     variant: "default",
     line: 97,
-    title: "<Drawer.Popup /> › leaves the Window unfocused after a scripted default opening",
+    title:
+      "src/drawer/popup/DrawerPopup.test.tsx › <Drawer.Popup /> › defaults initial focus to the popup element",
   },
+  ...(
+    [
+      ["prior-editor", "focuses the popup itself when the preceding editor held focus"],
+      ["inline", "focuses an inline popup without a PortalHost"],
+      ["touch", "leaves the nested editor unfocused after touch activation"],
+      ["keyboard", "preserves trigger focus after stock Enter activation"],
+      ["imperative", "keeps the preceding editor focused on Drawer.Handle.open"],
+      ["sibling", "keeps focus in a sibling popup that owns dismissal before the opening frame"],
+    ] as const
+  ).map(([suffix, title]) => ({
+    id: `drawer-default-${suffix}`,
+    family: "drawer" as const,
+    variant: "default" as const,
+    line: null,
+    title: `<Drawer.Popup /> › ${title}`,
+  })),
   {
     id: "drawer-false",
     family: "drawer",
@@ -123,12 +140,16 @@ function Fixture({
   onTriggerKeyDown,
   onOuterOpenChange,
   onNestedOpenChange,
+  drawerHandle,
+  siblingHandle,
 }: {
   scenario: Scenario;
   callback: (type: Interaction) => void;
   onTriggerKeyDown: TriggerKeyDown;
   onOuterOpenChange: (open: boolean, details: { reason: string }) => void;
   onNestedOpenChange: (open: boolean, details: { reason: string }) => void;
+  drawerHandle?: ReturnType<typeof Drawer.createHandle>;
+  siblingHandle?: ReturnType<typeof Dialog.createHandle>;
 }) {
   const { family, variant } = scenario;
   const firstRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
@@ -197,10 +218,13 @@ function Fixture({
       <TextInput testID="inside-2" ref={second} showSoftInputOnFocus={false} />
     </>
   );
+  const Host = scenario.id === "drawer-default-inline" ? React.Fragment : PortalHost;
   return (
     <View testID="surface">
-      <PortalHost>
-        <TextInput testID="outside-before" showSoftInputOnFocus={false} />
+      <Host>
+        {!(family === "drawer" && variant !== "default") && (
+          <TextInput testID="outside-before" showSoftInputOnFocus={false} />
+        )}
         {family === "popover" ? (
           <Popover.Root onOpenChange={onOuterOpenChange}>
             <Popover.Trigger testID="trigger" onKeyDown={onTriggerKeyDown} {...triggerProps}>
@@ -218,11 +242,8 @@ function Fixture({
             </Popover.Portal>
           </Popover.Root>
         ) : family === "drawer" ? (
-          <Drawer.Root modal={false} onOpenChange={onOuterOpenChange}>
-            {variant === "default" && (
-              <TextInput testID="outside-before" showSoftInputOnFocus={false} />
-            )}
-            <Drawer.Trigger testID="trigger">
+          <Drawer.Root modal={false} handle={drawerHandle} onOpenChange={onOuterOpenChange}>
+            <Drawer.Trigger id="drawer-trigger" handle={drawerHandle} testID="trigger">
               <Text>Open</Text>
             </Drawer.Trigger>
             <Drawer.Portal>
@@ -252,8 +273,17 @@ function Fixture({
             </Dialog.Portal>
           </Dialog.Root>
         )}
+        {siblingHandle && (
+          <Dialog.Root modal={false} handle={siblingHandle}>
+            <Dialog.Portal>
+              <Dialog.Popup testID="sibling-popup" initialFocus={false}>
+                <TextInput testID="sibling-editor" showSoftInputOnFocus={false} />
+              </Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
+        )}
         {family !== "drawer" && <TextInput testID="outside-target" showSoftInputOnFocus={false} />}
-      </PortalHost>
+      </Host>
     </View>
   );
 }
@@ -278,6 +308,7 @@ type Frame = {
   imperativeFocus?: boolean;
   imperativeEvents?: boolean;
   focusIdentity?: number;
+  keyInput?: { action: number; keyCode: number; source: number };
   windowFocused?: boolean;
   targetEnabled?: boolean;
   targetShown?: boolean;
@@ -285,6 +316,7 @@ type Frame = {
   events: NativeRecord[];
   touchMode: boolean;
   closeShown: boolean;
+  closeFocusable?: boolean;
   visibleTags: number[];
   rejectedCommands: unknown[];
 };
@@ -320,6 +352,8 @@ afterEach(async () => {
 
 (exchange ? test : test.skip).each(selected)("$title", async (scenario) => {
   const { id, family, variant } = scenario;
+  const drawerHandle = id === "drawer-default-imperative" ? Drawer.createHandle() : undefined;
+  const siblingHandle = id === "drawer-default-sibling" ? Dialog.createHandle() : undefined;
   const callback = jest.fn<void, [Interaction]>();
   const triggerEscape = jest.fn<void, Parameters<TriggerKeyDown>>();
   const outerOpenChange = jest.fn<void, [boolean, { reason: string }]>();
@@ -359,6 +393,8 @@ afterEach(async () => {
         onTriggerKeyDown={onTriggerKeyDown}
         onOuterOpenChange={outerOpenChange}
         onNestedOpenChange={nestedOpenChange}
+        drawerHandle={drawerHandle}
+        siblingHandle={siblingHandle}
       />,
       surface,
       null,
@@ -394,6 +430,8 @@ afterEach(async () => {
         "inside-2",
         "nested-popup",
         "nested-editor",
+        "sibling-popup",
+        "sibling-editor",
       ].flatMap((name) => {
         const node = find(name);
         return node ? [node.tag] : [];
@@ -423,9 +461,11 @@ afterEach(async () => {
         imperativeEvents: frame.imperativeEvents,
         focusIdentity: frame.focusIdentity,
         windowFocused: frame.windowFocused,
+        keyInput: frame.keyInput,
       }),
       popup: Boolean(find("popup")),
       closeShown: frame.closeShown,
+      ...(family === "drawer" && { closeFocusable: frame.closeFocusable }),
       touchMode: frame.touchMode,
       ...((variant === "trigger-traversal" || family === "drawer") && target === "trigger"
         ? { targetEnabled: frame.targetEnabled, targetShown: frame.targetShown, hit: frame.hit }
@@ -513,24 +553,85 @@ afterEach(async () => {
     return;
   }
   if (family === "drawer" && variant === "default") {
-    await record("mounted before scripted click");
-    const clicked = await record("stock programmatic click", "view-click", "trigger");
-    expect(clicked.events).toContainEqual(
-      expect.objectContaining({ target: "trigger", type: "topClick" }),
-    );
-    expect(clicked.popup).toBe(true);
+    const initial = await record("mounted before opening");
+    let origin = initial;
+    if (id === "drawer-default-prior-editor" || drawerHandle || siblingHandle) {
+      origin = await record("focus the preceding editor", "focus", "outside-before");
+      expect(origin).toMatchObject({ focus: "outside-before", focusClass: "ReactEditText" });
+    }
+    if (drawerHandle) {
+      await React.act(async () => drawerHandle.open("drawer-trigger"));
+      expect(drawerHandle.isOpen).toBe(true);
+    } else if (id === "drawer-default-touch") {
+      await record("stock touch down", "touch-down", "trigger");
+      const release = await record("stock touch up", "touch-up", "trigger");
+      expect(release.events).toContainEqual(
+        expect.objectContaining({ target: "trigger", type: "topClick", pointerType: "touch" }),
+      );
+      origin = release;
+    } else if (id === "drawer-default-keyboard") {
+      origin = await record("focus the trigger for Enter", "focus-from-touch", "trigger");
+      expect(origin.focus).toBe("trigger");
+      const down = await record("stock Enter down", "key-down", undefined, "Enter");
+      const up = await record("stock Enter up", "key-up");
+      expect(down.keyInput).toMatchObject({ action: 0, keyCode: 66, source: 257 });
+      expect(up.keyInput).toMatchObject({ action: 1, keyCode: 66, source: 257 });
+      expect(up.events).toContainEqual(
+        expect.objectContaining({ target: "trigger", type: "topClick" }),
+      );
+      expect(down.events.some(({ type }) => type === "topKeyDown")).toBe(down.genericKeys);
+      expect(up.popup).toBe(true);
+    } else {
+      const clicked = await record("stock programmatic trigger click", "view-click", "trigger");
+      expect(clicked.events).toContainEqual(
+        expect.objectContaining({ target: "trigger", type: "topClick" }),
+      );
+      expect(clicked.events.map(({ type }) => type)).not.toContain("topPointerDown");
+      expect(clicked).toMatchObject({ popup: true, focus: origin.focus });
+    }
     const mounted = await record("opening commit before animation frames");
-    expect(mounted.closeShown).toBe(true);
+    expect(mounted).toMatchObject({ closeShown: true, closeFocusable: false });
     expect(mounted.visible).toContain("inside-2");
-    const settled = (await settle("opening")).at(-1)!;
-    expect(settled.focus).toBe(-1);
-    expect(settled.focusClass).toBeNull();
-    expect(settled.windowFocused).toBe(true);
-    expect(trace.flatMap(({ commands }) => commands)).toEqual([]);
+    if (siblingHandle) {
+      await React.act(async () => siblingHandle.open(null));
+      origin = await record(
+        "focus the sibling editor before Drawer focus",
+        "focus",
+        "sibling-editor",
+      );
+      expect(origin).toMatchObject({ focus: "sibling-editor", focusClass: "ReactEditText" });
+    }
+    const opening = await settle("opening");
+    const settled = opening.at(-1)!;
+    expect(settled).toMatchObject({ windowFocused: true, popup: true });
+    expect(opening.map(({ focus }) => focus)).not.toContain("inside-2");
     expect(outerOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
-      [true, "trigger-press"],
+      [true, drawerHandle ? "imperative-action" : "trigger-press"],
     ]);
     expect(trace.flatMap(({ rejectedCommands }) => rejectedCommands)).toEqual([]);
+    const requests = opening
+      .flatMap(({ commands }) => commands)
+      .filter(({ destination }) => destination === "popup");
+    if (["drawer-default", "drawer-default-prior-editor", "drawer-default-inline"].includes(id)) {
+      expect(settled).toMatchObject({ focus: "popup", focusClass: "ReactViewGroup" });
+      expect(settled.focusIdentity).not.toBe(0);
+      expect(opening.slice(1).map(({ focusIdentity }) => focusIdentity)).toEqual(
+        Array(3).fill(settled.focusIdentity),
+      );
+      expect(requests).toEqual([
+        expect.objectContaining({ command: "focusScriptedPopup", destination: "popup" }),
+      ]);
+      const editor = await record("move focus to the stock Drawer editor", "focus", "inside-2");
+      expect(editor).toMatchObject({
+        focus: "inside-2",
+        focusClass: "ReactEditText",
+        closeFocusable: false,
+      });
+    } else {
+      expect(settled.focus).toBe(origin.focus);
+      expect(settled.focusIdentity).toBe(origin.focusIdentity);
+      if (id !== "drawer-default-keyboard") expect(requests).toEqual([]);
+    }
     return;
   }
   const input = variant === "touch-default" ? "touch" : "mouse";

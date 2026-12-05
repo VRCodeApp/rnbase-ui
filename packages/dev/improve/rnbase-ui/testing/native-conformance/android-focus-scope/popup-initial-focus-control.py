@@ -18,6 +18,11 @@ CONTROLS = {
         r"initialFocus: initialFocus \?\? popupRef,",
         "initialFocus: initialFocus === false ? popupRef : initialFocus ?? popupRef,",
     ),
+    "drawer-skip-scripted-popup-focus": (
+        DRAWER,
+        r"focusScriptedPopup: scriptedPopupFocus\?\.focus,",
+        "focusScriptedPopup: void 0,",
+    ),
     "drawer-let-navigation-bubble": (
         DRAWER,
         r"COMPOSITE_KEYS\.has\(event\.key \?\? event\.nativeEvent\.key\)",

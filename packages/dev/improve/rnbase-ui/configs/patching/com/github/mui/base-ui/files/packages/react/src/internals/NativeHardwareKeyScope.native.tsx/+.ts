@@ -157,6 +157,7 @@ interface ScopeProps extends ViewProps {
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
   popupViewFocus?: boolean | undefined;
+  scriptedPopupFocus?: boolean | undefined;
   focusNonTabStop?: boolean | undefined;
   contextMenuTab?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
@@ -268,6 +269,39 @@ const popupViewFocusCommands = scopeProps?.popupViewFocus != null
       ) => void;
     }>({ supportedCommands: ["focusPopupView"] })
   : null;
+const scriptedPopupFocusCommands = Platform.OS === "android" && scopeProps?.scriptedPopupFocus != null
+  ? codegenNativeCommands<{
+      focusScriptedPopup: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        popupTag: number,
+        triggerTag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusScriptedPopup"] })
+  : null;
+
+export function useNativeScriptedPopupFocus(enabled: boolean) {
+  const scope = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const focus = React.useCallback((popup: HTMLElement, trigger: HTMLElement) => {
+    if (!scope.current || !scriptedPopupFocusCommands) return false;
+    const popupTag = nativeHardwareMenuTag(popup);
+    const triggerTag = nativeHardwareMenuTag(trigger);
+    if (popupTag == null || triggerTag == null) return false;
+    scriptedPopupFocusCommands.focusScriptedPopup(scope.current, popupTag, triggerTag);
+    return true;
+  }, []);
+  if (!enabled || !HardwareScope || !scriptedPopupFocusCommands) return null;
+  return {
+    focus,
+    registration: <HardwareScope
+      ref={scope}
+      scriptedPopupFocus
+      keyBindings={none}
+      style={styles.registration}
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+    />,
+  };
+}
 const contextMenuFocusCommands = hasNativeContextMenuTab
   ? codegenNativeCommands<{
       focusContextMenuPopup: (

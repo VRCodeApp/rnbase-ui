@@ -496,6 +496,7 @@ public class PopupFinalFocusTest {
         }
         if (tracePopupFocus) {
           result.put("windowFocused", decor.hasWindowFocus())
+              .put("closeFocusable", close != null && close.isFocusable())
               .put("focusTimeline", focusTimeline[0]);
         }
         if (tracePopupFocus || reportFeatureFlags) {

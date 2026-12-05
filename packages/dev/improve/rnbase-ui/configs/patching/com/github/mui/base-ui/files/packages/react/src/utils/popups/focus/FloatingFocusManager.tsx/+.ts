@@ -349,7 +349,7 @@ export default definePatch({
   NativeRetainedEscapeTabContext,
 } from "../../../internals/NativeHardwareKeyScope.native";
 
-import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
+import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { getNativeDismissalStore, nativeOverlayDescendantContains, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 import { NativePortalAccessibilityContext } from "../portal/NativePortalHost.native";
@@ -403,6 +403,7 @@ export type FloatingFocusManagerProps = Omit<
   menuModalFocusFallback?: "implicit" | "resolved" | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
   initialFocusViaScope?: boolean | "descendant" | undefined;
+  focusScriptedPopup?: ((popup: HTMLElement, trigger: HTMLElement) => boolean) | undefined;
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
@@ -627,6 +628,7 @@ function useNativeFocusBoundary(
   menuModalFocusFallback,
   selectInitiallyOpenFocus = false,
   initialFocusViaScope = false,
+  focusScriptedPopup,
   contextMenuPointerTime,
   contextMenuPopupRef,
   explicitReturnFocus,
@@ -819,6 +821,9 @@ const runInitialFocus = useStableCallback((
         (initialFocusViaScope === "descendant" && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
+        (focusScriptedPopup && type === "keyboard" && target === popup && anchor &&
+          hasAndroidViewClickPayload(store.context.openEvent) &&
+          focusScriptedPopup(target as HTMLElement, anchor as HTMLElement)) ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
         ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu) &&

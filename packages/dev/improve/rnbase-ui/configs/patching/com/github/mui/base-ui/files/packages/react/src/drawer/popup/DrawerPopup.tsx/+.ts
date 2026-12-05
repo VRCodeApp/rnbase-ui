@@ -22,7 +22,8 @@ import { useDialogPortalContext } from "../../dialog/portal/DialogPortalContext"
       );
       module.before(
         "import from ../../internals/useRenderElement",
-        'import { useRenderedId } from "../../internals/resolveRenderedId";',
+        `import { useRenderedId } from "../../internals/resolveRenderedId";
+import { useNativeScriptedPopupFocus } from "../../internals/NativeHardwareKeyScope.native";`,
       );
       module.before(
         "import from ../../internals/types",
@@ -429,16 +430,24 @@ if (opening) {
         );
         body.replace(
           "return",
-          `return (
+          `const scriptedPopupFocus = useNativeScriptedPopupFocus(
+    open && modal === false && initialFocus === undefined && openMethod === "keyboard",
+  );
+
+return (
     <FloatingFocusManager
       store={store}
       openInteractionType={openMethod}
       disabled={!mounted}
       modal={modal !== false}
       initialFocus={initialFocus ?? popupRef}
+      focusScriptedPopup={scriptedPopupFocus?.focus}
       returnFocus={finalFocus}
     >
-      {element}
+      <>
+        {element}
+        {scriptedPopupFocus?.registration}
+      </>
     </FloatingFocusManager>
   );`,
         );

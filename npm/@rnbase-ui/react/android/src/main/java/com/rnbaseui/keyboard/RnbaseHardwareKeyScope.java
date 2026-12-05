@@ -8,6 +8,7 @@ import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.inputmethod.BaseInputConnection;
@@ -94,6 +95,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean popupTrigger;
   boolean filterTrigger;
   boolean popupViewFocus;
+  boolean scriptedPopupFocus;
   boolean focusNonTabStop;
   private boolean buttonActivation;
   private boolean choiceActivation;
@@ -389,6 +391,21 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (target != null && target != this && target.isAttachedToWindow()
         && target.isShown() && target.isEnabled()) {
       requestMouseFocus(target);
+    }
+  }
+
+  void focusScriptedPopup(int tag, int triggerTag) {
+    if (!scriptedPopupFocus || !isAttachedToWindow()) return;
+    View root = getRootView();
+    View trigger = root.findViewById(triggerTag);
+    // Stock Enter can emit the same click payload as performClick(). The
+    // keyboard trigger already owns input focus and keeps it on this route.
+    if (trigger == null || trigger.isFocused()) return;
+    View popup = root.findViewById(tag);
+    if (popup instanceof ViewGroup && popup != this && popup != trigger
+        && popup.isAttachedToWindow() && popup.isShown() && popup.isEnabled() && !popup.hasFocus()) {
+      if (popup.isFocusable()) requestMouseFocus(popup);
+      else focusWithoutTabStop(popup);
     }
   }
 

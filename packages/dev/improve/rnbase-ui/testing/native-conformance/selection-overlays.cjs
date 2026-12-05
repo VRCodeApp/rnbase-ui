@@ -2357,10 +2357,10 @@ behaviorResiduals.push(
     line: 97,
     title: "<Drawer.Popup /> › defaults initial focus to the popup element",
     remaining:
-      "The stock API 35 View.performClick opens the public nonmodal Drawer in both profiles. The stock editor and popup stay visible, and the Window has no input-focused View after four frames. The ordinary test still observes the default popup focus request. A matching native input focus assertion and other opening origins remain open.",
+      "In both API 35 profiles a stock View.performClick opens the public nonmodal Drawer and focuses the actual popup View. Its visible ReactEditText stays unfocused. Focus also transfers from a preceding focused editor, and the popup releases its temporary focusability after focus moves to its editor. Installed Fabric delivery and other platforms remain unmeasured.",
     platformEvidence: {
       platform: "android-jvm-api-35",
-      status: "failed",
+      status: "passed",
       nativeFile: "popup-initial-focus-window.native.test.tsx",
       receipt: "android-focus-scope/drawer-popup-focus.md",
       scene: "drawer-default",

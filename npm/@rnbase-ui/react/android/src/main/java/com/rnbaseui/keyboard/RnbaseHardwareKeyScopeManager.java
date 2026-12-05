@@ -137,6 +137,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;
   }
 
+  @ReactProp(name = "scriptedPopupFocus")
+  public void setScriptedPopupFocus(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).scriptedPopupFocus = enabled;
+  }
+
   @ReactProp(name = "focusNonTabStop")
   public void setFocusNonTabStop(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).focusNonTabStop = enabled;
@@ -273,6 +278,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));
     } else if ("focusPopupView".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusPopupView(args.getInt(0));
+    } else if ("focusScriptedPopup".equals(commandId) && args != null && args.size() == 2) {
+      ((RnbaseHardwareKeyScope) view).focusScriptedPopup(args.getInt(0), args.getInt(1));
     } else if ("focusContextMenuPopup".equals(commandId) && args != null && args.size() == 3) {
       ((RnbaseHardwareKeyScope) view).focusContextMenuPopup(args.getInt(0), args.getInt(1), (long) args.getDouble(2));
     } else if ("restoreContextMenuFocus".equals(commandId) && args != null && args.size() == 2) {
