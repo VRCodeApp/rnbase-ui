@@ -895,7 +895,7 @@ module.exports = {
           remaining:
             file === "tabs/list/TabsList.test.tsx"
               ? "The label reference resolves to an existing nativeID in the renderer. Confirm the name announced by the platform accessibility service."
-              : "The renderer verifies the delivered native events. Mouse dispatch and focus ordering require an emulator or device with a mouse.",
+              : "A mounted Android API 35 window sends the stock mouse phases through packed public Tabs. The replay observes native focus and the selected tab after each phase. Installed Fabric transport and physical mouse input remain unverified. See android-focus-scope/tabs-pointer.md.",
         })),
     ),
     ...Object.entries(disclosureCases).flatMap(([file, titles]) =>

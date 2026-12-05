@@ -112,6 +112,11 @@ test {
         inputs.files(fileTree(exchange) { include '*-tree.json' })
         systemProperty 'rnbase.tabsRovingExchange', exchange.absolutePath
     }
+    if (providers.gradleProperty('tabsPointerExchange').isPresent()) {
+        systemProperty 'rnbase.tabsPointerExchange', file(providers.gradleProperty('tabsPointerExchange').get()).absolutePath
+        systemProperty 'rnbase.tabsPointerGenericKeys', providers.gradleProperty('tabsPointerGenericKeys').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('disclosureExchange').isPresent()) {
         def exchange = file(providers.gradleProperty('disclosureExchange').get())
         inputs.files(fileTree(exchange) { include '*-tree.json' })

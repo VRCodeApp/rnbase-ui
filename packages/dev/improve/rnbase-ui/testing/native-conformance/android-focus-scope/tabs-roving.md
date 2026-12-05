@@ -19,6 +19,8 @@ The shipped scope intercepts only the owning Tabs axes and the existing Home and
 
 The fixture has separate mounted Android and JS Fabric processes. The installed Fabric transport, physical keyboard delivery on the emulator, iOS traversal, and original HTML `tabindex` literals remain open.
 
+The [mounted Tabs pointer replay](tabs-pointer.md) checks primary and secondary mouse targeting, touch release, cancellation and the real focus origin of the next hardware arrow.
+
 ## Packed results
 
 All 62 cases passed with RN generic key delivery disabled and with it enabled. The neighboring packed suites passed 293 cases in total, with 205 upstream runs and 88 supplemental runs matched by the inventory. Each archive below used Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.

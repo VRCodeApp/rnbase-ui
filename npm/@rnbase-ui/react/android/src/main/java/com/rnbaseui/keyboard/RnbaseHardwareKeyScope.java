@@ -173,12 +173,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void focusCompositeTab(int sourceTag, int targetTag) {
     if (!managesTabs() || !compositeEndpointTags.contains(targetTag)) return;
-    View source = findFocus();
-    if (!isCompositeTarget(source) || source.getId() != sourceTag) return;
     View target = findViewById(targetTag);
     if (target instanceof ReactViewGroup && target != this && target.isShown()
         && target.isEnabled() && target.isFocusable()) {
-      target.requestFocus();
+      if (sourceTag == View.NO_ID) {
+        // A stock mouse down can clear focus as the window enters touch mode.
+        if (target.hasWindowFocus()) requestMouseFocus(target);
+      } else {
+        View source = findFocus();
+        if (isCompositeTarget(source) && source.getId() == sourceTag) target.requestFocus();
+      }
     }
   }
 

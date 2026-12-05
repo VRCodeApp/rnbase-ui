@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/owner",
-        'import type { LayoutChangeEvent, StyleProp, ViewStyle } from "react-native";',
+        'import { findNodeHandle, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/useIsoLayoutEffect",
@@ -31,7 +31,8 @@ import { getTabTranslation } from "../indicator/tabsLayoutMeasurements.native";`
       );
       module.before(
         "import from ../../internals/reasons",
-        'import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";',
+        `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { focusNativeCompositeTab, hasNativeCompositeTabs } from "../../rn-host.native";`,
       );
       module.before(
         "export const TabsTab",
@@ -216,6 +217,13 @@ function releasePointer(event: React.PointerEvent<HTMLElement>) {
             button,
             activated: button === 0 && activateOnFocus && activate(event),
           };
+          const scope = listRef.current;
+          if (button === 0 && !disabled && !isNativeEventPrevented(event)
+              && hasNativeCompositeTabs && scope?.tagName === "RN:RnbaseHardwareKeyScope") {
+            const tag = findNodeHandle(buttonRef.current as unknown as React.Component);
+            // Pointer focus starts without an Android keyboard source tag.
+            if (tag != null) focusNativeCompositeTab(scope, -1, tag);
+          }
         },
         onPointerCancel: releasePointer,
         onPointerLeave(event: React.PointerEvent<HTMLElement>) {

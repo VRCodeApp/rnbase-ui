@@ -1,0 +1,48 @@
+# Tabs pointer activation in a mounted Android window
+
+The upstream pin is Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The TabsRoot test blob is `991f80daee5590c0de4f09adf5ca926ce7fd410d` and the TabsTab test blob is `facf008d28fa9f1b4b7e605fa41c066c1ccf5be8`. The mounted replay uses the same controlled value in the six Tabs.Root registrations. [Pinned TabsRoot tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx#L521-L632) · [Pinned TabsTab tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/tab/TabsTab.test.tsx#L119-L211)
+
+| Line     | Original title                                                                               | Mounted result                                                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root 522 | when `activateOnFocus = true` should call onValueChange on pointerdown                       | The consumer receives pointerdown before one value request. The tab takes input focus while the button is held. The controlled active value stays at 0 and release adds no request. |
+| Root 539 | should call onValueChange when clicking                                                      | Android focuses the pressed tab while the button is held. The stock release yields the public click and one value request with direction `right`, followed by the public pointerup. |
+| Root 557 | should not call onValueChange on non-main button clicks                                      | A secondary press and release sends no value request.                                                                                                                               |
+| Root 573 | should not call onValueChange when already active                                            | A click on the active tab retains focus on that tab without a request.                                                                                                              |
+| Root 589 | when `activateOnFocus = true` should call onValueChange if an unactive tab gets focused      | Hardware ArrowRight focuses the second tab and produces one value request.                                                                                                          |
+| Root 614 | when `activateOnFocus = false` should not call onValueChange if an unactive tab gets focused | An explicit native focus request focuses the first tab while the second remains selected, with zero value requests.                                                                 |
+| Tab 136  | does not re-commit the value when the active tab is pressed                                  | Automatic mode keeps the active tab focused through release, with zero value requests.                                                                                              |
+| Tab 147  | does not activate a disabled tab that is pressed and focused                                 | The disabled tab accepts the original explicit focus request after the mouse sequence and stays unselected.                                                                         |
+| Tab 164  | does not activate a tab focused by a held secondary-button press                             | Explicit native focus on the pressed tab produces zero value requests.                                                                                                              |
+| Tab 178  | activates on focus again once a secondary-button press has ended                             | After release, ArrowRight focuses and selects the second tab.                                                                                                                       |
+| Tab 196  | activates on focus again once a secondary-button press is cancelled                          | After Android sends pointercancel, ArrowRight focuses and selects the second tab.                                                                                                   |
+
+The baseline delivered the automatic value callback on down and the manual callback on release. Stock Android entered touch mode on mouse down and cleared input focus. The tab stayed unfocused through release, including after successful and canceled value requests. The candidate sends a scoped focus request during an accepted primary mouse down. The Android scope checks that the registered tab belongs to the list and requests focus even when the window entered touch mode. Existing keyboard commands still require their matching focused source. Different mouse buttons and finger contacts retain their existing paths.
+
+The controls observe automatic uncontrolled selection on down, the Android selected View while the button is still held, and manual selection only after release. Calling `details.cancel()` once on down or release keeps the original selection. The canceled down request is never retried on release. Android mouse cancel keeps the held tab focused and emits no click or value change. An ArrowRight immediately after a manual mouse selection starts at the clicked tab and wraps focus without changing selection. A finger contact activates once on release and a canceled finger contact leaves the original selection.
+
+Gradle compiles the keyboard scope from the packed React archive and mounts the projected Fabric hosts in a Robolectric Android API 35 window with stock React Native 0.88.1 View managers and pointer/touch dispatchers. The fixture uses Android's hit testing at the mounted tab center and records each `MotionEvent` or `KeyEvent` phase. A neutral packet applies the packed component's focus command before release. The replay gives the renderer the measured tab coordinates and original event batch, then applies its next committed accessibility state to the same native Views. The exchange supplies the JNI boundary and layout frames. Installed Fabric scheduling and physical pointer and key delivery remain unverified. [Mounted activity](src/test/java/com/rnbaseui/keyboard/TabsPointerWindowTest.java) · [Packed Fabric replay](../tabs-pointer-window.native.test.tsx)
+
+## Packed results
+
+| React archive          | SHA-256                                                            | Pointer replay                              |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------- |
+| Baseline at `d47a0424` | `07592838f3f0b62253bd78567142747130e4e847f216faea5c75aaad327bd583` | 9 passed and 9 failed in each keyboard mode |
+| Candidate              | `a58064d9e39c77da6ca85a7190a6d2f7b9376433b83c9f628d9232e2e7804338` | 18 passed in each keyboard mode             |
+
+Both packs used Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. React archive contents differ in the Android scope and the generated native TabsTab source and executable module. The same candidate archives passed all 62 existing mounted Tabs keyboard cases in each mode and 275 ordinary neighboring tests across ten suites. The ordinary inventory matched 213 upstream runs and 62 native contracts, including one match for each of the 11 titles above.
+
+## Reproduction
+
+Build and stage the packed React and Utils archives using the [Tabs window setup](tabs-roving.md#repeat-the-exchange). Set `RNBASE_TABS_POINTER_EXCHANGE` to a fresh directory and leave the packed resolver environment configured. Start the renderer, then run the JVM harness against the same React archive.
+
+```sh
+node "$fixture/__run.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
+  --testPathPattern='tabs-pointer-window\.native\.test\.tsx$'
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*TabsPointerWindowTest' -PtabsPointerExchange="$RNBASE_TABS_POINTER_EXCHANGE" \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir"
+```
+
+Use `-PtabsPointerGenericKeys=true` and a fresh exchange to repeat with generic RN key dispatch. The phases, native focus and selection, public callback order and original titles are in the `*-summary.json` receipts.
