@@ -1,0 +1,67 @@
+"""Write a control archive with one generated native module changed."""
+
+import argparse
+import gzip
+import io
+import re
+import tarfile
+from pathlib import Path
+
+
+FOCUS = "focus/FloatingFocusManager.native.js"
+CONTROLS = {
+    "no-trigger-focus": (
+        "interactions/useClick.native.js",
+        r"focusPopupView\?\.\(event\.currentTarget\);",
+        "void event.currentTarget;",
+    ),
+    "late-modal-return": (
+        FOCUS,
+        r"const mouseCloseToTrigger = wasModal\.current[^;]+;",
+        "const mouseCloseToTrigger = false;",
+    ),
+    "stock-touch-focus": (FOCUS, r" \|\| touchPopup\);", ");"),
+    "registered-only": (
+        "focus/NativeOverlayFocusContext.native.js",
+        r"if \(!root\?\.children\)",
+        "if (true)",
+    ),
+    "ignore-later-focus": (
+        FOCUS,
+        r"!\(current && \(current !== focused \|\| popup\.contains\?\.\(current\)\)\) &&",
+        "",
+    ),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("control", choices=CONTROLS)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    if args.source.resolve() == args.output.resolve():
+        parser.error("source and output must differ")
+
+    module, pattern, replacement = CONTROLS[args.control]
+    target = "package/dist/native/utils/popups/" + module
+    with tarfile.open(args.source, "r:gz") as source:
+        member = source.getmember(target)
+        contents = source.extractfile(member).read().decode()
+        modified, count = re.subn(pattern, replacement, contents)
+        if count != 1:
+            parser.error(f"expected exactly one match in {target}, found {count}")
+        with args.output.open("xb") as raw:
+            with gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as compressed:
+                with tarfile.open(fileobj=compressed, mode="w") as output:
+                    for entry in source:
+                        if entry.name == target:
+                            body = modified.encode()
+                            entry.size = len(body)
+                            output.addfile(entry, io.BytesIO(body))
+                        else:
+                            output.addfile(entry, source.extractfile(entry) if entry.isfile() else None)
+
+
+if __name__ == "__main__":
+    main()

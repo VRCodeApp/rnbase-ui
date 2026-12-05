@@ -72,6 +72,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupFinalFocusExchange", true);
   }
 
+  @Test public void dispatchPopupInitialFocusInputInTheActivity() throws Exception {
+    runExchange("rnbase.popupInitialFocusExchange", true);
+  }
+
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
     runExchange("rnbase.selectFocusExchange", true);
   }
@@ -112,7 +116,8 @@ public class PopupFinalFocusTest {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
-    boolean recordStockPayloads = selectReplay || navigationReplay;
+    boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
+    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {
@@ -135,7 +140,7 @@ public class PopupFinalFocusTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       int packets = scenario.optInt("packets", Integer.MAX_VALUE);
-      long mouseDown = 0;
+      long pointerDown = 0;
       PointF mousePosition = null;
       KeyEvent keyDown = null;
       long keyDownTime = 0;
@@ -179,19 +184,25 @@ public class PopupFinalFocusTest {
             int phase = action.equals("mouse-down") ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
             PointF point = centerInWindow(target);
             if (phase == MotionEvent.ACTION_DOWN) {
-              mouseDown = SystemClock.uptimeMillis();
+              pointerDown = SystemClock.uptimeMillis();
               if (navigationReplay) {
                 mousePosition = point;
                 if (!scenario.optBoolean("omitMouseHover")) {
-                  mouse(window, root, point, MotionEvent.ACTION_HOVER_MOVE, mouseDown, mouseInput,
+                  mouse(window, root, point, MotionEvent.ACTION_HOVER_MOVE, pointerDown, mouseInput,
                       scenario.optInt("hoverPointerId"));
                 }
               }
             } else if (navigationReplay && mousePosition != null) {
               point = mousePosition;
             }
-            hit = mouse(window, root, point, phase, mouseDown, mouseInput, 0);
+            hit = mouse(window, root, point, phase, pointerDown, mouseInput, 0);
           }
+        } else if (initialFocusReplay && (action.equals("touch-down") || action.equals("touch-up"))) {
+          assertTrue(id + " touch target is shown", target != null && target.isShown());
+          boolean down = action.equals("touch-down");
+          if (down) pointerDown = SystemClock.uptimeMillis();
+          pointer(window, target, down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
+              pointerDown, MotionEvent.TOOL_TYPE_FINGER);
         } else if (action.equals("hover") || action.equals("mouse-hover")) {
           if (target != null && target.isShown()) {
             hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
@@ -234,7 +245,7 @@ public class PopupFinalFocusTest {
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
         View focused = decor.findFocus();
-        if (navigationReplay && focused != null && projection.mounted.containsKey(focused.getId())) {
+        if ((navigationReplay || initialFocusReplay) && focused != null && projection.mounted.containsKey(focused.getId())) {
           assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
         }
         var records = collectEvents(recordStockPayloads);
@@ -248,7 +259,10 @@ public class PopupFinalFocusTest {
             .put("visibleTags", visibleTags(root, command.optJSONArray("observeTags")))
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
-        if (navigationReplay) result.put("mouseInput", mouseInput);
+        if (navigationReplay || initialFocusReplay) result.put("mouseInput", mouseInput);
+        if (initialFocusReplay) {
+          result.put("focusClass", focused == null ? JSONObject.NULL : focused.getClass().getSimpleName());
+        }
         if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);
           if (focused != null) {

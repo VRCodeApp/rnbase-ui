@@ -322,7 +322,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @floating-ui/utils/dom",
-        'import { AccessibilityInfo, findNodeHandle, TextInput } from "react-native";',
+        'import { AccessibilityInfo, findNodeHandle, Platform, TextInput } from "react-native";',
       );
       module.remove(
         "import from @base-ui/utils/addEventListener",
@@ -625,6 +625,7 @@ const wasModal = React.useRef(false);
 const focusCycle = React.useRef(0);
 
 const closeType = React.useRef<InteractionType>("touch");
+const mouseClosePress = React.useRef(false);
 const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
 const closedFromMouseLeave = React.useRef(false);
 const outsidePressTarget = React.useRef<unknown>(null);
@@ -654,6 +655,7 @@ React.useLayoutEffect(() => {
           ? nativePopupClosePressType.get(event)
           : undefined;
         closeType.current = itemPress ?? triggerPress ?? closePress ?? (keyboard ? "keyboard" : "touch");
+        mouseClosePress.current = details.reason === REASONS.closePress && closePress === "mouse";
         closingFromEscape.current = details.reason === REASONS.escapeKey &&
           event != null && "key" in event && event.key === "Escape";
         focusOutKind.current = tabClose ? "tab" : focusOut ? "outside" : null;
@@ -712,7 +714,9 @@ const runInitialFocus = useStableCallback((
         focusNativeDialogTarget(store, target as HTMLElement, popup) ||
         ((type === "mouse" || initialFocusViaScope || keyboardFromMenu) && focusPopupView?.(target as HTMLElement))
       );
-      focusNativeOverlayTarget(target, keyboardFocused || target === element);
+      // On touch, a popup View's stock focus command can focus a descendant editor.
+      const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
+      focusNativeOverlayTarget(target, keyboardFocused || target === element || touchPopup);
     }
   });
 
@@ -831,10 +835,14 @@ const restoreAfterClose = useStableCallback(
           return;
         }
       }
-      if ((wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
+      // An Android mouse Close can return to its already mounted trigger in the closing commit.
+      // Waiting for the modal frames allows Android to focus an unrelated editor when the popup unmounts.
+      const mouseCloseToTrigger = wasModal.current && focusPopupView && returnFocus === undefined &&
+        mouseClosePress.current && !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
+      if (!mouseCloseToTrigger && (wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
         return;
       }
-      if (!unmounting) {
+      if (!unmounting || mouseCloseToTrigger) {
         queueMicrotask(run);
       }
     },
@@ -914,6 +922,7 @@ React.useLayoutEffect(() => {
         wasOpen.current = true;
         focusCycle.current += 1;
         closeType.current = "touch";
+        mouseClosePress.current = false;
         focusOutKind.current = null;
         closedFromMouseLeave.current = false;
         outsidePressTarget.current = null;

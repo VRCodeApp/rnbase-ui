@@ -409,18 +409,45 @@ for (const [file, fixtureTitle] of focusInvocations) {
     const initialFocus = {
       ...registration,
       nativeFile: "shared-focus-default.native.test.tsx",
-      remaining:
-        "The packed native renderer uses stock React Native TextInput. The retained iPhone verifies editor focus with mouse metadata replay. Physical mouse transport and mounted Android remain open.",
     };
-    addCases(initialFocus, "prop: initialFocus", [
-      "focuses the element of a ref",
-      "does not move focus when `false`",
-      "is not called again when the popup closes",
-      "passes the interaction type to a function, and does nothing when it returns undefined",
-      "focuses the first focusable element by default",
-    ]);
+    const initialFocusTransport =
+      " Installed Android Fabric input and frame transport remain open. See android-focus-scope/popup-initial-focus.md.";
+    for (const [title, mounted] of [
+      [
+        "focuses the element of a ref",
+        "The API 35 window focuses the second stock TextInput on the first opening frame.",
+      ],
+      [
+        "does not move focus when `false`",
+        "The API 35 window retains mouse focus on the stock trigger through the opening frames.",
+      ],
+      [
+        "is not called again when the popup closes",
+        "The API 35 window focuses the second stock TextInput and returns to the trigger after a mouse Close with one initial-focus callback total.",
+      ],
+      [
+        "passes the interaction type to a function, and does nothing when it returns undefined",
+        "The API 35 window delivers mouse, Enter, Escape and touch. The callback records mouse, keyboard and touch. The trigger keeps mouse focus and Enter moves focus to the second stock TextInput.",
+      ],
+      [
+        "focuses the first focusable element by default",
+        "The API 35 window focuses the first stock TextInput on the third opening frame.",
+      ],
+    ]) {
+      addCases(
+        { ...initialFocus, remaining: mounted + initialFocusTransport },
+        "prop: initialFocus",
+        [title],
+      );
+    }
     addCases(
-      { ...initialFocus, nativeParameterNames: ["an element", "true", "null"] },
+      {
+        ...initialFocus,
+        nativeParameterNames: ["an element", "true", "null"],
+        remaining:
+          "The API 35 window focuses the explicit stock TextInput on the first frame or the first stock TextInput on the third frame for true and null. Each callback runs once." +
+          initialFocusTransport,
+      },
       "prop: initialFocus",
       ["focuses the right element when a function returns $name"],
       3,

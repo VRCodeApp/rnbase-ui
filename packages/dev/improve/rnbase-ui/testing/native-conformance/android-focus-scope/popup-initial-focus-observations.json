@@ -1,0 +1,1422 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "integratedSource": "f1ee51ce6600d1b81ed0734b4110e1d89f0c0847",
+  "runtime": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "renderer": "ReactFabric",
+    "genericKeyEvents": true,
+    "imperativeFocus": true
+  },
+  "archives": {
+    "integratedReactSha256": "3366c0691a2c412260310fb55a9cfed496cb8b2a83adfe0cc8c17ffa97e5b610",
+    "repairedReactSha256": "28d9312876b0bf453c4cd312e724114faef56ef1a409e7c3934e1d53984b8d4a",
+    "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "openingFocusOrder": [
+    "mount before opening frames",
+    "opening frame 1",
+    "opening frame 2",
+    "opening frame 3",
+    "opening frame 4"
+  ],
+  "rows": [
+    {
+      "id": "dialog-modal-default",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-ref",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-element",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-modal-true",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-modal-null",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-modal-false",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-undefined",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": ["mouse"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter down",
+            "focus": "outside-before",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter up",
+            "focus": "outside-before",
+            "open": true,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": null,
+            "open": true,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "touch release",
+            "focus": null,
+            "open": false,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "outside-before",
+        "touchSettled": {
+          "open": false,
+          "focus": null
+        }
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": ["mouse", "keyboard", "touch"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "Enter down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "Enter up",
+            "focus": "trigger",
+            "open": true,
+            "events": ["topKeyUp", "topClick"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": "inside-2",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": "inside-2",
+            "open": false,
+            "events": ["topHardwareKey"]
+          },
+          {
+            "phase": "touch release",
+            "focus": "outside-before",
+            "open": true,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "inside-2",
+        "touchSettled": {
+          "open": true,
+          "focus": "outside-before"
+        }
+      }
+    },
+    {
+      "id": "dialog-modal-close",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "outside-before"
+        },
+        "closeSettledFocus": "outside-before"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "dialog-modal-eligibility",
+      "title": "<Dialog.Popup /> › modal › skips noneditable and hidden hosts before the wrapped stock editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      }
+    },
+    {
+      "id": "dialog-modal-button-first",
+      "title": "<Dialog.Popup /> › modal › focuses the registered Button rendered as a stock View before the editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-view-ref",
+      "title": "<Dialog.Popup /> › modal › focuses the explicit stock View ref",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "explicit-view", "explicit-view", "explicit-view", "explicit-view"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [
+          "trigger",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view"
+        ],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-nested-owner",
+      "title": "<Dialog.Popup /> › modal › leaves stock editors alone when a nested popup owns dismissal",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-later-focus",
+      "title": "<Dialog.Popup /> › modal › preserves native focus that reached the other editor during the opening frames",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-modal-close-pending",
+      "title": "<Dialog.Popup /> › modal › cancels the deferred stock-editor command when the popup closes",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": null
+        },
+        "closeSettledFocus": "trigger"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "dialog-modal-touch-default",
+      "title": "<Dialog.Popup /> › modal › does not move input focus to a stock editor on a touch opening",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-default",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-ref",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-element",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-non-modal-true",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-non-modal-null",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "dialog-non-modal-false",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-undefined",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": ["mouse"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter down",
+            "focus": "outside-before",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter up",
+            "focus": "outside-before",
+            "open": true,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": null,
+            "open": true,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "touch release",
+            "focus": null,
+            "open": false,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "outside-before",
+        "touchSettled": {
+          "open": false,
+          "focus": null
+        }
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": ["mouse", "keyboard", "touch"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "Enter down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "Enter up",
+            "focus": "trigger",
+            "open": true,
+            "events": ["topKeyUp", "topClick"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": "inside-2",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": "inside-2",
+            "open": false,
+            "events": ["topHardwareKey"]
+          },
+          {
+            "phase": "touch release",
+            "focus": null,
+            "open": true,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "inside-2",
+        "touchSettled": {
+          "open": true,
+          "focus": null
+        }
+      }
+    },
+    {
+      "id": "dialog-non-modal-close",
+      "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › non-modal › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "dialog-non-modal-eligibility",
+      "title": "<Dialog.Popup /> › non-modal › skips noneditable and hidden hosts before the wrapped stock editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      }
+    },
+    {
+      "id": "dialog-non-modal-button-first",
+      "title": "<Dialog.Popup /> › non-modal › focuses the registered Button rendered as a stock View before the editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-view-ref",
+      "title": "<Dialog.Popup /> › non-modal › focuses the explicit stock View ref",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "explicit-view", "explicit-view", "explicit-view", "explicit-view"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [
+          "trigger",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view"
+        ],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-nested-owner",
+      "title": "<Dialog.Popup /> › non-modal › leaves stock editors alone when a nested popup owns dismissal",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-later-focus",
+      "title": "<Dialog.Popup /> › non-modal › preserves native focus that reached the other editor during the opening frames",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "dialog-non-modal-close-pending",
+      "title": "<Dialog.Popup /> › non-modal › cancels the deferred stock-editor command when the popup closes",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "dialog-non-modal-touch-default",
+      "title": "<Dialog.Popup /> › non-modal › does not move input focus to a stock editor on a touch opening",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-default",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the first focusable element by default",
+      "helperLine": 78,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-ref",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the element of a ref",
+      "helperLine": 87,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-element",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns an element",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "popover-true",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns true",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "popover-null",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › focuses the right element when a function returns null",
+      "helperLine": 98,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": ["mouse"]
+      }
+    },
+    {
+      "id": "popover-false",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › does not move focus when `false`",
+      "helperLine": 131,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-undefined",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › passes the interaction type to a function, and does nothing when it returns undefined",
+      "helperLine": 144,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": ["mouse"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter down",
+            "focus": "outside-before",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "Enter up",
+            "focus": "outside-before",
+            "open": true,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": null,
+            "open": true,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": null,
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "touch release",
+            "focus": null,
+            "open": false,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "outside-before",
+        "touchSettled": {
+          "open": false,
+          "focus": null
+        }
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": ["mouse", "keyboard", "touch"],
+        "input": [
+          {
+            "phase": "mouse Escape down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "mouse Escape up",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyUp"]
+          },
+          {
+            "phase": "Enter down",
+            "focus": "trigger",
+            "open": false,
+            "events": ["topKeyDown"]
+          },
+          {
+            "phase": "Enter up",
+            "focus": "trigger",
+            "open": true,
+            "events": ["topKeyUp", "topClick"]
+          },
+          {
+            "phase": "keyboard Escape down",
+            "focus": "inside-2",
+            "open": true,
+            "events": []
+          },
+          {
+            "phase": "keyboard Escape up",
+            "focus": "inside-2",
+            "open": false,
+            "events": ["topHardwareKey"]
+          },
+          {
+            "phase": "touch release",
+            "focus": null,
+            "open": true,
+            "events": ["topClick"]
+          }
+        ],
+        "keyboardFrame1": "inside-2",
+        "touchSettled": {
+          "open": true,
+          "focus": null
+        }
+      }
+    },
+    {
+      "id": "popover-close",
+      "title": "src/popover/popup/PopoverPopup.test.tsx › <Popover.Popup /> › prop: initialFocus › is not called again when the popup closes",
+      "helperLine": 194,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-2"],
+        "calls": ["mouse"],
+        "closeFrame1": {
+          "beforeCommands": "outside-before",
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "popover-eligibility",
+      "title": "<Popover.Popup /> › skips noneditable and hidden hosts before the wrapped stock editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": [],
+        "visibleAtMount": ["disabled", "wrapper", "inside-1", "inside-2"]
+      }
+    },
+    {
+      "id": "popover-button-first",
+      "title": "<Popover.Popup /> › focuses the registered Button rendered as a stock View before the editor",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "button", "button", "button", "button"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["button"],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-view-ref",
+      "title": "<Popover.Popup /> › focuses the explicit stock View ref",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, "explicit-view", "explicit-view", "explicit-view", "explicit-view"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [
+          "trigger",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view",
+          "explicit-view"
+        ],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": ["explicit-view"],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-nested-owner",
+      "title": "<Popover.Popup /> › leaves stock editors alone when a nested popup owns dismissal",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "trigger", "trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-later-focus",
+      "title": "<Popover.Popup /> › preserves native focus that reached the other editor during the opening frames",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null, "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger", "inside-2", "inside-2", "inside-2"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": [],
+        "calls": []
+      }
+    },
+    {
+      "id": "popover-close-pending",
+      "title": "<Popover.Popup /> › cancels the deferred stock-editor command when the popup closes",
+      "helperLine": null,
+      "integrated": {
+        "status": "passed",
+        "openingFocus": [null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": ["trigger", "trigger"],
+        "openingFinalFocusClass": "ReactViewGroup",
+        "focusEvents": [],
+        "calls": [],
+        "closeFrame1": {
+          "beforeCommands": null,
+          "focus": "trigger"
+        },
+        "closeSettledFocus": "trigger"
+      }
+    },
+    {
+      "id": "popover-touch-default",
+      "title": "<Popover.Popup /> › does not move input focus to a stock editor on a touch opening",
+      "helperLine": null,
+      "integrated": {
+        "status": "failed",
+        "openingFocus": [null, "inside-1", "inside-1", "inside-1", "inside-1"],
+        "openingFinalFocusClass": "ReactEditText",
+        "focusEvents": ["inside-1"],
+        "calls": []
+      },
+      "repaired": {
+        "status": "passed",
+        "openingFocus": [null, null, null, null, null],
+        "openingFinalFocusClass": null,
+        "focusEvents": [],
+        "calls": []
+      }
+    }
+  ],
+  "controls": [
+    {
+      "control": "no-trigger-focus",
+      "reactSha256": "d12ad6db44f75f2256d1e91958d18ad8ff4b1f930c52dd82307027e7b8e5aaf8",
+      "passed": 39,
+      "failures": [
+        {
+          "id": "dialog-modal-false",
+          "openingFocus": [null, null, null, null, null]
+        },
+        {
+          "id": "dialog-modal-undefined",
+          "openingFocus": [null, null, null, null, null]
+        },
+        {
+          "id": "dialog-non-modal-false",
+          "openingFocus": [null, null, null, null, null]
+        },
+        {
+          "id": "dialog-non-modal-undefined",
+          "openingFocus": [null, null, null, null, null]
+        },
+        {
+          "id": "popover-false",
+          "openingFocus": [null, null, null, null, null]
+        },
+        {
+          "id": "popover-undefined",
+          "openingFocus": [null, null, null, null, null]
+        }
+      ]
+    },
+    {
+      "control": "late-modal-return",
+      "reactSha256": "02af22b53e0534e3e5d4a6e5e2e55a8d807d313949fbf119c9d8cbabfc0e419c",
+      "passed": 44,
+      "failures": [
+        {
+          "id": "dialog-modal-close",
+          "openingFocus": ["trigger", "inside-2", "inside-2", "inside-2", "inside-2"],
+          "closeSettledFocus": "outside-before"
+        }
+      ]
+    },
+    {
+      "control": "stock-touch-focus",
+      "reactSha256": "7de57ac11d1de6a99e070553fe34387ee34625fd7a94da57277366c51507891b",
+      "passed": 44,
+      "failures": [
+        {
+          "id": "popover-touch-default",
+          "openingFocus": [null, "inside-1", "inside-1", "inside-1", "inside-1"]
+        }
+      ]
+    },
+    {
+      "control": "registered-only",
+      "reactSha256": "2e20829d1497f051dba2db4abb953794a76c6fcebbb239f7ec50c4d4af4f934a",
+      "passed": 30,
+      "failures": [
+        {
+          "id": "dialog-modal-default",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-modal-true",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-modal-null",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-modal-eligibility",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-modal-later-focus",
+          "openingFocus": ["trigger", "close", "inside-2", "inside-2", "inside-2"]
+        },
+        {
+          "id": "dialog-non-modal-default",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-non-modal-true",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-non-modal-null",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-non-modal-eligibility",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "dialog-non-modal-later-focus",
+          "openingFocus": ["trigger", "close", "inside-2", "inside-2", "inside-2"]
+        },
+        {
+          "id": "popover-default",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "popover-true",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "popover-null",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "popover-eligibility",
+          "openingFocus": ["trigger", "close", "close", "close", "close"]
+        },
+        {
+          "id": "popover-later-focus",
+          "openingFocus": ["trigger", "close", "inside-2", "inside-2", "inside-2"]
+        }
+      ]
+    },
+    {
+      "control": "ignore-later-focus",
+      "reactSha256": "a29196d0293809c9a9145560506f54746ef4c2d0379d0e2283157bcdd33dc359",
+      "passed": 42,
+      "failures": [
+        {
+          "id": "dialog-modal-later-focus",
+          "openingFocus": ["trigger", "trigger", "inside-2", "inside-1", "inside-1"]
+        },
+        {
+          "id": "dialog-non-modal-later-focus",
+          "openingFocus": ["trigger", "trigger", "inside-2", "inside-1", "inside-1"]
+        },
+        {
+          "id": "popover-later-focus",
+          "openingFocus": ["trigger", "trigger", "inside-2", "inside-1", "inside-1"]
+        }
+      ]
+    }
+  ],
+  "neighborChecks": {
+    "neighbor-final-focus-window": {
+      "passed": 40,
+      "failed": 0
+    },
+    "neighbor-menu-dialog-window": {
+      "passed": 6,
+      "failed": 0
+    },
+    "packedRenderer": {
+      "integratedPassed": 164,
+      "repairedPassed": 165,
+      "integratedFailures": [
+        "<Popover.Popup /> focuses the popup when the active element becomes display:none",
+        "native Popover hidden focus controls preserves the popup focus fallback on a later controlled reopen"
+      ],
+      "repairedFailures": [
+        "native Popover hidden focus controls preserves the popup focus fallback on a later controlled reopen"
+      ]
+    }
+  }
+}

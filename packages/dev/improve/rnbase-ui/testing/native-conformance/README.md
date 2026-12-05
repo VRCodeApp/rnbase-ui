@@ -248,6 +248,8 @@ The renderer observes focus requests on mounted hosts, records editor focus, and
 
 The mounted API 35 Activity verifies final focus for 35 shared popup cases and two standalone Dialog cases. Default and explicit destinations, callback results, mouse and Escape dismissal, and an intentional outside-editor press are observed after the packed commands run. The browser-body assertion and installed-device delivery remain separate coverage. [Popup final focus results](android-focus-scope/popup-final-focus.md)
 
+The API 35 Activity also verifies all 24 shared initial-focus variants for Dialog and Popover. Stock editors receive focus on the first frame for explicit targets and the third frame for default discovery. Mouse, Enter, Escape, and touch exercise the callback and dismissal sequences. [Popup initial focus results](android-focus-scope/popup-initial-focus.md)
+
 The same Activity replays all six rows from the nested Menu popups group. The stock Dialog button ref gains window focus before Shift+Tab. The AlertDialog Close host keeps focus through mouse leave, and the adjacent plain Dialog reaches Close when its held focus frame runs. [Nested Menu popup results](android-focus-scope/menu-dialog-window.md)
 
 ## Disclosure keyboard activation

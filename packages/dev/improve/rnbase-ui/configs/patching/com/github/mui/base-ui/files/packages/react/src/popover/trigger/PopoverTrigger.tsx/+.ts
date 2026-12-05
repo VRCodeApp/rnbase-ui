@@ -84,7 +84,7 @@ export const nativePopoverHoverPresses = new WeakMap<PopoverStore, WeakSet<Event
     );
     replace(
       "useClick(store, { stickIfOpen: getStickIfOpen })",
-      "useClick(store, { stickIfOpen: getStickIfOpen, triggerElementRef })",
+      "useClick(store, { stickIfOpen: getStickIfOpen, triggerElementRef, focusTriggerOnMouseDown: true })",
     );
     const openMethod = one("useOpenMethodTriggerProps(() => store.select('open'), $SET_METHOD)");
     addAfter(openMethod.getMatch("SET_METHOD")!, ", true, true");

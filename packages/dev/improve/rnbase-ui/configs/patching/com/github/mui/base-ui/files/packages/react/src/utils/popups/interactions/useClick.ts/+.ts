@@ -17,6 +17,8 @@ import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.
 
 import { isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
 
+import { NativePopupViewFocusContext } from "../../../internals/NativeHardwareKeyScope.native";
+
 import { isMouseLikePointerType } from "../event";
 
 import { nativePopupItemPressType } from "./nativePopupItemMetadata.native";
@@ -46,6 +48,7 @@ type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number
   store: PopupInteractionStore,
   props: UseClickProps & {
     triggerElementRef?: React.RefObject<Element | null>;
+    focusTriggerOnMouseDown?: boolean;
     singleAnchor?: boolean;
   } = {},
 ): ElementProps `,
@@ -63,12 +66,14 @@ type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number
     ignoreMouse = false,
     reason = REASONS.triggerPress,
     triggerElementRef,
+    focusTriggerOnMouseDown = false,
     singleAnchor = false,
   } = props;`,
         );
         body.replace(
           "const storeContext",
           `const timeout = useTimeout();
+const focusPopupView = React.useContext(NativePopupViewFocusContext);
 const pointerType = React.useRef<string | undefined>(undefined);
 const mouseContact = React.useRef<PointerEvent | undefined>(undefined);
 const editorPress = React.useRef<NativePopupPress | undefined>(undefined);
@@ -108,6 +113,11 @@ const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     editorPress.current = undefined;
     pointerType.current = native.pointerType;
     mouseContact.current = undefined;
+    if (focusTriggerOnMouseDown && native.pointerType === "mouse" && native.button === 0 &&
+        native.isPrimary !== false && !store.select("open") && !isNativeEventPrevented(event)) {
+      // Android can enter touch mode on mouse down without focusing a stock View trigger.
+      focusPopupView?.(event.currentTarget as HTMLElement);
+    }
     // Only a full primary mouse contact can own activation before release. Older
     // bridge events and touch still reach the regular activation handler.
     if (activateOnMouseDown && native.pointerType === "mouse" && native.isPrimary !== false &&
