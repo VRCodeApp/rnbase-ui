@@ -3672,7 +3672,7 @@ behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
   title: dialogShortScrollTrap,
   remaining:
-    "The renderer observes the popup accessibility focus target and keeps outside controls excluded through the three delivered Tabs. In the exact default-open Android fixture, the 200 by 200 viewport and short content leave no focused app node at open, then physical Tab, Tab and Shift+Tab focus the outside before, after and before controls. Actual initial keyboard focus and hardware Tab containment remain unresolved.",
+    "The packed default-open fixture has no trigger or editor. In the stock Android API 35 window, the popup receives input focus at open and Tab, Tab and Shift+Tab keep focus on its native horizontal ScrollView. The 200 by 200 viewport with 100 by 100 content does not overflow. The 7be2f4b installed APK let focus escape. Installed delivery on a build with the current Android bridge, iOS focus, and the browser's DOM focus assertions remain open.",
 });
 
 const dialogPortalFixture = "dialog-portal-containers.native.test.tsx";

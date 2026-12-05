@@ -188,6 +188,7 @@ export function projectPopupWindow(
   node: PopupWindowNode,
   nodes: Map<number, PopupWindowNode>,
   extraProps: readonly string[] = [],
+  extraHosts: readonly string[] = [],
 ): Projection {
   nodes.set(node.tag, node);
   const props = (node.props ?? {}) as Record<string, unknown>;
@@ -200,8 +201,8 @@ export function projectPopupWindow(
       ),
     ),
     children: node.children
-      .filter((child) => hosts.has(child.name))
-      .map((child) => projectPopupWindow(child, nodes, extraProps)),
+      .filter((child) => hosts.has(child.name) || extraHosts.includes(child.name))
+      .map((child) => projectPopupWindow(child, nodes, extraProps, extraHosts)),
   };
 }
 

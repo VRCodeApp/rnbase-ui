@@ -46,6 +46,10 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
+    if (providers.gradleProperty('dialogScrollTrapExchange').isPresent()) {
+        systemProperty 'rnbase.dialogScrollTrapExchange', file(providers.gradleProperty('dialogScrollTrapExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('selectArrowGeometryExchange').isPresent()) {
         systemProperty 'rnbase.selectArrowGeometryExchange', file(providers.gradleProperty('selectArrowGeometryExchange').get()).absolutePath
         outputs.upToDateWhen { false }

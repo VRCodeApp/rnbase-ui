@@ -33,6 +33,8 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.UIManagerHelper;
 import com.facebook.react.uimanager.ViewManager;
 import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.views.scroll.ReactHorizontalScrollContainerViewManager;
+import com.facebook.react.views.scroll.ReactHorizontalScrollViewManager;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.textinput.ReactTextInputManager;
@@ -258,6 +260,9 @@ public class ToolbarFocusTest {
     final ReactViewManager views = new ReactViewManager();
     final ReactTextInputManager editors = new ReactTextInputManager();
     final ReactScrollViewManager scrollViews = new ReactScrollViewManager();
+    final ReactHorizontalScrollViewManager horizontalScrollViews = new ReactHorizontalScrollViewManager();
+    final ReactHorizontalScrollContainerViewManager horizontalScrollContent =
+        new ReactHorizontalScrollContainerViewManager();
     final RnbaseDisabledFocusManager disabledFocus = new RnbaseDisabledFocusManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
     final Map<Integer, View> mounted = new HashMap<>();
@@ -309,6 +314,8 @@ public class ToolbarFocusTest {
       return switch (name) {
         case "AndroidTextInput" -> editors;
         case "RCTScrollView" -> scrollViews;
+        case "AndroidHorizontalScrollView" -> horizontalScrollViews;
+        case "AndroidHorizontalScrollContentView" -> horizontalScrollContent;
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         case "RnbaseHardwareKeyScope" -> scopes;
         case "RnbaseRadioGroup" -> archiveManager("RnbaseRadioGroupManager");
