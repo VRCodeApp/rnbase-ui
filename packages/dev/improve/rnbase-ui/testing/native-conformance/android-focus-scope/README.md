@@ -149,7 +149,7 @@ The original 125-case exchange used 124 upstream Slider rows and one disabled-si
 
 The replay covers the pinned arrow, Shift, Home, End and Page key rows, including the two-thumb bounds, repeated limits, fractional steps, change reason and commit counts. It also verifies focus and blur identity, range validation when Tab leaves the Slider, and the measured Indicator styles. In the vertical RTL control, Tab skips a disabled first thumb. Left and Shift+Down change only the second thumb, from 50 to 51 to 41. PageUp after Tab leaves both values unchanged.
 
-Enter produces a stock click and is delegated by the adjustment scope. Fabric forwards an ordinary Enter key to the public callback when React Native supplies one. The stock accessibility delegate reports an integer range value of 0 for a projected value of 0.3. CSS custom properties, the inner HTML range-input attributes, installed Fabric transport and device-level layout remain open.
+The stock accessibility delegate reports an integer range value of 0 for a projected value of 0.3. CSS custom properties, the inner HTML range-input attributes, installed Fabric transport and device-level layout remain open. [Mounted Enter deliveries in both keyboard modes](slider-enter.md)
 
 ### Sequential focus with an explicit negative tab index
 

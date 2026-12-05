@@ -143,6 +143,7 @@ test {
         inputs.files(plans)
         outputs.files(plans.files.collect { new File(exchange, it.name.replace('-tree.json', '-events.json')) })
         systemProperty 'rnbase.sliderKeyExchange', exchange.absolutePath
+        systemProperty 'rnbase.sliderGenericKeys', providers.gradleProperty('sliderGenericKeys').getOrElse('false')
     }
     if (providers.gradleProperty('toolbarFocusExchange').isPresent()) {
         systemProperty 'rnbase.toolbarFocusExchange', file(providers.gradleProperty('toolbarFocusExchange').get()).absolutePath

@@ -4,10 +4,13 @@ import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
 import { fabric, sliderTabExclusion } from "#slider-keyboard-fabric";
 import {
   adjustThumb,
+  enterPhase,
   expectValue,
   focusThumb,
+  genericSliderKeys,
   keyDown,
   mount,
+  receivesSliderEnter,
   tabTo,
   updateSlider,
 } from "#slider-keyboard-replay";
@@ -574,12 +577,24 @@ describe("<Slider.Thumb />", () => {
   describe("prop: onKeyDown", () => {
     it("forwards key events that the slider does not handle", async () => {
       const onKeyDown = jest.fn();
-      const {
-        thumbs: [thumb],
-      } = await renderSlider({ defaultValue: 50 }, "ltr", { onKeyDown });
+      const change = jest.fn();
+      const commit = jest.fn();
+      const thumb = "first";
+      await mount(
+        <Slider.Root defaultValue={50} onValueChange={change} onValueCommitted={commit}>
+          <Slider.Control>
+            <Slider.Thumb testID={thumb} onKeyDown={onKeyDown} />
+          </Slider.Control>
+        </Slider.Root>,
+      );
       await focusThumb(thumb);
-      await keyDown(thumb, "Enter", false, "generic");
-      expect(onKeyDown).toHaveBeenCalledTimes(1);
+      await enterPhase(thumb, "down");
+      expect(onKeyDown).toHaveBeenCalledTimes(receivesSliderEnter ? 1 : 0);
+      await enterPhase(thumb, "up");
+      expect(onKeyDown).toHaveBeenCalledTimes(receivesSliderEnter ? 1 : 0);
+      expectValue(thumb, 50);
+      expect(change).not.toHaveBeenCalled();
+      expect(commit).not.toHaveBeenCalled();
     });
 
     it.each([{ key: "ArrowRight" }, { key: "PageUp" }])(
@@ -633,6 +648,82 @@ describe("<Slider.Thumb />", () => {
 });
 
 describe("Android Slider keyboard ownership", () => {
+  it("forwards repeated Enter on the thumb and keeps the stock release click", async () => {
+    type KeyEvent = Parameters<NonNullable<SliderTypes.Thumb.Props["onKeyDown"]>>[0];
+    const calls: unknown[] = [];
+    const {
+      thumbs: [thumb],
+    } = await renderSlider({ defaultValue: 50 }, "ltr", {
+      onKeyDown(event: KeyEvent) {
+        calls.push(["down", event.nativeEvent.key, event.nativeEvent.repeat]);
+      },
+      onKeyUp(event) {
+        calls.push(["up", event.nativeEvent.key]);
+      },
+      onClick() {
+        calls.push(["click"]);
+      },
+    });
+    await focusThumb(thumb);
+    await enterPhase(thumb, "down");
+    expect(calls).toEqual(
+      receivesSliderEnter ? [["down", "Enter", genericSliderKeys ? undefined : false]] : [],
+    );
+    await enterPhase(thumb, "repeat");
+    expect(calls).toEqual(
+      receivesSliderEnter
+        ? [
+            ["down", "Enter", genericSliderKeys ? undefined : false],
+            ["down", "Enter", genericSliderKeys ? undefined : true],
+          ]
+        : [],
+    );
+    await enterPhase(thumb, "up");
+    expect(calls.slice(receivesSliderEnter ? 2 : 0)).toEqual(
+      receivesSliderEnter ? [["up", "Enter"], ["click"]] : [["click"]],
+    );
+    expectValue(thumb, 50);
+  });
+
+  it("keeps a canceled Enter release from clicking the Slider thumb", async () => {
+    const onKeyDown = jest.fn();
+    const onKeyUp = jest.fn();
+    const onClick = jest.fn();
+    const {
+      thumbs: [thumb],
+    } = await renderSlider({ defaultValue: 50 }, "ltr", { onKeyDown, onKeyUp, onClick });
+    await focusThumb(thumb);
+    await enterPhase(thumb, "down");
+    await enterPhase(thumb, "cancel");
+    expect(onKeyDown).toHaveBeenCalledTimes(receivesSliderEnter ? 1 : 0);
+    expect(onKeyUp).toHaveBeenCalledTimes(genericSliderKeys ? 1 : 0);
+    expect(onClick).not.toHaveBeenCalled();
+    expectValue(thumb, 50);
+  });
+
+  it("keeps Enter on a separately focused View outside the Slider", async () => {
+    const onKeyDown = jest.fn();
+    const outsideKeyDown = jest.fn();
+    const outsideClick = jest.fn();
+    await mount(
+      <>
+        <Slider.Root defaultValue={50}>
+          <Slider.Control>
+            <Slider.Thumb testID="thumb" onKeyDown={onKeyDown} />
+          </Slider.Control>
+        </Slider.Root>
+        <View testID="outside" focusable onKeyDown={outsideKeyDown} onClick={outsideClick} />
+      </>,
+    );
+    await focusThumb("outside");
+    await enterPhase("outside", "down", false);
+    await enterPhase("outside", "up", false);
+    expect(onKeyDown).not.toHaveBeenCalled();
+    expect(outsideKeyDown).toHaveBeenCalledTimes(genericSliderKeys ? 1 : 0);
+    expect(outsideClick).toHaveBeenCalledTimes(1);
+    expectValue("thumb", 50);
+  });
+
   it("skips a disabled range thumb and leaves the outside View's PageUp outside", async () => {
     const onValueChange = jest.fn();
     const onValueCommitted = jest.fn();

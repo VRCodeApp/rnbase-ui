@@ -8,6 +8,10 @@ import { fabric } from "#slider-keyboard-fabric";
 const { View } = require("react-native") as typeof import("react-native");
 const directory = process.env.RNBASE_SLIDER_KEY_EXCHANGE;
 const verify = process.env.RNBASE_SLIDER_KEY_PHASE === "verify";
+const manager = process.env.RNBASE_SLIDER_KEY_MANAGER ?? "current";
+const legacy = manager === "legacy";
+export const genericSliderKeys = process.env.RNBASE_SLIDER_GENERIC_KEYS === "1";
+export const receivesSliderEnter = genericSliderKeys || !legacy;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id)!;
 
@@ -28,12 +32,13 @@ type Action =
   | { kind: "tab"; target: string | null; shiftKey: boolean }
   | { kind: "adjust"; target: string; actionName: "increment" | "decrement"; value: number }
   | { kind: "render"; target: string | null; tree: Tree }
+  | { kind: "enter"; target: string; phase: "down" | "repeat" | "up" | "cancel" }
   | {
       kind: "key";
       target: string;
       key: string;
       shiftKey: boolean;
-      route: "adjustment" | "generic" | "unregistered" | "outside";
+      route: "adjustment" | "unregistered" | "outside";
     };
 type KeyPayload = {
   key: string;
@@ -51,7 +56,9 @@ type Trial = {
   events: { tag: number; type: string; payload: KeyPayload | { actionName: string } }[];
 };
 
-let plan: { title: string; tree: Tree; initialFocus: string | null; actions: Action[] } | undefined;
+let plan:
+  | { title: string; manager: string; tree: Tree; initialFocus: string | null; actions: Action[] }
+  | undefined;
 let path: string;
 let trials: Trial[] | undefined;
 let focused: string | null;
@@ -110,7 +117,7 @@ export async function mount(tree: React.ReactNode, { neighbors = true } = {}) {
   await render(tree);
   focused = hasNeighbors ? "before" : null;
   const title = expect.getState().currentTestName!;
-  plan = { title, tree: readTree(find("surface")), initialFocus: focused, actions: [] };
+  plan = { title, manager, tree: readTree(find("surface")), initialFocus: focused, actions: [] };
   if (directory) {
     path = join(directory, createHash("sha256").update(title).digest("hex").slice(0, 20));
     if (verify) {
@@ -230,26 +237,62 @@ export async function keyDown(
         ["topKeyUp", tag],
       ]);
       for (const event of trial.events) {
-        expect(event.payload).toMatchObject(expected);
+        const { focusedTag, ...stock } = expected;
+        expect(event.payload).toMatchObject(genericSliderKeys ? stock : { ...stock, focusedTag });
         await fabric.dispatch(surface, target, event.type, event.payload);
       }
       return trial.events[0]!.payload;
     }
-    if (route === "generic") {
-      expect(trial.events.map(({ type, tag: eventTag }) => [type, eventTag])).toEqual([
-        ["topClick", tag],
-      ]);
-      await fabric.dispatch(surface, target, "topClick", trial.events[0]!.payload);
-    } else {
-      expect(trial.events).toEqual([]);
-    }
+    expect(trial.events).toEqual([]);
   }
   if (route !== "outside") {
-    // Enter and extra thumbs have no adjustment relay. Also exercise the
-    // public handler when a host supplies the ordinary RN keyboard event.
+    // Extra thumbs are unregistered. Check their handler even when the host supplies a key.
     await fabric.dispatch(surface, target, "topKeyDown", expected);
   }
   return expected;
+}
+
+export async function enterPhase(
+  target: string,
+  phase: Extract<Action, { kind: "enter" }>["phase"],
+  registeredThumb = true,
+) {
+  expect(focused).toBe(target);
+  const trial = observe({ kind: "enter", target, phase });
+  const tag = find(target).tag;
+  const expected = {
+    target: tag,
+    key: "Enter",
+    code: "Enter",
+    shiftKey: false,
+    altKey: false,
+    ctrlKey: false,
+    metaKey: false,
+    ...(!genericSliderKeys && { focusedTag: tag, repeat: phase === "repeat" }),
+  };
+  const types = [];
+  const keyAvailable = genericSliderKeys || (registeredThumb && !legacy);
+  if (keyAvailable && (phase !== "cancel" || genericSliderKeys)) {
+    types.push(phase === "down" || phase === "repeat" ? "topKeyDown" : "topKeyUp");
+  }
+  if (phase === "up") types.push("topClick");
+
+  if (trial) {
+    expect(trial.after).toBe(target);
+    expect(trial.events.map(({ type, tag: eventTag }) => [type, eventTag])).toEqual(
+      types.map((type) => [type, tag]),
+    );
+    for (const event of trial.events) {
+      if (event.type !== "topClick") expect(event.payload).toMatchObject(expected);
+      await fabric.dispatch(surface, target, event.type, event.payload);
+    }
+  } else {
+    // Renderer-only runs use the expected payload shape. Mounted verification replays
+    // only events emitted by the Android window for this phase.
+    for (const type of types) {
+      await fabric.dispatch(surface, target, type, type === "topClick" ? {} : expected);
+    }
+  }
 }
 
 export function expectValue(target: string, now: number) {

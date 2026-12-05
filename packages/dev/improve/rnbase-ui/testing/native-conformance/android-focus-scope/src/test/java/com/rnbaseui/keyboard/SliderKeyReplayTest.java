@@ -16,12 +16,17 @@ import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.ReactContext;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.runtime.ReactHostImpl;
+import com.facebook.react.runtime.ReactSurfaceImpl;
+import com.facebook.react.runtime.ReactSurfaceView;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
@@ -37,12 +42,17 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.shadow.api.Shadow;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, shadows = {
     SliderHardwareKeyTest.EventBridge.class, AndroidMenuTabBridgeTest.MapFactory.class,
+    SliderKeyReplayTest.SurfaceBoundary.class, SliderKeyReplayTest.HostBoundary.class,
+    TabsRovingTest.LegacyTvEventBoundary.class,
 })
 public class SliderKeyReplayTest {
   private static final Map<String, Integer> KEYS = Map.of(
@@ -57,6 +67,26 @@ public class SliderKeyReplayTest {
   private RnbaseHardwareKeyScopeManager scopes;
   private final Map<String, View> named = new HashMap<>();
   private final Map<Integer, JSONObject> appliedProps = new HashMap<>();
+  private static BridgeReactContext app;
+
+  @Implements(value = ReactSurfaceImpl.class, isInAndroidSdk = false)
+  public static class SurfaceBoundary {
+    @Implementation protected boolean isAttached$ReactAndroid() { return true; }
+    @Implementation protected int getSurfaceID() { return 1; }
+    @Implementation protected ReactHostImpl getReactHost$ReactAndroid() {
+      return Shadow.newInstanceOf(ReactHostImpl.class);
+    }
+    @Implementation protected void updateLayoutSpecs$ReactAndroid(int w, int h, int x, int y) {}
+    @Implementation protected EventDispatcher getEventDispatcher$ReactAndroid() {
+      return SliderHardwareKeyTest.EventBridge.getEventDispatcher(app);
+    }
+  }
+
+  @Implements(value = ReactHostImpl.class, isInAndroidSdk = false)
+  public static class HostBoundary {
+    @Implementation protected ReactContext getCurrentReactContext() { return app; }
+    @Implementation protected boolean isInstanceInitialized() { return false; }
+  }
 
   @Test public void replaysMountedSliderCases() throws Exception {
     String directory = System.getProperty("rnbase.sliderKeyExchange");
@@ -71,12 +101,13 @@ public class SliderKeyReplayTest {
         ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableKeyEvents() {
+        return Boolean.getBoolean("rnbase.sliderGenericKeys");
+      }
     });
     views = new ReactViewManager();
     scopes = new RnbaseHardwareKeyScopeManager();
     SliderHardwareKeyTest.EventBridge.available = true;
-    assertTrue("Packed manager must support Slider registration",
-        scopes.getNativeProps().containsKey("sliderThumb"));
     for (Path plan : plans) {
       var fixture = new JSONObject(Files.readString(plan));
       var events = replay(fixture);
@@ -98,7 +129,7 @@ public class SliderKeyReplayTest {
             ClassParameter.from(boolean.class, true));
       }
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var app = new BridgeReactContext(activity) {
+      app = new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
@@ -108,8 +139,16 @@ public class SliderKeyReplayTest {
       controls = new RnbaseHardwareKeyboardPackage().createViewManagers(app)
           .stream().filter(manager -> manager.getName().equals("RnbaseSliderControl"))
           .map(ReactViewManager.class::cast).findFirst().orElse(null);
+      String bridge = fixture.optString("manager", "current");
+      assertEquals("Packed thumb registration capability",
+          !bridge.equals("legacy"), scopes.getNativeProps().containsKey("sliderThumb"));
+      assertEquals("Packed control manager capability", bridge.equals("current"), controls != null);
       var root = commit(context, fixture.getJSONObject("tree"), null);
-      activity.setContentView(root);
+      var surface = new ReactSurfaceView(context, Shadow.newInstanceOf(ReactSurfaceImpl.class));
+      surface.setId(1);
+      surface.setRootViewTag(1);
+      surface.addView(root, 240, 360);
+      activity.setContentView(surface);
       controller.windowFocusChanged(true);
       layout(root, 0);
       shadowOf(Looper.getMainLooper()).idle();
@@ -120,6 +159,7 @@ public class SliderKeyReplayTest {
             named.get(fixture.getString("initialFocus")).requestFocusFromTouch());
       }
       var actions = fixture.getJSONArray("actions");
+      long enterDownTime = 0;
       for (int i = 0; i < actions.length(); i++) {
         var action = actions.getJSONObject(i);
         String before = focused(decor);
@@ -137,6 +177,17 @@ public class SliderKeyReplayTest {
           case "key":
             assertEquals(fixture.getString("title"), target, before);
             press(window, action.getString("key"), action.optBoolean("shiftKey"));
+            break;
+          case "enter":
+            assertEquals(fixture.getString("title"), target, before);
+            String phase = action.getString("phase");
+            if (phase.equals("down")) enterDownTime = SystemClock.uptimeMillis();
+            int repeat = phase.equals("repeat") ? 1 : 0;
+            int keyAction = phase.equals("down") || repeat != 0
+                ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
+            int flags = phase.equals("cancel") ? KeyEvent.FLAG_CANCELED : 0;
+            dispatch(window, new KeyEvent(enterDownTime, SystemClock.uptimeMillis(), keyAction,
+                KeyEvent.KEYCODE_ENTER, repeat, 0, 1, 0, flags, InputDevice.SOURCE_KEYBOARD));
             break;
           case "adjust":
             var thumb = named.get(target);
@@ -174,6 +225,8 @@ public class SliderKeyReplayTest {
             .put("before", before == null ? JSONObject.NULL : before)
             .put("after", after == null ? JSONObject.NULL : after).put("events", serialized));
       }
+    } finally {
+      app = null;
     }
     return results;
   }
@@ -294,9 +347,13 @@ public class SliderKeyReplayTest {
         shift ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0,
         1, 0, 0, InputDevice.SOURCE_KEYBOARD);
     for (KeyEvent phase : List.of(down, KeyEvent.changeAction(down, KeyEvent.ACTION_UP))) {
-      ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent",
-          ClassParameter.from(InputEvent.class, phase));
-      shadowOf(Looper.getMainLooper()).idle();
+      dispatch(window, phase);
     }
+  }
+
+  private static void dispatch(Object window, KeyEvent event) {
+    ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent",
+        ClassParameter.from(InputEvent.class, event));
+    shadowOf(Looper.getMainLooper()).idle();
   }
 }

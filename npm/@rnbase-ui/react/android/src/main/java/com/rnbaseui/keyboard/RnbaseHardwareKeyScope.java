@@ -46,6 +46,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private static final OnKeyListener inputKeys = (view, code, event) -> {
     if (dispatchPopupTriggerEscape(event, view)) return true;
     RnbaseHardwareKeyScope owner = registeredInput(view);
+    if (owner != null && owner.sliderThumb && code == KeyEvent.KEYCODE_ENTER) {
+      owner.forwardSliderEnter(event, view);
+      // Keep the stock View's press and release behavior. Only the focused listener
+      // forwards Enter so an ancestor scope cannot emit another copy.
+      return false;
+    }
     return owner != null && owner.handle(event, view, false);
   };
 
@@ -973,6 +979,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     });
     data.putBoolean("rnbaseChoiceKey", true);
     return emitOnView(focused, name, data);
+  }
+
+  private void forwardSliderEnter(KeyEvent event, View focused) {
+    if (!focused.isFocused() || !focused.hasWindowFocus() || event.isCanceled()
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return;
+    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+      emitViewKey(event, focused, "Enter", "topKeyDown");
+    } else if (event.getAction() == KeyEvent.ACTION_UP) {
+      emitViewKey(event, focused, "Enter", "topKeyUp");
+    }
   }
 
   private boolean handleSliderKey(KeyEvent event, View focused, String key, long id, boolean tracked) {

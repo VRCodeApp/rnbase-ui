@@ -508,7 +508,7 @@ const behaviorResiduals = [
   ...residual(
     thumbPath,
     [unhandledKey],
-    "Packed Fabric forwards a delivered Enter to the consumer. The stock Android adjustment relay delegates Enter and the mounted View emits a click on key release. Enter delivery to onKeyDown on an installed host remains open.",
+    "The mounted Android window delivers one Enter keydown through the packed Slider.Thumb public callback with both keyboard modes. The stock View still clicks on release. Installed Fabric transport and physical keyboard delivery remain open. See android-focus-scope/slider-enter.md.",
   ),
   ...residual(
     thumbPath,
@@ -625,6 +625,9 @@ const behaviorResiduals = [
 
 const nativeContracts = {
   [keyboardFixture]: {
+    "Android Slider keyboard ownership › forwards repeated Enter on the thumb and keeps the stock release click": 1,
+    "Android Slider keyboard ownership › keeps a canceled Enter release from clicking the Slider thumb": 1,
+    "Android Slider keyboard ownership › keeps Enter on a separately focused View outside the Slider": 1,
     "Android Slider keyboard ownership › skips a disabled range thumb and leaves the outside View's PageUp outside": 1,
     "<Slider.Thumb /> › Android sequential focus controls › reaches the ordinary sole thumb when Tab starts with no input focus": 1,
     "<Slider.Thumb /> › Android sequential focus controls › skips only the opted-out thumb and preserves its explicit focus and adjustment": 1,
