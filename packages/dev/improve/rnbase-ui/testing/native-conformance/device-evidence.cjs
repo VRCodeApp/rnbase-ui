@@ -121,9 +121,28 @@ function choiceIndicatorEvidence(upstreamCommit) {
       "group",
       "late-control",
     ].every((mode) => cases[mode].final.connected.every((connected) => connected === false)) ||
-    !["checkbox-none", "menu-none", "menu-flat-none"].every((mode) =>
-      cases[mode].events.every(([event]) => event !== "start"),
-    ) ||
+    !["checkbox-none", "menu-none", "menu-flat-none"].every((mode) => {
+      const { initial, events } = cases[mode];
+      const tap = events.find(([event]) => event === "tap");
+      return (
+        tap &&
+        events.every(([event]) => event !== "start") &&
+        initial.attached.length > 0 &&
+        initial.attached.every((tag, index) =>
+          events.some(
+            ([event, at, slot, detached]) =>
+              event === "detach" && at >= tap[1] && slot === index && detached === tag,
+          ),
+        ) &&
+        events.some(
+          ([event, at, , state]) =>
+            event === "commit" &&
+            at >= tap[1] &&
+            state.connected.length === initial.attached.length &&
+            state.connected.every((connected) => !connected),
+        )
+      );
+    }) ||
     !["menu-flat-none", "menu-keep", "menu-exit"].every((mode) => {
       const { initial, final } = cases[mode];
       return (
@@ -172,7 +191,7 @@ function choiceIndicatorEvidence(upstreamCommit) {
     file,
     line,
     title,
-    rendererStatus: "dedicated-partial",
+    rendererStatus: title.endsWith(noExit) ? "dedicated" : "dedicated-partial",
     nativeFile,
     fixture: {
       id: `ios-choice-indicator-${file.split("/").at(-1).split(".")[0]}-${line}`,

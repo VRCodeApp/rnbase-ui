@@ -3785,16 +3785,15 @@ for (const title of menuPopupEntryCases) {
 }
 for (const { file, suite, lines } of menuIndicatorEntries) {
   for (const [index, title] of menuIndicatorExitCases.entries()) {
+    if (index === 0) continue;
     behaviorResiduals.push({
       file: `src/${file}`,
       line: lines[index],
       title: `${suite} › ${title}`,
       remaining:
-        index === 0
-          ? "The packed iPhone trace checks removal of the original host from Fabric with no native exit registration. The browser's intercepted initial window frame queue and subsequent DOM absence assertion remain browser coverage."
-          : index === 1
-            ? "The packed iPhone trace sees native Animated completion and a faded keepMounted host that remains connected. The browser test waits for the CSS animationend event."
-            : "The packed iPhone trace observes the ending state, a fading sample and Fabric removal. The synchronous DOM ending attribute check and CSS keyframe discovery remain browser coverage.",
+        index === 1
+          ? "The packed iPhone trace sees native Animated completion and a faded keepMounted host that remains connected. The browser test waits for the CSS animationend event."
+          : "The packed iPhone trace observes the ending state, a fading sample and Fabric removal. The synchronous DOM ending attribute check and CSS keyframe discovery remain browser coverage.",
     });
   }
 }

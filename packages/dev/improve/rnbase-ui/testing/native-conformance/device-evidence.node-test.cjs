@@ -12,11 +12,15 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   const rendererPartials = cases.filter(
     ({ status, deviceFixture }) => status === "dedicated-partial" && deviceFixture,
   );
+  const portableIndicators = cases.filter(
+    ({ status, deviceFixture }) =>
+      status === "dedicated" && deviceFixture?.id.startsWith("ios-choice-indicator-"),
+  );
   assert.deepEqual(report.unportedPublicDeviceEvidence, {
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 35, knownRows: 42, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 32, knownRows: 39, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -37,18 +41,30 @@ void test("accounts for renderer partials and both unported Drawer declarations"
       .filter(({ deviceFixture }) => deviceFixture.id.startsWith("ios-choice-indicator-"))
       .map(({ file, line }) => [file.split("/").at(-1), line]),
     [
-      ["CheckboxIndicator.test.tsx", 101],
       ["CheckboxIndicator.test.tsx", 131],
       ["CheckboxIndicator.test.tsx", 255],
       ["CheckboxIndicator.test.tsx", 302],
-      ["MenuCheckboxItemIndicator.test.tsx", 43],
       ["MenuCheckboxItemIndicator.test.tsx", 96],
       ["MenuCheckboxItemIndicator.test.tsx", 155],
-      ["MenuRadioItemIndicator.test.tsx", 41],
       ["MenuRadioItemIndicator.test.tsx", 101],
       ["MenuRadioItemIndicator.test.tsx", 165],
     ],
   );
+  assert.deepEqual(
+    portableIndicators.map(({ file, line }) => [file.split("/").at(-1), line]),
+    [
+      ["CheckboxIndicator.test.tsx", 101],
+      ["MenuCheckboxItemIndicator.test.tsx", 43],
+      ["MenuRadioItemIndicator.test.tsx", 41],
+    ],
+  );
+  for (const { title, nativeTitle, remaining, deviceFixture } of portableIndicators) {
+    assert.equal(nativeTitle, title);
+    assert.equal(remaining, undefined);
+    assert.equal(deviceFixture.status, "device-backed-partial");
+    assert.match(deviceFixture.remaining.join(" "), /DOM host absence/);
+    assert.match(deviceFixture.remaining.join(" "), /UIKit mounting transactions/);
+  }
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );
@@ -73,7 +89,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
   );
   const [hold, handle] = drawerCases;
-  const sources = [...rows, ...rendererPartials].map(
+  const sources = [...rows, ...rendererPartials, ...portableIndicators].map(
     ({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
       file,
       line,
