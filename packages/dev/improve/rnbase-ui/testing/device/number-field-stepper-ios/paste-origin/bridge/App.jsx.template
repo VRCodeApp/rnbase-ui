@@ -1,0 +1,82 @@
+import React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, TextInput, TurboModuleRegistry, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const scenarios = ["Persian", "Arabic-Indic", "fullwidth", "Han", "limit", "clipped", "identical",
+  "veto", "consumer-veto", "toggle", "menu"];
+const box = { minHeight: 44, borderWidth: 1, marginBottom: 8, padding: 8 };
+const log = (event, value) => console.log("NUMBER_PASTE_IOS " + JSON.stringify({ event, value }));
+
+function Button({ id, onPress, children }) {
+  return <Pressable testID={id} onPress={onPress} style={box}><Text>{children}</Text></Pressable>;
+}
+
+function Trial({ index, next }) {
+  const scenario = scenarios[index];
+  const inputA = React.useRef(null);
+  const inputB = React.useRef(null);
+  const [a, setA] = React.useState(0);
+  const [b, setB] = React.useState(0);
+  const [classify, setClassify] = React.useState(true);
+  const record = (event, fields = {}) => log(event, { scenario, ...fields });
+
+  React.useEffect(() => {
+    record("trial", { index, tagA: findNodeHandle(inputA.current), tagB: findNodeHandle(inputB.current) });
+  }, []);
+
+  function field(name, ref, value, setValue) {
+    return (
+      <NumberField.Root value={value} locale="en-US"
+        onValueChange={(value, details) => {
+          if (scenario === "veto" && details.reason === "input-paste") details.cancel();
+          record("change", { name, value, reason: details.reason, canceled: details.isCanceled,
+            target: details.event?.target, eventCount: details.event?.eventCount });
+          if (!details.isCanceled) setValue(value);
+        }}
+        onValueCommitted={(value, details) => record("commit", { name, value, reason: details.reason })}>
+        <NumberField.Input ref={ref} testID={"number-" + name} accessibilityLabel={"Number " + name}
+          style={box} classifyNativePaste={classify}
+          maxLength={name === "a" && (scenario === "limit" || scenario === "clipped")
+            ? scenario === "limit" ? 1 : 2 : undefined}
+          autoCapitalize="none"
+          onChange={(event) => {
+            const { target, text, eventCount } = event.nativeEvent;
+            if (scenario === "consumer-veto" && text === "１２３") event.preventDefault();
+            record("edit", { name, target, text, eventCount, canceled: event.defaultPrevented });
+          }}
+          onKeyPress={({ nativeEvent }) => record("key", { name, key: nativeEvent.key, target: nativeEvent.target })}
+        />
+      </NumberField.Root>
+    );
+  }
+
+  return (
+    <View style={{ paddingTop: 65, paddingHorizontal: 20 }}>
+      <Text testID="scenario">{scenario}</Text>
+      <Text testID="numeric-a">{`Numeric A ${a}`}</Text>
+      {field("a", inputA, a, setA)}
+      <Text testID="numeric-b">{`Numeric B ${b}`}</Text>
+      {field("b", inputB, b, setB)}
+      <TextInput testID="outside" placeholder="Outside" defaultValue="0" style={box}
+        onChange={({ nativeEvent }) => record("edit", { name: "outside", text: nativeEvent.text,
+          target: nativeEvent.target, eventCount: nativeEvent.eventCount })} />
+      <Button id="set-b" onPress={() => { record("programmatic", { name: "b", value: 123 }); setB(123); }}>
+        Assign B 123
+      </Button>
+      <Button id="toggle" onPress={() => setClassify((enabled) => !enabled)}>
+        {classify ? "Classification on" : "Classification off"}
+      </Button>
+      <Button id="next" onPress={next}>Next case</Button>
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(() => {
+    log("ready", { fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      module: !!TurboModuleRegistry.get("RnbaseNumberFieldPaste"),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return <Trial key={index} index={index} next={() => setIndex((index + 1) % scenarios.length)} />;
+}

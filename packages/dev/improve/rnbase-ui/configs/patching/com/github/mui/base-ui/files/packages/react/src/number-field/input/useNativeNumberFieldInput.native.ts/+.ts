@@ -8,12 +8,14 @@ import {
   Platform,
   requireNativeComponent,
   StyleSheet,
+  TurboModuleRegistry,
   UIManager,
   type AccessibilityActionEvent,
   type NativeSyntheticEvent,
   type TextInputChangeEvent,
   type TextInputKeyPressEvent,
   type TextInputProps,
+  type TurboModule,
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -49,6 +51,16 @@ const styles = StyleSheet.create({
   registration: { position: "absolute", width: 0, height: 0 },
 });
 
+interface NumberFieldPasteModule extends TurboModule {
+  watch(tag: number): boolean;
+  unwatch(tag: number): void;
+  takePaste(tag: number, eventCount: number): boolean;
+}
+
+const iosPaste = Platform.OS === "ios"
+  ? TurboModuleRegistry.get<NumberFieldPasteModule>("RnbaseNumberFieldPaste")
+  : null;
+
 interface RejectedEdit {
   before: string;
   after: string;
@@ -83,6 +95,7 @@ export function NativeNumberFieldWheel() {
 export function useNativeNumberFieldInput(
   inputForm?: string,
   controlledSelection?: TextInputProps["selection"],
+  classifyNativePaste?: boolean,
 ) {
   const root = useNumberFieldRootContext();
   const { min, max, state, validationStep } = root;
@@ -92,6 +105,24 @@ export function useNativeNumberFieldInput(
   const hint = React.useContext(NativeLabelContext)?.hint;
   const selection = React.useRef<{ start: number; end: number } | undefined>(undefined);
   const rejectedEdit = React.useRef<RejectedEdit | undefined>(undefined);
+  const pasteTag = React.useRef<number | null>(null);
+  const stopWatchingPaste = React.useCallback(() => {
+    if (pasteTag.current !== null) iosPaste?.unwatch(pasteTag.current);
+    pasteTag.current = null;
+  }, []);
+
+  React.useLayoutEffect(() => {
+    if (!iosPaste) return;
+    let tag: number | null = null;
+    if (classifyNativePaste && !disabled && !readOnly && root.inputRef.current !== null) {
+      // Render overrides can expose imperative handles with no Fabric host.
+      try { tag = findNodeHandle(root.inputRef.current as unknown as React.Component); } catch {}
+    }
+    if (tag === pasteTag.current) return;
+    stopWatchingPaste();
+    if (tag !== null && iosPaste.watch(tag)) pasteTag.current = tag;
+  });
+  React.useLayoutEffect(() => stopWatchingPaste, [stopWatchingPaste]);
 
   function getSelection() {
     return controlledSelection ?? selection.current;
@@ -234,6 +265,9 @@ export function useNativeNumberFieldInput(
   const inputFormOwner = useNativeForm(inputForm, root.inputRef);
   return {
     attachInput: root.attachInput,
+    takePaste({ target, eventCount }: TextInputChangeEvent["nativeEvent"]) {
+      return target === pasteTag.current && iosPaste?.takePaste(target, eventCount) === true;
+    },
     props,
     onAccessibilityAction,
     getError,

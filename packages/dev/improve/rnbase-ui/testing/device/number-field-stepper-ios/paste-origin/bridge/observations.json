@@ -1,0 +1,1638 @@
+{
+  "base": "4ea0cb049807777649f389bc48b404e672ae028d",
+  "upstream": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "src/number-field/root/NumberFieldRoot.test.tsx",
+    "line": 2686,
+    "title": "<NumberField /> › integration: exotic inputs and IME › pastes %s numerals through the input contract"
+  },
+  "capture": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "trials": [
+      {
+        "case": "old-app",
+        "fromEvent": 2,
+        "steps": [
+          {
+            "action": "paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "۱۲۳"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 4
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 5
+          }
+        ]
+      },
+      {
+        "case": "Persian",
+        "fromEvent": 7,
+        "steps": [
+          {
+            "action": "paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "۱۲۳"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 9
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 10
+          }
+        ]
+      },
+      {
+        "case": "Arabic-Indic",
+        "fromEvent": 11,
+        "steps": [
+          {
+            "action": "paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "١٢٣"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 13
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 14
+          }
+        ]
+      },
+      {
+        "case": "fullwidth",
+        "fromEvent": 15,
+        "steps": [
+          {
+            "action": "paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "１２３"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 17
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 18
+          }
+        ]
+      },
+      {
+        "case": "Han",
+        "fromEvent": 19,
+        "steps": [
+          {
+            "action": "paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "一二三"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 21
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 22
+          }
+        ]
+      },
+      {
+        "case": "limit",
+        "fromEvent": 23,
+        "steps": [
+          {
+            "action": "rejected-limit",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 0"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "0"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 23
+          },
+          {
+            "action": "ordinary-4",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 25
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 26
+          }
+        ]
+      },
+      {
+        "case": "clipped",
+        "fromEvent": 27,
+        "steps": [
+          {
+            "action": "clipped",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 12"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "１２"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 29
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 12"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "12"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 30
+          }
+        ]
+      },
+      {
+        "case": "identical",
+        "fromEvent": 31,
+        "steps": [
+          {
+            "action": "clipboard-4",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 33
+          },
+          {
+            "action": "typed-4-same-clipboard",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 4"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "4"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 36
+          },
+          {
+            "action": "clipboard-fullwidth",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "１２３"
+              },
+              "numeric-b": {
+                "label": "Numeric B 4"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "4"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 39
+          },
+          {
+            "action": "programmatic-insert-same-clipboard",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 123"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "１２３"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 42
+          },
+          {
+            "action": "independent-b-paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 8"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "8"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 44
+          },
+          {
+            "action": "programmatic-value",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 123"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "8"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 45
+          },
+          {
+            "action": "unregistered-stock-paste",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 123"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "123"
+              },
+              "numeric-b": {
+                "label": "Numeric B 8"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "8"
+              },
+              "outside": {
+                "label": "１２３",
+                "value": "１２３"
+              }
+            },
+            "eventCount": 48
+          }
+        ]
+      },
+      {
+        "case": "veto",
+        "fromEvent": 49,
+        "steps": [
+          {
+            "action": "vetoed",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 0"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "１２３"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 51
+          },
+          {
+            "action": "ordinary-4",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 54
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 55
+          }
+        ]
+      },
+      {
+        "case": "consumer-veto",
+        "fromEvent": 56,
+        "steps": [
+          {
+            "action": "vetoed",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 0"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "0"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 57
+          },
+          {
+            "action": "ordinary-4",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 60
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 4"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "4"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 61
+          }
+        ]
+      },
+      {
+        "case": "toggle",
+        "fromEvent": 62,
+        "steps": [
+          {
+            "action": "opted-in",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 7"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "7"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 64
+          },
+          {
+            "action": "opted-out",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 8"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "8"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 66
+          },
+          {
+            "action": "opted-in-again",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 9"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "9"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 68
+          },
+          {
+            "action": "blur",
+            "views": {
+              "numeric-a": {
+                "label": "Numeric A 9"
+              },
+              "number-a": {
+                "label": "Number a",
+                "value": "9"
+              },
+              "numeric-b": {
+                "label": "Numeric B 0"
+              },
+              "number-b": {
+                "label": "Number b",
+                "value": "0"
+              },
+              "outside": {
+                "label": "0",
+                "value": "0"
+              }
+            },
+            "eventCount": 69
+          }
+        ]
+      },
+      {
+        "case": "menu",
+        "fromEvent": 70,
+        "steps": []
+      }
+    ],
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    }
+  },
+  "bundleIdentity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "e0b3b606346f5e30107d2dcbce28e86b0e8108af0a519eacdca649c61e4462a6",
+    "mapSha256": "746ab21887612607aa9e80506ca06182889d79bc7675bb98f2ecef470fbab097",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "module": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "01bc5660ca2453dcc4615004f4105b3324530eb5cd8445625aa8aa7a0c6f04cb",
+        "verifiedRegularFiles": 7597,
+        "metroMatchedNativeModules": 72
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 25
+      }
+    }
+  },
+  "bundleIdentitySource": "unchanged-staging-after-capture",
+  "events": [
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "Persian",
+        "index": 0,
+        "tagA": 26,
+        "tagB": 34
+      }
+    },
+    {
+      "event": "ready",
+      "value": {
+        "fabric": true,
+        "hermes": true,
+        "module": false,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "target": 26,
+        "text": "۱۲۳",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "value": 123,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 26,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "Persian",
+        "index": 0,
+        "tagA": 26,
+        "tagB": 34
+      }
+    },
+    {
+      "event": "ready",
+      "value": {
+        "fabric": true,
+        "hermes": true,
+        "module": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "target": 26,
+        "text": "۱۲۳",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 26,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "Persian",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "Arabic-Indic",
+        "index": 1,
+        "tagA": 70,
+        "tagB": 78
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "Arabic-Indic",
+        "name": "a",
+        "target": 70,
+        "text": "١٢٣",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "Arabic-Indic",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 70,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "Arabic-Indic",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "fullwidth",
+        "index": 2,
+        "tagA": 114,
+        "tagB": 122
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "fullwidth",
+        "name": "a",
+        "target": 114,
+        "text": "１２３",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "fullwidth",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 114,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "fullwidth",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "Han",
+        "index": 3,
+        "tagA": 158,
+        "tagB": 166
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "Han",
+        "name": "a",
+        "target": 158,
+        "text": "一二三",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "Han",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 158,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "Han",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "limit",
+        "index": 4,
+        "tagA": 202,
+        "tagB": 210
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "limit",
+        "name": "a",
+        "target": 202,
+        "text": "4",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "limit",
+        "name": "a",
+        "value": 4,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 202,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "limit",
+        "name": "a",
+        "value": 4,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "clipped",
+        "index": 5,
+        "tagA": 246,
+        "tagB": 254
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "clipped",
+        "name": "a",
+        "target": 246,
+        "text": "１２",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "clipped",
+        "name": "a",
+        "value": 12,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 246,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "clipped",
+        "name": "a",
+        "value": 12,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "identical",
+        "index": 6,
+        "tagA": 290,
+        "tagB": 298
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "target": 290,
+        "text": "4",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "value": 4,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 290,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "value": 4,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "target": 298,
+        "text": "4",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 4,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 298,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 4,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "target": 290,
+        "text": "１２３",
+        "eventCount": 2,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 290,
+        "eventCount": 2
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "identical",
+        "name": "a",
+        "value": 123,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "target": 298,
+        "text": "１２３",
+        "eventCount": 2,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 123,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 298,
+        "eventCount": 2
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "target": 298,
+        "text": "8",
+        "eventCount": 3,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 8,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 298,
+        "eventCount": 3
+      }
+    },
+    {
+      "event": "programmatic",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 123
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 8,
+        "reason": "input-blur",
+        "canceled": false,
+        "target": 298,
+        "eventCount": 3
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "identical",
+        "name": "b",
+        "value": 8,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "identical",
+        "name": "outside",
+        "text": "１２３",
+        "target": 302,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "veto",
+        "index": 7,
+        "tagA": 346,
+        "tagB": 354
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "target": 346,
+        "text": "１２３",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "value": 123,
+        "reason": "input-paste",
+        "canceled": true,
+        "target": 346,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "key",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "key": "4",
+        "target": 346
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "target": 346,
+        "text": "4",
+        "eventCount": 2,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "value": 4,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 346,
+        "eventCount": 2
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "veto",
+        "name": "a",
+        "value": 4,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "consumer-veto",
+        "index": 8,
+        "tagA": 390,
+        "tagB": 398
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "consumer-veto",
+        "name": "a",
+        "target": 390,
+        "text": "１２３",
+        "eventCount": 1,
+        "canceled": true
+      }
+    },
+    {
+      "event": "key",
+      "value": {
+        "scenario": "consumer-veto",
+        "name": "a",
+        "key": "4",
+        "target": 390
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "consumer-veto",
+        "name": "a",
+        "target": 390,
+        "text": "4",
+        "eventCount": 2,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "consumer-veto",
+        "name": "a",
+        "value": 4,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 390,
+        "eventCount": 2
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "consumer-veto",
+        "name": "a",
+        "value": 4,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "toggle",
+        "index": 9,
+        "tagA": 434,
+        "tagB": 442
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "target": 434,
+        "text": "7",
+        "eventCount": 1,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "value": 7,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 434,
+        "eventCount": 1
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "target": 434,
+        "text": "8",
+        "eventCount": 2,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "value": 8,
+        "reason": "input-change",
+        "canceled": false,
+        "target": 434,
+        "eventCount": 2
+      }
+    },
+    {
+      "event": "edit",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "target": 434,
+        "text": "9",
+        "eventCount": 3,
+        "canceled": false
+      }
+    },
+    {
+      "event": "change",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "value": 9,
+        "reason": "input-paste",
+        "canceled": false,
+        "target": 434,
+        "eventCount": 3
+      }
+    },
+    {
+      "event": "commit",
+      "value": {
+        "scenario": "toggle",
+        "name": "a",
+        "value": 9,
+        "reason": "input-blur"
+      }
+    },
+    {
+      "event": "trial",
+      "value": {
+        "scenario": "menu",
+        "index": 10,
+        "tagA": 486,
+        "tagB": 494
+      }
+    }
+  ],
+  "systemRestoration": {
+    "power": "Shutdown",
+    "matchingPreferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "fullKeyboardAccessEntries": {},
+    "restoredDomains": ["com.apple.keyboard.preferences.plist"]
+  },
+  "clipboardItemsRestored": true,
+  "packedLoadSha256": "b91bf8a6c3c9fb46938fe48df334095546547413757536f99f19201ceed19286"
+}

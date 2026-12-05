@@ -1961,6 +1961,10 @@ const nativeContracts = {
     "NumberField native localized input › commits edits in pt-BR accounting currency and cancels the next edit": 1,
     "NumberField native localized input › commits a fullwidth percentage with a Unicode sign": 1,
   },
+  "number-field-ios-paste.native.test.tsx": {
+    "classifies only opted-in edits identified by their own editor tag and event count": 1,
+    "allows a public veto and accepts the next ordinary edit without a paste commit": 1,
+  },
   "android-editability.native.test.tsx": {
     "keeps public Android text fields non-editable when accessibilityState declares them enabled": 1,
   },
@@ -2536,7 +2540,7 @@ const behaviorResiduals = [
     [
       2686,
       "integration: exotic inputs and IME › pastes %s numerals through the input contract",
-      "On mounted Android API 35, each system paste replaces the selected zero, retains its Persian, Arabic-Indic, fullwidth or Han glyphs while focused, and reports 123 once as input-paste. Installed Android Fabric transport remains open. Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. Every iPhone callback reported input-change. After a paste hit maxLength, the next ordinary keystroke also carried the stock iOS paste flag.",
+      "Mounted Android API 35 and the retained iPhone both replay the four clipboard strings over the selected zero, retain the source glyphs while focused, and report 123 once as input-paste. The iPhone route requires classifyNativePaste and the version-matched Fabric module, dynamically loaded for this replay. The retained binary alone reports input-change. Installed Android Fabric and an installed ordinarily linked iOS consumer remain open.",
       ["2686-Persian", "2686-Arabic-Indic", "2686-fullwidth", "2686-Han"],
     ],
     [

@@ -1,0 +1,5 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UITextField *$editor = nil; for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) { if (![scene isKindOfClass:UIWindowScene.class]) continue; NSMutableArray *views = [[(UIWindowScene *)scene windows] mutableCopy]; while (views.count) { UIView *view = views.lastObject; [views removeLastObject]; if ([view isKindOfClass:UITextField.class] && view.isFirstResponder) { $editor = (UITextField *)view; break; } [views addObjectsFromArray:view.subviews]; } if ($editor) break; }
+expression -l objc++ -- UIView *$host = $editor; while ($host && !$host.accessibilityIdentifier.length) $host = $host.superview;
+expression -l objc++ -O -- $host.accessibilityIdentifier

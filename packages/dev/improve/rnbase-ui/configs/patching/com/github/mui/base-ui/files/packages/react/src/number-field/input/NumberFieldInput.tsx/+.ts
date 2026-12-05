@@ -19,7 +19,7 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
     replace(
       "const { render, className, style, ...elementProps } = componentProps;",
-      "const { render, className, style, validateNativeAutofill, ...elementProps } = componentProps;",
+      "const { render, className, style, classifyNativePaste, validateNativeAutofill, ...elementProps } = componentProps;",
     );
     const publicProps = root
       .findAll({ rule: { kind: "interface_declaration" } })
@@ -37,11 +37,16 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
    * @default false
    */
   validateNativeAutofill?: boolean | undefined;
+  /**
+   * Classify native UIKit paste edits on this iOS TextInput when supported by the installed app.
+   * @default false
+   */
+  classifyNativePaste?: boolean | undefined;
 `,
     });
     replace(
       "const pendingCaretRef = React.useRef<number | null>(null);",
-      `const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection);
+      `const nativeInput = useNativeNumberFieldInput(componentProps.form, componentProps.selection, classifyNativePaste);
   const selectionRef = useNativeFormInputSelection(() => inputValue, componentProps);
   type NativeEdit = import('react-native').TextInputChangeEvent['nativeEvent'];
   const clipboardEdit = React.useRef<{ target: number; firstCount: number; change?: NativeEdit } | null>(null);
@@ -56,12 +61,16 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     const edit = clipboardEdit.current;
     clipboardEdit.current = null;
     if (!edit || edit.target !== target || edit.change?.eventCount !== eventCount || disabled || readOnly) return;
-    const text = edit.change.text;
+    applyPaste(edit.change);
+  }
+
+  function applyPaste(change: NativeEdit) {
+    const { text } = change;
     const parsed = parseNumber(text, locale, formatOptionsRef.current);
     if (parsed === null) return;
 
     allowInputSyncRef.current = false;
-    setValue(parsed, createChangeEventDetails(REASONS.inputPaste, edit.change));
+    setValue(parsed, createChangeEventDetails(REASONS.inputPaste, change));
     setInputValue(text);
   }`,
     );
@@ -80,7 +89,8 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
     );
     replace(
       "if (event.nativeEvent.defaultPrevented) { return; }",
-      `const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent);
+      `const pasted = nativeInput.takePaste(event.nativeEvent);
+      const rejectedEdit = nativeInput.consumeRejectedEdit(inputValue, event.nativeEvent);
       const edit = clipboardEdit.current;
       if (edit && edit.target === event.nativeEvent.target && event.nativeEvent.eventCount >= edit.firstCount) {
         if (!event.nativeEvent.defaultPrevented && !isNativeEventPrevented(event)) {
@@ -88,7 +98,12 @@ import { SPACE_SEPARATOR_RE } from '../utils/parse';`,
         }
         return;
       }
-      if (rejectedEdit || event.nativeEvent.defaultPrevented || isNativeEventPrevented(event) || disabled || readOnly) { return; }`,
+      if (event.nativeEvent.defaultPrevented || isNativeEventPrevented(event) || disabled || readOnly) { return; }
+      if (pasted) {
+        applyPaste(event.nativeEvent);
+        return;
+      }
+      if (rejectedEdit) return;`,
     );
     replace(
       "allowedNonNumericKeys.has(ch)",

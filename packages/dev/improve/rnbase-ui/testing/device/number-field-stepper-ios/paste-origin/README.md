@@ -1,5 +1,7 @@
 # NumberField paste origin on iOS
 
+For the later opt-in package route and the clipboard, typing and programmatic controls on the retained app, see the [scoped UIKit bridge replay](bridge/README.md).
+
 The pinned NumberField test selects the value, pastes localized digits and checks the displayed text, numeric value and callback reason. On the iPhone 17e simulator with iOS 27.2 and React Native 0.88.1, the four clipboard strings each produced one value change to 123. The editor kept the source glyphs until blur. Every callback reported `input-change`. The test expects `input-paste`. [Upstream test at line 2686](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/number-field/root/NumberFieldRoot.test.tsx#L2686)
 
 The observer reads the stock field's `textWasPasted` property when Fabric dispatches each change. It matches the reading to the original event by native tag and event count. It neither handles the edit nor reads the pasteboard. The same boolean appeared for a genuine paste and for ordinary typing after a paste that inserted nothing. [Test observer](observer.patch) · [Measurements and archive hashes](observations.json)
