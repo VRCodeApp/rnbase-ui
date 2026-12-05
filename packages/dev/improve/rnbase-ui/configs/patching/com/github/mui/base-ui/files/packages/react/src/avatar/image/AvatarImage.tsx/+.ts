@@ -377,7 +377,12 @@ function NativeAvatarImageHost({
     onLoadingStatusChange: _onLoadingStatusChange,
     ...elementProps
   } = componentProps;
-  const visible = status === "loaded";
+  const { imageLoadingStatus: rootStatus } = useAvatarRootContext();
+  // The stock native host can paint its decoded image before delivering onLoad.
+  // Keep its layout for decoding and reveal it in the commit that removes the fallback.
+  const stockKeepMounted = keepMounted && !render;
+  const maskLoadingImage = stockKeepMounted && !(elementProps as ImageProps).defaultSource;
+  const visible = status === "loaded" && (!maskLoadingImage || rootStatus === "loaded");
   const accessibleImage = visible || decoded;
   const ending = onExit !== undefined;
   const drawable = visible || preview;
@@ -438,9 +443,15 @@ function NativeAvatarImageHost({
     });
   }
 
+  const imageStyle = maskLoadingImage && !visible
+    ? (imageState: AvatarImageState) => [
+        typeof style === "function" ? style(imageState) : style,
+        { opacity: 0 },
+      ]
+    : style;
   return useRenderElement(
     "img",
-    { className, render: renderImage, style: hiddenProbe ? probeStyle : style },
+    { className, render: renderImage, style: hiddenProbe ? probeStyle : imageStyle },
     {
       ref: imageRef,
       state,
@@ -455,7 +466,9 @@ function NativeAvatarImageHost({
         elementProps,
         (props) => ({
           ...props,
-          ...(hiddenProbe || ending ? { "aria-hidden": true } : undefined),
+          ...(hiddenProbe || ending || (stockKeepMounted && !accessibleImage)
+            ? { "aria-hidden": true, accessible: false }
+            : undefined),
           onLoad: guardEvent(props.onLoad),
           onError: guardEvent(props.onError),
         }),

@@ -213,7 +213,8 @@ describe("<Avatar.Image />", () => {
           <Avatar.Root>
             <Avatar.Image
               keepMounted
-              source={imageSource}
+              src={imageSource.uri}
+              style={() => ({ width: 96, height: 96, opacity: 0.75 })}
               testID="image"
               onLoadingStatusChange={onLoadingStatusChange}
             />
@@ -223,25 +224,54 @@ describe("<Avatar.Image />", () => {
       }
       const { rerender } = await render(<Test imageSource={source} />);
       await deliverImageEvent("load");
+      const loaded = screen.getByTestId("image");
+      expect(loaded).toHaveStyle({ width: 96, height: 96, opacity: 0.75 });
       expect(screen.queryByText("JD")).toBeNull();
 
       await rerender(<Test imageSource={missing} />);
-      expect(screen.getByTestId("image", { includeHiddenElements: true })).toHaveProp(
-        "data-loading",
-        "",
-      );
+      const pending = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(pending).not.toBe(loaded);
+      expect(loaded).not.toBeOnTheScreen();
+      expect(pending).toHaveProp("source", missing);
+      expect(pending).toHaveProp("data-loading", "");
+      expect(pending).toHaveStyle({ width: 96, height: 96, opacity: 0 });
+      expect(pending).toHaveProp("accessible", false);
+      expect(screen.queryByTestId("image")).toBeNull();
       expect(screen.getByText("JD")).toBeVisible();
-      await deliverImageEvent("error");
-      expect(screen.getByTestId("image", { includeHiddenElements: true })).toHaveProp(
-        "data-error",
-        "",
-      );
+      await deliverImageEvent("error", missing);
+      expect(screen.getByTestId("image", { includeHiddenElements: true })).toBe(pending);
+      expect(pending).toHaveProp("data-error", "");
+      expect(pending).toHaveStyle({ width: 96, height: 96, opacity: 0 });
+      expect(pending).toHaveProp("accessible", false);
+      expect(pending).not.toHaveProp("data-starting-style");
+      expect(pending).not.toHaveProp("data-ending-style");
+      expect(screen.queryByTestId("image")).toBeNull();
+      expect(screen.getByText("JD")).toBeVisible();
       expect(onLoadingStatusChange.mock.calls.map(([status]) => status)).toEqual([
         "loading",
         "loaded",
         "loading",
         "error",
       ]);
+    });
+
+    it("allows a stock default source to draw while the request is loading", async () => {
+      const defaultSource = { uri: "https://example.test/placeholder.png" };
+      await render(
+        <Avatar.Root>
+          <Avatar.Image
+            keepMounted
+            source={source}
+            defaultSource={defaultSource}
+            style={{ width: 96, height: 96, opacity: 0.75 }}
+            testID="image"
+          />
+        </Avatar.Root>,
+      );
+      const pending = screen.getByTestId("image", { includeHiddenElements: true });
+      expect(pending).toHaveProp("defaultSource", defaultSource);
+      expect(pending).toHaveStyle({ width: 96, height: 96, opacity: 0.75 });
+      expect(pending).toHaveProp("accessible", false);
     });
 
     it("resets the status when a rendered image changes source", async () => {
@@ -651,7 +681,7 @@ describe("<Avatar.Image />", () => {
 });
 
 describe("<Avatar.Fallback />", () => {
-  function ToggleImage() {
+  function ToggleImage({ onFallbackEnding }: { onFallbackEnding?: () => void }) {
     const [showImage, setShowImage] = React.useState(false);
     return (
       <>
@@ -660,7 +690,15 @@ describe("<Avatar.Fallback />", () => {
         </Pressable>
         <Avatar.Root>
           <Avatar.Image source={showImage ? source : undefined} testID="image" />
-          <Avatar.Fallback testID="fallback">AC</Avatar.Fallback>
+          <Avatar.Fallback
+            testID="fallback"
+            style={(state) => {
+              if (state.imageLoadingStatus === "loaded") onFallbackEnding?.();
+              return {};
+            }}
+          >
+            AC
+          </Avatar.Fallback>
         </Avatar.Root>
       </>
     );
@@ -682,7 +720,8 @@ describe("<Avatar.Fallback />", () => {
 
   describe("regression", () => {
     it("keeps only one of image or fallback mounted when switching to image", async () => {
-      await render(<ToggleImage />);
+      const onFallbackEnding = jest.fn();
+      await render(<ToggleImage onFallbackEnding={onFallbackEnding} />);
       expect(screen.queryByTestId("image", { includeHiddenElements: true })).toBeNull();
       expect(screen.getByTestId("fallback")).toBeVisible();
 
@@ -695,6 +734,7 @@ describe("<Avatar.Fallback />", () => {
       expect(screen.getByTestId("image")).toBe(probe);
       expect(probe).toBeVisible();
       expect(screen.queryByTestId("fallback", { includeHiddenElements: true })).toBeNull();
+      expect(onFallbackEnding).not.toHaveBeenCalled();
     });
   });
 
