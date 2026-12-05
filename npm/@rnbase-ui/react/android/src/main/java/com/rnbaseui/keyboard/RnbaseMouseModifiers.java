@@ -6,6 +6,7 @@ import android.view.MotionEvent;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.uimanager.events.BlackHoleEventDispatcher;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
@@ -21,13 +22,14 @@ import java.util.Map;
 public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     implements EventDispatcherListener {
   private static final int MAX_PENDING_CONTACTS = 32;
-  private final ArrayDeque<Press> presses = new ArrayDeque<>();
+  private final ArrayDeque<Press> nonPrimaryPresses = new ArrayDeque<>();
+  private final ArrayDeque<Press> primaryPresses = new ArrayDeque<>();
   private final ArrayDeque<Release> releases = new ArrayDeque<>();
   private final Map<MouseDevice, Long> nonPrimaryDowns = new HashMap<>();
   private EventDispatcher dispatcher;
 
   private record MouseDevice(int surface, int deviceId) {}
-  private record Press(int surface, int target, int pointer, long time) {}
+  private record Press(int surface, int target, int pointer, long time, boolean pointerEvents) {}
 
   private static final class Release {
     final int surface, target, pointer, modifiers;
@@ -66,7 +68,8 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
   @Override public synchronized void invalidate() {
     if (dispatcher != null) dispatcher.removeListener(this);
     dispatcher = null;
-    presses.clear();
+    nonPrimaryPresses.clear();
+    primaryPresses.clear();
     releases.clear();
     nonPrimaryDowns.clear();
     super.invalidate();
@@ -83,15 +86,20 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
       if (touch.getTouchEventType() == TouchEventType.START
           && motion.getActionMasked() == MotionEvent.ACTION_DOWN) {
         int buttons = motion.getButtonState();
-        if (buttons != 0 && (buttons & MotionEvent.BUTTON_PRIMARY) == 0) {
+        boolean primary = (buttons & MotionEvent.BUTTON_PRIMARY) != 0;
+        boolean nonPrimary = buttons != 0 && !primary;
+        if (nonPrimary) {
           nonPrimaryDowns.put(device, motion.getDownTime());
-          // Fabric's compatibility touch drops mouse buttons and can reach JS
-          // before the corresponding pointer event, or without one at all.
-          if (presses.size() == MAX_PENDING_CONTACTS) presses.removeLast();
-          presses.addFirst(new Press(touch.getSurfaceId(), touch.getViewTag(),
-              motion.getPointerId(motion.getActionIndex()), touch.getTimestampMs()));
         } else {
           nonPrimaryDowns.remove(device);
+        }
+        // The compatibility touch lacks the button and arrives before any pointer packet.
+        if (nonPrimary || primary) {
+          var presses = nonPrimary ? nonPrimaryPresses : primaryPresses;
+          if (presses.size() == MAX_PENDING_CONTACTS) presses.removeLast();
+          presses.addFirst(new Press(touch.getSurfaceId(), touch.getViewTag(),
+              motion.getPointerId(motion.getActionIndex()), touch.getTimestampMs(),
+              ReactFeatureFlags.dispatchPointerEvents));
         }
         return;
       }
@@ -112,13 +120,26 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
   @ReactMethod(isBlockingSynchronousMethod = true)
   public synchronized boolean isNonPrimaryPress(
       double surface, double target, double pointer, double time) {
+    return findPress(nonPrimaryPresses, surface, target, pointer, time) != null;
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized double getPrimaryPressRoute(
+      double surface, double target, double pointer, double time) {
+    Press press = findPress(primaryPresses, surface, target, pointer, time);
+    if (press == null) return 0;
+    return press.pointerEvents() ? 2 : 1;
+  }
+
+  private static Press findPress(ArrayDeque<Press> presses, double surface, double target,
+      double pointer, double time) {
     for (Press press : presses) {
       if (press.time() == time && press.surface() == surface
           && press.target() == target && press.pointer() == pointer) {
-        return true;
+        return press;
       }
     }
-    return false;
+    return null;
   }
 
   @ReactMethod(isBlockingSynchronousMethod = true)

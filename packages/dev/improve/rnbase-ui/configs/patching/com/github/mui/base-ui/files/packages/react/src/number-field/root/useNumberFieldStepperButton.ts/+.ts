@@ -10,11 +10,14 @@ export default definePatch({
 
 import { useTimeout } from "@base-ui/utils/useTimeout";
 
+import { Platform } from "react-native";
 import type { GestureResponderEvent, PointerEvent as NativePointerEvent } from "react-native";`,
       );
       module.before(
         "import from ../../internals/useRenderElement",
         `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+
+import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../internals/nativeMouseModifiers.native";
 
 import { REASONS } from "../../internals/reasons";
 
@@ -93,12 +96,14 @@ const reason = isIncrement ? REASONS.incrementPress : REASONS.decrementPress;
 const step = useNativeNumberFieldStep(true);
 
 const timer = useTimeout();
+const mouse = Platform.OS === "android" ? getNativeMouseModifiers() : null;
 
 const [pressed, setPressed] = React.useState(false);
 
 const press = React.useRef<{
     event: GestureResponderEvent["nativeEvent"] | NativePointerEvent["nativeEvent"];
     pointerId?: number;
+    responderMouse?: boolean;
     changed: boolean;
     moves: number;
     paused?: boolean;
@@ -124,7 +129,7 @@ const finish = useStableCallback((event?: Event, mouseReleased = false) => {
 const repeat: (delay?: number) => void = useStableCallback((delay = REPEAT_INTERVAL) => {
     const hold = press.current;
     if (hold == null || hold.paused || disabled || readOnly) return;
-    if (hold.pointerId === undefined) skipPress.current = true;
+    if (hold.pointerId === undefined && !hold.responderMouse) skipPress.current = true;
     const changed = step(
       hold.event as unknown as Event,
       reason,
@@ -162,6 +167,13 @@ function finishPointer(event: NativePointerEvent, released = true) {
   }
 
 function finishPointerFromResponder(event: GestureResponderEvent, released = false) {
+    const hold = press.current;
+    if (hold?.responderMouse && "identifier" in hold.event &&
+        hold.event.identifier === event.nativeEvent.identifier) {
+      canceledContact.current = hold.event.identifier;
+      finish(event.nativeEvent as unknown as Event, released);
+      return;
+    }
     if (canceledContact.current !== undefined && event.nativeEvent.identifier === canceledContact.current) {
       ignoredPointer.current = undefined;
       if (press.current?.pointerId !== undefined) finish(event.nativeEvent as unknown as Event, released);
@@ -188,7 +200,7 @@ const { getButtonProps, buttonRef } = useButton({
     onPointerDown(event: NativePointerEvent) {
       const pointer = event.nativeEvent;
       const hold = press.current;
-      if (pointer.pointerType !== "mouse" || hold?.pointerId !== undefined || hold?.changed) return;
+      if (pointer.pointerType !== "mouse" || hold?.pointerId !== undefined || hold?.responderMouse || hold?.changed) return;
 
       // A mouse can emit a responder grant before pointerdown for the same contact.
       // Transfer that pending press to the pointer path before the touch timer runs.
@@ -247,17 +259,29 @@ const { getButtonProps, buttonRef } = useButton({
       if (press.current) return;
       if (disabled || readOnly || isNativeEventPrevented(event)) return;
       skipPress.current = false;
+      const mouseRoute = getNativePrimaryPressRoute(mouse, event);
+      if (mouseRoute === "pointer") {
+        // The following pointer down owns this gesture, including a consumer veto.
+        canceledContact.current = event.nativeEvent.identifier;
+        return;
+      }
       canceledContact.current = undefined;
-      const hold = { event: event.nativeEvent, changed: false, moves: 0 };
+      const responderMouse = mouseRoute === "responder";
+      const hold = { event: event.nativeEvent, changed: false, moves: 0, responderMouse };
       press.current = hold;
       setPressed(true);
+      if (responderMouse) {
+        root.focusInput();
+        repeat(HOLD_DELAY + REPEAT_INTERVAL);
+        return;
+      }
       timer.start(TOUCH_DELAY, () => {
         if (hold.moves < MAX_SETTLE_MOVES) repeat(HOLD_DELAY + REPEAT_INTERVAL);
       });
     },
     onPressMove(event: GestureResponderEvent) {
       const hold = press.current;
-      if (!hold || !("identifier" in hold.event)) return;
+      if (!hold || hold.responderMouse || !("identifier" in hold.event)) return;
       if ((event.nativeEvent.touches?.length ?? 1) > 1) {
         timer.clear();
         skipPress.current = true;
@@ -274,6 +298,12 @@ const { getButtonProps, buttonRef } = useButton({
     },
     onPressOut(event: GestureResponderEvent) {
       const hold = press.current;
+      if (hold?.responderMouse) {
+        // Pressability can notify before the raw touch end or cancel. Let that phase
+        // distinguish release from cancellation, including when the first step was vetoed.
+        if (event.nativeEvent.touches?.length) finishPointerFromResponder(event);
+        return;
+      }
       if (hold?.pointerId !== undefined || ignoredPointer.current !== undefined) {
         if (hold?.changed && event.nativeEvent.touches?.length === 0) finishPointerFromResponder(event);
         return;
@@ -284,7 +314,7 @@ const { getButtonProps, buttonRef } = useButton({
     },
     onClick(event: GestureResponderEvent) {
       // A mouse pointer or canceled gesture can also end with a Pressability activation.
-      if (press.current?.pointerId !== undefined || ignoredPointer.current !== undefined) return;
+      if (press.current?.pointerId !== undefined || press.current?.responderMouse || ignoredPointer.current !== undefined) return;
       if (
         canceledContact.current !== undefined &&
         canceledContact.current === event.nativeEvent.identifier

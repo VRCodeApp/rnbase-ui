@@ -109,6 +109,11 @@ test {
         systemProperty 'rnbase.sliderPointerEvents', providers.gradleProperty('sliderPointerEvents').getOrElse('false')
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('numberFieldIncrementExchange').isPresent()) {
+        systemProperty 'rnbase.numberFieldIncrementExchange', file(providers.gradleProperty('numberFieldIncrementExchange').get()).absolutePath
+        systemProperty 'rnbase.numberFieldIncrementPointerEvents', providers.gradleProperty('numberFieldIncrementPointerEvents').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('toastSwipeExchange').isPresent()) {
         systemProperty 'rnbase.toastSwipeExchange', file(providers.gradleProperty('toastSwipeExchange').get()).absolutePath
         systemProperty 'rnbase.toastSwipePointerEvents', providers.gradleProperty('toastSwipePointerEvents').getOrElse('false')

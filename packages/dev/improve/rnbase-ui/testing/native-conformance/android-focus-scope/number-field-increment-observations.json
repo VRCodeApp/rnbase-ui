@@ -1,0 +1,1639 @@
+{
+  "base": "5c8a547df56a5c644d084b9d6041553bb21c95f1",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "androidApi": 35,
+  "reactNative": "0.88.1",
+  "archivesSha256": {
+    "base": {
+      "react": "bd3897870dc59093d7df26d56189eb621738c53d26b4829fae9a8bd354145c14",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "react": "7b8659e873546058cd0248d8be535c2af21b9ba6e39044414e36baebd59268d3",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "archiveDelta": {
+    "react": [
+      "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseMouseModifiers.java",
+      "package/dist/internals/nativeMouseModifiers.native.ts",
+      "package/dist/native/internals/nativeMouseModifiers.native.js",
+      "package/dist/native/number-field/root/useNumberFieldStepperButton.native.js",
+      "package/dist/number-field/root/useNumberFieldStepperButton.native.ts",
+      "package/dist/types/native/internals/nativeMouseModifiers.native.d.ts"
+    ],
+    "utils": []
+  },
+  "upstreamBindings": [
+    {
+      "file": "src/number-field/increment/NumberFieldIncrement.test.tsx",
+      "line": 34,
+      "title": "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
+      "status": "dedicated-partial",
+      "parameterRows": 1,
+      "nativeFile": "number-field-hold.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<NumberField.Increment /> press and hold stops the hold on release when an ancestor stops pointerup propagation",
+          "status": "passed"
+        }
+      ],
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "number-field-increment-window.native.test.tsx",
+        "receipt": "android-focus-scope/number-field-increment-observations.json",
+        "scenes": ["default/34-release", "pointer/34-release"]
+      }
+    },
+    {
+      "file": "src/number-field/root/useNumberFieldStepperButton.test.tsx",
+      "line": 420,
+      "title": "useNumberFieldStepperButton › <$name /> › press and hold › steps continuously when holding pointerdown",
+      "status": "dedicated",
+      "parameterRows": 2,
+      "nativeFile": "number-field-pointer-hold.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Increment /> press and hold steps continuously when holding pointerdown",
+          "status": "passed"
+        },
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Decrement /> press and hold steps continuously when holding pointerdown",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "src/number-field/root/useNumberFieldStepperButton.test.tsx",
+      "line": 438,
+      "title": "useNumberFieldStepperButton › <$name /> › press and hold › does not step twice with pointerdown and click",
+      "status": "dedicated-partial",
+      "parameterRows": 2,
+      "nativeFile": "number-field-pointer-hold.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Increment /> press and hold does not step twice with pointerdown and click",
+          "status": "passed"
+        },
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Decrement /> press and hold does not step twice with pointerdown and click",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "file": "src/number-field/root/useNumberFieldStepperButton.test.tsx",
+      "line": 606,
+      "title": "useNumberFieldStepperButton › <$name /> › press and hold › cancels an active mouse press-and-hold interaction when disabled",
+      "status": "dedicated",
+      "parameterRows": 2,
+      "nativeFile": "number-field-hold.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Increment /> press and hold cancels an active mouse press-and-hold interaction when disabled",
+          "status": "passed"
+        },
+        {
+          "fullName": "useNumberFieldStepperButton <NumberField.Decrement /> press and hold cancels an active mouse press-and-hold interaction when disabled",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "mounted": {
+    "base": {
+      "default": {
+        "passed": 1,
+        "failed": 4,
+        "scenes": {
+          "34-release": {
+            "status": "failed",
+            "traceSha256": "febf2fb8abdef8723b8b1c6a54c5790efd04fa34da70fa21ed1809ddd47f07aa",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "0"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "pointer": {
+        "passed": 5,
+        "failed": 1,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "5f8c461674f51a12258d6a7d71deae4c0d07b88409743e539239945e33a50f31",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerDown",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerUp",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerLeave",
+                    "target": 2
+                  },
+                  {
+                    "type": "topClick",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "1"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "button-down",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "button-up",
+                  "target": 2
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 2
+                }
+              ]
+            }
+          },
+          "pointer-veto": {
+            "status": "failed",
+            "traceSha256": "6e8e8387aeb0488c1de5085ec3babff38dfe571f5235f3036133618cedd1a474",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "timedValues": [
+              [400, "1"],
+              [460, "1"],
+              [520, "2"],
+              [580, "3"],
+              [1100, "3"]
+            ],
+            "finalState": {
+              "value": "3",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"]
+              ],
+              "commits": [[3, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "touch-start",
+                  "target": 62
+                },
+                {
+                  "phase": "button-down",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 62
+                },
+                {
+                  "phase": "button-up",
+                  "target": 62
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 62
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "candidate": {
+      "default": {
+        "passed": 5,
+        "failed": 0,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "c534f0054255f75864355a51af97ccca4588e8671e9d63afca24e7a91781ec5d",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2,
+                    "primaryPressRoute": 1
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "1"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                }
+              ]
+            }
+          },
+          "held": {
+            "status": "passed",
+            "traceSha256": "96a7c149da3e3df9f0fad06e3853d4336ff34260ff3de91b9430b6f05ad3cf6c",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "1"],
+              [460, "2"],
+              [520, "3"],
+              [580, "4"],
+              [1100, "4"],
+              [1560, "6"],
+              [2020, "6"]
+            ],
+            "finalState": {
+              "value": "6",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"],
+                [4, "increment-press"],
+                [5, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "commits": [
+                [4, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 14
+                },
+                {
+                  "phase": "press-out",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 14
+                },
+                {
+                  "phase": "press-in",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 14
+                },
+                {
+                  "phase": "press-out",
+                  "target": 14
+                }
+              ]
+            }
+          },
+          "cancel": {
+            "status": "passed",
+            "traceSha256": "5e5721a80f4ae3bbb466bca309dc237d0886748fc7556d1479126935ef032020",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "1"],
+              [460, "2"],
+              [520, "3"],
+              [580, "4"],
+              [1100, "4"],
+              [1560, "6"],
+              [2020, "6"]
+            ],
+            "finalState": {
+              "value": "6",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"],
+                [4, "increment-press"],
+                [5, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "commits": [
+                [4, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-cancel",
+                  "target": 26
+                },
+                {
+                  "phase": "press-out",
+                  "target": 26
+                },
+                {
+                  "phase": "press-in",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 26
+                },
+                {
+                  "phase": "press-out",
+                  "target": 26
+                }
+              ]
+            }
+          },
+          "value-veto": {
+            "status": "passed",
+            "traceSha256": "7edc5d021d47b846d5c7b85796e5bdd09190c34b4f21dbc3aed6c63829fafbd7",
+            "initialDisplay": "0",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "0"],
+              [460, "0"],
+              [520, "0"],
+              [580, "0"],
+              [1100, "0"],
+              [1560, "2"],
+              [2020, "2"]
+            ],
+            "finalState": {
+              "value": "2",
+              "changes": [
+                [1, "increment-press"],
+                [1, "increment-press"],
+                [2, "increment-press"]
+              ],
+              "commits": [
+                [0, "increment-press"],
+                [2, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 38
+                },
+                {
+                  "phase": "press-out",
+                  "target": 38
+                },
+                {
+                  "phase": "press-in",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 38
+                },
+                {
+                  "phase": "press-out",
+                  "target": 38
+                }
+              ]
+            }
+          },
+          "finger": {
+            "status": "passed",
+            "traceSha256": "973490c4967e8ea9826cd48e7d6ee384efd0e2f36d4daf443af35d7a279ad8ed",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "timedValues": [
+              [20, "0"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 50
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 50
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 50
+                },
+                {
+                  "phase": "press-out",
+                  "target": 50
+                }
+              ]
+            }
+          }
+        }
+      },
+      "pointer": {
+        "passed": 6,
+        "failed": 0,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "98a76feed42cc7a4b1d84496e10440bbb813a06b0982bbb171be1b7b1465aff1",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2,
+                    "primaryPressRoute": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerDown",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerUp",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerLeave",
+                    "target": 2
+                  },
+                  {
+                    "type": "topClick",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "1"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "button-down",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "button-up",
+                  "target": 2
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                }
+              ]
+            }
+          },
+          "held": {
+            "status": "passed",
+            "traceSha256": "48db256f6a00f55a7106579260f01edbb70badbf5d6790686aee5412aa131560",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "1"],
+              [460, "2"],
+              [520, "3"],
+              [580, "4"],
+              [1100, "4"],
+              [1560, "6"],
+              [2020, "6"]
+            ],
+            "finalState": {
+              "value": "6",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"],
+                [4, "increment-press"],
+                [5, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "commits": [
+                [4, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 14
+                },
+                {
+                  "phase": "button-down",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 14
+                },
+                {
+                  "phase": "button-up",
+                  "target": 14
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 14
+                },
+                {
+                  "phase": "press-out",
+                  "target": 14
+                },
+                {
+                  "phase": "press-in",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 14
+                },
+                {
+                  "phase": "button-down",
+                  "target": 14
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 14
+                },
+                {
+                  "phase": "button-up",
+                  "target": 14
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 14
+                },
+                {
+                  "phase": "press-out",
+                  "target": 14
+                }
+              ]
+            }
+          },
+          "cancel": {
+            "status": "passed",
+            "traceSha256": "216da9d0342356378b9be2d36cf8ec2a340e5d626b9a51247c41b948bd8b1145",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "1"],
+              [460, "2"],
+              [520, "3"],
+              [580, "4"],
+              [1100, "4"],
+              [1560, "6"],
+              [2020, "6"]
+            ],
+            "finalState": {
+              "value": "6",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"],
+                [4, "increment-press"],
+                [5, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "commits": [
+                [4, "increment-press"],
+                [6, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 26
+                },
+                {
+                  "phase": "button-down",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-cancel",
+                  "target": 26
+                },
+                {
+                  "phase": "press-out",
+                  "target": 26
+                },
+                {
+                  "phase": "press-in",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 26
+                },
+                {
+                  "phase": "button-down",
+                  "target": 26
+                },
+                {
+                  "phase": "press-out",
+                  "target": 26
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 26
+                },
+                {
+                  "phase": "button-up",
+                  "target": 26
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 26
+                }
+              ]
+            }
+          },
+          "value-veto": {
+            "status": "passed",
+            "traceSha256": "78508a605335c00e9b6d3d1d86185e3e6e6b24a0f5311b380d2e9ee8dd192038",
+            "initialDisplay": "0",
+            "initialChanges": [[1, "increment-press"]],
+            "timedValues": [
+              [400, "0"],
+              [460, "0"],
+              [520, "0"],
+              [580, "0"],
+              [1100, "0"],
+              [1560, "2"],
+              [2020, "2"]
+            ],
+            "finalState": {
+              "value": "2",
+              "changes": [
+                [1, "increment-press"],
+                [1, "increment-press"],
+                [2, "increment-press"]
+              ],
+              "commits": [
+                [0, "increment-press"],
+                [2, "increment-press"]
+              ],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 38
+                },
+                {
+                  "phase": "button-down",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 38
+                },
+                {
+                  "phase": "button-up",
+                  "target": 38
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 38
+                },
+                {
+                  "phase": "press-out",
+                  "target": 38
+                },
+                {
+                  "phase": "press-in",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 38
+                },
+                {
+                  "phase": "button-down",
+                  "target": 38
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 38
+                },
+                {
+                  "phase": "button-up",
+                  "target": 38
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 38
+                },
+                {
+                  "phase": "press-out",
+                  "target": 38
+                }
+              ]
+            }
+          },
+          "finger": {
+            "status": "passed",
+            "traceSha256": "5e8a93a00c1739a67f21956f41c7431823fa805c24195288774949511662a09c",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "timedValues": [
+              [20, "0"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 50
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 50
+                },
+                {
+                  "phase": "button-down",
+                  "target": 50
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 50
+                },
+                {
+                  "phase": "button-up",
+                  "target": 50
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 50
+                },
+                {
+                  "phase": "press-out",
+                  "target": 50
+                }
+              ]
+            }
+          },
+          "pointer-veto": {
+            "status": "passed",
+            "traceSha256": "1de7759608b7e4be71200f8877a9af0d27362204555ec768296bb21aabb81803",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "timedValues": [
+              [400, "0"],
+              [460, "0"],
+              [520, "0"],
+              [580, "0"],
+              [1100, "0"],
+              [1560, "2"],
+              [2020, "2"]
+            ],
+            "finalState": {
+              "value": "2",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"]
+              ],
+              "commits": [[2, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 62
+                },
+                {
+                  "phase": "button-down",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 62
+                },
+                {
+                  "phase": "button-up",
+                  "target": 62
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 62
+                },
+                {
+                  "phase": "press-out",
+                  "target": 62
+                },
+                {
+                  "phase": "press-in",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 62
+                },
+                {
+                  "phase": "button-down",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 62
+                },
+                {
+                  "phase": "button-up",
+                  "target": 62
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 62
+                },
+                {
+                  "phase": "press-out",
+                  "target": 62
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "legacy": {
+      "default": {
+        "passed": 2,
+        "failed": 0,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "d2344bbfb54503c33a755b2da3df43694b8656856184fc6eddd797078497f595",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "0"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "pointer": {
+        "passed": 2,
+        "failed": 0,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "40343abae662edb7a3e26b568d39413cc29f0c7ba83acfdcbddce87be13ff2dd",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerDown",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerUp",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerLeave",
+                    "target": 2
+                  },
+                  {
+                    "type": "topClick",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "1"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "button-down",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "button-up",
+                  "target": 2
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "rollback": {
+      "default": {
+        "passed": 1,
+        "failed": 4,
+        "scenes": {
+          "34-release": {
+            "status": "failed",
+            "traceSha256": "aee147f3e5bc7211dbdca0c6d3db821101b74b2e0fe42084a4bf1e415c9320f5",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2,
+                    "primaryPressRoute": 1
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "0"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                }
+              ]
+            }
+          }
+        }
+      },
+      "pointer": {
+        "passed": 5,
+        "failed": 1,
+        "scenes": {
+          "34-release": {
+            "status": "passed",
+            "traceSha256": "af16afc14f61d7a03d0baead2f936d0555e2280636004a81104d751c3d36a8e1",
+            "initialDisplay": "1",
+            "initialChanges": [[1, "increment-press"]],
+            "firstNativePhases": [
+              {
+                "action": "down",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 0,
+                  "buttons": 1,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 106
+                },
+                "events": [
+                  {
+                    "type": "topTouchStart",
+                    "target": 2,
+                    "primaryPressRoute": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerEnter",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerDown",
+                    "target": 2
+                  }
+                ]
+              },
+              {
+                "action": "up",
+                "hit": 2,
+                "hitPath": [2, 6, 8, 10],
+                "input": {
+                  "point": [44, 85],
+                  "action": 1,
+                  "buttons": 0,
+                  "source": 8194,
+                  "tool": 3,
+                  "downTime": 106,
+                  "eventTime": 126
+                },
+                "events": [
+                  {
+                    "type": "topTouchEnd",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerUp",
+                    "target": 2
+                  },
+                  {
+                    "type": "topPointerLeave",
+                    "target": 2
+                  },
+                  {
+                    "type": "topClick",
+                    "target": 2
+                  }
+                ]
+              }
+            ],
+            "timedValues": [
+              [20, "1"],
+              [420, "1"],
+              [480, "1"],
+              [540, "1"]
+            ],
+            "finalState": {
+              "value": "1",
+              "changes": [[1, "increment-press"]],
+              "commits": [[1, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 2
+                },
+                {
+                  "phase": "button-down",
+                  "target": 2
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 2
+                },
+                {
+                  "phase": "button-up",
+                  "target": 2
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 2
+                },
+                {
+                  "phase": "press-out",
+                  "target": 2
+                }
+              ]
+            }
+          },
+          "pointer-veto": {
+            "status": "failed",
+            "traceSha256": "b2f3cc2a3a05dec1af18862d2a5b9d801dd02b1b1e17345b9e31ff68dbea55d6",
+            "initialDisplay": "0",
+            "initialChanges": [],
+            "timedValues": [
+              [400, "1"],
+              [460, "1"],
+              [520, "2"],
+              [580, "3"],
+              [1100, "3"]
+            ],
+            "finalState": {
+              "value": "3",
+              "changes": [
+                [1, "increment-press"],
+                [2, "increment-press"],
+                [3, "increment-press"]
+              ],
+              "commits": [[3, "increment-press"]],
+              "calls": [
+                {
+                  "phase": "press-in",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-start",
+                  "target": 62
+                },
+                {
+                  "phase": "button-down",
+                  "target": 62
+                },
+                {
+                  "phase": "touch-end",
+                  "target": 62
+                },
+                {
+                  "phase": "button-up",
+                  "target": 62
+                },
+                {
+                  "phase": "ancestor-up",
+                  "target": 62
+                },
+                {
+                  "phase": "press-out",
+                  "target": 62
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneMemberControl": {
+    "member": "node_modules/@rnbase-ui/react/dist/native/number-field/root/useNumberFieldStepperButton.native.js",
+    "beforeSha256": "4c4bb02eb5be9a6e45f88cdea69b6ca2072d3a5536a73e5d81cb266439ff6d81",
+    "afterSha256": "6fd635510cf3c1057c7f8fbb4f6effef775be6a8108be081cc0f9b5047f69d2d",
+    "original": "const mouseRoute = getNativePrimaryPressRoute(mouse, event);",
+    "changed": "const mouseRoute = undefined;"
+  },
+  "neighbors": {
+    "ordinary": 68,
+    "mounted": {
+      "slider-buttons-default": 6,
+      "slider-buttons-pointer": 6,
+      "toast-swipe-default": 5,
+      "toast-swipe-pointer": 6
+    }
+  },
+  "scopedInventory": {
+    "passed": 74,
+    "failed": 0,
+    "pending": 0,
+    "mappedRuns": 53,
+    "nativeContractRuns": 21,
+    "testInfrastructureRuns": 0,
+    "mappingMismatches": 0,
+    "duplicateMappings": 0,
+    "unmatchedTests": []
+  },
+  "scope": "Stock API 35 ViewRoot and Fabric renderer exchange. Pointer-disabled mode lacks pointer-up and mouseup callbacks and the old linked module lacks the exact primary route lookup. Browser compatibility ordering and installed input remain open."
+}

@@ -53,6 +53,9 @@ module.exports = {
     ...(process.env.RNBASE_NUMBER_FIELD_SCRUB_SCROLL_EXCHANGE
       ? []
       : ["/number-field-scrub-scroll-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_NUMBER_FIELD_INCREMENT_EXCHANGE
+      ? []
+      : ["/number-field-increment-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_COMBOBOX_DIALOG_EXCHANGE
       ? []
       : ["/combobox-dialog-pattern-window\\.native\\.test\\.tsx$"]),

@@ -1875,6 +1875,12 @@ const nativeContracts = {
     "Android NumberField scrub and scroll with pointer dispatch %s › 83 keeps a quick second finger lift from resuming or committing the original scrub": 2,
     "Android NumberField scrub and scroll with pointer dispatch %s › 75 clears a canceled scrub without committing and restores scrolling": 2,
   },
+  "number-field-increment-window.native.test.tsx": Object.fromEntries(
+    ["34-release", "held", "cancel", "value-veto", "finger", "pointer-veto"].map((scene) => [
+      `Android NumberField Increment window › ${scene}`,
+      1,
+    ]),
+  ),
   "checkbox-submit-event.native.test.tsx": {
     "native submitter click event › ordinary press › keeps the activation separate from the key phase (%s)": 3,
     "native submitter click event › direct Enter › keeps the activation separate from the key phase (%s)": 3,
@@ -2437,11 +2443,6 @@ const behaviorResiduals = [
   ...[
     [
       "increment/NumberFieldIncrement.test.tsx",
-      "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
-      "Checks responder release when the ancestor handles pointerup. Physical pointer propagation remains unverified.",
-    ],
-    [
-      "increment/NumberFieldIncrement.test.tsx",
       "<NumberField.Increment /> › places the caret at the end of the input when a mouse press focuses it",
       "The Android API 35 window replay moves focus from another View to the stock editor and puts the caret at the end before mouse release, including when a step adds a digit. Installed Fabric and physical mouse delivery remain unverified.",
     ],
@@ -2456,6 +2457,21 @@ const behaviorResiduals = [
       "The Android API 35 window replay focuses the stock editor and honors the selection made by the consumer's onFocus before mouse release. Without that callback the caret stays at the end. Installed Fabric and physical mouse delivery remain unverified.",
     ],
   ].map(([path, title, remaining]) => ({ file: "src/number-field/" + path, title, remaining })),
+  {
+    file: "src/number-field/increment/NumberFieldIncrement.test.tsx",
+    line: 34,
+    title:
+      "<NumberField.Increment /> › press and hold › stops the hold on release when an ancestor stops pointerup propagation",
+    remaining:
+      "In both Android API 35 pointer modes the stock primary down changes 0 to 1 and the same View's release commits 1 once. No repeat runs after release. With pointers enabled the button and stopping ancestor see pointer-up while the outer View does not. Stock mode has only the responder phases. Literal browser mouseup ordering and installed delivery remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-increment-window.native.test.tsx",
+      receipt: "android-focus-scope/number-field-increment-observations.json",
+      scenes: ["default/34-release", "pointer/34-release"],
+    },
+  },
   ...[
     [
       "prop: readOnly › keeps focus state in sync on a readOnly field",

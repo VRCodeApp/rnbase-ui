@@ -61,6 +61,11 @@ public class ContextMenuReleaseTest {
     exchange("rnbase.toastSwipeExchange", Boolean.getBoolean("rnbase.toastSwipePointerEvents"), true);
   }
 
+  @Test public void dispatchesNumberFieldIncrementThroughTheActivityWindow() throws Exception {
+    exchange("rnbase.numberFieldIncrementExchange",
+        Boolean.getBoolean("rnbase.numberFieldIncrementPointerEvents"), true);
+  }
+
   private static void exchange(String property, boolean pointers, boolean observeMouse) throws Exception {
     String path = System.getProperty(property);
     Assume.assumeNotNull(path);
@@ -73,7 +78,10 @@ public class ContextMenuReleaseTest {
     boolean previous = ReactFeatureFlags.dispatchPointerEvents;
     ReactFeatureFlags.dispatchPointerEvents = pointers;
     try {
-      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), observeMouse);
+      for (int i = 0; i < ids.length(); i++) {
+        replay(directory, ids.getString(i), observeMouse,
+            property.equals("rnbase.numberFieldIncrementExchange"));
+      }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = previous;
     }
@@ -88,7 +96,8 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  private static void replay(Path directory, String id, boolean observeMouse) throws Exception {
+  private static void replay(Path directory, String id, boolean observeMouse, boolean increment)
+      throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -104,7 +113,7 @@ public class ContextMenuReleaseTest {
       var mouse = observeMouse ? new RnbaseMouseModifiers(react) : null;
       if (mouse != null) mouse.initialize();
       try {
-        replayPackets(directory, id, context, root, window, mouse, id.startsWith("slider-"));
+        replayPackets(directory, id, context, root, window, mouse, id.startsWith("slider-"), increment);
       } finally {
         if (mouse != null) mouse.invalidate();
       }
@@ -113,16 +122,10 @@ public class ContextMenuReleaseTest {
 
   private static void replayPackets(
       Path directory, String id, ThemedReactContext context,
-      ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider) throws Exception {
-    Method pressProbe = null;
-    if (mouse != null) {
-      try {
-        pressProbe = RnbaseMouseModifiers.class.getMethod("isNonPrimaryPress",
-            double.class, double.class, double.class, double.class);
-      } catch (NoSuchMethodException ignored) {
-        // The matching baseline and older linked module lack the start lookup.
-      }
-    }
+      ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider, boolean increment)
+      throws Exception {
+    Method pressProbe = mouse == null ? null : mousePressProbe("isNonPrimaryPress");
+    Method primaryPressProbe = increment ? mousePressProbe("getPrimaryPressRoute") : null;
     var projection = new PopupListScrollTest.Projection(context, root, true) {
       @Override void layout(View view, int left, int top, int width, int height) throws Exception {
         JSONObject props = previous.get(view.getId());
@@ -239,14 +242,29 @@ public class ContextMenuReleaseTest {
       }
       if (mouse != null) {
         recordReleaseOwnership(result, mouse);
-        if (pressProbe != null && (slider || request.has("observe"))) recordPressOwnership(result, mouse, pressProbe);
+        if (pressProbe != null && (slider || request.has("observe"))) {
+          recordPressOwnership(result, mouse, pressProbe, "nonPrimaryPress", false);
+        }
+        if (primaryPressProbe != null) {
+          recordPressOwnership(result, mouse, primaryPressProbe, "primaryPressRoute", 0.0);
+        }
       }
       ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
     }
   }
 
+  private static Method mousePressProbe(String method) {
+    try {
+      return RnbaseMouseModifiers.class.getMethod(method,
+          double.class, double.class, double.class, double.class);
+    } catch (NoSuchMethodException ignored) {
+      // Older linked modules can lack either start lookup.
+      return null;
+    }
+  }
+
   private static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
-      Method probe) throws Exception {
+      Method probe, String field, Object noPress) throws Exception {
     JSONArray events = result.getJSONArray("events");
     for (int i = 0; i < events.length(); i++) {
       var event = events.getJSONObject(i);
@@ -256,11 +274,11 @@ public class ContextMenuReleaseTest {
       double target = data.getInt("target");
       double pointer = data.getInt("identifier");
       double time = data.getLong("timestamp");
-      event.put("nonPrimaryPress", probe.invoke(mouse, surface, target, pointer, time));
-      assertEquals(false, probe.invoke(mouse, surface + 1, target, pointer, time));
-      assertEquals(false, probe.invoke(mouse, surface, target + 1, pointer, time));
-      assertEquals(false, probe.invoke(mouse, surface, target, pointer + 1, time));
-      assertEquals(false, probe.invoke(mouse, surface, target, pointer, time + 1));
+      event.put(field, probe.invoke(mouse, surface, target, pointer, time));
+      assertEquals(noPress, probe.invoke(mouse, surface + 1, target, pointer, time));
+      assertEquals(noPress, probe.invoke(mouse, surface, target + 1, pointer, time));
+      assertEquals(noPress, probe.invoke(mouse, surface, target, pointer + 1, time));
+      assertEquals(noPress, probe.invoke(mouse, surface, target, pointer, time + 1));
     }
   }
 
