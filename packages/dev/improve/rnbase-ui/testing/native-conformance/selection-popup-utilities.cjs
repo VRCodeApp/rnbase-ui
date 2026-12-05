@@ -569,12 +569,6 @@ const behaviorResiduals = [
     remaining:
       "The packed public Menu and Popover renderer cases exercise pointer opening, focus events, and the same popup host retained by the animation-completion path. Android JVM key dispatch on stock React hosts checks the following control holds actual focus during exit and after removal. The renderer supplies the resulting native focus event. Browser focus guards and CSS animation, installed Android Fabric delivery, iOS hardware traversal, and platform animation integration remain unverified.",
   },
-  {
-    file: `src/${pathPrefix}${delayGroupPath}`,
-    title: "FloatingDelayGroup › does not re-render unrelated consumers",
-    remaining:
-      "Checks the same handoff and the unchanged unrelated consumer with native commit counts of 12, 8, and 3. The pinned browser positioning fixture records 11, 7, and 3.",
-  },
   ...registryHostCases.map((title) => ({
     file: `src/${pathPrefix}${registryPath}`,
     title,

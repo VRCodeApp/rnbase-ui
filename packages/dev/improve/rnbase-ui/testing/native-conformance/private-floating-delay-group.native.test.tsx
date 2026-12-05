@@ -181,8 +181,7 @@ describe("FloatingDelayGroup", () => {
     await enter("two");
     await tick(1);
     expect(floating("two")).toBeOnTheScreen();
-    // The pinned web fixture records 11, 7, 3 with browser positioning.
-    expect([count("one"), count("two"), count("three")]).toEqual([12, 8, 3]);
+    expect([count("one"), count("two"), count("three")]).toEqual([11, 7, 3]);
     expect(count("three")).toBe(initialThird);
   });
 });

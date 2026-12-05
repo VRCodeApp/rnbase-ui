@@ -28,13 +28,14 @@ export function GroupedTooltip({ label, children, onCommit }) {
   const [open, setOpen] = React.useState(false);
   const [anchor, setAnchor] = React.useState(null);
   const [floating, setFloating] = React.useState(null);
-  const trigger = React.useRef(null);
   const store = useFloatingRootStore({
     open,
     onOpenChange: setOpen,
-    elements: { anchor, positionerElement: floating },
   });
-  const { floatingStyles } = useBaseUIFloating({
+  // Match the pinned useFloating test wrapper: each ref updates the store and positioning hook.
+  store.useSyncedValue("anchorElement", anchor);
+  store.useSyncedValue("positionerElement", floating);
+  const { floatingStyles, refs } = useBaseUIFloating({
     rootStore: store,
     open,
     layout: { disableAnchorTracking: true },
@@ -45,21 +46,29 @@ export function GroupedTooltip({ label, children, onCommit }) {
   });
   const referenceProps = useHoverTriggerInteraction(store, {
     delay: () => delayRef.current,
-    triggerElementRef: trigger,
+    triggerElementRef: refs.domReference,
     tooltip: {},
   });
   const floatingProps = useHoverPopupInteraction(store, {
     closeDelay: () => getDelay(delayRef.current, "close") ?? 0,
   });
-  const attachTrigger = React.useCallback((host) => {
-    measure(host, 40, 90, 100, 25);
-    trigger.current = host;
-    setAnchor(host);
-  }, []);
-  const attachFloating = React.useCallback((host) => {
-    measure(host, 40, 115, 65, 18);
-    setFloating(host);
-  }, []);
+  const attachTrigger = React.useCallback(
+    (host) => {
+      measure(host, 40, 90, 100, 25);
+      refs.domReference.current = host;
+      setAnchor(host);
+      refs.setReference(host);
+    },
+    [refs],
+  );
+  const attachFloating = React.useCallback(
+    (host) => {
+      measure(host, 40, 115, 65, 18);
+      setFloating(host);
+      refs.setFloating(host);
+    },
+    [refs],
+  );
   React.useEffect(() => {
     onCommit?.(label);
   });
