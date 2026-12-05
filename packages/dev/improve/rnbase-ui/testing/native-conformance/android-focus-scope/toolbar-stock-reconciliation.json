@@ -1,0 +1,1481 @@
+{
+  "previousSourceRevision": "bbf63622866ff5d979c912dac34a9dabd5046ca1",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "platform": "android-jvm-api-35",
+  "reactNative": "0.88.1",
+  "archives": {
+    "archiveSha256": {
+      "base": {
+        "react": "0728420733998d63b9712bed3a25ddc0638118fc155c13f7457b5aa2ded90de2",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "fixed": {
+        "react": "87f86d93c0b198a37db7a84339868e7d810709a11c7e4230d392e7369d84e9c7",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      },
+      "without-return": {
+        "react": "8e222660f212258bd39009de52665197a06c933f4e7e465f67202166b1a071e5",
+        "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+      }
+    },
+    "changedFromBase": [
+      "package/dist/native/utils/popups/focus/FloatingFocusManager.native.js",
+      "package/dist/utils/popups/focus/FloatingFocusManager.native.tsx"
+    ],
+    "revertedMember": "package/dist/native/utils/popups/focus/FloatingFocusManager.native.js",
+    "fixedMemberSha256": "105c21b377e989e1951d010b0ac7bd90001c3c929d5b3705c87e792a25660085",
+    "revertedMemberSha256": "868339caf1c1e098da4eded4f7d5195c24d999455e74b7e77a8761a7fe520026"
+  },
+  "originals": [
+    {
+      "family": "toolbar",
+      "file": "src/toolbar/button/ToolbarButton.test.tsx",
+      "line": 597,
+      "nativeFile": "behavior--toolbar--button--ToolbarButton.native.test.jsx",
+      "nativeTitle": "<Toolbar.Button /> › rendering other Base UI components › Dialog › handles interactions",
+      "parameterRows": 1,
+      "platformEvidence": {
+        "nativeFile": "popover-toolbar-window.native.test.tsx",
+        "platform": "android-jvm-api-35",
+        "receipt": "android-focus-scope/toolbar-stock-reconciliation.json",
+        "scenarios": ["dialog-enabled"],
+        "status": "passed"
+      },
+      "remaining": "The nonmodal Dialog opens once from Enter, focuses its portalled popup, and closes once on Escape. The same Toolbar trigger regains Window focus and the title is removed. Installed Fabric delivery and iOS hardware focus remain open.",
+      "status": "generated-partial",
+      "title": "<Toolbar.Button /> › rendering other Base UI components › Dialog › handles interactions"
+    },
+    {
+      "family": "toolbar",
+      "file": "src/toolbar/button/ToolbarButton.test.tsx",
+      "line": 794,
+      "nativeFile": "behavior--toolbar--button--ToolbarButton.native.test.jsx",
+      "nativeTitle": "<Toolbar.Button /> › rendering other Base UI components › Popover › handles interactions",
+      "parameterRows": 1,
+      "platformEvidence": {
+        "nativeFile": "popover-toolbar-window.native.test.tsx",
+        "platform": "android-jvm-api-35",
+        "receipt": "android-focus-scope/toolbar-stock-reconciliation.json",
+        "scenarios": ["popover-enabled"],
+        "status": "passed"
+      },
+      "remaining": "The text-only Popover opens once from Enter and leaves Window focus on the trigger. Escape closes it once, removes its content, and retains the same trigger. Installed Fabric delivery and iOS hardware focus remain open.",
+      "status": "generated-partial",
+      "title": "<Toolbar.Button /> › rendering other Base UI components › Popover › handles interactions"
+    }
+  ],
+  "controlsFromButton243": [
+    "standalone-button-mouse-respects-neighbor",
+    "standalone-button-disable-and-focus-neighbor",
+    "standalone-button-view-ref-mouse",
+    "standalone-button-view-ref-keyboard"
+  ],
+  "profiles": {
+    "stock": {
+      "toolbarPassed": 61,
+      "portalPassed": 6,
+      "overlays": {
+        "dialog-enabled": {
+          "rawSha256": "1e2a0de03f0b0e48d0d9eb2a10bea47e2607f996007112258b8adf57b395eebd",
+          "tags": {
+            "toolbar": 10,
+            "before": 2,
+            "trigger": 8
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 8,
+              "identity": 1662775895,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 8,
+              "identity": 1662775895,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 28,
+              "identity": 2071820090,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 32,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [28]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 8,
+              "identity": 1662775895,
+              "callbacks": ["true:trigger-press", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 16,
+                  "name": "focusPopupView",
+                  "args": [8]
+                }
+              ]
+            }
+          ]
+        },
+        "popover-enabled": {
+          "rawSha256": "5162e93a7e4078910e1be33471d1200036cc0b8da7730ff6a8126d240c4c49c8",
+          "tags": {
+            "toolbar": 46,
+            "before": 38,
+            "trigger": 44
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 44,
+              "identity": 1578157870,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 44,
+              "identity": 1578157870,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Escape",
+              "focus": 44,
+              "identity": 1578157870,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-veto": {
+          "rawSha256": "17ea5b60b7640548720d0202d381eef354b1ec3fa57f4c6584d3e58531318689",
+          "tags": {
+            "toolbar": 80,
+            "before": 72,
+            "trigger": 78
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 78,
+              "identity": 1701878786,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 78,
+              "identity": 1701878786,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 98,
+              "identity": 101523216,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 102,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [98]
+                }
+              ]
+            },
+            {
+              "input": "vetoed Escape",
+              "focus": 98,
+              "identity": 101523216,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            },
+            {
+              "input": "Escape",
+              "focus": 78,
+              "identity": 1701878786,
+              "callbacks": ["true:trigger-press", "false:escape-key", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 86,
+                  "name": "focusPopupView",
+                  "args": [78]
+                }
+              ]
+            }
+          ]
+        },
+        "popover-enabled-veto": {
+          "rawSha256": "b883884050070badfa2767eebe44bd32b2b59b30ad9db4e58d97f3a201193f87",
+          "tags": {
+            "toolbar": 116,
+            "before": 108,
+            "trigger": 114
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 114,
+              "identity": 239413732,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 114,
+              "identity": 239413732,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "vetoed Escape",
+              "focus": 114,
+              "identity": 239413732,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            },
+            {
+              "input": "Escape",
+              "focus": 114,
+              "identity": 239413732,
+              "callbacks": ["true:trigger-press", "false:escape-key", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-opt-out": {
+          "rawSha256": "ae6299641c319d0fcde258a2413b7aa006e707929cf8db3d8ca6e45e9b861401",
+          "tags": {
+            "toolbar": 150,
+            "before": 142,
+            "trigger": 148
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 148,
+              "identity": 676141756,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 148,
+              "identity": 676141756,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 168,
+              "identity": 911926909,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 172,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [168]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 142,
+              "identity": 1758885029,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-caller-editor": {
+          "rawSha256": "66d929e19601f77d9077aad423e6d9bd04a458aaef9dfbcdb380da1a0ba3ea0a",
+          "tags": {
+            "toolbar": 186,
+            "before": 178,
+            "trigger": 184,
+            "return-editor": 188
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 184,
+              "identity": 1358980270,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 184,
+              "identity": 1358980270,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 206,
+              "identity": 1941800558,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 210,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [206]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 188,
+              "identity": 1905356164,
+              "callbacks": ["true:trigger-press", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 188,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "buttons": {
+        "standalone-button-mouse-respects-neighbor": {
+          "rawSha256": "7f6bb9ff93c60df6afd7eb3a27d327dc254e38aa7cd0e577989eb097a784b1f7",
+          "tags": {
+            "one": 130,
+            "editor": 132
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [128, 130, 130, 130, 130],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "editor",
+              "callbacks": ["button"],
+              "windowFocus": [130, -1, 130, 130, 132],
+              "commands": [
+                {
+                  "tag": 132,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "A",
+              "from": "editor",
+              "focus": "editor",
+              "callbacks": ["a"],
+              "windowFocus": [132, 132, 132, 132, 132],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-disable-and-focus-neighbor": {
+          "rawSha256": "d590d4b020f63ee0d8e33c2942f7d7fe2a21df7d50f272222eabfaacbc6f1086",
+          "tags": {
+            "one": 210,
+            "editor": 212
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [208, 210, 210, 210, 210],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "editor",
+              "callbacks": ["button"],
+              "windowFocus": [210, 210, 210, 210, 212],
+              "commands": [
+                {
+                  "tag": 212,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "A",
+              "from": "editor",
+              "focus": "editor",
+              "callbacks": ["a"],
+              "windowFocus": [212, 212, 212, 212, 212],
+              "commands": []
+            },
+            {
+              "input": "Tab",
+              "from": "editor",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [212, 210, 210, 210, 210],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [210, 210, 210, 210, 210],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-view-ref-mouse": {
+          "rawSha256": "8658b49e5ad5edc312ee332c89756af27f2e81957532d02ce4bdac3b924aa925",
+          "tags": {
+            "one": 220,
+            "outside": 222
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [218, 220, 220, 220, 220],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [220, -1, 220, 220, 220],
+              "commands": []
+            },
+            {
+              "input": " ",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [220, 220, 220, 220, 220],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-view-ref-keyboard": {
+          "rawSha256": "aacbbe03b84b449b3b238345ee0e7b93b7d0683d9c43e7d506d4a4064ceba447",
+          "tags": {
+            "one": 230,
+            "outside": 232
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [228, 230, 230, 230, 230],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [230, 230, 230, 230, 230],
+              "commands": []
+            },
+            {
+              "input": " ",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [230, 230, 230, 230, 230],
+              "commands": []
+            }
+          ]
+        }
+      }
+    },
+    "generic": {
+      "toolbarPassed": 61,
+      "portalPassed": 28,
+      "overlays": {
+        "dialog-enabled": {
+          "rawSha256": "35351bd18c65e656db020c964668a64b00008162baf913eb6c44becb1fd44624",
+          "tags": {
+            "toolbar": 366,
+            "before": 358,
+            "trigger": 364
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 364,
+              "identity": 2092632259,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 364,
+              "identity": 2092632259,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 384,
+              "identity": 716966697,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 388,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [384]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 364,
+              "identity": 2092632259,
+              "callbacks": ["true:trigger-press", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 372,
+                  "name": "focusPopupView",
+                  "args": [364]
+                }
+              ]
+            }
+          ]
+        },
+        "popover-enabled": {
+          "rawSha256": "95fe6e097eca73f94e55b3662c1200eb2cd437f856c65c703fd135b4d3019f27",
+          "tags": {
+            "toolbar": 402,
+            "before": 394,
+            "trigger": 400
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 400,
+              "identity": 2133641240,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 400,
+              "identity": 2133641240,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 400,
+              "identity": 2133641240,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 418,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 400,
+              "identity": 2133641240,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-veto": {
+          "rawSha256": "1ab32df5d99f95f9fabf9e37ab15243823f7696e9a66a6fc6a50fb04bfe08091",
+          "tags": {
+            "toolbar": 436,
+            "before": 428,
+            "trigger": 434
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 434,
+              "identity": 591392187,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 434,
+              "identity": 591392187,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 454,
+              "identity": 1060617497,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 458,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [454]
+                }
+              ]
+            },
+            {
+              "input": "vetoed Escape",
+              "focus": 454,
+              "identity": 1060617497,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            },
+            {
+              "input": "Escape",
+              "focus": 434,
+              "identity": 591392187,
+              "callbacks": ["true:trigger-press", "false:escape-key", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 442,
+                  "name": "focusPopupView",
+                  "args": [434]
+                }
+              ]
+            }
+          ]
+        },
+        "popover-enabled-veto": {
+          "rawSha256": "e2e850887fae6b9bdd09cba1ff3a9e7b8c671e5216ba21f059be608dafdad397",
+          "tags": {
+            "toolbar": 472,
+            "before": 464,
+            "trigger": 470
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 470,
+              "identity": 298798480,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 470,
+              "identity": 298798480,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 470,
+              "identity": 298798480,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 488,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "vetoed Escape",
+              "focus": 470,
+              "identity": 298798480,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            },
+            {
+              "input": "Escape",
+              "focus": 470,
+              "identity": 298798480,
+              "callbacks": ["true:trigger-press", "false:escape-key", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-opt-out": {
+          "rawSha256": "925ba87cc96941fab097b371934c9349331cb6062bd88de7953be3ea7f92ae7c",
+          "tags": {
+            "toolbar": 506,
+            "before": 498,
+            "trigger": 504
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 504,
+              "identity": 557222820,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 504,
+              "identity": 557222820,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 524,
+              "identity": 1767350831,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 528,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [524]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 498,
+              "identity": 1315135600,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-caller-editor": {
+          "rawSha256": "1013a2eacdabe82c3c81767c69a7d880c668ecdd29fb7f0fa72e8726dfdafddf",
+          "tags": {
+            "toolbar": 542,
+            "before": 534,
+            "trigger": 540,
+            "return-editor": 544
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 540,
+              "identity": 2019605408,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 540,
+              "identity": 2019605408,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 562,
+              "identity": 977952389,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 566,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [562]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 544,
+              "identity": 939634718,
+              "callbacks": ["true:trigger-press", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 544,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "buttons": {
+        "standalone-button-mouse-respects-neighbor": {
+          "rawSha256": "0664fbafd367927ab3f2a8f377df3143b5087f7e29165d54851f94a4f0b6d6d2",
+          "tags": {
+            "one": 130,
+            "editor": 132
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [128, 130, 130, 130, 130],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "editor",
+              "callbacks": ["button"],
+              "windowFocus": [130, -1, 130, 130, 132],
+              "commands": [
+                {
+                  "tag": 132,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "A",
+              "from": "editor",
+              "focus": "editor",
+              "callbacks": ["a"],
+              "windowFocus": [132, 132, 132, 132, 132],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-disable-and-focus-neighbor": {
+          "rawSha256": "3fff3cccf08d652d526798f663e265aa7a323f324b4b01ff97ec8791efa0d7a6",
+          "tags": {
+            "one": 210,
+            "editor": 212
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [208, 210, 210, 210, 210],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "editor",
+              "callbacks": ["button"],
+              "windowFocus": [210, 210, 210, 210, 212],
+              "commands": [
+                {
+                  "tag": 212,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": "A",
+              "from": "editor",
+              "focus": "editor",
+              "callbacks": ["a"],
+              "windowFocus": [212, 212, 212, 212, 212],
+              "commands": []
+            },
+            {
+              "input": "Tab",
+              "from": "editor",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [212, 210, 210, 210, 210],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [210, 210, 210, 210, 210],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-view-ref-mouse": {
+          "rawSha256": "483fb4fc7abaeb56ead468502f8b4b86cfe46601e4f8fd3f408a2fbf5e601013",
+          "tags": {
+            "one": 220,
+            "outside": 222
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [218, 220, 220, 220, 220],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "outside",
+              "callbacks": ["button"],
+              "windowFocus": [220, -1, 220, 220, 222],
+              "commands": [
+                {
+                  "tag": 222,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": " ",
+              "from": "outside",
+              "focus": "outside",
+              "callbacks": ["neighbor"],
+              "windowFocus": [222, 222, 222, 222, 222],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-view-ref-keyboard": {
+          "rawSha256": "edd1f3bbea2612e2eb745a37241676b3282884df695944a6d9d4750f621d624f",
+          "tags": {
+            "one": 230,
+            "outside": 232
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [228, 230, 230, 230, 230],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "outside",
+              "callbacks": ["button"],
+              "windowFocus": [230, 230, 230, 230, 232],
+              "commands": [
+                {
+                  "tag": 232,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            },
+            {
+              "input": " ",
+              "from": "outside",
+              "focus": "outside",
+              "callbacks": ["neighbor"],
+              "windowFocus": [232, 232, 232, 232, 232],
+              "commands": []
+            }
+          ]
+        }
+      }
+    }
+  },
+  "controls": {
+    "stock": {
+      "memberRollback": {
+        "dialog-enabled": {
+          "rawSha256": "02db15cf849bfa222967966933e2e368e0b25d721382216cbbd61587a5f38030",
+          "tags": {
+            "toolbar": 10,
+            "before": 2,
+            "trigger": 8
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 8,
+              "identity": 1536454761,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 8,
+              "identity": 1536454761,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 28,
+              "identity": 1062600793,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 32,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [28]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 2,
+              "identity": 1923916170,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            }
+          ]
+        },
+        "dialog-enabled-veto": {
+          "rawSha256": "7c9ddcd7daa61404aed0931c73a22d7996dd7b055360ec256887e34ecbc619d4",
+          "tags": {
+            "toolbar": 80,
+            "before": 72,
+            "trigger": 78
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 78,
+              "identity": 1635802839,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 78,
+              "identity": 1635802839,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 98,
+              "identity": 1023512004,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 102,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [98]
+                }
+              ]
+            },
+            {
+              "input": "vetoed Escape",
+              "focus": 98,
+              "identity": 1023512004,
+              "callbacks": ["true:trigger-press", "false:escape-key"]
+            },
+            {
+              "input": "Escape",
+              "focus": 72,
+              "identity": 1379461781,
+              "callbacks": ["true:trigger-press", "false:escape-key", "false:escape-key"]
+            }
+          ]
+        }
+      },
+      "editorRequestOmitted": {
+        "standalone-button-mouse-respects-neighbor": {
+          "rawSha256": "e27c08554003997fbd68613337dfb5fa97f3764f49d0a2ba51e896aec104420d",
+          "tags": {
+            "one": 6,
+            "editor": 8
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [4, 6, 6, 6, 6],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [6, -1, 6, 6, 6],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [6, 6, 6, 6, 6],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-disable-and-focus-neighbor": {
+          "rawSha256": "40e9b4dea77828696c04444b2a4d587960cce1462d66584b3d881a23d1c193ab",
+          "tags": {
+            "one": 16,
+            "editor": 18
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [14, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [16, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [16, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "Tab",
+              "from": "one",
+              "focus": "outside-before",
+              "callbacks": [],
+              "windowFocus": [16, 14, 14, 14, 14],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "outside-before",
+              "focus": "outside-before",
+              "callbacks": [],
+              "windowFocus": [14, 14, 14, 14, 14],
+              "commands": []
+            }
+          ]
+        }
+      },
+      "nativeReturnCapabilityHidden": {
+        "rawSha256": "71e27b315a2f83f007a8d2521f3eb9400b2012652ccf24692a2e8b2f6f463a55",
+        "tags": {
+          "toolbar": 10,
+          "before": 2,
+          "trigger": 8
+        },
+        "frames": [
+          {
+            "input": "Tab",
+            "focus": 8,
+            "identity": 988938494,
+            "callbacks": []
+          },
+          {
+            "input": "Enter",
+            "focus": 8,
+            "identity": 988938494,
+            "callbacks": ["true:trigger-press"]
+          },
+          {
+            "input": "Enter frame 0",
+            "focus": 28,
+            "identity": 588311385,
+            "callbacks": ["true:trigger-press"],
+            "commands": [
+              {
+                "tag": 32,
+                "name": "focusToolbarDialogPopup",
+                "args": [28]
+              }
+            ]
+          },
+          {
+            "input": "Escape",
+            "focus": 2,
+            "identity": 1642250748,
+            "callbacks": ["true:trigger-press", "false:escape-key"]
+          }
+        ]
+      }
+    },
+    "generic": {
+      "memberRollback": {
+        "dialog-enabled-caller-editor": {
+          "rawSha256": "bc1123445936fd5856197d7fe0714641ff76992e688ba892110f47bac95085c2",
+          "tags": {
+            "toolbar": 186,
+            "before": 178,
+            "trigger": 184,
+            "return-editor": 188
+          },
+          "frames": [
+            {
+              "input": "Tab",
+              "focus": 184,
+              "identity": 213502672,
+              "callbacks": []
+            },
+            {
+              "input": "Enter",
+              "focus": 184,
+              "identity": 213502672,
+              "callbacks": ["true:trigger-press"]
+            },
+            {
+              "input": "Enter frame 0",
+              "focus": 206,
+              "identity": 782440753,
+              "callbacks": ["true:trigger-press"],
+              "commands": [
+                {
+                  "tag": 210,
+                  "name": "focusToolbarDialogPopup",
+                  "args": [206]
+                }
+              ]
+            },
+            {
+              "input": "Escape",
+              "focus": 184,
+              "identity": 213502672,
+              "callbacks": ["true:trigger-press", "false:escape-key"],
+              "commands": [
+                {
+                  "tag": 188,
+                  "name": "focus",
+                  "args": []
+                },
+                {
+                  "tag": 184,
+                  "name": "focus",
+                  "args": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "editorRequestOmitted": {
+        "standalone-button-mouse-respects-neighbor": {
+          "rawSha256": "a364e738f70786f67afca8bcba06055b53c76d36ec8f68cd1d341a37e3d65621",
+          "tags": {
+            "one": 6,
+            "editor": 8
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [4, 6, 6, 6, 6],
+              "commands": []
+            },
+            {
+              "input": "mouse",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [6, -1, 6, 6, 6],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [6, 6, 6, 6, 6],
+              "commands": []
+            }
+          ]
+        },
+        "standalone-button-disable-and-focus-neighbor": {
+          "rawSha256": "60d88214f96bebc5f442af91773ed79662220d3d5e170c39f4faec8edec8e2eb",
+          "tags": {
+            "one": 16,
+            "editor": 18
+          },
+          "steps": [
+            {
+              "input": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [14, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "one",
+              "focus": "one",
+              "callbacks": ["button"],
+              "windowFocus": [16, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "A",
+              "from": "one",
+              "focus": "one",
+              "callbacks": [],
+              "windowFocus": [16, 16, 16, 16, 16],
+              "commands": []
+            },
+            {
+              "input": "Tab",
+              "from": "one",
+              "focus": "outside-before",
+              "callbacks": [],
+              "windowFocus": [16, 14, 14, 14, 14],
+              "commands": []
+            },
+            {
+              "input": "Enter",
+              "from": "outside-before",
+              "focus": "outside-before",
+              "callbacks": [],
+              "windowFocus": [14, 14, 14, 14, 14],
+              "commands": []
+            }
+          ]
+        }
+      },
+      "nativeReturnCapabilityHidden": {
+        "rawSha256": "b33523393e127b5631dce3e4119f620876bda91b5fb857bc008095681afb3e03",
+        "tags": {
+          "toolbar": 10,
+          "before": 2,
+          "trigger": 8
+        },
+        "frames": [
+          {
+            "input": "Tab",
+            "focus": 8,
+            "identity": 160265358,
+            "callbacks": []
+          },
+          {
+            "input": "Enter",
+            "focus": 8,
+            "identity": 160265358,
+            "callbacks": ["true:trigger-press"]
+          },
+          {
+            "input": "Enter frame 0",
+            "focus": 28,
+            "identity": 1183777819,
+            "callbacks": ["true:trigger-press"],
+            "commands": [
+              {
+                "tag": 32,
+                "name": "focusToolbarDialogPopup",
+                "args": [28]
+              }
+            ]
+          },
+          {
+            "input": "Escape",
+            "focus": 8,
+            "identity": 160265358,
+            "callbacks": ["true:trigger-press", "false:escape-key"],
+            "commands": [
+              {
+                "tag": 8,
+                "name": "focus",
+                "args": []
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "unchangedAlertStockBoundary": {
+    "overlay-alert-parent": {
+      "rawSha256": "77e71817f5f385512cd6b052d5e4096009d8b04eb864b473d069d73f02d25441",
+      "tags": {
+        "toolbar": 10,
+        "before": 2,
+        "trigger": 8
+      },
+      "frames": [
+        {
+          "input": "Tab",
+          "focus": 8,
+          "identity": 568842767,
+          "callbacks": []
+        },
+        {
+          "input": "Enter",
+          "focus": 8,
+          "identity": 568842767,
+          "callbacks": ["true:trigger-press"]
+        },
+        {
+          "input": "Enter frame 0",
+          "focus": 30,
+          "identity": 1595638327,
+          "callbacks": ["true:trigger-press"],
+          "commands": [
+            {
+              "tag": 34,
+              "name": "focusToolbarDialogPopup",
+              "args": [30]
+            }
+          ]
+        },
+        {
+          "input": "Escape",
+          "focus": 2,
+          "identity": 716145692,
+          "callbacks": ["true:trigger-press", "false:escape-key"]
+        }
+      ]
+    },
+    "overlay-fixed-stock": {
+      "rawSha256": "96b3852e18ed4d4518ace1e93975e131a4102b0eec4246ad20d7aa94a355ee5a",
+      "tags": {
+        "toolbar": 10,
+        "before": 2,
+        "trigger": 8
+      },
+      "frames": [
+        {
+          "input": "Tab",
+          "focus": 8,
+          "identity": 1923281799,
+          "callbacks": []
+        },
+        {
+          "input": "Enter",
+          "focus": 8,
+          "identity": 1923281799,
+          "callbacks": ["true:trigger-press"]
+        },
+        {
+          "input": "Enter frame 0",
+          "focus": 30,
+          "identity": 1549381890,
+          "callbacks": ["true:trigger-press"],
+          "commands": [
+            {
+              "tag": 34,
+              "name": "focusToolbarDialogPopup",
+              "args": [30]
+            }
+          ]
+        },
+        {
+          "input": "Escape",
+          "focus": 2,
+          "identity": 315991507,
+          "callbacks": ["true:trigger-press", "false:escape-key"]
+        }
+      ]
+    }
+  },
+  "fullPortalStockComparison": {
+    "preconditionStopsBothRevisions": "PopoverPopup.test.tsx:242 opens from the mouse, but the window has no focus owner when the caret check begins.",
+    "passedWith242Excluded": {
+      "parent": 18,
+      "candidate": 20
+    },
+    "resolvedScenarios": ["dialog-enabled", "dialog-enabled-veto"],
+    "unchangedFailingScenarios": [
+      "210",
+      "alert-arrow",
+      "alert-return",
+      "dialog-arrow",
+      "dialog-opt-out",
+      "inner",
+      "ordinary"
+    ]
+  },
+  "neighbors": {
+    "portalGenericKeysOffWithImperativeFocus": 28,
+    "ordinaryRenderer": 33,
+    "projectedToolbar": 22
+  },
+  "inventory": {
+    "rows": 10726,
+    "changedRows": 2
+  },
+  "strictTypes": {
+    "packed": ["nodenext", "bundler"],
+    "fixture": "passed"
+  },
+  "boundary": "New results are mounted Android API 35 JVM evidence. Installed Fabric delivery and browser behavior were outside the replay."
+}

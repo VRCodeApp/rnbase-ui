@@ -220,7 +220,7 @@ public class ToolbarFocusTest {
 
   private static JSONObject frame(View decor, int button, boolean pointerInput, boolean traceEditor,
       boolean tracePointer, Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
-    var events = pointerInput ? PopupFinalFocusTest.collectEvents(false, tracePointer) : null;
+    var events = pointerInput || tracePointer ? PopupFinalFocusTest.collectEvents(false, tracePointer) : null;
     var frame = result(decor, button);
     if (events != null) frame.put("events", events);
     if (tracePointer) {

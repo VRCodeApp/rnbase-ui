@@ -5,6 +5,7 @@ const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
 const {
   toolbarFocusResiduals,
+  toolbarOverlayKeyboard,
   toolbarPointerCases,
   toolbarSelectedEntry,
 } = require("#toolbar-focus-coverage");
@@ -273,6 +274,13 @@ function register(path, predicates, options = {}) {
   };
   const selected = new Set(selectedNames(tests, behaviorCases[path], source));
   for (const title of new Set(added.filter((name) => selected.has(name)))) {
+    const overlay = toolbarOverlayKeyboard.find(
+      (entry) => entry.file === `src/${path}` && entry.title === title,
+    );
+    if (overlay) {
+      behaviorResiduals.push(overlay);
+      continue;
+    }
     const matching = newTests.filter((node) => testName(node) === title);
     const remaining = [];
     if (

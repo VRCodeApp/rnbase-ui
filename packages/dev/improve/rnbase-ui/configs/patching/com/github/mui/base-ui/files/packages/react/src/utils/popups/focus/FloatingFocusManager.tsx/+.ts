@@ -925,7 +925,20 @@ const restore = useStableCallback(
           preferPreviousFocus.current && option === undefined && closeType.current === "keyboard" &&
           (target === previous || target === itemTrigger) &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
-        const scopeFocused = !alreadyFocused && (closeType.current === "mouse" || programmaticModalReturn) &&
+        let toolbarDialogReturn = false;
+        if (defaultDialogPopup && !wasModal.current && closingFromEscape.current &&
+            option === undefined && target === reference) {
+          for (let owner = (target as unknown as HTMLElement).parentElement; owner; owner = owner.parentElement) {
+            if (owner.tagName === "RN:RnbaseToolbarFocus") {
+              toolbarDialogReturn = true;
+              break;
+            }
+          }
+        }
+        // A caller can focus a different editor while accepting the close.
+        if (toolbarDialogReturn && currentInput && !returnPopup.current?.contains?.(currentInput)) return;
+        const scopeFocused = !alreadyFocused &&
+          (closeType.current === "mouse" || programmaticModalReturn || toolbarDialogReturn) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,

@@ -83,6 +83,33 @@ const toolbarPointerCases = [
   },
 }));
 
+const toolbarOverlayKeyboard = [
+  [
+    597,
+    "Dialog",
+    "dialog-enabled",
+    "The nonmodal Dialog opens once from Enter, focuses its portalled popup, and closes once on Escape. The same Toolbar trigger regains Window focus and the title is removed.",
+  ],
+  [
+    794,
+    "Popover",
+    "popover-enabled",
+    "The text-only Popover opens once from Enter and leaves Window focus on the trigger. Escape closes it once, removes its content, and retains the same trigger.",
+  ],
+].map(([line, component, scenario, result]) => ({
+  file: "src/toolbar/button/ToolbarButton.test.tsx",
+  line,
+  title: [button, component, "handles interactions"].join(" › "),
+  remaining: result + " " + transport,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popover-toolbar-window.native.test.tsx",
+    receipt: "android-focus-scope/toolbar-stock-reconciliation.json",
+    scenarios: [scenario],
+  },
+}));
+
 // The declaration line and title refer to the pinned upstream file.
 const toolbarFocus = [
   [
@@ -137,15 +164,6 @@ const toolbarFocus = [
     `${button} › ${component} › disabled state`,
     fixture,
     `Native Tab reaches the disabled trigger. Enter, Space, Up and Down leave the popup closed and produce zero click and open callbacks. ${disabled}`,
-  ]),
-  ...[
-    [597, "Dialog", "dialog-enabled"],
-    [794, "Popover", "popover-enabled"],
-  ].map(([line, component, fixture]) => [
-    line,
-    `${button} › ${component} › handles interactions`,
-    fixture,
-    "Native Tab reaches the trigger. Enter opens once, Escape closes once, and the trigger has Android focus after dismissal. Popup focus transport in an installed window remains open.",
   ]),
   [
     881,
@@ -223,6 +241,7 @@ const toolbarFocus = [
 
 module.exports = {
   toolbarFocus,
+  toolbarOverlayKeyboard,
   toolbarPointerCases,
   toolbarSelectedEntry,
   toolbarFocusResiduals: Object.fromEntries(

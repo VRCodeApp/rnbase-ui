@@ -77,6 +77,22 @@ The browser expectation that the first button retains focus across the disabled 
 
 Set `RNBASE_TOOLBAR_FOCUS_FILTER='^pointer-'` for the six mouse routes. Use `RNBASE_TOOLBAR_DEFAULT_FLAGS=1` and `-PtoolbarDefaultFlags=true` for the stock profile. Omit both and set `-PtoolbarGenericKeys=true` for the generic-key profile. Use a fresh exchange directory per profile.
 
+## Keyboard interaction with portalled Dialog and Popover
+
+Toolbar.Button lines 597 and 794 both start closed, Tab to the public trigger, open with Enter, close with Escape, and end on the original trigger. The mounted portal harness projects the actual portalled hosts and registered keyboard properties, settles their frame callbacks, and compares Android Window focus and native view identity. The original generated renderer bindings still run. [Pinned Toolbar.Button cases](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/toolbar/button/ToolbarButton.test.tsx#L597) · [Mounted receipts](toolbar-stock-reconciliation.json)
+
+- **Dialog, line 597.** Enter focuses the portalled nonmodal Dialog. In the stock RN profile at the parent, Escape removed the Dialog but focus fell back to the preceding view. The default Toolbar Dialog close now uses the existing Android focus command to restore the trigger. An Escape veto retains the same popup. A caller's outside editor and explicit \`finalFocus={false}\` retain their own behavior.
+- **Popover, line 794.** The text-only Popover leaves keyboard focus on the original trigger. The registered popup route delivers Escape from that trigger, and the native host closes once. The veto keeps the content open and the trigger focused. The earlier reduced Toolbar fixture omitted that routing and did not represent this close path.
+- **Standalone Button controls.** The two transfer cases surrounding Button line 243 now request focus on a real TextInput. Keyboard and mouse activation each disable the original Button, focus the exact editor, and deliver a hardware key to it. The separate ordinary View controls retain the original caller operation. With RN imperative View focus off, that operation emits no command, and the Button retains focus. With the flag on, the same operation moves focus and Space activates that neighbor.
+
+Reverting the single packaged focus-manager member reproduces the nonmodal Dialog return failure in the stock profile. In the generic profile the default View ref still restores focus, but it overrides the caller's outside editor. Hiding only the existing native popup return capability leaves stock focus on the preceding view and preserves the generic fallback and the caller's editor. Omitting the editor focus request makes both Button transfer controls fail in both profiles.
+
+The separate modal AlertDialog return case at line 703 passes with imperative View focus enabled. With that flag off it returns to the preceding view on both exact parent and candidate. The new repair is scoped to the default nonmodal Toolbar Dialog. The browser's DOM delivery, installed Fabric transport and UIKit remain outside the mounted checks.
+
+The full 28-case portal suite passes with imperative View focus enabled in both key modes. With stock flags on both revisions, the mouse opens the Popover in `PopoverPopup.test.tsx:242`, and the Window has no focused editor at the caret precondition. Running the other 27 stock cases changes only the default Dialog return and the accepted return after a veto. Seven neighbor failures reproduce on both revisions. [Scenario results](toolbar-stock-reconciliation.json)
+
+In the [portal command](popover-toolbar-arrows.md#replay), set \`RNBASE_POPOVER_TOOLBAR_FILTER='^(dialog|popover)-enabled'\` for the six scoped routes. For stock RN flags, use \`RNBASE_POPOVER_TOOLBAR_POINTER_EVENTS=0\` and \`RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS=0\`, and pass \`-PpopoverToolbarPointerEvents=false -PpopoverToolbarGenericKeys=false\` to the paired Android exchange.
+
 ## Repeat the exchange
 
 Build and pack React and Utils as in the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the same React archive for Gradle and the extracted consumer. Set `fixture` to the native-conformance directory and `app` to the consumer with both archives extracted under `node_modules/@rnbase-ui`. Use a new `exchange` directory per run. Set the JDK, SDK jar, dependency jars, and Robolectric API 35 paths as described in the [Gradle setup](README.md).

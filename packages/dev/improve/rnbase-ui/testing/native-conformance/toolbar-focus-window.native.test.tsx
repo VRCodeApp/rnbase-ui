@@ -159,6 +159,7 @@ type Step = (
   checked?: boolean;
   enabled?: boolean;
   dropsFocusOnMouseDown?: boolean;
+  focusCommand?: "editor" | "outside" | "none";
 };
 type Scenario = {
   id: string;
@@ -447,10 +448,16 @@ const cases: Scenario[] = [
     "standalone-button",
     [
       { key: tab, focus: "one" },
-      { pointer: "mouse", from: "one", changes: ["button"] },
-      { key: space, from: "outside", focus: "outside", changes: ["neighbor"] },
+      {
+        pointer: "mouse",
+        from: "one",
+        focus: "editor",
+        focusCommand: "editor",
+        changes: ["button"],
+      },
+      { key: "A", from: "editor", focus: "editor", text: "a", changes: ["a"] },
     ],
-    { mode: "disable-and-focus-neighbor" },
+    { mode: "disable-and-focus-editor" },
   ),
   route("standalone-button-mouse-unfocused", "standalone-button", [
     { pointer: "mouse", from: "outside-before", focus: null, changes: ["button"] },
@@ -511,13 +518,38 @@ const cases: Scenario[] = [
     "standalone-button",
     [
       { key: tab, focus: "one" },
-      { key: enter, changes: ["button"] },
-      { key: space, from: "outside", focus: "outside", changes: ["neighbor"] },
+      { key: enter, from: "one", focus: "editor", focusCommand: "editor", changes: ["button"] },
+      { key: "A", from: "editor", focus: "editor", text: "a", changes: ["a"] },
       { key: tab, shift: true, focus: "one" },
       { key: enter, focus: "one" },
     ],
-    { mode: "disable-and-focus-neighbor" },
+    { mode: "disable-and-focus-editor" },
   ),
+  ...(["mouse", "keyboard"] as const).map((input) => {
+    const target = toolbarDefaultFlags ? "one" : "outside";
+    const activation: Step = input === "mouse" ? { pointer: "mouse" } : { key: enter };
+    return route(
+      "standalone-button-view-ref-" + input,
+      "standalone-button",
+      [
+        { key: tab, focus: "one" },
+        {
+          ...activation,
+          from: "one",
+          focus: target,
+          focusCommand: toolbarDefaultFlags ? "none" : "outside",
+          changes: ["button"],
+        },
+        {
+          key: space,
+          from: target,
+          focus: target,
+          changes: toolbarDefaultFlags ? [] : ["neighbor"],
+        },
+      ],
+      { mode: "disable-and-focus-view" },
+    );
+  }),
   route(
     "standalone-button-reenable",
     "standalone-button",
@@ -668,18 +700,6 @@ const cases: Scenario[] = [
       "trigger",
       [...steps([tab, "one"], [enter, "one"], [space, "one"]), { key: up }, { key: down }],
       { mode, disabled: true },
-    ),
-  ),
-  ...["dialog", "popover"].map((mode) =>
-    route(
-      `${mode}-enabled`,
-      "trigger",
-      [
-        ...steps([tab, "one"]),
-        { key: enter, changes: [true] },
-        { key: "Escape", focus: "one", changes: [false] },
-      ],
-      { mode },
     ),
   ),
   route(
@@ -929,6 +949,7 @@ function StandaloneButton({
 }) {
   const [clicked, setClicked] = React.useState(false);
   const neighbor = React.useRef<React.ComponentRef<typeof View>>(null);
+  const editor = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   return (
     <View
       testID="surface"
@@ -949,23 +970,39 @@ function StandaloneButton({
         render={mode === "custom" ? <View /> : undefined}
         onClick={() => {
           changed("button");
-          if (mode === "disable-and-focus-neighbor") neighbor.current?.focus();
+          if (mode === "disable-and-focus-view") neighbor.current?.focus();
+          if (
+            mode === "disable-and-focus-editor" &&
+            process.env.RNBASE_TOOLBAR_EDITOR_FOCUS_FAULT !== "1"
+          ) {
+            editor.current!.focus();
+          }
           if (
             mode === "disable-on-click" ||
-            mode === "disable-and-focus-neighbor" ||
+            mode === "disable-and-focus-editor" ||
+            mode === "disable-and-focus-view" ||
             mode === "veto-disabled-from-parent"
           )
             setClicked(true);
         }}
       />
-      <Pressable
-        ref={neighbor}
-        testID="outside"
-        onPress={() => {
-          changed("neighbor");
-          if (mode === "disable-from-neighbor" || mode === "reenable") setClicked(true);
-        }}
-      />
+      {mode === "disable-and-focus-editor" ? (
+        <TextInput
+          ref={editor}
+          testID="editor"
+          showSoftInputOnFocus={false}
+          onChangeText={changed}
+        />
+      ) : (
+        <Pressable
+          ref={neighbor}
+          testID="outside"
+          onPress={() => {
+            changed("neighbor");
+            if (mode === "disable-from-neighbor" || mode === "reenable") setClicked(true);
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -1400,7 +1437,11 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("mounted Android Toolbar: $id", async (scenario) => {
   const changed = jest.fn<void, [unknown]>();
   const toggleTransitions = scenario.family === "toggle-transitions";
-  const tracePointer = scenario.family === "disabled-pointer";
+  const disabledPointer = scenario.family === "disabled-pointer";
+  const tracePointer =
+    disabledPointer ||
+    scenario.mode === "disable-and-focus-editor" ||
+    scenario.mode === "disable-and-focus-view";
   const refs = new Map<ToggleHost, ToggleElement>();
   const refCallbacks = Object.fromEntries(
     toggleHosts.map((id) => [
@@ -1412,7 +1453,7 @@ afterEach(async () => {
     ]),
   ) as ToggleRefs;
   let multiple = false;
-  const render = (disabledMiddle = tracePointer, value?: string) =>
+  const render = (disabledMiddle = disabledPointer, value?: string) =>
     React.act(async () =>
       fabric.renderer.render(
         toggleTransitions ? (
@@ -1422,7 +1463,7 @@ afterEach(async () => {
             multiple={multiple}
             refs={refCallbacks}
           />
-        ) : tracePointer ? (
+        ) : disabledPointer ? (
           <DisabledPointerFixture
             mode={scenario.mode}
             disabled={disabledMiddle}
@@ -1448,7 +1489,7 @@ afterEach(async () => {
     : undefined;
   const trackedHosts = tracePointer
     ? Object.fromEntries(
-        ["one", "two", "editor"].flatMap((id) => {
+        ["one", "two", "editor", "outside"].flatMap((id) => {
           const node = find(id);
           return node ? [[id, node.tag]] : [];
         }),
@@ -1525,7 +1566,7 @@ afterEach(async () => {
           });
         }
       }
-      if (standaloneTag !== undefined && phase === "up") {
+      if (standaloneTag !== undefined && phase === (tracePointer ? "after" : "up")) {
         const state = find("one")?.props?.accessibilityState as { disabled?: boolean } | undefined;
         expectedEnabled = state?.disabled !== true;
       }
@@ -1649,6 +1690,16 @@ afterEach(async () => {
           ))
       ) {
         issues.push({ step, editor, target });
+      }
+      if (step.focusCommand !== undefined) {
+        const actual = stepCommands.flat().filter(({ name }) => name === "focus");
+        const expected =
+          step.focusCommand === "none"
+            ? []
+            : [{ tag: trackedHosts![step.focusCommand], name: "focus", args: [] }];
+        if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+          issues.push({ step, focusCommands: actual, expected });
+        }
       }
     }
     if (toggleTransitions && step.pointer !== undefined) {
