@@ -83,7 +83,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private String appliedComboboxOption;
   private CharSequence previousInputStateDescription;
   private ViewTreeObserver inputObserver;
-  private RnbaseButtonKeyCapture buttonKeyCapture;
+  private RnbaseViewKeyCapture viewKeyCapture;
   private String textInputMode;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
@@ -224,8 +224,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void setChoiceActivation(boolean enabled) {
-    if (choiceActivation != enabled) pressed.clear();
-    choiceActivation = enabled;
+    if (choiceActivation != enabled) {
+      detachInput();
+      pressed.clear();
+      choiceActivation = enabled;
+    }
   }
 
   void setSliderThumb(boolean enabled) {
@@ -444,8 +447,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
-      if (buttonActivation && ReactNativeFeatureFlags.enableKeyEvents()) {
-        buttonKeyCapture = RnbaseButtonKeyCapture.attach(view, reactContext.getCurrentActivity());
+      if ((buttonActivation || choiceActivation) && ReactNativeFeatureFlags.enableKeyEvents()) {
+        viewKeyCapture = RnbaseViewKeyCapture.attach(view, reactContext.getCurrentActivity());
       }
       updateInputMode();
     }
@@ -521,9 +524,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private void detachInput() {
     updateComboboxOption(null);
-    if (buttonKeyCapture != null) {
-      buttonKeyCapture.detach();
-      buttonKeyCapture = null;
+    if (viewKeyCapture != null) {
+      viewKeyCapture.detach();
+      viewKeyCapture = null;
     }
     if (sliderThumb || choiceActivation || buttonActivation) {
       pressed.clear();
@@ -565,16 +568,21 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return ref == null ? null : ref.get();
   }
 
-  static boolean captureButtonRepeat(KeyEvent event, View focused) {
-    if (event.getAction() != KeyEvent.ACTION_DOWN || event.getRepeatCount() == 0 || event.isCanceled()
-        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD) || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0
-        || focused == null || !focused.hasWindowFocus()) {
-      return false;
-    }
+  static boolean captureRegisteredKey(KeyEvent event, View focused) {
+    if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
-    if (owner == null || !owner.buttonActivation) return false;
+    if (owner == null) return false;
     String key = keyName(event);
-    return key != null && owner.bindings.contains(key) && owner.emitButtonKey(event, focused, key);
+    // With an ancestor scope, pre-IME dispatch can handle the choice before the window callback.
+    // Otherwise publish the linked phase here, before the root can publish a stock copy.
+    if (owner.choiceActivation && focused.isFocused() && isChoiceKey(key)) {
+      return owner.handleChoiceKey(event, focused, key);
+    }
+    // The stock Button down/up are sufficient. Only repeats need their metadata restored.
+    return owner.buttonActivation && key != null && owner.bindings.contains(key)
+        && event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() != 0 && !event.isCanceled()
+        && event.isFromSource(InputDevice.SOURCE_KEYBOARD) && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0
+        && owner.emitButtonKey(event, focused, key);
   }
 
   @Override
@@ -748,11 +756,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (key == null) {
       return false;
     }
+    if (choiceActivation && focused == input && isChoiceKey(key)) {
+      return handleChoiceKey(event, focused, key);
+    }
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
-    if (choiceActivation && focused == input && isChoiceKey(key)) {
-      return handleChoiceKey(event, focused, key, id, tracked);
-    }
     if (sliderThumb) {
       return handleSliderKey(event, focused, key, id, tracked);
     }
@@ -805,7 +813,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     // Pre-IME scopes can consume a key before ReactRootView even sees it.
     boolean capturedByRoot = buttonActivation && !preIme && ReactNativeFeatureFlags.enableKeyEvents()
-        && RnbaseButtonKeyCapture.hasReactRoot(focused);
+        && RnbaseViewKeyCapture.hasReactRoot(focused);
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) {
         return false;
@@ -857,7 +865,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return "Enter".equals(key) || " ".equals(key);
   }
 
-  private boolean handleChoiceKey(KeyEvent event, View focused, String key, long id, boolean tracked) {
+  private boolean handleChoiceKey(KeyEvent event, View focused, String key) {
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP) {
       if (!tracked) return false;
       pressed.remove(id);

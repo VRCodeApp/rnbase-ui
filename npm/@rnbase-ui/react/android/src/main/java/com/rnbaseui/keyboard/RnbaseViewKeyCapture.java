@@ -10,12 +10,12 @@ import android.view.Window;
 import androidx.appcompat.view.WindowCallbackWrapper;
 import com.facebook.react.ReactRootView;
 
-/** Supplies repeat metadata before ReactRootView publishes its generic key event. */
-final class RnbaseButtonKeyCapture extends WindowCallbackWrapper {
+/** Routes linked View keys that need to be delivered before generic ReactRootView dispatch. */
+final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   private final Window window;
   private int registrations;
 
-  private RnbaseButtonKeyCapture(Window window, Window.Callback callback) {
+  private RnbaseViewKeyCapture(Window window, Window.Callback callback) {
     super(callback);
     this.window = window;
   }
@@ -27,7 +27,7 @@ final class RnbaseButtonKeyCapture extends WindowCallbackWrapper {
     return false;
   }
 
-  static RnbaseButtonKeyCapture attach(View target, Activity activity) {
+  static RnbaseViewKeyCapture attach(View target, Activity activity) {
     if (!hasReactRoot(target)) return null;
     if (activity == null) {
       for (Context context = target.getContext(); context instanceof ContextWrapper;
@@ -42,11 +42,11 @@ final class RnbaseButtonKeyCapture extends WindowCallbackWrapper {
     if (window == null || window.peekDecorView() != target.getRootView()) return null;
     Window.Callback callback = window.getCallback();
     if (callback == null) return null;
-    RnbaseButtonKeyCapture capture;
-    if (callback instanceof RnbaseButtonKeyCapture existing) {
+    RnbaseViewKeyCapture capture;
+    if (callback instanceof RnbaseViewKeyCapture existing) {
       capture = existing;
     } else {
-      capture = new RnbaseButtonKeyCapture(window, callback);
+      capture = new RnbaseViewKeyCapture(window, callback);
       window.setCallback(capture);
     }
     capture.registrations++;
@@ -60,9 +60,7 @@ final class RnbaseButtonKeyCapture extends WindowCallbackWrapper {
   }
 
   @Override public boolean dispatchKeyEvent(KeyEvent event) {
-    // Let the original callback and root deliver ordinary keys and the initial down/up.
-    // Only linked repeats need replacement because the stock payload loses repeatCount.
-    return (registrations > 0 && RnbaseHardwareKeyScope.captureButtonRepeat(event, window.getCurrentFocus()))
+    return (registrations > 0 && RnbaseHardwareKeyScope.captureRegisteredKey(event, window.getCurrentFocus()))
         || super.dispatchKeyEvent(event);
   }
 }

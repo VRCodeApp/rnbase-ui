@@ -153,7 +153,7 @@ public class UseButtonWindowTest {
         if (input.has("tree")) mounted.replace(input.getJSONObject("tree"));
         mounted.commands(input.getJSONArray("commands"));
         switch (step.getString("phase")) {
-          case "focus", "focus-after", "focus-child", "replace" -> {}
+          case "focus", "focus-after", "focus-child", "focus-sibling", "replace" -> {}
           case "down" -> {
             start = SystemClock.uptimeMillis();
             dispatch(window, key(step.getString("key"), start, KeyEvent.ACTION_DOWN, 0));

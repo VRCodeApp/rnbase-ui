@@ -2,6 +2,7 @@ import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+import type { ViewProps } from "react-native";
 
 jest.setTimeout(180_000);
 jest.unmock("react-native/Libraries/Components/View/View");
@@ -77,7 +78,9 @@ const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Pressable } = require("react-native") as typeof import("react-native");
+const { View, Pressable, requireNativeComponent } =
+  require("react-native") as typeof import("react-native");
+const HardwareScope = requireNativeComponent<ViewProps>("RnbaseHardwareKeyScope");
 const { Checkbox } =
   require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
 const { Switch } = require("@rnbase-ui/react/switch") as typeof import("@rnbase-ui/react/switch");
@@ -108,13 +111,14 @@ type KeyEvent = {
 };
 type Frame = {
   focused: number;
-  events: { tag: number; type: string; payload: Record<string, unknown> }[];
+  events: { tag: number; type: string; nativeClass?: string; payload: Record<string, unknown> }[];
   accessibilityDisabled: boolean;
 };
 type Choice = "checkbox" | "switch" | "radio";
 type Phase = "down" | "repeat" | "up";
-type Key = "Enter" | " ";
-type Step = { phase: Phase; key: Key | "Tab" } | { phase: "focus" | "tap" };
+type ChoiceKey = "Enter" | " ";
+type Key = ChoiceKey | "Escape";
+type Step = { phase: Phase; key: Key | "Tab" } | { phase: "focus" | "focus-sibling" | "tap" };
 type Scenario = {
   id: string;
   choice: Choice;
@@ -128,6 +132,9 @@ type Scenario = {
   readOnly?: boolean;
   disabled?: boolean;
   tap?: boolean;
+  scope?: boolean;
+  sibling?: boolean;
+  captureVeto?: { phase: "down" | "up"; key: ChoiceKey };
 };
 
 const cases: Scenario[] = [
@@ -243,6 +250,40 @@ const cases: Scenario[] = [
     { id: `${choice}-disabled`, choice, keys: ["Enter", " "], disabled: true },
   ]),
   { id: "switch-enter-veto-down", choice: "switch", keys: ["Enter"], veto: "down" },
+  ...[false, true].flatMap((scope): Scenario[] => {
+    const route = scope ? "ancestor" : "standalone";
+    return [
+      {
+        id: `checkbox-capture-${route}`,
+        choice: "checkbox",
+        keys: [" ", "Enter"],
+        form: "owner",
+        captureVeto: { phase: "down", key: "Enter" },
+        scope,
+      },
+      {
+        id: `switch-capture-${route}`,
+        choice: "switch",
+        keys: ["Enter", " "],
+        captureVeto: { phase: "down", key: "Enter" },
+        scope,
+      },
+      {
+        id: `radio-capture-${route}`,
+        choice: "radio",
+        keys: [" "],
+        captureVeto: { phase: "up", key: " " },
+        scope,
+      },
+      {
+        id: `sibling-and-plain-${route}`,
+        choice: "checkbox",
+        keys: ["Escape"],
+        sibling: true,
+        scope,
+      },
+    ];
+  }),
 ];
 
 const filter = new RegExp(process.env.RNBASE_CHOICE_KEY_FILTER ?? ".");
@@ -331,6 +372,8 @@ afterEach(async () => {
   const { id, choice, keys, form, submitter, veto, nativeButton, readOnly, disabled, genericKeys } =
     scenario;
   const ref = React.createRef<React.ComponentRef<typeof Checkbox.Root>>();
+  const wrapper = React.createRef<React.ComponentRef<typeof View>>();
+  const sibling = React.createRef<React.ComponentRef<typeof View>>();
   const owner = React.createRef<React.ComponentRef<typeof Form>>();
   const defaultButton = React.createRef<React.ComponentRef<typeof SubmitButton>>();
   const change = jest.fn((value: unknown, details: { event: unknown; cancel(): void }) => {
@@ -339,7 +382,31 @@ afterEach(async () => {
   });
   const click = jest.fn((event: { nativeEvent: unknown }) => event.nativeEvent);
   const parentClick = jest.fn((event: { nativeEvent: unknown }) => event.nativeEvent);
-  const parentCapture = jest.fn((event: KeyEvent) => event.nativeEvent);
+  const siblingClick = jest.fn();
+  const keyCalls: { name: string; event: KeyEvent; hostsMatch: boolean; prevented: boolean }[] = [];
+  function recordKey(name: string, event: KeyEvent, currentTarget: unknown) {
+    const { key, target } = event.nativeEvent as { key?: string; target?: number };
+    if (key === "Tab") return;
+    keyCalls.push({
+      name,
+      event,
+      hostsMatch:
+        event.target ===
+          (scenario.sibling && target === find("sibling").tag ? sibling.current : ref.current) &&
+        event.currentTarget === currentTarget,
+      prevented: event.defaultPrevented === true,
+    });
+  }
+  function capture(phase: "down" | "up", event: KeyEvent) {
+    // Veto the first notification for this Android phase, as a one-shot consumer would.
+    if (
+      keyCalls.length === 0 &&
+      scenario.captureVeto?.phase === phase &&
+      scenario.captureVeto.key === (event.nativeEvent as { key?: string }).key
+    )
+      event.preventDefault();
+    recordKey(`parent-capture-${phase}`, event, wrapper.current);
+  }
   const defaultClick = jest.fn((event: { nativeEvent: unknown; preventDefault(): void }) => {
     if (veto === "submitter") event.preventDefault();
     return event.nativeEvent;
@@ -347,6 +414,7 @@ afterEach(async () => {
   const otherClick = jest.fn();
   const focus = jest.fn();
   const down = jest.fn((event: KeyEvent) => {
+    recordKey("child-down", event, ref.current);
     if (veto === "down") event.preventDefault();
     return {
       event: event.nativeEvent,
@@ -354,6 +422,7 @@ afterEach(async () => {
     };
   });
   const up = jest.fn((event: KeyEvent) => {
+    recordKey("child-up", event, ref.current);
     if (veto === "up") event.preventDefault();
     return {
       event: event.nativeEvent,
@@ -361,6 +430,7 @@ afterEach(async () => {
     };
   });
   const formDown = jest.fn((event: KeyEvent) => {
+    recordKey("form-down", event, owner.current);
     const result = {
       prevent: event.defaultPrevented,
       event: event.nativeEvent,
@@ -389,6 +459,8 @@ afterEach(async () => {
     readOnly,
     onClick: click,
     onFocus: focus,
+    onKeyDownCapture: (event: KeyEvent) => recordKey("child-capture-down", event, ref.current),
+    onKeyUpCapture: (event: KeyEvent) => recordKey("child-capture-up", event, ref.current),
     onKeyDown(event: KeyEvent) {
       if ((event.nativeEvent as { key?: string }).key !== "Tab") down(event);
     },
@@ -420,16 +492,34 @@ afterEach(async () => {
     );
   const choiceTree = (
     <View
+      ref={wrapper}
+      collapsable={false}
       onClick={parentClick}
-      onKeyDownCapture={(event) => {
-        if (event.nativeEvent.key !== "Tab") parentCapture(event);
-      }}
+      onKeyDownCapture={(event) => capture("down", event)}
+      onKeyUpCapture={(event) => capture("up", event)}
       onKeyDown={(event) => {
+        recordKey("parent-down", event, wrapper.current);
         if (veto === "wrapper") event.preventDefault();
       }}
+      onKeyUp={(event) => recordKey("parent-up", event, wrapper.current)}
     >
       {choiceElement}
+      {scenario.sibling && (
+        <View
+          testID="sibling"
+          ref={sibling}
+          focusable
+          onClick={siblingClick}
+          onKeyDown={(event) => recordKey("sibling-down", event, sibling.current)}
+          onKeyUp={(event) => recordKey("sibling-up", event, sibling.current)}
+        />
+      )}
     </View>
+  );
+  const routedChoiceTree = scenario.scope ? (
+    <HardwareScope>{choiceTree}</HardwareScope>
+  ) : (
+    choiceTree
   );
   const ownerTree = form && (
     <Form
@@ -440,7 +530,7 @@ afterEach(async () => {
       onSubmit={onSubmit}
       onFormSubmit={onFormSubmit}
     >
-      {form === "owner" && choiceTree}
+      {form === "owner" && routedChoiceTree}
       {submitter !== "missing" && (
         <SubmitButton
           testID="submit"
@@ -459,11 +549,11 @@ afterEach(async () => {
         <View testID="before" focusable />
         {form === "nested-external" ? (
           <Form onSubmit={otherSubmit}>
-            {choiceTree}
+            {routedChoiceTree}
             <SubmitButton type="submit" onClick={otherClick} />
           </Form>
         ) : (
-          form !== "owner" && choiceTree
+          form !== "owner" && routedChoiceTree
         )}
         {ownerTree}
         <View testID="after" focusable />
@@ -484,6 +574,12 @@ afterEach(async () => {
   for (const key of keys) {
     for (const phase of ["down", "repeat", "up"] as const) steps.push({ phase, key });
   }
+  if (scenario.sibling) {
+    steps.push({ phase: "focus-sibling" });
+    for (const key of ["Enter", " "] as const) {
+      for (const phase of ["down", "repeat", "up"] as const) steps.push({ phase, key });
+    }
+  }
   if (scenario.tap) steps.push({ phase: "tap" });
   write(`${id}-plan`, { tree: project(find("tree")), steps, genericKeys });
 
@@ -493,6 +589,8 @@ afterEach(async () => {
     const prefix = `${id}-${index}`;
     fabric.dispatchCommand.mockClear();
     if (step.phase === "focus") await React.act(async () => ref.current!.focus());
+    if (step.phase === "focus-sibling") await React.act(async () => sibling.current!.focus());
+    keyCalls.length = 0;
     write(`${prefix}-input`, { commands: commandLog() });
     fabric.dispatchCommand.mockClear();
     const received = await read(`${prefix}-events`);
@@ -511,9 +609,12 @@ afterEach(async () => {
       changed: change.mock.calls.length,
       clicked: click.mock.calls.length,
       parentClicked: parentClick.mock.calls.length,
+      siblingClicked: siblingClick.mock.calls.length,
       defaults: defaultClick.mock.calls.length,
       submitted: onSubmit.mock.calls.length,
       keys: [down.mock.calls.length, up.mock.calls.length],
+      keyCalls: keyCalls.map(({ event, ...call }) => ({ ...call, payload: event.nativeEvent })),
+      sameKeyEvent: keyCalls.every(({ event }) => event === keyCalls[0].event),
     });
   }
   write(`${id}-observations`, observations);
@@ -525,36 +626,76 @@ afterEach(async () => {
   let clicks = 0;
   let submits = 0;
   let submitClicks = 0;
+  let siblingClicks = 0;
   let downs = 0;
   let ups = 0;
+  let focused = disabled ? "after" : "probe";
   for (const observation of observations) {
     const { step, received, settled } = observation;
+    if (step.phase === "focus-sibling") focused = "sibling";
     if (step.phase !== "tap") {
-      expect(settled.focused).toBe(find(disabled ? "after" : "probe").tag);
+      expect(settled.focused).toBe(find(focused).tag);
     }
     if (disabled) expect(settled.accessibilityDisabled).toBe(true);
     const key = "key" in step ? step.key : undefined;
     if (!disabled && key && key !== "Tab") {
       const rising = step.phase !== "up";
+      const phase = rising ? "down" : "up";
       const type = rising ? "topKeyDown" : "topKeyUp";
-      const keyEvents = received.events.filter(
-        (event) => event.tag === probe.tag && event.type === type,
-      );
-      const choiceKeys = keyEvents.filter(({ payload }) => payload.rnbaseChoiceKey);
-      expect(keyEvents).toHaveLength(genericKeys ? 2 : 1);
-      expect(choiceKeys.map(({ payload }) => payload)).toEqual([
-        expect.objectContaining({
-          key,
-          code: key === " " ? "Space" : "Enter",
-          target: probe.tag,
-          repeat: step.phase === "repeat",
-        }),
-      ]);
-      const event = rising ? down.mock.results[downs++]?.value : up.mock.results[ups++]?.value;
-      expect(event).toEqual({ event: choiceKeys[0].payload, correctHost: true });
+      const target = find(focused).tag;
+      const linked = focused === "probe" && key !== "Escape";
+      const keyEvents = received.events.filter((event) => event.type === type);
+      if (linked || genericKeys) {
+        expect(keyEvents).toEqual([
+          expect.objectContaining({
+            tag: target,
+            nativeClass: linked ? "HardwareKeyEvent" : rising ? "KeyDownEvent" : "KeyUpEvent",
+            payload: expect.objectContaining({ key, target }),
+          }),
+        ]);
+        const payload = keyEvents[0].payload;
+        if (linked) {
+          expect(payload).toMatchObject({
+            code: key === " " ? "Space" : "Enter",
+            repeat: step.phase === "repeat",
+            rnbaseChoiceKey: true,
+          });
+        } else {
+          expect(payload.rnbaseChoiceKey).toBeUndefined();
+        }
+        expect(observation.keyCalls.map(({ name }) => name)).toEqual([
+          `parent-capture-${phase}`,
+          ...(focused === "probe"
+            ? [`child-capture-${phase}`, `child-${phase}`]
+            : [`sibling-${phase}`]),
+          `parent-${phase}`,
+          ...(rising && form === "owner" ? ["form-down"] : []),
+        ]);
+        expect(observation.sameKeyEvent).toBe(true);
+        expect(observation.keyCalls[0].payload).toEqual(payload);
+        for (const call of observation.keyCalls) {
+          expect(call.hostsMatch).toBe(true);
+          expect(call.payload).toBe(observation.keyCalls[0].payload);
+        }
+        if (scenario.captureVeto?.key === key && scenario.captureVeto.phase === phase) {
+          expect(observation.keyCalls.every(({ prevented }) => prevented)).toBe(true);
+        }
+        if (focused === "probe") {
+          const event = rising ? down.mock.results[downs++]?.value : up.mock.results[ups++]?.value;
+          expect(event).toEqual({ event: payload, correctHost: true });
+        }
+      } else {
+        expect(keyEvents).toHaveLength(0);
+        expect(observation.keyCalls).toHaveLength(0);
+      }
+      const stockClick = Number(focused === "sibling" && step.phase === "up");
+      expect(received.events.filter(({ type }) => type === "topClick")).toHaveLength(stockClick);
+      siblingClicks += stockClick;
     }
     const activation =
       !disabled &&
+      focused === "probe" &&
+      !(key && scenario.captureVeto?.key === key) &&
       (step.phase === "tap" ||
         (key === " " && step.phase === "up" && veto !== "up" && veto !== "down") ||
         (choice === "switch" && key === "Enter" && step.phase === "down" && veto !== "down"));
@@ -574,14 +715,23 @@ afterEach(async () => {
         if (veto !== "change") checked = !checked;
       }
     }
-    if (key === "Enter" && step.phase === "down") {
-      if (scenario.submit) ++submits;
+    if (focused === "probe" && key === "Enter" && step.phase === "down") {
+      if (scenario.submit) {
+        const lastKeyDown = form === "owner" ? formDown : down;
+        const submitterOrder = defaultClick.mock.invocationCallOrder[submitClicks];
+        const submitOrder = onSubmit.mock.invocationCallOrder[submits];
+        expect(submitterOrder).toBeGreaterThan(lastKeyDown.mock.invocationCallOrder[downs - 1]);
+        expect(submitOrder).toBeGreaterThan(submitterOrder);
+        expect(onFormSubmit.mock.invocationCallOrder[submits]).toBeGreaterThan(submitOrder);
+        ++submits;
+      }
       if (scenario.submit || veto === "submitter") ++submitClicks;
     }
     expect({
       checked: observation.checked,
       changed: observation.changed,
       clicked: observation.clicked,
+      siblingClicked: observation.siblingClicked,
       defaults: observation.defaults,
       submitted: observation.submitted,
       keys: observation.keys,
@@ -589,6 +739,7 @@ afterEach(async () => {
       checked,
       changed: changes,
       clicked: clicks,
+      siblingClicked: siblingClicks,
       defaults: submitClicks,
       submitted: submits,
       keys: [downs, ups],
@@ -596,7 +747,6 @@ afterEach(async () => {
   }
   expect(otherClick).not.toHaveBeenCalled();
   expect(otherSubmit).not.toHaveBeenCalled();
-  expect(parentCapture).toHaveBeenCalledTimes(genericKeys ? 2 * downs : downs);
   if (form === "owner") {
     expect(formDown).toHaveBeenCalledTimes(downs);
     expect(formDown.mock.results.map(({ value }) => value.correctHost)).toEqual(
