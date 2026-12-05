@@ -26,8 +26,7 @@ const readOnly =
   "The native fixture verifies the public readOnly state and actual activation behavior. React Native accessibilityState has no readOnly field for checkbox and switch hosts.";
 const disabled =
   "The native fixture verifies accessibilityState.disabled and native activation eligibility. The HTML distinction between aria-disabled and the disabled attribute applies to the web host.";
-const hardware =
-  "The public native key handlers preserve the asserted key and resulting checked value. The browser's Tab focus traversal is not simulated.";
+const keyDelivery = " Installed Android Fabric delivery and iOS hardware keys remain unverified.";
 const modifier =
   "Mounted Android API 35 dispatchers and the packed Fabric controls preserve Shift at mouse release and emit one change with default and opt-in pointer events. Browser DOM delivery, iOS mouse input and installed Android hardware delivery remain open.";
 const ref =
@@ -46,14 +45,6 @@ const wrapped =
   "The native fixture preserves control press and label activation behavior through Field.Label. A wrapping or sibling HTML label and its native input lookup are browser-specific.";
 const groupValidity =
   "The native fixture verifies the original group value sequence and the disabled child's invalid state clearing. HTML input.validity.customError remains browser-specific.";
-const implicitEnter =
-  "The native fixture dispatches Enter on the focused public checkbox. Android Fabric hardware delivery is verified separately. iOS generic View hosts do not expose physical Enter to the component.";
-const implicitEnterValue =
-  implicitEnter +
-  " The unchecked field has logical value false in native Form. Unchecked HTML checkbox controls are absent from FormData.";
-const implicitEnterAncestor =
-  implicitEnter +
-  " The Android bridge relays the same cancellation state to the actual enclosing Form. Generic View ancestors are outside this transport.";
 const radioLabel =
   "Native Field.Item and Field.Label provide the associated name. The browser's wrapping HTML label and its implicit association are platform-specific.";
 const radioLabelDelivery =
@@ -62,8 +53,6 @@ const radioName =
   "Native Form submits the selected option under the registered name and separates it from the visible host. The per-radio HTML input name and value attributes are browser-specific.";
 const radioFocus =
   "The renderer checks the native eligibility or logical highlight and the requested focus command. Hardware key delivery and OS Tab traversal depend on the platform.";
-const radioKey =
-  "The renderer delivers separate native key phases and checks selection and the original payload. Physical key delivery to a generic native radio host remains unverified.";
 const radioAction =
   "The public native accessibility activation exercises the visible control and its inputRef alias. React Native does not have a separately clickable hidden input.";
 const labelFocus =
@@ -86,7 +75,6 @@ const activation = [
   ["prop: readOnly › should have the `aria-readonly` attribute", readOnly],
   ["prop: readOnly › should not have the aria attribute when `readOnly` is not set", readOnly],
   ["prop: readOnly › should not change its state when its label is clicked", wrapped],
-  "can render a native button",
 ];
 const associations = [
   ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
@@ -238,8 +226,16 @@ const originalCases = [
     "<RadioGroup />",
     "radio-navigation.native.test.tsx",
     [
-      ["prop: onValueChange › should select an item with Space on keyup", radioKey],
-      ["prop: onValueChange › should not select an item with Enter", radioKey],
+      [
+        "prop: onValueChange › should select an item with Space on keyup",
+        'The public Radio ref focuses the stock Android host. Space down and repeat emit no change, and release selects "a" once with the same Fabric event as the click.' +
+          keyDelivery,
+      ],
+      [
+        "prop: onValueChange › should not select an item with Enter",
+        "The public Radio ref focuses the stock Android host. Enter down, repeat and release emit no click or selection, and the host stays unchecked." +
+          keyDelivery,
+      ],
       [
         "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
         "With controlled value b, the packed Android registration moves its tab stop to c after ArrowDown, then restores b after c unmounts. OS focus at removal, iOS traversal and the HTML tabindex attributes remain open.",
@@ -301,14 +297,27 @@ const originalCases = [
     interactions,
     [
       ...activation,
+      [
+        "can render a native button",
+        "Tab focuses the supplied stock Pressable. Enter leaves it unchecked, Space checks it once on release, and a subsequent Android touch unchecks it. The browser asserts intrinsic HTML button identity." +
+          keyDelivery,
+      ],
       ["ARIA attributes › sets the correct aria attributes", required],
       ["interactions › should change its state when clicked", hidden],
       "interactions › should update its state when changed from outside",
       "interactions › should call onCheckedChange when clicked",
       ["interactions › should update its state if the underlying input is toggled", hidden],
       ["should update its state if the underlying input is toggled", hidden],
-      ["interactions › can be activated with Space key", hardware],
-      ["interactions › does not activate with Enter key", hardware],
+      [
+        "interactions › can be activated with Space key",
+        "Android Tab focuses the stock Checkbox host. Space down and repeat leave it unchecked, and release checks it with one Fabric click and change." +
+          keyDelivery,
+      ],
+      [
+        "interactions › does not activate with Enter key",
+        "Android Tab focuses the stock Checkbox host. Enter down, repeat and release leave it unchecked and emit no click or change." +
+          keyDelivery,
+      ],
       "prop: disabled › should not change its state when clicked",
       "prop: readOnly › should not change its state when clicked",
       "prop: indeterminate › should not change its state when clicked",
@@ -346,7 +355,16 @@ const originalCases = [
     interactions,
     [
       ...activation,
-      ["interactions › can be activated with $key key", hardware],
+      [
+        "can render a native button",
+        "Android Tab focuses the supplied stock Pressable. Enter, Space and a subsequent touch alternate the checked state with one change each. The browser asserts intrinsic HTML button identity." +
+          keyDelivery,
+      ],
+      [
+        "interactions › can be activated with $key key",
+        "Android Tab focuses the stock Switch host for both variants. Enter checks it on down and Space checks it on release, with one Fabric click and change per press including held repeats." +
+          keyDelivery,
+      ],
       ["interactions › ignores a hidden input click canceled before React handles it", hidden],
     ],
   ],
@@ -476,23 +494,46 @@ const originalCases = [
     "<Checkbox.Root />",
     "checkbox-enter.native.test.tsx",
     [
-      ["Form › submits the form when Enter is pressed while focused", implicitEnterValue],
+      [
+        "Form › submits the form when Enter is pressed while focused",
+        "After Android Tab focuses Checkbox, Enter invokes the owning native Form once with the exact committed first submitter and one button callback. The unchanged unchecked field submits false to onFormSubmit. The original HTML FormData omits that field." +
+          keyDelivery,
+      ],
       [
         "Form › does not submit the form with Enter when the consumer prevents default",
-        implicitEnter,
+        "The focused Checkbox consumer prevents the Android Enter down. The owning Form receives the same canceled key event and emits no submission. Checkbox stays unchecked." +
+          keyDelivery,
       ],
       [
         "Form › does not submit the form with Enter when an ancestor prevents default",
-        implicitEnterAncestor,
+        "The owning native Form receives the same Enter payload and sees defaultPrevented false before its veto. It receives no submission and Checkbox stays unchecked. A stock intermediate View also vetoes through Fabric bubbling." +
+          keyDelivery,
       ],
-      ["Form › submits the form with Enter when readOnly", implicitEnter],
-      ["Form › submits the form once with Enter when rendered as a native button", implicitEnter],
-      ["Form › does not submit the form with Enter when there is no submit button", implicitEnter],
+      [
+        "Form › submits the form with Enter when readOnly",
+        "The read-only stock Checkbox receives Tab and submits its owning Form once with the first committed button on initial Enter down. It stays unchecked through release." +
+          keyDelivery,
+      ],
+      [
+        "Form › submits the form once with Enter when rendered as a native button",
+        "The custom stock Pressable holds Android focus. Enter calls the first submitter once, reports the correct Form and submitter, and emits no change. The original uses an intrinsic HTML button." +
+          keyDelivery,
+      ],
+      [
+        "Form › does not submit the form with Enter when there is no submit button",
+        "The focused stock Checkbox stays unchecked and the native Form without a submitter receives no submission across down, repeat and release." +
+          keyDelivery,
+      ],
       [
         "Form › does not submit the form with Enter when the default button is disabled",
-        implicitEnter,
+        "Android Enter on Checkbox leaves it unchecked. The first native submitter is disabled, the second is never invoked, and the Form sees no submission." +
+          keyDelivery,
       ],
-      ["Form › submits to an external form with Enter when `form` is provided", implicitEnter],
+      [
+        "Form › submits to an external form with Enter when `form` is provided",
+        "Android Enter on the focused Checkbox submits the externally associated native Form once with its committed first button. The owning Form wins even under an unrelated enclosing native Form. The original uses a bare HTML form and DOM form association." +
+          keyDelivery,
+      ],
     ],
   ],
   [

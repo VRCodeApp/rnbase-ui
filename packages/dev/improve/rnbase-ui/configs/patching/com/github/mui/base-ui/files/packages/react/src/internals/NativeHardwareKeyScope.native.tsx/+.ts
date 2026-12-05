@@ -140,6 +140,7 @@ interface ScopeProps extends ViewProps {
   navigationMenuTabBindings?: readonly NavigationMenuTabBinding[] | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
+  choiceActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
   sliderThumb?: boolean | undefined;
   menuTrigger?: boolean | undefined;
@@ -525,17 +526,7 @@ export function useNativeButtonKeyboard(
     setTag(active || skipKeyboardTab ? nativeHardwareMenuTag(targetRef.current) : null);
   });
   const activate = React.useCallback((event: React.KeyboardEvent) => {
-    if (!scopeRef.current || tag == null) return;
-    const native = event.nativeEvent;
-    buttonCommands?.activateButton(
-      scopeRef.current,
-      tag,
-      native.key ?? event.key,
-      native.altKey ?? event.altKey ?? false,
-      native.ctrlKey ?? event.ctrlKey ?? false,
-      native.metaKey ?? event.metaKey ?? false,
-      native.shiftKey ?? event.shiftKey ?? false,
-    );
+    dispatchLinkedButtonActivation(scopeRef.current, tag, event);
   }, [tag]);
   return {
     activate: active && tag != null ? activate : undefined,
@@ -554,6 +545,35 @@ export function useNativeButtonKeyboard(
   };
 }
 
+type HardwareScopeRef = React.RefObject<React.ComponentRef<NonNullable<typeof HardwareScope>> | null>;
+
+function dispatchLinkedButtonActivation(scope: HardwareScopeRef['current'], tag: number | null, event: React.KeyboardEvent) {
+  if (!scope || tag == null) return;
+  const native = event.nativeEvent;
+  buttonCommands?.activateButton(
+    scope,
+    tag,
+    native.key ?? event.key,
+    native.altKey ?? event.altKey ?? false,
+    native.ctrlKey ?? event.ctrlKey ?? false,
+    native.metaKey ?? event.metaKey ?? false,
+    native.shiftKey ?? event.shiftKey ?? false,
+  );
+}
+
+export function useNativeChoiceKeyboard(targetRef: React.RefObject<HTMLElement | null>, enabled: boolean): {
+  choiceScopeRef: HardwareScopeRef | undefined;
+  activate: ((event: React.KeyboardEvent) => void) | undefined;
+} {
+  const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const activate = React.useCallback((event: React.KeyboardEvent) => {
+    dispatchLinkedButtonActivation(scopeRef.current, nativeHardwareMenuTag(targetRef.current), event);
+  }, [targetRef]);
+  return scopeProps?.choiceActivation != null && buttonCommands && enabled
+    ? { choiceScopeRef: scopeRef, activate }
+    : { choiceScopeRef: undefined, activate: undefined };
+}
+
 export function NativeHardwareMenuTrigger(props: NativeHardwareInputProps<HTMLElement> & {
   filterTrigger?: boolean;
   imperativeFocus?: boolean;
@@ -570,8 +590,10 @@ export function NativeHardwareViewTarget({
   imperativeFocus = false,
   filterTrigger = false,
   excludeFromTab = false,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean }) {
-  const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  choiceScopeRef,
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined }) {
+  const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const scopeRef = choiceScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
   const target = targets[0];
@@ -581,7 +603,7 @@ export function NativeHardwareViewTarget({
     }
     const element = targetRef.current as HTMLElement | null;
     // A filtered menu's closed trigger still owns the return-focus command.
-    const tag = menuFocus || imperativeFocus || (hasNativeFilterTrigger && filterTrigger) || keys.length > 0
+    const tag = menuFocus || imperativeFocus || choiceScopeRef || (hasNativeFilterTrigger && filterTrigger) || keys.length > 0
       ? nativeHardwareMenuTag(element) : null;
     setTargets((previous) => {
       if (element == null || tag == null) {
@@ -642,6 +664,7 @@ export function NativeHardwareViewTarget({
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
+        choiceActivation={choiceScopeRef ? true : undefined}
         skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}
         filterTrigger={(hasNativeFilterTrigger && filterTrigger) || undefined}
         keyBindings={keys}

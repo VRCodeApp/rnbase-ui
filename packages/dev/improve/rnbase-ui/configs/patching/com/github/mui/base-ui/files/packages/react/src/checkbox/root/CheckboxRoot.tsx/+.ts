@@ -10,6 +10,7 @@ export default definePatch({
 
 import {
   NativeHardwareViewTarget,
+  useNativeChoiceKeyboard,
   type NativeHardwareKey,
 } from "../../internals/NativeHardwareKeyScope.native";`,
       );
@@ -223,7 +224,10 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
     value,
     parent,
   });
-  const { getButtonProps, buttonRef } = useButton({ disabled, native: nativeButton });
+  const { choiceScopeRef, activate } = useNativeChoiceKeyboard(controlRef, !disabled && !componentProps.hidden);
+  const { getButtonProps, buttonRef } = useButton({
+    disabled, native: nativeButton, androidChoiceKeys: choiceScopeRef ? "checkbox" : undefined, activateKeyboardClick: activate,
+  });
 
   const onClick = useStableCallback((event: React.MouseEvent) => {
     if (disabled || readOnly || isNativeEventPrevented(event)) {
@@ -302,6 +306,7 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
             if (
               !host ||
               disabled ||
+              (event.target != null && event.target !== event.currentTarget) ||
               (key ?? event.key) !== "Enter" ||
               repeat ||
               isNativeEventPrevented(event)
@@ -339,7 +344,8 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
   return (
     <CheckboxRootContext.Provider value={state}>
       <NativeHardwareViewTarget
-        keys={disabled ? noKeys : enterKey}
+        keys={disabled || choiceScopeRef ? noKeys : enterKey}
+        choiceScopeRef={choiceScopeRef}
         targetRef={controlRef}
         imperativeFocus={!disabled && !componentProps.hidden}
         onKeyDown={(event) => {

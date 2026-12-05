@@ -33,8 +33,10 @@ export type { UseButtonParameters, UseButtonReturnValue, UseButtonState } from "
   native = true,
   composite: compositeProp,
   activateKeyboardClick,
+  androidChoiceKeys,
   androidStockSpaceClick,
 }: UseButtonParameters & {
+  androidChoiceKeys?: "checkbox" | "radio" | "switch" | undefined;
   androidStockSpaceClick?: "non-composite" | "always";
   activateKeyboardClick?: ((event: React.KeyboardEvent) => void) | undefined;
 } = {}): UseButtonReturnValue `,
@@ -81,7 +83,9 @@ React.useLayoutEffect(() => {
         onBlur,
         onClick,
         onKeyDown,
+        onKeyDownCapture,
         onKeyUp,
+        onKeyUpCapture,
         onPointerDown,
         onPress,
         ...rest
@@ -92,11 +96,12 @@ React.useLayoutEffect(() => {
         (role === "checkbox" || role === "radio" || role === "switch");
       // Start listening before the native host can receive its first press, including with Metro inline requires.
       const mouseModifiers = androidChoice ? getNativeMouseModifiers() : null;
-      const spaceOnly = role === "checkbox" || role === "radio";
+      const keyboardRole = androidChoiceKeys ?? role;
+      const spaceOnly = keyboardRole === "checkbox" || keyboardRole === "radio";
       // Android sends its stock click on Space release after the generic key-up.
       const stockSpaceClick = Platform.OS === "android" &&
         (androidStockSpaceClick === "always" || (androidStockSpaceClick === "non-composite" && !composite));
-      const activateSpaceOnKeyDown = composite && role !== "radio" && !stockSpaceClick;
+      const activateSpaceOnKeyDown = composite && keyboardRole !== "radio" && !stockSpaceClick;
       const isTextNavigationRole =
         role?.startsWith("menuitem") || role === "option" || role === "gridcell" || role === "cell";
       const keepCompositeFocus =
@@ -142,6 +147,19 @@ React.useLayoutEffect(() => {
         activate(activationEvent);
         // The same host may compose several useButton handlers.
         event.preventBaseUIHandler();
+      }
+
+      function filterStockChoiceKey(event: React.KeyboardEvent) {
+        const { key, rnbaseChoiceKey } = event.nativeEvent as React.KeyboardEvent["nativeEvent"] & {
+          rnbaseChoiceKey?: boolean;
+        };
+        // RN may publish a generic phase before the linked View receives the same input.
+        // Only the linked phase carries the repeat flag and owns choice activation.
+        if (!rnbaseChoiceKey && isOwnKeyEvent(event) && (key === "Enter" || key === " ")) {
+          event.stopPropagation();
+          return true;
+        }
+        return false;
       }
 
       return mergeProps(
@@ -190,6 +208,14 @@ React.useLayoutEffect(() => {
             spacePressed.current = null;
             onBlur?.(event as never);
           },
+          ...(androidChoiceKeys ? {
+            onKeyDownCapture(event: React.KeyboardEvent) {
+              if (!filterStockChoiceKey(event)) onKeyDownCapture?.(event as never);
+            },
+            onKeyUpCapture(event: React.KeyboardEvent) {
+              if (!filterStockChoiceKey(event)) onKeyUpCapture?.(event as never);
+            },
+          } : { onKeyDownCapture, onKeyUpCapture }),
           onKeyDown(event: BaseUIEvent<React.KeyboardEvent>) {
             if (disabled) {
               // A disabled item can still receive focus and relay navigation to its composite.
@@ -296,6 +322,7 @@ React.useLayoutEffect(() => {
     },
     [
       activateKeyboardClick,
+      androidChoiceKeys,
       androidStockSpaceClick,
       composite,
       disabled,

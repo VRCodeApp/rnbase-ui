@@ -95,7 +95,15 @@ public class UseButtonWindowTest {
   }
 
   @Test public void exchangesStockViewKeyPhasesWithFabric() throws Exception {
-    String path = System.getProperty("rnbase.useButtonExchange");
+    exchange("rnbase.useButtonExchange");
+  }
+
+  @Test public void exchangesPublicChoiceKeyPhasesWithFabric() throws Exception {
+    exchange("rnbase.choiceKeyExchange");
+  }
+
+  private static void exchange(String property) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     Path exchange = Path.of(path);
     JSONArray ids = read(exchange.resolve("scenarios.json")).getJSONArray("ids");
@@ -236,7 +244,8 @@ public class UseButtonWindowTest {
       };
       var props = node.getJSONObject("props");
       var update = new JavaOnlyMap();
-      for (String name : new String[] {"focusable", "accessible", "buttonActivation"}) {
+      for (String name : new String[] {"focusable", "accessible", "buttonActivation", "choiceActivation",
+        "menuTrigger", "skipKeyboardTab"}) {
         if (props.has(name)) update.putBoolean(name, props.getBoolean(name));
       }
       for (String name : new String[] {"inputTag", "targetTag"}) {

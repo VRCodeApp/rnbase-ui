@@ -50,7 +50,7 @@ import { CompositeRootContext, useCompositeRootContext } from "../../internals/c
 
 import { hasNativeRadioGroup } from "../../rn-host";
 
-import { NativeHardwareViewTarget } from "../../internals/NativeHardwareKeyScope.native";
+import { NativeHardwareViewTarget, useNativeChoiceKeyboard } from "../../internals/NativeHardwareKeyScope.native";
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
@@ -211,11 +211,14 @@ React.useLayoutEffect(() => {
 
 const focusableWhenActive = Boolean(checked && group && !group.disabled);
 
+const { choiceScopeRef, activate } = useNativeChoiceKeyboard(controlRef, !disabled && !hidden);
 const { getButtonProps, buttonRef } = useButton({
     disabled,
     native: nativeButton,
     composite: group !== undefined,
     focusableWhenDisabled: focusableWhenActive || undefined,
+    androidChoiceKeys: choiceScopeRef ? "radio" : undefined,
+    activateKeyboardClick: activate,
   });
 
 const ownsControlId = group?.registerControlId !== registerControlId;`,
@@ -333,6 +336,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
     <RadioRootContext.Provider value={state}>
       <NativeHardwareViewTarget
         keys={group && !disabled && !hidden ? radioArrowKeys : noKeys}
+        choiceScopeRef={choiceScopeRef}
         targetRef={controlRef}
         imperativeFocus={!disabled && !hidden}
         excludeFromTab={hasNativeRadioGroup && group != null && index >= 0 &&

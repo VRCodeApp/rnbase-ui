@@ -74,6 +74,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean filterTrigger;
   boolean popupViewFocus;
   private boolean buttonActivation;
+  private boolean choiceActivation;
   private boolean sliderThumb;
   private boolean skipKeyboardTab;
   private View input;
@@ -209,6 +210,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     buttonActivation = enabled;
   }
 
+  void setChoiceActivation(boolean enabled) {
+    if (choiceActivation != enabled) pressed.clear();
+    choiceActivation = enabled;
+  }
+
   void setSliderThumb(boolean enabled) {
     if (sliderThumb != enabled) {
       detachInput();
@@ -219,9 +225,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void activateButton(int tag, String key, boolean alt, boolean ctrl, boolean meta, boolean shift) {
     View target = input;
-    if (!buttonActivation || target == null || target.getId() != tag
-        || registeredInput(target) != this || !target.isFocused() || !target.hasWindowFocus()
-        || !bindings.contains(key)) {
+    boolean acceptsKey = (buttonActivation && bindings.contains(key))
+        || (choiceActivation && isChoiceKey(key));
+    if (!acceptsKey || target == null || target.getId() != tag
+        || registeredInput(target) != this || !target.isFocused() || !target.hasWindowFocus()) {
       return;
     }
     WritableMap data = Arguments.createMap();
@@ -496,7 +503,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
-    if (sliderThumb) {
+    if (sliderThumb || choiceActivation) {
       pressed.clear();
     }
     releaseOtpComposition();
@@ -691,6 +698,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (choiceActivation && focused == input && isChoiceKey(key)) {
+      return handleChoiceKey(event, focused, key, id, tracked);
+    }
     if (sliderThumb) {
       return handleSliderKey(event, focused, key, id, tracked);
     }
@@ -785,6 +795,35 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     pressed.put(id, event.getDownTime());
     return true;
+  }
+
+  private static boolean isChoiceKey(String key) {
+    return "Enter".equals(key) || " ".equals(key);
+  }
+
+  private boolean handleChoiceKey(KeyEvent event, View focused, String key, long id, boolean tracked) {
+    if (event.getAction() == KeyEvent.ACTION_UP) {
+      if (!tracked) return false;
+      pressed.remove(id);
+      if (!event.isCanceled()) emitChoiceKey(event, focused, key, "topKeyUp");
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
+        || (event.getRepeatCount() > 0 && !tracked)
+        || !emitChoiceKey(event, focused, key, "topKeyDown")) return false;
+    pressed.put(id, event.getDownTime());
+    return true;
+  }
+
+  private boolean emitChoiceKey(KeyEvent event, View focused, String key, String name) {
+    WritableMap data = viewKeyPayload(event, focused, key);
+    data.putString("code", switch (event.getKeyCode()) {
+      case KeyEvent.KEYCODE_SPACE -> "Space";
+      case KeyEvent.KEYCODE_NUMPAD_ENTER -> "NumpadEnter";
+      default -> "Enter";
+    });
+    data.putBoolean("rnbaseChoiceKey", true);
+    return emitOnView(focused, name, data);
   }
 
   private boolean handleSliderKey(KeyEvent event, View focused, String key, long id, boolean tracked) {

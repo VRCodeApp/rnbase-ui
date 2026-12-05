@@ -6,7 +6,8 @@ export default definePatch({
       module.remove("import from ../../internals/labelable-provider/useLabelableId");
       module.before(
         "import from @base-ui/utils/useControlled",
-        'import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";',
+        `import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { NativeHardwareViewTarget, useNativeChoiceKeyboard } from "../../internals/NativeHardwareKeyScope.native";`,
       );
       module.replace(
         "import from @base-ui/utils/useMergedRefs",
@@ -167,7 +168,10 @@ export interface SwitchRootProps extends Omit<SharedSwitchRootProps, "inputRef">
     validation: field.validation,
     controlRef,
   });
-  const { getButtonProps, buttonRef } = useButton({ disabled, native: nativeButton });
+  const { choiceScopeRef, activate } = useNativeChoiceKeyboard(controlRef, !disabled && !componentProps.hidden);
+  const { getButtonProps, buttonRef } = useButton({
+    disabled, native: nativeButton, androidChoiceKeys: choiceScopeRef ? "switch" : undefined, activateKeyboardClick: activate,
+  });
 
   const onClick = useStableCallback((event: React.MouseEvent) => {
     if (disabled || readOnly || isNativeEventPrevented(event)) {
@@ -210,7 +214,13 @@ export interface SwitchRootProps extends Omit<SharedSwitchRootProps, "inputRef">
     },
   );
 
-  return <SwitchRootContext.Provider value={state}>{element}</SwitchRootContext.Provider>;
+  return (
+    <SwitchRootContext.Provider value={state}>
+      <NativeHardwareViewTarget targetRef={controlRef} keys={[]} choiceScopeRef={choiceScopeRef}>
+        {element}
+      </NativeHardwareViewTarget>
+    </SwitchRootContext.Provider>
+  );
 });`,
       );
       module.remove(
