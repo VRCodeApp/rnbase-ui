@@ -3,6 +3,20 @@ const focusReplay = require("#floating-focus-selection");
 const prefix = "utils/popups/";
 const focusPath = prefix + "focus/FloatingFocusManager.test.tsx";
 const dismissPath = prefix + "interactions/useDismiss.test.tsx";
+const imeWindowScenes = new Map([
+  [
+    "useDismiss › default options › does not dismiss with escape key if IME is active",
+    "between-phases",
+  ],
+  [
+    "useDismiss › default options › does not dismiss with escape key while a composition spans a reopen",
+    "after-up",
+  ],
+  [
+    "useDismiss › default options › dismisses with escape key after closing during IME composition",
+    "detached-editor",
+  ],
+]);
 const focusFile = "utility-floating-focus-manager.native.test.tsx";
 const dismissFile = "utility-use-dismiss.native.test.tsx";
 const hostFile = "utility-popup-native-host.native.test.tsx";
@@ -118,15 +132,15 @@ const dismissCases = new Map(
     ],
     [
       "default options › does not dismiss with escape key if IME is active",
-      "After the mounted TextInput receives the original あ, a delivered Escape marked as composing leaves editor focus and the popup alone. A fresh unmarked Escape closes once. Physical cancellation and the DOM composition lifecycle remain separate.",
+      "A mounted stock editor marks あ through its Android InputConnection. Escape remains with the editor across the mark ending between down and up. A fresh Escape closes once on release. Installed IME keyboard delivery and DOM composition events remain separate.",
     ],
     [
       "default options › does not dismiss with escape key while a composition spans a reopen",
-      "The same native reference editor and hook remain mounted across close and reopen. A delivered composing Escape leaves the popup open. Platform delivery of the composing flag and document-level composition tracking remain separate.",
+      "The same focused native reference editor retains its mark across close and reopen. Escape while marked leaves the popup open, and a separate unmarked Escape dismisses it. Installed IME delivery and document-level composition tracking remain separate.",
     ],
     [
       "default options › dismisses with escape key after closing during IME composition",
-      "After a delivered composing Escape leaves the popup open, the explicit close removes its editor while keeping the hook mounted. Reopen mounts a different editor, and fresh ordinary Escape dismisses once. Native editor termination and the original document compositionend remain unobserved.",
+      "The close detaches the marked popup editor. Stock finishComposingText on its connection clears the mark. A new mounted editor on reopen accepts fresh Escape and dismisses once. The original document compositionend and installed IME delivery remain separate.",
     ],
     [
       "default options › dismisses with outside pointer press",
@@ -393,7 +407,24 @@ const behaviorResiduals = [
     ...dismissLayerCases,
     ...dismissInteractionCases,
   ].flatMap(([title, remaining]) =>
-    remaining ? [{ file: "src/" + dismissPath, title, remaining }] : [],
+    remaining
+      ? [
+          {
+            file: "src/" + dismissPath,
+            title,
+            remaining,
+            ...(imeWindowScenes.has(title) && {
+              platformEvidence: {
+                platform: "android-jvm-api-35",
+                status: "passed",
+                nativeFile: "popup-ime-reopen-window.native.test.tsx",
+                receipt: "android-focus-scope/popup-ime-reopen-observations.json",
+                scene: imeWindowScenes.get(title),
+              },
+            }),
+          },
+        ]
+      : [],
   ),
 ];
 
@@ -533,7 +564,7 @@ function disposition(file, title) {
       )
     ) {
       return browserOnly(
-        "Asserts Safari's ordering of document compositionend before the Escape keydown. The native popup hardware bridge never receives those document composition events.",
+        "Safari orders document compositionend before the Escape keydown and uses the browser timeout guard. A mounted Android editor whose mark finishes before the first observed down receives an ordinary Escape with no way to associate it with that composition. See android-focus-scope/popup-ime-reopen.md.",
       );
     }
     return unported(

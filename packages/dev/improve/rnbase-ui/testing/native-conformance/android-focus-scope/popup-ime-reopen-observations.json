@@ -1,0 +1,1998 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamBlob": "aaf18d12662f1b216fd5d3e2ad9280c78bfe5890",
+  "upstreamImplementationBlob": "967b3915fb616bdef5a9327cffaf06278d791e1b",
+  "source": "ce08fca066d89885b1000d358b3b314208bc03b6",
+  "runtime": {
+    "react": "19.3.1",
+    "reactNative": "0.88.1",
+    "androidApi": 35,
+    "robolectric": "4.14.1"
+  },
+  "fixtureSHA256": {
+    "Fabric": "514ef5a37e398f803cbd2f5c85d8c77268ec0133bac23c6f1f0aa3e428d09b7f",
+    "Window": "01296c5fb92df2710312d8b2b04a5a4accaa4a39a398dd0edf127209921ed996"
+  },
+  "webJsdom": {
+    "original": {
+      "tests": {
+        "does not dismiss with escape key if IME is active": "passed",
+        "does not dismiss with escape key while a composition spans a reopen": "passed",
+        "does not dismiss with the escape key that ends a composition spanning a reopen": "passed",
+        "dismisses with escape key after closing during IME composition": "passed"
+      },
+      "trace": [
+        {
+          "test": "useDismiss > default options > does not dismiss with escape key if IME is active",
+          "events": [
+            {
+              "type": "change",
+              "target": "INPUT",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "compositionstart",
+              "target": "INPUT",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "keydown",
+              "target": "INPUT",
+              "key": "Escape",
+              "isComposing": true,
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "compositionend",
+              "target": "INPUT",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "keydown",
+              "target": "INPUT",
+              "key": "Escape",
+              "isComposing": false,
+              "defaultPrevented": true,
+              "openBefore": true,
+              "openAfter": true
+            }
+          ]
+        },
+        {
+          "test": "useDismiss > default options > does not dismiss with escape key while a composition spans a reopen",
+          "events": [
+            {
+              "type": "compositionstart",
+              "target": "BODY",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "close",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "open",
+              "defaultPrevented": false,
+              "openBefore": false,
+              "openAfter": false
+            },
+            {
+              "type": "keydown",
+              "target": "BODY",
+              "key": "Escape",
+              "isComposing": true,
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            }
+          ]
+        },
+        {
+          "test": "useDismiss > default options > does not dismiss with the escape key that ends a composition spanning a reopen",
+          "events": [
+            {
+              "type": "compositionstart",
+              "target": "BODY",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "close",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "open",
+              "defaultPrevented": false,
+              "openBefore": false,
+              "openAfter": false
+            },
+            {
+              "type": "compositionend",
+              "target": "BODY",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "keydown",
+              "target": "BODY",
+              "key": "Escape",
+              "isComposing": false,
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            }
+          ]
+        },
+        {
+          "test": "useDismiss > default options > dismisses with escape key after closing during IME composition",
+          "events": [
+            {
+              "type": "compositionstart",
+              "target": "INPUT",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "close",
+              "defaultPrevented": false,
+              "openBefore": true,
+              "openAfter": true
+            },
+            {
+              "type": "compositionend",
+              "target": "BODY",
+              "defaultPrevented": false,
+              "openBefore": false,
+              "openAfter": false
+            },
+            {
+              "type": "click",
+              "target": "BUTTON",
+              "label": "open",
+              "defaultPrevented": false,
+              "openBefore": false,
+              "openAfter": false
+            },
+            {
+              "type": "keydown",
+              "target": "BODY",
+              "key": "Escape",
+              "isComposing": false,
+              "defaultPrevented": true,
+              "openBefore": true,
+              "openAfter": true
+            }
+          ]
+        }
+      ]
+    },
+    "drop-end-tick": {
+      "tests": {
+        "does not dismiss with escape key if IME is active": "passed",
+        "does not dismiss with escape key while a composition spans a reopen": "passed",
+        "does not dismiss with the escape key that ends a composition spanning a reopen": "failed",
+        "dismisses with escape key after closing during IME composition": "passed"
+      }
+    },
+    "drop-mark": {
+      "tests": {
+        "does not dismiss with escape key if IME is active": "failed",
+        "does not dismiss with escape key while a composition spans a reopen": "failed",
+        "does not dismiss with the escape key that ends a composition spanning a reopen": "passed",
+        "dismisses with escape key after closing during IME composition": "passed"
+      }
+    }
+  },
+  "mountedAndroid": {
+    "baseline": {
+      "reactTarball": "255c6aabded40513e8cb6d63200598e367995e0060295b69f24ca61d7b618a85",
+      "utilsTarball": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "keyScope": "fbe5f03c5bd8274097468d39d7b0f8dcbef9fdb9480a3e361b38cdd892236fd5",
+      "publicEntrypoint": "node_modules/@rnbase-ui/react/dist/native/@exports/combobox/index.js",
+      "tests": {
+        "mounted Combobox IME Escape \u2014 before-down": "passed",
+        "mounted Combobox IME Escape \u2014 between-phases": "passed",
+        "mounted Combobox IME Escape \u2014 after-up": "passed",
+        "mounted Combobox IME Escape \u2014 reopen-while-held": "passed",
+        "mounted Combobox IME Escape \u2014 detached-editor": "passed"
+      },
+      "traces": {
+        "after-up": [
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": false,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": -1
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 128,
+            "events": [
+              {
+                "type": "topFocus",
+                "tag": 128,
+                "payload": {
+                  "target": 128
+                }
+              }
+            ]
+          },
+          {
+            "action": "compose",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "accepted": true
+            },
+            "events": [
+              {
+                "type": "topChange",
+                "tag": 128,
+                "payload": {
+                  "eventCount": 1,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 128
+                }
+              },
+              {
+                "type": "topChange",
+                "tag": 128,
+                "payload": {
+                  "eventCount": 2,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 128
+                }
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 128
+          },
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 128
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "downTime": 1068,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1068,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [0, 1],
+                "handled": false,
+                "focusAfter": 128
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1068,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [0, 1],
+                "handled": true,
+                "focusAfter": 128
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "downTime": 1068,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1068,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [0, 1],
+                "handled": false,
+                "focusAfter": 128
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1068,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [0, 1],
+                "handled": true,
+                "focusAfter": 128
+              }
+            ]
+          },
+          {
+            "action": "finish",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "accepted": true
+            }
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "downTime": 1128,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1128,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 128
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": false,
+            "editor": {
+              "tag": 128,
+              "identity": 1979018629,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 128,
+            "inputAction": {
+              "downTime": 1128,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1128,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 128,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 128
+              }
+            ],
+            "events": [
+              {
+                "type": "topHardwareKey",
+                "tag": 138,
+                "payload": {
+                  "shiftKey": false,
+                  "focusedTag": 128,
+                  "ctrlKey": false,
+                  "repeat": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": "Escape"
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          }
+        ],
+        "before-down": [
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": false,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": -1
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 4,
+            "events": [
+              {
+                "type": "topFocus",
+                "tag": 4,
+                "payload": {
+                  "target": 4
+                }
+              }
+            ]
+          },
+          {
+            "action": "compose",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 4,
+            "inputAction": {
+              "accepted": true
+            },
+            "events": [
+              {
+                "type": "topChange",
+                "tag": 4,
+                "payload": {
+                  "eventCount": 1,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 4
+                }
+              },
+              {
+                "type": "topChange",
+                "tag": 4,
+                "payload": {
+                  "eventCount": 2,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 4
+                }
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 4
+          },
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 4
+          },
+          {
+            "action": "finish",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 4,
+            "inputAction": {
+              "accepted": true
+            }
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 4,
+            "inputAction": {
+              "downTime": 348,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 348,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 4,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 4
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": false,
+            "editor": {
+              "tag": 4,
+              "identity": 1314117800,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 4,
+            "inputAction": {
+              "downTime": 348,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 348,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 4,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 4
+              }
+            ],
+            "events": [
+              {
+                "type": "topHardwareKey",
+                "tag": 14,
+                "payload": {
+                  "shiftKey": false,
+                  "focusedTag": 4,
+                  "ctrlKey": false,
+                  "repeat": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": "Escape"
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          }
+        ],
+        "between-phases": [
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": false,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": -1
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 66,
+            "events": [
+              {
+                "type": "topFocus",
+                "tag": 66,
+                "payload": {
+                  "target": 66
+                }
+              }
+            ]
+          },
+          {
+            "action": "compose",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "accepted": true
+            },
+            "events": [
+              {
+                "type": "topChange",
+                "tag": 66,
+                "payload": {
+                  "eventCount": 1,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 66
+                }
+              },
+              {
+                "type": "topChange",
+                "tag": 66,
+                "payload": {
+                  "eventCount": 2,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 66
+                }
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 66
+          },
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 66
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "downTime": 678,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 678,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [0, 1],
+                "handled": false,
+                "focusAfter": 66
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 678,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [0, 1],
+                "handled": true,
+                "focusAfter": 66
+              }
+            ]
+          },
+          {
+            "action": "finish",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "accepted": true
+            }
+          },
+          {
+            "action": "up",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "downTime": 678,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 678,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [-1, -1],
+                "handled": false,
+                "focusAfter": 66
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 678,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 66
+              }
+            ]
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "downTime": 738,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 738,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 66
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": false,
+            "editor": {
+              "tag": 66,
+              "identity": 637202111,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 66,
+            "inputAction": {
+              "downTime": 738,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 738,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 66,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 66
+              }
+            ],
+            "events": [
+              {
+                "type": "topHardwareKey",
+                "tag": 76,
+                "payload": {
+                  "shiftKey": false,
+                  "focusedTag": 66,
+                  "ctrlKey": false,
+                  "repeat": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": "Escape"
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          }
+        ],
+        "detached-editor": [
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 264,
+            "events": [
+              {
+                "type": "topFocus",
+                "tag": 264,
+                "payload": {
+                  "target": 264
+                }
+              }
+            ]
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 264
+          },
+          {
+            "action": "compose",
+            "popup": true,
+            "editor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 264,
+            "inputAction": {
+              "accepted": true
+            },
+            "events": [
+              {
+                "type": "topChange",
+                "tag": 264,
+                "payload": {
+                  "eventCount": 1,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 264
+                }
+              },
+              {
+                "type": "topChange",
+                "tag": 264,
+                "payload": {
+                  "eventCount": 2,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 264
+                }
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {},
+            "focus": 254,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "events": [
+              {
+                "type": "topBlur",
+                "tag": 264,
+                "payload": {
+                  "target": 264
+                }
+              },
+              {
+                "type": "topEndEditing",
+                "tag": 264,
+                "payload": {
+                  "text": "\u3042",
+                  "target": 264
+                }
+              },
+              {
+                "type": "topFocus",
+                "tag": 254,
+                "payload": {
+                  "target": 254
+                }
+              }
+            ]
+          },
+          {
+            "action": "finish",
+            "popup": false,
+            "editor": {},
+            "focus": 254,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "inputAction": {
+              "accepted": true
+            }
+          },
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 292,
+              "identity": 2078366580,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 292,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "events": [
+              {
+                "type": "topBlur",
+                "tag": 254,
+                "payload": {
+                  "target": 254
+                }
+              },
+              {
+                "type": "topFocus",
+                "tag": 292,
+                "payload": {
+                  "target": 292
+                }
+              }
+            ]
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 292,
+              "identity": 2078366580,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 292,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            }
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 292,
+              "identity": 2078366580,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 292,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "inputAction": {
+              "downTime": 1888,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1888,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 292,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 292
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": false,
+            "editor": {
+              "tag": 292,
+              "identity": 2078366580,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 292,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "inputAction": {
+              "downTime": 1888,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1888,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 292,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 292
+              }
+            ],
+            "events": [
+              {
+                "type": "topHardwareKey",
+                "tag": 318,
+                "payload": {
+                  "shiftKey": false,
+                  "focusedTag": 292,
+                  "ctrlKey": false,
+                  "repeat": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": "Escape"
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {},
+            "focus": 254,
+            "originalEditor": {
+              "tag": 264,
+              "identity": 1068196420,
+              "attached": false,
+              "focused": false,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "events": [
+              {
+                "type": "topBlur",
+                "tag": 292,
+                "payload": {
+                  "target": 292
+                }
+              },
+              {
+                "type": "topEndEditing",
+                "tag": 292,
+                "payload": {
+                  "text": "",
+                  "target": 292
+                }
+              },
+              {
+                "type": "topFocus",
+                "tag": 254,
+                "payload": {
+                  "target": 254
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          }
+        ],
+        "reopen-while-held": [
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": false,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": -1
+          },
+          {
+            "action": "focus",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "",
+              "mark": [-1, -1]
+            },
+            "focus": 190,
+            "events": [
+              {
+                "type": "topFocus",
+                "tag": 190,
+                "payload": {
+                  "target": 190
+                }
+              }
+            ]
+          },
+          {
+            "action": "compose",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "accepted": true
+            },
+            "events": [
+              {
+                "type": "topChange",
+                "tag": 190,
+                "payload": {
+                  "eventCount": 1,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 190
+                }
+              },
+              {
+                "type": "topChange",
+                "tag": 190,
+                "payload": {
+                  "eventCount": 2,
+                  "text": "\u3042",
+                  "selection": {
+                    "start": 1,
+                    "end": 1
+                  },
+                  "target": 190
+                }
+              }
+            ]
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "downTime": 1337,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1337,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [0, 1],
+                "handled": false,
+                "focusAfter": 190
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1337,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [0, 1],
+                "handled": true,
+                "focusAfter": 190
+              }
+            ]
+          },
+          {
+            "action": "settle",
+            "popup": false,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 190
+          },
+          {
+            "action": "settle",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [0, 1]
+            },
+            "focus": 190
+          },
+          {
+            "action": "finish",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "accepted": true
+            }
+          },
+          {
+            "action": "up",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "downTime": 1337,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1337,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [-1, -1],
+                "handled": false,
+                "focusAfter": 190
+              },
+              {
+                "stage": "post-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1337,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 190
+              }
+            ]
+          },
+          {
+            "action": "down",
+            "popup": true,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "downTime": 1519,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_DOWN",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1519,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 190
+              }
+            ]
+          },
+          {
+            "action": "up",
+            "popup": false,
+            "editor": {
+              "tag": 190,
+              "identity": 1294079786,
+              "attached": true,
+              "focused": true,
+              "text": "\u3042",
+              "mark": [-1, -1]
+            },
+            "focus": 190,
+            "inputAction": {
+              "downTime": 1519,
+              "device": 7
+            },
+            "windowStages": [
+              {
+                "stage": "pre-ime",
+                "action": "ACTION_UP",
+                "device": 7,
+                "source": 257,
+                "flags": 0,
+                "downTime": 1519,
+                "repeat": 0,
+                "scanCode": 0,
+                "focusBefore": 190,
+                "mark": [-1, -1],
+                "handled": true,
+                "focusAfter": 190
+              }
+            ],
+            "events": [
+              {
+                "type": "topHardwareKey",
+                "tag": 200,
+                "payload": {
+                  "shiftKey": false,
+                  "focusedTag": 190,
+                  "ctrlKey": false,
+                  "repeat": false,
+                  "metaKey": false,
+                  "altKey": false,
+                  "key": "Escape"
+                }
+              }
+            ],
+            "openChanges": [
+              {
+                "open": false,
+                "reason": "escape-key"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "drop-mark": {
+      "reactTarball": "0703e465f434afc207991d0c818ce1f2aef3aa80a8ff28ab8369e1f91b583907",
+      "utilsTarball": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "keyScope": "ac42422cdce12a4b5f008d6077509910ef91af2d43a96617396988eb39e69238",
+      "publicEntrypoint": "node_modules/@rnbase-ui/react/dist/native/@exports/combobox/index.js",
+      "tests": {
+        "mounted Combobox IME Escape \u2014 before-down": "passed",
+        "mounted Combobox IME Escape \u2014 between-phases": "failed",
+        "mounted Combobox IME Escape \u2014 after-up": "failed",
+        "mounted Combobox IME Escape \u2014 reopen-while-held": "failed",
+        "mounted Combobox IME Escape \u2014 detached-editor": "passed"
+      },
+      "betweenPhasesKeys": [
+        {
+          "action": "down",
+          "popup": true,
+          "editor": {
+            "tag": 66,
+            "identity": 842318966,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [0, 1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 678,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_DOWN",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [0, 1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ]
+        },
+        {
+          "action": "up",
+          "popup": false,
+          "editor": {
+            "tag": 66,
+            "identity": 842318966,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [-1, -1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 678,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_UP",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ],
+          "events": [
+            {
+              "type": "topHardwareKey",
+              "tag": 76,
+              "payload": {
+                "shiftKey": false,
+                "focusedTag": 66,
+                "ctrlKey": false,
+                "repeat": false,
+                "metaKey": false,
+                "altKey": false,
+                "key": "Escape"
+              }
+            }
+          ],
+          "openChanges": [
+            {
+              "open": false,
+              "reason": "escape-key"
+            }
+          ]
+        }
+      ]
+    },
+    "forget-contact": {
+      "reactTarball": "dc7500b521dd6f7f52a5bc5e69bae61d3ca5da9a513e6bc24db97273d04ea5b8",
+      "utilsTarball": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "keyScope": "3b769cd4d017e70173a28e85bb02b8b2c6e86b256e1736224831608f6fe10881",
+      "publicEntrypoint": "node_modules/@rnbase-ui/react/dist/native/@exports/combobox/index.js",
+      "tests": {
+        "mounted Combobox IME Escape \u2014 before-down": "passed",
+        "mounted Combobox IME Escape \u2014 between-phases": "failed",
+        "mounted Combobox IME Escape \u2014 after-up": "failed",
+        "mounted Combobox IME Escape \u2014 reopen-while-held": "failed",
+        "mounted Combobox IME Escape \u2014 detached-editor": "passed"
+      },
+      "betweenPhasesKeys": [
+        {
+          "action": "down",
+          "popup": true,
+          "editor": {
+            "tag": 66,
+            "identity": 470027433,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [0, 1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 678,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_DOWN",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [0, 1],
+              "handled": false,
+              "focusAfter": 66
+            },
+            {
+              "stage": "post-ime",
+              "action": "ACTION_DOWN",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [0, 1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ]
+        },
+        {
+          "action": "up",
+          "popup": true,
+          "editor": {
+            "tag": 66,
+            "identity": 470027433,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [-1, -1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 678,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_UP",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": false,
+              "focusAfter": 66
+            },
+            {
+              "stage": "post-ime",
+              "action": "ACTION_UP",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 678,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ]
+        },
+        {
+          "action": "down",
+          "popup": true,
+          "editor": {
+            "tag": 66,
+            "identity": 470027433,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [-1, -1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 738,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_DOWN",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 738,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": false,
+              "focusAfter": 66
+            },
+            {
+              "stage": "post-ime",
+              "action": "ACTION_DOWN",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 738,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ]
+        },
+        {
+          "action": "up",
+          "popup": true,
+          "editor": {
+            "tag": 66,
+            "identity": 470027433,
+            "attached": true,
+            "focused": true,
+            "text": "\u3042",
+            "mark": [-1, -1]
+          },
+          "focus": 66,
+          "inputAction": {
+            "downTime": 738,
+            "device": 7
+          },
+          "windowStages": [
+            {
+              "stage": "pre-ime",
+              "action": "ACTION_UP",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 738,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": false,
+              "focusAfter": 66
+            },
+            {
+              "stage": "post-ime",
+              "action": "ACTION_UP",
+              "device": 7,
+              "source": 257,
+              "flags": 0,
+              "downTime": 738,
+              "repeat": 0,
+              "scanCode": 0,
+              "focusBefore": 66,
+              "mark": [-1, -1],
+              "handled": true,
+              "focusAfter": 66
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
