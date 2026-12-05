@@ -5,7 +5,7 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from react-dom",
-        `import { Modal, StyleSheet, type GestureResponderEvent } from "react-native";
+        `import { Modal, StyleSheet, View, type GestureResponderEvent } from "react-native";
 
 import {
   hasNativeHardwareInput,
@@ -37,6 +37,8 @@ import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibil
 import {
   dismissNativeBack,
   dispatchNativeHardwareEscape,
+  getNativePortalSourceStore,
+  subscribeToNativeDismissalLayer,
   NativeOverlayContext,
   NativePopupEditorEscapeScope,
 } from "./NativeOverlayLayer.native";
@@ -158,6 +160,15 @@ const destination = container === undefined || fallbackToDefault ? nearest : (ta
 // An explicit null suspends the portal just like an unresolved PortalHost ref.
 const waitingForContainer = container === null || (targetRef !== null && !destination && !fallbackToDefault);
 
+const source = React.useRef<React.ComponentRef<typeof View>>(null);
+const needsSource = !store && !!destination && !waitingForContainer;
+const sourceStore = React.useSyncExternalStore(
+    needsSource ? subscribeToNativeDismissalLayer : subscribeToNothing,
+    () => needsSource ? getNativePortalSourceStore(source.current) : undefined,
+    () => undefined,
+  );
+const pressOwner = store ?? (needsSource ? sourceStore ?? parent.store : undefined);
+
 const nativeModal = modal && !retainContent && !destination && !waitingForContainer && !parent.insideModal;
 
 React.useLayoutEffect(() => () => { initialRefCheck.current = null; }, [targetRef]);
@@ -209,10 +220,10 @@ React.useLayoutEffect(() => {
 
 const context = React.useMemo(
     () => ({
-      store: store ?? parent.store,
+      store: pressOwner ?? parent.store,
       insideModal: parent.insideModal || modal,
     }),
-    [modal, parent, store],
+    [modal, parent, pressOwner],
   );
 
 const accessibilityScope = React.useMemo(
@@ -243,23 +254,23 @@ const content = useRenderElement("div", componentProps, {
         onFocus: store
           ? (event: { target: unknown; nativeEvent: object }) => recordNativeOverlayFocus(store, event, modal || trapFocus)
           : undefined,
-        onPointerDown: store
-          ? (event: React.PointerEvent) => markNativePortalEvent(event, store)
+        onPointerDown: pressOwner
+          ? (event: React.PointerEvent) => markNativePortalEvent(event, pressOwner)
           : undefined,
-        onPointerUp: store
-          ? (event: React.PointerEvent) => markNativePortalEvent(event, store)
+        onPointerUp: pressOwner
+          ? (event: React.PointerEvent) => markNativePortalEvent(event, pressOwner)
           : undefined,
-        onClickCapture: store
-          ? (event: React.MouseEvent) => markNativePortalEvent(event, store, true)
+        onClickCapture: pressOwner
+          ? (event: React.MouseEvent) => markNativePortalEvent(event, pressOwner, true)
           : undefined,
-        onTouchStart: store
-          ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
+        onTouchStart: pressOwner
+          ? (event: GestureResponderEvent) => markNativePortalTouch(event, pressOwner)
           : undefined,
-        onTouchMove: store
-          ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
+        onTouchMove: pressOwner
+          ? (event: GestureResponderEvent) => markNativePortalTouch(event, pressOwner)
           : undefined,
-        onTouchEnd: store
-          ? (event: GestureResponderEvent) => markNativePortalTouch(event, store)
+        onTouchEnd: pressOwner
+          ? (event: GestureResponderEvent) => markNativePortalTouch(event, pressOwner)
           : undefined,
         pointerEvents: hidden ? "none" : "box-none",
         accessibilityViewIsModal: hideUnderlayForAccessibility && modal && retainContent && !hidden ? true : undefined,
@@ -304,7 +315,7 @@ React.useLayoutEffect(() => {
       destination.set({
         key,
         node,
-        store,
+        store: pressOwner,
         modal: hideUnderlayForAccessibility && !hidden,
         visible: !hidden,
       });
@@ -316,7 +327,10 @@ React.useLayoutEffect(() => {
   }, [destination, key]);
 
 if (destination || waitingForContainer) {
-    return null;
+    // Keep the declaration's native ancestry available after the portal moves its children.
+    return needsSource ? <View ref={source} collapsable={false} accessible={false}
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      pointerEvents="none" style={{ display: "none" }} /> : null;
   }`,
         );
         body.remove(
@@ -353,7 +367,7 @@ if (destination || waitingForContainer) {
       }
       module.before(
         "export interface FloatingPortalState",
-        `const subscribeToNoPopoverTrigger = () => () => {};
+        `const subscribeToNothing = () => () => {};
 
 function HardwarePortalBoundary({
   store,
@@ -379,7 +393,7 @@ function HardwarePortalBoundary({
     [triggerStore],
   );
   const activeTrigger = React.useSyncExternalStore(
-    triggerStore?.subscribe ?? subscribeToNoPopoverTrigger,
+    triggerStore?.subscribe ?? subscribeToNothing,
     getActiveTrigger,
     getActiveTrigger,
   );

@@ -203,10 +203,7 @@ const dismissCases = new Map(
     ["options set to false › does not dismiss with outside press"],
     ["options set to false › does not dismiss with reference pointer down"],
     ["options set to false › outsidePress function guard"],
-    [
-      "options set to false › does not dismiss when clicking portaled children",
-      "The storeless FloatingPortal keeps its child mounted through mouse down and completed mouse and finger presses. An exterior tap also leaves this inline popup open. Passing the store explicitly enables exterior dismissal. The storeless route therefore lacks a discriminating outside press.",
-    ],
+    ["options set to false › does not dismiss when clicking portaled children"],
     ["prop: capture › normalizeProp › undefined"],
     ["prop: capture › normalizeProp › {}"],
     ["prop: capture › normalizeProp › when true"],
@@ -514,6 +511,8 @@ const nativeContracts = {
       [
         ...referenceWindowCases,
         ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
+        ["nested-portal", "preserves the inline owner through a second storeless portal"],
+        ["sibling-portal", "dismisses on a press in an unrelated storeless portal"],
         ["accessibility", "activates the stock reference through its accessibility action"],
         ["late-reference", "accepts a click when reference dismissal was enabled after mouse down"],
         ["secondary", "leaves a secondary mouse press alone"],

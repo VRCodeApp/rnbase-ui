@@ -135,6 +135,18 @@ export function registerNativeMouseDocument(doc: Document) {
   };
 }
 
+// A storeless portal has no layer of its own. Its declaration can be inside
+// an inline positioner even though its contents mount under another host.
+export function getNativePortalSourceStore(source: React.ComponentRef<typeof View> | null) {
+  for (let node = source?.parentElement; node; node = node.parentElement) {
+    for (const { store } of layers.values()) {
+      const positioner: unknown = store.select("positionerElement");
+      if (node === positioner && store.select("open")) return store;
+    }
+  }
+  return undefined;
+}
+
 export function getNativeDismissalLayer(isHosted?: (store: PopupInteractionStore) => boolean) {
   const top = getTopLayer();
   if (!isHosted) {

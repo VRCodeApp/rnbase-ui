@@ -77,6 +77,8 @@ const scenarios = [
   ["662", "does not dismiss with reference pointer down"],
   ["668", "does not dismiss when clicking portaled children"],
   ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
+  ["nested-portal", "preserves the inline owner through a second storeless portal"],
+  ["sibling-portal", "dismisses on a press in an unrelated storeless portal"],
   ["accessibility", "activates the stock reference through its accessibility action"],
   ["late-reference", "accepts a click when reference dismissal was enabled after mouse down"],
   ["secondary", "leaves a secondary mouse press alone"],
@@ -135,7 +137,8 @@ describe("useDismiss reference and portal in an Android Window", () => {
     async (id) => {
       let step = 0;
       let enableReference: (() => void) | undefined;
-      const portaled = id === "668" || id === "owned-portal";
+      const portaled =
+        id === "668" || id === "owned-portal" || id === "sibling-portal" || id === "nested-portal";
       const publicButton =
         id === "403" || id === "662" || id === "touch" || id.startsWith("button-");
       const gesture = id.startsWith("button-") ? id.slice("button-".length) : id;
@@ -216,6 +219,9 @@ describe("useDismiss reference and portal in an Android Window", () => {
           handler = "";
           handledEvent = undefined;
         }
+        const portalButton = portaled && (
+          <Button data-testid="portaled-button" style={childStyle} onClick={() => childClicks++} />
+        );
         return (
           <View testID="surface">
             <PortalHost>
@@ -245,18 +251,24 @@ describe("useDismiss reference and portal in an Android Window", () => {
                 <View {...dismiss.floating} ref={popup} testID="popup" style={popupStyle}>
                   {portaled ? (
                     <FloatingPortal {...(id === "owned-portal" && { store })}>
-                      <Button
-                        data-testid="portaled-button"
-                        style={childStyle}
-                        onClick={() => childClicks++}
-                      />
+                      {id === "nested-portal" ? (
+                        <FloatingPortal>{portalButton}</FloatingPortal>
+                      ) : (
+                        portalButton
+                      )}
                     </FloatingPortal>
                   ) : (
                     <TextInput testID="editor" showSoftInputOnFocus={false} />
                   )}
                 </View>
               )}
-              <View testID="outside" style={outsideStyle} />
+              {id === "sibling-portal" ? (
+                <FloatingPortal>
+                  <View testID="outside" style={outsideStyle} />
+                </FloatingPortal>
+              ) : (
+                <View testID="outside" style={outsideStyle} />
+              )}
             </PortalHost>
           </View>
         );
@@ -420,12 +432,10 @@ describe("useDismiss reference and portal in an Android Window", () => {
             expect(changes).toEqual([]);
           }
           expect(childClicks).toBeGreaterThanOrEqual(2);
-          if (id === "owned-portal") {
-            await contact("outside", "touch");
-            expect(changes).toHaveLength(1);
-            expect(changes[0].reason).toBe("outside-press");
-            await expectClosed();
-          }
+          await contact("outside", id === "sibling-portal" && pointerEvents ? "primary" : "touch");
+          expect(changes).toHaveLength(1);
+          expect(changes[0].reason).toBe("outside-press");
+          await expectClosed();
           return;
         }
         const { down, up, afterDown } = await contact(
