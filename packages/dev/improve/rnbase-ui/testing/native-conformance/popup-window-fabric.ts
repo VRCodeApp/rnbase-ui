@@ -33,7 +33,8 @@ jest.mock("react-native", () => {
     menuBindings: "Array",
     menuTrigger: "boolean",
     popupTrigger: "boolean",
-    ...(process.env.RNBASE_HOVER_POPUP_ESCAPE_EXCHANGE && { hoverEscapeId: "number" }),
+    ...((process.env.RNBASE_HOVER_POPUP_ESCAPE_EXCHANGE ||
+      process.env.RNBASE_HOVER_TRIGGER_WINDOW_RETURN_EXCHANGE) && { hoverEscapeId: "number" }),
     dialogKeyboardMode: "String",
     menuTabAnchor: "Map",
     popoverFocusTag: "number",

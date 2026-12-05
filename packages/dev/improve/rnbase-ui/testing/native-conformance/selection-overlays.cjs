@@ -31,6 +31,8 @@ const { behaviorGaps } = require("#overlay-gaps");
 const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 const navigationFocusObservations = require("#navigation-focus-observations");
+const { tooltip: tooltipWindowReturn } =
+  require("#hover-trigger-window-return-observations").declarations;
 const toastWindowTimer = require("#toast-window-timer-observations");
 const toastFocusRecordings = [
   {
@@ -2944,8 +2946,7 @@ const tooltipRemainingCoverage = {
       "The public close-retention callback holds the native exit, and the same trigger reopens it before its original delay without remounting. The renderer observes subscription state and native host identity in place of CSS keyframe execution.",
   },
   "tooltip/trigger/TooltipTrigger.test.tsx": {
-    "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window":
-      "The renderer delivers focus and Escape to the trigger and verifies dismissal across the Android AppState focus sequence. The iOS replay recorded app lifecycle changes and stock trigger touch opening. Physical stock-trigger keyboard focus and Escape delivery remain unverified.",
+    [tooltipWindowReturn.title]: tooltipWindowReturn.remaining,
   },
   "tooltip/viewport/TooltipViewport.test.tsx": {
     "<Tooltip.Viewport /> › anchors the positioner from the far edge while it transitions":
@@ -2974,6 +2975,10 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
       file: `src/${path}`,
       title,
       remaining,
+      ...(title === tooltipWindowReturn.title && {
+        line: tooltipWindowReturn.line,
+        platformEvidence: tooltipWindowReturn.platformEvidence,
+      }),
     })),
   );
 }

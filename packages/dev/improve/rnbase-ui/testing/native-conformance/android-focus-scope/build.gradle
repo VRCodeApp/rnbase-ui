@@ -185,6 +185,11 @@ test {
         systemProperty 'rnbase.hoverPopupEscapeExchange', file(providers.gradleProperty('hoverPopupEscapeExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('hoverTriggerWindowReturnExchange').isPresent()) {
+        systemProperty 'rnbase.hoverTriggerWindowReturnExchange', file(providers.gradleProperty('hoverTriggerWindowReturnExchange').get()).absolutePath
+        systemProperty 'rnbase.hoverTriggerWindowReturnGenericKeys', providers.gradleProperty('hoverTriggerWindowReturnGenericKeys').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('popupInitialFocusExchange').isPresent()) {
         systemProperty 'rnbase.popupInitialFocusExchange', file(providers.gradleProperty('popupInitialFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }

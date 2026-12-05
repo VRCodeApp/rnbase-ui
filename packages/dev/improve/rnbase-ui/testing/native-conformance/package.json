@@ -50,6 +50,7 @@
     "#popup-dropped-mark-key": "./android-focus-scope/popup-dropped-mark-key.json",
     "#floating-focus-replay-fixture": "./floating-focus-replay-fixture.ts",
     "#floating-focus-selection": "./floating-focus-selection.cjs",
+    "#hover-trigger-window-return-observations": "./android-focus-scope/hover-trigger-window-return-observations.json",
     "#form-owner-fixture": "./form-owner-fixture.tsx",
     "#generate": "./generate.cjs",
     "#inventory": "./inventory.cjs",

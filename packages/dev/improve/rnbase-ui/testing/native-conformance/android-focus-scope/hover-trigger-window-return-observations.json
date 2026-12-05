@@ -1,0 +1,1007 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "files": {
+      "src/tooltip/trigger/TooltipTrigger.test.tsx": "ec8c6156932832b7568431325053b4124665ab6c",
+      "src/preview-card/trigger/PreviewCardTrigger.test.tsx": "4f39fc695d4053ddbb19aa67596a998eccb45c44"
+    }
+  },
+  "escapePrerequisite": "b9484b855f5a29ac6f81a5c7a6e208e0fdd53a40",
+  "preEscapeSource": "ce08fca066d89885b1000d358b3b314208bc03b6",
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "imperativeEvents": false,
+    "imperativeFocus": false
+  },
+  "declarations": {
+    "tooltip": {
+      "line": 148,
+      "title": "<Tooltip.Trigger /> › once the tooltip has unmounted › stays closed when focus returns to the trigger after leaving the window",
+      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. Browser DOM sequencing, installed Fabric and iOS keyboard delivery remain open.",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "hover-trigger-window-return.native.test.tsx",
+        "receipt": "android-focus-scope/hover-trigger-window-return-observations.json",
+        "scene": "tooltip-window"
+      }
+    },
+    "preview": {
+      "line": 28,
+      "title": "<PreviewCard.Trigger /> › stays closed when focus returns to the trigger after leaving the window, once the card has unmounted",
+      "remaining": "Stock Tab focuses the trigger and Escape unmounts its popup. An Android Window focus round trip while the Activity stays active keeps that same trigger closed. A separate stock blur and immediate restoration also stays closed, while a later Tab from the outside button opens. Browser DOM sequencing, installed Fabric and iOS keyboard delivery remain open.",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "hover-trigger-window-return.native.test.tsx",
+        "receipt": "android-focus-scope/hover-trigger-window-return-observations.json",
+        "scene": "preview-window"
+      }
+    }
+  },
+  "keyColumns": ["key", "keyCode", "phase", "focusedBefore", "focusedAfter", "deliveredKeyEvents"],
+  "focusColumns": ["action", "focusedBefore", "focusedAfter", "windowFocused", "viewEvents"],
+  "appStateColumns": ["action", "windowFocused", "appState", "focused", "emission"],
+  "eventColumns": ["type", "target"],
+  "popupColumns": ["mountedPopup", "oldPopupAttached", "openChangeCount"],
+  "runs": {
+    "stock": {
+      "genericKeys": false,
+      "react": "fd5f6c85ac0503553c6cf4c85eace68d60cf6e8cae9c76dca8d2530f244fa434",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "tooltip-window": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 6, 12, []],
+            ["Tab", 61, 1, 12, 12, []],
+            ["Escape", 111, 0, 12, 12, []],
+            ["Escape", 111, 1, 12, 12, [["topKeyDown", 12]]],
+            ["Tab", 61, 0, 6, 12, []],
+            ["Tab", 61, 1, 12, 12, []]
+          ],
+          "focus": [
+            ["focus", -1, 6, true, [["topFocus", 6]]],
+            [
+              "down",
+              6,
+              12,
+              true,
+              [
+                ["topBlur", 6],
+                ["topFocus", 12]
+              ]
+            ],
+            [
+              "focus",
+              12,
+              6,
+              true,
+              [
+                ["topBlur", 12],
+                ["topFocus", 6]
+              ]
+            ],
+            [
+              "down",
+              6,
+              12,
+              true,
+              [
+                ["topBlur", 6],
+                ["topFocus", 12]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 12, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", 12, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [40, false, 3],
+          "requests": [
+            [true, "trigger-focus", 12],
+            [false, "escape-key", 12],
+            [true, "trigger-focus", 12]
+          ]
+        },
+        "tooltip-restore": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 54, 60, []],
+            ["Tab", 61, 1, 60, 60, []],
+            ["Escape", 111, 0, 60, 60, []],
+            ["Escape", 111, 1, 60, 60, [["topKeyDown", 60]]],
+            ["Tab", 61, 0, 54, 60, []],
+            ["Tab", 61, 1, 60, 60, []]
+          ],
+          "focus": [
+            ["focus", -1, 54, true, [["topFocus", 54]]],
+            [
+              "down",
+              54,
+              60,
+              true,
+              [
+                ["topBlur", 54],
+                ["topFocus", 60]
+              ]
+            ],
+            ["clear-trigger", 60, -1, false, [["topBlur", 60]]],
+            ["restore-trigger", -1, 60, true, [["topFocus", 60]]],
+            [
+              "focus",
+              60,
+              54,
+              true,
+              [
+                ["topBlur", 60],
+                ["topFocus", 54]
+              ]
+            ],
+            [
+              "down",
+              54,
+              60,
+              true,
+              [
+                ["topBlur", 54],
+                ["topFocus", 60]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 60, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", -1, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [88, false, 3],
+          "requests": [
+            [true, "trigger-focus", 60],
+            [false, "escape-key", 60],
+            [true, "trigger-focus", 60]
+          ]
+        },
+        "tooltip-activity": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 102, 108, []],
+            ["Tab", 61, 1, 108, 108, []],
+            ["Escape", 111, 0, 108, 108, []],
+            ["Escape", 111, 1, 108, 108, [["topKeyDown", 108]]],
+            ["Tab", 61, 0, 102, 108, []],
+            ["Tab", 61, 1, 108, 108, []]
+          ],
+          "focus": [
+            ["focus", -1, 102, true, [["topFocus", 102]]],
+            [
+              "down",
+              102,
+              108,
+              true,
+              [
+                ["topBlur", 102],
+                ["topFocus", 108]
+              ]
+            ],
+            ["clear-trigger", 108, -1, true, [["topBlur", 108]]],
+            ["restore-trigger", -1, 108, true, [["topFocus", 108]]],
+            [
+              "focus",
+              108,
+              102,
+              true,
+              [
+                ["topBlur", 108],
+                ["topFocus", 102]
+              ]
+            ],
+            [
+              "down",
+              102,
+              108,
+              true,
+              [
+                ["topBlur", 102],
+                ["topFocus", 108]
+              ]
+            ]
+          ],
+          "appState": [
+            [
+              "activity-pause",
+              true,
+              "background",
+              108,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              true,
+              "active",
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [136, false, 3],
+          "requests": [
+            [true, "trigger-focus", 108],
+            [false, "escape-key", 108],
+            [true, "trigger-focus", 108]
+          ]
+        },
+        "preview-window": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 150, 156, []],
+            ["Tab", 61, 1, 156, 156, []],
+            ["Escape", 111, 0, 156, 156, []],
+            ["Escape", 111, 1, 156, 156, [["topKeyDown", 156]]],
+            ["Tab", 61, 0, 150, 156, []],
+            ["Tab", 61, 1, 156, 156, []]
+          ],
+          "focus": [
+            ["focus", -1, 150, true, [["topFocus", 150]]],
+            [
+              "down",
+              150,
+              156,
+              true,
+              [
+                ["topBlur", 150],
+                ["topFocus", 156]
+              ]
+            ],
+            [
+              "focus",
+              156,
+              150,
+              true,
+              [
+                ["topBlur", 156],
+                ["topFocus", 150]
+              ]
+            ],
+            [
+              "down",
+              150,
+              156,
+              true,
+              [
+                ["topBlur", 150],
+                ["topFocus", 156]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 156, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", 156, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [184, false, 3],
+          "requests": [
+            [true, "trigger-focus", 156],
+            [false, "escape-key", 156],
+            [true, "trigger-focus", 156]
+          ]
+        },
+        "preview-restore": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 198, 204, []],
+            ["Tab", 61, 1, 204, 204, []],
+            ["Escape", 111, 0, 204, 204, []],
+            ["Escape", 111, 1, 204, 204, [["topKeyDown", 204]]],
+            ["Tab", 61, 0, 198, 204, []],
+            ["Tab", 61, 1, 204, 204, []]
+          ],
+          "focus": [
+            ["focus", -1, 198, true, [["topFocus", 198]]],
+            [
+              "down",
+              198,
+              204,
+              true,
+              [
+                ["topBlur", 198],
+                ["topFocus", 204]
+              ]
+            ],
+            ["clear-trigger", 204, -1, false, [["topBlur", 204]]],
+            ["restore-trigger", -1, 204, true, [["topFocus", 204]]],
+            [
+              "focus",
+              204,
+              198,
+              true,
+              [
+                ["topBlur", 204],
+                ["topFocus", 198]
+              ]
+            ],
+            [
+              "down",
+              198,
+              204,
+              true,
+              [
+                ["topBlur", 198],
+                ["topFocus", 204]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 204, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", -1, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [232, false, 3],
+          "requests": [
+            [true, "trigger-focus", 204],
+            [false, "escape-key", 204],
+            [true, "trigger-focus", 204]
+          ]
+        },
+        "preview-activity": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 246, 252, []],
+            ["Tab", 61, 1, 252, 252, []],
+            ["Escape", 111, 0, 252, 252, []],
+            ["Escape", 111, 1, 252, 252, [["topKeyDown", 252]]],
+            ["Tab", 61, 0, 246, 252, []],
+            ["Tab", 61, 1, 252, 252, []]
+          ],
+          "focus": [
+            ["focus", -1, 246, true, [["topFocus", 246]]],
+            [
+              "down",
+              246,
+              252,
+              true,
+              [
+                ["topBlur", 246],
+                ["topFocus", 252]
+              ]
+            ],
+            ["clear-trigger", 252, -1, true, [["topBlur", 252]]],
+            ["restore-trigger", -1, 252, true, [["topFocus", 252]]],
+            [
+              "focus",
+              252,
+              246,
+              true,
+              [
+                ["topBlur", 252],
+                ["topFocus", 246]
+              ]
+            ],
+            [
+              "down",
+              246,
+              252,
+              true,
+              [
+                ["topBlur", 246],
+                ["topFocus", 252]
+              ]
+            ]
+          ],
+          "appState": [
+            [
+              "activity-pause",
+              true,
+              "background",
+              252,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              true,
+              "active",
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [280, false, 3],
+          "requests": [
+            [true, "trigger-focus", 252],
+            [false, "escape-key", 252],
+            [true, "trigger-focus", 252]
+          ]
+        }
+      }
+    },
+    "genericKeys": {
+      "genericKeys": true,
+      "react": "fd5f6c85ac0503553c6cf4c85eace68d60cf6e8cae9c76dca8d2530f244fa434",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "tooltip-window": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 6, 12, [["topKeyDown", 6]]],
+            ["Tab", 61, 1, 12, 12, [["topKeyUp", 12]]],
+            ["Escape", 111, 0, 12, 12, [["topKeyDown", 12]]],
+            ["Escape", 111, 1, 12, 12, [["topKeyUp", 12]]],
+            ["Tab", 61, 0, 6, 12, [["topKeyDown", 6]]],
+            ["Tab", 61, 1, 12, 12, [["topKeyUp", 12]]]
+          ]
+        },
+        "tooltip-restore": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 54, 60, [["topKeyDown", 54]]],
+            ["Tab", 61, 1, 60, 60, [["topKeyUp", 60]]],
+            ["Escape", 111, 0, 60, 60, [["topKeyDown", 60]]],
+            ["Escape", 111, 1, 60, 60, [["topKeyUp", 60]]],
+            ["Tab", 61, 0, 54, 60, [["topKeyDown", 54]]],
+            ["Tab", 61, 1, 60, 60, [["topKeyUp", 60]]]
+          ]
+        },
+        "tooltip-activity": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 102, 108, [["topKeyDown", 102]]],
+            ["Tab", 61, 1, 108, 108, [["topKeyUp", 108]]],
+            ["Escape", 111, 0, 108, 108, [["topKeyDown", 108]]],
+            ["Escape", 111, 1, 108, 108, [["topKeyUp", 108]]],
+            ["Tab", 61, 0, 102, 108, [["topKeyDown", 102]]],
+            ["Tab", 61, 1, 108, 108, [["topKeyUp", 108]]]
+          ]
+        },
+        "preview-window": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 150, 156, [["topKeyDown", 150]]],
+            ["Tab", 61, 1, 156, 156, [["topKeyUp", 156]]],
+            ["Escape", 111, 0, 156, 156, [["topKeyDown", 156]]],
+            ["Escape", 111, 1, 156, 156, [["topKeyUp", 156]]],
+            ["Tab", 61, 0, 150, 156, [["topKeyDown", 150]]],
+            ["Tab", 61, 1, 156, 156, [["topKeyUp", 156]]]
+          ]
+        },
+        "preview-restore": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 198, 204, [["topKeyDown", 198]]],
+            ["Tab", 61, 1, 204, 204, [["topKeyUp", 204]]],
+            ["Escape", 111, 0, 204, 204, [["topKeyDown", 204]]],
+            ["Escape", 111, 1, 204, 204, [["topKeyUp", 204]]],
+            ["Tab", 61, 0, 198, 204, [["topKeyDown", 198]]],
+            ["Tab", 61, 1, 204, 204, [["topKeyUp", 204]]]
+          ]
+        },
+        "preview-activity": {
+          "passed": true,
+          "matchesStockFocusAndCallbacks": true,
+          "keys": [
+            ["Tab", 61, 0, 246, 252, [["topKeyDown", 246]]],
+            ["Tab", 61, 1, 252, 252, [["topKeyUp", 252]]],
+            ["Escape", 111, 0, 252, 252, [["topKeyDown", 252]]],
+            ["Escape", 111, 1, 252, 252, [["topKeyUp", 252]]],
+            ["Tab", 61, 0, 246, 252, [["topKeyDown", 246]]],
+            ["Tab", 61, 1, 252, 252, [["topKeyUp", 252]]]
+          ]
+        }
+      }
+    },
+    "noRestorationGuard": {
+      "genericKeys": false,
+      "react": "f5819549e3378d357e1b11c5749de6f386eafb93a7779eb281b58fc0c8e237a3",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "tooltip-window": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 6, 12, []],
+            ["Tab", 61, 1, 12, 12, []],
+            ["Escape", 111, 0, 12, 12, []],
+            ["Escape", 111, 1, 12, 12, [["topKeyDown", 12]]],
+            ["Tab", 61, 0, 6, 12, []],
+            ["Tab", 61, 1, 12, 12, []]
+          ],
+          "focus": [
+            ["focus", -1, 6, true, [["topFocus", 6]]],
+            [
+              "down",
+              6,
+              12,
+              true,
+              [
+                ["topBlur", 6],
+                ["topFocus", 12]
+              ]
+            ],
+            [
+              "focus",
+              12,
+              6,
+              true,
+              [
+                ["topBlur", 12],
+                ["topFocus", 6]
+              ]
+            ],
+            [
+              "down",
+              6,
+              12,
+              true,
+              [
+                ["topBlur", 6],
+                ["topFocus", 12]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 12, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", 12, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [40, false, 3],
+          "requests": [
+            [true, "trigger-focus", 12],
+            [false, "escape-key", 12],
+            [true, "trigger-focus", 12]
+          ]
+        },
+        "tooltip-restore": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 54, 60, []],
+            ["Tab", 61, 1, 60, 60, []],
+            ["Escape", 111, 0, 60, 60, []],
+            ["Escape", 111, 1, 60, 60, [["topKeyDown", 60]]],
+            ["Tab", 61, 0, 54, 60, []],
+            ["Tab", 61, 1, 60, 60, []]
+          ],
+          "focus": [
+            ["focus", -1, 54, true, [["topFocus", 54]]],
+            [
+              "down",
+              54,
+              60,
+              true,
+              [
+                ["topBlur", 54],
+                ["topFocus", 60]
+              ]
+            ],
+            ["clear-trigger", 60, -1, false, [["topBlur", 60]]],
+            ["restore-trigger", -1, 60, true, [["topFocus", 60]]],
+            [
+              "focus",
+              60,
+              54,
+              true,
+              [
+                ["topBlur", 60],
+                ["topFocus", 54]
+              ]
+            ],
+            [
+              "down",
+              54,
+              60,
+              true,
+              [
+                ["topBlur", 54],
+                ["topFocus", 60]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 60, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", -1, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [88, false, 3],
+          "finalPopup": [102, false, 5],
+          "requests": [
+            [true, "trigger-focus", 60],
+            [false, "escape-key", 60],
+            [true, "trigger-focus", 60],
+            [false, "trigger-focus", 60],
+            [true, "trigger-focus", 60]
+          ]
+        },
+        "tooltip-activity": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 116, 122, []],
+            ["Tab", 61, 1, 122, 122, []],
+            ["Escape", 111, 0, 122, 122, []],
+            ["Escape", 111, 1, 122, 122, [["topKeyDown", 122]]],
+            ["Tab", 61, 0, 116, 122, []],
+            ["Tab", 61, 1, 122, 122, []]
+          ],
+          "focus": [
+            ["focus", -1, 116, true, [["topFocus", 116]]],
+            [
+              "down",
+              116,
+              122,
+              true,
+              [
+                ["topBlur", 116],
+                ["topFocus", 122]
+              ]
+            ],
+            ["clear-trigger", 122, -1, true, [["topBlur", 122]]],
+            ["restore-trigger", -1, 122, true, [["topFocus", 122]]],
+            [
+              "focus",
+              122,
+              116,
+              true,
+              [
+                ["topBlur", 122],
+                ["topFocus", 116]
+              ]
+            ],
+            [
+              "down",
+              116,
+              122,
+              true,
+              [
+                ["topBlur", 116],
+                ["topFocus", 122]
+              ]
+            ]
+          ],
+          "appState": [
+            [
+              "activity-pause",
+              true,
+              "background",
+              122,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              true,
+              "active",
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [150, false, 3],
+          "finalPopup": [164, false, 5],
+          "requests": [
+            [true, "trigger-focus", 122],
+            [false, "escape-key", 122],
+            [true, "trigger-focus", 122],
+            [false, "trigger-focus", 122],
+            [true, "trigger-focus", 122]
+          ]
+        },
+        "preview-window": {
+          "passed": true,
+          "keys": [
+            ["Tab", 61, 0, 178, 184, []],
+            ["Tab", 61, 1, 184, 184, []],
+            ["Escape", 111, 0, 184, 184, []],
+            ["Escape", 111, 1, 184, 184, [["topKeyDown", 184]]],
+            ["Tab", 61, 0, 178, 184, []],
+            ["Tab", 61, 1, 184, 184, []]
+          ],
+          "focus": [
+            ["focus", -1, 178, true, [["topFocus", 178]]],
+            [
+              "down",
+              178,
+              184,
+              true,
+              [
+                ["topBlur", 178],
+                ["topFocus", 184]
+              ]
+            ],
+            [
+              "focus",
+              184,
+              178,
+              true,
+              [
+                ["topBlur", 184],
+                ["topFocus", 178]
+              ]
+            ],
+            [
+              "down",
+              178,
+              184,
+              true,
+              [
+                ["topBlur", 178],
+                ["topFocus", 184]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 184, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", 184, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [null, false, 2],
+          "finalPopup": [212, false, 3],
+          "requests": [
+            [true, "trigger-focus", 184],
+            [false, "escape-key", 184],
+            [true, "trigger-focus", 184]
+          ]
+        },
+        "preview-restore": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 226, 232, []],
+            ["Tab", 61, 1, 232, 232, []],
+            ["Escape", 111, 0, 232, 232, []],
+            ["Escape", 111, 1, 232, 232, [["topKeyDown", 232]]],
+            ["Tab", 61, 0, 226, 232, []],
+            ["Tab", 61, 1, 232, 232, []]
+          ],
+          "focus": [
+            ["focus", -1, 226, true, [["topFocus", 226]]],
+            [
+              "down",
+              226,
+              232,
+              true,
+              [
+                ["topBlur", 226],
+                ["topFocus", 232]
+              ]
+            ],
+            ["clear-trigger", 232, -1, false, [["topBlur", 232]]],
+            ["restore-trigger", -1, 232, true, [["topFocus", 232]]],
+            [
+              "focus",
+              232,
+              226,
+              true,
+              [
+                ["topBlur", 232],
+                ["topFocus", 226]
+              ]
+            ],
+            [
+              "down",
+              226,
+              232,
+              true,
+              [
+                ["topBlur", 226],
+                ["topFocus", 232]
+              ]
+            ]
+          ],
+          "appState": [
+            ["window-blur", false, "active", 232, [["appStateFocusChange", false]]],
+            ["window-focus", true, "active", -1, [["appStateFocusChange", true]]]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [260, false, 3],
+          "finalPopup": [274, false, 5],
+          "requests": [
+            [true, "trigger-focus", 232],
+            [false, "escape-key", 232],
+            [true, "trigger-focus", 232],
+            [false, "trigger-focus", 232],
+            [true, "trigger-focus", 232]
+          ]
+        },
+        "preview-activity": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 288, 294, []],
+            ["Tab", 61, 1, 294, 294, []],
+            ["Escape", 111, 0, 294, 294, []],
+            ["Escape", 111, 1, 294, 294, [["topKeyDown", 294]]],
+            ["Tab", 61, 0, 288, 294, []],
+            ["Tab", 61, 1, 294, 294, []]
+          ],
+          "focus": [
+            ["focus", -1, 288, true, [["topFocus", 288]]],
+            [
+              "down",
+              288,
+              294,
+              true,
+              [
+                ["topBlur", 288],
+                ["topFocus", 294]
+              ]
+            ],
+            ["clear-trigger", 294, -1, true, [["topBlur", 294]]],
+            ["restore-trigger", -1, 294, true, [["topFocus", 294]]],
+            [
+              "focus",
+              294,
+              288,
+              true,
+              [
+                ["topBlur", 294],
+                ["topFocus", 288]
+              ]
+            ],
+            [
+              "down",
+              288,
+              294,
+              true,
+              [
+                ["topBlur", 288],
+                ["topFocus", 294]
+              ]
+            ]
+          ],
+          "appState": [
+            [
+              "activity-pause",
+              true,
+              "background",
+              294,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              true,
+              "active",
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ]
+          ],
+          "afterEscape": [null, false, 2],
+          "afterReturn": [322, false, 3],
+          "finalPopup": [336, false, 5],
+          "requests": [
+            [true, "trigger-focus", 294],
+            [false, "escape-key", 294],
+            [true, "trigger-focus", 294],
+            [false, "trigger-focus", 294],
+            [true, "trigger-focus", 294]
+          ]
+        }
+      }
+    },
+    "preEscape": {
+      "genericKeys": false,
+      "react": "9473a3db874687f9629027aa4e0d38f1bd52ddf3bc1c05c83d118bf23b5f602d",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "tooltip-window": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 6, 12, []],
+            ["Tab", 61, 1, 12, 12, []],
+            ["Escape", 111, 0, 12, 12, []],
+            ["Escape", 111, 1, 12, 12, []]
+          ],
+          "focus": [
+            ["focus", -1, 6, true, [["topFocus", 6]]],
+            [
+              "down",
+              6,
+              12,
+              true,
+              [
+                ["topBlur", 6],
+                ["topFocus", 12]
+              ]
+            ]
+          ],
+          "appState": [],
+          "finalPopup": [26, true, 1],
+          "requests": [[true, "trigger-focus", 12]]
+        },
+        "preview-window": {
+          "passed": false,
+          "keys": [
+            ["Tab", 61, 0, 40, 46, []],
+            ["Tab", 61, 1, 46, 46, []],
+            ["Escape", 111, 0, 46, 46, []],
+            ["Escape", 111, 1, 46, 46, []]
+          ],
+          "focus": [
+            ["focus", -1, 40, true, [["topFocus", 40]]],
+            [
+              "down",
+              40,
+              46,
+              true,
+              [
+                ["topBlur", 40],
+                ["topFocus", 46]
+              ]
+            ]
+          ],
+          "appState": [],
+          "finalPopup": [60, true, 1],
+          "requests": [[true, "trigger-focus", 46]]
+        }
+      }
+    }
+  },
+  "control": {
+    "member": "package/dist/native/utils/popups/interactions/useFocus.native.js",
+    "baselineMemberSha256": "4d79923aa143161ce0fcdaf6c793e8013f8b23b61f8e40531a1e06a81973baf7",
+    "controlMemberSha256": "e458ad8474db4ceca86a82289b840d189b8fa88c28aff6426cde412deac56af7",
+    "replacement": "return false;"
+  }
+}
