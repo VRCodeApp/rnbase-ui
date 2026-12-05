@@ -34,6 +34,12 @@ jest.mock("react-native", () => {
       menuTrigger: "boolean",
       dialogKeyboardMode: "String",
       textInputMode: "String",
+      ...(process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER !== "legacy" && {
+        compositeEndpointTags: "Array",
+        compositeTabOrientation: "String",
+        compositeTabStop: "number",
+        compositeCaptureAllArrows: "boolean",
+      }),
     },
   };
   const managers = Object.fromEntries(
@@ -71,7 +77,13 @@ jest.mock("react-native", () => {
             name in attributes || native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: keyof typeof attributes) =>
             name in attributes
-              ? { NativeProps: attributes[name] }
+              ? {
+                  NativeProps: attributes[name],
+                  ...(name === "RnbaseToolbarFocus" &&
+                    process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER !== "legacy" && {
+                      Commands: { focusToolbarItem: 3 },
+                    }),
+                }
               : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")
@@ -112,7 +124,12 @@ type Key =
   | " "
   | "Escape"
   | "A";
-type Step = ({ key: Key; pointer?: never } | { pointer: "mouse" | "touch"; key?: never }) & {
+type Step = (
+  | { key: Key; pointer?: never; multiple?: never }
+  | { pointer: "mouse" | "touch"; target?: "one" | "two"; key?: never; multiple?: never }
+  | { multiple: boolean; key?: never; pointer?: never }
+) & {
+  pressed?: readonly [boolean, boolean];
   from?: string;
   focus?: string | null;
   beforeDisabled?: boolean;
@@ -141,6 +158,7 @@ type Scenario = {
     | "stock-editor"
     | "number"
     | "toggle"
+    | "toggle-transitions"
     | "trigger"
     | "activation";
   steps: Step[];
@@ -593,6 +611,77 @@ const cases: Scenario[] = [
     ...steps([tab, "one"]),
     { key: right, focus: "three", disabledMiddle: true },
   ]),
+  ...["standalone", "toolbar-group"].map((mode) =>
+    route(
+      `toggle-311-${mode}`,
+      "toggle-transitions",
+      [
+        { key: tab, focus: "one", pressed: [true, false] },
+        { key: right, from: "one", focus: "two", pressed: [true, false] },
+        {
+          pointer: "mouse",
+          target: "two",
+          focus: "two",
+          pressed: [false, true],
+          changes: [["two"]],
+        },
+        { multiple: true, from: "two", focus: "two", pressed: [false, true] },
+        {
+          pointer: "mouse",
+          target: "one",
+          focus: "one",
+          pressed: [true, true],
+          changes: [["two", "one"]],
+        },
+        {
+          pointer: "mouse",
+          target: "two",
+          focus: "two",
+          pressed: [true, false],
+          changes: [["one"]],
+        },
+        { multiple: false, from: "two", focus: "two", pressed: [true, false] },
+        {
+          pointer: "mouse",
+          target: "two",
+          focus: "two",
+          pressed: [false, true],
+          changes: [["two"]],
+        },
+        { key: left, from: "two", focus: "one", pressed: [false, true] },
+      ],
+      { mode },
+    ),
+  ),
+  route(
+    "toggle-311-veto",
+    "toggle-transitions",
+    [
+      { key: tab, focus: "one", pressed: [true, false] },
+      { key: right, from: "one", focus: "two", pressed: [true, false] },
+      { pointer: "mouse", target: "two", focus: "two", pressed: [true, false], changes: [["two"]] },
+      { key: left, from: "two", focus: "one", pressed: [true, false] },
+    ],
+    { mode: "veto" },
+  ),
+  ...(["pointer-veto", "touch", "legacy", "legacy-toolbar"] as const).map((mode) =>
+    route(
+      `toggle-311-${mode}`,
+      "toggle-transitions",
+      [
+        { key: tab, focus: "one", pressed: [true, false] },
+        { key: right, from: "one", focus: "two", pressed: [true, false] },
+        {
+          pointer: mode === "touch" ? "touch" : "mouse",
+          target: "two",
+          focus: null,
+          pressed: [false, true],
+          changes: [["two"]],
+        },
+      ],
+      { mode },
+    ),
+  ),
   route("activation-controls", "activation", [
     ...steps([tab, "one"], [right, "two"]),
     { key: enter, focus: "two", changes: [] },
@@ -620,6 +709,7 @@ type Android = {
   focusClass?: string;
   focusIdentity?: number;
   genericKeys?: boolean;
+  trackedHosts?: Record<string, { identity: number; checked: boolean }>;
 };
 const projectedProps = [
   "testID",
@@ -643,6 +733,10 @@ const projectedProps = [
   "menuTrigger",
   "dialogKeyboardMode",
   "textInputMode",
+  "compositeEndpointTags",
+  "compositeTabOrientation",
+  "compositeTabStop",
+  "compositeCaptureAllArrows",
   "onPointerDown",
   "onPointerDownCapture",
   "onPointerUp",
@@ -726,6 +820,62 @@ function StandaloneButton({
           if (mode === "disable-from-neighbor" || mode === "reenable") setClicked(true);
         }}
       />
+    </View>
+  );
+}
+
+const toggleHosts = ["toggle-group", "one", "two"] as const;
+type ToggleHost = (typeof toggleHosts)[number];
+type ToggleRefs = Record<ToggleHost, React.RefCallback<Element>>;
+
+function ToggleTransitions({
+  scenario,
+  multiple,
+  refs,
+  changed,
+}: {
+  scenario: Scenario;
+  multiple: boolean;
+  refs: ToggleRefs;
+  changed: (value: unknown) => void;
+}) {
+  const group = (
+    <ToggleGroup
+      data-testid="toggle-group"
+      defaultValue={["one"]}
+      multiple={multiple}
+      ref={refs["toggle-group"]}
+      onValueChange={(value, details) => {
+        changed(value);
+        if (scenario.mode === "veto") details.cancel();
+      }}
+    >
+      <Toggle value="one" testID="one" ref={refs.one}>
+        One
+      </Toggle>
+      <Toggle
+        value="two"
+        testID="two"
+        ref={refs.two}
+        onPointerDown={
+          scenario.mode === "pointer-veto" ? (event) => event.preventDefault() : undefined
+        }
+      >
+        Two
+      </Toggle>
+    </ToggleGroup>
+  );
+  return (
+    <View testID="surface">
+      <Pressable testID="outside-before" onPress={() => {}} />
+      {scenario.mode === "toolbar-group" || scenario.mode === "legacy-toolbar" ? (
+        <Toolbar.Root testID="toolbar">
+          <Toolbar.Group>{group}</Toolbar.Group>
+        </Toolbar.Root>
+      ) : (
+        group
+      )}
+      <Pressable testID="outside" onPress={() => {}} />
     </View>
   );
 }
@@ -998,8 +1148,12 @@ const exchange = process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".");
 const compositeEditor = process.env.RNBASE_COMPOSITE_EDITOR_WINDOW === "1";
 const genericKeys = process.env.RNBASE_COMPOSITE_EDITOR_GENERIC_KEYS !== "0";
-const selected = (compositeEditor ? compositeEditorCases : cases).filter(({ id }) =>
-  filter.test(id),
+const legacyToggleManager = process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER === "legacy";
+const selected = (compositeEditor ? compositeEditorCases : cases).filter(
+  ({ id, family, mode }) =>
+    filter.test(id) &&
+    (family !== "toggle-transitions" ||
+      Boolean(mode?.startsWith("legacy")) === legacyToggleManager),
 );
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function write(name: string, value: unknown) {
@@ -1019,6 +1173,8 @@ const trackedCommands = new Set([
   "focus",
   "blur",
   "focusTarget",
+  "focusCompositeTab",
+  "focusToolbarItem",
   "setTextAndSelection",
   "activateButton",
 ]);
@@ -1038,21 +1194,53 @@ afterEach(async () => {
 
 (exchange ? test : test.skip).each(selected)("mounted Android Toolbar: $id", async (scenario) => {
   const changed = jest.fn<void, [unknown]>();
+  const toggleTransitions = scenario.family === "toggle-transitions";
+  const refs = new Map<ToggleHost, Element>();
+  const refCallbacks = Object.fromEntries(
+    toggleHosts.map((id) => [
+      id,
+      (view: Element | null) => {
+        if (view) refs.set(id, view);
+        else refs.delete(id);
+      },
+    ]),
+  ) as ToggleRefs;
+  let multiple = false;
   const render = (disabledMiddle = false, value?: string) =>
     React.act(async () =>
       fabric.renderer.render(
-        <Fixture
-          scenario={scenario}
-          changed={changed}
-          disabledMiddle={disabledMiddle}
-          value={value}
-        />,
+        toggleTransitions ? (
+          <ToggleTransitions
+            scenario={scenario}
+            changed={changed}
+            multiple={multiple}
+            refs={refCallbacks}
+          />
+        ) : (
+          <Fixture
+            scenario={scenario}
+            changed={changed}
+            disabledMiddle={disabledMiddle}
+            value={value}
+          />
+        ),
         surface,
         null,
         true,
       ),
     );
   await render();
+  const initialRefs = new Map(refs);
+  const toggleTags = toggleTransitions
+    ? Object.fromEntries(toggleHosts.map((id) => [id, find(id)!.tag]))
+    : undefined;
+  const checked = () => ["one", "two"].map((id) => find(id)?.props?.accessibilityState?.checked);
+  if (toggleTransitions) {
+    expect(initialRefs.size).toBe(toggleHosts.length);
+    expect(checked()).toEqual([true, false]);
+    const hasScope = scenario.mode !== "toolbar-group" && !legacyToggleManager;
+    expect(find("toggle-group")?.name).toBe(hasScope ? "RnbaseHardwareKeyScope" : "RCTView");
+  }
   const standaloneTag = scenario.family === "standalone-button" ? find("one")!.tag : undefined;
   const tree = () => project(find("surface")!);
   const pointerInput = scenario.steps.some((step) => step.pointer !== undefined);
@@ -1063,6 +1251,7 @@ afterEach(async () => {
     pointerInput,
     vertical: scenario.vertical,
     traceEditor: compositeEditor,
+    trackedHosts: toggleTags,
     steps: scenario.steps,
   });
   const issues: unknown[] = [];
@@ -1077,12 +1266,15 @@ afterEach(async () => {
     return result;
   };
   const name = (node?: Node) => node?.props?.testID;
+  let nativeIdentities: Record<string, number> | undefined;
+  let previousPressed: readonly [boolean, boolean] = [true, false];
   for (const [index, step] of scenario.steps.entries()) {
     const prefix = scenario.id + "-" + index;
     const previous = nodes();
     changed.mockClear();
     fabric.dispatchCommand.mockClear();
     const frames: Android[] = [];
+    const stepCommands = [];
     let expectedEnabled = true;
     for (const phase of ["before", "down", "settled", "up"] as const) {
       const frame = await read(
@@ -1122,7 +1314,7 @@ afterEach(async () => {
           if (
             !frame.events.some(
               (event) =>
-                event.tag === standaloneTag &&
+                event.tag === (step.target ? toggleTags?.[step.target] : standaloneTag) &&
                 event.type === type &&
                 event.payload.pointerType === step.pointer,
             )
@@ -1142,12 +1334,32 @@ afterEach(async () => {
           }
         }
       }
-      if (phase === "before" && (step.disabledMiddle || step.value !== undefined)) {
+      if (phase === "before" && step.multiple !== undefined) {
+        multiple = step.multiple;
+        await render();
+      } else if (phase === "before" && (step.disabledMiddle || step.value !== undefined)) {
         await render(step.disabledMiddle, step.value);
+      }
+      if (toggleTransitions) {
+        try {
+          const hosts = frame.trackedHosts!;
+          const identities = Object.fromEntries(toggleHosts.map((id) => [id, hosts[id]!.identity]));
+          nativeIdentities ??= identities;
+          expect(identities).toEqual(nativeIdentities);
+          for (const id of toggleHosts) {
+            expect(refs.get(id)).toBe(initialRefs.get(id));
+            expect(find(id)?.tag).toBe(toggleTags![id]);
+          }
+          expect([hosts.one!.checked, hosts.two!.checked]).toEqual(previousPressed);
+          expect(checked()).toEqual(phase === "up" ? step.pressed : previousPressed);
+        } catch (error) {
+          issues.push({ step, phase, checked: checked(), error: String(error) });
+        }
       }
       const commands = fabric.dispatchCommand.mock.calls
         .filter(([, command]) => trackedCommands.has(command))
         .map(([node, command, args]) => ({ tag: node.tag, name: command, args }));
+      stepCommands.push(commands);
       fabric.dispatchCommand.mockClear();
       write(prefix + (phase === "before" ? "-start" : `-${phase}-commit`), {
         tree: tree(),
@@ -1155,6 +1367,47 @@ afterEach(async () => {
       });
     }
     const final = frames.at(-1)!;
+    if (toggleTransitions && step.pointer !== undefined) {
+      const target = toggleTags![step.target!];
+      const clickTargets = frames.flatMap(({ events }) =>
+        events.filter(({ type }) => type === "topClick").map(({ tag }) => tag),
+      );
+      const movesFocus = step.focus !== null;
+      const toolbar = scenario.mode === "toolbar-group";
+      const pointerCommands = movesFocus
+        ? [
+            {
+              tag: toolbar ? find("toolbar")!.tag : toggleTags!["toggle-group"],
+              name: toolbar ? "focusToolbarItem" : "focusCompositeTab",
+              args: toolbar ? [target] : [-1, target],
+            },
+          ]
+        : [];
+      if (
+        JSON.stringify(clickTargets) !== JSON.stringify([target]) ||
+        JSON.stringify(stepCommands.flat()) !== JSON.stringify(pointerCommands) ||
+        (movesFocus && frames[2]!.focus !== target)
+      ) {
+        issues.push({ step, clickTargets, stepCommands, expected: pointerCommands });
+      }
+    }
+    if (toggleTransitions && !legacyToggleManager && (step.key === right || step.key === left)) {
+      const toolbar = scenario.mode === "toolbar-group";
+      const downEvents = frames[1]!.events.filter(({ type }) => type === "topKeyDown");
+      const upEvents = final.events.filter(({ type }) => type === "topKeyUp");
+      if (
+        frames[1]!.focus !== frames[0]!.focus ||
+        downEvents.length !== 1 ||
+        downEvents[0]?.tag !== frames[0]!.focus ||
+        downEvents[0]?.payload.key !== step.key ||
+        downEvents[0]?.payload[toolbar ? "rnbaseToolbarKey" : "rnbaseCompositeKey"] !== true ||
+        upEvents.length !== 1 ||
+        upEvents[0]?.tag !== toggleTags![step.focus!] ||
+        upEvents[0]?.payload.key !== step.key
+      ) {
+        issues.push({ step, downEvents, upEvents });
+      }
+    }
     if (step.keyRoute) {
       const [before, down] = frames;
       const expectedKeyCount = step.keyRoute === "toolbar" || genericKeys ? 1 : 0;
@@ -1182,6 +1435,17 @@ afterEach(async () => {
     }
     const focused = final.focus === -1 ? null : name(nodes().get(final.focus));
     const from = name(previous.get(frames[0]!.focus));
+    if (step.pressed) previousPressed = step.pressed;
+    if (
+      step.multiple !== undefined &&
+      frames.some(({ focus, events }) => focus !== toggleTags?.two || events.length > 0)
+    ) {
+      issues.push({
+        step,
+        updateFocus: frames.map(({ focus }) => focus),
+        frameEvents: frames.map(({ events }) => events),
+      });
+    }
     const changes = changed.mock.calls.map(([value]) => value);
     if (standaloneTag !== undefined && find("one")?.tag !== standaloneTag) {
       issues.push({ step, initialTag: standaloneTag, mountedTag: find("one")?.tag });
@@ -1208,6 +1472,7 @@ afterEach(async () => {
       from,
       focused,
       changes,
+      ...(toggleTransitions && { multiple: step.multiple, pressed: checked(), stepCommands }),
       frames,
     });
     if (

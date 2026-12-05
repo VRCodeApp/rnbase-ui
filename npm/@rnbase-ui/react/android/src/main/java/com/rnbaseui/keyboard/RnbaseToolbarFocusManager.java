@@ -30,6 +30,8 @@ import java.util.Map;
 import java.util.Set;
 
 public final class RnbaseToolbarFocusManager extends ReactViewManager {
+  private static final int FOCUS_TOOLBAR_ITEM = 3;
+
   @Override public String getName() { return "RnbaseToolbarFocus"; }
 
   @Override public ReactViewGroup createViewInstance(ThemedReactContext context) {
@@ -39,6 +41,20 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
   @ReactProp(name = "toolbarFocus")
   public void setToolbarFocus(ReactViewGroup view, ReadableMap value) {
     ((ToolbarView) view).setFocusPolicy(value);
+  }
+
+  @Override public Map<String, Integer> getCommandsMap() {
+    var commands = new HashMap<>(super.getCommandsMap());
+    commands.put("focusToolbarItem", FOCUS_TOOLBAR_ITEM);
+    return commands;
+  }
+
+  @Override public void receiveCommand(ReactViewGroup view, String command, ReadableArray args) {
+    if ("focusToolbarItem".equals(command) && args != null && args.size() == 1) {
+      ((ToolbarView) view).focusItemFromPointer(args.getInt(0));
+    } else {
+      super.receiveCommand(view, command, args);
+    }
   }
 
   static View toolbarAncestor(View view) {
@@ -77,6 +93,15 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
       rtl = value != null && value.getBoolean("rtl");
       // Fabric may still be applying the children's prop updates in this batch.
       if (isAttachedToWindow()) post(this::reconcileEditors);
+    }
+
+    void focusItemFromPointer(int tag) {
+      if (!items.contains(tag) || disabled.contains(tag)) return;
+      View target = findViewById(tag);
+      if (target instanceof ReactViewGroup && target != this && target.isEnabled()
+          && target.isShown() && target.hasWindowFocus()) {
+        RnbaseHardwareKeyScope.requestMouseFocus(target);
+      }
     }
 
     private static void readTags(Set<Integer> target, ReadableArray tags) {

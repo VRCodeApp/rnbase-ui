@@ -499,6 +499,32 @@ export function focusNativeCompositeTab(scope: HTMLElement, source: number, targ
   );
 }
 
+const hasNativeToolbarPointerFocus =
+  ToolbarFocusView !== null &&
+  UIManager.getViewManagerConfig(toolbarFocusName)?.Commands?.focusToolbarItem != null;
+const toolbarCommands = codegenNativeCommands<{
+  focusToolbarItem: (ref: React.ComponentRef<typeof View>, target: number) => void;
+}>({ supportedCommands: ["focusToolbarItem"] });
+
+export function focusNativeGroupedToggle(target: HTMLElement) {
+  if (!hasNativeCompositeTabs && !hasNativeToolbarPointerFocus) return;
+  const tag = findNodeHandle(target as unknown as React.Component);
+  if (tag == null) return;
+  // The group uses its own composite unless a Toolbar already owns roving focus.
+  for (let owner = target.parentElement; owner; owner = owner.parentElement) {
+    if (owner.tagName === "RN:RnbaseHardwareKeyScope" && hasNativeCompositeTabs) {
+      focusNativeCompositeTab(owner, -1, tag);
+      return;
+    }
+    if (owner.tagName === "RN:RnbaseToolbarFocus") {
+      if (hasNativeToolbarPointerFocus) {
+        toolbarCommands.focusToolbarItem(owner as unknown as React.ComponentRef<typeof View>, tag);
+      }
+      return;
+    }
+  }
+}
+
 const sliderControlName = "RnbaseSliderControl";
 const SliderControlView =
   Platform.OS === "android" && UIManager.hasViewManagerConfig?.(sliderControlName)

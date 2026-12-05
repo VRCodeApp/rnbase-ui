@@ -149,6 +149,7 @@ public class ToolbarFocusTest {
       JSONArray steps = plan.getJSONArray("steps");
       int button = plan.optInt("button", View.NO_ID);
       boolean traceEditor = plan.optBoolean("traceEditor");
+      var trackedHosts = plan.optJSONObject("trackedHosts");
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
         View source = view.findFocus();
@@ -157,7 +158,7 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
+        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
         String pointer = step.optString("pointer");
@@ -165,24 +166,25 @@ public class ToolbarFocusTest {
         int toolType = "touch".equals(pointer)
             ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
         long downTime = SystemClock.uptimeMillis();
-        var down = click ? null : key(step);
+        var down = click || step.has("multiple") ? null : key(step);
+        View pointerTarget = click ? container.findViewById(step.has("target")
+            ? trackedHosts.getInt(step.getString("target")) : button) : null;
         if (click) {
-          PopupFinalFocusTest.pointer(window, container.findViewById(button),
+          PopupFinalFocusTest.pointer(window, pointerTarget,
               MotionEvent.ACTION_DOWN, downTime, toolType);
-        } else {
+        } else if (down != null) {
           dispatch(window, down);
         }
-        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
+        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
+        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
         if (click) {
-          PopupFinalFocusTest.pointer(window, container.findViewById(button),
-              MotionEvent.ACTION_UP, downTime, toolType);
-        } else {
+          PopupFinalFocusTest.pointer(window, pointerTarget, MotionEvent.ACTION_UP, downTime, toolType);
+        } else if (down != null) {
           dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
         }
-        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
+        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput, traceEditor, projection, activity, trackedHosts));
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
       }
     } finally {
@@ -191,7 +193,7 @@ public class ToolbarFocusTest {
   }
 
   private static JSONObject frame(View decor, int button, boolean pointerInput, boolean traceEditor,
-      Projection projection, Activity activity) throws Exception {
+      Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
     var events = pointerInput ? PopupFinalFocusTest.collectEvents(false) : null;
     var frame = result(decor, button);
     if (events != null) frame.put("events", events);
@@ -203,6 +205,19 @@ public class ToolbarFocusTest {
       frame.put("focusClass", focused.getClass().getSimpleName())
           .put("focusIdentity", System.identityHashCode(focused))
           .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+    }
+    if (trackedHosts != null) {
+      var hosts = new JSONObject();
+      for (var keys = trackedHosts.keys(); keys.hasNext();) {
+        String key = keys.next();
+        int tag = trackedHosts.getInt(key);
+        View view = decor.findViewById(tag);
+        assertSame("the original native host is attached", projection.mounted.get(tag), view);
+        assertTrue("the projected host is attached", view != null && view.isAttachedToWindow());
+        hosts.put(key, new JSONObject().put("identity", System.identityHashCode(view))
+            .put("checked", view.createAccessibilityNodeInfo().isChecked()));
+      }
+      frame.put("trackedHosts", hosts);
     }
     return frame;
   }
@@ -429,7 +444,7 @@ public class ToolbarFocusTest {
         return 0;
       }
       boolean horizontal = inToolbar && !vertical;
-      boolean beginsToolbar = id.equals("toolbar");
+      boolean beginsToolbar = id.equals("toolbar") || (!inToolbar && id.equals("toggle-group"));
       int size = 0;
       if (view instanceof ViewGroup group && !view.isFocusable()) {
         for (int index = 0; index < group.getChildCount(); index++) {

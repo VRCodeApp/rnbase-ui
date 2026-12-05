@@ -165,6 +165,8 @@ const compositeWindowResiduals = {
     "The packed Fabric replay requests focus through the shipped disabled-focus registration. The mounted Android window focuses the disabled tab, emits its stock RN focus event and keeps that focus on release. Without the registration the stock View refuses focus. Installed Fabric transport and mount batching remain open.",
   "<Tabs.List /> › keyboard navigation › skips a natively disabled tab in a single keypress":
     "A mounted Android window reaches the last tab on Right and the first tab on Left by applying the packed Fabric focus commands. Enabling the custom middle host lets Right reach it. Installed Fabric transport and the intrinsic HTML disabled button remain open.",
+  "<ToggleGroup /> › prop: multiple transitions › preserves selection and roving focus when %s":
+    "Stock Android Tab and Right reach the second Toggle. Mouse clicks and both multiple updates preserve the original native hosts and the expected pressed values in standalone ToggleGroup and Toolbar.Group. The final Left focuses the original first Toggle. The literal HTML data-multiple and aria-pressed attributes, installed Fabric transport, physical input and iOS focus remain open.",
   "<ToggleGroup /> › keyboard interactions › $direction, orientation: $orientation moves focus with arrow keys":
     "A mounted Android API 35 window replays native Tab entry, both wrapping directions and both ignored cross-axis arrows in all four DirectionProvider layouts. Packed Fabric verifies the registered focus command and each native focus target. Literal HTML tabindex, installed Fabric transport, physical keyboard delivery and iOS traversal remain open.",
   "<ToggleGroup /> › keyboard interactions › Home key moves focus to the first item":
