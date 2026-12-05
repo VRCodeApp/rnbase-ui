@@ -26,6 +26,7 @@ import {
   nativePublicHost,
   placeNestedFixturePopover,
 } from "#overlay-fixture";
+import { PopoverButtonTabFixture } from "#popover-button-tab-fixture";
 
 const hidden = { includeHiddenElements: true };
 const node = (id: string) => screen.getByTestId(id);
@@ -123,6 +124,44 @@ function DialogBoundary() {
 }
 
 describe("FloatingFocusManager", () => {
+  describe("JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios", () => {
+    it("standard tabbing back and forth of a non-modal floating element", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const changes = jest.fn();
+      const requests = observeFocusRequests();
+      await render(<PopoverButtonTabFixture onOpenChange={changes} />);
+      measureNestedFixtureAnchor(node("trigger"));
+      await fireEvent.press(node("trigger"), {
+        nativeEvent: { type: "click", pointerType: "mouse", detail: 1, button: 0 },
+        currentTarget: nativePublicHost(node("trigger")),
+      });
+      await placeNestedFixturePopover("Toggle", "popup");
+      const popup = nativePublicHost(node("popup"));
+      const inner = nativePublicHost(node("inner"));
+      await waitFor(() =>
+        expect(
+          requests.mock.calls.some(([host, event]) => host === inner && event === "focus"),
+        ).toBe(true),
+      );
+      await deliverFocus(node("inner"));
+      requests.mockClear();
+
+      const reverse = await moveTab("inner", "trigger", true);
+      expect(getPreviousNativeOverlayFocus({ nativeEvent: reverse }) === inner).toBe(true);
+      const forward = await moveTab("trigger", "inner");
+      expect(
+        getPreviousNativeOverlayFocus({ nativeEvent: forward }) ===
+          nativePublicHost(node("trigger")),
+      ).toBe(true);
+      expect(nativePublicHost(node("popup")) === popup).toBe(true);
+      expect(node("popup")).toBeVisible();
+      expect(changes.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+        [true, "trigger-press"],
+      ]);
+      expect(requests.mock.calls.length).toBe(0);
+    });
+  });
+
   describe("JSDOM-only coverage", () => {
     describe("prop: modal", () => {
       it("when true", async () => {

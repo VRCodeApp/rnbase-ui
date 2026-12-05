@@ -19,9 +19,13 @@ const { Combobox } =
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { PopoverButtonTabFixture } =
+  require("#popover-button-tab-fixture") as typeof import("#popover-button-tab-fixture");
 
 const arrangements = ["contained", "detached", "multiple"] as const;
 const originals = [1162, 1187, 1238, 1287, 1351, 1378] as const;
+const roundTripTitle =
+  "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
 const cases = [
   ...originals.flatMap((line) =>
     arrangements.map((arrangement) => ({ line, arrangement, control: "" })),
@@ -34,7 +38,11 @@ const cases = [
         control,
       }) as const,
   ),
-].map((entry) => ({ ...entry, id: entry.control || `${entry.line}-${entry.arrangement}` }));
+  { line: 3138, arrangement: "contained", control: "" } as const,
+].map((entry) => {
+  const id = entry.control || `${entry.line}-${entry.arrangement}`;
+  return { ...entry, id, title: entry.line === 3138 ? roundTripTitle : id };
+});
 type Scenario = (typeof cases)[number];
 
 function Editor({ id }: { id: string }) {
@@ -50,6 +58,15 @@ function Fixture({
 }) {
   const handle = React.useMemo(() => Popover.createHandle(), []);
   const { arrangement, line, control } = scenario;
+  if (line === 3138) {
+    return (
+      <View testID="surface" collapsable={false}>
+        <PopoverButtonTabFixture
+          onOpenChange={(open, details) => onChange(`popover:${open}:${details.reason}`)}
+        />
+      </View>
+    );
+  }
   const nested = line === 1187 || line === 1238;
   const hasFollowing = line === 1162 || line === 1187 || line === 1351 || line === 1378;
   const triggers = (
@@ -126,7 +143,7 @@ const filter = new RegExp(process.env.RNBASE_POPOVER_TAB_FILTER ?? ".");
 const selected = cases.filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor"];
+const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor", "inner"];
 
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
@@ -176,7 +193,7 @@ afterEach(async () => {
 });
 
 (exchange ? test : test.skip).each(selected)(
-  "$id",
+  "$title",
   async (scenario) => {
     const { id, line, control } = scenario;
     const focusChanges: string[] = [];
@@ -269,6 +286,35 @@ afterEach(async () => {
           true,
         ),
       );
+      if (line === 3138) {
+        const closed = await settle("initially closed");
+        await packet("trigger mouse press", "mouse-down", "trigger");
+        await packet("trigger mouse release", "mouse-up", "trigger");
+        const opened = await settle("opened");
+        const reverse = await press("Shift+Tab");
+        const forward = await press("Tab");
+        expect(closed).toMatchObject({ open: false, popupHost: null });
+        const changes = ["popover:true:trigger-press"];
+        expect(opened).toMatchObject({ focus: "inner", open: true, changes });
+        expect(opened.popupHost).not.toBeNull();
+        for (const phase of Object.values(reverse)) {
+          expect(phase).toMatchObject({
+            focus: "trigger",
+            open: true,
+            popupHost: opened.popupHost,
+            changes,
+          });
+        }
+        for (const phase of Object.values(forward)) {
+          expect(phase).toMatchObject({
+            focus: "inner",
+            open: true,
+            popupHost: opened.popupHost,
+            changes,
+          });
+        }
+        return;
+      }
       const initial = await settle("initial");
       const nested = line === 1187 || line === 1238;
       // These three original cases explicitly focus the editor before sending a key.

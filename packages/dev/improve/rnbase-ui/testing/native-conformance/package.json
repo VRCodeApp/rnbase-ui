@@ -108,6 +108,7 @@
     "#popup-touch-scroll-fixture": "./popup-touch-scroll-fixture.tsx",
     "#popup-focus-dismiss-fixture": "./popup-focus-dismiss-fixture.ts",
     "#popup-hover-delay-events": "./android-drawer-text-selection/popup-hover-delay-events.json",
+    "#popover-button-tab-fixture": "./popover-button-tab-fixture.tsx",
     "#popup-window-fabric": "./popup-window-fabric.ts",
     "#private-focus-dismiss-selection": "./private-focus-dismiss-selection.cjs",
     "#selection-popup-utilities": "./selection-popup-utilities.cjs",

@@ -159,6 +159,22 @@ record(boundaries, jsdom + "non-modal + FloatingPortal › ", [
   ],
 ]);
 
+cases.set(
+  prefix + comboboxAndHover + "standard tabbing back and forth of a non-modal floating element",
+  {
+    nativeFile: boundaries,
+    remaining:
+      "The packed nonmodal Popover focuses its only inside Button on mouse open. A stock Android API 35 window moves focus back to the trigger on Shift+Tab and returns it to the same Button on Tab, preserving the same open host. Browser tabindex serialization and installed input delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-tab-window.native.test.tsx",
+      receipt: "private-browser-only-audit.md",
+      scene: "3138-contained",
+    },
+  },
+);
+
 cases.set(focusOut, {
   nativeFile: boundaries,
   remaining:
@@ -245,9 +261,16 @@ const gaps = new Map(
 
 const dedicatedCases = {};
 const behaviorResiduals = [];
-for (const [title, { nativeFile, remaining }] of cases) {
+for (const [title, { nativeFile, remaining, platformEvidence }] of cases) {
   (dedicatedCases[nativeFile] ??= []).push(title);
-  if (remaining) behaviorResiduals.push({ file: path, title, remaining });
+  if (remaining) {
+    behaviorResiduals.push({
+      file: path,
+      title,
+      remaining,
+      ...(platformEvidence && { platformEvidence }),
+    });
+  }
 }
 
 function disposition(title) {
