@@ -15,7 +15,7 @@ import { ToolbarRootContext } from "../../toolbar/root/ToolbarRootContext";
 import { MenuFilterProviderContext } from "../filter-provider/MenuFilterProviderContext";
 import { MenuFilterImplContext } from "../filter-root/MenuFilterContext";
 import { MenuPositionerContext } from "../positioner/MenuPositionerContext";
-import { MenuRootContext } from "../root/MenuRootContext";
+import { MenuRootContext, useMenuRootContext } from "../root/MenuRootContext";
 import { MenuSubmenuRootContext } from "../submenu-root/MenuSubmenuRootContext";
 import { MenuPortalContext } from "./MenuPortalContext";
 
@@ -41,8 +41,17 @@ export function useNativeMenuPortalBridge(keepMounted: boolean) {
       (nested, Context, index) => (
         <Context.Provider value={values[index]}>{nested}</Context.Provider>
       ),
-      <MenuPortalContext.Provider value={keepMounted}>{children}</MenuPortalContext.Provider>,
+      <MenuPortalContent keepMounted={keepMounted}>{children}</MenuPortalContent>,
     );
+}
+
+function MenuPortalContent({ keepMounted, children }: React.PropsWithChildren<{ keepMounted: boolean }>) {
+  // The destination owns a separate subtree until the source portal's layout cleanup runs.
+  // Apply the mount decision here too, before a released popup can render another state.
+  const { store } = useMenuRootContext();
+  const mounted = store.useState('mounted');
+  if (!mounted && !keepMounted) return null;
+  return <MenuPortalContext.Provider value={keepMounted}>{children}</MenuPortalContext.Provider>;
 }
 `,
 );
