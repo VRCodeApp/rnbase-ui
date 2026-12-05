@@ -598,11 +598,6 @@ const behaviorResiduals = [
   ),
   ...residual(
     rootPath,
-    [path(commit, "commits a real touch track tap")],
-    "The renderer checks the responder sequence. On three fresh iPhone Fabric mounts, a finger tap centered on the original 200 × 20 track committed 50 exactly once. Browser CDP transport and its event synthesis remain separate.",
-  ),
-  ...residual(
-    rootPath,
     [path(root, "events", "should not override the event.target on touch events")],
     "Checks the original native target observed by an ancestor capture responder and the cloned target sent to onValueChange. DOM document and React touch-listener propagation are browser-specific.",
   ),

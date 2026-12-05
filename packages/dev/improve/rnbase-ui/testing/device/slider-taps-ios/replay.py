@@ -6,6 +6,22 @@ import subprocess
 import time
 
 
+def verify_trial(trace):
+    taps = [tap for tap in trace["taps"] if tap["name"] == "real-touch"]
+    assert len(taps) == 1, taps
+    rect = taps[0]["rect"]
+    assert (rect["width"], rect["height"]) == (200, 20), rect
+    center = [round(rect["x"] + 100), round(rect["y"] + 10)]
+    assert taps[0]["point"] == center, taps[0]
+    events = trace["events"]
+    for sample, value in (("track", 50), ("real-touch", 50), ("endpoint", 30)):
+        callbacks = [(e["event"], e["value"], e["reason"]) for e in events
+                     if e.get("name") == sample and e["event"] in ("change", "commit")]
+        assert callbacks == [("change", value, "track-press"), ("commit", value, "track-press")], callbacks
+    releases = [e["x"] for e in events if e.get("name") == "real-touch" and e["event"] == "touch-end"]
+    assert releases == [center[0]], releases
+
+
 def replay(metro, session, udid):
     log = Path(metro["logsDir"]) / "client.ndjson"
     marker = "SLIDER_TAPS "
@@ -80,11 +96,9 @@ def replay(metro, session, udid):
         taps.append({"name": "endpoint track", "rect": track, "point": point})
 
         events = [e for e in records() if e.get("trial") == trial and e["event"] != "layout"]
-        for sample, value in (("track", 50), ("real-touch", 50), ("endpoint", 30)):
-            callbacks = [(e["event"], e["value"], e["reason"]) for e in events
-                         if e.get("name") == sample and e["event"] in ("change", "commit")]
-            assert callbacks == [("change", value, "track-press"), ("commit", value, "track-press")], callbacks
-        trials.append({"trial": trial, "taps": taps, "events": events})
+        trace = {"trial": trial, "taps": taps, "events": events}
+        verify_trial(trace)
+        trials.append(trace)
         if trial < 3:
             device("press", "id=reset-sliders")
     return trials
@@ -92,10 +106,21 @@ def replay(metro, session, udid):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Replay touches in the open iOS Slider fixture.")
-    parser.add_argument("--metro", required=True, type=Path, help="JSON output of stim start")
-    parser.add_argument("--session", required=True)
-    parser.add_argument("--udid", required=True)
-    parser.add_argument("--out", required=True, type=Path)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--metro", type=Path, help="JSON output of stim start")
+    mode.add_argument("--verify-receipt", type=Path, help="Check the saved iPhone observations offline")
+    parser.add_argument("--session")
+    parser.add_argument("--udid")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    trials = replay(json.loads(args.metro.read_text()), args.session, args.udid)
-    args.out.write_text(json.dumps(trials, indent=2) + "\n")
+    if args.verify_receipt:
+        trials = json.loads(args.verify_receipt.read_text())["trials"]
+        assert [t["trial"] for t in trials] == [1, 2, 3]
+        for trial in trials:
+            verify_trial(trial)
+        print("Verified three recorded iPhone trials.")
+    else:
+        if not (args.session and args.udid and args.out):
+            parser.error("--metro requires --session, --udid and --out")
+        trials = replay(json.loads(args.metro.read_text()), args.session, args.udid)
+        args.out.write_text(json.dumps(trials, indent=2) + "\n")

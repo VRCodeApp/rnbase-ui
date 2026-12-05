@@ -8,11 +8,19 @@ import { createResponderDispatcher, Target, touch } from "#responder-fixture";
 
 async function renderCancelTestSlider({
   thumb = true,
+  initialValue = 20,
+  trackWidth,
+  thumbAlignment = "edge-client-only",
+  thumbSize,
   child = false,
   parentProps,
   onControlPointerDown,
 }: {
   thumb?: boolean;
+  initialValue?: number;
+  trackWidth?: number;
+  thumbAlignment?: "center" | "edge-client-only";
+  thumbSize?: number;
   child?: boolean;
   parentProps?: ViewProps;
   onControlPointerDown?: ViewProps["onPointerDown"];
@@ -26,14 +34,25 @@ async function renderCancelTestSlider({
       <View {...parentProps} testID="slider-parent">
         <Slider.Root
           disabled={disabled}
-          defaultValue={20}
-          thumbAlignment="edge-client-only"
+          defaultValue={initialValue}
+          thumbAlignment={thumbAlignment}
           onValueChange={onValueChange}
           onValueCommitted={onValueCommitted}
         >
-          <Slider.Control testID="control" onPointerDown={onControlPointerDown}>
+          <Slider.Control
+            testID="control"
+            onPointerDown={onControlPointerDown}
+            style={trackWidth === undefined ? undefined : { width: trackWidth, height: 20 }}
+          >
             {child && <Text testID="track-text">Track</Text>}
-            {thumb && <Slider.Thumb testID="thumb" />}
+            {thumb && (
+              <Slider.Thumb
+                testID="thumb"
+                style={
+                  thumbSize === undefined ? undefined : { width: thumbSize, height: thumbSize }
+                }
+              />
+            )}
           </Slider.Control>
         </Slider.Root>
         <View testID="elsewhere" />
@@ -43,7 +62,7 @@ async function renderCancelTestSlider({
   const { rerender } = await render(<TestSlider />);
   const control = screen.getByTestId("control");
   await fireEvent(control, "layout", {
-    nativeEvent: { layout: { x: 0, y: 0, width: 100, height: 20 } },
+    nativeEvent: { layout: { x: 0, y: 0, width: trackWidth ?? 100, height: 20 } },
   });
   const parent = new Target(1, screen.getByTestId("slider-parent"));
   const target = new Target(2, control, parent);
@@ -277,8 +296,13 @@ describe("<Slider.Root />", () => {
   describe("prop: onValueCommitted", () => {
     it("commits a real touch track tap", async () => {
       const { control, dispatch, target, onValueChange, onValueCommitted } =
-        await renderCancelTestSlider();
-      const contact = touch(target, 1, 50);
+        await renderCancelTestSlider({
+          initialValue: 0,
+          trackWidth: 200,
+          thumbSize: 10,
+          thumbAlignment: "center",
+        });
+      const contact = { ...touch(target, 1, 100), pageY: 10, locationY: 10 };
       await dispatch("topTouchStart", target, [contact]);
       expect(onValueCommitted).not.toHaveBeenCalled();
       expect(control).not.toHaveProp("data-dragging");
