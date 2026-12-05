@@ -1,0 +1,53 @@
+# Combobox and Autocomplete Field behavior in an Android window
+
+The audit covers seven Combobox root declarations, including the Autocomplete popup-exit case in that suite, and three Autocomplete root declarations from Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The receipt records exact titles, pinned lines, packed archive hashes, validation values, focus transitions, and residual assertions. [Exact declaration receipt](text-popup-field-observations.json)
+
+The Fabric renderer loads the public packed Combobox, Autocomplete, Field, Form, Button, Input, and Host exports. An API 35 Robolectric Activity mounts the corresponding hosts using React Native 0.88.1 view and editor managers and the archive's hardware key scope. The window dispatches Enter, arrows, Tab, and mouse contacts. The focused stock editor's input connection commits and replaces typed text. The exchange returns native notifications and actual window focus to the renderer, which applies the public components' commands to the next Android commit. The projection records synthetic initial text updates separately because stock Fabric applies that text as initial state and suppresses the text watcher for that update. [Fabric fixture](../text-popup-field-window.native.test.tsx) · [Android exchange](src/test/java/com/rnbaseui/keyboard/TextPopupFieldWindowTest.java)
+
+| Pinned declaration         | Mounted result                                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Combobox 13091             | Window focus reaches the popup host from the trigger. Field keeps its focused state without touching or validation.                                    |
+| Combobox 13134             | Moving window focus from the popup to the outside control closes with `focus-out`, marks touched, and validates the empty selection once.              |
+| Combobox 12221             | Mouse submit blocks the required empty form and focuses its invalid trigger. Reopening focuses the popup editor with its own validity state clear.     |
+| Combobox 13312             | Submit shows the required error. ArrowDown twice and Enter select b and clear it. Clear restores editor focus, and Tab leaves the empty field invalid. |
+| Combobox 13359 and 13398   | ArrowDown and Enter select 1. Change mode validates on selection. Blur mode waits for Tab to move window focus outside.                                |
+| Combobox 14500             | An outside press closes the default-open Autocomplete and validates the committed `query` once.                                                        |
+| Autocomplete 3182          | Required submission shows an error. Editor edits and replacements produce valid `two`, invalid `one`, and valid `three`.                               |
+| Autocomplete 3227 and 3260 | Change mode validates during entry. Blur mode waits for Tab to leave the editor before validating `invalid`.                                           |
+
+The pristine archive focuses the first option in place of the trigger-only dialog. React Native omits the destination from the trigger's blur, so the Field marks itself touched and validates before focus enters the popup. The subsequent outside transition validates again. Separately, invalid Form submission requests plain focus from the trigger while Android is in touch mode and leaves the window without a focused view.
+
+The candidate makes the open trigger-only dialog focusable and defers the trigger's blur decision until the captured window focus can identify the destination. A trigger that represents an enabled Form field registers with the existing native focus command. The extracted runtime differs in the native Combobox popup and trigger modules.
+
+Two controls exercise the same popup boundary. The onSubmit control moves outside and becomes touched with validation still idle. The wrong-focus control delivers an outside focus notification, touches the field and invalidates the untouched entry claim. Independent keyboard controls use arrows and Enter to select valid b then invalid a in Combobox and valid two then invalid one in Autocomplete.
+
+The candidate passes all 14 window scenarios and controls. The adjacent packed renderer run passes 2,547 tests across 173 suites, including the Combobox test that disables an already-focused trigger. The standalone conformance typecheck reports four existing errors in the Select window fixture.
+
+The replay leaves installed Fabric event transport, physical input and installed IME delivery, and other native platforms open. It ran without an APK build.
+
+## Reproduce
+
+Build and pack React and Utils from the pristine and candidate sources into separate staging directories using the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Use a new exchange directory for each run. Set the SDK and dependency paths using the [Gradle setup](README.md).
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+export RNBASE_TEXT_POPUP_FIELD_EXCHANGE="$exchange"
+export SELECT_PACKAGE_STAGE="$app"
+export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
+export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
+
+node "$fixture/__run.cjs" --testPathPattern='text-popup-field-window\.native\.test\.tsx$' \
+  --resolver "$fixture/select-aligned-packed-resolver.cjs"
+```
+
+Start the Android half while the renderer waits for its first response.
+
+```sh
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*TextPopupFieldWindowTest.dispatchFieldInputInTheActivity' \
+  -PtextPopupFieldExchange="$exchange" -PrnbaseTarball="$react_archive" \
+  -PandroidJar="$android_jar" -PdependencyJars="$dependency_jars" \
+  -ProbolectricSdk="$robolectric_sdk"
+```
+
+Set `RNBASE_TEXT_POPUP_FIELD_FILTER` to a case ID pattern for a smaller run. The pristine run fails four cases by design. The candidate must pass every scenario and control.

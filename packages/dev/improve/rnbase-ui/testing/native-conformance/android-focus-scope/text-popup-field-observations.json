@@ -1,0 +1,643 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/combobox/root/ComboboxRoot.test.tsx": "a630eae0cecc4ec2c4e604c9b34211abe9ac9119",
+      "src/autocomplete/root/AutocompleteRoot.test.tsx": "73dc6e473b9d420954f66aca58614001f11d1c4c"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "base": "cc31358f",
+    "pristineReact": "936911cd3ff26879824e3a61d8f0d8da60207224b11386f0811d42c5272c4544",
+    "candidateReact": "d279fa53c03cfe9002db317fb4f163bb7ca152b626ce6203aa00f125e06b56cc",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "changedRuntimeModules": [
+      "dist/native/combobox/popup/ComboboxPopup.native.js",
+      "dist/native/combobox/trigger/ComboboxTrigger.native.js"
+    ]
+  },
+  "cases": [
+    {
+      "id": "combobox-13091",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13091,
+      "title": "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup",
+      "rendererFixture": "combobox-field-boundaries.native.test.tsx",
+      "remaining": "Entering the popup moves Android window focus from the trigger to the dialog. Field remains focused and untouched with zero validation calls. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristineMismatch": "Popup focus lands on the option instead of the dialog. The trigger blur marks Field touched, clears focused, and validates null before entry settles.",
+      "pristine": {
+        "passed": false,
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "validation": [null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "1"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "validation": [],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "popup"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-13134",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13134,
+      "title": "<Combobox.Root /> › Field › validates when the popup is blurred",
+      "rendererFixture": "combobox-field-boundaries.native.test.tsx",
+      "remaining": "Window focus moves from the dialog to the outside control. One focus-out close marks Field touched, clears its focused state, and validates the empty selection once. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristineMismatch": "Popup focus lands on the option. Validation runs once at entry and again on actual outside focus.",
+      "pristine": {
+        "passed": false,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [null, null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "1"],
+          ["focus outside", "outside"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "popup"],
+          ["focus outside", "outside"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-13312",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13312,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onSubmit",
+      "rendererFixture": "combobox-field-boundaries.native.test.tsx",
+      "remaining": "Native submission marks the required field invalid. Stock arrows and Enter select b and clear the error. Clear restores editor focus and Tab revisits the invalid empty state. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["b", null],
+        "validation": [null, "b", null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"],
+          ["key-down Tab", "submit"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["b", null],
+        "validation": [null, "b", null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"],
+          ["key-down Tab", "submit"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-13359",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13359,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onChange",
+      "remaining": "The stock ArrowDown and Enter sequence selects 1 with the editor still focused, and onChange validates the selection once. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["1"],
+        "validation": ["1"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["1"],
+        "validation": ["1"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-13398",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 13398,
+      "title": "<Combobox.Root /> › Field › prop: validationMode=onBlur",
+      "remaining": "Enter selects 1 without validation and keeps stock editor focus. Actual Tab moves to the outside control and validates 1 once. The original fires a synthetic DOM blur. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["1"],
+        "validation": ["1"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"],
+          ["key-down Tab", "outside"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["1"],
+        "validation": ["1"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"],
+          ["key-down Tab", "outside"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-12221",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 12221,
+      "title": "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup",
+      "rendererFixture": "combobox-field-boundaries.native.test.tsx",
+      "remaining": "The stock mouse submit blocks submission and moves actual window focus to the invalid trigger. Reopening focuses the popup editor, whose independent validity state remains clear. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristineMismatch": "The window has no focused view after mouse submission. The required error and subsequent popup editor focus already work.",
+      "pristine": {
+        "passed": false,
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "validation": [null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up trigger", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [[true, "trigger-press"]],
+        "values": [],
+        "validation": [null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "trigger"],
+          ["mouse-down trigger", null],
+          ["mouse-up trigger", "input"]
+        ]
+      }
+    },
+    {
+      "id": "combobox-14500",
+      "file": "src/combobox/root/ComboboxRoot.test.tsx",
+      "line": 14500,
+      "title": "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup",
+      "rendererFixture": "combobox-field-boundaries.native.test.tsx",
+      "remaining": "A stock mouse press outside the open Autocomplete validates the committed query once and closes the popup. The browser document body has no native view counterpart. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [[false, "outside-press"]],
+        "values": [],
+        "validation": ["query"],
+        "focusAfterActions": [
+          ["settled", "input"],
+          ["mouse-up outside", null]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [[false, "outside-press"]],
+        "values": [],
+        "validation": ["query"],
+        "focusAfterActions": [
+          ["settled", "input"],
+          ["mouse-up outside", null]
+        ]
+      }
+    },
+    {
+      "id": "autocomplete-3182",
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3182,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit",
+      "remaining": "After the stock submit exposes the required error, native input-connection edits and replacements produce valid two, invalid one, and valid three. Installed IME delivery remains open. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-change"],
+          [false, "input-clear"],
+          [true, "input-change"],
+          [false, "input-clear"],
+          [true, "input-change"]
+        ],
+        "values": [
+          "t",
+          "t",
+          "tw",
+          "tw",
+          "two",
+          "two",
+          "",
+          "",
+          "o",
+          "o",
+          "on",
+          "on",
+          "one",
+          "one",
+          "",
+          "",
+          "t",
+          "t",
+          "th",
+          "th",
+          "thr",
+          "thr",
+          "thre",
+          "thre",
+          "three",
+          "three"
+        ],
+        "validation": [
+          "",
+          "t",
+          "tw",
+          "two",
+          "",
+          "o",
+          "on",
+          "one",
+          "",
+          "t",
+          "th",
+          "thr",
+          "thre",
+          "three"
+        ],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-change"],
+          [false, "input-clear"],
+          [true, "input-change"],
+          [false, "input-clear"],
+          [true, "input-change"]
+        ],
+        "values": [
+          "t",
+          "t",
+          "tw",
+          "tw",
+          "two",
+          "two",
+          "",
+          "",
+          "o",
+          "o",
+          "on",
+          "on",
+          "one",
+          "one",
+          "",
+          "",
+          "t",
+          "t",
+          "th",
+          "th",
+          "thr",
+          "thr",
+          "thre",
+          "thre",
+          "three",
+          "three"
+        ],
+        "validation": [
+          "",
+          "t",
+          "tw",
+          "two",
+          "",
+          "o",
+          "on",
+          "one",
+          "",
+          "t",
+          "th",
+          "thr",
+          "thre",
+          "three"
+        ],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"]
+        ]
+      }
+    },
+    {
+      "id": "autocomplete-3227",
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3227,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onChange",
+      "remaining": "Stock editor input-connection text edits validate during entry and mark invalid as soon as the complete value arrives. Installed IME delivery remains open. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [[true, "input-change"]],
+        "values": [
+          "i",
+          "i",
+          "in",
+          "in",
+          "inv",
+          "inv",
+          "inva",
+          "inva",
+          "inval",
+          "inval",
+          "invali",
+          "invali",
+          "invalid",
+          "invalid"
+        ],
+        "validation": ["i", "in", "inv", "inva", "inval", "invali", "invalid"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [[true, "input-change"]],
+        "values": [
+          "i",
+          "i",
+          "in",
+          "in",
+          "inv",
+          "inv",
+          "inva",
+          "inva",
+          "inval",
+          "inval",
+          "invali",
+          "invali",
+          "invalid",
+          "invalid"
+        ],
+        "validation": ["i", "in", "inv", "inva", "inval", "invali", "invalid"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      }
+    },
+    {
+      "id": "autocomplete-3260",
+      "file": "src/autocomplete/root/AutocompleteRoot.test.tsx",
+      "line": 3260,
+      "title": "<Autocomplete.Root /> › Field › prop: validationMode=onBlur",
+      "remaining": "Stock editor input-connection text edits leave validation idle until actual Tab moves outside. The committed text validates once. The original fires a synthetic DOM blur. Installed IME delivery remains open. Installed Fabric event transport, physical input, and other native platforms remain open.",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-change"],
+          [false, "focus-out"]
+        ],
+        "values": [
+          "i",
+          "i",
+          "in",
+          "in",
+          "inv",
+          "inv",
+          "inva",
+          "inva",
+          "inval",
+          "inval",
+          "invali",
+          "invali",
+          "invalid",
+          "invalid"
+        ],
+        "validation": ["invalid"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"],
+          ["key-down Tab", "outside"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-change"],
+          [false, "focus-out"]
+        ],
+        "values": [
+          "i",
+          "i",
+          "in",
+          "in",
+          "inv",
+          "inv",
+          "inva",
+          "inva",
+          "inval",
+          "inval",
+          "invali",
+          "invali",
+          "invalid",
+          "invalid"
+        ],
+        "validation": ["invalid"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"],
+          ["key-down Tab", "outside"]
+        ]
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "control-no-validation",
+      "title": "onSubmit mode does not validate the same popup exit",
+      "pristineMismatch": "The popup focus request lands on the option and Field becomes touched at entry. Validation stays idle.",
+      "pristine": {
+        "passed": false,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "1"],
+          ["focus outside", "outside"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "popup"],
+          ["focus outside", "outside"]
+        ]
+      }
+    },
+    {
+      "id": "control-wrong-focus",
+      "title": "an actual outside focus invalidates the untouched entry claim",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [null, null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "1"],
+          ["focus outside", "outside"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "values": [],
+        "validation": [null],
+        "focusAfterActions": [
+          ["settled", null],
+          ["focus trigger", "trigger"],
+          ["settled", "popup"],
+          ["focus outside", "outside"]
+        ]
+      }
+    },
+    {
+      "id": "control-combobox-selection",
+      "title": "selects valid b and invalid a with window keys after submit",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"],
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["b", null, "a"],
+        "validation": [null, "b", null, "a"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "input-press"],
+          [false, "item-press"],
+          [true, "input-press"],
+          [false, "item-press"]
+        ],
+        "values": ["b", null, "a"],
+        "validation": [null, "b", null, "a"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["settled", "input"]
+        ]
+      }
+    },
+    {
+      "id": "control-autocomplete-selection",
+      "title": "selects valid two and invalid one with window keys",
+      "pristine": {
+        "passed": true,
+        "opens": [
+          [true, "list-navigation"],
+          [false, "item-press"],
+          [true, "list-navigation"],
+          [false, "item-press"]
+        ],
+        "values": ["two", "", "", "one"],
+        "validation": ["two", "", "one"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      },
+      "candidate": {
+        "passed": true,
+        "opens": [
+          [true, "list-navigation"],
+          [false, "item-press"],
+          [true, "list-navigation"],
+          [false, "item-press"]
+        ],
+        "values": ["two", "", "", "one"],
+        "validation": ["two", "", "one"],
+        "focusAfterActions": [
+          ["settled", null],
+          ["mouse-up input", "input"]
+        ]
+      }
+    }
+  ]
+}

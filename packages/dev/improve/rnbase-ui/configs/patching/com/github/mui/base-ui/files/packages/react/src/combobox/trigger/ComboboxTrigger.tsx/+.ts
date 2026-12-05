@@ -14,9 +14,13 @@ export default definePatch({
       from("react"),
       `
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
+import { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
+import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { useNativeForm } from '../../internals/form-context/NativeFormContext.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';`,
     );
     replace(
@@ -28,6 +32,9 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
       find("const id = inputInsidePopup ? (idProp ?? rootId) : idProp;"),
       `
   const nativeDestination = React.useContext(NativePortalDestinationContext);
+  const focusScope = React.useContext(NativeOverlayFocusContext);
+  const blurFrame = useAnimationFrame();
+  const form = useNativeForm(store.useState('form'), triggerRef);
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
   const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'trigger');
@@ -47,9 +54,27 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     for (const key of ["onPointerDown", "onPointerEnter"]) {
       removeProperty(pair(key, "trackPointerType"));
     }
-    replace(
-      "contains(positionerElement, event.relatedTarget)",
-      "nativeComboboxContains(positionerElement, event.relatedTarget)",
+    after(method("onFocus").field("body").children()[0], "\n          blurFrame.cancel();");
+    edits.push(
+      method("onBlur").replace(`onBlur(event) {
+          const related = event.relatedTarget ?? event.nativeEvent.relatedTarget;
+          const commitBlur = (target: unknown) => {
+            if (target === triggerRef.current ||
+                nativeComboboxContains(store.state.positionerElement, target)) return;
+            setTouched(true);
+            setFocused(false);
+            if (validationMode === 'onBlur') {
+              const valueToValidate = selectionMode === 'none' ? inputValue : selectedValue;
+              validation.commit(valueToValidate);
+            }
+          };
+          if (related || !focusScope) {
+            commitBlur(related);
+          } else {
+            // Fabric sends blur before the next focus event and omits the destination.
+            blurFrame.request(() => commitBlur(getNativeFocusTarget(focusScope.current.focused)));
+          }
+        }`),
     );
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {
@@ -89,6 +114,14 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     after(
       method("onKeyDown").field("body").children()[0],
       "\n          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);",
+    );
+    replace(
+      "return element;",
+      `return (
+    <NativeHardwareViewTarget targetRef={triggerRef} menuFocus={inputInsidePopup && !disabled && form != null} keys={[]}>
+      {element}
+    </NativeHardwareViewTarget>
+  );`,
     );
     return root.commitEdits(edits);
   },

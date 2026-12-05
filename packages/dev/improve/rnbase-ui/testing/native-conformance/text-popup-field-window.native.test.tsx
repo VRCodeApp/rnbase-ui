@@ -1,0 +1,696 @@
+import * as React from "react";
+
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
+
+jest.setTimeout(180_000);
+jest.unmock("react-native/Libraries/Components/View/View");
+jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
+jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
+jest.unmock("react-native/Libraries/Text/Text");
+jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
+jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
+jest.mock("react-native/Libraries/Utilities/Platform", () =>
+  jest.requireActual("react-native/Libraries/Utilities/Platform.android"),
+);
+jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
+  jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
+);
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const attributes = {
+    RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
+    RnbaseHardwareKeyScope: {
+      inputTag: "number",
+      buttonActivation: "boolean",
+      keyBindings: "Array",
+      menuBindings: "Array",
+      menuTrigger: "boolean",
+      dialogKeyboardMode: "String",
+      menuTabAnchor: "Map",
+      popoverFocusTag: "number",
+      popupViewFocus: "boolean",
+      popoverTabBindings: "Array",
+      retainedExitTabAnchor: "number",
+      popupTabBindings: "Array",
+      comboboxTabBindings: "Array",
+      comboboxTabAnchor: "Map",
+      comboboxArrowBindings: "Array",
+      textInputMode: "String",
+      filterTrigger: "boolean",
+    },
+  };
+  const managers = Object.fromEntries(
+    Object.entries(attributes).map(([name, props]) => [
+      name,
+      registry.get(name, () => {
+        const {
+          get,
+        } = require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry");
+        const base = get("RCTView");
+        return {
+          ...base,
+          uiViewClassName: name,
+          directEventTypes:
+            name === "RnbaseHardwareKeyScope"
+              ? {
+                  ...base.directEventTypes,
+                  topHardwareKey: { registrationName: "onHardwareKey" },
+                }
+              : base.directEventTypes,
+          validAttributes: {
+            ...base.validAttributes,
+            ...Object.fromEntries(Object.keys(props).map((key) => [key, true])),
+          },
+        };
+      }),
+    ]),
+  );
+  return new Proxy(native, {
+    get(target, key, receiver) {
+      if (key === "UIManager")
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes || native.UIManager.hasViewManagerConfig(name),
+          getViewManagerConfig: (name: keyof typeof attributes) =>
+            name in attributes
+              ? { NativeProps: attributes[name] }
+              : native.UIManager.getViewManagerConfig(name),
+        };
+      if (key === "requireNativeComponent")
+        return (name: string) => managers[name] ?? native.requireNativeComponent(name);
+      return Reflect.get(target, key, receiver);
+    },
+  });
+});
+
+const fabric = createFabricHarness({
+  viewFocus: true,
+  imperativeEvents: true,
+  getBoundingClientRect: ({ props }) => {
+    if (props?.testID === "input" || props?.testID === "trigger") return [0, 0, 240, 48];
+    return [0, 100, 240, 48];
+  },
+});
+require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
+  () => ({ native: false, verify: false }),
+);
+const { Text, View } = require("react-native") as typeof import("react-native");
+const { Combobox } =
+  require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
+const { Autocomplete } =
+  require("@rnbase-ui/react/autocomplete") as typeof import("@rnbase-ui/react/autocomplete");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { Input } = require("@rnbase-ui/react/input") as typeof import("@rnbase-ui/react/input");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+
+const cases = [
+  [
+    "combobox-13091",
+    "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup",
+  ],
+  ["combobox-13134", "<Combobox.Root /> › Field › validates when the popup is blurred"],
+  ["combobox-13312", "<Combobox.Root /> › Field › prop: validationMode=onSubmit"],
+  ["combobox-13359", "<Combobox.Root /> › Field › prop: validationMode=onChange"],
+  ["combobox-13398", "<Combobox.Root /> › Field › prop: validationMode=onBlur"],
+  [
+    "combobox-12221",
+    "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup",
+  ],
+  [
+    "combobox-14500",
+    "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup",
+  ],
+  ["autocomplete-3182", "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit"],
+  ["autocomplete-3227", "<Autocomplete.Root /> › Field › prop: validationMode=onChange"],
+  ["autocomplete-3260", "<Autocomplete.Root /> › Field › prop: validationMode=onBlur"],
+  ["control-no-validation", "onSubmit mode does not validate the same popup exit"],
+  ["control-wrong-focus", "an actual outside focus invalidates the untouched entry claim"],
+  ["control-combobox-selection", "selects valid b and invalid a with window keys after submit"],
+  ["control-autocomplete-selection", "selects valid two and invalid one with window keys"],
+] as const;
+
+type FieldState = { focused?: boolean; touched?: boolean; valid?: boolean | null };
+const callbacks = () => ({
+  state: {} as FieldState,
+  validate: jest.fn(),
+  value: jest.fn(),
+  submit: jest.fn(),
+  open: jest.fn(),
+  triggerBlur: jest.fn(),
+  popupBlur: jest.fn(),
+  inputState: {} as FieldState,
+  highlighted: null as string | null,
+});
+type Callbacks = ReturnType<typeof callbacks>;
+const triggerOnly = (id: string) =>
+  ["combobox-13091", "combobox-13134", "control-no-validation", "control-wrong-focus"].includes(id);
+
+function Fixture({ id, calls }: { id: string; calls: Callbacks }) {
+  const autocomplete =
+    id.startsWith("autocomplete-") ||
+    id === "combobox-14500" ||
+    id === "control-autocomplete-selection";
+  const parts = autocomplete ? Autocomplete : Combobox;
+  const triggerField = triggerOnly(id);
+  const innerEditor = id === "combobox-12221" || id === "combobox-14500";
+  const submit = [
+    "combobox-13312",
+    "combobox-12221",
+    "autocomplete-3182",
+    "control-combobox-selection",
+  ].includes(id);
+  const change = ["combobox-13359", "autocomplete-3227", "control-autocomplete-selection"].includes(
+    id,
+  );
+  const mode =
+    submit || id === "control-no-validation" ? "onSubmit" : change ? "onChange" : "onBlur";
+  const items =
+    id === "combobox-14500"
+      ? []
+      : triggerField || id === "combobox-13359" || id === "combobox-13398"
+        ? [["1", "Option 1"]]
+        : autocomplete
+          ? submit || id === "control-autocomplete-selection"
+            ? [
+                ["one", "Option 1"],
+                ["two", "Option 2"],
+              ]
+            : [["valid", "Valid Option"]]
+          : [
+              ["a", "a"],
+              ["b", "b"],
+            ];
+  const editor = (
+    <parts.Input
+      testID="input"
+      showSoftInputOnFocus={false}
+      className={(state: FieldState) => {
+        calls.inputState = state;
+        return undefined;
+      }}
+      render={id === "combobox-12221" ? <Input testID="input" /> : undefined}
+    />
+  );
+  const invalidValue = autocomplete
+    ? submit || id === "control-autocomplete-selection"
+      ? "one"
+      : "invalid"
+    : submit
+      ? "a"
+      : "1";
+  const popupProps = {
+    required: submit,
+    defaultOpen: id === "combobox-14500",
+    defaultValue: id === "combobox-14500" ? "query" : undefined,
+    onOpenChange: calls.open,
+    onValueChange: calls.value,
+    onItemHighlighted(value: string | undefined) {
+      calls.highlighted = value ?? null;
+    },
+  };
+  const Root: React.ComponentType<React.PropsWithChildren<typeof popupProps>> = parts.Root;
+  const content = (
+    <Field.Root
+      name={id === "combobox-12221" ? "combobox" : undefined}
+      validationMode={mode}
+      className={(state) => {
+        calls.state = state;
+        return undefined;
+      }}
+      validate={(value, details) => {
+        calls.validate(value, details);
+        if (id === "combobox-14500") return;
+        return triggerField || value === invalidValue ? "error" : null;
+      }}
+    >
+      <Root {...popupProps}>
+        {triggerField || innerEditor ? (
+          <parts.Trigger testID="trigger" onBlur={calls.triggerBlur}>
+            Open
+          </parts.Trigger>
+        ) : (
+          editor
+        )}
+        {(id === "combobox-13312" || id === "control-combobox-selection") && (
+          <Combobox.Clear testID="clear" keepMounted>
+            Clear
+          </Combobox.Clear>
+        )}
+        <parts.Portal>
+          <parts.Positioner testID="positioner">
+            <parts.Popup testID="popup" onBlur={calls.popupBlur}>
+              {innerEditor && editor}
+              {items.length > 0 && (
+                <parts.List testID="list">
+                  {items.map(([value, label]) => (
+                    <parts.Item key={value} value={value} testID={value}>
+                      {label}
+                    </parts.Item>
+                  ))}
+                </parts.List>
+              )}
+            </parts.Popup>
+          </parts.Positioner>
+        </parts.Portal>
+      </Root>
+      {id === "combobox-12221" && (
+        <Field.Error match="valueMissing" testID="error">
+          required
+        </Field.Error>
+      )}
+      {(id === "combobox-13398" || id === "autocomplete-3260") && <Field.Error testID="error" />}
+    </Field.Root>
+  );
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {submit ? (
+          <Form onFormSubmit={calls.submit}>
+            {content}
+            <Button testID="submit" type="submit">
+              Submit
+            </Button>
+          </Form>
+        ) : (
+          <>
+            {content}
+            <Button testID="outside">
+              <Text>Outside</Text>
+            </Button>
+          </>
+        )}
+      </PortalHost>
+    </View>
+  );
+}
+
+const exchange = process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE!;
+const filter = new RegExp(process.env.RNBASE_TEXT_POPUP_FIELD_FILTER ?? ".");
+const selected = cases.filter(([id]) => filter.test(id));
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id);
+type Node = NonNullable<ReturnType<typeof find>>;
+type NativeEvent = {
+  tag: number;
+  type: string;
+  projectedInitialText?: boolean;
+  payload: {
+    key?: string;
+    text?: string;
+    focusedTag?: number;
+    relatedTarget?: number;
+    pointerType?: string;
+  };
+};
+type Frame = {
+  focus: number;
+  beforeCommands: number;
+  beforeInput: number;
+  text?: string;
+  events: NativeEvent[];
+};
+type ProjectedNode = {
+  tag: number;
+  name: string;
+  props: Record<string, unknown>;
+  children: ProjectedNode[];
+};
+const hosts = new Set([
+  "RCTView",
+  "AndroidTextInput",
+  "RCTScrollView",
+  "RCTScrollContentView",
+  "RnbaseHardwareKeyScope",
+  "RnbaseDisabledFocusRegistration",
+]);
+const projectedProps = new Set([
+  "testID",
+  "nativeID",
+  "focusable",
+  "accessible",
+  "accessibilityRole",
+  "role",
+  "accessibilityState",
+  "importantForAccessibility",
+  "display",
+  "pointerEvents",
+  "targetTag",
+  "targetDisabled",
+  "inputTag",
+  "buttonActivation",
+  "keyBindings",
+  "menuBindings",
+  "menuTrigger",
+  "dialogKeyboardMode",
+  "menuTabAnchor",
+  "popoverFocusTag",
+  "popupViewFocus",
+  "popoverTabBindings",
+  "retainedExitTabAnchor",
+  "popupTabBindings",
+  "comboboxTabBindings",
+  "comboboxTabAnchor",
+  "comboboxArrowBindings",
+  "textInputMode",
+  "filterTrigger",
+  "editable",
+  "text",
+  "showSoftInputOnFocus",
+  "submitBehavior",
+  "placeholder",
+  "selection",
+  "autoCapitalize",
+  "onClick",
+  "onPointerDown",
+  "onPointerDownCapture",
+  "onPointerUp",
+  "onPointerUpCapture",
+  "onPointerEnter",
+  "onPointerLeave",
+  "onPointerMove",
+]);
+const commandNames = new Set([
+  "focus",
+  "blur",
+  "focusTarget",
+  "focusMenuTarget",
+  "focusPopupView",
+  "focusPopoverTarget",
+  "focusDialogTarget",
+  "setTextAndSelection",
+]);
+
+function write(name: string, value: unknown) {
+  const file = join(exchange, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(value));
+  renameSync(file + ".tmp", file);
+}
+async function settle(ms: number) {
+  await React.act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
+}
+async function read(name: string, timeout: number): Promise<Frame> {
+  const file = join(exchange, name + ".json");
+  const deadline = Date.now() + timeout;
+  while (!existsSync(file) && Date.now() < deadline) await settle(10);
+  if (!existsSync(file)) throw new Error(`Android did not respond to ${name}`);
+  return JSON.parse(readFileSync(file, "utf8"));
+}
+
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+(exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
+  const calls = callbacks();
+  let index = 0;
+  let current = new Map<number, Node>();
+  const trace: unknown[] = [];
+  const failures: string[] = [];
+  function check(assertion: () => void) {
+    try {
+      assertion();
+    } catch (error) {
+      failures.push(`After packet ${index - 1}: ${String(error)}`);
+    }
+  }
+  async function packet(
+    action?: string,
+    options: { target?: string; key?: string; text?: string } = {},
+  ) {
+    const timeout = index === 0 ? 150_000 : 45_000;
+    const prefix = `${id}-${index++}`;
+    const previous = current;
+    current = new Map();
+    function project(node: Node): ProjectedNode {
+      current.set(node.tag, node);
+      return {
+        tag: node.tag,
+        name: node.name,
+        props: Object.fromEntries(
+          Object.entries(node.props ?? {}).filter(([name]) => projectedProps.has(name)),
+        ),
+        children: node.children.filter((child) => hosts.has(child.name)).map(project),
+      };
+    }
+    const commands = fabric.dispatchCommand.mock.calls
+      .filter(([, name]) => commandNames.has(name))
+      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
+    fabric.dispatchCommand.mockClear();
+    write(prefix + "-send", {
+      tree: project(find("surface")!),
+      commands,
+      action,
+      key: options.key,
+      text: options.text,
+      target: options.target ? find(options.target)?.tag : undefined,
+      input: find("input")?.tag,
+    });
+    const frame = await read(prefix + "-receive", timeout);
+    await fabric.dispatchBatch(
+      frame.events.flatMap(({ tag, type, payload, projectedInitialText }) => {
+        const node = current.get(tag) ?? previous.get(tag);
+        return node && !projectedInitialText ? [{ node, type, payload }] : [];
+      }),
+    );
+    await settle(54);
+    const name = (tag: number) =>
+      current.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+    const result = {
+      action,
+      ...options,
+      focus: name(frame.focus),
+      beforeCommands: name(frame.beforeCommands),
+      beforeInput: name(frame.beforeInput),
+      nativeText: frame.text,
+      commands: commands.map(({ tag, ...command }) => ({ ...command, target: name(tag) })),
+      events: frame.events.map(({ tag, type, payload, projectedInitialText }) => ({
+        type,
+        target: name(tag),
+        projectedInitialText,
+        key: payload.key,
+        text: payload.text,
+        pointerType: payload.pointerType,
+        relatedTarget: payload.relatedTarget,
+        focusedTarget: payload.focusedTag == null ? undefined : name(payload.focusedTag),
+      })),
+      focused: calls.state.focused,
+      touched: calls.state.touched,
+      valid: calls.state.valid,
+      highlight: calls.highlighted,
+      validation: calls.validate.mock.calls.map(([value]) => value),
+      values: calls.value.mock.calls.map(([value]) => value),
+    };
+    trace.push(result);
+    return result;
+  }
+  function focus(frame: { focus: unknown }, expected: string) {
+    check(() => expect(frame.focus).toBe(expected));
+  }
+  async function ensureEditor(frame: { focus: unknown }) {
+    focus(frame, "input");
+    if (frame.focus !== "input") focus(await packet("focus", { target: "input" }), "input");
+  }
+  async function press(target: string) {
+    await packet("mouse-down", { target });
+    await packet("mouse-up", { target });
+    return packet();
+  }
+  async function key(value: string) {
+    await packet("key-down", { key: value });
+    await packet("key-up", { key: value });
+    return packet();
+  }
+  async function text(value: string) {
+    let result;
+    for (const letter of value) result = await packet("text", { text: letter });
+    return result;
+  }
+  const invalid = () => calls.state.valid === false;
+  const validate = () => calls.validate.mock.calls.map(([value]) => value);
+  const values = () => calls.value.mock.calls.map(([value]) => value);
+  const opens = () => calls.open.mock.calls.map(([open, details]) => [open, details.reason]);
+  function untouched() {
+    check(() => expect(calls.state.focused).toBe(true));
+    check(() => expect(calls.state.touched).toBe(false));
+    check(() => expect(invalid()).toBe(false));
+    check(() => expect(validate()).toEqual([]));
+  }
+
+  try {
+    await React.act(async () =>
+      fabric.renderer.render(<Fixture id={id} calls={calls} />, surface, null, true),
+    );
+    const initial = await packet();
+    if (triggerOnly(id)) {
+      focus(await packet("focus", { target: "trigger" }), "trigger");
+      await key("Enter");
+      check(() => expect(find("popup")).toBeDefined());
+      if (id === "control-wrong-focus") {
+        const external = await packet("focus", { target: "outside" });
+        focus(external, "outside");
+        check(() =>
+          expect(external.events).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({ type: "topFocus", target: "outside" }),
+            ]),
+          ),
+        );
+        focus(await packet(), "outside");
+        check(() =>
+          expect(calls.state.focused && !calls.state.touched && validate().length === 0).toBe(
+            false,
+          ),
+        );
+        check(() => expect(calls.state.touched).toBe(true));
+        check(() => expect(invalid()).toBe(true));
+      } else {
+        focus(await packet("focus", { target: "popup" }), "popup");
+        await packet();
+        untouched();
+        check(() => expect(calls.triggerBlur).toHaveBeenCalledTimes(1));
+        if (id !== "combobox-13091") {
+          focus(await packet("focus", { target: "outside" }), "outside");
+          focus(await packet(), "outside");
+          check(() => expect(calls.popupBlur).toHaveBeenCalledTimes(1));
+          check(() => expect(calls.state.touched).toBe(true));
+          check(() => expect(calls.state.focused).toBe(false));
+          check(() => expect(validate()).toHaveLength(id === "control-no-validation" ? 0 : 1));
+          check(() => expect(invalid()).toBe(id !== "control-no-validation"));
+          check(() =>
+            expect(opens()).toEqual([
+              [true, "trigger-press"],
+              [false, "focus-out"],
+            ]),
+          );
+        }
+      }
+    } else if (id === "combobox-12221") {
+      check(() => expect(find("error")).toBeUndefined());
+      focus(await press("submit"), "trigger");
+      check(() => expect(calls.submit).not.toHaveBeenCalled());
+      check(() => expect(invalid()).toBe(true));
+      check(() => expect(find("error")).toBeDefined());
+      const entry = await press("trigger");
+      focus(entry, "input");
+      check(() => expect(calls.inputState.valid).not.toBe(false));
+    } else if (id === "combobox-14500") {
+      focus(initial, "input");
+      check(() => expect(initial.nativeText).toBe("query"));
+      check(() => expect(validate()).toEqual([]));
+      await press("outside");
+      check(() => expect(validate()).toEqual(["query"]));
+      check(() => expect(opens()).toEqual([[false, "outside-press"]]));
+    } else if (id === "combobox-13312" || id === "control-combobox-selection") {
+      check(() => expect(invalid()).toBe(false));
+      await press("submit");
+      check(() => expect(invalid()).toBe(true));
+      await ensureEditor(await press("input"));
+      focus(await key("ArrowDown"), "input");
+      check(() => expect(calls.highlighted).toBe("a"));
+      focus(await key("ArrowDown"), "input");
+      check(() => expect(calls.highlighted).toBe("b"));
+      const picked = await key("Enter");
+      check(() => expect(values()).toEqual(["b"]));
+      check(() => expect(picked.nativeText).toBe("b"));
+      check(() => expect(invalid()).toBe(false));
+      focus(await press("clear"), "input");
+      if (id === "control-combobox-selection") {
+        await ensureEditor(await press("input"));
+        await key("ArrowDown");
+        check(() => expect(calls.highlighted).toBe("a"));
+        await key("Enter");
+        check(() => expect(values()).toEqual(["b", null, "a"]));
+        check(() => expect(invalid()).toBe(true));
+      } else {
+        focus(await key("Tab"), "submit");
+        check(() => expect(invalid()).toBe(true));
+      }
+    } else if (id === "combobox-13359" || id === "combobox-13398") {
+      check(() => expect(invalid()).toBe(false));
+      await ensureEditor(await press("input"));
+      focus(await key("ArrowDown"), "input");
+      check(() => expect(calls.highlighted).toBe("1"));
+      const picked = await key("Enter");
+      focus(picked, "input");
+      check(() => expect(picked.nativeText).toBe("1"));
+      check(() => expect(values()).toEqual(["1"]));
+      if (id === "combobox-13398") {
+        check(() => expect(validate()).toEqual([]));
+        check(() => expect(invalid()).toBe(false));
+        focus(await key("Tab"), "outside");
+      }
+      check(() => expect(validate()).toEqual(["1"]));
+      check(() => expect(invalid()).toBe(true));
+    } else if (id === "autocomplete-3182") {
+      check(() => expect(invalid()).toBe(false));
+      const submitted = await press("submit");
+      check(() => expect(invalid()).toBe(true));
+      await ensureEditor(submitted);
+      for (const [value, expected] of [
+        ["two", false],
+        ["one", true],
+        ["three", false],
+      ] as const) {
+        if (value !== "two") await packet("replace-text", { text: "" });
+        const typed = await text(value);
+        check(() => expect(typed?.nativeText).toBe(value));
+        check(() => expect(invalid()).toBe(expected));
+      }
+    } else if (id === "control-autocomplete-selection") {
+      await ensureEditor(await press("input"));
+      await key("ArrowDown");
+      check(() => expect(calls.highlighted).toBeNull());
+      await key("ArrowDown");
+      check(() => expect(calls.highlighted).toBe("one"));
+      await key("ArrowDown");
+      check(() => expect(calls.highlighted).toBe("two"));
+      check(() => expect(invalid()).toBe(false));
+      const valid = await key("Enter");
+      check(() => expect(valid.nativeText).toBe("two"));
+      check(() => expect(invalid()).toBe(false));
+      await packet("replace-text", { text: "" });
+      await ensureEditor(await press("input"));
+      await key("ArrowDown");
+      check(() => expect(calls.highlighted).toBeNull());
+      await key("ArrowDown");
+      check(() => expect(calls.highlighted).toBe("one"));
+      const invalidSelection = await key("Enter");
+      check(() => expect(invalidSelection.nativeText).toBe("one"));
+      check(() => expect(invalid()).toBe(true));
+    } else {
+      check(() => expect(invalid()).toBe(false));
+      await ensureEditor(await press("input"));
+      const typed = await text("invalid");
+      check(() => expect(typed?.nativeText).toBe("invalid"));
+      if (id === "autocomplete-3260") {
+        check(() => expect(validate()).toEqual([]));
+        check(() => expect(invalid()).toBe(false));
+        focus(await key("Tab"), "outside");
+      }
+      check(() => expect(validate()).toContain("invalid"));
+      check(() => expect(invalid()).toBe(true));
+    }
+  } finally {
+    write(id + "-" + index + "-send", { action: "done" });
+    write(id + "-summary", {
+      title,
+      trace,
+      failures,
+      opens: opens(),
+      validation: validate(),
+      values: values(),
+    });
+  }
+  expect(failures).toEqual([]);
+});

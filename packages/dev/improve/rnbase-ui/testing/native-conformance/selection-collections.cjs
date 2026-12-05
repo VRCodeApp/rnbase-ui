@@ -16,6 +16,7 @@ const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
 const selectAlignedResizing = require("#select-aligned-resizing-catalog");
+const textPopupFieldObservations = require("#text-popup-field-observations");
 const autocompleteServerForm = [
   [
     "server-renders only the inline input name for native FormData",
@@ -1848,20 +1849,10 @@ const comboboxExternalEditorVisibilityTitle =
   "<Combobox.Root /> › hides the trigger when popup is open with input outside the popup";
 
 const comboboxFieldBoundaryCases = {
-  "<Combobox.Root /> › Form › focuses trigger and surfaces errors when input is inside popup":
-    "The renderer verifies the native activation and focus command on the mounted trigger, the required error, and the popup editor's independent validity presentation. Physical focus delivery remains unverified.",
   "<Combobox.Root /> › Form › submits when input renders a field-aware input":
     "The public native Form submits the selected country through the field-aware editor and Combobox registration. The original HTML name attribute on the visible field-aware editor has no native host equivalent.",
   "<Combobox.Root /> › Form › submits when input inside popup renders a field-aware input":
     "The popup editor has no name and the public native Form submits the selected country after its editor unmounts. Native Form registration replaces the original hidden named HTML input.",
-  "<Combobox.Root /> › Field › does not mark as touched when focus moves into the popup":
-    "The renderer dispatches the native trigger blur with the live popup host as destination. Field remains focused and untouched with zero validation calls. Physical focus delivery remains unverified.",
-  "<Combobox.Root /> › Field › validates when the popup is blurred":
-    "The renderer verifies the exact native blur payload produces one focus-out close and validation with the expected field state. Physical focus delivery remains unverified.",
-  "<Combobox.Root /> › Field › prop: validationMode=onSubmit":
-    "The renderer verifies submission, keyboard selection, clear focus restoration and validation after Tab. The driver models the platform's Tab traversal and physical focus and keyboard delivery remain unverified.",
-  "<Combobox.Root /> › coverage edge cases › validates the autocomplete input when focus leaves its popup":
-    "The native portal host receives an outside touch and the Field validates the popup editor's committed query exactly once. Physical touch and focus delivery remain unverified.",
   "<Combobox.Root /> › coverage edge cases › does not request form submission when requestSubmit is unavailable":
     "Selecting autocomplete completes with the same item event in a host with no requestSubmit method. An unrelated native Form stays idle and a registered native Form receives the selected payload. The original HTML form method mutation remains browser-specific.",
 };
@@ -2408,7 +2399,14 @@ const dedicatedCases = {
     "combobox-native-labels.native.test.tsx": Object.keys(
       comboboxNativeLabelCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
-    "combobox-field-boundaries.native.test.tsx": Object.keys(comboboxFieldBoundaryCases),
+    "combobox-field-boundaries.native.test.tsx": [
+      ...Object.keys(comboboxFieldBoundaryCases),
+      ...textPopupFieldObservations.cases
+        .filter(
+          ({ rendererFixture }) => rendererFixture === "combobox-field-boundaries.native.test.tsx",
+        )
+        .map(({ title }) => title),
+    ],
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
@@ -3392,6 +3390,12 @@ behaviorResiduals.push(
   ...Object.entries(comboboxFieldBoundaryCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
+    remaining,
+  })),
+  ...textPopupFieldObservations.cases.map(({ file, title, line, remaining }) => ({
+    file,
+    title,
+    line,
     remaining,
   })),
   ...Object.values(comboboxRootResidualCases).flatMap((cases) =>

@@ -117,6 +117,7 @@
     "#swipe-dismiss-coverage": "./swipe-dismiss-coverage.cjs",
     "#tabbable-selection": "./tabbable-selection.cjs",
     "#temporal-cases": "./temporal-cases.cjs",
+    "#text-popup-field-observations": "./android-focus-scope/text-popup-field-observations.json",
     "#toolbar-focus-coverage": "./toolbar-focus-coverage.cjs",
     "#upstream": "./upstream.cjs",
     "#utility-button-fixture": "./utility-button-fixture.jsx",

@@ -65,7 +65,9 @@ import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTar
       };`,
     );
     edits.push(
-      method("onFocus").replace(`onFocus() {
+      method("onFocus").replace(`...(open && inputInsidePopup && inputElement == null
+          ? { tabIndex: undefined, focusable: true } : {}),
+        onFocus() {
           blurFrame.cancel();
         },
         onBlur(event) {
