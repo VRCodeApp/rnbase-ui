@@ -8,6 +8,9 @@ module.exports = {
   rootDir: __dirname,
   testPathIgnorePatterns: [
     "/node_modules/",
+    ...(process.env.RNBASE_COMBOBOX_GRID_EXCHANGE
+      ? []
+      : ["/combobox-grid-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE
       ? []
       : ["/toolbar-focus-window\\.native\\.test\\.tsx$"]),

@@ -348,6 +348,10 @@ public class PopupFinalFocusTest {
     return Math.max(48, result);
   }
 
+  static void layoutPopupWindow(View root, ToolbarFocusTest.Projection projection) {
+    layoutColumn(root, 0, height(root, true), projection, true, false, false);
+  }
+
   private static void layoutColumn(View view, int top, int height,
       ToolbarFocusTest.Projection projection, boolean compact, boolean horizontal,
       boolean reverseNavigationList) {

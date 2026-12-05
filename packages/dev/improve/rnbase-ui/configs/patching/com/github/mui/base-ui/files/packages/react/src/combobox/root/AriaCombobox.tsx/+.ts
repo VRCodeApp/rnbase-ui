@@ -20,6 +20,19 @@ export default definePatch({
       pair("orientation", "grid ? 'horizontal' : undefined"),
       ",\n    triggerOrientation: grid ? 'vertical' : undefined",
     );
+    replace(
+      `if (grid && store.state.activeIndex == null &&
+          (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) { $$$BODY }`,
+      `const key = event.key ?? event.nativeEvent.key;
+      const horizontal = key === 'ArrowLeft' || key === 'ArrowRight';
+      const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+      // Android's generic key events carry the key and modifiers on nativeEvent.
+      // Shift+arrow belongs to the editor's text selection even with an active cell.
+      if (grid && ((horizontal && store.state.activeIndex == null) ||
+          ((horizontal || vertical) && (event.shiftKey || event.nativeEvent.shiftKey)))) {
+        event.preventBaseUIHandler();
+      }`,
+    );
     removeImports(
       "@base-ui/utils/visuallyHidden",
       "@floating-ui/utils/dom",

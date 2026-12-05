@@ -54,6 +54,11 @@ test {
         systemProperty 'rnbase.popupScrollExchange', file(providers.gradleProperty('popupScrollExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('comboboxGridExchange').isPresent()) {
+        systemProperty 'rnbase.comboboxGridExchange', file(providers.gradleProperty('comboboxGridExchange').get()).absolutePath
+        systemProperty 'rnbase.comboboxGridGenericKeys', providers.gradleProperty('comboboxGridGenericKeys').getOrElse('true')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('triggerOrderExchange').isPresent()) {
         systemProperty 'rnbase.triggerOrderExchange', providers.gradleProperty('triggerOrderExchange').get()
     }

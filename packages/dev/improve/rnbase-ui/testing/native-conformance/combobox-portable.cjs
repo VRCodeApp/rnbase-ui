@@ -250,8 +250,8 @@ comboboxEditorResiduals.push(
       file: "src/combobox/root/ComboboxRoot.test.tsx",
       title,
       remaining: title.includes("input caret")
-        ? "The fixture delivers the native key and models the default selection notification. Physical caret movement remains unverified."
-        : "The renderer delivers native keyboard events and asserts the highlighted values. Physical key delivery in a native grid remains unverified.",
+        ? "The API 35 window dispatches both horizontal keys to the mounted editor and observes stock selection movement with no active descendant or highlight callback. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID and iOS remain separate."
+        : "The packed API 35 window replay verifies the exact key sequence, callback sequence, focused editor and active descendant IDs on the registered grid. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID, iOS and browser DOM behavior remain separate.",
     })),
 );
 comboboxEditorResiduals.push(

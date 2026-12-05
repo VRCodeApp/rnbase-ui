@@ -77,6 +77,7 @@ type Projection = {
 };
 const projectedProps = [
   "testID",
+  "nativeID",
   "accessible",
   "focusable",
   "role",
