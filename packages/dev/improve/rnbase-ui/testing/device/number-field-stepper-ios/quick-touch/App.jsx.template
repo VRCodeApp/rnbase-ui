@@ -1,0 +1,86 @@
+import React from "react";
+import { NativeModules, Pressable, ScrollView, Text, View } from "react-native";
+import { NumberField } from "@rnbase-ui/react/number-field";
+
+const cases = [
+  { name: "quick-increase", direction: 1, kind: "quick" },
+  { name: "quick-decrease", direction: -1, kind: "quick" },
+  { name: "hold-increase", direction: 1, kind: "hold" },
+  { name: "hold-decrease", direction: -1, kind: "hold" },
+  { name: "veto-increase", direction: 1, kind: "veto" },
+  { name: "veto-decrease", direction: -1, kind: "veto" },
+  { name: "scroll-cancel", direction: 1, kind: "scroll" },
+];
+const box = { minHeight: 54, borderWidth: 1, padding: 10, marginBottom: 8 };
+const log = (event, value) => console.log("STEPPER_TAP_IOS " + JSON.stringify({ event, value }));
+
+function Trial({ name, direction, kind }) {
+  const Stepper = direction > 0 ? NumberField.Increment : NumberField.Decrement;
+  const veto = React.useRef(kind === "veto");
+  const record = (event, value) => log(event, { scene: name, ...value });
+  const touch = (phase) => ({ nativeEvent }) => record(phase, {
+    identifier: nativeEvent.identifier,
+    timestamp: nativeEvent.timestamp,
+    contacts: nativeEvent.touches?.length,
+    target: nativeEvent.target,
+  });
+  const stepper = (
+    <View testID="stepper-contact"
+      onTouchStartCapture={touch("touch-start")}
+      onTouchEndCapture={touch("touch-end")}
+      onTouchCancelCapture={touch("touch-cancel")}>
+      <Stepper testID="stepper" style={box}
+        onClick={({ nativeEvent }) => record("activation", {
+          timestamp: nativeEvent.timestamp, target: nativeEvent.target,
+        })} />
+    </View>
+  );
+
+  React.useEffect(() => {
+    record("mount", { initial: 0 });
+  }, []);
+
+  return (
+    <NumberField.Root defaultValue={0}
+      onValueChange={(value, details) => {
+        if (veto.current) {
+          veto.current = false;
+          details.cancel();
+        }
+        record("change", { value, reason: details.reason, canceled: details.isCanceled });
+      }}
+      onValueCommitted={(value, details) => record("commit", { value, reason: details.reason })}>
+      {kind === "scroll" ? (
+        <ScrollView testID="scroll" style={{ flexGrow: 0, height: 330 }}
+          contentContainerStyle={{ minHeight: 650, paddingTop: 90 }}
+          onScroll={({ nativeEvent }) => record("scroll", { y: nativeEvent.contentOffset.y })}
+          scrollEventThrottle={32}>
+          {stepper}
+        </ScrollView>
+      ) : stepper}
+      <NumberField.Input testID="editor" style={box} />
+    </NumberField.Root>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const scenario = cases[index];
+  React.useEffect(() => {
+    log("ready", {
+      hermes: !!global.HermesInternal,
+      fabric: !!global.nativeFabricUIManager,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+
+  return (
+    <View style={{ flex: 1, paddingTop: 65, paddingHorizontal: 24 }}>
+      <Text testID="scenario">{scenario.name}</Text>
+      <Pressable testID="next" onPress={() => setIndex((current) => (current + 1) % cases.length)} style={box}>
+        <Text>Next</Text>
+      </Pressable>
+      <Trial key={index} {...scenario} />
+    </View>
+  );
+}

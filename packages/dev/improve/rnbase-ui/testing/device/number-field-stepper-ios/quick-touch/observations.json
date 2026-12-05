@@ -1,0 +1,359 @@
+{
+  "sourceCommit": "4cbb57f79cc52d70c70b381f95f6d7034ab41e04",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "1631545a969fac838655b46b364484a0611912bff3e26fb4629cbe20ca169768",
+    "mapSha256": "9eab849564bdeca259d6d0e1064d655cb60e11a08b49d8ba839a1594bdc088f8",
+    "runtime": {
+      "hermes": true,
+      "fabric": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "37abed8ddf917a43946f141778713ca7d14215b9f0fb69084b2fe7ff798c4021",
+        "verifiedRegularFiles": 7600,
+        "metroMatchedNativeModules": 72
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 25
+      }
+    }
+  },
+  "retainedSha256": {
+    "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+    "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+    "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+    "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+  },
+  "restored": {
+    "power": "Shutdown",
+    "fileHashesMatch": true,
+    "metroExit": 0
+  },
+  "systemRestoration": {
+    "power": "Shutdown",
+    "matchingPreferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "fullKeyboardAccessEntries": {},
+    "restoredDomains": []
+  },
+  "cases": {
+    "quick-increase": {
+      "role": "Button",
+      "label": "Increase",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "tap",
+          "display": "1",
+          "contact": [
+            ["touch-start", 34651490.820542, 0, 1, 12],
+            ["activation", 34651507.487208, null, null, 12],
+            ["touch-end", 34651507.487208, 0, 0, 12]
+          ],
+          "callbacks": [
+            ["change", 1, "increment-press", false],
+            ["commit", 1, "increment-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        },
+        {
+          "action": "tap",
+          "display": "2",
+          "contact": [
+            ["touch-start", 34654399.4545, 0, 1, 12],
+            ["activation", 34654416.121167, null, null, 12],
+            ["touch-end", 34654416.121167, 0, 0, 12]
+          ],
+          "callbacks": [
+            ["change", 2, "increment-press", false],
+            ["commit", 2, "increment-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        }
+      ]
+    },
+    "quick-decrease": {
+      "role": "Button",
+      "label": "Decrease",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "tap",
+          "display": "-1",
+          "contact": [
+            ["touch-start", 34658188.3295, 0, 1, 32],
+            ["activation", 34658204.785917, null, null, 32],
+            ["touch-end", 34658204.785917, 0, 0, 32]
+          ],
+          "callbacks": [
+            ["change", -1, "decrement-press", false],
+            ["commit", -1, "decrement-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        },
+        {
+          "action": "tap",
+          "display": "-2",
+          "contact": [
+            ["touch-start", 34660310.295375, 0, 1, 32],
+            ["activation", 34660326.962042, null, null, 32],
+            ["touch-end", 34660326.962042, 0, 0, 32]
+          ],
+          "callbacks": [
+            ["change", -2, "decrement-press", false],
+            ["commit", -2, "decrement-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        }
+      ]
+    },
+    "hold-increase": {
+      "role": "Button",
+      "label": "Increase",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "hold",
+          "display": "7",
+          "contact": [
+            ["touch-start", 34663514.620042, 0, 1, 42],
+            ["activation", 34664364.620042, null, null, 42],
+            ["touch-end", 34664364.620042, 0, 0, 42]
+          ],
+          "callbacks": [
+            ["change", 1, "increment-press", false],
+            ["change", 2, "increment-press", false],
+            ["change", 3, "increment-press", false],
+            ["change", 4, "increment-press", false],
+            ["change", 5, "increment-press", false],
+            ["change", 6, "increment-press", false],
+            ["change", 7, "increment-press", false],
+            ["commit", 7, "increment-press", null]
+          ],
+          "order": [
+            "touch-start",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "commit",
+            "activation",
+            "touch-end"
+          ],
+          "requestedContactMs": 850
+        }
+      ]
+    },
+    "hold-decrease": {
+      "role": "Button",
+      "label": "Decrease",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "hold",
+          "display": "-7",
+          "contact": [
+            ["touch-start", 34667447.429667, 0, 1, 52],
+            ["activation", 34668297.429667, null, null, 52],
+            ["touch-end", 34668297.429667, 0, 0, 52]
+          ],
+          "callbacks": [
+            ["change", -1, "decrement-press", false],
+            ["change", -2, "decrement-press", false],
+            ["change", -3, "decrement-press", false],
+            ["change", -4, "decrement-press", false],
+            ["change", -5, "decrement-press", false],
+            ["change", -6, "decrement-press", false],
+            ["change", -7, "decrement-press", false],
+            ["commit", -7, "decrement-press", null]
+          ],
+          "order": [
+            "touch-start",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "change",
+            "commit",
+            "activation",
+            "touch-end"
+          ],
+          "requestedContactMs": 850
+        }
+      ]
+    },
+    "veto-increase": {
+      "role": "Button",
+      "label": "Increase",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "hold",
+          "display": "0",
+          "contact": [
+            ["touch-start", 34671205.206458, 0, 1, 62],
+            ["activation", 34672055.206458, null, null, 62],
+            ["touch-end", 34672055.206458, 0, 0, 62]
+          ],
+          "callbacks": [["change", 1, "increment-press", true]],
+          "order": ["touch-start", "change", "activation", "touch-end"],
+          "requestedContactMs": 850
+        },
+        {
+          "action": "tap",
+          "display": "1",
+          "contact": [
+            ["touch-start", 34674000.712542, 0, 1, 62],
+            ["activation", 34674017.379208, null, null, 62],
+            ["touch-end", 34674017.379208, 0, 0, 62]
+          ],
+          "callbacks": [
+            ["change", 1, "increment-press", false],
+            ["commit", 1, "increment-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        }
+      ]
+    },
+    "veto-decrease": {
+      "role": "Button",
+      "label": "Decrease",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "hold",
+          "display": "0",
+          "contact": [
+            ["touch-start", 34676959.213292, 0, 1, 72],
+            ["activation", 34677809.213292, null, null, 72],
+            ["touch-end", 34677809.213292, 0, 0, 72]
+          ],
+          "callbacks": [["change", -1, "decrement-press", true]],
+          "order": ["touch-start", "change", "activation", "touch-end"],
+          "requestedContactMs": 850
+        },
+        {
+          "action": "tap",
+          "display": "-1",
+          "contact": [
+            ["touch-start", 34679978.856333, 0, 1, 72],
+            ["activation", 34679995.523, null, null, 72],
+            ["touch-end", 34679995.523, 0, 0, 72]
+          ],
+          "callbacks": [
+            ["change", -1, "decrement-press", false],
+            ["commit", -1, "decrement-press", null]
+          ],
+          "order": ["touch-start", "activation", "change", "commit", "touch-end"],
+          "requestedContactMs": 20
+        }
+      ]
+    },
+    "scroll-cancel": {
+      "role": "Button",
+      "label": "Increase",
+      "editor": "TextField",
+      "initial": "0",
+      "mounts": [0],
+      "steps": [
+        {
+          "action": "swipe",
+          "display": "0",
+          "contact": [
+            ["touch-start", 34684319.192792, 0, 1, 82],
+            ["touch-end", 34684519.021708, 0, 0, 82]
+          ],
+          "callbacks": [],
+          "order": ["touch-start", "touch-end"],
+          "scrollPeak": 329.3333333333333
+        }
+      ]
+    }
+  },
+  "renderer": {
+    "suites": 4,
+    "passed": 93,
+    "targetPasses": [
+      "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+      "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+      "useNumberFieldStepperButton <NumberField.Decrement /> touch fires onValueCommitted once on first soft tap (touch)",
+      "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+      "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+      "useNumberFieldStepperButton <NumberField.Increment /> touch fires onValueCommitted once on first soft tap (touch)"
+    ],
+    "originalMember": "package/dist/native/number-field/root/useNumberFieldStepperButton.native.js",
+    "originalMemberSha256": "7b78ad4295e4237ca14ae81747ec190ba1ebca78009bc5729689ca5344975d2d",
+    "faults": {
+      "fault": {
+        "archiveSha256": "54b940e288e2683d51715f9f7899816bcfd699a85bcfaf2e5171a215923c2f4c",
+        "modifiedMemberSha256": "5d397d3716e9cd6f9dcdaae77f609e170f3dec182db1ee65577aca318d2abac4",
+        "passed": 33,
+        "failed": 13,
+        "targetFailures": [
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch fires onValueCommitted once on first soft tap (touch)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch fires onValueCommitted once on first soft tap (touch)"
+        ]
+      },
+      "step-fault": {
+        "archiveSha256": "d970e478471a38ee501146a9152d2460ced794699992f499e4fc9b7fa8b19512",
+        "modifiedMemberSha256": "e8cedccfe2d1a5780f6aeaa623cd9703f8e1b1e65cf2acc5b32f61c7e2d829aa",
+        "passed": 33,
+        "failed": 13,
+        "targetFailures": [
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Decrement /> touch fires onValueCommitted once on first soft tap (touch)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (click before touchend, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch always steps on quick touch (touchend before click, before TOUCH_TIMEOUT)",
+          "useNumberFieldStepperButton <NumberField.Increment /> touch fires onValueCommitted once on first soft tap (touch)"
+        ]
+      }
+    }
+  }
+}

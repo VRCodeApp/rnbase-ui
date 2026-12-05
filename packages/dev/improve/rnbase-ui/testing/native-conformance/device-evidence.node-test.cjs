@@ -16,11 +16,14 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     ({ status, deviceFixture }) =>
       status === "dedicated" && deviceFixture?.id.startsWith("ios-choice-indicator-"),
   );
+  const portableStepper = cases.find(
+    ({ deviceFixture }) => deviceFixture?.id === "ios-number-field-stepper-quick-touch-389",
+  );
   assert.deepEqual(report.unportedPublicDeviceEvidence, {
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 32, knownRows: 39, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 33, knownRows: 43, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -65,6 +68,17 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     assert.match(deviceFixture.remaining.join(" "), /DOM host absence/);
     assert.match(deviceFixture.remaining.join(" "), /UIKit mounting transactions/);
   }
+  const quickStepper = rendererPartials.find(
+    ({ deviceFixture }) => deviceFixture.id === "ios-number-field-stepper-quick-touch-356",
+  );
+  assert.equal(quickStepper.parameterRows, 4);
+  assert.equal(quickStepper.nativeTitle, quickStepper.title);
+  assert.match(quickStepper.remaining, /compatibility mouse events/);
+  assert.equal(portableStepper.status, "dedicated");
+  assert.equal(portableStepper.parameterRows, 2);
+  assert.equal(portableStepper.nativeTitle, portableStepper.title);
+  assert.equal(portableStepper.remaining, undefined);
+  assert.deepEqual(portableStepper.deviceFixture.remaining, []);
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );
@@ -89,7 +103,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     readFileSync(join(__dirname, "../device/drawer-android-selection/cases.json"), "utf8"),
   );
   const [hold, handle] = drawerCases;
-  const sources = [...rows, ...rendererPartials, ...portableIndicators].map(
+  const sources = [...rows, ...rendererPartials, ...portableIndicators, portableStepper].map(
     ({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
       file,
       line,

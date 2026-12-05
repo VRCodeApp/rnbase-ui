@@ -2498,11 +2498,7 @@ const behaviorResiduals = [
   ...[
     [
       "touch › always steps on quick touch ($order, before TOUCH_TIMEOUT)",
-      "Checks both original order rows through native responder release and a touch click payload. Physical compatibility-event ordering remains unverified.",
-    ],
-    [
-      "touch › fires onValueCommitted once on first soft tap (touch)",
-      "Checks one native commit across release and a delayed compatibility touch click. Physical compatibility-event ordering remains unverified.",
+      "Both directions step twice on genuine quick iPhone contacts. The renderer supplies a touch click on either side of native responder release. The original browser pointer and compatibility mouse events, including touchend before click, have no matching sequence in this iPhone receipt.",
     ],
     [
       "press and hold › does not step twice with pointerdown and click",

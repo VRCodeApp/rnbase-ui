@@ -4,6 +4,8 @@ On the retained iPhone 17e simulator running iOS 27.2, an edit in the stock Numb
 
 A tap advanced once. Holding Increment and Decrement advanced repeatedly in opposite directions. Each touch produced a single commit of its last accepted value. A vetoed touch produced one attempted change, and the next tap committed normally. The Android mouse-release contract has a separate replay. [Mounted mouse tests](../../native-conformance/number-field-pointer-hold.native.test.tsx)
 
+Fresh single-stepper mounts now record one first-contact commit at `1` for Increment and `-1` for Decrement. The two-tap replay also measures native callback order and keeps the literal browser compatibility sequence separate. [Quick-touch replay](quick-touch/README.md)
+
 ## Replay
 
 Stage each pair of extracted-package archives with the existing iOS staging script. Pass the standalone consumer's node_modules, the directory containing the two tarballs, a fresh app directory, and App.jsx.template. Start Stim from the staged app with a workspace-specific Metro cache. Open the retained Fabric app on that Metro using agent-device. [Staging script](../select-ios-page-scroll/stage.py)

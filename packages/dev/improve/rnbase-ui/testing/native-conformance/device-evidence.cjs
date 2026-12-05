@@ -558,6 +558,70 @@ function readDrawerCases() {
   return read(drawerManifest);
 }
 
+function numberFieldStepperEvidence(upstreamCommit) {
+  const directory = "../device/number-field-stepper-ios/quick-touch";
+  const identity = `${directory}/observations.json`;
+  const receipt = read(identity);
+  const deviceSteps = ["quick-increase", "quick-decrease"];
+  const bothDirections = deviceSteps.every((name, index) => {
+    const direction = index === 0 ? 1 : -1;
+    const { initial, mounts, steps } = receipt.cases[name];
+    return (
+      initial === "0" &&
+      mounts.length === 1 &&
+      mounts[0] === 0 &&
+      steps.length === 2 &&
+      steps.every(({ display, callbacks, contact }, step) => {
+        const value = direction * (step + 1);
+        const commits = callbacks.filter(([event]) => event === "commit");
+        const elapsed = contact.at(-1)[1] - contact[0][1];
+        return (
+          display === String(value) &&
+          commits.length === 1 &&
+          commits[0][1] === value &&
+          elapsed > 0 &&
+          elapsed < 50
+        );
+      })
+    );
+  });
+  if (receipt.upstreamCommit !== upstreamCommit || !bothDirections) {
+    throw new Error(`Invalid NumberField first or repeat tap evidence in ${identity}`);
+  }
+  return [
+    {
+      line: 356,
+      title: "always steps on quick touch ($order, before TOUCH_TIMEOUT)",
+      rendererStatus: "dedicated-partial",
+      remaining: [
+        "The iPhone run supplies one native dispatch sequence. The two literal browser pointer and compatibility mouse orders remain separate.",
+      ],
+    },
+    {
+      line: 389,
+      title: "fires onValueCommitted once on first soft tap (touch)",
+      rendererStatus: "dedicated",
+      remaining: [],
+    },
+  ].map(({ line, title, rendererStatus, remaining }) => ({
+    file: "src/number-field/root/useNumberFieldStepperButton.test.tsx",
+    line,
+    title: `useNumberFieldStepperButton › <$name /> › touch › ${title}`,
+    rendererStatus,
+    nativeFile: "number-field-hold.native.test.tsx",
+    fixture: {
+      id: `ios-number-field-stepper-quick-touch-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit: receipt.sourceCommit,
+      identity,
+      verifier: `${directory}/verify.py`,
+      deviceSteps,
+      remaining,
+    },
+  }));
+}
+
 function drawerKeyboardEvidence(upstreamCommit) {
   const manifest = `${iosDrawerKeyboard}/cases.json`;
   const { upstreamCommit: pinnedCommit, cases } = read(manifest);
@@ -694,6 +758,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     ...avatarTransitionEvidence(upstreamCommit),
     ...choiceIndicatorEvidence(upstreamCommit),
     ...comboboxCaretEvidence(upstreamCommit),
+    ...numberFieldStepperEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );
 
