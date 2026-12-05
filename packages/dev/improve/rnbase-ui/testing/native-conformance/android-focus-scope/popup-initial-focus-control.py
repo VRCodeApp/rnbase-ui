@@ -42,6 +42,14 @@ CONTROLS = {
         r"!\(current && \(current !== focused \|\| popup\.contains\?\.\(current\)\)\) &&",
         "",
     ),
+    "require-prior-popup-focus": (
+        FOCUS,
+        r"(const stop = subscribeNativeOverlayFocus\(scope, \(change\) => \{\s+"
+        r'if \(change\.kind === "focus"\) \{\s+frame\.cancel\(\);\s+record\(change\.target\);\s+'
+        r"const \{ previous, target, nativeEvent \} = change;\s+)if \(!closeOnFocusOut",
+        r"let visitedPopup = false;\n        \1visitedPopup ||= contains(popup, target);\n"
+        r"                if (!visitedPopup || !closeOnFocusOut",
+    ),
 }
 
 

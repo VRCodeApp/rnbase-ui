@@ -107,6 +107,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_PRESS_FOCUS_EXCHANGE
       ? []
       : ["/popup-press-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPUP_REFERENCE_FOCUS_OUT_EXCHANGE
+      ? []
+      : ["/popup-reference-focus-out-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
       ? []
       : ["/popover-tab-window\\.native\\.test\\.tsx$"]),

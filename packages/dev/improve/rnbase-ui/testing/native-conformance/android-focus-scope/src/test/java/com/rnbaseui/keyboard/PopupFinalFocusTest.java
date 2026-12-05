@@ -123,6 +123,11 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupPressFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchPopupReferenceFocusOutInTheActivity() throws Exception {
+    runExchange("rnbase.popupReferenceFocusOutExchange", true,
+        Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
     runExchange("rnbase.popoverTabExchange", false, true);
   }

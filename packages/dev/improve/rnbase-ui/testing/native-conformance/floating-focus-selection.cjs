@@ -213,11 +213,18 @@ cases.set(
 cases.set(focusOut, {
   nativeFile: boundaries,
   remaining:
-    "Both pinned rows use the kept-mounted native popup. The Android route first observes inside focus, then checks a departure from the trigger and the already closed guard. Reference-only focus-out before visiting the popup and physical Tab traversal remain open.",
+    "The renderer visits the kept-mounted public Popover before leaving its trigger. The packed private manager starts open with initialFocus disabled and no popup focus. In both exact rows a stock Android API 35 Window Tab moves from the reference to last. The open row closes exactly once with the destination focus event and focus-out reason, and the already-closed row emits zero callbacks. Browser DOM traversal and installed React Native delivery remain separate.",
   variants: [
     "closes the floating element while it is open",
     "does not close again a floating element that already closed",
   ].map((name) => focusOut.replace("$name", name)),
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-reference-focus-out-window.native.test.tsx",
+    receipt: "android-focus-scope/popup-reference-focus-out.md",
+    scenes: ["open", "already-closed"],
+  },
 });
 
 record(hover, jsdom + "Navigation › ", [
