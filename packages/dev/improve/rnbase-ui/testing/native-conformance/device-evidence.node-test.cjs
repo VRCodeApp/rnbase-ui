@@ -26,7 +26,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 38, knownRows: 58, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 39, knownRows: 59, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -127,6 +127,14 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     ["cleared while focused", "shortened while focused"],
   );
   assert.deepEqual(otpFocus[2].deviceFixture.remaining, []);
+  const otpInvalidForm = rendererPartials.find(
+    ({ deviceFixture }) => deviceFixture.id === "ios-otp-form-first-invalid-1579",
+  );
+  assert.equal(otpInvalidForm.line, 1579);
+  assert.equal(otpInvalidForm.parameterRows, 1);
+  assert.equal(otpInvalidForm.nativeTitle, otpInvalidForm.title);
+  assert.deepEqual(otpInvalidForm.deviceFixture.deviceSteps, ["invalid"]);
+  assert.match(otpInvalidForm.remaining, /browser aria-invalid/);
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );

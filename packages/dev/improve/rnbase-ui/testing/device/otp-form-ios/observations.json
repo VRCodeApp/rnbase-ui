@@ -1,0 +1,450 @@
+{
+  "sourceCommit": "10a69c25198ec3959aa714d99d1645c572d836f9",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "line": 1579,
+  "title": "keeps focus on the first invalid field when auto-submit is blocked",
+  "faultMember": "dist/native/form/useNativeFormSubmit.native.js",
+  "matched": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "15a7515484640dd57b2f5c6b254a5024591f1a13224a2ffd13495510ea88c386",
+      "mapSha256": "3744e32318d94a88bc512b1b2143cd00e9afc28057f67188dd14b1839279d5d2",
+      "runtime": {
+        "at": 1796491400245,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31381/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "96be71445e51cc85b2c1fb96b8f81e51f7bf827af05d29e7f4b2602eda63f974",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 94
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 28
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "preferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "clipboard": {
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "invalid": {
+        "mode": "invalid",
+        "focus": [
+          "slot-1",
+          "email",
+          "email"
+        ],
+        "afterEditMs": [
+          544,
+          1456
+        ],
+        "slotText": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            "Required"
+          ],
+          "traits": [
+            262144,
+            2359296
+          ],
+          "background": [
+            "#ffffff",
+            "#ffdde0"
+          ],
+          "axRequired": true,
+          "axInputFocused": true
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "123456",
+          "reason": "input-change",
+          "veto": false
+        },
+        "validation": [
+          "Required"
+        ],
+        "completionCount": 1,
+        "submitCount": 0,
+        "payloads": [],
+        "focusEvents": [
+          "slot-1",
+          "slot-6",
+          "email"
+        ]
+      },
+      "valid": {
+        "mode": "valid",
+        "focus": [
+          "slot-1",
+          "slot-6",
+          "slot-6"
+        ],
+        "afterEditMs": [
+          543,
+          1472
+        ],
+        "slotText": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            null
+          ],
+          "traits": [
+            262144,
+            262144
+          ],
+          "background": [
+            "#ffffff",
+            "#ffffff"
+          ],
+          "axRequired": false,
+          "axInputFocused": false
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "123456",
+          "reason": "input-change",
+          "veto": false
+        },
+        "validation": [
+          null
+        ],
+        "completionCount": 1,
+        "submitCount": 1,
+        "payloads": [
+          {
+            "email": "person@example.com",
+            "otp": "123456"
+          }
+        ],
+        "focusEvents": [
+          "slot-1",
+          "slot-6"
+        ]
+      },
+      "incomplete": {
+        "mode": "incomplete",
+        "focus": [
+          "slot-1",
+          "slot-6",
+          "slot-6"
+        ],
+        "afterEditMs": [
+          559,
+          1536
+        ],
+        "slotText": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          ""
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            null
+          ],
+          "traits": [
+            262144,
+            262144
+          ],
+          "background": [
+            "#ffffff",
+            "#ffffff"
+          ],
+          "axRequired": false,
+          "axInputFocused": false
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "12345",
+          "reason": "input-change",
+          "veto": false
+        },
+        "validation": [],
+        "completionCount": 0,
+        "submitCount": 0,
+        "payloads": [],
+        "focusEvents": [
+          "slot-1",
+          "slot-6"
+        ]
+      },
+      "manual": {
+        "mode": "manual",
+        "focus": [
+          "slot-1",
+          "slot-6",
+          "slot-6"
+        ],
+        "afterEditMs": [
+          545,
+          1552
+        ],
+        "slotText": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            null
+          ],
+          "traits": [
+            262144,
+            262144
+          ],
+          "background": [
+            "#ffffff",
+            "#ffffff"
+          ],
+          "axRequired": false,
+          "axInputFocused": false
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "123456",
+          "reason": "input-change",
+          "veto": false
+        },
+        "validation": [],
+        "completionCount": 1,
+        "submitCount": 0,
+        "payloads": [],
+        "focusEvents": [
+          "slot-1",
+          "slot-6"
+        ]
+      },
+      "veto": {
+        "mode": "veto",
+        "focus": [
+          "slot-1",
+          "slot-1",
+          "slot-1"
+        ],
+        "afterEditMs": [
+          545,
+          1569
+        ],
+        "slotText": [
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            null
+          ],
+          "traits": [
+            262144,
+            262144
+          ],
+          "background": [
+            "#ffffff",
+            "#ffffff"
+          ],
+          "axRequired": false,
+          "axInputFocused": false
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "123456",
+          "reason": "input-change",
+          "veto": true
+        },
+        "validation": [],
+        "completionCount": 0,
+        "submitCount": 0,
+        "payloads": [],
+        "focusEvents": [
+          "slot-1"
+        ]
+      }
+    }
+  },
+  "fault": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "15a7515484640dd57b2f5c6b254a5024591f1a13224a2ffd13495510ea88c386",
+      "mapSha256": "5f41052d1490da1f3810a99bbe046374d2d87c10d027eb88913739bd4299fff8",
+      "runtime": {
+        "at": 1796491491661,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:31383/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "5d87f997ad6f3ec99a3e7324f84e1d48d1b966ee5c614a00c3fda03cd4ebfa3f",
+          "verifiedRegularFiles": 7603,
+          "metroMatchedNativeModules": 94
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 28
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "preferences": {
+      "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+      "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+      "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+      "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+      "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+      ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+      "com.apple.FullKeyboardAccess.plist": null,
+      "com.apple.accessibility.api.plist": null
+    },
+    "clipboard": {
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "invalid": {
+        "mode": "invalid",
+        "focus": [
+          "slot-1",
+          "slot-6",
+          "slot-6"
+        ],
+        "afterEditMs": [
+          544,
+          2032
+        ],
+        "slotText": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "sameEditors": true,
+        "email": {
+          "label": "Email",
+          "hint": [
+            null,
+            "Required"
+          ],
+          "traits": [
+            262144,
+            262144
+          ],
+          "background": [
+            "#ffffff",
+            "#ffdde0"
+          ],
+          "axRequired": true,
+          "axInputFocused": false
+        },
+        "edit": {
+          "editor": "slot-1",
+          "text": "123456",
+          "reason": "input-change",
+          "veto": false
+        },
+        "validation": [
+          "Required"
+        ],
+        "completionCount": 1,
+        "submitCount": 0,
+        "payloads": [],
+        "focusEvents": [
+          "slot-1",
+          "slot-6"
+        ]
+      }
+    }
+  }
+}

@@ -2643,7 +2643,7 @@ const behaviorResiduals = [
     ],
     [
       "Form › prop: autoSubmit › keeps focus on the first invalid field when auto-submit is blocked",
-      "Checks the invalid state and per-host focus command. Physical focus needs device verification.",
+      "The retained iPhone Form blocks submission after all six slots fill. The original UIKit Email editor takes and retains first responder, exposes Required as an accessibility hint, and has a discoverable Field.Error. Literal browser aria-invalid and assistive speech remain outside the replay.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/otp-field/root/OTPFieldRoot.test.tsx",

@@ -695,6 +695,48 @@ function otpControlledClearEvidence(upstreamCommit) {
   }));
 }
 
+function otpInvalidFormEvidence(upstreamCommit) {
+  const directory = "../device/otp-form-ios";
+  const identity = `${directory}/observations.json`;
+  const receipt = read(identity);
+  const matched = receipt.matched.scenes.invalid;
+  const fault = receipt.fault.scenes.invalid;
+  const title = "keeps focus on the first invalid field when auto-submit is blocked";
+  if (
+    receipt.upstreamCommit !== upstreamCommit ||
+    receipt.line !== 1579 ||
+    receipt.title !== title ||
+    matched.focus.join(",") !== "slot-1,email,email" ||
+    fault.focus.join(",") !== "slot-1,slot-6,slot-6" ||
+    ![matched, fault].every(
+      (scene) =>
+        scene.email.hint[1] === "Required" &&
+        scene.email.axRequired &&
+        scene.slotText.join("") === "123456" &&
+        scene.submitCount === 0,
+    ) ||
+    receipt.matched.scenes.valid.submitCount !== 1
+  ) {
+    throw new Error(`Invalid OTP Form evidence in ${identity}`);
+  }
+  return {
+    file: "src/otp-field/root/OTPFieldRoot.test.tsx",
+    line: receipt.line,
+    title: `<OTPField.Root /> › Form › prop: autoSubmit › ${title}`,
+    rendererStatus: "dedicated-partial",
+    nativeFile: "otp-form.native.test.tsx",
+    fixture: {
+      id: "ios-otp-form-first-invalid-1579",
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit: receipt.sourceCommit,
+      identity,
+      verifier: `${directory}/verify.py`,
+      deviceSteps: ["invalid"],
+    },
+  };
+}
+
 function numberFieldStepperEvidence(upstreamCommit) {
   const directory = "../device/number-field-stepper-ios/quick-touch";
   const identity = `${directory}/observations.json`;
@@ -920,6 +962,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     ...comboboxPortalledPressEvidence(upstreamCommit),
     ...menubarPagePanEvidence(upstreamCommit),
     ...otpControlledClearEvidence(upstreamCommit),
+    otpInvalidFormEvidence(upstreamCommit),
     ...numberFieldStepperEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );
