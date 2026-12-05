@@ -1,0 +1,44 @@
+# Reference press dismissal in an Android Window
+
+The four originals are in `useDismiss.test.tsx` at Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Lines 403 and 409 use `referencePress: () => true` and send pointer down and click independently. Line 662 uses `() => false` and completes a click. Line 668 calls `useDismiss(store)` with default options and sends a bubbling pointer down to a button declared in a private portal inside an inline floating element.
+
+The Android API 35 replay projects the packed private store and hook into an Activity with a public `PortalHost`. It retains the sibling reference and inline popup editor, or the nested private `FloatingPortal` for line 668. Android receives mouse and finger contacts through ViewRoot. The replay records the real hit tag, host identity, native event payload, callback reason and cancellation state. After a close it also checks that the projected popup View has detached.
+
+| Original | Pointer dispatch off                                                                                                                                    | Pointer dispatch on                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 403      | The public Button closes once on its responder release with `trigger-press`. The plain stock View only emits touch samples during the same contact.     | The public Button and plain stock View close once on primary mouse down with `trigger-press`.                                        |
+| 409      | Stock View `performClick()` closes once with no preceding contact. Its independent accessibility click does the same.                                   | Both stock click actions also close once here. Each has no pointer metadata.                                                         |
+| 662      | A complete primary mouse contact evaluates the false predicate once and leaves the same popup open.                                                     | The pointer down evaluates the false predicate once. The trailing responder release and pointer-backed click do not close the popup. |
+| 668      | Mouse and finger contacts activate the portaled child without dismissal. The positive control with an explicit store dismisses once on an exterior tap. | Mouse down and finger activation preserve the same popup. An exterior tap dismisses only in the explicit-store control.              |
+
+Line 668 declares the private portal without a store. In both Android profiles its child remains mounted, but an exterior tap also leaves the popup open. An otherwise identical portal with an explicit store distinguishes inside and outside touches. The original retains partial status. Line 403 retains partial status for the press phase on stock Android. Lines 409 and 662 cover the original visibility assertions with a native click and a complete physical contact in the mounted Window replay.
+
+On the cumulative parent `c081cf02d98623bb10a5daa12152a5b8754ef68b`, the opt-in plain View receives a pointer-backed click with mouse button 2 on secondary release and closes. A prevented down followed by its click closes, and a vetoed down followed by its click calls the veto twice. On a public Button, Pressability invokes the same private handler from the responder release. That release closes on secondary input in both profiles, bypasses a prevented down with pointer dispatch enabled, and duplicates the veto in that profile.
+
+The Android reference path now uses mouse down for the opt-in stream and filters its trailing pointer-backed click and matching compatibility responder release. The stock responder filter uses the existing native release identity to reject a secondary release where JavaScript lacks the button. Independent stock clicks and finger activation retain their handler. A caller can still prevent an independent click. A primary click also closes when reference dismissal was enabled after its down. An isolated control that discards every pointer-backed click loses this activation. With pointer dispatch off, there is no pointer-down event to prevent. The replay also runs cancellation, fresh finger contacts, and positive stock clicks after the rejected and vetoed sequences.
+
+Literal DOM dispatch, bubbling and event flags remain browser assertions. This is a stock Android JVM window with a Fabric exchange and excludes installed app and physical input delivery.
+
+The matched React archive has SHA-256 `4421289ada1f82632f77f0ca8ca691564a1a6784ed433fe676b9b508c386449e` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Both pointer profiles passed all 18 Window cases. Reverting the private interaction module reproduced the stock secondary Button failure and seven failures with pointer dispatch enabled. Removing click handling lost the independent click in both profiles. Bypassing the false predicate closed the popup in case 662 in both profiles.
+
+## Repeat
+
+Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+SELECT_PACKAGE_STAGE="$stage" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
+  RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE="$exchange" \
+  RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS="$pointer" \
+  node "$fixture/__run.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
+  --testPathPattern='private-reference-dismiss-window\.native\.test\.tsx$'
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*ContextMenuReleaseTest.dispatchesPrivateReferenceDismissThroughTheActivityWindow' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PprivateReferenceDismissExchange="$exchange" -PprivateReferenceDismissPointerEvents="$enabled"
+```
+
+Set `RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE=1` to preserve the original callback traces against the parent archive. For the product fault comparison, replace only `package/dist/native/utils/popups/interactions/useDismiss.native.js` in the repaired React archive with the parent member and use the same Utils archive. Run the normal assertions with the baseline flag unset.

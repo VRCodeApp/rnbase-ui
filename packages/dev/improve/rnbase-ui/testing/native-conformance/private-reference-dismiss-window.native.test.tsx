@@ -1,0 +1,532 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import type { GestureResponderEvent, ViewProps } from "react-native";
+import {
+  createPopupWindowHarness,
+  projectPopupWindow,
+  takePopupFocusCommands,
+  type PopupWindowNode,
+} from "#popup-window-fabric";
+
+type Point = [number, number];
+type Box = [number, number, number, number];
+type Device = "primary" | "secondary" | "touch";
+type Action =
+  | { name: "settle" }
+  | { name: "view-click" | "accessibility-click"; tag: number }
+  | { name: "down" | "up" | "cancel"; point: Point; elapsed: number; device: Device };
+type Input = {
+  source?: number;
+  tool?: number;
+  action?: number;
+  buttons?: number;
+  downTime?: number;
+  route?: string;
+  tag?: number;
+  identity?: number;
+};
+type NativeEvent = {
+  tag: number;
+  type: string;
+  payload: Record<string, unknown>;
+  nonPrimaryMouse?: boolean;
+};
+type Frame = {
+  pointerEvents: boolean;
+  bounds: Record<number, Box>;
+  hit: number;
+  hitPath: number[];
+  events: NativeEvent[];
+  input?: Input;
+  observed?: { tag: number; identity: number; shown: boolean } | null;
+};
+type Change = {
+  reason: string;
+  next: boolean;
+  canceled: boolean;
+  handler: string;
+  sameEvent: boolean;
+};
+type PointerIdentity = [number, number, number, number];
+const surface = 1;
+let bounds: Frame["bounds"] = {};
+const fabric = createPopupWindowHarness({
+  getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
+});
+const { NativeModules, View, TextInput } = require("react-native") as typeof import("react-native");
+let release: { identity: PointerIdentity; nonPrimary: boolean } | undefined;
+const isNonPrimaryRelease = jest.fn((...identity: PointerIdentity) =>
+  Boolean(release?.nonPrimary && identity.every((part, i) => part === release?.identity[i])),
+);
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  get: () => ({ isNonPrimaryRelease }),
+});
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { FloatingPortal } = require("#private-floating-portal");
+const { useFloatingRootStore, useDismiss } =
+  require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
+const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
+const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
+const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
+const scenarios = [
+  ["403", "dismisses with reference press"],
+  ["409", "dismisses with native click"],
+  ["662", "does not dismiss with reference pointer down"],
+  ["668", "does not dismiss when clicking portaled children"],
+  ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
+  ["accessibility", "activates the stock reference through its accessibility action"],
+  ["late-reference", "accepts a click when reference dismissal was enabled after mouse down"],
+  ["secondary", "leaves a secondary mouse press alone"],
+  ["prevented-down", "does not bypass a prevented pointer down with its mouse click"],
+  ["prevented-click", "honors an independently prevented stock View click"],
+  ["veto", "requests a single close when the caller vetoes a mouse contact"],
+  ["touch", "activates the reference on a completed finger press"],
+  ["canceled", "keeps an aborted press from poisoning an independent click"],
+  ["raw-403", "distinguishes stock View pointer delivery from Pressable activation"],
+  ["button-secondary", "rejects secondary release on the public Button host"],
+  ["button-prevented-down", "preserves a prevented pointer down through Button responder release"],
+  ["button-veto", "offers one veto on the public Button host"],
+  ["button-canceled", "clears aborted Button responder ownership"],
+] as const;
+const filter = new RegExp(process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_FILTER ?? ".");
+const selected = scenarios.filter(([id]) => filter.test(id));
+const anchorStyle = { position: "absolute" as const, left: 20, top: 40, width: 140, height: 48 };
+const popupStyle = { position: "absolute" as const, left: 20, top: 105, width: 200, height: 48 };
+const childStyle = { position: "absolute" as const, left: 20, top: 180, width: 140, height: 48 };
+const outsideStyle = { position: "absolute" as const, left: 280, top: 280, width: 96, height: 48 };
+const props = ["position", "left", "top", "width", "height"] as const;
+const find = (id: string) => fabric.find(surface, id);
+const tag = (id: string) => find(id)?.tag;
+
+function write(name: string, data: unknown) {
+  const path = join(exchange, name + ".json");
+  writeFileSync(path + ".tmp", JSON.stringify(data));
+  renameSync(path + ".tmp", path);
+}
+
+async function read<T>(name: string, timeout = 120_000): Promise<T> {
+  const path = join(exchange, name + ".json");
+  const deadline = Date.now() + timeout;
+  while (!existsSync(path) && Date.now() < deadline) await wait(8);
+  if (!existsSync(path)) throw new Error("No Android reply for " + name);
+  return JSON.parse(readFileSync(path, "utf8")) as T;
+}
+beforeAll(async () => {
+  write("scenarios", { ids: selected.map(([id]) => id) });
+  await read("android-ready", 240_000);
+}, 250_000);
+beforeEach(() =>
+  jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] }),
+);
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+  bounds = {};
+  release = undefined;
+  jest.useRealTimers();
+});
+
+describe("useDismiss reference and portal in an Android Window", () => {
+  it.each(selected)(
+    "%s › %s",
+    async (id) => {
+      let step = 0;
+      let enableReference: (() => void) | undefined;
+      const portaled = id === "668" || id === "owned-portal";
+      const publicButton =
+        id === "403" || id === "662" || id === "touch" || id.startsWith("button-");
+      const gesture = id.startsWith("button-") ? id.slice("button-".length) : id;
+      let veto = gesture === "veto" || gesture === "canceled";
+      let callerPrevents = gesture === "prevented-down" || gesture === "prevented-click";
+      let referenceChecks = 0;
+      let childClicks = 0;
+      let handler = "";
+      let handledEvent: object | undefined;
+      let popupTag: number | undefined;
+      const changes: Change[] = [];
+      const handlers: { name: string; prevented: boolean; payload: object }[] = [];
+      const trace: unknown[] = [];
+
+      function Fixture() {
+        const [open, setOpen] = React.useState(true);
+        const [enabled, setEnabled] = React.useState(id !== "late-reference");
+        enableReference = () => setEnabled(true);
+        const store = useFloatingRootStore({
+          open,
+          onOpenChange(next, details) {
+            if (veto) details.cancel();
+            changes.push({
+              reason: details.reason,
+              next,
+              canceled: details.isCanceled,
+              handler,
+              sameEvent: details.event === handledEvent,
+            });
+            if (!details.isCanceled) setOpen(next);
+          },
+        });
+        const dismiss = useDismiss(
+          store,
+          portaled
+            ? undefined
+            : {
+                enabled,
+                referencePress: () => {
+                  referenceChecks++;
+                  return id !== "662";
+                },
+              },
+        );
+        const anchor = React.useCallback(
+          (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
+          [store],
+        );
+        const popup = React.useCallback(
+          (node: React.ComponentRef<typeof View> | null) =>
+            store.update({ positionerElement: node }),
+          [store],
+        );
+        const reference = dismiss.reference as ViewProps | undefined;
+        function handlePointerDown(event: Parameters<NonNullable<ViewProps["onPointerDown"]>>[0]) {
+          if (callerPrevents && gesture === "prevented-down") event.preventDefault();
+          handler = "pointerdown";
+          handledEvent = event.nativeEvent;
+          handlers.push({
+            name: handler,
+            prevented: event.defaultPrevented === true,
+            payload: handledEvent,
+          });
+          reference?.onPointerDown?.(event);
+          handler = "";
+          handledEvent = undefined;
+        }
+        function handleClick(event: GestureResponderEvent) {
+          if (callerPrevents && gesture === "prevented-click") event.preventDefault();
+          handler = event.nativeEvent.changedTouches ? "responder" : "click";
+          handledEvent = event.nativeEvent;
+          handlers.push({
+            name: handler,
+            prevented: event.defaultPrevented === true,
+            payload: handledEvent,
+          });
+          reference?.onClick?.(event);
+          handler = "";
+          handledEvent = undefined;
+        }
+        return (
+          <View testID="surface">
+            <PortalHost>
+              {publicButton ? (
+                <Button
+                  {...dismiss.reference}
+                  ref={(node) => store.update({ anchorElement: node })}
+                  data-testid="reference"
+                  style={anchorStyle}
+                  onPointerDown={handlePointerDown}
+                  onClick={handleClick}
+                />
+              ) : (
+                <View
+                  {...reference}
+                  ref={anchor}
+                  testID="reference"
+                  style={anchorStyle}
+                  focusable
+                  accessible
+                  accessibilityRole="button"
+                  onPointerDown={handlePointerDown}
+                  onClick={handleClick}
+                />
+              )}
+              {open && (
+                <View {...dismiss.floating} ref={popup} testID="popup" style={popupStyle}>
+                  {portaled ? (
+                    <FloatingPortal {...(id === "owned-portal" && { store })}>
+                      <Button
+                        data-testid="portaled-button"
+                        style={childStyle}
+                        onClick={() => childClicks++}
+                      />
+                    </FloatingPortal>
+                  ) : (
+                    <TextInput testID="editor" showSoftInputOnFocus={false} />
+                  )}
+                </View>
+              )}
+              <View testID="outside" style={outsideStyle} />
+            </PortalHost>
+          </View>
+        );
+      }
+
+      async function request(action: Action) {
+        const nodes = new Map<number, PopupWindowNode>();
+        const tree = projectPopupWindow(find("surface")!, nodes, props);
+        const packet = id + "-" + step++;
+        write(packet + "-send", {
+          action,
+          tree,
+          observe: popupTag,
+          commands: takePopupFocusCommands(fabric),
+        });
+        const frame = await read<Frame>(packet + "-receive");
+        expect(frame.pointerEvents).toBe(pointerEvents);
+        bounds = frame.bounds;
+        for (const { tag, type, payload, nonPrimaryMouse } of frame.events) {
+          const node = nodes.get(tag);
+          if (!node) continue;
+          if (nonPrimaryMouse !== undefined) {
+            release = {
+              nonPrimary: nonPrimaryMouse,
+              identity: [
+                Number(payload.targetSurface),
+                Number(payload.target),
+                Number(payload.identifier),
+                Number(payload.timestamp),
+              ],
+            };
+          }
+          await fabric.dispatchBatch([{ node, type, payload }]);
+          release = undefined;
+        }
+        trace.push({
+          action,
+          frame,
+          handlers: [...handlers],
+          changes: [...changes],
+          referenceChecks,
+          childClicks,
+          popup: Boolean(find("popup")),
+        });
+        return frame;
+      }
+
+      function center(name: string): Point {
+        const [left, top, width, height] = bounds[tag(name)!];
+        expect(width * height).toBeGreaterThan(0);
+        return [left + width / 2, top + height / 2];
+      }
+
+      async function contact(name: string, device: Device, end: "up" | "cancel" = "up") {
+        const target = tag(name);
+        const point = center(name);
+        const down = await request({ name: "down", device, point, elapsed: 0 });
+        const afterDown = { open: Boolean(find("popup")), changes: changes.length };
+        const up = await request({ name: end, device, point, elapsed: 40 });
+        expect(down.hit).toBe(target);
+        expect(up.hit).toBe(target);
+        expect(down.input).toMatchObject({
+          action: 0,
+          source: device === "touch" ? 4098 : 8194,
+          tool: device === "touch" ? 1 : 3,
+          buttons: device === "secondary" ? 2 : device === "primary" ? 1 : 0,
+        });
+        expect(up.input).toMatchObject({
+          action: end === "cancel" ? 3 : 1,
+          buttons: 0,
+          downTime: down.input!.downTime,
+        });
+        return { down, up, afterDown };
+      }
+
+      async function click(name: "view-click" | "accessibility-click" = "view-click") {
+        const target = tag("reference")!;
+        const clicked = await request({ name, tag: target });
+        expect(clicked.hit).toBe(target);
+        expect(clicked.input).toMatchObject({
+          route: name,
+          tag: target,
+          identity: expect.any(Number),
+        });
+        expect(clicked.events).toEqual([
+          {
+            tag: target,
+            type: "topClick",
+            payload: expect.not.objectContaining({ pointerType: expect.anything() }),
+          },
+        ]);
+      }
+
+      async function expectClosed() {
+        expect(find("popup")).toBeUndefined();
+        expect((await request({ name: "settle" })).observed).toBeNull();
+      }
+
+      try {
+        await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
+        popupTag = tag("popup");
+        const initial = await request({ name: "settle" });
+        expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+        if (id === "late-reference") {
+          const point = center("reference");
+          await request({ name: "down", device: "primary", point, elapsed: 0 });
+          expect(changes).toEqual([]);
+          await React.act(async () => enableReference!());
+          await request({ name: "settle" });
+          const up = await request({ name: "up", device: "primary", point, elapsed: 40 });
+          if (pointerEvents) {
+            expect(up.events).toContainEqual(
+              expect.objectContaining({
+                type: "topClick",
+                tag: tag("reference"),
+                payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+              }),
+            );
+          } else {
+            expect(changes).toEqual([]);
+            await click();
+          }
+          expect(changes).toEqual([
+            {
+              reason: "trigger-press",
+              next: false,
+              canceled: false,
+              handler: "click",
+              sameEvent: true,
+            },
+          ]);
+          await expectClosed();
+          return;
+        }
+        if (id === "409" || id === "accessibility" || id === "prevented-click") {
+          await click(id === "accessibility" ? "accessibility-click" : "view-click");
+          if (id === "prevented-click") {
+            expect(changes).toEqual([]);
+            expect(find("popup")).toBeDefined();
+            callerPrevents = false;
+            await click();
+          }
+          expect(changes).toEqual([
+            {
+              reason: "trigger-press",
+              next: false,
+              canceled: false,
+              handler: "click",
+              sameEvent: true,
+            },
+          ]);
+          await expectClosed();
+          return;
+        }
+        if (portaled) {
+          for (const device of ["primary", "touch"] as const) {
+            const child = await contact("portaled-button", device);
+            expect(child.afterDown.open).toBe(true);
+            expect(child.up.observed).toEqual(initial.observed);
+            expect(find("portaled-button")).toBeDefined();
+            expect(changes).toEqual([]);
+          }
+          expect(childClicks).toBeGreaterThanOrEqual(2);
+          if (id === "owned-portal") {
+            await contact("outside", "touch");
+            expect(changes).toHaveLength(1);
+            expect(changes[0].reason).toBe("outside-press");
+            await expectClosed();
+          }
+          return;
+        }
+        const { down, up, afterDown } = await contact(
+          "reference",
+          gesture === "secondary" ? "secondary" : id === "touch" ? "touch" : "primary",
+          gesture === "canceled" ? "cancel" : "up",
+        );
+        expect(down.events.some(({ type }) => type === "topPointerDown")).toBe(pointerEvents);
+        if (gesture === "secondary") {
+          expect(up.events).toContainEqual(
+            expect.objectContaining({ type: "topTouchEnd", nonPrimaryMouse: true }),
+          );
+          if (pointerEvents) {
+            expect(up.events).toContainEqual(
+              expect.objectContaining({
+                type: "topClick",
+                payload: expect.objectContaining({ pointerType: "mouse", button: 2 }),
+              }),
+            );
+          }
+          if (publicButton) expect(handlers.some(({ name }) => name === "responder")).toBe(true);
+        }
+        if (gesture === "prevented-down") {
+          expect(handlers.some(({ name, prevented }) => name === "pointerdown" && prevented)).toBe(
+            pointerEvents,
+          );
+        }
+        if (id === "403" || id === "touch" || (id === "raw-403" && pointerEvents)) {
+          const early = id === "403" && pointerEvents;
+          const downDismisses = early || id === "raw-403";
+          expect(afterDown).toEqual({ open: !downDismisses, changes: downDismisses ? 1 : 0 });
+          expect(changes).toEqual([
+            {
+              reason: "trigger-press",
+              next: false,
+              canceled: false,
+              handler: downDismisses ? "pointerdown" : "responder",
+              sameEvent: true,
+            },
+          ]);
+          await expectClosed();
+        } else if (id === "raw-403") {
+          expect(afterDown).toEqual({ open: true, changes: 0 });
+          expect(up.events.map(({ type }) => type)).toEqual(["topTouchEnd"]);
+          expect(changes).toEqual([]);
+          await click();
+          expect(changes).toHaveLength(1);
+          expect(changes[0].handler).toBe("click");
+          await expectClosed();
+        } else if (id === "662") {
+          expect(changes).toEqual([]);
+          expect(referenceChecks).toBe(baseline && pointerEvents ? 2 : 1);
+          expect(find("popup")).toBeDefined();
+          expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+        } else {
+          if (!baseline) {
+            const expected =
+              (gesture === "veto" && (pointerEvents || publicButton)) ||
+              (gesture === "canceled" && pointerEvents) ||
+              (gesture === "prevented-down" && !pointerEvents && publicButton);
+            expect(changes).toHaveLength(expected ? 1 : 0);
+            expect(Boolean(find("popup"))).toBe(
+              gesture !== "prevented-down" || pointerEvents || !publicButton,
+            );
+          }
+          if (find("popup")) {
+            if (id === "button-veto" || id === "button-canceled") {
+              const prior = changes.length;
+              const next = await contact("reference", "touch");
+              expect(next.afterDown).toEqual({ open: true, changes: prior });
+              expect(changes).toHaveLength(prior + 1);
+              expect(changes.at(-1)).toEqual({
+                reason: "trigger-press",
+                next: false,
+                canceled: true,
+                handler: "responder",
+                sameEvent: true,
+              });
+            }
+            veto = false;
+            callerPrevents = false;
+            const count = changes.length;
+            await click();
+            expect(changes).toHaveLength(count + 1);
+            expect(changes.at(-1)).toEqual({
+              reason: "trigger-press",
+              next: false,
+              canceled: false,
+              handler: "click",
+              sameEvent: true,
+            });
+            await expectClosed();
+          } else {
+            await expectClosed();
+          }
+        }
+      } finally {
+        write(id + "-trace", trace);
+        write(id + "-" + step + "-send", { action: { name: "done" } });
+      }
+    },
+    300_000,
+  );
+});

@@ -4,6 +4,28 @@ const prefix = "utils/popups/";
 const focusPath = prefix + "focus/FloatingFocusManager.test.tsx";
 const dismissPath = prefix + "interactions/useDismiss.test.tsx";
 const dismissWindowFile = "private-dismiss-window.native.test.tsx";
+const referenceWindowFile = "private-reference-dismiss-window.native.test.tsx";
+const referenceWindowCases = [
+  [403, "dismisses with reference press"],
+  [409, "dismisses with native click"],
+  [662, "does not dismiss with reference pointer down"],
+  [668, "does not dismiss when clicking portaled children"],
+];
+const referenceWindowScenes = new Map(
+  referenceWindowCases.map(([line, title]) => [
+    "useDismiss › " + (line < 662 ? "default options" : "options set to false") + " › " + title,
+    line,
+  ]),
+);
+function referenceWindowEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: referenceWindowFile,
+    receipt: "android-focus-scope/private-reference-dismiss.md",
+    scene: String(line),
+  };
+}
 const dismissWindowCases = [
   [91, "dismisses with escape key"],
   [98, "calls preventDefault on escape key dismiss"],
@@ -170,26 +192,20 @@ const dismissCases = new Map(
     ],
     [
       "default options › dismisses with reference press",
-      "A primary native mouse pointer-down closes with trigger-press. Secondary and touch pointer-down remain inactive, and the following click does not repeat an accepted close. Physical mouse delivery remains unverified.",
+      "The mounted private reference closes once with trigger-press on primary mouse down with Android pointer dispatch enabled. The same public Button closes once on stock responder release with pointer dispatch disabled. Browser pointer dispatch and installed delivery remain separate.",
     ],
-    [
-      "default options › dismisses with native click",
-      "Delivered native click invokes the actual reference handler and closes with trigger-press. The browser's click generation is outside the native renderer.",
-    ],
+    ["default options › dismisses with native click"],
     ["default options › outsidePress function guard"],
     [
       "options set to false › does not dismiss with escape key",
       "Delivered native Escape respects the option and a subsequent enabled outside press still closes the layer. DOM body dispatch and physical key delivery remain unverified.",
     ],
     ["options set to false › does not dismiss with outside press"],
-    [
-      "options set to false › does not dismiss with reference pointer down",
-      "Delivered native pointer-down and click do not close the reference with the guard disabled. Physical pointer delivery remains device-only.",
-    ],
+    ["options set to false › does not dismiss with reference pointer down"],
     ["options set to false › outsidePress function guard"],
     [
       "options set to false › does not dismiss when clicking portaled children",
-      "A child in the public Dialog Portal receives a native press without dismissal, and a press on the underlay closes it. The original child is in an additional nested DOM portal, which is outside this assertion.",
+      "The storeless FloatingPortal keeps its child mounted through mouse down and completed mouse and finger presses. An exterior tap also leaves this inline popup open. Passing the store explicitly enables exterior dismissal. The storeless route therefore lacks a discriminating outside press.",
     ],
     ["prop: capture › normalizeProp › undefined"],
     ["prop: capture › normalizeProp › {}"],
@@ -422,7 +438,12 @@ const dedicatedCases = {
     ...focusReplay.dedicatedCases,
   },
   [dismissPath]: {
-    [dismissFile]: [...dismissCases.keys()],
+    [dismissFile]: [...dismissCases].map(([title, remaining]) => {
+      const line = referenceWindowScenes.get(title);
+      return line && !remaining
+        ? { line, title, platformEvidence: referenceWindowEvidence(line) }
+        : title;
+    }),
     [hostFile]: [...dismissHostCases.keys()],
     [captureFile]: [...captureCases.keys()],
     [layerFile]: [...dismissLayerCases.keys()],
@@ -476,6 +497,10 @@ const behaviorResiduals = [
                 scene: imeWindowScenes.get(title),
               },
             }),
+            ...(referenceWindowScenes.has(title) && {
+              line: referenceWindowScenes.get(title),
+              platformEvidence: referenceWindowEvidence(referenceWindowScenes.get(title)),
+            }),
           },
         ]
       : [],
@@ -484,6 +509,33 @@ const behaviorResiduals = [
 
 const nativeContracts = {
   ...focusReplay.nativeContracts,
+  ...(process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE && {
+    [referenceWindowFile]: Object.fromEntries(
+      [
+        ...referenceWindowCases,
+        ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
+        ["accessibility", "activates the stock reference through its accessibility action"],
+        ["late-reference", "accepts a click when reference dismissal was enabled after mouse down"],
+        ["secondary", "leaves a secondary mouse press alone"],
+        ["prevented-down", "does not bypass a prevented pointer down with its mouse click"],
+        ["prevented-click", "honors an independently prevented stock View click"],
+        ["veto", "requests a single close when the caller vetoes a mouse contact"],
+        ["touch", "activates the reference on a completed finger press"],
+        ["canceled", "keeps an aborted press from poisoning an independent click"],
+        ["raw-403", "distinguishes stock View pointer delivery from Pressable activation"],
+        ["button-secondary", "rejects secondary release on the public Button host"],
+        [
+          "button-prevented-down",
+          "preserves a prevented pointer down through Button responder release",
+        ],
+        ["button-veto", "offers one veto on the public Button host"],
+        ["button-canceled", "clears aborted Button responder ownership"],
+      ].map(([scene, title]) => [
+        "useDismiss reference and portal in an Android Window › " + scene + " › " + title,
+        1,
+      ]),
+    ),
+  }),
   ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE && {
     [dismissWindowFile]: Object.fromEntries(
       [

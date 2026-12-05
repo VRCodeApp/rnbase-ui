@@ -113,6 +113,11 @@ test {
         systemProperty 'rnbase.ordinaryMenuPointerEvents', providers.gradleProperty('ordinaryMenuPointerEvents').getOrElse('false')
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('privateReferenceDismissExchange').isPresent()) {
+        systemProperty 'rnbase.privateReferenceDismissExchange', file(providers.gradleProperty('privateReferenceDismissExchange').get()).absolutePath
+        systemProperty 'rnbase.privateReferenceDismissPointerEvents', providers.gradleProperty('privateReferenceDismissPointerEvents').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('sliderButtonsExchange').isPresent()) {
         systemProperty 'rnbase.sliderButtonsExchange', file(providers.gradleProperty('sliderButtonsExchange').get()).absolutePath
         systemProperty 'rnbase.sliderPointerEvents', providers.gradleProperty('sliderPointerEvents').getOrElse('false')

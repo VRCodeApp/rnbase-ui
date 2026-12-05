@@ -10,6 +10,9 @@ module.exports = {
     ...(process.env.RNBASE_DETACHED_ACTIVE_EXCHANGE
       ? []
       : ["/detached-active-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE
+      ? []
+      : ["/private-reference-dismiss-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE
       ? []
       : ["/private-dismiss-window\\.native\\.test\\.tsx$"]),

@@ -53,6 +53,11 @@ public class ContextMenuReleaseTest {
     exchange("rnbase.ordinaryMenuReleaseExchange", Boolean.getBoolean("rnbase.ordinaryMenuPointerEvents"), true);
   }
 
+  @Test public void dispatchesPrivateReferenceDismissThroughTheActivityWindow() throws Exception {
+    exchange("rnbase.privateReferenceDismissExchange",
+        Boolean.getBoolean("rnbase.privateReferenceDismissPointerEvents"), true);
+  }
+
   @Test public void dispatchesSliderButtonsThroughTheActivityWindow() throws Exception {
     exchange("rnbase.sliderButtonsExchange", Boolean.getBoolean("rnbase.sliderPointerEvents"), true);
   }
@@ -167,6 +172,21 @@ public class ContextMenuReleaseTest {
       if (name.equals("focus")) {
         hit = action.getInt("tag");
         assertTrue(root.findViewById(hit).requestFocusFromTouch());
+      } else if (name.equals("view-click") || name.equals("accessibility-click")) {
+        hit = action.getInt("tag");
+        View target = root.findViewById(hit);
+        assertTrue(packet + " attached stock clickable host",
+            target != null && target.isShown() && target.isClickable());
+        if (name.equals("accessibility-click")) {
+          int click = android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK;
+          assertTrue(packet + " stock accessibility click action is available",
+              (target.createAccessibilityNodeInfo().getActions() & click) != 0);
+          assertTrue(packet + " stock accessibility click", target.performAccessibilityAction(click, null));
+        } else {
+          assertTrue(packet + " stock View click", target.performClick());
+        }
+        input = new JSONObject().put("route", name).put("tag", hit)
+            .put("identity", System.identityHashCode(target));
       } else if (name.equals("key-down") || name.equals("key-up")) {
         int phase = name.equals("key-down") ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
         long time = SystemClock.uptimeMillis();
