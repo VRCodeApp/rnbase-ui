@@ -270,7 +270,7 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
   }, [disabledStates, disabled, value, parent]);
 
   const label = useNativeLabelAction(id, !disabled && ownsControlId, onClick, controlRef);
-  const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);
+  const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, ownsControlId ? label : undefined);
   const state: CheckboxRootState = {
     ...field.state,
     checked,
@@ -290,7 +290,7 @@ export interface CheckboxRootProps extends Omit<SharedCheckboxRootProps, "inputR
         {
           id,
           role: "checkbox",
-          accessibilityLabel: ownsControlId ? label : undefined,
+          accessibilityLabel: explicitLabel.accessibilityLabel,
           "aria-label": explicitLabel.label,
           "aria-checked": mixed ? "mixed" : checked,
           "aria-readonly": readOnly || undefined,

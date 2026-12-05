@@ -274,7 +274,7 @@ const label = useNativeLabelAction(id, !disabled && ownsControlId, onClick, cont
 
 const hint = React.useContext(NativeLabelContext)?.hint;
 
-const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
+const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, ownsControlId ? label : undefined);`,
         );
         body.remove(
           "const hiddenInputId",
@@ -300,7 +300,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);`,
         {
           id,
           role: "radio",
-          accessibilityLabel: ownsControlId ? label : undefined,
+          accessibilityLabel: explicitLabel.accessibilityLabel,
           ...(hint && { accessibilityHint: hint }),
           "aria-label": explicitLabel.label,
           "aria-labelledby": ownsControlId && !explicitLabel.label ? labelId : undefined,

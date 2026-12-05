@@ -184,7 +184,7 @@ export interface SwitchRootProps extends Omit<SharedSwitchRootProps, "inputRef">
     }
   });
   const label = useNativeLabelAction(id, !disabled, onClick, controlRef);
-  const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel);
+  const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, label);
   const state: SwitchRootState = { ...field.state, checked, disabled, readOnly, required };
 
   const element = useRenderElement(
@@ -197,7 +197,7 @@ export interface SwitchRootProps extends Omit<SharedSwitchRootProps, "inputRef">
         {
           id,
           role: "switch",
-          accessibilityLabel: label,
+          accessibilityLabel: explicitLabel.accessibilityLabel,
           "aria-label": explicitLabel.label,
           "aria-labelledby": explicitLabel.label ? undefined : labelId,
           "aria-checked": checked,
