@@ -31,6 +31,7 @@ import { selectContains, selectItemDisabled, selectPopupContains, useNativeSelec
 import { COMPOSITE_KEYS } from "../../internals/composite/composite";
 import { CompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 import { useToolbarRootContext } from "../../toolbar/root/ToolbarRootContext";
+import { NativeInlinePopupEscape, NativeOverlayContext } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../internals/reasons";
 
@@ -151,6 +152,7 @@ const { height } = useWindowDimensions();
 const popupId = resolveRenderedId(componentProps, id ? id + (listElement ? "-popup" : "-list") : undefined);
 
 const insideToolbar = useToolbarRootContext(true) != null;
+const ownPortal = React.useContext(NativeOverlayContext).store === store;
 const focusLeftPopup = React.useRef(false);
 useNativeSelectTabOptions(store, finalFocus == null, elementProps.onKeyDown);
 const resolveBlurTarget = useNativeSelectBlurTarget();
@@ -309,8 +311,13 @@ const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
     </FloatingFocusManager>
   );
   // Native composite buttons can relay a key directly before it bubbles to the popup.
+  // Inline Select lacks the Escape scope normally mounted by its own Portal.
   return insideToolbar ? (
-    <CompositeRootContext.Provider value={undefined}>{popup}</CompositeRootContext.Provider>
+    <CompositeRootContext.Provider value={undefined}>
+      {Platform.OS === "android" && !ownPortal && !store.context.filterable ? (
+        <NativeInlinePopupEscape open={open} store={store}>{popup}</NativeInlinePopupEscape>
+      ) : popup}
+    </CompositeRootContext.Provider>
   ) : popup;`,
         );
       }

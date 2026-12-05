@@ -607,6 +607,32 @@ const noTargets: readonly NativeHardwareMenuTarget[] = [];
 const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
 const compositeButtonActivationKeys: readonly NativeHardwareKey[] = [" "];
 
+export function NativeInlineEscapeScope({
+  active,
+  children,
+  onEscape,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onEscape: React.KeyboardEventHandler;
+}) {
+  if (!HardwareScope) return children;
+  return (
+    <HardwareScope
+      collapsable={false}
+      style={styles.inline}
+      keyBindings={active ? escape : none}
+      onHardwareKey={(event) => {
+        if (!active) return;
+        scopedEvents.add(event.nativeEvent);
+        onEscape(nativeKeyboardEvent(event as unknown as React.SyntheticEvent, "Escape"));
+      }}
+    >
+      {children}
+    </HardwareScope>
+  );
+}
+
 export function NativeHardwarePopupTrigger({
   active,
   children,
@@ -979,6 +1005,7 @@ export function NativeHardwarePopup({
 }
 
 const styles = StyleSheet.create({
+  inline: { display: "contents" },
   registration: { position: "absolute", width: 0, height: 0 },
 });
 

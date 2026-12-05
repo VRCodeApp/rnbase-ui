@@ -370,10 +370,11 @@ const labelFocus =
   "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
 
 const behaviorResiduals = [
-  ...selectFocusEvidence.cases.map(({ id, file, title, remaining }) => ({
+  ...selectFocusEvidence.cases.map(({ id, file, title, remaining, platformEvidence }) => ({
     file,
     title,
     remaining: selectHoverResiduals.get(id) ?? remaining,
+    ...(platformEvidence && { platformEvidence }),
   })),
   ...residual(
     rootPath,

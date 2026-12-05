@@ -97,7 +97,14 @@
       "file": "src/select/popup/SelectPopup.test.tsx",
       "line": 49,
       "title": "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar",
-      "remaining": "In the API 35 window, Enter focuses a and ArrowRight stays there without calling the Toolbar listener. After Escape, ArrowRight on the trigger focuses Next. Installed Fabric key and focus delivery and iOS remain open.",
+      "remaining": "Enter focuses the selected stock Android option in the inline popup. ArrowRight leaves the option focused and does not call the Toolbar listener in either key profile. Escape recovery and closed-trigger Tab are separate native controls. Browser DOM focus and bubbling, installed Fabric input and iOS remain open.",
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "select-focus-window.native.test.tsx",
+        "receipt": "android-focus-scope/select-inline-toolbar-observations.json",
+        "scene": "popup-49"
+      },
       "mounted": {
         "focusAfterAction": [null, "a", "a", "trigger", "next"],
         "opens": [

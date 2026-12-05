@@ -22,7 +22,7 @@ jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
 jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
-  const attributes = {
+  const attributes: Record<string, Record<string, string>> = {
     RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
     RnbaseToolbarFocus: { toolbarFocus: "Map" },
     RnbaseHardwareKeyScope: {
@@ -40,6 +40,9 @@ jest.mock("react-native", () => {
       popupTabBindings: "Array",
     },
   };
+  if (process.env.RNBASE_SELECT_INLINE_ESCAPE_MANAGER === "legacy") {
+    delete attributes.RnbaseHardwareKeyScope;
+  }
   const managers = Object.fromEntries(
     Object.entries(attributes).map(([name, props]) => [
       name,
@@ -151,6 +154,15 @@ const cases = [
     "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar",
   ],
   [
+    "control-inline-toolbar-escape",
+    "returns focus through Escape before ordinary Toolbar navigation",
+  ],
+  ["control-inline-toolbar-veto", "preserves a caller's Escape veto on an inline Select"],
+  ["control-inline-toolbar-tab", "keeps an ordinary Tab stop for the closed inline Select trigger"],
+  ["control-inline-toolbar-parent", "gives inline Select and its Popover parent separate Escapes"],
+  ["control-inline-toolbar-closed", "observes Toolbar ArrowRight before Select has ever opened"],
+  ["control-ordinary-toolbar", "observes ArrowRight from a stock Toolbar.Button"],
+  [
     "popup-96",
     "<Select.Popup /> › moves focus into the items when the boundary item is already highlighted",
   ],
@@ -260,6 +272,7 @@ const callbacks = () => ({
   controlledCommit: jest.fn(),
   open: jest.fn(),
   toolbarKey: jest.fn(),
+  parentOpen: jest.fn(),
   listKey: jest.fn<
     void,
     Parameters<NonNullable<React.ComponentProps<typeof Select.List>["onKeyDown"]>>
@@ -473,8 +486,12 @@ function ControlledRemoval({ id, calls }: { id: string; calls: ReturnType<typeof
   );
 }
 
+function inlineToolbarCase(id: string) {
+  return id === "popup-49" || id.startsWith("control-inline-toolbar-");
+}
+
 function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
-  const inToolbar = id === "popup-49";
+  const inToolbar = inlineToolbarCase(id);
   const boundary = id === "popup-96";
   const listViewport = id === "control-list-viewport";
   const hoverExit = id === "root-7019" || id === "control-outside-focus";
@@ -536,7 +553,16 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       <Select.Popup
         testID="popup"
         finalFocus={id === "popup-1734" || id === "control-pointer" ? calls.finalFocus : undefined}
-        onKeyDown={listViewport ? calls.popupKey : undefined}
+        onKeyDown={
+          id === "control-inline-toolbar-veto"
+            ? (event) => {
+                calls.popupKey(event);
+                if (event.nativeEvent.key === "Escape") event.preventDefault();
+              }
+            : listViewport
+              ? calls.popupKey
+              : undefined
+        }
       >
         {boundary ? (
           <>
@@ -648,7 +674,14 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
     </Field.Root>
   );
   let content = select;
-  if (id === "root-4399") {
+  if (id === "control-ordinary-toolbar") {
+    content = (
+      <Toolbar.Root testID="toolbar" onKeyDown={calls.toolbarKey}>
+        <Toolbar.Button testID="trigger">First</Toolbar.Button>
+        <Toolbar.Button testID="next">Next</Toolbar.Button>
+      </Toolbar.Root>
+    );
+  } else if (id === "root-4399") {
     content = (
       <Form>
         {field}
@@ -680,10 +713,22 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       </Toolbar.Root>
     );
   }
+  if (id === "control-inline-toolbar-parent") {
+    content = (
+      <Popover.Root defaultOpen onOpenChange={calls.parentOpen}>
+        <Popover.Trigger>Open parent</Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Positioner>
+            <Popover.Popup testID="parent-popup">{content}</Popover.Popup>
+          </Popover.Positioner>
+        </Popover.Portal>
+      </Popover.Root>
+    );
+  }
   return (
     <View testID="surface">
       <PortalHost>
-        {["root-3120", "root-3202"].includes(id) && (
+        {["root-3120", "root-3202", "control-inline-toolbar-tab"].includes(id) && (
           <Pressable testID="before" onPress={calls.neighbor}>
             <Text>Before</Text>
           </Pressable>
@@ -752,6 +797,7 @@ type NativeEvent = {
     clientX?: number;
     clientY?: number;
     relatedTarget?: number;
+    rnbaseToolbarKey?: boolean;
   };
 };
 type Frame = {
@@ -879,11 +925,15 @@ afterEach(async () => {
   const multipleAnchor = multipleAnchorCase(id);
   const controlledRemoval = controlledRemovalCase(id);
   const popupInstant = popupInstantCase(id);
-  const traceIdentities = multipleAnchor || controlledRemoval || popupInstant;
+  const inlineToolbar = inlineToolbarCase(id);
+  const toolbarControl = inlineToolbar || id === "control-ordinary-toolbar";
+  const traceIdentities = multipleAnchor || controlledRemoval || popupInstant || toolbarControl;
   const traceMouse = multipleAnchor || popupInstant || id.includes("item-956");
   const observedIds = controlledRemoval
     ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
-    : ["trigger", "popup", "a", "b", "c", "d"];
+    : toolbarControl
+      ? ["trigger", "popup", "a", "b", "next"]
+      : ["trigger", "popup", "a", "b", "c", "d"];
   const fieldCase = id.replace(/-form$/, "");
   const tracedField =
     defaultFlags &&
@@ -935,10 +985,16 @@ afterEach(async () => {
       popupInstant && process.env.RNBASE_SELECT_INSTANT_WITHHOLD_MOUSE_FOCUS === "1"
         ? find("popup")?.tag
         : undefined;
+    const withheldOptionTag =
+      id === "popup-49" && process.env.RNBASE_SELECT_INLINE_WITHHOLD_FOCUS === "1"
+        ? find("a")?.tag
+        : undefined;
     const withheld = nativeCommands.filter(
       ({ tag, args }) =>
-        withheldPopupTag !== undefined &&
-        (tag === withheldPopupTag || args[0] === withheldPopupTag),
+        (withheldPopupTag !== undefined &&
+          (tag === withheldPopupTag || args[0] === withheldPopupTag)) ||
+        (withheldOptionTag !== undefined &&
+          (tag === withheldOptionTag || args[0] === withheldOptionTag)),
     );
     const applied =
       id === "control-withhold-focus"
@@ -1004,6 +1060,10 @@ afterEach(async () => {
         lifecycleCount: calls.lifecycle.length,
         withheld,
       }),
+      ...(toolbarControl && {
+        open: find("trigger")?.props?.accessibilityState?.expanded === true,
+        withheld,
+      }),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
       targetClass: frame.targetClass,
@@ -1029,6 +1089,7 @@ afterEach(async () => {
         clientX: payload.clientX,
         clientY: payload.clientY,
         relatedTarget: payload.relatedTarget == null ? undefined : name(payload.relatedTarget),
+        ...(toolbarControl && { toolbarKey: payload.rnbaseToolbarKey }),
       })),
       commands: nativeCommands.map(({ tag, name: command, args }) => ({
         target: name(tag),
@@ -1079,9 +1140,9 @@ afterEach(async () => {
     check(() => expect(frame.focus).toBe(name), residual);
 
   write(id + "-plan", {
-    horizontal: id === "popup-49",
+    horizontal: toolbarControl,
     selectReplay: true,
-    tracePopupFocus: traceMouse || controlledRemoval,
+    tracePopupFocus: traceMouse || controlledRemoval || toolbarControl,
     traceSelectSelection: traceIdentities,
     traceSelectFieldFocus: tracedField,
   });
@@ -1447,15 +1508,83 @@ afterEach(async () => {
         );
         check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["one"]));
       }
-    } else if (id === "popup-49") {
+    } else if (id === "control-inline-toolbar-closed" || id === "control-ordinary-toolbar") {
       expectFocus(await packet("focus", "trigger"), "trigger");
-      expectFocus((await key("Enter")).after, "a");
+      const arrow = await key("ArrowRight");
+      check(() =>
+        expect(arrow.down.events).toContainEqual(
+          expect.objectContaining({ type: "topKeyDown", target: "trigger", toolbarKey: true }),
+        ),
+      );
+      // The all-default RN profile records the ordinary Toolbar's stock route.
+      if (!defaultFlags) expectFocus(arrow.after, "next");
+      check(() => expect(opened()).toEqual([]));
+    } else if (inlineToolbar) {
+      if (id === "control-inline-toolbar-tab") {
+        expectFocus(await packet("focus", "before"), "before");
+        expectFocus((await key("Tab")).after, "trigger");
+      } else {
+        expectFocus(await packet("focus", "trigger"), "trigger");
+      }
+      const iteration = (await key("Enter")).after;
+      expectFocus(iteration, "a");
+      check(() => {
+        expect(isOpen()).toBe(true);
+        expect(iteration.observedHosts?.popup).toMatchObject({
+          attached: true,
+          shown: true,
+          nativeClass: "ReactScrollView",
+        });
+        expect(iteration.observedHosts?.a).toMatchObject({
+          attached: true,
+          identity: iteration.focusIdentity,
+          tag: iteration.focusTag,
+        });
+      });
       calls.toolbarKey.mockClear();
-      expectFocus((await key("ArrowRight")).after, "a");
-      check(() => expect(calls.toolbarKey).not.toHaveBeenCalled());
-      await key("Escape");
-      expectFocus(await packet("focus", "trigger"), "trigger");
-      expectFocus((await key("ArrowRight")).after, "next");
+      const right = await key("ArrowRight");
+      check(() => {
+        expect(right.down.focus).not.toBe("next");
+        expect(right.up.focus).not.toBe("next");
+        expect(right.after.focus).not.toBe("next");
+        expect(calls.toolbarKey).not.toHaveBeenCalled();
+      });
+      if (id !== "popup-49" && id !== "control-inline-toolbar-tab") {
+        calls.popupKey.mockClear();
+        const escaped = await key("Escape");
+        if (id === "control-inline-toolbar-veto") {
+          expectFocus(escaped.after, "a");
+          check(() => {
+            expect(isOpen()).toBe(true);
+            expect(calls.popupKey.mock.calls.map(([event]) => event.nativeEvent.key)).toEqual([
+              "Escape",
+            ]);
+            expect(opened()).toEqual([[true, "trigger-press"]]);
+          });
+        } else {
+          expectFocus(escaped.after, "trigger");
+          check(() => {
+            expect(isOpen()).toBe(false);
+            expect(opened()).toEqual([
+              [true, "trigger-press"],
+              [false, "escape-key"],
+            ]);
+          });
+          if (id === "control-inline-toolbar-parent") {
+            check(() => expect(calls.parentOpen).not.toHaveBeenCalled());
+            await key("Escape");
+            check(() =>
+              expect(
+                calls.parentOpen.mock.calls.map(([open, details]) => [open, details.reason]),
+              ).toEqual([[false, "escape-key"]]),
+            );
+          } else {
+            const resumed = await key("ArrowRight");
+            // Compare the stock continuation with the closed and ordinary controls.
+            if (!defaultFlags) expectFocus(resumed.after, "next");
+          }
+        }
+      }
     } else if (id === "popup-96") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       expectFocus((await key("Enter")).after, "a");
@@ -2013,6 +2142,11 @@ afterEach(async () => {
         controlledCommits: calls.controlledCommit.mock.calls,
       }),
       ...(popupInstant && { lifecycle: calls.lifecycle }),
+      ...(toolbarControl && {
+        toolbarKeys: calls.toolbarKey.mock.calls.map(([event]) => event.key),
+        popupKeys: calls.popupKey.mock.calls.map(([event]) => event.nativeEvent.key),
+        parentOpen: calls.parentOpen.mock.calls.map(([open, details]) => [open, details.reason]),
+      }),
     });
   }
   expect(failures).toEqual([]);

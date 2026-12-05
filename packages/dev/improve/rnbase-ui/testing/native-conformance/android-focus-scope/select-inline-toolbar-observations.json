@@ -1,0 +1,670 @@
+{
+  "testedBase": "3046d1969ed474a93cf6494d313a68c9509814f5",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "original": {
+    "file": "packages/react/src/select/popup/SelectPopup.test.tsx",
+    "line": 49,
+    "blob": "0ad1a03ba2be971aaf267e53d2ec513c789966e6",
+    "title": "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar",
+    "status": "dedicated-partial",
+    "assertions": [
+      "Explicitly focus the inline Select trigger rendered as a Toolbar.Button.",
+      "Enter opens the listbox and selected option A takes focus.",
+      "After clearing the Toolbar callback, ArrowRight does not call it and leaves Next unfocused."
+    ]
+  },
+  "profiles": {
+    "stock": {
+      "counts": {
+        "baseline-checked": {
+          "passed": 4,
+          "failed": 3,
+          "failedScenes": [
+            "control-inline-toolbar-escape",
+            "control-inline-toolbar-veto",
+            "control-inline-toolbar-parent"
+          ]
+        },
+        "checked": {
+          "passed": 16,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "fault-binding": {
+          "passed": 2,
+          "failed": 3,
+          "failedScenes": [
+            "control-inline-toolbar-escape",
+            "control-inline-toolbar-veto",
+            "control-inline-toolbar-parent"
+          ]
+        },
+        "fault-focus": {
+          "passed": 0,
+          "failed": 1,
+          "failedScenes": ["popup-49"]
+        },
+        "legacy-before": {
+          "passed": 0,
+          "failed": 3,
+          "failedScenes": [
+            "popup-49",
+            "control-inline-toolbar-escape",
+            "control-inline-toolbar-tab"
+          ]
+        },
+        "legacy-after": {
+          "passed": 0,
+          "failed": 3,
+          "failedScenes": [
+            "popup-49",
+            "control-inline-toolbar-escape",
+            "control-inline-toolbar-tab"
+          ]
+        },
+        "toolbar": {
+          "passed": 9,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "popover": {
+          "passed": 4,
+          "failed": 0,
+          "failedScenes": []
+        }
+      },
+      "pinnedOriginal": {
+        "baselineKeys": [
+          ["Enter", 0, "trigger", "trigger", 6, 986802276, true],
+          ["Enter", 1, "a", "a", 12, 1120886004, true],
+          ["ArrowRight", 0, "a", "a", 12, 1120886004, true],
+          ["ArrowRight", 1, "a", "a", 12, 1120886004, true]
+        ],
+        "baselineIdle": [
+          [-1, -1, 0, false],
+          ["a", 12, 1120886004, true],
+          ["a", 12, 1120886004, true]
+        ],
+        "repairedKeys": [
+          ["Enter", 0, "trigger", "trigger", 6, 221927981, true],
+          ["Enter", 1, "a", "a", 12, 785083174, true],
+          ["ArrowRight", 0, "a", "a", 12, 785083174, true],
+          ["ArrowRight", 1, "a", "a", 12, 785083174, true]
+        ],
+        "repairedIdle": [
+          [-1, -1, 0, false],
+          ["a", 12, 785083174, true],
+          ["a", 12, 785083174, true]
+        ],
+        "popup": [22, 1537302332, "ReactScrollView"],
+        "selectedOption": [12, 785083174, "ReactViewGroup"],
+        "next": [32, 826013620, "ReactViewGroup"],
+        "inlineScope": 24
+      },
+      "controls": {
+        "control-inline-toolbar-escape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 62, 1126376726, true],
+            ["Enter", 1, "a", "a", 68, 203459770, true],
+            ["ArrowRight", 0, "a", "a", 68, 203459770, true],
+            ["ArrowRight", 1, "a", "a", 68, 203459770, true],
+            ["Escape", 0, "a", "a", 68, 203459770, true],
+            ["Escape", 1, "a", "a", 68, 203459770, false],
+            ["ArrowRight", 0, "trigger", "trigger", 62, 1126376726, false],
+            ["ArrowRight", 1, "trigger", "trigger", 62, 1126376726, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 68, 203459770, true],
+            ["a", 68, 203459770, true],
+            ["trigger", 62, 1126376726, false],
+            ["trigger", 62, 1126376726, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-veto": {
+          "title": "preserves a caller's Escape veto on an inline Select",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 118, 823633638, true],
+            ["Enter", 1, "a", "a", 124, 1834440047, true],
+            ["ArrowRight", 0, "a", "a", 124, 1834440047, true],
+            ["ArrowRight", 1, "a", "a", 124, 1834440047, true],
+            ["Escape", 0, "a", "a", 124, 1834440047, true],
+            ["Escape", 1, "a", "a", 124, 1834440047, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 124, 1834440047, true],
+            ["a", 124, 1834440047, true],
+            ["a", 124, 1834440047, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": ["Escape"],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-tab": {
+          "title": "keeps an ordinary Tab stop for the closed inline Select trigger",
+          "keys": [
+            ["Tab", 0, "before", "trigger", 180, 843575671, false],
+            ["Tab", 1, "trigger", "trigger", 180, 843575671, false],
+            ["Enter", 0, "trigger", "trigger", 180, 843575671, true],
+            ["Enter", 1, "a", "a", 186, 422967790, true],
+            ["ArrowRight", 0, "a", "a", 186, 422967790, true],
+            ["ArrowRight", 1, "a", "a", 186, 422967790, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 180, 843575671, false],
+            ["a", 186, 422967790, true],
+            ["a", 186, 422967790, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-parent": {
+          "title": "gives inline Select and its Popover parent separate Escapes",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 250, 188453008, true],
+            ["Enter", 1, "a", "a", 256, 924655253, true],
+            ["ArrowRight", 0, "a", "a", 256, 924655253, true],
+            ["ArrowRight", 1, "a", "a", 256, 924655253, true],
+            ["Escape", 0, "a", "a", 256, 924655253, true],
+            ["Escape", 1, "a", "a", 256, 924655253, false],
+            ["Escape", 0, "trigger", "trigger", 250, 188453008, false],
+            ["Escape", 1, "trigger", "trigger", 250, 188453008, false]
+          ],
+          "idleFocus": [
+            ["trigger", 250, 188453008, false],
+            ["a", 256, 924655253, true],
+            ["a", 256, 924655253, true],
+            ["trigger", 250, 188453008, false],
+            [236, 236, 883212479, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": [[false, "escape-key"]]
+        },
+        "control-inline-toolbar-closed": {
+          "title": "observes Toolbar ArrowRight before Select has ever opened",
+          "keys": [
+            ["ArrowRight", 0, "trigger", "trigger", 308, 1395410841, false],
+            ["ArrowRight", 1, "trigger", "trigger", 308, 1395410841, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 308, 1395410841, false]
+          ],
+          "opens": [],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-ordinary-toolbar": {
+          "title": "observes ArrowRight from a stock Toolbar.Button",
+          "keys": [
+            ["ArrowRight", 0, "trigger", "trigger", 352, 1557899054, false],
+            ["ArrowRight", 1, "trigger", "trigger", 352, 1557899054, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 352, 1557899054, false]
+          ],
+          "opens": [],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        }
+      },
+      "counterfactuals": {
+        "baselineEscape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 60, 563164616, true],
+            ["Enter", 1, "a", "a", 66, 544793216, true],
+            ["ArrowRight", 0, "a", "a", 66, 544793216, true],
+            ["ArrowRight", 1, "a", "a", 66, 544793216, true],
+            ["Escape", 0, "a", "a", 66, 544793216, true],
+            ["Escape", 1, "a", "a", 66, 544793216, true],
+            ["ArrowRight", 0, "a", "a", 66, 544793216, true],
+            ["ArrowRight", 1, "a", "a", 66, 544793216, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 66, 544793216, true],
+            ["a", 66, 544793216, true],
+            ["a", 66, 544793216, true],
+            ["a", 66, 544793216, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "withoutInlineBinding": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 62, 544368516, true],
+            ["Enter", 1, "a", "a", 68, 1809113931, true],
+            ["ArrowRight", 0, "a", "a", 68, 1809113931, true],
+            ["ArrowRight", 1, "a", "a", 68, 1809113931, true],
+            ["Escape", 0, "a", "a", 68, 1809113931, true],
+            ["Escape", 1, "a", "a", 68, 1809113931, true],
+            ["ArrowRight", 0, "a", "a", 68, 1809113931, true],
+            ["ArrowRight", 1, "a", "a", 68, 1809113931, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 68, 1809113931, true],
+            ["a", 68, 1809113931, true],
+            ["a", 68, 1809113931, true],
+            ["a", 68, 1809113931, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "withoutFocusCommands": {
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 6, 487060615, true],
+            ["Enter", 1, "trigger", "trigger", 6, 487060615, true],
+            ["ArrowRight", 0, "trigger", "trigger", 6, 487060615, true],
+            ["ArrowRight", 1, "trigger", "trigger", 6, 487060615, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 6, 487060615, true],
+            ["trigger", 6, 487060615, true]
+          ],
+          "withheld": [
+            {
+              "tag": 40,
+              "name": "focusPopupView",
+              "args": [12]
+            }
+          ]
+        },
+        "legacyEscape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 58, 784939699, true],
+            ["Enter", 1, "trigger", "trigger", 58, 784939699, true],
+            ["ArrowRight", 0, "trigger", "trigger", 58, 784939699, true],
+            ["ArrowRight", 1, "trigger", "trigger", 58, 784939699, true],
+            ["Escape", 0, "trigger", "trigger", 58, 784939699, true],
+            ["Escape", 1, "trigger", "trigger", 58, 784939699, true],
+            ["ArrowRight", 0, "trigger", "trigger", 58, 784939699, true],
+            ["ArrowRight", 1, "trigger", "trigger", 58, 784939699, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 58, 784939699, true],
+            ["trigger", 58, 784939699, true],
+            ["trigger", 58, 784939699, true],
+            ["trigger", 58, 784939699, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        }
+      }
+    },
+    "generic": {
+      "counts": {
+        "baseline-checked": {
+          "passed": 6,
+          "failed": 1,
+          "failedScenes": ["control-inline-toolbar-parent"]
+        },
+        "checked": {
+          "passed": 16,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "fault-binding": {
+          "passed": 4,
+          "failed": 1,
+          "failedScenes": ["control-inline-toolbar-parent"]
+        },
+        "fault-focus": {
+          "passed": 0,
+          "failed": 1,
+          "failedScenes": ["popup-49"]
+        },
+        "legacy-before": {
+          "passed": 3,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "legacy-after": {
+          "passed": 3,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "toolbar": {
+          "passed": 9,
+          "failed": 0,
+          "failedScenes": []
+        },
+        "popover": {
+          "passed": 4,
+          "failed": 0,
+          "failedScenes": []
+        }
+      },
+      "pinnedOriginal": {
+        "baselineKeys": [
+          ["Enter", 0, "trigger", "trigger", 6, 2092246016, true],
+          ["Enter", 1, "a", "a", 12, 671186354, true],
+          ["ArrowRight", 0, "a", "a", 12, 671186354, true],
+          ["ArrowRight", 1, "a", "a", 12, 671186354, true]
+        ],
+        "baselineIdle": [
+          [-1, -1, 0, false],
+          ["a", 12, 671186354, true],
+          ["a", 12, 671186354, true]
+        ],
+        "repairedKeys": [
+          ["Enter", 0, "trigger", "trigger", 6, 759557476, true],
+          ["Enter", 1, "a", "a", 12, 508599960, true],
+          ["ArrowRight", 0, "a", "a", 12, 508599960, true],
+          ["ArrowRight", 1, "a", "a", 12, 508599960, true]
+        ],
+        "repairedIdle": [
+          [-1, -1, 0, false],
+          ["a", 12, 508599960, true],
+          ["a", 12, 508599960, true]
+        ],
+        "popup": [22, 1507786666, "ReactScrollView"],
+        "selectedOption": [12, 508599960, "ReactViewGroup"],
+        "next": [32, 1967614526, "ReactViewGroup"],
+        "inlineScope": 24
+      },
+      "controls": {
+        "control-inline-toolbar-escape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 62, 900759415, true],
+            ["Enter", 1, "a", "a", 68, 398215341, true],
+            ["ArrowRight", 0, "a", "a", 68, 398215341, true],
+            ["ArrowRight", 1, "a", "a", 68, 398215341, true],
+            ["Escape", 0, "a", "a", 68, 398215341, true],
+            ["Escape", 1, "a", "a", 68, 398215341, false],
+            ["ArrowRight", 0, "trigger", "trigger", 62, 900759415, false],
+            ["ArrowRight", 1, "next", "next", 88, 1703727881, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 68, 398215341, true],
+            ["a", 68, 398215341, true],
+            ["trigger", 62, 900759415, false],
+            ["next", 88, 1703727881, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-veto": {
+          "title": "preserves a caller's Escape veto on an inline Select",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 118, 1120244331, true],
+            ["Enter", 1, "a", "a", 124, 1256517571, true],
+            ["ArrowRight", 0, "a", "a", 124, 1256517571, true],
+            ["ArrowRight", 1, "a", "a", 124, 1256517571, true],
+            ["Escape", 0, "a", "a", 124, 1256517571, true],
+            ["Escape", 1, "a", "a", 124, 1256517571, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 124, 1256517571, true],
+            ["a", 124, 1256517571, true],
+            ["a", 124, 1256517571, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": ["Escape"],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-tab": {
+          "title": "keeps an ordinary Tab stop for the closed inline Select trigger",
+          "keys": [
+            ["Tab", 0, "before", "trigger", 180, 163763046, false],
+            ["Tab", 1, "trigger", "trigger", 180, 163763046, false],
+            ["Enter", 0, "trigger", "trigger", 180, 163763046, true],
+            ["Enter", 1, "a", "a", 186, 1758047269, true],
+            ["ArrowRight", 0, "a", "a", 186, 1758047269, true],
+            ["ArrowRight", 1, "a", "a", 186, 1758047269, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 180, 163763046, false],
+            ["a", 186, 1758047269, true],
+            ["a", 186, 1758047269, true]
+          ],
+          "opens": [[true, "trigger-press"]],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-inline-toolbar-parent": {
+          "title": "gives inline Select and its Popover parent separate Escapes",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 250, 219118745, true],
+            ["Enter", 1, "a", "a", 256, 788378702, true],
+            ["ArrowRight", 0, "a", "a", 256, 788378702, true],
+            ["ArrowRight", 1, "a", "a", 256, 788378702, true],
+            ["Escape", 0, "a", "a", 256, 788378702, true],
+            ["Escape", 1, "a", "a", 256, 788378702, false],
+            ["Escape", 0, "trigger", "trigger", 250, 219118745, false],
+            ["Escape", 1, "trigger", "trigger", 250, 219118745, false]
+          ],
+          "idleFocus": [
+            ["trigger", 250, 219118745, false],
+            ["a", 256, 788378702, true],
+            ["a", 256, 788378702, true],
+            ["trigger", 250, 219118745, false],
+            [236, 236, 670970737, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": [[false, "escape-key"]]
+        },
+        "control-inline-toolbar-closed": {
+          "title": "observes Toolbar ArrowRight before Select has ever opened",
+          "keys": [
+            ["ArrowRight", 0, "trigger", "trigger", 308, 154726973, false],
+            ["ArrowRight", 1, "next", "next", 334, 444666229, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["next", 334, 444666229, false]
+          ],
+          "opens": [],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "control-ordinary-toolbar": {
+          "title": "observes ArrowRight from a stock Toolbar.Button",
+          "keys": [
+            ["ArrowRight", 0, "trigger", "trigger", 352, 1466685807, false],
+            ["ArrowRight", 1, "next", "next", 358, 814503665, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["next", 358, 814503665, false]
+          ],
+          "opens": [],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        }
+      },
+      "counterfactuals": {
+        "baselineEscape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 60, 1737653986, true],
+            ["Enter", 1, "a", "a", 66, 626838180, true],
+            ["ArrowRight", 0, "a", "a", 66, 626838180, true],
+            ["ArrowRight", 1, "a", "a", 66, 626838180, true],
+            ["Escape", 0, "a", "a", 66, 626838180, false],
+            ["Escape", 1, "trigger", "trigger", 60, 1737653986, false],
+            ["ArrowRight", 0, "trigger", "trigger", 60, 1737653986, false],
+            ["ArrowRight", 1, "next", "next", 84, 2062221908, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 66, 626838180, true],
+            ["a", 66, 626838180, true],
+            ["trigger", 60, 1737653986, false],
+            ["next", 84, 2062221908, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "withoutInlineBinding": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 62, 341695859, true],
+            ["Enter", 1, "a", "a", 68, 325875530, true],
+            ["ArrowRight", 0, "a", "a", 68, 325875530, true],
+            ["ArrowRight", 1, "a", "a", 68, 325875530, true],
+            ["Escape", 0, "a", "a", 68, 325875530, false],
+            ["Escape", 1, "trigger", "trigger", 62, 341695859, false],
+            ["ArrowRight", 0, "trigger", "trigger", 62, 341695859, false],
+            ["ArrowRight", 1, "next", "next", 88, 1454847121, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 68, 325875530, true],
+            ["a", 68, 325875530, true],
+            ["trigger", 62, 341695859, false],
+            ["next", 88, 1454847121, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        },
+        "withoutFocusCommands": {
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 6, 2019949849, true],
+            ["Enter", 1, "trigger", "trigger", 6, 2019949849, true],
+            ["ArrowRight", 0, "trigger", "trigger", 6, 2019949849, true],
+            ["ArrowRight", 1, "next", "next", 32, 704993808, true]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["trigger", 6, 2019949849, true],
+            ["next", 32, 704993808, true]
+          ],
+          "withheld": [
+            {
+              "tag": 40,
+              "name": "focusPopupView",
+              "args": [12]
+            }
+          ]
+        },
+        "legacyEscape": {
+          "title": "returns focus through Escape before ordinary Toolbar navigation",
+          "keys": [
+            ["Enter", 0, "trigger", "trigger", 58, 235027705, true],
+            ["Enter", 1, "a", "a", 64, 192399903, true],
+            ["ArrowRight", 0, "a", "a", 64, 192399903, true],
+            ["ArrowRight", 1, "a", "a", 64, 192399903, true],
+            ["Escape", 0, "a", "a", 64, 192399903, false],
+            ["Escape", 1, "trigger", "trigger", 58, 235027705, false],
+            ["ArrowRight", 0, "trigger", "trigger", 58, 235027705, false],
+            ["ArrowRight", 1, "next", "next", 82, 1923448928, false]
+          ],
+          "idleFocus": [
+            [-1, -1, 0, false],
+            ["a", 64, 192399903, true],
+            ["a", 64, 192399903, true],
+            ["trigger", 58, 235027705, false],
+            ["next", 82, 1923448928, false]
+          ],
+          "opens": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "toolbarKeys": [],
+          "popupKeys": [],
+          "parentOpen": []
+        }
+      }
+    }
+  },
+  "archives": {
+    "pristine": {
+      "react": "a82eb10cfc2cd5f0fb3009c1b9346e03390500b86b0656f2a56c2bfb56d56464",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired": {
+      "react": "e979bf2b5d297a03bfb8d166e8983a2ec49c891c4b48d2dfefd4644674ea7c48",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "no-inline-binding": {
+      "react": "0082857e2adeb2aeb368377790675dd5e864b3e78e95e416f39f4cf59653e0fd",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "mutation": {
+    "member": "package/dist/native/internals/NativeHardwareKeyScope.native.js",
+    "effect": "Deliver no bindings from the new inline scope."
+  },
+  "columns": {
+    "key": [
+      "key",
+      "androidAction",
+      "focusBefore",
+      "focusAfter",
+      "focusTag",
+      "javaIdentity",
+      "selectOpen"
+    ],
+    "idleFocus": ["view", "tag", "javaIdentity", "selectOpen"],
+    "host": ["tag", "javaIdentity", "class"]
+  },
+  "platform": "android-jvm-api-35",
+  "reactNative": "0.88.1",
+  "remaining": [
+    "Browser DOM focus and propagation",
+    "Installed Fabric transport and physical key delivery",
+    "Android Yoga measurement",
+    "iOS"
+  ]
+}
