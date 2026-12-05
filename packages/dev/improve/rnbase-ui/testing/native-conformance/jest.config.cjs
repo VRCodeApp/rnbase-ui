@@ -74,6 +74,9 @@ module.exports = {
     ...(process.env.RNBASE_CLIENT_POINT_OWNERSHIP_EXCHANGE
       ? []
       : ["/private-client-point-ownership-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_CLIENT_POINT_SIBLINGS_EXCHANGE
+      ? []
+      : ["/private-client-point-siblings-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_MOUSE_LEAVE_EXCHANGE
       ? []
       : ["/popup-list-mouse-leave-window\\.native\\.test\\.tsx$"]),

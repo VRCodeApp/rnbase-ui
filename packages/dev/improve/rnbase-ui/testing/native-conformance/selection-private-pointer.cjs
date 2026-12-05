@@ -254,25 +254,47 @@ const residualsByPath = {
     ],
     [
       "renders at mouse event coords",
-      "Checks all pinned trigger coordinates and delivers the original outside movements. The native trigger scope ignores unrelated movement where the browser follows document.body while open.",
+      "Stock Android mouse moves across separate native siblings update the sampled point inside the owning PortalHost while open. The same sibling keeps the last point while the positioner is absent on close. The original window/body dispatch, literal DOM coordinates and installed Fabric transport remain open.",
+      169,
+      "line-169",
     ],
     [
       "cleans up window listener when closing or disabling",
-      "Checks native anchor stability while closed, trigger-scope isolation on reopen, and real-host restoration on disable. React Native has no window listener to unregister.",
+      "The matched Android window keeps the anchor stable across a close, follows again after reopen, restores the real anchor on disable, and leaves a later foreign virtual override intact through unmount. The original unregisters a DOM window listener.",
+      242,
+      ["line-169", "scope", "coexistence"],
     ],
     [
       "removes window listener when cursor lands on floating element",
-      "Replays landing and outside movement and verifies the native cursor anchor stays put. The native trigger never installs a window listener.",
+      "A stock movement landing in the mounted native positioner pauses its anchor through the next sibling move. A competing popup on the same PortalHost continues following. Literal removal of the browser window listener remains open.",
+      415,
+      ["pause-and-resume", "coexistence"],
     ],
     [
       "reattaches window listener after cursor returns from floating element to reference",
-      "Replays landing, leaves the native cursor unchanged on outside movement, and checks resumed position updates when the pointer returns to the trigger. Following a subsequent document.body move is browser-specific.",
+      "After landing on the mounted positioner, a stock outside move keeps the last point. A return to the native reference resumes following, including the next same-host sibling move. Reattaching a browser window listener and installed transport remain open.",
+      452,
+      "pause-and-resume",
     ],
   ],
 };
 for (const [path, entries] of Object.entries(residualsByPath)) {
   behaviorResiduals.push(
-    ...entries.map(([title, remaining]) => ({ file: `src/${path}`, title, remaining })),
+    ...entries.map(([title, remaining, line, scenes]) => ({
+      file: `src/${path}`,
+      title,
+      remaining,
+      ...(line && {
+        line,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "private-client-point-siblings-window.native.test.tsx",
+          receipt: "android-focus-scope/client-point-siblings.ndjson",
+          scenes: Array.isArray(scenes) ? scenes : [scenes],
+        },
+      }),
+    })),
   );
 }
 

@@ -54,6 +54,8 @@ const cases = [
   "prevented",
   "transient",
   "axis-none",
+  "open-follow",
+  "open-axis-none",
   "immediate",
   "delayed",
   "canceled",
@@ -104,6 +106,7 @@ function Fixture({
   track,
   delay,
   controlled,
+  holdOpen,
   preventOutside,
   controls,
   report,
@@ -113,6 +116,7 @@ function Fixture({
   track: boolean;
   delay: number;
   controlled: boolean;
+  holdOpen: boolean;
   preventOutside: boolean;
   controls: React.RefObject<((value: boolean) => void) | null>;
   report: (notice: Omit<Notice, "inPointer">) => void;
@@ -144,7 +148,7 @@ function Fixture({
               committed: open(),
               hasPopup: !!find("popup"),
             });
-            if (controlled) setOpen(next);
+            if (controlled && (next || !holdOpen)) setOpen(next);
           }}
         >
           <Tooltip.Trigger
@@ -189,6 +193,8 @@ afterEach(async () => {
 
 it.each(selected)("%s checks stock Window hover against the packed Tooltip", async (name) => {
   const positionCase = !["immediate", "delayed", "canceled"].includes(name);
+  const openFollowCase = name === "open-follow" || name === "open-axis-none";
+  const axisNone = name === "axis-none" || name === "open-axis-none";
   const keepMounted = positionCase && name !== "transient";
   const controls = React.createRef<(value: boolean) => void>();
   const changes: Notice[] = [];
@@ -267,8 +273,9 @@ it.each(selected)("%s checks stock Window hover against the packed Tooltip", asy
       fabric.renderer.render(
         <Fixture
           keepMounted={keepMounted}
-          track={positionCase && name !== "axis-none"}
+          track={positionCase && !axisNone}
           controlled={positionCase}
+          holdOpen={openFollowCase}
           preventOutside={name === "prevented"}
           delay={name === "delayed" || name === "canceled" ? 100 : 0}
           controls={controls}
@@ -310,10 +317,25 @@ it.each(selected)("%s checks stock Window hover against the packed Tooltip", asy
       expect(open()).toBe(true);
       const firstPositioner = measured(first, "positioner");
       const firstPopup = measured(first, "popup");
-      const firstX = name === "axis-none" ? 190 : 280;
+      const firstX = axisNone ? 190 : 280;
       expect(firstPositioner.bounds).toEqual([firstX - 20, 140, 40, 20]);
       expect(firstPositioner.visible).toEqual(firstPositioner.bounds);
       expect(firstPopup.visible).toEqual(firstPositioner.bounds);
+      if (openFollowCase) {
+        const followedX = axisNone ? 190 : 110;
+        await frame("open movement on owning sibling", [110, 195], "outside");
+        await clock(64);
+        const followed = await frame("open sibling measurement");
+        expect(open()).toBe(true);
+        expect(measured(followed, "popup").visible).toEqual([followedX - 20, 140, 40, 20]);
+        expect(measured(followed, "popup").identity).toBe(firstPopup.identity);
+        await frame("open movement outside host", [200, 265], "foreign");
+        await clock(64);
+        const foreign = await frame("outside host measurement");
+        expect(open()).toBe(true);
+        expect(measured(foreign, "popup").visible).toEqual([followedX - 20, 140, 40, 20]);
+        return;
+      }
       await setOpen(false);
       const closed = await frame("controlled close");
       expect(open()).toBe(false);

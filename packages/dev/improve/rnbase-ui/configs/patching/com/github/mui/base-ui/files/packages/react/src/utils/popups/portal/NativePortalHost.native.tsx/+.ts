@@ -180,6 +180,13 @@ type PortalInput =
 
 type PointerRelease = (event: PointerEvent, owner: PopupInteractionStore | undefined) => void;
 type PointerReleaseCapture = (event: PointerEvent["nativeEvent"] | undefined) => void;
+type PointerMoveListener = (event: PointerEvent["nativeEvent"], scope: {
+  locallyRouted: boolean;
+  host: NativeFocusTarget | null;
+  target: NativeFocusTarget | null;
+  prevented: boolean;
+}) => void;
+const routedPointerMoves = new WeakSet<PointerEvent["nativeEvent"]>();
 
 type PortalFocusEvent = Parameters<NonNullable<ViewProps["onFocus"]>>[0];
 type AcceptedFocusListener = (
@@ -200,7 +207,7 @@ function createDestination() {
     capture: PointerReleaseCapture | undefined;
   }>();
   const nextMouseReleases = new Set<PointerRelease>();
-  const pointerListeners = new Set<(event: PointerEvent["nativeEvent"]) => void>();
+  const pointerListeners = new Set<PointerMoveListener>();
   const focusListeners = new Set<(event: PortalFocusEvent) => void>();
   const acceptedFocusListeners = new Set<AcceptedFocusListener>();
   let focusedOwner: PopupInteractionStore | undefined;
@@ -313,12 +320,23 @@ function createDestination() {
       watcher?.capture?.(event);
       return watcher?.release;
     },
-    subscribePointerMove(listener: (event: PointerEvent["nativeEvent"]) => void) {
+    subscribePointerMove(listener: PointerMoveListener) {
       pointerListeners.add(listener);
       return () => { pointerListeners.delete(listener); };
     },
-    publishPointerMove(event: PointerEvent["nativeEvent"]) {
-      for (const listener of pointerListeners) listener(event);
+    publishPointerMove(event: PointerEvent) {
+      const sample = event.nativeEvent;
+      // The first bubbling host owns the target's local pointer stream.
+      const locallyRouted = !routedPointerMoves.has(sample);
+      routedPointerMoves.add(sample);
+      if (pointerListeners.size === 0) return;
+      const scope = {
+        locallyRouted,
+        host: getNativeFocusTarget(event.currentTarget),
+        target: getNativeFocusTarget(event.target),
+        prevented: isNativeEventPrevented(event),
+      };
+      for (const listener of pointerListeners) listener(sample, scope);
     },
     set(entry: PortalEntry) {
       if (entry.visible && slots.get(entry.key)?.visible === false) {
@@ -822,7 +840,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         }}
         onPointerMove={(event) => {
           onPointerMove?.(event);
-          if (!event.defaultPrevented) destination.publishPointerMove(event.nativeEvent);
+          if (!event.defaultPrevented) destination.publishPointerMove(event);
         }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}

@@ -5,12 +5,12 @@ export default definePatch({
     return editStatements(root, (module) => {
       module.replace(
         "import from @base-ui/utils/addEventListener",
-        'import type { PointerEvent } from "react-native";',
+        'import { Platform, type PointerEvent } from "react-native";',
       );
       module.replace(
         "import from @base-ui/utils/shadowDom",
         `import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
-import { NativePortalDestinationContext } from "../portal/NativePortalHost.native";`,
+import { NativePortalDestinationContext, nativePortalContains } from "../portal/NativePortalHost.native";`,
       );
       module.remove("import from @floating-ui/utils/dom");
       module.replace(
@@ -41,6 +41,7 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
           "const { enabled",
           `const destination = React.useContext(NativePortalDestinationContext);
 const open = store.useState("open");
+const positioner = store.useState("positionerElement");
 const point = React.useRef<{
     x: number;
     y: number;
@@ -187,21 +188,33 @@ React.useLayoutEffect(() => {
   }, [allowsPoint, enabled, open, reference, store]);
 
 React.useEffect(() => {
-    if (!enabled || open || !destination) return undefined;
-    return destination.subscribePointerMove(({ pageX, pageY, pointerType }) => {
-      if (
-        point.current &&
-        !store.select("open") &&
-        store.select("positionerElement") &&
-        allowsPoint() &&
-        (pointerType === "mouse" || pointerType === "pen") &&
-        Number.isFinite(pageX) &&
-        Number.isFinite(pageY)
-      ) {
+    if (!enabled || !destination || !positioner) return undefined;
+    if (open && Platform.OS !== "android") return undefined;
+    let paused = false;
+    return destination.subscribePointerMove(({ pageX, pageY, pointerType }, scope) => {
+      if (!point.current || store.select("open") !== open ||
+          store.select("positionerElement") !== positioner || !allowsPoint() ||
+          (pointerType !== "mouse" && pointerType !== "pen") ||
+          !Number.isFinite(pageX) || !Number.isFinite(pageY)) {
+        return;
+      }
+      if (open) {
+        const anchor = store.select("anchorElement");
+        if (!scope.locallyRouted || scope.prevented || !scope.target ||
+            !nativePortalContains(scope.host, positioner) ||
+            store.select("anchor") !== reference) return;
+        if (nativePortalContains(positioner, scope.target)) {
+          paused = true;
+          return;
+        }
+        if (paused && !nativePortalContains(anchor, scope.target)) return;
+        paused = false;
+      }
+      if (point.current.x !== pageX || point.current.y !== pageY) {
         point.current = { x: pageX, y: pageY };
       }
     });
-  }, [allowsPoint, destination, enabled, open, store]);`,
+  }, [allowsPoint, destination, enabled, open, positioner, reference, store]);`,
         );
         body.replace(
           "return",

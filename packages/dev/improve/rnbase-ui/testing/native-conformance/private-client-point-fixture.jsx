@@ -9,6 +9,8 @@ import { PopupTriggerMap } from "../../../../../../npm/@rnbase-ui/react/dist/nat
 
 const empty = { x: 0, y: 0, width: 0, height: 0 };
 
+export { measureNativeRect as measureClientPointAnchor, useClientPoint as useFixtureClientPoint };
+
 export function createClientPointStore(anchorElement = null, positionerElement = null) {
   const store = new FloatingRootStore({
     open: false,

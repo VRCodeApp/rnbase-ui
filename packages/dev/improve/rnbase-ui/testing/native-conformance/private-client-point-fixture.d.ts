@@ -1,4 +1,5 @@
 import type * as React from "react";
+import type { ViewProps } from "react-native";
 
 export interface PointRect {
   x: number;
@@ -20,8 +21,22 @@ export interface PointReference {
 export interface ClientPointStore {
   state: { anchorOverride: PointReference | null };
   select(key: "anchor" | "anchorElement" | "positionerElement"): PointReference | null;
+  select(key: "open"): boolean;
+  useState(key: "open"): boolean;
   set(key: "anchorOverride", value: PointReference | null): void;
+  set(key: "anchorElement" | "positionerElement", value: PointReference | null): void;
+  set(key: "open", value: boolean): void;
 }
+
+export function useFixtureClientPoint(
+  store: ClientPointStore,
+  options?: { enabled?: boolean; axis?: "x" | "y" | "both" },
+): { reference?: Pick<ViewProps, "onPointerMove"> };
+
+export function measureClientPointAnchor(
+  anchor: PointReference | null,
+  receive: (value: PointRect | null) => void,
+): void;
 
 export function createClientPointStore(
   anchorElement?: PointReference | null,
