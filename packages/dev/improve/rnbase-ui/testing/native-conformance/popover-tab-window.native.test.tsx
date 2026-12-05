@@ -23,7 +23,7 @@ const { PopoverButtonTabFixture } =
   require("#popover-button-tab-fixture") as typeof import("#popover-button-tab-fixture");
 
 const arrangements = ["contained", "detached", "multiple"] as const;
-const originals = [1162, 1187, 1238, 1287, 1351, 1378] as const;
+const originals = [1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
 const roundTripTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
 const cases = [
@@ -68,7 +68,8 @@ function Fixture({
     );
   }
   const nested = line === 1187 || line === 1238;
-  const hasFollowing = line === 1162 || line === 1187 || line === 1351 || line === 1378;
+  const contentFirst = line === 1458 || line === 1484;
+  const hasFollowing = [1162, 1187, 1351, 1378, 1458].includes(line);
   const triggers = (
     <>
       <Popover.Trigger testID="trigger" handle={arrangement !== "contained" ? handle : undefined}>
@@ -86,7 +87,7 @@ function Fixture({
     <View testID="surface" collapsable={false}>
       <PortalHost>
         {!nested && <Editor id="before" />}
-        {arrangement !== "contained" && triggers}
+        {arrangement !== "contained" && !contentFirst && triggers}
         <Popover.Root
           defaultOpen
           handle={arrangement !== "contained" ? handle : undefined}
@@ -95,7 +96,7 @@ function Fixture({
             if (!open && control === "veto-parent") details.cancel();
           }}
         >
-          {arrangement === "contained" && triggers}
+          {arrangement === "contained" && !contentFirst && triggers}
           <Popover.Portal keepMounted={nested}>
             <Popover.Positioner>
               <Popover.Popup testID="popup">
@@ -131,7 +132,9 @@ function Fixture({
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>
+          {arrangement === "contained" && contentFirst && triggers}
         </Popover.Root>
+        {arrangement !== "contained" && contentFirst && triggers}
         {!nested && <Editor id="trailing" />}
       </PortalHost>
     </View>
@@ -317,9 +320,10 @@ afterEach(async () => {
       }
       const initial = await settle("initial");
       const nested = line === 1187 || line === 1238;
-      // These three original cases explicitly focus the editor before sending a key.
-      if ([1162, 1287, 1351].includes(line))
-        await packet("original explicit focus", "focus", "editor");
+      if ([1162, 1287, 1351, 1458, 1484].includes(line)) {
+        const focused = await packet("original explicit focus", "focus", "editor");
+        expect(focused).toMatchObject({ focus: "editor", open: true });
+      }
       if (nested) {
         await packet("editor mouse press", "mouse-down", "editor");
         await packet("editor mouse release", "mouse-up", "editor");
@@ -337,13 +341,14 @@ afterEach(async () => {
         await packet("close mouse press", "mouse-down", "close");
         await packet("close mouse release", "mouse-up", "close");
       }
-      const reverse = line === 1238 || line === 1287 || line === 1378;
+      const roundTripRequired = [1287, 1378, 1484].includes(line);
+      const reverse = line === 1238 || roundTripRequired;
       const firstPress =
         control === "close-return"
           ? null
           : await press(control === "siblings" ? "Tab" : reverse ? "Shift+Tab" : "Tab");
       const first = firstPress?.settled ?? (await settle("closed"));
-      const roundTrip = !control && (line === 1287 || line === 1378) ? await press("Tab") : null;
+      const roundTrip = !control && roundTripRequired ? await press("Tab") : null;
       const siblingReturn = control === "siblings" ? await press("Shift+Tab") : null;
 
       expect(initial).toMatchObject({
@@ -374,8 +379,9 @@ afterEach(async () => {
         expect(first.popupHost).toBe(initial.popupHost);
         expect(first.shown).not.toContain("popup");
       }
-      if (line === 1162 || line === 1351) expect(first.popupHost).toBeNull();
+      if ([1162, 1351, 1458].includes(line)) expect(first.popupHost).toBeNull();
       if (state.open) expect(first.popupHost).toBe(initial.popupHost);
+      if (line === 1484) expect(first.shown).toContain("popup");
       for (const returning of [roundTrip, siblingReturn]) {
         if (!returning) continue;
         const state = { focus: "editor", open: true, popupHost: initial.popupHost, changes: [] };

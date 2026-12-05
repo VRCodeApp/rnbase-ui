@@ -3494,7 +3494,7 @@ for (const { file, titles, remaining } of [
     file: popoverRootFile,
     titles: popoverPrecedingTraversal,
     remaining:
-      "The renderer verifies the following input for the forward exit and the trigger-to-editor round trip in all three arrangements. In the retained installed Android captures the portal-before-trigger layout chose the trigger on forward Tab and closed on Shift+Tab to the trailing editor. The exact layout has yet to be replayed with the new bridge.",
+      "With the portal declared before the trigger, the mounted stock Android API 35 window moves forward Tab to the following editor and dismisses. In the reverse case Shift+Tab returns to the active trigger and Tab reenters the same popup editor while the popup stays open. Both cases use all three trigger arrangements. The retained installed Android app predates the bridge. Installed delivery, iOS traversal and browser focus guards remain open.",
   },
   {
     file: popoverRootFile,

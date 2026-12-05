@@ -28,6 +28,19 @@ The sibling control traversed between an editor and a button in both directions.
 
 The negative removes only the call to `handleEditorTab` from `RnbaseHardwareKeyScope.java` in the rebuilt React archive. It reproduced the focus mismatch in all 18 original arrangements and both veto controls while preserving initial editor focus, the sibling round trip and Close return focus. The repaired archive passed all 22 window cases, and archives with identical native runtime files passed 28 neighboring mounted Android cases and 132 packed renderer cases. [Focus checkpoints](popover-editor-tab.ndjson)
 
+## Portal declared before the trigger
+
+[Forward Tab at line 1458](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/root/PopoverRoot.test.tsx#L1458-L1481) and [the reverse round trip at line 1484](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/root/PopoverRoot.test.tsx#L1484-L1516) declare the portal before the trigger and explicitly focus the inside editor. The mounted replay preserves that React order. It renders separate editors before and after the Popover and includes the immediate post-trigger editor only for line 1458. Both originals run with contained, detached, and multiple detached triggers.
+
+| Original | Stock window at `d8594fda`                                                                                                                                     | Same pack with the editor Tab bridge call removed                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1458     | Tab focuses the immediate post-trigger editor on down, keeps it on release, and unmounts the popup.                                                            | Tab focuses the preceding editor and unmounts the popup.                                                      |
+| 1484     | Shift+Tab focuses the active trigger. Tab returns to the original editor. Both directions preserve the same visible popup host without an open-change request. | Shift+Tab focuses the trailing editor and unmounts the popup. The following Tab reaches the preceding editor. |
+
+The packed Android API 35 exchange passed all six original arrangements plus the sibling round trip and Close return controls. Removing only `popoverKeyboard.handleEditorTab(...)` from `RnbaseHardwareKeyScope.java` failed the six original arrangements and preserved Close return. The stock and mutated React archives have SHA-256 `199e9b1f30de3782ef8d32e9d056ad3a45c59e013741cbc86e876d1d778c7865` and `299b82cf1c2ad27a7ba0b64f388d7eb097dbc648d2b6aac903110ad1a24bdb64`, respectively. Both use Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
+The same eight cases passed on the `ff3edee7` publication pack (React SHA-256 `807e4a2cd3f1497de6dc5b36d98e6e220022afe39b8d2d3570eaf06c6cee4891`). Use the exchange below with `RNBASE_POPOVER_TAB_FILTER='^(1458|1484|siblings|close-return)'`. The earlier installed capture used a build without this bridge. Installed Fabric transport, iOS traversal and browser focus guards remain open. [Earlier installed Android capture](../device/overlay-focus/android.md)
+
 ## Repeat the exchange
 
 Stage fresh React and Utils tarballs as shown in the [archive staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use a fresh exchange directory and the Android dependencies from the [test setup](README.md).
