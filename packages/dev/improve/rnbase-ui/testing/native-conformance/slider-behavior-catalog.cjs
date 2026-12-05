@@ -642,6 +642,12 @@ const behaviorResiduals = [
 
 const nativeContracts = {
   [keyboardFixture]: {
+    "Android Slider accessibility range › preserves the stock behavior when the installed range bridge is unavailable": 1,
+    "Android Slider accessibility range › preserves each adjustable thumb, its value text and its adjustable actions as bounds change": 1,
+    "Android Slider accessibility range › preserves caller-provided ranges, an overridden role, and unrelated adjustable Views": 1,
+    "Android Slider accessibility range › keeps disabled thumbs and integer ranges on their original node": 1,
+    "Android Slider keyboard ownership › adjusts once per physical press, keeps focus during holds and drops a canceled release": 1,
+    "Android Slider keyboard ownership › leaves modified arrows to stock dispatch without changing the value": 1,
     "Android Slider keyboard ownership › forwards repeated Enter on the thumb and keeps the stock release click": 1,
     "Android Slider keyboard ownership › keeps a canceled Enter release from clicking the Slider thumb": 1,
     "Android Slider keyboard ownership › keeps Enter on a separately focused View outside the Slider": 1,
