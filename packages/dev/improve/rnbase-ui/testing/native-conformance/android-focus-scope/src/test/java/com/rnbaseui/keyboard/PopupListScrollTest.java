@@ -93,6 +93,9 @@ public class PopupListScrollTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean trailingSpace = id.equals("select-typeahead-trailing-space");
+    boolean pointerEvents = !trailingSpace || Boolean.parseBoolean(
+        System.getProperty("rnbase.popupScrollPointerEvents", "true"));
     boolean navigationDefault = id.contains("-navigation-default");
     boolean rovingMenu = id.startsWith("menu-roving-") || id.startsWith("menu-forward-tab-");
     boolean enableGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popupScrollGenericKeys", "true"))
@@ -129,8 +132,8 @@ public class PopupListScrollTest {
       var accessibilityEvents = new ArrayList<JSONArray>();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
       // Select's Pressable receives real mouse clicks through the stock responder stream.
-      var root = id.equals("select-typeahead-trailing-space")
-          ? PopupFinalFocusTest.inputRoot(context, enableGenericKeys)
+      var root = trailingSpace
+          ? PopupFinalFocusTest.inputRoot(context, enableGenericKeys, pointerEvents)
           : new FrameLayout(activity) {
         final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
 
@@ -240,6 +243,7 @@ public class PopupListScrollTest {
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(idleMillis));
         var result = projection.result(hit, observeFocus, true)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents())
+            .put("pointerEvents", pointerEvents)
             .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
             .put("accessibilityEvents", new JSONArray(accessibilityEvents));
         if (ancestor != null) result.put("navigation", ancestor.observation(focusBefore));

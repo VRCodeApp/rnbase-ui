@@ -102,6 +102,23 @@ import { activateNativeSelectItem, getNativeSelectItemText, useNativeSelectItemR
     after(
       find("const defaultProps: HTMLProps = $OBJECT;"),
       `
+  const publicOptionFocus = forwardedRef && open && !disabled && !render && !componentProps.hidden && !store.context.filterable
+    ? focusPopupView : null;
+  React.useLayoutEffect(() => {
+    const option = buttonRef.current;
+    if (!publicOptionFocus || !option) return;
+    const original = Object.getOwnPropertyDescriptor(option, 'focus');
+    const previous = option.focus;
+    const focus = (options?: FocusOptions) => {
+      if (!publicOptionFocus(option)) previous.call(option, options);
+    };
+    Object.defineProperty(option, 'focus', { configurable: true, writable: true, value: focus });
+    return () => {
+      if (option.focus !== focus) return;
+      if (original) Object.defineProperty(option, 'focus', original);
+      else Reflect.deleteProperty(option, 'focus');
+    };
+  }, [buttonRef, publicOptionFocus]);
   const itemInteraction: HTMLProps = {
     ...itemProps,
     onPointerLeave(event) {

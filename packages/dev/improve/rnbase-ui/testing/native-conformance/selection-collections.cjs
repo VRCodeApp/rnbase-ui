@@ -1331,6 +1331,7 @@ const selectGroupNavigation =
   "<Select.Root /> › groups › navigates across groups without stopping on labels or separators";
 const measuredSelectFocus = new Set([
   selectReopenSelectedItem,
+  selectTrailingSpace.upstream.title,
   selectLabelMatch,
   selectSearchSpace,
   selectHighlightReason,
@@ -1363,7 +1364,7 @@ const selectKeyboardCases = {
     "<Select.Item /> › should select an unhighlighted item with the mouse",
     "<Select.Item /> › should highlight a hovered item and commit it with a mouse click",
     selectReopenSelectedItem,
-    "<Select.Item /> › should allow pointer click after a typeahead sequence that ends with Space",
+    selectTrailingSpace.upstream.title,
     "<Select.Item /> › style hooks › should apply data-highlighted attribute when item is highlighted",
   ],
 };
@@ -1374,6 +1375,18 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
     sourceEdits: selectKeyboardSource,
   });
 }
+
+const selectItemCases = behaviorCases["select/item/SelectItem.test.tsx"];
+selectItemCases.platformEvidenceByLine = {
+  ...selectItemCases.platformEvidenceByLine,
+  [selectTrailingSpace.upstream.line]: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-list-scroll-window.native.test.tsx",
+    receipt: "android-focus-scope/select-trailing-space-observations.json",
+    scene: selectTrailingSpace.scene,
+  },
+};
 
 for (const [path, titles] of Object.entries({
   "autocomplete/value/AutocompleteValue.test.tsx": [
@@ -4023,26 +4036,6 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
           nativeFile: "select-focus-window.native.test.tsx",
           receipt: "android-focus-scope/select-multiple-focus-observations.json",
           scene: multipleFocus.scene,
-        },
-      });
-      continue;
-    }
-    if (
-      file === selectTrailingSpace.upstream.file &&
-      title === selectTrailingSpace.upstream.title
-    ) {
-      behaviorResiduals.push({
-        file,
-        title,
-        line: selectTrailingSpace.upstream.line,
-        remaining:
-          "The packed Android API 35 window replay verifies the seven keys, real option focus, and one mouse selection with both key modes. Installed Android and iOS input and browser event delivery remain outside this replay.",
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "popup-list-scroll-window.native.test.tsx",
-          receipt: "android-focus-scope/select-trailing-space-observations.json",
-          scene: selectTrailingSpace.scene,
         },
       });
       continue;

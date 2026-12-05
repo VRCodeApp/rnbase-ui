@@ -85,6 +85,7 @@ type Rect = [number, number, number, number];
 type AndroidEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Reading = {
   genericKeys: boolean;
+  pointerEvents: boolean;
   navigation?: {
     offset: number;
     focusBefore: number;
@@ -118,8 +119,8 @@ type Reading = {
 };
 let bounds: Reading["bounds"] = {};
 const fabric = createFabricHarness({
-  viewFocus: true,
-  imperativeEvents: true,
+  viewFocus: process.env.RNBASE_POPUP_SCROLL_IMPERATIVE !== "0",
+  imperativeEvents: process.env.RNBASE_POPUP_SCROLL_IMPERATIVE !== "0",
   getBoundingClientRect: (node) => bounds[node.tag] ?? [0, 0, 0, 0],
 });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
@@ -387,6 +388,7 @@ type ObserveSubmission = (
 ) => void;
 
 function Fixture({
+  firstOptionRef,
   family,
   scenario,
   onActivate,
@@ -408,6 +410,7 @@ function Fixture({
   onSubmit: ObserveSubmission;
   onOpenAttempt: () => void;
   removeActive?: boolean;
+  firstOptionRef: React.RefObject<React.ComponentRef<typeof Select.Item> | null>;
 }) {
   const form = React.useRef<React.ComponentRef<typeof Form>>(null);
   const submitter = React.useRef<React.ComponentRef<typeof Button>>(null);
@@ -577,7 +580,13 @@ function Fixture({
         <Select.Portal>
           <Select.Positioner>
             <Select.Popup testID="scroller" style={listStyle}>
-              <Select.Item value="one" testID="row-0" style={row} onClick={() => onActivate("one")}>
+              <Select.Item
+                ref={firstOptionRef}
+                value="one"
+                testID="row-0"
+                style={row}
+                onClick={() => onActivate("one")}
+              >
                 Item One
               </Select.Item>
               <Select.Item value="two" testID="row-1" style={row} onClick={() => onActivate("two")}>
@@ -1119,6 +1128,7 @@ type Action = {
       name === "typeahead-guards" ||
       testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
+    const firstOptionRef = React.createRef<React.ComponentRef<typeof Select.Item>>();
     const render = (removeActive = false) =>
       React.act(async () =>
         fabric.renderer.render(
@@ -1128,6 +1138,7 @@ type Action = {
             <ForwardTabMenu {...forwardTab} onClose={(reason) => closeReasons.push(reason)} />
           ) : (
             <Fixture
+              firstOptionRef={firstOptionRef}
               family={family}
               scenario={name}
               onActivate={(item) => activations.push(item)}
@@ -1678,7 +1689,16 @@ type Action = {
         expect([hostText(first), hostText(second)]).toEqual(["Item One", "Item Two"]);
         expect(nativeIdentity(first)).toMatchObject({ description: "Item One", selected: false });
         expect(nativeIdentity(second)).toMatchObject({ description: "Item Two", selected: false });
-        await request({ name: "focus", tag: first.tag });
+        if (name === selectTrailingSpace) {
+          expectOwner("scroller");
+          expect(firstOptionRef.current).toBeTruthy();
+          await React.act(async () => firstOptionRef.current!.focus());
+          // Read the public request before advancing the popup's pending opening timer.
+          await request({ name: "settle" });
+          expectOwner("row-0");
+        } else {
+          await request({ name: "focus", tag: first.tag });
+        }
         await settle();
         expectOwner("row-0");
 
@@ -1698,43 +1718,38 @@ type Action = {
         const y = top + Math.floor(height / 2);
         const down = await request({ name: "mouse-down", x, y });
         expect(down.hit).toBe(second.tag);
-        expect(down.events).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ tag: second.tag, type: "topTouchStart" }),
-            {
-              tag: second.tag,
-              type: "topPointerDown",
-              payload: expect.objectContaining({
-                pointerType: "mouse",
-                isPrimary: true,
-                button: 0,
-                buttons: 1,
-              }),
-            },
-          ]),
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ tag: second.tag, type: "topTouchStart" }),
         );
         expect(selections).toEqual([]);
         const up = await request({ name: "mouse-up", x, y });
         expect(up.hit).toBe(second.tag);
-        expect(up.events).toEqual(
-          expect.arrayContaining([
-            expect.objectContaining({ tag: second.tag, type: "topTouchEnd" }),
-            {
-              tag: second.tag,
-              type: "topPointerUp",
-              payload: expect.objectContaining({
-                pointerType: "mouse",
-                isPrimary: true,
-                button: 0,
-                buttons: 0,
-              }),
-            },
-            {
-              tag: second.tag,
-              type: "topClick",
-              payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
-            },
-          ]),
+        expect(up.events).toContainEqual(
+          expect.objectContaining({ tag: second.tag, type: "topTouchEnd" }),
+        );
+        const pointerPhases = [...down.events, ...up.events].filter(({ type }) =>
+          ["topPointerDown", "topPointerUp", "topClick"].includes(type),
+        );
+        expect(pointerPhases).toEqual(
+          down.pointerEvents
+            ? [
+                ...["topPointerDown", "topPointerUp"].map((type) => ({
+                  tag: second.tag,
+                  type,
+                  payload: expect.objectContaining({
+                    pointerType: "mouse",
+                    isPrimary: true,
+                    button: 0,
+                    buttons: type === "topPointerDown" ? 1 : 0,
+                  }),
+                })),
+                {
+                  tag: second.tag,
+                  type: "topClick",
+                  payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+                },
+              ]
+            : [],
         );
         await settle();
         expect(activations).toEqual(["two"]);

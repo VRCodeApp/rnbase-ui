@@ -271,5 +271,55 @@
       "activations": [],
       "selections": []
     }
+  },
+  "publicRef": {
+    "parent": "7bec4674f017abe9cf73f8597474004415eb3f91",
+    "reactSha256": "0830a5223324c10bd2759f462282a2fb0f4696fe4c5300c1b693d63b19fb4c75",
+    "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "focusBeforeRef": "scroller",
+    "focusAfterRef": "row-0",
+    "beforeOpeningTimer": true,
+    "typed": "item t ",
+    "focusAfterTyping": "row-1",
+    "selectionAfterMouseRelease": ["two"],
+    "profiles": [
+      {
+        "genericKeys": false,
+        "imperativeFocus": false,
+        "pointerEvents": false
+      },
+      {
+        "genericKeys": false,
+        "imperativeFocus": false,
+        "pointerEvents": true
+      },
+      {
+        "genericKeys": false,
+        "imperativeFocus": true,
+        "pointerEvents": false
+      },
+      {
+        "genericKeys": true,
+        "imperativeFocus": true,
+        "pointerEvents": false
+      },
+      {
+        "genericKeys": true,
+        "imperativeFocus": true,
+        "pointerEvents": true
+      }
+    ],
+    "controls": {
+      "parentOption": {
+        "reactSha256": "f6fa8f5761aa5b2e35753b05b97909d8219b79dae0aee4c4e2f68295fd098d30",
+        "stockFocusAfterRef": "scroller",
+        "imperativeFocusAfterRef": "row-0"
+      },
+      "noClickSelection": {
+        "reactSha256": "e808ee3ff26d890a2e277700ca62f550470066241b0815f4ef9a4cc76e01a2f4",
+        "focusedAfterTyping": "row-1",
+        "selections": []
+      }
+    }
   }
 }

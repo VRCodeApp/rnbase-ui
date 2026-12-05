@@ -13,6 +13,16 @@ The original exchange sent the pointer stream without the responder events that 
 
 Run the [packed Android exchange](popup-list-scroll.md#repeat-the-exchange) with `RNBASE_POPUP_SCROLL_FILTER='^select-typeahead-trailing-space$'`. For stock flags use `-PpopupScrollGenericKeys=false -PpopupScrollDefaultFlags=true`. For generic key capture use `-PpopupScrollGenericKeys=true`. To repeat the negative control, copy the extracted stage and replace `store.set('activeIndex', index);` with `void index;` in `onMatch` in `dist/native/select/root/SelectRoot.native.js`. Keep the original React tarball for the Android side. Installed Android Fabric input, iOS input, and browser mouse synthesis remain outside this exchange.
 
+## Public focus before typing
+
+Line 522 calls the first option's public focus method before sending the first character. With stock Android flags on `7bec4674`, that call left the scrolling popup focused. Its opening timer moved focus to Item One on the following frame. Even a ref with an empty focus method passed when the test read focus after advancing the timer.
+
+The replay now reads the Android Window after the public ref call and before advancing that timer. The default open Select option routes the request through the containing popup's existing focus command. The Window moves from the scroller to Item One, then to Item Two during `item t `. The pointer coordinates hit Item Two on both down and up. The click and value callbacks each run once on release, the trigger displays `two`, and the popup closes.
+
+The original and four neighboring typeahead cases passed in five Android configurations. With pointer dispatch disabled, the mouse produced responder events. With pointer dispatch enabled, the replay additionally observed the primary pointer down, up and click. Restoring the parent SelectItem module lost stock ref focus before the first key. Disabling only click selection preserved focus and typing and lost the value change in both tested profiles. Both controls retained the neighboring internal-Space case. The archive hashes and profile settings are in the [observations](select-trailing-space-observations.json).
+
+Use `RNBASE_POPUP_SCROLL_FILTER='^select-typeahead-trailing-space$'` with the [Android exchange](popup-list-scroll.md#repeat-the-exchange). For the stock responder profile set `RNBASE_POPUP_SCROLL_IMPERATIVE=0` for the renderer and pass `-PpopupScrollDefaultFlags=true -PpopupScrollGenericKeys=false -PpopupScrollPointerEvents=false` to Gradle. The evidence covers the mounted Android Window and packed Fabric replay. Installed hardware and UIKit input remain unmeasured.
+
 ## Select.Root option labels and Space
 
 The original at line 5504 opens Select with ArrowDown, observes focus on Option 1 and types `fr`. In both API 35 key profiles the window moved input focus to Option 2, whose matching label was France and whose accessible name and rendered text were Option 2. A second fixture used values `a`, `b` and `c` with labels Canada, Finland and France. Typing `f` focused Finland and appending `r` focused France. A one-module control that indexed only rendered text lost both matches and preserved the two Space cases. [Pinned label assertion](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/root/SelectRoot.test.tsx#L5504)
