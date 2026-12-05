@@ -93,6 +93,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.selectFocusExchange", true, Boolean.getBoolean("rnbase.selectFocusDefaultFlags"));
   }
 
+  @Test public void dispatchInvalidSubmitInTheActivity() throws Exception {
+    runExchange("rnbase.invalidSubmitExchange", false, true);
+  }
+
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
     runExchange("rnbase.navigationFocusExchange", true);
   }
@@ -143,7 +147,9 @@ public class PopupFinalFocusTest {
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
-    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || filterListReplay;
+    boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
+    boolean recordStockPayloads =
+        selectReplay || navigationReplay || initialFocusReplay || filterListReplay || invalidSubmitReplay;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {

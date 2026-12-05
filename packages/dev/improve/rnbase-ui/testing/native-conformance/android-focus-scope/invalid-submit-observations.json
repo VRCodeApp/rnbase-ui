@@ -1,0 +1,269 @@
+{
+  "sourceCommit": "41a9e0856e97d783e12ceacc10f47343d69fbf3e",
+  "baseUiCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runtime": {
+    "androidApi": 35,
+    "robolectric": "4.14.1",
+    "reactNative": "0.88.1",
+    "genericKeyEvents": false,
+    "imperativeViewFocus": false,
+    "pointerDispatch": true,
+    "installedDeviceReplay": false
+  },
+  "archivesSha256": {
+    "react": "468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "sameArchivesIn": ["baseline", "matched", "withhold"],
+  "verifiedArchiveMembersSha256": {
+    "dist/native/form/useNativeFormSubmit.native.js": "b0adfd2c25a5ab9b5a3cbb663abeeaa766aa999857672e9f1d3cedd3c6f1765c",
+    "dist/native/form/Form.native.js": "2c819bd918befa8bd306c1d87c35a260dd0648234117b03f8326ec6cbe35bc11",
+    "dist/native/radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+    "dist/native/radio/root/RadioRoot.native.js": "f514658bfebb5ad86509c81523bba417a50689a8cd8f6afb5019cc3b67a1ac8d",
+    "dist/native/number-field/input/NumberFieldInput.native.js": "0cbc52a3dc8cae12ce4f2e47428253bec81ccf7516a0bb12f5fa5763277cec59",
+    "dist/native/field/error/FieldError.native.js": "a760189443bbcbe112993459f8bdeca272f54e5574cf84f6a25f812ea5378d44",
+    "dist/native/@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+    "dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+    "dist/native/@exports/fieldset/index.js": "349334d5fce6e500fdc61c5a8e03e31fecb7243e940262270a79d339b68a09ea",
+    "dist/native/@exports/form/index.js": "8d67b754a1477e38e3ac8beca829feb76bb2195970ab1327a15786ba3c3a1c81",
+    "dist/native/@exports/number-field/index.js": "9c3d3e1e7e8e55ac4d93d9280431ac0d6b106acf197b46c0456bd2d59d98d283",
+    "dist/native/@exports/radio/index.js": "9096e1e917a292b2c0b11ce32f4bd4a0c77e93f5dc24bda6f6ba7ce61a52402e",
+    "dist/native/@exports/radio-group/index.js": "39471c21f940addefa0ee6e8b330901a5e05d648150567eab095431dabae8051",
+    "android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java": "b1e5fc60c9213c57fb101fe9f5ef4a171a62044030b0c130824d259af7b8810d",
+    "android/src/main/java/com/rnbaseui/keyboard/RnbaseRadioGroupManager.java": "83daecbef3feb7dd975890da45d5fe14dc4f15438959c5980b82a6ab6147131a"
+  },
+  "cases": {
+    "radios-2307": {
+      "title": "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
+      "originalHostTags": {
+        "a": 2,
+        "b": 4
+      },
+      "source": {
+        "file": "packages/react/src/radio-group/RadioGroup.test.tsx",
+        "line": 2307,
+        "gitBlob": "3bd917569ad6b785b003852b6df796b916e10559",
+        "renderer": "radio-group.native.test.tsx",
+        "classification": "dedicated-partial"
+      },
+      "disabledBeforeEnable": [true, true],
+      "disabledAfterEnable": [false, false],
+      "checkedAfterSubmit": [false, false],
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [
+        {
+          "command": "focusMenuTarget",
+          "tag": 26,
+          "target": "a"
+        }
+      ],
+      "nativeFocusTransitions": [["commands", -1, "a"]],
+      "windowFocus": {
+        "baseline": "a",
+        "matched": "a",
+        "withheld": -1,
+        "matchedHostClass": "ReactViewGroup"
+      },
+      "fieldState": {
+        "invalid": true,
+        "error": "",
+        "errorHostShown": false
+      },
+      "submitterIdentity": [],
+      "formValues": []
+    },
+    "radios-2338": {
+      "title": "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
+      "originalHostTags": {
+        "a": 30,
+        "b": 32
+      },
+      "source": {
+        "file": "packages/react/src/radio-group/RadioGroup.test.tsx",
+        "line": 2338,
+        "gitBlob": "3bd917569ad6b785b003852b6df796b916e10559",
+        "renderer": "radio-group.native.test.tsx",
+        "classification": "dedicated-partial"
+      },
+      "disabledBeforeEnable": [true, true],
+      "disabledAfterEnable": [false, false],
+      "checkedAfterSubmit": [false, false],
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [
+        {
+          "command": "focusMenuTarget",
+          "tag": 56,
+          "target": "a"
+        }
+      ],
+      "nativeFocusTransitions": [["commands", -1, "a"]],
+      "windowFocus": {
+        "baseline": "a",
+        "matched": "a",
+        "withheld": -1,
+        "matchedHostClass": "ReactViewGroup"
+      },
+      "fieldState": {
+        "invalid": true,
+        "error": "required",
+        "errorHostShown": true
+      },
+      "submitterIdentity": [],
+      "formValues": []
+    },
+    "number-1825": {
+      "title": "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+      "originalHostTags": {
+        "number": 66
+      },
+      "source": {
+        "file": "packages/react/src/number-field/root/NumberFieldRoot.test.tsx",
+        "line": 1825,
+        "gitBlob": "bd39fd5a67a7d14a97cfbcd2b6376b63ed6e6cf2",
+        "renderer": "number-field-form.native.test.tsx",
+        "classification": "dedicated-partial"
+      },
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [
+        {
+          "command": "focus",
+          "tag": 66,
+          "target": "number"
+        }
+      ],
+      "nativeFocusTransitions": [["commands", -1, "number"]],
+      "windowFocus": {
+        "baseline": "number",
+        "matched": "number",
+        "withheld": -1,
+        "matchedHostClass": "ReactEditText"
+      },
+      "fieldState": {
+        "invalid": true,
+        "error": "server error",
+        "errorHostShown": true
+      },
+      "submitterIdentity": [true],
+      "formValues": [],
+      "editorText": "1",
+      "editorSelectionAtIdle": [0, 0]
+    },
+    "radios-skip-disabled": {
+      "title": "invalid submit skips a radio that remains disabled",
+      "originalHostTags": {
+        "a": 90,
+        "b": 92
+      },
+      "disabledBeforeEnable": [true, true],
+      "disabledAfterEnable": [true, false],
+      "checkedAfterSubmit": [false, false],
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [
+        {
+          "command": "focusMenuTarget",
+          "tag": 114,
+          "target": "b"
+        }
+      ],
+      "nativeFocusTransitions": [["commands", -1, "b"]],
+      "windowFocus": {
+        "baseline": "b",
+        "matched": "b",
+        "withheld": -1,
+        "matchedHostClass": "ReactViewGroup"
+      },
+      "fieldState": {
+        "invalid": true,
+        "error": "required",
+        "errorHostShown": true
+      },
+      "submitterIdentity": [],
+      "formValues": []
+    },
+    "radios-valid": {
+      "title": "valid submit preserves the selected value and leaves radio focus alone",
+      "originalHostTags": {
+        "a": 122,
+        "b": 124
+      },
+      "disabledBeforeEnable": [true, true],
+      "disabledAfterEnable": [false, false],
+      "checkedAfterSubmit": [false, true],
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [],
+      "nativeFocusTransitions": [],
+      "windowFocus": {
+        "baseline": -1,
+        "matched": -1,
+        "withheld": -1,
+        "matchedHostClass": null
+      },
+      "fieldState": {
+        "invalid": false,
+        "error": "",
+        "errorHostShown": false
+      },
+      "submitterIdentity": [true],
+      "formValues": [
+        {
+          "test": "b"
+        }
+      ]
+    },
+    "number-no-error": {
+      "title": "the same NumberField submit without an error leaves editor focus alone",
+      "originalHostTags": {
+        "number": 150
+      },
+      "submitHit": ["submit", "submit"],
+      "windowInTouchModeAtRelease": true,
+      "focusAtRelease": -1,
+      "focusBeforeCommand": -1,
+      "focusCommand": [],
+      "nativeFocusTransitions": [],
+      "windowFocus": {
+        "baseline": -1,
+        "matched": -1,
+        "withheld": -1,
+        "matchedHostClass": null
+      },
+      "fieldState": {
+        "invalid": false,
+        "error": "",
+        "errorHostShown": false
+      },
+      "submitterIdentity": [true],
+      "formValues": []
+    }
+  },
+  "validation": {
+    "matchedWindowCasesPassed": 6,
+    "controlFailuresAtWindowFocus": [
+      "radios-2307",
+      "radios-2338",
+      "number-1825",
+      "radios-skip-disabled"
+    ],
+    "controlPasses": ["radios-valid", "number-no-error"],
+    "neighboringPackedSuites": 6,
+    "neighboringPackedCasesPassed": 79,
+    "unmatchedExecutedInventoryCases": 0,
+    "duplicateInventoryMappings": 0,
+    "strictNativeConsumerModes": ["NodeNext", "Bundler"]
+  }
+}

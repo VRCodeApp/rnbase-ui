@@ -42,6 +42,8 @@ jest.mock("react-native", () => {
     popupTabBindings: "Array",
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE && {
       comboboxTabBindings: "Array",
+    }),
+    ...((process.env.RNBASE_POPOVER_TAB_EXCHANGE || process.env.RNBASE_INVALID_SUBMIT_EXCHANGE) && {
       skipKeyboardTab: "boolean",
     }),
   };
@@ -54,18 +56,35 @@ jest.mock("react-native", () => {
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
+  const radioGroup = "RnbaseRadioGroup";
+  const hasRadioGroup = Boolean(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE);
+  const Group = hasRadioGroup
+    ? registry.get(radioGroup, () => ({
+        ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+          "RCTView",
+        ),
+        uiViewClassName: radioGroup,
+      }))
+    : undefined;
   return new Proxy(native, {
     get(target, key, receiver) {
       if (key === "UIManager")
         return {
           ...native.UIManager,
           hasViewManagerConfig: (name: string) =>
-            name === scope || native.UIManager.hasViewManagerConfig(name),
+            name === scope ||
+            (hasRadioGroup && name === radioGroup) ||
+            native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
             name === scope ? { NativeProps: props } : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")
-        return (name: string) => (name === scope ? Scope : native.requireNativeComponent(name));
+        return (name: string) =>
+          name === scope
+            ? Scope
+            : name === radioGroup && Group
+              ? Group
+              : native.requireNativeComponent(name);
       return Reflect.get(target, key, receiver);
     },
   });
@@ -74,7 +93,7 @@ jest.mock("react-native", () => {
 export function createPopupWindowHarness(
   options: Pick<
     NonNullable<Parameters<typeof createFabricHarness>[0]>,
-    "getBoundingClientRect" | "viewFocus"
+    "getBoundingClientRect" | "viewFocus" | "imperativeEvents"
   >,
 ) {
   const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true, ...options });
@@ -134,6 +153,7 @@ const hosts = new Set([
   "RCTView",
   "AndroidTextInput",
   "RnbaseHardwareKeyScope",
+  "RnbaseRadioGroup",
   "RCTScrollView",
   "RCTScrollContentView",
 ]);

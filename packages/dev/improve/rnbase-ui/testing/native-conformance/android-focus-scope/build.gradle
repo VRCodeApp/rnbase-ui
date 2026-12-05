@@ -200,6 +200,10 @@ test {
         systemProperty 'rnbase.textPopupFieldExchange', file(providers.gradleProperty('textPopupFieldExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('invalidSubmitExchange').isPresent()) {
+        systemProperty 'rnbase.invalidSubmitExchange', file(providers.gradleProperty('invalidSubmitExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

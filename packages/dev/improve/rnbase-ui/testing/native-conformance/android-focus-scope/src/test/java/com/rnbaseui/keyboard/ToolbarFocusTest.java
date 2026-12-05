@@ -310,15 +310,16 @@ public class ToolbarFocusTest {
         case "RCTScrollView" -> scrollViews;
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         case "RnbaseHardwareKeyScope" -> scopes;
-        case "RnbaseToolbarFocus" -> toolbarManager();
+        case "RnbaseRadioGroup" -> archiveManager("RnbaseRadioGroupManager");
+        case "RnbaseToolbarFocus" -> archiveManager("RnbaseToolbarFocusManager");
         default -> views;
       };
     }
 
-    // Baseline archives predate the manager. The fixture must also compile against them.
-    private ViewManager<?, ?> toolbarManager() {
+    // The fixture must compile against archives that predate either manager.
+    private ViewManager<?, ?> archiveManager(String name) {
       try {
-        return (ViewManager<?, ?>) Class.forName("com.rnbaseui.keyboard.RnbaseToolbarFocusManager")
+        return (ViewManager<?, ?>) Class.forName("com.rnbaseui.keyboard." + name)
             .getConstructor().newInstance();
       } catch (ReflectiveOperationException error) {
         throw new AssertionError(error);

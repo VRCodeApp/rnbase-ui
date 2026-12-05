@@ -2435,14 +2435,6 @@ const behaviorResiduals = [
       "Form › omits a radio associated to another form via the `form` prop",
       "The parent onFormSubmit callback includes choice: null and the external native Form receives the selected value. The original HTML FormData membership assertion remains browser-specific.",
     ],
-    [
-      "Form › focuses the first enabled radio when all radios start disabled",
-      "The invalid-submit focus command targets the first enabled host. Physical focus needs device verification.",
-    ],
-    [
-      "Form › validates and focuses the first radio after its ancestor fieldset is enabled",
-      "Required validation and the first radio's focus command are observed. Physical focus needs device verification.",
-    ],
   ].map(([title, remaining]) => ({
     file: "src/radio-group/RadioGroup.test.tsx",
     title: "<RadioGroup /> › " + title,
@@ -2478,12 +2470,41 @@ const behaviorResiduals = [
     title: "<OTPField.Root /> › " + title,
     remaining,
   })),
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",
-    remaining:
-      "The TextInput focus command is observed. Physical focus after a server error needs device verification.",
-  },
+  ...[
+    [
+      "src/radio-group/RadioGroup.test.tsx",
+      2307,
+      "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
+      "radios-2307",
+      "After Enable and Submit, the mounted Android Activity focuses the original first radio. The required form blocks submission with both radios unchecked. Installed Fabric transport and browser activeElement remain open.",
+    ],
+    [
+      "src/radio-group/RadioGroup.test.tsx",
+      2338,
+      "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
+      "radios-2338",
+      "After enabling Fieldset.Root, the mounted Android Activity focuses the original first radio and the packed Field.Error exposes required. Installed Fabric transport and the browser's HTML fieldset constraint behavior remain open.",
+    ],
+    [
+      "src/number-field/root/NumberFieldRoot.test.tsx",
+      1825,
+      "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+      "number-1825",
+      "The native Submit button supplies the error through Form.errors. The packed Field becomes invalid, the error is shown, and the original stock Android editor takes window focus while retaining 1. Installed Fabric transport and the literal browser aria-invalid attribute remain open.",
+    ],
+  ].map(([file, line, title, scene, remaining]) => ({
+    file,
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "invalid-submit-window.native.test.tsx",
+      receipt: "android-focus-scope/invalid-submit-observations.json",
+      scene,
+    },
+  })),
   ...[
     [
       "prop: teleportDistance › wraps the virtual cursor around the allowed bounds",
