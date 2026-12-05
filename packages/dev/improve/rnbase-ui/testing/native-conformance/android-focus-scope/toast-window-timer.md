@@ -20,6 +20,8 @@ Line 1889 starts with no focused View. The public manager adds a Toast with a 30
 
 On the parent package the title received the same input and the timer remained paused, but the focused tag stayed at Android's NO_ID. The mouse control with swiping disabled also measures title activation. A 20-point drag that returns to the starting point, cancellation, a secondary button, a finger, a child button and a consumer-vetoed release each exercise the boundary of the focus request. The fixture uses RN's pointer-dispatch option for mouse hover and keeps generic keyboard and imperative focus at their stock settings. Android receives the committed title text through the stock text manager in a supplied Window layout.
 
+On `c718524a`, the 14 timer cases passed alongside all 26 Toast focus cases in each keyboard profile, nine default swipe cases and ten pointer-enabled swipe cases. The exact parent `84adca10` and a one-member rollback that removed the Toast focus command each failed both primary-click cases. Removing the drag threshold failed only the return-to-origin control. Allowing a child button to request root focus failed only the child control. These comparisons used the same Android classes. The matched React archive SHA-256 was `6035a07a2b75e740946cdff656ae1c7d860fd981aee4bc3d270105e9c5cc7117` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
 Set `RNBASE_TOAST_TIMER_CASES=1889` on the Jest command below to replay just the upstream scenario. Omitting it runs the full timer and input matrix.
 
 ## Matched package controls

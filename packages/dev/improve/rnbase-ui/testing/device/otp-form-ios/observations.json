@@ -64,38 +64,15 @@
     "scenes": {
       "invalid": {
         "mode": "invalid",
-        "focus": [
-          "slot-1",
-          "email",
-          "email"
-        ],
-        "afterEditMs": [
-          544,
-          1456
-        ],
-        "slotText": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
+        "focus": ["slot-1", "email", "email"],
+        "afterEditMs": [544, 1456],
+        "slotText": ["1", "2", "3", "4", "5", "6"],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            "Required"
-          ],
-          "traits": [
-            262144,
-            2359296
-          ],
-          "background": [
-            "#ffffff",
-            "#ffdde0"
-          ],
+          "hint": [null, "Required"],
+          "traits": [262144, 2359296],
+          "background": ["#ffffff", "#ffdde0"],
           "axRequired": true,
           "axInputFocused": true
         },
@@ -105,52 +82,23 @@
           "reason": "input-change",
           "veto": false
         },
-        "validation": [
-          "Required"
-        ],
+        "validation": ["Required"],
         "completionCount": 1,
         "submitCount": 0,
         "payloads": [],
-        "focusEvents": [
-          "slot-1",
-          "slot-6",
-          "email"
-        ]
+        "focusEvents": ["slot-1", "slot-6", "email"]
       },
       "valid": {
         "mode": "valid",
-        "focus": [
-          "slot-1",
-          "slot-6",
-          "slot-6"
-        ],
-        "afterEditMs": [
-          543,
-          1472
-        ],
-        "slotText": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
+        "focus": ["slot-1", "slot-6", "slot-6"],
+        "afterEditMs": [543, 1472],
+        "slotText": ["1", "2", "3", "4", "5", "6"],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            null
-          ],
-          "traits": [
-            262144,
-            262144
-          ],
-          "background": [
-            "#ffffff",
-            "#ffffff"
-          ],
+          "hint": [null, null],
+          "traits": [262144, 262144],
+          "background": ["#ffffff", "#ffffff"],
           "axRequired": false,
           "axInputFocused": false
         },
@@ -160,9 +108,7 @@
           "reason": "input-change",
           "veto": false
         },
-        "validation": [
-          null
-        ],
+        "validation": [null],
         "completionCount": 1,
         "submitCount": 1,
         "payloads": [
@@ -171,45 +117,19 @@
             "otp": "123456"
           }
         ],
-        "focusEvents": [
-          "slot-1",
-          "slot-6"
-        ]
+        "focusEvents": ["slot-1", "slot-6"]
       },
       "incomplete": {
         "mode": "incomplete",
-        "focus": [
-          "slot-1",
-          "slot-6",
-          "slot-6"
-        ],
-        "afterEditMs": [
-          559,
-          1536
-        ],
-        "slotText": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          ""
-        ],
+        "focus": ["slot-1", "slot-6", "slot-6"],
+        "afterEditMs": [559, 1536],
+        "slotText": ["1", "2", "3", "4", "5", ""],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            null
-          ],
-          "traits": [
-            262144,
-            262144
-          ],
-          "background": [
-            "#ffffff",
-            "#ffffff"
-          ],
+          "hint": [null, null],
+          "traits": [262144, 262144],
+          "background": ["#ffffff", "#ffffff"],
           "axRequired": false,
           "axInputFocused": false
         },
@@ -223,45 +143,19 @@
         "completionCount": 0,
         "submitCount": 0,
         "payloads": [],
-        "focusEvents": [
-          "slot-1",
-          "slot-6"
-        ]
+        "focusEvents": ["slot-1", "slot-6"]
       },
       "manual": {
         "mode": "manual",
-        "focus": [
-          "slot-1",
-          "slot-6",
-          "slot-6"
-        ],
-        "afterEditMs": [
-          545,
-          1552
-        ],
-        "slotText": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
+        "focus": ["slot-1", "slot-6", "slot-6"],
+        "afterEditMs": [545, 1552],
+        "slotText": ["1", "2", "3", "4", "5", "6"],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            null
-          ],
-          "traits": [
-            262144,
-            262144
-          ],
-          "background": [
-            "#ffffff",
-            "#ffffff"
-          ],
+          "hint": [null, null],
+          "traits": [262144, 262144],
+          "background": ["#ffffff", "#ffffff"],
           "axRequired": false,
           "axInputFocused": false
         },
@@ -275,45 +169,19 @@
         "completionCount": 1,
         "submitCount": 0,
         "payloads": [],
-        "focusEvents": [
-          "slot-1",
-          "slot-6"
-        ]
+        "focusEvents": ["slot-1", "slot-6"]
       },
       "veto": {
         "mode": "veto",
-        "focus": [
-          "slot-1",
-          "slot-1",
-          "slot-1"
-        ],
-        "afterEditMs": [
-          545,
-          1569
-        ],
-        "slotText": [
-          "",
-          "",
-          "",
-          "",
-          "",
-          ""
-        ],
+        "focus": ["slot-1", "slot-1", "slot-1"],
+        "afterEditMs": [545, 1569],
+        "slotText": ["", "", "", "", "", ""],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            null
-          ],
-          "traits": [
-            262144,
-            262144
-          ],
-          "background": [
-            "#ffffff",
-            "#ffffff"
-          ],
+          "hint": [null, null],
+          "traits": [262144, 262144],
+          "background": ["#ffffff", "#ffffff"],
           "axRequired": false,
           "axInputFocused": false
         },
@@ -327,9 +195,7 @@
         "completionCount": 0,
         "submitCount": 0,
         "payloads": [],
-        "focusEvents": [
-          "slot-1"
-        ]
+        "focusEvents": ["slot-1"]
       }
     }
   },
@@ -393,38 +259,15 @@
     "scenes": {
       "invalid": {
         "mode": "invalid",
-        "focus": [
-          "slot-1",
-          "slot-6",
-          "slot-6"
-        ],
-        "afterEditMs": [
-          544,
-          2032
-        ],
-        "slotText": [
-          "1",
-          "2",
-          "3",
-          "4",
-          "5",
-          "6"
-        ],
+        "focus": ["slot-1", "slot-6", "slot-6"],
+        "afterEditMs": [544, 2032],
+        "slotText": ["1", "2", "3", "4", "5", "6"],
         "sameEditors": true,
         "email": {
           "label": "Email",
-          "hint": [
-            null,
-            "Required"
-          ],
-          "traits": [
-            262144,
-            262144
-          ],
-          "background": [
-            "#ffffff",
-            "#ffdde0"
-          ],
+          "hint": [null, "Required"],
+          "traits": [262144, 262144],
+          "background": ["#ffffff", "#ffdde0"],
           "axRequired": true,
           "axInputFocused": false
         },
@@ -434,16 +277,11 @@
           "reason": "input-change",
           "veto": false
         },
-        "validation": [
-          "Required"
-        ],
+        "validation": ["Required"],
         "completionCount": 1,
         "submitCount": 0,
         "payloads": [],
-        "focusEvents": [
-          "slot-1",
-          "slot-6"
-        ]
+        "focusEvents": ["slot-1", "slot-6"]
       }
     }
   }
