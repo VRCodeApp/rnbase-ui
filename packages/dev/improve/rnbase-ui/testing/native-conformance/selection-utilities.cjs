@@ -239,34 +239,166 @@ function resolveRenderedIdEdits(source) {
 const buttonFocus = "param: focusableWhenDisabled";
 const buttonEvents = "event handlers";
 const nativeButtonBehaviorCases = [
-  [19, "non-native button › keyboard interactions › can be activated with $key key"],
+  [
+    19,
+    "non-native button › keyboard interactions › can be activated with $key key",
+    "API 35 Tab gives the stock View Window focus. Enter clicks once on down and Space clicks once on up. The original span, browser Tab order and installed key transport remain separate.",
+  ],
   ...[
-    [120, "allows disabled buttons to be focused"],
-    [136, "force overrides disabled attribute when put in a composite"],
-    [170, "prevents interactions except focus and blur"],
-  ].map(([line, title]) => [line, `${buttonFocus} › ${title}`]),
+    [
+      120,
+      "allows disabled buttons to be focused",
+      "The disabled stock View accepts an imperative input-focus request and reports one focus callback while its accessibility node stays disabled. An intrinsic HTML button and installed focus delivery remain separate.",
+    ],
+    [
+      136,
+      "force overrides disabled attribute when put in a composite",
+      "A composite overrides the incoming disabled host prop on both the original and replacement Views. Each accepts native focus and keeps disabled accessibility semantics. The literal HTML disabled attribute and installed Fabric ref timing remain separate.",
+    ],
+    [
+      170,
+      "prevents interactions except focus and blur",
+      "Enter, Space and a delivered touch cause zero consumer key or click callbacks. Android blurs on contact when it enters touch mode. The separate keyboard-only control confirms one blur on Tab exit. The original browser keeps focus across the disabled click.",
+    ],
+  ].map(([line, title, remaining]) => [line, `${buttonFocus} › ${title}`, remaining]),
   ...[
-    [282, "key: Space fires keyup then click on non-composite buttons"],
-    [311, "key: Space fires keydown then click on composite buttons"],
-    [345, "key: Space fires keydown then click on composite links"],
-    [368, "does not click composite links when Space is prevented for text navigation"],
-    [390, "does not click composite gridcells when Space is prevented"],
-    [412, "clicks composite switches when Space is prevented"],
-    [434, "key: Space fires keydown then click on native composite buttons"],
-    [463, "does not fire duplicate clicks for Space on native composite buttons"],
-    [483, "fires a single click for nested non-native composite buttons"],
-    [565, "does not click composite buttons when keydown calls preventBaseUIHandler"],
-    [597, "does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler"],
-    [635, "key: Enter does not click non-native buttons when keydown calls preventDefault"],
-    [662, "key: Space does not click non-native buttons when keyup calls preventDefault"],
-    [689, "key: Space fires keydown then click when in composite root context"],
-    [725, "key: Space fires keydown then click on native buttons in composite root context"],
-    [756, "`composite=false` keeps keyup activation inside composite root context"],
-    [787, "key: Enter fires keydown then click on non-native buttons"],
-  ].map(([line, title]) => [line, `${buttonEvents} › ${title}`]),
+    [
+      282,
+      "key: Space fires keyup then click on non-composite buttons",
+      "The focused stock View calls keydown once, then keyup and one click in order. Browser focus on a span and installed delivery remain separate.",
+    ],
+    [
+      311,
+      "key: Space fires keydown then click on composite buttons",
+      "Explicit composite mode calls keydown then one click and calls keyup once with no second click. The HTML span focus assertion and installed keyboard delivery remain separate.",
+    ],
+    [
+      345,
+      "key: Space fires keydown then click on composite links",
+      "The href-bearing native host issues one click at Space down. The original uses an HTML anchor with a fragment href and asserts DOM focus and click count.",
+    ],
+    [
+      368,
+      "does not click composite links when Space is prevented for text navigation",
+      "The focused menuitem calls its Space keydown consumer and emits no activation command or click after default prevention. Browser anchor defaults and text navigation remain separate.",
+    ],
+    [
+      390,
+      "does not click composite gridcells when Space is prevented",
+      "The RN cell receives both phases and issues no activation after the Space down veto. The DOM gridcell role and focus assertion remain browser-specific.",
+    ],
+    [
+      412,
+      "clicks composite switches when Space is prevented",
+      "The RN switch role still activates once on prevented Space down. The original checks the focused state and click count of a div with switch role.",
+    ],
+    [
+      434,
+      "key: Space fires keydown then click on native composite buttons",
+      "A stock View in the explicit native composite mode calls keydown then click and receives one keyup. The intrinsic HTML button's built-in default action and DOM focus remain separate.",
+    ],
+    [
+      463,
+      "does not fire duplicate clicks for Space on native composite buttons",
+      "The linked Android route produces one click on down and none on release. The unregistered stock route can add a release click. The intrinsic HTML button and installed transport remain separate.",
+    ],
+    [
+      483,
+      "fires a single click for nested non-native composite buttons",
+      "Two hook instances compose props on the same focused View. Space and Enter each issue one command and click. The upstream same-host span focus and installed delivery remain separate.",
+    ],
+    [
+      565,
+      "does not click composite buttons when keydown calls preventBaseUIHandler",
+      "The down consumer's Base UI veto blocks commands and clicks through both Space phases. The original non-native HTML host uses browser focus.",
+    ],
+    [
+      597,
+      "does not click non-composite buttons when keydown/keyup calls preventBaseUIHandler",
+      "Both complete gestures yield zero clicks when their handlers veto. A separate release-only case starts with an accepted Space down and confirms that the keyup veto alone prevents activation. The DOM focus assertion remains separate.",
+    ],
+    [
+      635,
+      "key: Enter does not click non-native buttons when keydown calls preventDefault",
+      "The down consumer prevents the linked Enter activation before an Android click is issued. The browser non-native button focus and default-action implementation remain separate.",
+    ],
+    [
+      662,
+      "key: Space does not click non-native buttons when keyup calls preventDefault",
+      "Space down arms the focused native View and the keyup consumer cancels the click. The HTML default-action assertion is exercised by the browser.",
+    ],
+    [
+      689,
+      "key: Space fires keydown then click when in composite root context",
+      "The real CompositeRoot context supplies the keydown activation rule with no explicit composite prop. Browser span focus and installed delivery remain separate.",
+    ],
+    [
+      725,
+      "key: Space fires keydown then click on native buttons in composite root context",
+      "The native path inherits composite Space timing and emits one scoped activation. Intrinsic HTML button behavior and DOM focus remain separate.",
+    ],
+    [
+      756,
+      "`composite=false` keeps keyup activation inside composite root context",
+      "An explicit non-composite option defeats the inherited keydown timing. The focused View emits one click after keyup, and browser span focus remains separate.",
+    ],
+    [
+      787,
+      "key: Enter fires keydown then click on non-native buttons",
+      "The focused View calls keydown before the single linked Enter click. The unregistered Android route can click on release instead, and the original span uses browser focus.",
+    ],
+  ].map(([line, title, remaining]) => [line, `${buttonEvents} › ${title}`, remaining]),
 ];
 const nativeButtonBehaviorTitles = nativeButtonBehaviorCases.map(([, title]) => title);
 const buttonActivationVariants = ["Enter", "Space"];
+
+function nativeButtonWindowEvidence(scene) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "use-button-window.native.test.tsx",
+    receipt: "android-focus-scope/use-button.md",
+    scene,
+  };
+}
+
+function nativeButtonWindowContracts() {
+  const stock = process.env.RNBASE_USE_BUTTON_STOCK === "1";
+  const generic = stock || process.env.RNBASE_USE_BUTTON_GENERIC === "1";
+  const legacy = process.env.RNBASE_USE_BUTTON_LEGACY === "1";
+  const filter = new RegExp(process.env.RNBASE_USE_BUTTON_FILTER ?? ".");
+  const ids = [
+    ...nativeButtonBehaviorCases.flatMap(([line]) =>
+      line === 19 ? buttonActivationVariants.map((key) => `19-${key}`) : [String(line)],
+    ),
+    "597-up-only",
+    "repeat-composite",
+    "repeat-standalone",
+    "stock-pressable",
+    "press-click-identity",
+    "press-veto",
+    "disabled-tab-exit",
+  ];
+  if (generic && !stock) {
+    ids.push(
+      "public-custom-repeat",
+      "public-stock-release",
+      "early-scope-repeat",
+      "ancestor-veto-with-repeat",
+      "callback-veto-with-repeat",
+      "focus-moves-between-key-phases",
+      "focus-returns-before-release",
+      "focused-descendant-keeps-generic-events",
+    );
+  }
+  if (!stock && (!legacy || generic)) {
+    ids.push("507-submit", "507-veto-submit", "536-reset", "536-veto-reset", "536-ordinary");
+  }
+  if (legacy) ids.push("legacy-custom-ordinary-key");
+  return Object.fromEntries(
+    ids.filter((id) => filter.test(id)).map((id) => [`Android useButton ${id}`, 1]),
+  );
+}
 
 function useButtonEdits(_source, _file, wanted) {
   const edits = [
@@ -1801,19 +1933,6 @@ function utilityDisposition(file, title) {
       reason: "Tests warnings about matching a real HTML button tag.",
     };
   }
-  if (
-    file === `src/${useButton}` &&
-    /key:|can be activated|focusableWhenDisabled|fires a single click|does not click|duplicate clicks|keyup activation/.test(
-      title,
-    )
-  ) {
-    return {
-      ...classified,
-      status: "unported-behavior",
-      reason:
-        "Requires native Pressable focus/blur and keyboard delivery. Upstream HTML tests also distinguish Space activation at keydown versus keyup, Enter's default click, and browser propagation and Tab behavior.",
-    };
-  }
   if (file === `src/${anchorPositioningFile}`) {
     if (anchorShiftCases.includes(title)) {
       return {
@@ -1855,19 +1974,7 @@ function utilityDisposition(file, title) {
 
 const nativeContracts = {
   ...(process.env.RNBASE_USE_BUTTON_EXCHANGE && {
-    "use-button-window.native.test.tsx": Object.fromEntries(
-      [
-        ...nativeButtonBehaviorCases.flatMap(([line]) =>
-          line === 19 ? buttonActivationVariants.map((key) => `19-${key}`) : [String(line)],
-        ),
-        "repeat-composite",
-        "repeat-standalone",
-        "stock-pressable",
-        "press-click-identity",
-        "press-veto",
-        "disabled-tab-exit",
-      ].map((id) => [`Android useButton ${id}`, 1]),
-    ),
+    "use-button-window.native.test.tsx": nativeButtonWindowContracts(),
   }),
   [compositeEditorSuite]: {
     "leaves arrow keys with an unregistered stock editor inside a toolbar": 1,
@@ -1979,21 +2086,23 @@ const behaviorResiduals = [
     file: `src/${useButton}`,
     title: buttonServerDisabled,
     remaining:
-      "The packed native button is disabled in the server snapshot and on a fresh native mount. The browser HTMLButtonElement disabled property and hydration remain separate.",
+      "The packed server render emits the disabled native props and the mounted native button is disabled. The original reads the HTMLButtonElement disabled property on the server-rendered markup.",
   },
   {
     file: `src/${useButton}`,
     line: 507,
     title: buttonFormSubmit,
     remaining:
-      "The stock Button registered by Toolbar.Button submits the native Form on delivered Space keydown and does not submit again on keyup. HTML form default actions and platform focus and hardware key delivery remain outside this renderer replay.",
+      "The focused Toolbar.Button calls keydown, click and its owning Form's submit callback in that order on API 35. The Form receives the actual submitter, and the click veto suppresses submission. The legacy route uses one stock release click. The original intrinsic HTML submit default action remains browser coverage.",
+    platformEvidence: nativeButtonWindowEvidence("507-submit, 507-veto-submit"),
   },
   {
     file: `src/${useButton}`,
     line: 536,
     title: buttonFormReset,
     remaining:
-      "After requested and simulated focus, the stock Button rendered by Toolbar.Button delivers one cancellable reset to its native Form on Space keydown. A separate keyup leaves the reset count and vetoed field value unchanged. Browser form default actions, OS focus, and hardware key delivery remain outside this renderer replay.",
+      "The focused Toolbar.Button calls keydown, click and the owning Form's cancellable reset in order on API 35. The packed renderer checks that the veto preserves the edited field. The legacy route uses one stock release click. An intrinsic HTML form reset and its default restoration remain browser coverage.",
+    platformEvidence: nativeButtonWindowEvidence("536-reset, 536-veto-reset, 536-ordinary"),
   },
   ...renderElementClassCases.map((title) => ({
     file: `src/${useRenderElement}`,
@@ -2007,18 +2116,14 @@ const behaviorResiduals = [
     remaining:
       "The native hook and public Progress value produce the expected server locale for both rows. The upstream hydration sequence reuses the server tree with ReactDOM. Fabric mounts a new native tree.",
   },
-  ...nativeButtonBehaviorCases.map(([line, title]) => ({
+  ...nativeButtonBehaviorCases.map(([line, title, remaining]) => ({
     file: `src/${useButton}`,
     line,
     title: `useButton › ${title}`,
-    remaining:
-      line === 170
-        ? "The API 35 window confirms disabled key and touch suppression. Android touch mode blurs the host on contact, so keyboard-only Tab blur is checked in a separate trial. Browser focus across the click and installed Fabric delivery remain separate."
-        : line === 120 || line === 136
-          ? "The API 35 window and packed Fabric exchange exercise Android disabled focus using the shipped registration. The HTML disabled attribute, browser focus rules and installed Fabric mounting remain separate."
-          : line === 463
-            ? "The registered API 35 route emits one click on Space down and none on release. The unregistered stock View emits an additional click on release. The browser intrinsic button and installed Fabric delivery remain separate."
-            : "The API 35 window and packed Fabric exchange exercise Android input focus and activation timing with the shipped key registration. Browser host semantics and installed Fabric keyboard transport remain open. See android-focus-scope/use-button.md for the stock unregistered route.",
+    remaining,
+    platformEvidence: nativeButtonWindowEvidence(
+      line === 19 ? "19-Enter, 19-Space" : line === 597 ? "597, 597-up-only" : String(line),
+    ),
   })),
   {
     file: `src/${compositeListIndex}`,

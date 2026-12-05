@@ -23,9 +23,9 @@ The stock composite Button now registers only Space with the existing native key
 
 The API 35 window exchange projects the committed React Native 0.88.1 Views and links them to the packed Fabric renderer. It records focus, both Space phases, activation commands, RN clicks, and Form callback identity. The ordinary action and consumer click veto are controls for Form ownership. Installed Android Fabric delivery and iOS hardware input remain separate. [Window fixture](use-button-window.native.test.tsx) · [Replay setup](android-focus-scope/use-button.md#replay)
 
-Both registered runs passed all four cases with one Form callback on keydown and zero on release. With the button activation capability hidden, all four cases passed with one callback from the stock release click. The ordinary action and vetoed reset produced zero Form callbacks in each run.
+Both registered profiles deliver the click before the Form callback on keydown. The exact submit and reset cases yield one Form callback. The vetoed submit, vetoed reset and ordinary action controls yield zero. With the button activation capability hidden, the accepted Form cases each produce one callback after the stock release click. The same veto and ordinary controls still yield zero Form callbacks.
 
-Set `RNBASE_USE_BUTTON_FILTER='^(507|536)-'` to run the four Form cases. Run with default and generic capture settings. With generic capture enabled, set `RNBASE_USE_BUTTON_LEGACY=1` to hide the activation capability and exercise the stock release.
+Set `RNBASE_USE_BUTTON_FILTER='^(507|536)-'` to run the five Form cases. Run with default and generic capture settings. With generic capture enabled, set `RNBASE_USE_BUTTON_LEGACY=1` to hide the activation capability and exercise the stock release.
 
 ## Fixture accounting
 

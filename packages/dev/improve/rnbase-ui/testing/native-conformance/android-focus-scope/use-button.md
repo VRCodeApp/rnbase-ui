@@ -21,7 +21,17 @@ The fixture mounts the packed private `useButton` on stock React Native View and
 
 The six additional rows cover repeat on composite Space and on standalone Space and Enter, a direct stock Pressable as the custom host, the same event object at `onPress` and `onClick`, a press veto that suppresses the subsequent click callback, and disabled Tab exit without a touch. Activations expose the committed host as target and current target and the native command's payload names the same tag, key and `detail: 0`.
 
-The intrinsic HTML button and its disabled attribute, the HTML anchor's fragment default action, and the browser's Tab order remain browser assertions. The two form-default declarations at lines 507 and 536 have their own replay. Installed Fabric mounting and event transport, physical keyboard and pointer delivery, and iOS remain open. The Android window exchange replaces JNI transport and uses fixture layout frames.
+The intrinsic HTML button and its disabled attribute, HTML anchor focus, and the browser's Tab order remain browser observations. The pinned anchor includes a fragment href. Its assertions cover focus and the click count. The API 35 Window and the [packed Form renderer](../composite-form-space.md) cover different parts of lines 507 and 536. Installed Fabric mounting and event transport, physical keyboard and pointer delivery, and iOS remain open. The Android window exchange replaces JNI transport and uses fixture layout frames.
+
+## Exact callback and Form controls at `33efef6f`
+
+The current registered route passes 34 scenarios and the registered generic-key route passes 42. The release-only control for line 597 accepts Space down and calls `preventBaseUIHandler()` solely on Space up. It still sees both key callbacks and no click or activation command. The original veto on both phases remains a separate test.
+
+The Form exchange records key, click and Form callbacks in one sequence. An accepted Space down produces `down`, `click`, `submit` or `down`, `click`, `reset`. The Form is the event target and current target, and the submitter matches the focused public Button ref. Both Form events can be canceled. The keyup delivers the key callback alone. Separate mounted click vetoes block submit and reset, and an ordinary Form-owned Button only clicks. With the legacy activation capability hidden, the same accepted Form actions follow one stock release click. The packed Form renderer separately verifies the named submitted value and preservation of an edited field after a reset veto.
+
+The per-declaration catalog keeps the exact titles and parameter variants. Its Window registrations follow the same opt-in, key profile and scenario filter as the Jest fixture. The ordinary gate includes the generated and server equivalents and the dedicated Form cases.
+
+Three isolated module edits exercise these assertions. Ignoring the text-navigation veto fails the link and cell while the switch and Base UI veto controls pass. Ignoring the Base UI flag at Space release fails the release-only case while the original two-phase veto and the default-prevention control pass. Substituting the Form for the submitter fails the submit case while reset, both click vetoes and the ordinary action pass.
 
 ## Packed results
 

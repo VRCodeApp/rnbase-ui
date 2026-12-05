@@ -119,7 +119,7 @@ type Options = {
   disabled?: boolean;
   role?: string;
   tabIndex?: number;
-  veto?: "down" | "up" | "base-down" | "base-both";
+  veto?: "down" | "up" | "base-down" | "base-up" | "base-both";
   forwardRef?: boolean;
   custom?: boolean;
   press?: "observe" | "veto";
@@ -127,7 +127,7 @@ type Options = {
   child?: boolean;
   scope?: boolean;
   publicButton?: "custom" | "stock";
-  formAction?: "submit" | "reset" | "veto-reset" | "ordinary";
+  formAction?: "submit" | "reset" | "veto-submit" | "veto-reset" | "ordinary";
 };
 type Scenario = Options & {
   id: string;
@@ -213,6 +213,7 @@ const cases: Scenario[] = [
     [...enter, ...space],
     [["down"], ["up"], ["down"], ["up"]],
   ),
+  row("597-up-only", { native: false, tabIndex: 0, veto: "base-up" }, space, [["down"], ["up"]]),
   row("635", { native: false, tabIndex: 0, veto: "down" }, enter, [["down"], ["up"]]),
   row("662", { native: false, tabIndex: 0, veto: "up" }, space, [["down"], ["up"]]),
   row("689", { native: false, context: true, tabIndex: 0 }, space, duringDown),
@@ -308,6 +309,7 @@ if (!stock && (!legacy || genericKeys)) {
   const activation = legacy ? duringUp : duringDown;
   cases.push(
     row("507-submit", { publicButton: "stock", formAction: "submit" }, space, activation),
+    row("507-veto-submit", { publicButton: "stock", formAction: "veto-submit" }, space, activation),
     row("536-reset", { publicButton: "stock", formAction: "reset" }, space, activation),
     row("536-veto-reset", { publicButton: "stock", formAction: "veto-reset" }, space, activation),
     row("536-ordinary", { publicButton: "stock", formAction: "ordinary" }, space, activation),
@@ -348,7 +350,15 @@ type Call = {
 type Probe = {
   current: React.ComponentRef<typeof View> | null;
   calls: Call[];
-  formCalls: { type: string; targetMatches: boolean; currentTargetMatches: boolean }[];
+  formCalls: {
+    type: string;
+    targetMatches: boolean;
+    currentTargetMatches: boolean;
+    submitterMatches?: boolean;
+    preventedBefore: boolean;
+    preventedAfter: boolean;
+  }[];
+  callOrder: string[];
   restoredDisabled?: boolean;
   ancestor: { phase: string; payload: ProbeEvent["nativeEvent"] }[];
 };
@@ -365,12 +375,20 @@ function Fixture({
   const form = React.useRef<React.ComponentRef<typeof Form>>(null);
   const button = <HookButton scenario={scenario} probe={probe} revision={revision} />;
   const recordFormAction = (event: React.SyntheticEvent) => {
+    probe.callOrder.push(event.type);
+    const preventedBefore = event.isDefaultPrevented();
+    event.preventDefault();
     probe.formCalls.push({
       type: event.type,
       targetMatches: Object.is(event.target, form.current),
       currentTargetMatches: Object.is(event.currentTarget, form.current),
+      ...(event.type === "submit" && {
+        submitterMatches:
+          "submitter" in event.nativeEvent && event.nativeEvent.submitter === probe.current,
+      }),
+      preventedBefore,
+      preventedAfter: event.isDefaultPrevented(),
     });
-    event.preventDefault();
   };
   const content = scenario.formAction ? (
     <Form ref={form} onReset={recordFormAction} onSubmit={recordFormAction}>
@@ -432,8 +450,10 @@ function HookButton({
   });
   const inner = useButton(keyboardOptions);
   const observe = (name: string) => (event: ProbeEvent) => {
+    const phase = name === "down" && event.nativeEvent.repeat ? "repeat" : name;
+    probe.callOrder.push(phase);
     probe.calls.push({
-      name: name === "down" && event.nativeEvent.repeat ? "repeat" : name,
+      name: phase,
       targetMatches: event.target === probe.current,
       currentTargetMatches: event.currentTarget === probe.current,
       native: event.nativeEvent,
@@ -443,12 +463,13 @@ function HookButton({
       event.preventDefault();
     if (
       (name === "down" && veto === "base-down") ||
+      (name === "up" && veto === "base-up") ||
       ((name === "down" || name === "up") && veto === "base-both")
     ) {
       event.preventBaseUIHandler?.();
     }
     if (name === "press" && scenario.press === "veto") event.preventDefault();
-    if (name === "click" && scenario.formAction === "veto-reset") event.preventDefault();
+    if (name === "click" && scenario.formAction?.startsWith("veto-")) event.preventDefault();
   };
   const remember = React.useCallback(
     (value: React.ComponentRef<typeof View> | null) => {
@@ -470,7 +491,8 @@ function HookButton({
     },
   };
   if (scenario.publicButton) {
-    const type = scenario.formAction === "veto-reset" ? "reset" : scenario.formAction;
+    const action = scenario.formAction;
+    const type = action === "veto-submit" ? "submit" : action === "veto-reset" ? "reset" : action;
     const element = (
       <Button
         ref={remember}
@@ -582,7 +604,7 @@ afterEach(async () => {
 });
 
 (exchange ? test : test.skip).each(selected)("Android useButton $id", async (scenario) => {
-  const probe: Probe = { current: null, calls: [], formCalls: [], ancestor: [] };
+  const probe: Probe = { current: null, calls: [], formCalls: [], callOrder: [], ancestor: [] };
   const stockActivation = scenario.publicButton === "stock" && (!scenario.formAction || legacy);
   const render = async (revision: number) =>
     React.act(async () =>
@@ -669,6 +691,7 @@ afterEach(async () => {
 
     const calls = probe.calls.splice(0);
     const formCalls = probe.formCalls.splice(0);
+    const callOrder = probe.callOrder.splice(0);
     const ancestor = probe.ancestor.splice(0);
     if (scenario.expected[index].includes("focus")) focusTag = find("probe").tag;
     if (scenario.expected[index].includes("blur")) focusTag = find("after").tag;
@@ -683,6 +706,7 @@ afterEach(async () => {
       settled,
       ancestor,
       formCalls,
+      callOrder,
       calls: calls.map(({ name, targetMatches, currentTargetMatches, native }) => ({
         name,
         targetMatches,
@@ -695,9 +719,21 @@ afterEach(async () => {
       const expectedFormAction =
         (formAction === "reset" || formAction === "submit") &&
         step.phase === (legacy ? "up" : "down");
+      expect(callOrder).toEqual(
+        expectedFormAction ? [...scenario.expected[index], formAction] : scenario.expected[index],
+      );
       expect(formCalls).toEqual(
         expectedFormAction
-          ? [{ type: formAction, targetMatches: true, currentTargetMatches: true }]
+          ? [
+              {
+                type: formAction,
+                targetMatches: true,
+                currentTargetMatches: true,
+                ...(formAction === "submit" && { submitterMatches: true }),
+                preventedBefore: false,
+                preventedAfter: true,
+              },
+            ]
           : [],
       );
     });
