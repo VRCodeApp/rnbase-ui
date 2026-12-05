@@ -308,8 +308,15 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       nativeFile: popupImeFile,
       implementation: "native",
       nativeParameterNames: ["isComposing"],
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "shared-popup-ime-window.native.test.tsx",
+        receipt: "android-focus-scope/shared-partial-assertions.md",
+        scene: part,
+      },
       remaining:
-        "The delivered RN isComposing flag keeps the popup visible and silent. A fresh Escape closes it once. The exact keyCode 229 variant uses the browser's legacy IME sentinel. RN KeyDownEvent has no numeric keyCode, and Android key 229 is KEYCODE_LAST_CHANNEL. Installed editor delivery of a marked Escape and DOM activeElement targeting remain open.",
+        "The delivered RN isComposing flag keeps the popup visible and silent. In both Android API 35 keyboard profiles a composing stock editor retains focus and the same public popup stays visible without a close request. A separate unmarked Escape closes it once. Browser activeElement targeting and the exact legacy keyCode 229 variant remain browser assertions. Android key 229 is KEYCODE_LAST_CHANNEL. Installed IME and Fabric delivery and iOS remain open.",
     },
     ime,
     ["preserves the popup for an IME Escape identified by $name"],

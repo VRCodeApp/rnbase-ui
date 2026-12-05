@@ -18,6 +18,7 @@ import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.UIManager;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -48,19 +49,21 @@ public class PopupImeReopenWindowTest {
     Assume.assumeNotNull(exchange);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
+    boolean genericKeys = Boolean.getBoolean("rnbase.popupImeReopenGenericKeys");
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return genericKeys; }
       @Override public boolean enableImperativeFocus() { return true; }
       @Override public boolean enableImperativeEvents() { return true; }
     });
     Path directory = Path.of(exchange);
     var scenarios = ToolbarFocusTest.read(directory.resolve("ime-scenarios.json"), 150).getJSONArray("ids");
     for (int index = 0; index < scenarios.length(); index++) {
-      replay(directory, scenarios.getString(index));
+      replay(directory, scenarios.getString(index), genericKeys);
     }
   }
 
-  private static void replay(Path directory, String id) throws Exception {
+  private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -69,9 +72,11 @@ public class PopupImeReopenWindowTest {
       var react = new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+        // Stock ScrollView may consult Fabric during the editor's focus search.
+        @Override public UIManager getFabricUIManager() { return null; }
       };
       var context = new ThemedReactContext(react, activity, "PopupImeReopen", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, false);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
       var windowStages = new JSONArray[1];
       var windowHost = new FrameLayout(activity) {
         @Override public boolean dispatchKeyEventPreIme(KeyEvent event) {
@@ -107,6 +112,13 @@ public class PopupImeReopenWindowTest {
         if (action.equals("done")) break;
         windowStages[0] = new JSONArray();
         projection.mount(request.getJSONObject("tree"));
+        if (request.has("popup")) {
+          // The projection uses View managers; apply the Yoga visibility of retained hosts.
+          for (var entry : projection.previous.entrySet()) {
+            View host = projection.mounted.get(entry.getKey());
+            host.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
+          }
+        }
         PopupFinalFocusTest.layoutPopupWindow(root, projection);
         projection.applyCommands(request.getJSONArray("commands"));
         View editorView = root.findViewById(request.optInt("editor", View.NO_ID));
@@ -148,11 +160,15 @@ public class PopupImeReopenWindowTest {
           default -> throw new AssertionError(action);
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(20));
+        View popup = root.findViewById(request.optInt("popup", View.NO_ID));
         JSONObject result = new JSONObject()
             .put("before", before)
             .put("editor", editorState(currentEditor))
             .put("originalEditor", editorState(composingEditor))
             .put("focus", tag(root.findFocus()))
+            .put("windowFocused", decor.hasWindowFocus())
+            .put("popupShown", popup != null && popup.isAttachedToWindow() && popup.isShown())
+            .put("genericKeys", genericKeys)
             .put("inputAction", inputAction)
             .put("windowStages", windowStages[0])
             .put("events", PopupFinalFocusTest.collectEvents(false));

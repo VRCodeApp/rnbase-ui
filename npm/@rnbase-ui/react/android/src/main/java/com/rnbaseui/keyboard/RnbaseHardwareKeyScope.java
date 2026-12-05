@@ -110,6 +110,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private CharSequence previousInputStateDescription;
   private ViewTreeObserver inputObserver;
   private RnbaseViewKeyCapture viewKeyCapture;
+  private RnbaseViewKeyCapture composingEscapeCapture;
   private String textInputMode;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
@@ -135,6 +136,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         bindings.add(keys.getString(i));
       }
     }
+    updateComposingEscapeCapture();
   }
 
   void setInputTag(int tag) {
@@ -559,6 +561,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     super.onAttachedToWindow();
     if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
+    updateComposingEscapeCapture();
     toastKeyboard.attach();
     if (hoverEscapeId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       NoFocusHoverEscape.attach(this);
@@ -588,6 +591,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     pendingFocus = false;
     cancelMenuFocus();
     composingEscapes.clear();
+    if (composingEscapeCapture != null) {
+      composingEscapeCapture.detach();
+      composingEscapeCapture = null;
+    }
     pressed.clear();
     super.onDetachedFromWindow();
   }
@@ -723,6 +730,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     } else if (!capture && viewKeyCapture != null) {
       viewKeyCapture.detach();
       viewKeyCapture = null;
+    }
+  }
+
+  private void updateComposingEscapeCapture() {
+    boolean capture = isAttachedToWindow() && ReactNativeFeatureFlags.enableKeyEvents()
+        && bindings.contains("Escape");
+    if (capture && composingEscapeCapture == null) {
+      composingEscapeCapture = RnbaseViewKeyCapture.attach(this, reactContext.getCurrentActivity());
+    } else if (!capture && composingEscapeCapture != null) {
+      composingEscapeCapture.detach();
+      composingEscapeCapture = null;
     }
   }
 
@@ -870,6 +888,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   static boolean captureRegisteredKey(KeyEvent event, View focused) {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
+    if (event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE && focused instanceof EditText editor
+        && ReactNativeFeatureFlags.enableKeyEvents()) {
+      // The IME has already had pre-IME dispatch. Stop a forwarded composing press
+      // here, before ReactRootView publishes a key without the composing flag.
+      long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+      if (owner != null && owner.isComposingEscapePress(event, editor, id)) return true;
+      for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
+        if (parent instanceof RnbaseHardwareKeyScope scope
+            && scope.isComposingEscapePress(event, editor, id)) return true;
+      }
+    }
     if (owner == null) return false;
     if (owner.focusNonTabStop || owner.navigationMenuTrigger) {
       return owner.handleTargetNavigation(event, focused, keyName(event), true);
@@ -1193,19 +1222,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         && ReactNativeFeatureFlags.enableKeyEvents();
     if (rootHandlesArrow && preIme) return false;
     boolean escape = key.equals("Escape");
-    if (escape && focused instanceof EditText && (tracked || accepts(event, focused, key))) {
-      // The IME can drop its mark between pre-IME and normal dispatch of the same down,
-      // or before a repeat or release. That entire press belongs to the editor.
-      int device = event.getDeviceId();
-      if (RnbaseOtpComposition.hasMark(((EditText) focused).getText())) {
-        composingEscapes.put(device, event.getDownTime());
-        if (tracked) pressed.remove(id);
-      }
-      if (composingEscapes.get(device, -1) == event.getDownTime()) {
-        // Give the IME first refusal. If it passes Escape back, TextView would clear
-        // focus on down. Keep the open popup and its editor intact for this press.
-        return !preIme;
-      }
+    if (escape && focused instanceof EditText editor && isComposingEscapePress(event, editor, id)) {
+      // Give the IME first refusal and keep TextView from clearing focus on down.
+      return !preIme;
     }
     if (focused == input && event.getAction() == KeyEvent.ACTION_DOWN
         && otpComposition != null && otpComposition.hasActiveMark()) {
@@ -1407,6 +1426,19 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.hasModifiers(KeyEvent.META_SHIFT_ON) && bindings.contains("Shift+" + key))
         || ((event.hasModifiers(KeyEvent.META_CTRL_ON) || event.hasModifiers(KeyEvent.META_META_ON))
             && bindings.contains("Mod+" + key));
+  }
+
+  private boolean isComposingEscapePress(KeyEvent event, EditText editor, long id) {
+    long downTime = event.getDownTime();
+    boolean tracked = Long.valueOf(downTime).equals(pressed.get(id));
+    if (!tracked && !accepts(event, editor, "Escape")) return false;
+    // Matching up and repeat phases still belong to the editor if the mark has ended.
+    int device = event.getDeviceId();
+    if (RnbaseOtpComposition.hasMark(editor.getText())) {
+      composingEscapes.put(device, downTime);
+      if (tracked) pressed.remove(id);
+    }
+    return composingEscapes.get(device, -1) == downTime;
   }
 
   private boolean emit(KeyEvent event, View focused, String key) {

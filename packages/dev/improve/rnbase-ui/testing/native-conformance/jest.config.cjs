@@ -47,6 +47,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_IME_REOPEN_EXCHANGE
       ? []
       : ["/popup-ime-reopen-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_SHARED_POPUP_IME_EXCHANGE
+      ? []
+      : ["/shared-popup-ime-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_NUMBER_FIELD_SCRUB_EXCHANGE
       ? []
       : ["/number-field-scrub-window\\.native\\.test\\.tsx$"]),

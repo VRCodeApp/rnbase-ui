@@ -69,6 +69,7 @@ test {
     }
     if (providers.gradleProperty('popupImeReopenExchange').isPresent()) {
         systemProperty 'rnbase.popupImeReopenExchange', file(providers.gradleProperty('popupImeReopenExchange').get()).absolutePath
+        systemProperty 'rnbase.popupImeReopenGenericKeys', providers.gradleProperty('popupImeReopenGenericKeys').getOrElse('false')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('comboboxDialogExchange').isPresent()) {
