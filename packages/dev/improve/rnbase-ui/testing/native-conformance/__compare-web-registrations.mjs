@@ -36,8 +36,13 @@ if (fingerprint.count !== expected.count || fingerprint.sha256 !== expected.sha2
 }
 
 const byFile = new Map();
+const sourceCounts = new Map();
 for (const row of catalog.cases) {
-  if (!row.file) continue;
+  if (!row.file || row.status === "native-contract") continue;
+  if (!Number.isInteger(row.parameterRows)) {
+    throw new Error(`Unresolved upstream parameter count: ${row.file}:${row.line} › ${row.title}`);
+  }
+  sourceCounts.set(row.file, (sourceCounts.get(row.file) ?? 0) + row.parameterRows);
   if (!byFile.has(row.file)) byFile.set(row.file, []);
   byFile.get(row.file).push({
     pattern: nativeInventory.titlePattern(row.title),
@@ -45,10 +50,12 @@ for (const row of catalog.cases) {
   });
 }
 const unmapped = [];
+const collectedCounts = new Map();
 let matchesMultipleTemplates = 0;
 let reviewedSkippedRegistrations = 0;
 for (const suite of suites) {
   const file = relative(upstreamReact, suite.name);
+  collectedCounts.set(file, (collectedCounts.get(file) ?? 0) + suite.assertionResults.length);
   const patterns = byFile.get(file) ?? [];
   for (const test of suite.assertionResults) {
     const title = [...test.ancestorTitles, test.title].join(" › ");
@@ -66,12 +73,30 @@ for (const suite of suites) {
   }
 }
 
+// The pinned Tabs suite omits the RTL table in jsdom. NumberField returns
+// before registering the scrub cases that require browser input.
+const browserExtras = new Map([
+  ["src/tabs/root/TabsRoot.test.tsx", 16],
+  ["src/number-field/scrub-area/NumberFieldScrubArea.test.tsx", 14],
+]);
+const countMismatches = [];
+for (const file of new Set([...sourceCounts.keys(), ...collectedCounts.keys()])) {
+  const browserCount = sourceCounts.get(file) ?? 0;
+  const expectedCount = browserCount - (lane === "jsdom" ? (browserExtras.get(file) ?? 0) : 0);
+  const collectedCount = collectedCounts.get(file) ?? 0;
+  if (expectedCount !== collectedCount) {
+    countMismatches.push({ file, expectedCount, collectedCount });
+  }
+}
+
 console.log(
   JSON.stringify(
     {
       upstreamCommit: catalog.upstreamCommit,
       lane,
       fingerprint,
+      filesCompared: collectedCounts.size,
+      countMismatches,
       matchedRegistrations: fingerprint.count - unmapped.length,
       matchesMultipleTemplates,
       reviewedSkippedRegistrations,
@@ -82,3 +107,4 @@ console.log(
     2,
   ),
 );
+if (countMismatches.length || unmapped.length) process.exitCode = 1;
