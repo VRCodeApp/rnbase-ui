@@ -144,6 +144,8 @@ const selectTrailingSpace = "typeahead-trailing-space";
 const selectSpaceInSearch = "typeahead-internal-space";
 const selectOptionLabels = "typeahead-option-labels";
 const selectLabelPrefix = "typeahead-label-prefix";
+const selectKeyboardHighlight = "typeahead-highlight-reason";
+const selectGroupedNavigation = "group-navigation";
 const selectSearchOptions: Record<string, readonly (readonly [string, string])[] | undefined> = {
   [selectOptionLabels]: [
     ["us", "United States"],
@@ -389,6 +391,7 @@ function Fixture({
   scenario,
   onActivate,
   onSelect,
+  onHighlight,
   onArrowVeto,
   onNavigation,
   onSubmit,
@@ -399,6 +402,7 @@ function Fixture({
   scenario: string;
   onActivate: (target: string) => void;
   onSelect: (value: string | null) => void;
+  onHighlight: (value: string | undefined, details: { reason: string }) => void;
   onArrowVeto: () => void;
   onNavigation?: (event: NavigationEvent) => void;
   onSubmit: ObserveSubmission;
@@ -494,6 +498,54 @@ function Fixture({
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
+    ) : scenario === selectKeyboardHighlight || scenario === selectGroupedNavigation ? (
+      <Select.Root<string> onItemHighlighted={onHighlight}>
+        <Select.Trigger testID="trigger">
+          <Select.Value />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner alignItemWithTrigger={scenario === selectKeyboardHighlight}>
+            <Select.Popup testID="scroller" style={listStyle}>
+              {scenario === selectKeyboardHighlight ? (
+                <>
+                  <Select.Item testID="row-0" value="apple" style={row}>
+                    Apple
+                  </Select.Item>
+                  <Select.Item testID="row-1" value="banana" style={row}>
+                    Banana
+                  </Select.Item>
+                </>
+              ) : (
+                <>
+                  <Select.Group testID="fruit-group" style={{ height: 75 }}>
+                    <Select.GroupLabel testID="fruit-label" style={{ height: 15 }}>
+                      Fruits
+                    </Select.GroupLabel>
+                    <Select.Item testID="row-0" value="apple" style={row}>
+                      apple
+                    </Select.Item>
+                    <Select.Item testID="row-1" value="banana" style={row}>
+                      banana
+                    </Select.Item>
+                  </Select.Group>
+                  <Select.Separator testID="separator" style={{ height: 2 }} />
+                  <Select.Group testID="vegetable-group" style={{ height: 75 }}>
+                    <Select.GroupLabel testID="vegetable-label" style={{ height: 15 }}>
+                      Vegetables
+                    </Select.GroupLabel>
+                    <Select.Item testID="row-2" value="carrot" style={row}>
+                      carrot
+                    </Select.Item>
+                    <Select.Item testID="row-3" value="leek" style={row}>
+                      leek
+                    </Select.Item>
+                  </Select.Group>
+                </>
+              )}
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
     ) : selectSearchOptions[scenario] ? (
       <Select.Root<string>>
         <Select.Trigger testID="trigger">
@@ -847,6 +899,8 @@ const scenarios = families
         [selectSpaceInSearch, 5582],
         [selectOptionLabels, 5504],
         [selectLabelPrefix, "native"],
+        [selectKeyboardHighlight, 7074],
+        [selectGroupedNavigation, 7236],
       );
     }
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
@@ -991,6 +1045,7 @@ type Action = {
       forwardTab ||
       name === "typeahead" ||
       testsSelectSpace ||
+      name === selectKeyboardHighlight ||
       Boolean(selectSearchOptions[name]) ||
       testsSearchTimeout ||
       name === "space-canceled-release";
@@ -1013,6 +1068,7 @@ type Action = {
     const activations: string[] = [];
     const closeReasons: string[] = [];
     const selections: (string | null)[] = [];
+    const onHighlight = jest.fn();
     const arrowVeto = jest.fn();
     const submit = jest.fn((...args: Parameters<ObserveSubmission>) => {
       const [event, form, button] = args;
@@ -1056,6 +1112,8 @@ type Action = {
       name.startsWith("hover-") ||
       name.startsWith("keys-") ||
       observesNavigation ||
+      name === selectKeyboardHighlight ||
+      name === selectGroupedNavigation ||
       testsSelectSpace ||
       Boolean(selectSearchOptions[name]) ||
       name === "typeahead-guards" ||
@@ -1074,6 +1132,7 @@ type Action = {
               scenario={name}
               onActivate={(item) => activations.push(item)}
               onSelect={(value) => selections.push(value)}
+              onHighlight={onHighlight}
               onArrowVeto={arrowVeto}
               onNavigation={observesNavigation ? observeNavigation : undefined}
               onSubmit={submit}
@@ -1568,6 +1627,34 @@ type Action = {
       }
       if (roving) {
         await verifyRovingMenu(roving);
+        return;
+      }
+      if (name === selectKeyboardHighlight || name === selectGroupedNavigation) {
+        await open("ArrowDown");
+        focusOnItem(0);
+        if (name === selectKeyboardHighlight) {
+          expect(nativeIdentity(find("row-0")!).description).toBe("Apple");
+          onHighlight.mockClear();
+          await pressPrintable("b");
+          focusOnItem(1);
+          expect(onHighlight.mock.calls).toEqual([
+            ["banana", expect.objectContaining({ reason: "keyboard" })],
+          ]);
+        } else {
+          for (const id of ["fruit-label", "separator", "vegetable-label"]) {
+            nativeIdentity(find(id)!);
+          }
+          for (const [key, index, label] of [
+            ["ArrowDown", 1, "banana"],
+            ["ArrowDown", 2, "carrot"],
+            ["End", 3, "leek"],
+            ["Home", 0, "apple"],
+          ] as const) {
+            await press(key);
+            focusOnItem(index);
+            expect(nativeIdentity(find(`row-${index}`)!).description).toBe(label);
+          }
+        }
         return;
       }
       if (selectSearchOptions[name]) {

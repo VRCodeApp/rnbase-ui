@@ -503,15 +503,11 @@ public class PopupListScrollTest {
         top = 40;
         height = props.getInt("height");
         ViewGroup content = (ViewGroup) viewport.getChildAt(0);
-        int contentHeight = 0;
-        for (int index = 0; index < content.getChildCount(); index++) {
-          View row = content.getChildAt(index);
-          int rowHeight = managers.get(row.getId()) == disabledFocus ? 0 : previous.get(row.getId()).getInt("height");
-          layout(row, 0, contentHeight, width, rowHeight);
-          contentHeight += rowHeight;
-        }
+        int contentHeight = layoutRows(content, width);
         frame(content, 0, 0, width, contentHeight);
         reportLayout(content);
+      } else if (id.equals("fruit-group") || id.equals("vegetable-group")) {
+        assertEquals(height, layoutRows((ViewGroup) view, width));
       } else if (managers.get(view.getId()) == disabledFocus
           || view instanceof RnbaseHardwareKeyScope && props.optInt("height", -1) == 0) {
         width = height = 0;
@@ -522,6 +518,17 @@ public class PopupListScrollTest {
       }
       frame(view, left, top, width, height);
       if (view == scroll || id.equals("trigger")) reportLayout(view);
+    }
+
+    int layoutRows(ViewGroup content, int width) throws Exception {
+      int top = 0;
+      for (int index = 0; index < content.getChildCount(); index++) {
+        View row = content.getChildAt(index);
+        int height = managers.get(row.getId()) == disabledFocus ? 0 : previous.get(row.getId()).getInt("height");
+        layout(row, 0, top, width, height);
+        top += height;
+      }
+      return top;
     }
 
     static void frame(View view, int left, int top, int width, int height) {

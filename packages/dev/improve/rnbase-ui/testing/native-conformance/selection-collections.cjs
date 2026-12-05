@@ -1321,10 +1321,16 @@ const selectMultipleFocus = {
         "A measured primary mouse click opens the packed Select with native focus on B. Enter release deselects B once, retains C and leaves B focused and highlighted on the same attached host. Literal HTML aria-selected and data-highlighted, installed Fabric transport, physical key delivery and iOS traversal remain open.",
     },
 };
+const selectHighlightReason =
+  "<Select.Root /> › prop: onItemHighlighted › reports a typeahead match as a keyboard highlight";
+const selectGroupNavigation =
+  "<Select.Root /> › groups › navigates across groups without stopping on labels or separators";
 const measuredSelectFocus = new Set([
   selectReopenSelectedItem,
   selectLabelMatch,
   selectSearchSpace,
+  selectHighlightReason,
+  selectGroupNavigation,
 ]);
 const selectKeyboardCases = {
   "select/root/SelectRoot.test.tsx": [
@@ -1343,9 +1349,9 @@ const selectKeyboardCases = {
     "<Select.Root /> › prop: multiple › moves the anchor to the next selected item when the anchor item leaves the list",
     "<Select.Root /> › prop: multiple › re-anchors backwards when a new isItemEqualToValue identity re-runs every item",
     ...Object.keys(selectMultipleFocus),
-    "<Select.Root /> › prop: onItemHighlighted › reports a typeahead match as a keyboard highlight",
+    selectHighlightReason,
     "<Select.Root /> › prop: highlightItemOnHover › highlights an item on mouse move by default",
-    "<Select.Root /> › groups › navigates across groups without stopping on labels or separators",
+    selectGroupNavigation,
     "<Select.Root /> › trigger render cost › does not re-render the trigger while navigating the list",
   ],
   "select/item/SelectItem.test.tsx": [
