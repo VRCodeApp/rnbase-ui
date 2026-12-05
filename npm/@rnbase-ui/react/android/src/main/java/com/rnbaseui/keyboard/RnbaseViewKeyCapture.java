@@ -18,6 +18,7 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   private final Window window;
   private int registrations;
   private final Set<Runnable> touchObservers = new LinkedHashSet<>();
+  private RnbaseHardwareKeyScope unfocusedEscapeHost;
 
   private RnbaseViewKeyCapture(Window window, Window.Callback callback) {
     super(callback);
@@ -40,6 +41,12 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   static RnbaseViewKeyCapture observeTouch(View target, Activity activity, Runnable observer) {
     RnbaseViewKeyCapture capture = install(target, activity);
     if (capture != null) capture.touchObservers.add(observer);
+    return capture;
+  }
+
+  static RnbaseViewKeyCapture attachUnfocusedEscape(RnbaseHardwareKeyScope host, Activity activity) {
+    RnbaseViewKeyCapture capture = install(host, activity);
+    if (capture != null) capture.unfocusedEscapeHost = host;
     return capture;
   }
 
@@ -78,12 +85,17 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
     removeIfUnused();
   }
 
+  void detachUnfocusedEscape(RnbaseHardwareKeyScope host) {
+    if (unfocusedEscapeHost == host) unfocusedEscapeHost = null;
+    removeIfUnused();
+  }
+
   boolean isInstalled() {
     return window.getCallback() == this;
   }
 
   private void removeIfUnused() {
-    if (registrations == 0 && touchObservers.isEmpty() && isInstalled()) {
+    if (registrations == 0 && touchObservers.isEmpty() && unfocusedEscapeHost == null && isInstalled()) {
       window.setCallback(getWrapped());
     }
   }
@@ -98,7 +110,16 @@ final class RnbaseViewKeyCapture extends WindowCallbackWrapper {
   }
 
   @Override public boolean dispatchKeyEvent(KeyEvent event) {
-    return (registrations > 0 && RnbaseHardwareKeyScope.captureRegisteredKey(event, window.getCurrentFocus()))
-        || super.dispatchKeyEvent(event);
+    View focus = window.getCurrentFocus();
+    if (registrations > 0 && RnbaseHardwareKeyScope.captureRegisteredKey(event, focus)) return true;
+    RnbaseHardwareKeyScope escapeHost = unfocusedEscapeHost;
+    boolean handled = super.dispatchKeyEvent(event);
+    if (escapeHost != null && escapeHost == unfocusedEscapeHost
+        && event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE) {
+      // Observe the app's unhandled Window press. The JS close decision arrives asynchronously.
+      escapeHost.observeUnfocusedEscape(event,
+          !handled && focus == null && window.getCurrentFocus() == null);
+    }
+    return handled;
   }
 }

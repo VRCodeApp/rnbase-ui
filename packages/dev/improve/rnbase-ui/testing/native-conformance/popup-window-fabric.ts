@@ -85,6 +85,7 @@ jest.mock("react-native", () => {
     menuBindings: "Array",
     menuTrigger: "boolean",
     popupTrigger: "boolean",
+    unfocusedEscapeId: "number",
     ...((process.env.RNBASE_HOVER_POPUP_ESCAPE_EXCHANGE ||
       process.env.RNBASE_HOVER_TRIGGER_WINDOW_RETURN_EXCHANGE) && { hoverEscapeId: "number" }),
     dialogKeyboardMode: "String",
@@ -266,6 +267,7 @@ const projectedProps = [
   "menuTrigger",
   "popupTrigger",
   "hoverEscapeId",
+  "unfocusedEscapeId",
   "dialogKeyboardMode",
   "menuTabAnchor",
   "popoverFocusTag",

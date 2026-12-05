@@ -559,13 +559,23 @@ export const PortalHost = React.forwardRef(function PortalHost(
     subscribeToNativeDismissalLayer,
     () => hostedLayer()?.hoverEscapeId,
   );
+  const unfocusedEscapeId = React.useSyncExternalStore(
+    subscribeToNativeDismissalLayer,
+    () => hostedLayer()?.unfocusedEscapeId,
+  );
 
   function handleKeyDown(event: KeyDownEvent) {
     onKeyDown?.(event);
-    const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & { rnbaseHoverEscape?: number };
-    if (native.rnbaseHoverEscape == null) return;
+    const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
+      rnbaseHoverEscape?: number;
+      rnbaseWindowEscape?: number;
+    };
+    if (native.rnbaseHoverEscape == null && native.rnbaseWindowEscape == null) return;
     const layer = hostedLayer();
-    if (layer?.hoverEscapeId === native.rnbaseHoverEscape) {
+    if (layer && (
+      (native.rnbaseHoverEscape != null && layer.hoverEscapeId === native.rnbaseHoverEscape) ||
+      (native.rnbaseWindowEscape != null && layer.unfocusedEscapeId === native.rnbaseWindowEscape)
+    )) {
       dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, layer.store);
     }
   }
@@ -825,6 +835,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         {...focusEvents}
         toastShortcutsEnabled={openModal < 0}
         hoverEscapeId={hoverEscapeId}
+        unfocusedEscapeId={unfocusedEscapeId}
         onKeyDown={handleKeyDown}
         style={[styles.root, style]}
         onPointerDownCapture={handlePointerDownCapture}

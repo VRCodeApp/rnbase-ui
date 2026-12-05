@@ -97,6 +97,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setHoverEscapeId(id);
   }
 
+  @ReactProp(name = "unfocusedEscapeId")
+  public void setUnfocusedEscapeId(ReactViewGroup view, int id) {
+    ((RnbaseHardwareKeyScope) view).setUnfocusedEscapeId(id);
+  }
+
   @ReactProp(name = "filterTrigger")
   public void setFilterTrigger(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).filterTrigger = enabled;

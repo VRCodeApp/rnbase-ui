@@ -8,7 +8,7 @@ import * as React from "react";
 import { BackHandler, Platform, TurboModuleRegistry, View, findNodeHandle, type HostComponent, type KeyDownEvent, type TurboModule, type ViewProps } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
-import { hasNativeHardwareInput, NativeInlineEscapeScope } from "../../../internals/NativeHardwareKeyScope.native";
+import { hasNativeHardwareInput, hasNativeUnfocusedEscape, NativeInlineEscapeScope } from "../../../internals/NativeHardwareKeyScope.native";
 import type { REASONS } from "../../../internals/reasons";
 import type { PopupInteractionStore } from "../types";
 
@@ -28,11 +28,15 @@ interface Layer {
   dismissOnTouchDrag?: boolean | undefined;
 }
 
-type RegisteredLayer = Layer & { hoverEscapeId?: number | undefined };
+type RegisteredLayer = Layer & {
+  hoverEscapeId?: number | undefined;
+  unfocusedEscapeId?: number | undefined;
+};
 
 const layers = new Map<PopupInteractionStore, RegisteredLayer>();
 const dismissalListeners = new Set<() => void>();
 let nextHoverEscapeId = 0;
+let nextUnfocusedEscapeId = 0;
 
 export function subscribeToNativeDismissalLayer(listener: () => void) {
   dismissalListeners.add(listener);
@@ -186,8 +190,13 @@ export function registerNativeOverlay(layer: Layer) {
   // A close and reopen can be batched without unregistering the layer.
   // Give the next gesture a new identity while preserving registration order.
   function resetTouchOwnership(details: { open: boolean }) {
-    if (!details.open) {
-      layers.set(store, { ...registration });
+    const current = layers.get(store);
+    if (!details.open && current) {
+      layers.set(store, {
+        ...current,
+        unfocusedEscapeId: current.unfocusedEscapeId == null ? undefined : ++nextUnfocusedEscapeId,
+      });
+      if (current.unfocusedEscapeId != null) dismissalListeners.forEach((listener) => listener());
     }
   }
   events.on("openChange", resetTouchOwnership);
@@ -201,6 +210,15 @@ export function registerNativeOverlay(layer: Layer) {
       subscription = undefined;
     }
   };
+}
+
+export function setNativeUnfocusedEscape(store: PopupInteractionStore, enabled: boolean) {
+  if (!hasNativeUnfocusedEscape) return;
+  const layer = layers.get(store);
+  if (!layer || (layer.unfocusedEscapeId != null) === enabled) return;
+  // Toggling Escape must preserve the layer identity of a held outside press.
+  layer.unfocusedEscapeId = enabled ? ++nextUnfocusedEscapeId : undefined;
+  dismissalListeners.forEach((listener) => listener());
 }
 
 export function dismissNativeBack(event?: KeyboardEvent) {

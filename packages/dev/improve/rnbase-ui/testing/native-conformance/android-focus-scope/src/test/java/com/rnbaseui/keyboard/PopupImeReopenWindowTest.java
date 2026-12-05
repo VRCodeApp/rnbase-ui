@@ -44,6 +44,18 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
 })
 public class PopupImeReopenWindowTest {
+  public static class DismissActivity extends ToastFocusWindowTest.KeyboardActivity {
+    boolean consumeEscape;
+
+    @Override public boolean onKeyDown(int code, KeyEvent event) {
+      return super.onKeyDown(code, event) || (consumeEscape && code == KeyEvent.KEYCODE_ESCAPE);
+    }
+
+    @Override public boolean onKeyUp(int code, KeyEvent event) {
+      return super.onKeyUp(code, event) || (consumeEscape && code == KeyEvent.KEYCODE_ESCAPE);
+    }
+  }
+
   @Test public void replayImeFinishesAndEscapeInTheWindow() throws Exception {
     String exchange = System.getProperty("rnbase.popupImeReopenExchange");
     Assume.assumeNotNull(exchange);
@@ -60,13 +72,15 @@ public class PopupImeReopenWindowTest {
     var plan = ToolbarFocusTest.read(directory.resolve("ime-scenarios.json"), 150);
     var scenarios = plan.getJSONArray("ids");
     for (int index = 0; index < scenarios.length(); index++) {
-      replay(directory, scenarios.getString(index), genericKeys, plan.optBoolean("waitForWindow"));
+      replay(directory, scenarios.getString(index), genericKeys, plan.optBoolean("waitForWindow"),
+          plan.optBoolean("traceDismiss"));
     }
   }
 
-  private static void replay(Path directory, String id, boolean genericKeys, boolean waitForWindow)
-      throws Exception {
-    try (var controller = Robolectric.buildActivity(Activity.class)) {
+  private static void replay(Path directory, String id, boolean genericKeys, boolean waitForWindow,
+      boolean traceDismiss) throws Exception {
+    Class<? extends Activity> activityClass = traceDismiss ? DismissActivity.class : Activity.class;
+    try (var controller = Robolectric.buildActivity(activityClass)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
@@ -115,6 +129,9 @@ public class PopupImeReopenWindowTest {
         JSONObject request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 90);
         String action = request.getString("action");
         if (action.equals("done")) break;
+        if (activity instanceof DismissActivity observer) {
+          observer.consumeEscape = request.optBoolean("consume");
+        }
         windowStages[0] = new JSONArray();
         projection.mount(request.getJSONObject("tree"));
         if (request.has("popup")) {
@@ -139,8 +156,17 @@ public class PopupImeReopenWindowTest {
           case "focus-host" -> {
             View target = root.findViewById(request.getInt("target"));
             assertNotNull(target);
+            if (traceDismiss) ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode",
+                ClassParameter.from(boolean.class, false));
             assertTrue(target.requestFocus());
             assertEquals(target, root.findFocus());
+          }
+          case "focus-none" -> {
+            ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode",
+                ClassParameter.from(boolean.class, true));
+            View focused = decor.findFocus();
+            if (focused != null) focused.clearFocus();
+            assertEquals(null, decor.findFocus());
           }
           case "compose" -> {
             assertNotNull(currentEditor);
@@ -159,13 +185,17 @@ public class PopupImeReopenWindowTest {
               long now = SystemClock.uptimeMillis();
               boolean tab = request.optBoolean("tab");
               int meta = request.optBoolean("shift") ? KeyEvent.META_SHIFT_ON : 0;
+              int code = request.optInt("code", tab ? KeyEvent.KEYCODE_TAB : KeyEvent.KEYCODE_ESCAPE);
               held = new KeyEvent(now, now, KeyEvent.ACTION_DOWN,
-                  tab ? KeyEvent.KEYCODE_TAB : KeyEvent.KEYCODE_ESCAPE, 0,
-                  meta, 7, 0, 0, InputDevice.SOURCE_KEYBOARD);
+                  code, 0, meta, 7, 0, 0, InputDevice.SOURCE_KEYBOARD);
             }
             assertNotNull(held);
             KeyEvent event = action.equals("down") ? held : KeyEvent.changeAction(held, KeyEvent.ACTION_UP);
+            if (request.optBoolean("canceled")) {
+              event = KeyEvent.changeFlags(event, event.getFlags() | KeyEvent.FLAG_CANCELED);
+            }
             inputAction.put("downTime", event.getDownTime()).put("device", event.getDeviceId());
+            if (traceDismiss) inputAction.put("flags", event.getFlags());
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent",
                 ClassParameter.from(InputEvent.class, event));
             if (action.equals("up")) held = null;
@@ -189,6 +219,10 @@ public class PopupImeReopenWindowTest {
             .put("inputAction", inputAction)
             .put("windowStages", windowStages[0])
             .put("events", PopupFinalFocusTest.collectEvents(false));
+        if (activity instanceof ToastFocusWindowTest.KeyboardActivity keyboard) {
+          result.put("downstream", keyboard.takeDelegatedKeys());
+          result.put("decorFocus", tag(decor.findFocus()));
+        }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
     }

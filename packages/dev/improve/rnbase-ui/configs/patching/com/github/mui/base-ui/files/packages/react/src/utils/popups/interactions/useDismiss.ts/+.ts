@@ -23,6 +23,7 @@ import {
   registerNativeMouseDocument,
   registerNativeOverlay,
   requestNativeDismiss,
+  setNativeUnfocusedEscape,
 } from "../portal/NativeOverlayLayer.native";`,
       );
       module.remove(
@@ -125,6 +126,9 @@ React.useLayoutEffect(() => {
     }
     return undefined;
   }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, hoverEscape, parent, store]);
+React.useLayoutEffect(() => {
+    setNativeUnfocusedEscape(store, escapeKey && !hoverEscape);
+  });
 
 const onKeyDown = useStableCallback((event: React.KeyboardEvent) => {
     // This event is delivered to the editor, then its owning responder boundary.

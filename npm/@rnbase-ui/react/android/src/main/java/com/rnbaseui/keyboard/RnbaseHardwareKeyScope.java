@@ -73,6 +73,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private int hoverEscapeId;
   private int hoverEscapeDevice;
   private long hoverEscapeDown = -1;
+  private RnbaseViewKeyCapture unfocusedEscapeCapture;
+  private int unfocusedEscapeId;
+  private int unfocusedEscapeDevice;
+  private long unfocusedEscapeDown = -1;
   final RnbaseToastKeyboard toastKeyboard = new RnbaseToastKeyboard(this);
   final RnbaseDialogKeyboard dialogKeyboard = new RnbaseDialogKeyboard(this,
       view -> view instanceof RnbaseHardwareKeyScope
@@ -573,6 +577,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
     updateComposingEscapeCapture();
+    attachUnfocusedEscape();
     toastKeyboard.attach();
     if (hoverEscapeId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
       NoFocusHoverEscape.attach(this);
@@ -592,6 +597,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       NoFocusHoverEscape.detach(this);
     }
     hoverEscapeDown = -1;
+    detachUnfocusedEscape();
     dialogKeyboard.reset();
     menuKeyboard.reset();
     popoverKeyboard.reset();
@@ -618,6 +624,49 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     hoverEscapeId = id;
     hoverEscapeDown = -1;
+  }
+
+  void setUnfocusedEscapeId(int id) {
+    if (unfocusedEscapeId == id) return;
+    unfocusedEscapeId = id;
+    unfocusedEscapeDown = -1;
+    if (id == 0) detachUnfocusedEscape();
+    else attachUnfocusedEscape();
+  }
+
+  @Override
+  public void onWindowFocusChanged(boolean focused) {
+    super.onWindowFocusChanged(focused);
+    if (!focused) unfocusedEscapeDown = -1;
+  }
+
+  private void attachUnfocusedEscape() {
+    if (unfocusedEscapeCapture != null || unfocusedEscapeId == 0 || !isAttachedToWindow()) return;
+    unfocusedEscapeCapture = RnbaseViewKeyCapture.attachUnfocusedEscape(this, reactContext.getCurrentActivity());
+  }
+
+  private void detachUnfocusedEscape() {
+    unfocusedEscapeDown = -1;
+    if (unfocusedEscapeCapture == null) return;
+    unfocusedEscapeCapture.detachUnfocusedEscape(this);
+    unfocusedEscapeCapture = null;
+  }
+
+  void observeUnfocusedEscape(KeyEvent event, boolean unhandled) {
+    boolean eligible = unhandled && unfocusedEscapeId != 0 && hasWindowFocus()
+        && event.isFromSource(InputDevice.SOURCE_KEYBOARD) && event.hasNoModifiers()
+        && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0 && !event.isCanceled();
+    if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+      unfocusedEscapeDown = eligible ? event.getDownTime() : -1;
+      unfocusedEscapeDevice = event.getDeviceId();
+    } else if (event.getAction() == KeyEvent.ACTION_UP && unfocusedEscapeDevice == event.getDeviceId()
+        && unfocusedEscapeDown == event.getDownTime()) {
+      unfocusedEscapeDown = -1;
+      if (!eligible) return;
+      WritableMap data = viewKeyPayload(event, this, "Escape");
+      data.putInt("rnbaseWindowEscape", unfocusedEscapeId);
+      emitOnView(this, "topKeyDown", data);
+    }
   }
 
   private boolean handleHoverEscape(KeyEvent event, View focused) {

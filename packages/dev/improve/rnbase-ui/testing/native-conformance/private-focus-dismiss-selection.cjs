@@ -3,6 +3,15 @@ const focusReplay = require("#floating-focus-selection");
 const prefix = "utils/popups/";
 const focusPath = prefix + "focus/FloatingFocusManager.test.tsx";
 const dismissPath = prefix + "interactions/useDismiss.test.tsx";
+const dismissWindowFile = "private-dismiss-window.native.test.tsx";
+const dismissWindowCases = [
+  [91, "dismisses with escape key"],
+  [98, "calls preventDefault on escape key dismiss"],
+  [112, "does not call preventDefault on escape key if close is canceled"],
+];
+const dismissWindowScenes = new Map(
+  dismissWindowCases.map(([line, title]) => ["useDismiss › default options › " + title, line]),
+);
 const imeWindowScenes = new Map([
   [
     "useDismiss › default options › does not dismiss with escape key if IME is active",
@@ -133,15 +142,15 @@ const dismissCases = new Map(
   [
     [
       "default options › dismisses with escape key",
-      "The native Escape handler closes the popup and reports escape-key. DOM body dispatch and physical keyboard delivery remain unverified.",
+      "Both Android API 35 key profiles deliver a complete unhandled Escape to the hosted private popup without a focused View. The matched release closes once. Browser document.body dispatch on keydown and installed delivery remain separate.",
     ],
     [
       "default options › calls preventDefault on escape key dismiss",
-      "An accepted native Escape closes the layer, prevents default, and stops the delivered key event before an ancestor. DOM body dispatch and physical keyboard delivery remain separate.",
+      "An accepted no-focus Window Escape closes the layer and marks the delivered Fabric event default-prevented. The Activity receives both native phases. The original browser KeyboardEvent flag and installed delivery remain separate.",
     ],
     [
       "default options › does not call preventDefault on escape key if close is canceled",
-      "Native Escape leaves defaultPrevented false, invokes the cancelable close callback once, and preserves the popup and its parent. Native propagation is stopped at the veto. Document KeyboardEvent default prevention remains browser-specific.",
+      "The hosted Android popup stays open through one vetoed no-focus Escape. The Fabric default-prevention flag stays false, and both native phases reach the Activity. The literal document KeyboardEvent flag and installed delivery remain separate.",
     ],
     [
       "default options › does not dismiss with escape key if IME is active",
@@ -448,6 +457,16 @@ const behaviorResiduals = [
             file: "src/" + dismissPath,
             title,
             remaining,
+            ...(dismissWindowScenes.has(title) && {
+              line: dismissWindowScenes.get(title),
+              platformEvidence: {
+                platform: "android-jvm-api-35",
+                status: "passed",
+                nativeFile: dismissWindowFile,
+                receipt: "android-focus-scope/private-dismiss-window.md",
+                scene: String(dismissWindowScenes.get(title)),
+              },
+            }),
             ...(imeWindowScenes.has(title) && {
               platformEvidence: {
                 platform: "android-jvm-api-35",
@@ -465,6 +484,20 @@ const behaviorResiduals = [
 
 const nativeContracts = {
   ...focusReplay.nativeContracts,
+  ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE && {
+    [dismissWindowFile]: Object.fromEntries(
+      [
+        ...dismissWindowCases,
+        ["sibling", "leaves focused sibling keys with their original owner"],
+        ["ime", "leaves a composing sibling editor and its Escape alone"],
+        ["canceled", "leaves canceled and stale releases alone and accepts a new press"],
+        ["layer", "gives each press to one hosted layer and preserves a canceled close"],
+        ["separate-host", "hands the next press back to an older layer in a separate PortalHost"],
+        ["disabled", "leaves native Escape alone until the mounted layer enables it"],
+        ["inside", "dismisses through a focused private popup's own keyboard scope"],
+      ].map(([scene, title]) => ["useDismiss › default options › " + scene + " › " + title, 1]),
+    ),
+  }),
   [standaloneMouseFile]: {
     "standalone Fabric mouse events › honors cancellation, secondary buttons and the intentional phase": 1,
     "standalone Fabric mouse events › keeps a separate PortalHost outside the mouse dismissal scope": 1,

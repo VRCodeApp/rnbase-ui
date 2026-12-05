@@ -185,6 +185,7 @@ interface ScopeProps extends ViewProps {
   menuTrigger?: boolean | undefined;
   popupTrigger?: boolean | undefined;
   hoverEscapeId?: number | undefined;
+  unfocusedEscapeId?: number | undefined;
   filterTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
@@ -206,6 +207,7 @@ interface ScopeProps extends ViewProps {
 }
 
 const HardwareScope = NativeHardwareScopeView as HostComponent<ScopeProps> | null;
+export const hasNativeUnfocusedEscape = scopeProps?.unfocusedEscapeId != null;
 export const hasNativeHardwareInput = HardwareScope !== null;
 export const hasNativeHardwareMenu = scopeProps?.menuBindings != null;
 export const hasNativeFilterTrigger = hasNativeHardwareMenu && scopeProps?.filterTrigger != null;
@@ -1100,8 +1102,13 @@ const styles = StyleSheet.create({
 export function NativeToastKeyboardHost({
   toastShortcutsEnabled,
   hoverEscapeId,
+  unfocusedEscapeId,
   ...props
-}: ViewProps & { toastShortcutsEnabled: boolean; hoverEscapeId?: number | undefined }) {
+}: ViewProps & {
+  toastShortcutsEnabled: boolean;
+  hoverEscapeId?: number | undefined;
+  unfocusedEscapeId?: number | undefined;
+}) {
   const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const contextMenuFocus = React.useMemo(() => {
     if (!contextMenuFocusCommands) return null;
@@ -1266,6 +1273,7 @@ export function NativeToastKeyboardHost({
           keyBindings={none}
           contextMenuTab={contextMenuFocus != null || undefined}
           hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
+          unfocusedEscapeId={hasNativeUnfocusedEscape ? unfocusedEscapeId : undefined}
           popupViewFocus={popupViewFocusCommands != null || undefined}
           toastViewports={toastViewports}
           popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}
