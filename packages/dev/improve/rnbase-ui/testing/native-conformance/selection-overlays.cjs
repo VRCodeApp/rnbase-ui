@@ -1495,11 +1495,21 @@ const dedicatedCases = {
         "keeps expanded when a touch swipe is canceled without leaving the viewport",
         "collapses after a touch swipe is canceled if mouseleave already fired",
       ),
+      {
+        line: 885,
+        title: "<Toast.Viewport /> › timers › pauses timers when the viewport is focused",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toast-window-timer.native.test.tsx",
+          receipt: "android-focus-scope/toast-window-timer.md#f6-entry-redirect-and-close",
+          scene: "885",
+        },
+      },
       ...cases(
         "<Toast.Viewport /> › timers",
         "collapses and resumes timers on a touch outside the viewport",
         "ignores a mouse pointerdown outside the viewport",
-        "pauses timers when the viewport is focused",
         "resumes timers when the viewport is blurred",
         "runs new toast timers after onFocus closes the last toast",
         "runs the timer of a toast added by a window focus listener after the window blurred while empty",
@@ -3050,11 +3060,6 @@ dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"]
   },
 );
 for (const [line, title, remaining] of [
-  [
-    885,
-    "pauses timers when the viewport is focused",
-    "A native mouse click adds the Toast. Stock Android F6 focuses the actual viewport and the Toast survives 5001 ms. The browser active element and installed delivery remain outside this replay.",
-  ],
   [
     905,
     toastViewportRedirectTimer,

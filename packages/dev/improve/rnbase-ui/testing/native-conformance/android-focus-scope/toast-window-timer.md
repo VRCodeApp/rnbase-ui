@@ -110,3 +110,7 @@ SELECT_PACKAGE_STAGE="$packed" SELECT_PEER_ROOT="$checkout/npm/@rnbase-ui" \
   --config "$fixture/jest.config.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
   --testPathPattern='toast-window-timer[.]native[.]test'
 ```
+
+The cumulative replay used React `8e04377464df23308483c72e91ea53ae69fb5fdb49105723a56232b522ab7642` with the same Utils archive. It passed all 31 stock and 33 pointer-enabled scenarios, 15 selected cases in each generic-key profile and two imperative-focus controls. Four separate one-member rollbacks reproduced the focus pause, focus resume, explicit restore and hover resume failures above.
+
+Line 885 has a complete Android equivalent. The original uses the active element to send F6 and asserts only that the Toast is still present after 5001 ms. Android delivered both key phases, focused the viewport, and the Toast survived the full interval. Without F6 it expired at 5000 ms. Lines 905 and 934 retain the Button focus capability, literal DOM attributes and hover qualifications described above.
