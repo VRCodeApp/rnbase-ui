@@ -68,7 +68,7 @@ function FocusApp({
     },
   });
   useNativeOverlayFocusOwner(store, open);
-  const restoreAfterRemoval = useRestoreNativePopupFocusOnRemoval(store);
+  const { restoreAfterRemoval } = useRestoreNativePopupFocusOnRemoval(store, false);
   const click = useClick(store);
   const dismiss = useDismiss(store);
   const anchor = React.useCallback(

@@ -35,7 +35,8 @@ export const { FloatingFocusManager, useRestoreNativePopupFocusOnRemoval } = pri
   }>;
   useRestoreNativePopupFocusOnRemoval: (
     store: FocusStore,
-  ) => (event: { currentTarget: unknown; target: unknown }) => void;
+    isPopover: boolean,
+  ) => { restoreAfterRemoval: (event: { currentTarget: unknown; target: unknown }) => void };
 }>("utils/popups/focus/FloatingFocusManager.native.js");
 
 export const {
