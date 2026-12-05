@@ -376,10 +376,15 @@ afterEach(async () => {
   const sibling = React.createRef<React.ComponentRef<typeof View>>();
   const owner = React.createRef<React.ComponentRef<typeof Form>>();
   const defaultButton = React.createRef<React.ComponentRef<typeof SubmitButton>>();
-  const change = jest.fn((value: unknown, details: { event: unknown; cancel(): void }) => {
-    if (veto === "change") details.cancel();
-    return [value, details.event] as const;
-  });
+  const change = jest.fn(
+    (
+      value: unknown,
+      details: { event: unknown; reason: string; isCanceled: boolean; cancel(): void },
+    ) => {
+      if (veto === "change") details.cancel();
+      return [value, details.event] as const;
+    },
+  );
   const click = jest.fn((event: { nativeEvent: unknown }) => event.nativeEvent);
   const parentClick = jest.fn((event: { nativeEvent: unknown }) => event.nativeEvent);
   const siblingClick = jest.fn();
@@ -412,7 +417,10 @@ afterEach(async () => {
     return event.nativeEvent;
   });
   const otherClick = jest.fn();
-  const focus = jest.fn();
+  const focus = jest.fn(
+    (event: { target: unknown; currentTarget: unknown }) =>
+      event.target === ref.current && event.currentTarget === ref.current,
+  );
   const down = jest.fn((event: KeyEvent) => {
     recordKey("child-down", event, ref.current);
     if (veto === "down") event.preventDefault();
@@ -607,6 +615,15 @@ afterEach(async () => {
       checked: (find("probe").props as { accessibilityState?: { checked?: boolean } })
         .accessibilityState?.checked,
       changed: change.mock.calls.length,
+      ...(choice === "radio" && {
+        radioChanges: change.mock.calls.map(([value, { event, reason, isCanceled }]) => ({
+          value,
+          event,
+          reason,
+          isCanceled,
+        })),
+        focusMatches: focus.mock.results.map(({ value }) => value),
+      }),
       clicked: click.mock.calls.length,
       parentClicked: parentClick.mock.calls.length,
       siblingClicked: siblingClick.mock.calls.length,
@@ -621,6 +638,7 @@ afterEach(async () => {
 
   expect(probe.name).toBe("RCTView");
   expect(focus).toHaveBeenCalledTimes(disabled ? 0 : 1);
+  if (choice === "radio" && !disabled) expect(focus.mock.results[0]?.value).toBe(true);
   let checked = false;
   let changes = 0;
   let clicks = 0;
@@ -712,6 +730,14 @@ afterEach(async () => {
           native,
         ]);
         expect(change.mock.results[changes - 1]?.value?.[1] === native).toBe(true);
+        if (choice === "radio") {
+          expect(observation.radioChanges?.[changes - 1]).toEqual({
+            value: "a",
+            reason: "none",
+            isCanceled: veto === "change",
+            event: native,
+          });
+        }
         if (veto !== "change") checked = !checked;
       }
     }

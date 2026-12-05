@@ -112,12 +112,7 @@ const originalCases = [
     radio,
     "<Radio.Root />",
     "radio-hardware-arrows.native.test.tsx",
-    [
-      [
-        "prop: onClick › does not propagate a click to ancestors when selecting with arrow keys",
-        "A coordinate-driven Android mouse prelude reaches the child and ancestor once with pointer dispatch enabled. The mounted ArrowDown then moves focus and selects the second radio with zero child or ancestor clicks in the paired Fabric replay. On iPhone the tap activated the first radio and ArrowDown left it checked. Installed Android keyboard delivery remains open.",
-      ],
-    ],
+    ["prop: onClick › does not propagate a click to ancestors when selecting with arrow keys"],
   ],
   [
     radioGroup,
@@ -126,12 +121,9 @@ const originalCases = [
     [
       [
         "prop: onValueChange › does not change state when canceled via arrow key navigation",
-        "The packed Fabric and mounted Android API 35 Activity replay verifies Down and Up on the original native hosts. Each change is canceled, both radios remain unchecked and the group stays untouched, clean and empty after focus transfers. Separate HTML radio input checked properties are browser-only. Installed Android delivery and iOS focus remain open.",
+        "The mounted Android Window and packed Fabric replay verify focus transfer, unchanged checked state and the untouched, clean and empty Field. The separate HTML radio inputs and their checked properties remain browser assertions.",
       ],
-      [
-        "should automatically select radio upon navigation",
-        "The packed Fabric and mounted Android API 35 Activity replay verifies untouched entry, actual focus transfer to the original radio, checked state and touched state in both directions. Installed Android delivery and iOS focus remain open.",
-      ],
+      "should automatically select radio upon navigation",
       [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
         "A mounted Android API 35 window receives ArrowDown with Meta, Control or Alt, or plain Down with the second radio disabled. Focus stays on the original a, leaves for Outside on Tab and returns to the same a on Shift+Tab. Both native checked states and Fabric value callbacks stay unchanged. On iPhone, UIKit focus stayed on a through the Tab sequence. Installed Android transport and physical keyboards remain open.",
@@ -236,16 +228,8 @@ const originalCases = [
     "<RadioGroup />",
     "radio-navigation.native.test.tsx",
     [
-      [
-        "prop: onValueChange › should select an item with Space on keyup",
-        'The public Radio ref focuses the stock Android host. Space down and repeat emit no change, and release selects "a" once with the same Fabric event as the click.' +
-          keyDelivery,
-      ],
-      [
-        "prop: onValueChange › should not select an item with Enter",
-        "The public Radio ref focuses the stock Android host. Enter down, repeat and release emit no click or selection, and the host stays unchecked." +
-          keyDelivery,
-      ],
+      "prop: onValueChange › should select an item with Space on keyup",
+      "prop: onValueChange › should not select an item with Enter",
       [
         "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
         "With controlled value b, Android initially Tabs to b, moves focus and the sole sequential candidate to c on ArrowDown, then restores b as the sole candidate and actual Tab destination from either side after c detaches. The original a and b survive, and b stays checked. Installed Android transport, iOS traversal and literal HTML tabindex remain open.",

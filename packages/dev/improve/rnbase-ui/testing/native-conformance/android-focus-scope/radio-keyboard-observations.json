@@ -1,0 +1,544 @@
+{
+  "source": "10a69c25198ec3959aa714d99d1645c572d836f9",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "blobs": {
+    "src/radio-group/RadioGroup.test.tsx": "3bd917569ad6b785b003852b6df796b916e10559",
+    "src/radio/root/RadioRoot.test.tsx": "fc495ffdd9551176e537e5976387b2cb5a9cf62d"
+  },
+  "archiveSha256": {
+    "react": "96be71445e51cc85b2c1fb96b8f81e51f7bf827af05d29e7f4b2602eda63f974",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "platform": {
+    "android": "Robolectric API 35 Activity, React Native 0.88.1 View and packaged managers",
+    "boundary": "Packed Fabric renderer exchanges real window events and tagged commands with the JVM at the JNI boundary. Installed Android delivery and iOS hardware keys remain unverified for this pair."
+  },
+  "originals": [
+    {
+      "file": "src/radio-group/RadioGroup.test.tsx",
+      "line": 73,
+      "title": "<RadioGroup /> \u203a prop: onValueChange \u203a should select an item with Space on keyup",
+      "family": "radio-group",
+      "parameterRows": 1,
+      "status": "dedicated",
+      "nativeFile": "radio-navigation.native.test.tsx",
+      "nativeTitle": "<RadioGroup /> \u203a prop: onValueChange \u203a should select an item with Space on keyup"
+    },
+    {
+      "file": "src/radio-group/RadioGroup.test.tsx",
+      "line": 97,
+      "title": "<RadioGroup /> \u203a prop: onValueChange \u203a should not select an item with Enter",
+      "family": "radio-group",
+      "parameterRows": 1,
+      "status": "dedicated",
+      "nativeFile": "radio-navigation.native.test.tsx",
+      "nativeTitle": "<RadioGroup /> \u203a prop: onValueChange \u203a should not select an item with Enter"
+    },
+    {
+      "file": "src/radio-group/RadioGroup.test.tsx",
+      "line": 166,
+      "title": "<RadioGroup /> \u203a prop: onValueChange \u203a does not change state when canceled via arrow key navigation",
+      "family": "radio-group",
+      "parameterRows": 1,
+      "status": "dedicated-partial",
+      "nativeFile": "radio-hardware-arrows.native.test.tsx",
+      "nativeTitle": "<RadioGroup /> \u203a prop: onValueChange \u203a does not change state when canceled via arrow key navigation",
+      "remaining": "The mounted Android Window and packed Fabric replay verify focus transfer, unchanged checked state and the untouched, clean and empty Field. The separate HTML radio inputs and their checked properties remain browser assertions."
+    },
+    {
+      "file": "src/radio-group/RadioGroup.test.tsx",
+      "line": 788,
+      "title": "<RadioGroup /> \u203a should automatically select radio upon navigation",
+      "family": "radio-group",
+      "parameterRows": 1,
+      "status": "dedicated",
+      "nativeFile": "radio-hardware-arrows.native.test.tsx",
+      "nativeTitle": "<RadioGroup /> \u203a should automatically select radio upon navigation"
+    },
+    {
+      "file": "src/radio/root/RadioRoot.test.tsx",
+      "line": 226,
+      "title": "<Radio.Root /> \u203a prop: onClick \u203a does not propagate a click to ancestors when selecting with arrow keys",
+      "family": "radio",
+      "parameterRows": 1,
+      "status": "dedicated",
+      "nativeFile": "radio-hardware-arrows.native.test.tsx",
+      "nativeTitle": "<Radio.Root /> \u203a prop: onClick \u203a does not propagate a click to ancestors when selecting with arrow keys"
+    }
+  ],
+  "choiceProfiles": {
+    "default": {
+      "passed": 17,
+      "scenes": {
+        "radio-group-73-space": {
+          "title": "Android public choice radio-group-73-space-default",
+          "windowFocusTag": 106,
+          "fabricFocusMatchesForwardedHost": true,
+          "phases": {
+            "down": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "repeat": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": true,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "up": {
+              "nativeType": "topKeyUp",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": true,
+              "changes": 1,
+              "clicks": 1,
+              "change": {
+                "value": "a",
+                "reason": "none",
+                "isCanceled": false,
+                "target": 106,
+                "detail": 0,
+                "key": " "
+              }
+            }
+          }
+        },
+        "radio-group-97-enter": {
+          "title": "Android public choice radio-group-97-enter-default",
+          "windowFocusTag": 120,
+          "fabricFocusMatchesForwardedHost": true,
+          "phases": {
+            "down": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "repeat": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": true,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "up": {
+              "nativeType": "topKeyUp",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            }
+          }
+        }
+      }
+    },
+    "generic": {
+      "passed": 17,
+      "scenes": {
+        "radio-group-73-space": {
+          "title": "Android public choice radio-group-73-space-generic",
+          "windowFocusTag": 106,
+          "fabricFocusMatchesForwardedHost": true,
+          "phases": {
+            "down": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "repeat": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": true,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "up": {
+              "nativeType": "topKeyUp",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 106,
+              "focusedTag": 106,
+              "code": "Space",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": true,
+              "changes": 1,
+              "clicks": 1,
+              "change": {
+                "value": "a",
+                "reason": "none",
+                "isCanceled": false,
+                "target": 106,
+                "detail": 0,
+                "key": " "
+              }
+            }
+          }
+        },
+        "radio-group-97-enter": {
+          "title": "Android public choice radio-group-97-enter-generic",
+          "windowFocusTag": 120,
+          "fabricFocusMatchesForwardedHost": true,
+          "phases": {
+            "down": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "repeat": {
+              "nativeType": "topKeyDown",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": true,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            },
+            "up": {
+              "nativeType": "topKeyUp",
+              "nativeClass": "HardwareKeyEvent",
+              "target": 120,
+              "focusedTag": 120,
+              "code": "Enter",
+              "repeat": false,
+              "rnbaseChoiceKey": true,
+              "checked": false,
+              "changes": 0,
+              "clicks": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "windowArrowCases": 16,
+  "arrowRecordings": {
+    "accepted": {
+      "window": {
+        "entry": [
+          {
+            "from": 2,
+            "to": 46
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 54,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 46,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 48,
+            "focus": [
+              {
+                "from": 46,
+                "to": 48
+              }
+            ],
+            "checked": [false, true]
+          },
+          {
+            "eventTag": 56,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 48,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 46,
+            "focus": [
+              {
+                "from": 48,
+                "to": 46
+              }
+            ],
+            "checked": [true, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 50,
+        "radios": {
+          "a": 46,
+          "b": 48
+        },
+        "focusCallbacks": ["a", "b", "a"],
+        "blurCallbacks": ["a", "b"],
+        "changes": [
+          {
+            "value": "b",
+            "canceled": false,
+            "reason": "none"
+          },
+          {
+            "value": "a",
+            "canceled": false,
+            "reason": "none"
+          }
+        ],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, true],
+            "touched": true,
+            "dirty": true,
+            "filled": true
+          },
+          {
+            "checked": [true, false],
+            "touched": true,
+            "dirty": true,
+            "filled": true
+          }
+        ]
+      }
+    },
+    "canceled": {
+      "window": {
+        "entry": [
+          {
+            "from": 8,
+            "to": 58
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 66,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 58,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 60,
+            "focus": [
+              {
+                "from": 58,
+                "to": 60
+              }
+            ],
+            "checked": [false, false]
+          },
+          {
+            "eventTag": 68,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 60,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 58,
+            "focus": [
+              {
+                "from": 60,
+                "to": 58
+              }
+            ],
+            "checked": [false, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 62,
+        "radios": {
+          "a": 58,
+          "b": 60
+        },
+        "focusCallbacks": ["a", "b", "a"],
+        "blurCallbacks": ["a", "b"],
+        "changes": [
+          {
+            "value": "b",
+            "canceled": true,
+            "reason": "none"
+          },
+          {
+            "value": "a",
+            "canceled": true,
+            "reason": "none"
+          }
+        ],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          }
+        ]
+      }
+    },
+    "click": {
+      "window": {
+        "entry": 2,
+        "initialChecked": [true, false],
+        "steps": [
+          {
+            "eventTag": 10,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 2,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 4,
+            "checked": [false, true]
+          }
+        ]
+      },
+      "replayedMousePrelude": {
+        "source": "bdebc88e60f50cb2ee4a3852b7637e3ada3acdb9",
+        "sha256": "f84ca1e9f86cda99ef206326195cb02053dbc10fddcd02b62f9caf3024ddf48e",
+        "pointerScene": "radio-arrow/pointer/plain",
+        "beforeClearing": {
+          "childClicks": 1,
+          "ancestorClicks": 1
+        },
+        "afterArrowDown": {
+          "childClicks": 0,
+          "ancestorClicks": 0
+        }
+      }
+    }
+  },
+  "mutationSummary": {
+    "space": {
+      "changedArchiveMembers": ["package/dist/native/internals/use-button/useButton.native.js"],
+      "reactSha256": "eddfb8775aba6267ef8e4b833c8fe0ae63443ca5cfed39bb4b2cd16096d88480",
+      "passed": {
+        "default": 4,
+        "generic": 4
+      },
+      "failed": {
+        "default": 1,
+        "generic": 1
+      }
+    },
+    "enter": {
+      "changedArchiveMembers": ["package/dist/native/internals/use-button/useButton.native.js"],
+      "reactSha256": "aa6b62b69e218b2463723f83090e0a32c4d59ac2339a51b3b842edf3efa4813c",
+      "passed": {
+        "default": 4,
+        "generic": 4
+      },
+      "failed": {
+        "default": 1,
+        "generic": 1
+      }
+    },
+    "cancel": {
+      "changedArchiveMembers": ["package/dist/native/radio-group/RadioGroup.native.js"],
+      "reactSha256": "91fe825fb005183ab571eb3ccacd127671e9e44908d16f3313b46153ad40f509",
+      "passed": 15,
+      "failed": 1
+    },
+    "navigate": {
+      "changedArchiveMembers": ["package/dist/native/radio/root/RadioRoot.native.js"],
+      "reactSha256": "93c95eea841ccc6b95e1ad3ede6a4a87edb5a4e85f0decc1f144ae4e640902e0",
+      "passed": 7,
+      "failed": 9
+    }
+  },
+  "exactOrdinary": {
+    "passed": 186,
+    "failed": 0,
+    "pending": 0,
+    "mappedRuns": 128,
+    "nativeContractRuns": 58,
+    "testInfrastructureRuns": 0,
+    "mappingMismatches": 0,
+    "duplicateMappings": 0,
+    "unmatchedTests": []
+  }
+}
