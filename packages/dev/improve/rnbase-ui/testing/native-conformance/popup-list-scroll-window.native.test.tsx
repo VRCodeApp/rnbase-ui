@@ -829,9 +829,12 @@ type Action = {
       expect(top + height).toBeLessThanOrEqual(viewportTop + viewportHeight + 1);
     }
 
-    function partlyVisible(index: number, edge: "top" | "bottom") {
+    function partlyVisible(index: number, edge: "top" | "bottom", visibleHeight: number) {
       const [, top, , height] = current.bounds[find(`row-${index}`)!.tag]!;
       const [, viewportTop, , viewportHeight] = current.bounds[find("scroller")!.tag]!;
+      const overlap =
+        Math.min(top + height, viewportTop + viewportHeight) - Math.max(top, viewportTop);
+      expect(overlap).toBe(visibleHeight);
       if (edge === "top") {
         expect(top).toBeLessThan(viewportTop);
         expect(top + height).toBeGreaterThan(viewportTop);
@@ -1191,13 +1194,13 @@ type Action = {
       } else if (name === "edges") {
         await open();
         expect(current.offset).toBe(0);
-        partlyVisible(3, "bottom");
+        partlyVisible(3, "bottom", 10);
         await hover(95, 3);
         expect(current.offset).toBe(0);
         await request({ name: "user-scroll", y: 45 });
         await settle();
         expect(current.offset).toBe(45);
-        partlyVisible(1, "top");
+        partlyVisible(1, "top", 15);
         await hover(5, 1);
         expect(current.offset).toBe(45);
         expect(popupCommands).toEqual([]);
@@ -1266,6 +1269,7 @@ type Action = {
           const offset = current.offset;
           const count = popupCommands.length;
           await navigate(8, 7);
+          visible(7);
           expect(current.offset).toBe(offset);
           expect(popupCommands.length).toBe(count);
           await navigate(7, 9);
@@ -1280,9 +1284,11 @@ type Action = {
           expect(current.offset).toBe(60);
         } else if (name === "end-home") {
           await press("End");
+          expect(highlight()).toEqual([11]);
           visible(11);
           expect(current.offset).toBe(260);
           await press("Home");
+          expect(highlight()).toEqual([0]);
           visible(0);
           expect(current.offset).toBe(0);
         } else if (family === "menu") {

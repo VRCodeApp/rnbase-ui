@@ -530,44 +530,24 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › pointer",
     ["keeps the keyboard highlight while the list scrolls under a resting pointer"],
   );
-  addCases(
-    measuredScroll(
-      "Mouse hit testing reaches the visible fragments on mounted Android. The packed popup highlights each row and keeps the actual offsets at 0 and 45 without sending a scroll command.",
-      "Installed mouse delivery and the original browser hover and DOM geometry remain open.",
-    ),
-    "Popup list conformance › pointer",
-    ["does not scroll the list when hovering a partially visible item at either edge"],
-  );
-  addCases(
-    measuredScroll(
-      "In the mounted Android and packed Fabric replay, ArrowUp opens the popup on the last row. The row is fully visible and the stock viewport reports 260.",
-      keyDelivery,
-    ),
-    "Popup list conformance › opening",
-    ["scrolls the last item into view when opening with ArrowUp"],
-  );
+  addCases(scrollList, "Popup list conformance › pointer", [
+    "does not scroll the list when hovering a partially visible item at either edge",
+  ]);
+  addCases(scrollList, "Popup list conformance › opening", [
+    "scrolls the last item into view when opening with ArrowUp",
+  ]);
   if (part !== "Menu") {
     addCases(scrollList, "Popup list conformance › opening", [
       "reveals and highlights the selected item when opening",
     ]);
   }
-  addCases(
-    measuredScroll(
-      "The mounted Android ScrollView reports 170 at Item 8 and stays at 170 while moving to visible Item 7. It moves to 200 at Item 9 and back to 60 at Item 2. The packed replay checks the highlighted rows and the viewport command target.",
-      keyDelivery,
-    ),
-    "Popup list conformance › keyboard",
-    ["scrolls the highlighted item into view in both directions, only as far as needed"],
-  );
+  addCases(scrollList, "Popup list conformance › keyboard", [
+    "scrolls the highlighted item into view in both directions, only as far as needed",
+  ]);
   if (part !== "Combobox") {
-    addCases(
-      measuredScroll(
-        "Scoped End and Home reach the packed popup from the mounted Android window. The last and first rows are visible at native offsets 260 and 0.",
-        keyDelivery,
-      ),
-      "Popup list conformance › keyboard",
-      ["scrolls the last and first items into view with End and Home"],
-    );
+    addCases(scrollList, "Popup list conformance › keyboard", [
+      "scrolls the last and first items into view with End and Home",
+    ]);
     addCases(
       part === "Menu"
         ? measuredScroll(
@@ -583,10 +563,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     );
   }
   addConditionalCase(
-    measuredScroll(
-      "The mounted Android window opens the packed Menu on Item 11 at offset 260. ArrowDown wraps the highlight to Item 0 and the native viewport moves to 0.",
-      keyDelivery,
-    ),
+    scrollList,
     "Popup list conformance › list boundaries",
     "scrolls the first item into view when wrapping past the last item",
     part === "Menu",
