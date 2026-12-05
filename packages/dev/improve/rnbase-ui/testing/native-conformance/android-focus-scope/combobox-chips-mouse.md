@@ -28,6 +28,21 @@ All runs use Utils archive `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484
 
 Installed Fabric transport, physical mouse delivery, iOS pointer delivery and the browser's `mousedown` event remain outside the mounted JVM and ReactFabric exchange.
 
+## Chip focus after a primary mouse click
+
+The four pinned Chip cases ran on Android API 35 with React Native pointer dispatch enabled and disabled. The Activity delivered a primary mouse down, a held move and a release at the measured center of the chip. Each case checked the same mounted host identities before and after the click. [Mounted fixture](../combobox-chips-mouse-window.native.test.tsx) · [Case titles](../combobox-chips-mouse-cases.cjs)
+
+| ComboboxChip original                         | Window result                                                                                                                                                                                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 588, enabled chip with input before the chips | The editor started unfocused. Pointer dispatch moved focus to the editor during the hold. With pointer dispatch disabled, the responder moved focus on release.                                                                         |
+| 92, disabled with an input                    | Android delivered the hit to the Chips parent at the disabled chip's center. The input stayed unfocused throughout the gesture.                                                                                                         |
+| 110, disabled without an input                | The press hit the Chips parent. The disabled chip stayed unfocused.                                                                                                                                                                     |
+| 198, read-only with the input inside Chips    | The original retained the same focused read-only editor. A second arrangement started on a separate editor and transferred native focus to the read-only editor with the shipped `focusReadOnlyInput` command. It remained noneditable. |
+
+At `854581e8`, the React archive had SHA-256 `642098dd8ad7ec337490986bd84d9b4d15e120a6688639a0c1884dcdd5969788` and Utils had SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Removing only the input focus call in the packed `handleInputPress.native.js` made line 588 and the read-only transfer control fail in both pointer configurations. The disabled cases and the already-focused read-only arrangement still passed. The 17 mounted cases and 54 ordinary checks passed on the matched pair. The measurements cover Android Window dispatch and ReactFabric replay. Installed Fabric and physical mouse delivery remain unmeasured.
+
+Set `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS=false` to run the five chip focus cases with responder delivery. Set `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER` to select case IDs.
+
 ## Reproduce
 
 Use the [Android dependency paths](README.md) and [packed resolver](../README.md#native-useclick-phases). Give Jest and Gradle the same fresh exchange directory and matching React archive.

@@ -34,6 +34,10 @@ jest.mock("react-native", () => {
       }),
     inputTag: "number",
     toastViewports: "Array",
+    ...(process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE && {
+      textInputMode: "String",
+      readOnlyText: "String",
+    }),
     ...(process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",

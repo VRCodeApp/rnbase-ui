@@ -1,0 +1,47 @@
+const pointerEvents = process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS !== "false";
+const filter = new RegExp(process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER ?? ".");
+const pointerCases = [
+  { id: "chips-96", target: "chips", veto: true },
+  { id: "chips-134", target: "chip", veto: true },
+  { id: "chip-cancel", target: "chip", veto: true, cancel: true },
+  { id: "chips-allow", target: "chips" },
+  { id: "chip-allow", target: "chip" },
+  { id: "input-allow", target: "input" },
+  { id: "chip-remove", target: "remove" },
+];
+const chipCases = [
+  {
+    id: "chip-588",
+    mode: "enabled",
+    title:
+      "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",
+  },
+  {
+    id: "chip-92",
+    mode: "disabled",
+    title: "<Combobox.Chip /> › prop: disabled › should prevent mouse interactions when disabled",
+  },
+  {
+    id: "chip-110",
+    mode: "disabled-no-input",
+    title: "<Combobox.Chip /> › prop: disabled › should prevent focus when disabled",
+  },
+  {
+    id: "chip-198",
+    mode: "read-only",
+    title:
+      "<Combobox.Chip /> › prop: readOnly › moves focus to the input when a chip is pressed while readOnly",
+  },
+  {
+    id: "chip-readonly-transfer",
+    mode: "read-only",
+    outside: true,
+    title: "transfers focus from an outside editor to the read-only chip editor",
+  },
+];
+const cases = [
+  ...(pointerEvents ? pointerCases.map((entry) => ({ ...entry, title: entry.id })) : []),
+  ...chipCases.map((entry) => ({ ...entry, target: "chip" })),
+].filter(({ id }) => filter.test(id));
+
+module.exports = { pointerEvents, cases };

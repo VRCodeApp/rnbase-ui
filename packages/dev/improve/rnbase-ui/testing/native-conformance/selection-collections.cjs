@@ -4096,12 +4096,6 @@ behaviorResiduals.push(
       "The renderer dispatches a native Shift+Tab and checks cancellation and the resulting focus request. Physical key delivery and focus traversal still need device verification.",
   })),
 );
-behaviorResiduals.push({
-  file: "src/combobox/chip/ComboboxChip.test.tsx",
-  title: "<Combobox.Chip /> › interaction behavior › should focus input on mouse down when enabled",
-  remaining:
-    "A native press requests focus on the actual input ref in the renderer. Physical input focus after the press still needs device verification.",
-});
 behaviorResiduals.push(
   ...selectFilterListFocusCases.map((title) => ({
     file: `src/${selectFilterListPath}`,
@@ -4328,6 +4322,11 @@ behaviorResiduals.push({
   remaining:
     "Two distinct native commits with fresh empty arrays leave the positioner unmounted and the page enabled. With an explicitly retained positioner the same background contact also produces no blocking responder. HTML overflow styles and physical page movement in this closed configuration remain open.",
 });
+if (process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE) {
+  nativeContracts["combobox-chips-mouse-window.native.test.tsx"] = Object.fromEntries(
+    require("#combobox-chips-mouse-cases").cases.map(({ title }) => [title, 1]),
+  );
+}
 nativeContracts["combobox-touch-scroll-lock.native.test.tsx"][
   "leaves the enclosing ScrollView free when the closed controlled positioner is kept mounted"
 ] = 1;
