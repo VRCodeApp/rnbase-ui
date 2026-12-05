@@ -253,21 +253,27 @@ describe.each([
         await React.act(async () => jest.advanceTimersByTimeAsync(160));
         expect(content.current).toBeNull();
         expect(mounts).toEqual([]);
-        await React.act(showLaterHost);
+        await React.act(async () => {
+          showLaterHost();
+        });
         expectDestination(content.current!, "explicit");
         expect(destination.current!.destination.snapshot()).toHaveLength(1);
         expect(outer.current!.destination.snapshot()).toHaveLength(0);
       }
       if (target === "transient") {
         const fallbackContent = content.current!;
-        await React.act(showLaterHost);
+        await React.act(async () => {
+          showLaterHost();
+        });
         const laterDestination = destination.current!;
         const laterContent = content.current!;
         expectDestination(laterContent, "explicit");
         expect(fallbackContent.isConnected).toBe(false);
         expect(outer.current!.destination.snapshot()).toHaveLength(0);
 
-        await React.act(showLaterHost);
+        await React.act(async () => {
+          showLaterHost();
+        });
         expect(content.current).toBeNull();
         expect(laterContent.isConnected).toBe(false);
         expect(laterDestination.destination.snapshot()).toHaveLength(0);
