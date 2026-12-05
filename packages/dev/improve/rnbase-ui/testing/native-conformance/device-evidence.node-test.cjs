@@ -16,7 +16,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 22, knownRows: 29, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 25, knownRows: 32, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -24,6 +24,13 @@ void test("accounts for renderer partials and both unported Drawer declarations"
       [204, "native-selection-retained"],
       [2150, "native-selection-handle"],
     ],
+  );
+  assert.deepEqual(
+    rendererPartials
+      .filter(({ deviceFixture }) => deviceFixture.id.startsWith("ios-avatar-source-transition-"))
+      .map(({ line }) => line)
+      .sort((a, b) => a - b),
+    [204, 244, 797],
   );
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
