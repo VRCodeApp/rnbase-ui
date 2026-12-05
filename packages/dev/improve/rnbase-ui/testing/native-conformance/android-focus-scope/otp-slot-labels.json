@@ -1,0 +1,575 @@
+{
+  "base": "d89ea5eeddf0a1192bcf86322bab0b6b1ee6e28f",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "archivesSHA256": {
+    "base": {
+      "react": "059a89f7b903a8af0c49cc0268f80fff48baa90bb6e7478731829b7ad4432fab",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "react": "41d45209b3d7c81de24840ebe82676ccbd0c224ffc979cece63b7abc6d0f1201",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "changedPackedMembers": [
+    "package/dist/native/otp-field/input/OTPFieldInput.native.js",
+    "package/dist/otp-field/input/OTPFieldInput.native.tsx"
+  ],
+  "packedMemberSHA256": {
+    "base": "f6f027af3fea213682199ead2b8b88a9031a0446b19f9bfb3ce019fb1f8d5f86",
+    "candidate": "169931bb87f82892b45b802c8aaef4f8c0f9ea1520edec059bea333d0a2e4543"
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "frameworkFields": ["getContentDescription", "getLabeledBy"],
+    "reachabilityFetchFlags": ["REPORT_VIEW_IDS"]
+  },
+  "exactSourceMappings": [
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 852,
+      "title": "<OTPField.Input /> › applies the Field label to every slot",
+      "status": "dedicated-partial",
+      "nativeFile": "otp-input.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> applies the Field label to every slot",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "otp-label-window.native.test.tsx",
+        "receipt": "android-focus-scope/otp-slot-labels.json",
+        "scene": "field-label"
+      }
+    },
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 871,
+      "title": "<OTPField.Input /> › applies a native label to every slot",
+      "status": "browser-only",
+      "nativeFile": null,
+      "nativeResults": null,
+      "runMismatch": null,
+      "platformEvidence": null
+    },
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 893,
+      "title": "<OTPField.Input /> › keeps the shared label on the first slot even if an aria-label is provided",
+      "status": "dedicated-partial",
+      "nativeFile": "otp-slot-names.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> keeps the shared label on the first slot even if an aria-label is provided",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "otp-label-window.native.test.tsx",
+        "receipt": "android-focus-scope/otp-slot-labels.json",
+        "scene": "field-label"
+      }
+    },
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 915,
+      "title": "<OTPField.Input /> › warns when aria-label is provided on the first slot without an associated label",
+      "status": "generated-behavior",
+      "nativeFile": "behavior--otp-field--input--OTPFieldInput.native.test.jsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> warns when aria-label is provided on the first slot without an associated label",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": null
+    },
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 944,
+      "title": "<OTPField.Input /> › does not warn for a first-slot aria-label when a native label is associated",
+      "status": "browser-only",
+      "nativeFile": null,
+      "nativeResults": null,
+      "runMismatch": null,
+      "platformEvidence": null
+    },
+    {
+      "file": "src/otp-field/input/OTPFieldInput.test.tsx",
+      "line": 968,
+      "title": "<OTPField.Input /> › does not warn for a first-slot aria-label when Field.Label is associated",
+      "status": "generated-behavior",
+      "nativeFile": "behavior--otp-field--input--OTPFieldInput.native.test.jsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Input /> does not warn for a first-slot aria-label when Field.Label is associated",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": null
+    },
+    {
+      "file": "src/otp-field/root/OTPFieldRoot.test.tsx",
+      "line": 624,
+      "title": "<OTPField.Root /> › Field › associates Field.Label with the first slot",
+      "status": "dedicated-partial",
+      "nativeFile": "otp-input.native.test.tsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Root /> Field associates Field.Label with the first slot",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": {
+        "platform": "android-jvm-api-35",
+        "status": "passed",
+        "nativeFile": "otp-label-window.native.test.tsx",
+        "receipt": "android-focus-scope/otp-slot-labels.json",
+        "scene": "field-label"
+      }
+    },
+    {
+      "file": "src/otp-field/root/OTPFieldRoot.test.tsx",
+      "line": 695,
+      "title": "<OTPField.Root /> › accessibility › forwards root `aria-labelledby` to the group only",
+      "status": "generated-behavior",
+      "nativeFile": "behavior--otp-field--root--OTPFieldRoot.native.test.jsx",
+      "nativeResults": [
+        {
+          "fullName": "<OTPField.Root /> accessibility forwards root `aria-labelledby` to the group only",
+          "status": "passed"
+        }
+      ],
+      "runMismatch": null,
+      "platformEvidence": null
+    }
+  ],
+  "retainedIPhone": {
+    "file": "../../device/otp-slot-names/retained.json",
+    "sha256": "26092f0572901336d7d9b9e833e070dd93f93717dbe8784806fb7836f832c2b6",
+    "archivesSHA256": {
+      "utils": "5767dd91626874f135f96587dbc281306131311a87a313e388cc246a91f8cd07",
+      "react": "0de9be7fde05d195009102c3329c3a14a8cc6480b072c6eee777c5e785d2da2a"
+    },
+    "shared": {
+      "slots": [
+        "Verification code",
+        "Verification code",
+        "Verification code",
+        "Verification code",
+        "Verification code",
+        "Verification code"
+      ],
+      "rawReference": "",
+      "rawDirect": "Direct text"
+    }
+  },
+  "runs": {
+    "matched-baseline": {
+      "passed": 1,
+      "failed": 2,
+      "exitCodes": {
+        "renderer": 1,
+        "android": 0
+      },
+      "failedTitles": [
+        "reads six Field.Label associations and clears withdrawn names on the same Android editors",
+        "reads actual first-slot and per-slot Android ID destinations independently of the group"
+      ]
+    },
+    "verified": {
+      "passed": 3,
+      "failed": 0,
+      "exitCodes": {
+        "renderer": 0,
+        "android": 0
+      },
+      "failedTitles": []
+    },
+    "no-bridge": {
+      "passed": 3,
+      "failed": 0,
+      "exitCodes": {
+        "renderer": 0,
+        "android": 0
+      },
+      "failedTitles": []
+    },
+    "control-stale-name": {
+      "passed": 2,
+      "failed": 1,
+      "exitCodes": {
+        "renderer": 1,
+        "android": 0
+      },
+      "failedTitles": [
+        "reads six Field.Label associations and clears withdrawn names on the same Android editors"
+      ]
+    },
+    "control-competing-first": {
+      "passed": 2,
+      "failed": 1,
+      "exitCodes": {
+        "renderer": 1,
+        "android": 0
+      },
+      "failedTitles": [
+        "reads actual first-slot and per-slot Android ID destinations independently of the group"
+      ]
+    },
+    "control-lost-native-id": {
+      "passed": 2,
+      "failed": 1,
+      "exitCodes": {
+        "renderer": 1,
+        "android": 0
+      },
+      "failedTitles": [
+        "reads actual first-slot and per-slot Android ID destinations independently of the group"
+      ]
+    },
+    "control-same-text-peer": {
+      "passed": 2,
+      "failed": 1,
+      "exitCodes": {
+        "renderer": 1,
+        "android": 0
+      },
+      "failedTitles": [
+        "reads actual first-slot and per-slot Android ID destinations independently of the group"
+      ]
+    }
+  },
+  "cases": {
+    "field-label": {
+      "editors": [
+        {
+          "tag": 14,
+          "nodeId": "-4294967282"
+        },
+        {
+          "tag": 16,
+          "nodeId": "-4294967280"
+        },
+        {
+          "tag": 18,
+          "nodeId": "-4294967278"
+        },
+        {
+          "tag": 20,
+          "nodeId": "-4294967276"
+        },
+        {
+          "tag": 22,
+          "nodeId": "-4294967274"
+        },
+        {
+          "tag": 24,
+          "nodeId": "-4294967272"
+        }
+      ],
+      "frames": {
+        "shared": {
+          "directDescriptions": ["Verification code", null, null, null, null, null],
+          "labelNodeIDs": [
+            "-4294967285",
+            "-4294967285",
+            "-4294967285",
+            "-4294967285",
+            "-4294967285",
+            "-4294967285"
+          ],
+          "labelTexts": [
+            "Verification code",
+            "Verification code",
+            "Verification code",
+            "Verification code",
+            "Verification code",
+            "Verification code"
+          ]
+        },
+        "duplicates": {
+          "directDescriptions": [
+            "Verification code",
+            "Extra digit",
+            "Extra digit",
+            null,
+            null,
+            null
+          ],
+          "labelNodeIDs": ["-4294967285", null, null, "-4294967285", "-4294967285", "-4294967285"],
+          "labelTexts": [
+            "Verification code",
+            null,
+            null,
+            "Verification code",
+            "Verification code",
+            "Verification code"
+          ]
+        },
+        "renamed": {
+          "directDescriptions": ["Recovery code", "Extra digit", "Extra digit", null, null, null],
+          "labelNodeIDs": ["-4294967285", null, null, "-4294967285", "-4294967285", "-4294967285"],
+          "labelTexts": [
+            "Recovery code",
+            null,
+            null,
+            "Recovery code",
+            "Recovery code",
+            "Recovery code"
+          ]
+        },
+        "replaced": {
+          "directDescriptions": ["New code", "Extra digit", "Extra digit", null, null, null],
+          "labelNodeIDs": ["-4294967270", null, null, "-4294967270", "-4294967270", "-4294967270"],
+          "labelTexts": ["New code", null, null, "New code", "New code", "New code"]
+        },
+        "removed": {
+          "directDescriptions": ["", "", "", "", "", ""],
+          "labelNodeIDs": [null, null, null, null, null, null],
+          "labelTexts": [null, null, null, null, null, null]
+        },
+        "restored": {
+          "directDescriptions": ["Native first digit", null, null, null, null, null],
+          "labelNodeIDs": [
+            "-4294967269",
+            "-4294967269",
+            "-4294967269",
+            "-4294967269",
+            "-4294967269",
+            "-4294967269"
+          ],
+          "labelTexts": [
+            "Sign-in code",
+            "Sign-in code",
+            "Sign-in code",
+            "Sign-in code",
+            "Sign-in code",
+            "Sign-in code"
+          ]
+        },
+        "native-label-removed": {
+          "directDescriptions": ["", "", "", "", "", ""],
+          "labelNodeIDs": [null, null, null, null, null, null],
+          "labelTexts": [null, null, null, null, null, null]
+        }
+      },
+      "olderBridgeEditorNodeIDs": [
+        "-4294967282",
+        "-4294967281",
+        "-4294967280",
+        "-4294967279",
+        "-4294967278",
+        "-4294967277"
+      ]
+    },
+    "explicit-labels": {
+      "editors": [
+        {
+          "tag": 70,
+          "nodeId": "-4294967253"
+        },
+        {
+          "tag": 72,
+          "nodeId": "-4294967251"
+        },
+        {
+          "tag": 74,
+          "nodeId": "-4294967249"
+        },
+        {
+          "tag": 76,
+          "nodeId": "-4294967247"
+        },
+        {
+          "tag": 78,
+          "nodeId": "-4294967245"
+        },
+        {
+          "tag": 80,
+          "nodeId": "-4294967243"
+        }
+      ],
+      "frames": {
+        "group-only": {
+          "directDescriptions": ["", "", "", "", "", ""],
+          "labelNodeIDs": [null, null, null, null, null, null],
+          "labelTexts": [null, null, null, null, null, null]
+        },
+        "explicit": {
+          "directDescriptions": [null, "Direct second", null, "", "", null],
+          "labelNodeIDs": ["-4294967257", null, "-4294967256", null, null, "-4294967259"],
+          "labelTexts": ["Same name", null, "Third digit", null, null, "Same name"]
+        },
+        "absent": {
+          "directDescriptions": [null, "Direct second", null, "", "", null],
+          "labelNodeIDs": [null, null, "-4294967256", null, null, "-4294967259"],
+          "labelTexts": [null, null, "Third digit", null, null, "Same name"]
+        },
+        "retargeted": {
+          "directDescriptions": [null, "Direct second", null, "", "", null],
+          "labelNodeIDs": ["-4294967241", null, "-4294967256", null, null, "-4294967259"],
+          "labelTexts": ["Same name", null, "Third digit", null, null, "Same name"]
+        },
+        "overrides": {
+          "directDescriptions": [null, "Direct second", null, null, null, null],
+          "labelNodeIDs": [
+            "-4294967241",
+            null,
+            "-4294967256",
+            "-4294967240",
+            "-4294967240",
+            "-4294967259"
+          ],
+          "labelTexts": ["Same name", null, "Third digit", "Field name", "Field name", "Same name"]
+        },
+        "native-first-override": {
+          "directDescriptions": [null, "Direct second", null, null, null, null],
+          "labelNodeIDs": [
+            "-4294967241",
+            null,
+            "-4294967256",
+            "-4294967240",
+            "-4294967240",
+            "-4294967259"
+          ],
+          "labelTexts": ["Same name", null, "Third digit", "Field name", "Field name", "Same name"]
+        }
+      },
+      "olderBridgeEditorNodeIDs": [
+        "-4294967259",
+        "-4294967258",
+        "-4294967257",
+        "-4294967256",
+        "-4294967255",
+        "-4294967254"
+      ]
+    },
+    "raw-text": {
+      "editors": [
+        {
+          "tag": 112,
+          "nodeId": "-4294967228"
+        },
+        {
+          "tag": 114,
+          "nodeId": "-4294967226"
+        },
+        {
+          "tag": 116,
+          "nodeId": "-4294967224"
+        },
+        {
+          "tag": 118,
+          "nodeId": "-4294967222"
+        },
+        {
+          "tag": 120,
+          "nodeId": "-4294967220"
+        },
+        {
+          "tag": 122,
+          "nodeId": "-4294967218"
+        }
+      ],
+      "frames": {
+        "matching-text": {
+          "directDescriptions": ["", "", "", "", "", ""],
+          "labelNodeIDs": [null, null, null, null, null, null],
+          "labelTexts": [null, null, null, null, null, null]
+        }
+      },
+      "olderBridgeEditorNodeIDs": [
+        "-4294967240",
+        "-4294967239",
+        "-4294967238",
+        "-4294967237",
+        "-4294967236",
+        "-4294967235"
+      ]
+    }
+  },
+  "mutations": [
+    {
+      "stage": "stale-name",
+      "member": "node_modules/@rnbase-ui/react/dist/native/otp-field/input/OTPFieldInput.native.js",
+      "old": "accessibilityLabel: elementProps.accessibilityLabel ?? inheritedFieldLabel ?? '',",
+      "new": "accessibilityLabel: elementProps.accessibilityLabel ?? inheritedFieldLabel,",
+      "sha256": "d91f0e4df8e65c32306e0a9eb4e3ec4bf34814084b12765bafd08b14984aaa4f"
+    },
+    {
+      "stage": "competing-first",
+      "member": "node_modules/@rnbase-ui/react/dist/native/otp-field/input/OTPFieldInput.native.js",
+      "old": "const inheritedFieldLabel = (index === 0 && !hasExplicitAndroidLabelId) || usesFieldLabel",
+      "new": "const inheritedFieldLabel = index === 0 || usesFieldLabel",
+      "sha256": "0fe52516feb3682991326740d845644b5841b2592ecdf7a7cfc927a5afe5f915"
+    },
+    {
+      "stage": "lost-native-id",
+      "member": "node_modules/@rnbase-ui/react/dist/native/otp-field/input/OTPFieldInput.native.js",
+      "old": "const inheritedLabel = externalAriaLabelledBy ?? (nativeLabelledBy == null ? inputAriaLabelledBy : undefined);",
+      "new": "const inheritedLabel = externalAriaLabelledBy ?? inputAriaLabelledBy;",
+      "sha256": "cafe352bd4ee33a1cefe6aaa27c55e5be8067e44c9abd8da8f1cf4cc5f8035b9"
+    },
+    {
+      "stage": "same-text-peer",
+      "member": "node_modules/@rnbase-ui/react/dist/native/otp-field/input/OTPFieldInput.native.js",
+      "old": "const inheritedLabel = externalAriaLabelledBy ?? (nativeLabelledBy == null ? inputAriaLabelledBy : undefined);",
+      "new": "const inheritedLabel = externalAriaLabelledBy === 'named-first' ? 'same-text' : (externalAriaLabelledBy ?? (nativeLabelledBy == null ? inputAriaLabelledBy : undefined));",
+      "sha256": "e7899f171401fd4a881d872f94c6310fc11b19c6441ac0c78055ddcdeb2ca117"
+    }
+  ],
+  "discriminatingObservations": {
+    "sharedLabelRemoved": {
+      "baselineDescriptions": ["New code", "Extra digit", "Extra digit", "", "", ""],
+      "candidateDescriptions": ["", "", "", "", "", ""]
+    },
+    "nativeNameRemoved": {
+      "baseline": "Native first digit",
+      "candidate": ""
+    },
+    "explicitFirstDescription": {
+      "baseline": "Field name",
+      "candidate": ""
+    },
+    "explicitThirdDestination": {
+      "baseline": {
+        "testID": "field-label",
+        "nodeId": "-4294967240",
+        "text": "Field name",
+        "description": null
+      },
+      "candidate": {
+        "testID": "third-target",
+        "nodeId": "-4294967256",
+        "text": "Third digit",
+        "description": null
+      }
+    },
+    "sameTextDifferentNode": {
+      "intended": {
+        "testID": "first-target",
+        "nodeId": "-4294967257",
+        "text": "Same name",
+        "description": null
+      },
+      "foreign": {
+        "testID": "same-text",
+        "nodeId": "-4294967259",
+        "text": "Same name",
+        "description": null
+      }
+    }
+  }
+}

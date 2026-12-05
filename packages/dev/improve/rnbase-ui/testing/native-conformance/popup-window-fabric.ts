@@ -17,6 +17,7 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const scope = "RnbaseHardwareKeyScope";
+  const hasScope = process.env.RNBASE_OTP_LABEL_NO_BRIDGE !== "1";
   const props = {
     ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1" && {
@@ -119,12 +120,12 @@ jest.mock("react-native", () => {
         return {
           ...native.UIManager,
           hasViewManagerConfig: (name: string) =>
-            name === scope ||
+            (hasScope && name === scope) ||
             (toolbarExchange && name === toolbar) ||
             (hasRadioGroup && name === radioGroup) ||
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
-            name === scope
+            hasScope && name === scope
               ? { NativeProps: props }
               : toolbarExchange && name === toolbar
                 ? { NativeProps: { toolbarFocus: "Map" } }
@@ -132,7 +133,7 @@ jest.mock("react-native", () => {
         };
       if (key === "requireNativeComponent")
         return (name: string) =>
-          name === scope
+          hasScope && name === scope
             ? Scope
             : name === toolbar && Toolbar
               ? Toolbar

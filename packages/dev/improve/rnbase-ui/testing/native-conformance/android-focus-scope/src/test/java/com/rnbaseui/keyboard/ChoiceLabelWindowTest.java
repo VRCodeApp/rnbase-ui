@@ -58,14 +58,23 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi")
 public class ChoiceLabelWindowTest {
   @Test public void readsMountedChoiceLabelNodes() throws Exception {
-    replay("rnbase.choiceLabelExchange", "choice-label-cases.json", false);
+    replay("rnbase.choiceLabelExchange", "choice-label-cases.json", (projection, root) -> projection.read());
   }
 
   @Test public void readsMountedModalAccessibilityTraversal() throws Exception {
-    replay("rnbase.modalInsideExchange", "modal-inside-cases.json", true);
+    replay("rnbase.modalInsideExchange", "modal-inside-cases.json", Projection::readTraversal);
   }
 
-  private static void replay(String property, String casesFile, boolean traversal) throws Exception {
+  @Test public void readsMountedOtpSlotLabelNodes() throws Exception {
+    replay("rnbase.otpLabelExchange", "otp-label-cases.json", Projection::readOtpLabels);
+  }
+
+  @FunctionalInterface
+  private interface ReadFrame {
+    JSONObject read(Projection projection, View root) throws Exception;
+  }
+
+  private static void replay(String property, String casesFile, ReadFrame reader) throws Exception {
     String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
@@ -107,7 +116,7 @@ public class ChoiceLabelWindowTest {
           Object attachInfo = ReflectionHelpers.getField(window, "mAttachInfo");
           ReflectionHelpers.setField(attachInfo, "mWindowVisibility", View.VISIBLE);
           layout(root, 0);
-          output.put(frame.getString("name"), traversal ? projection.readTraversal(root) : projection.read());
+          output.put(frame.getString("name"), reader.read(projection, root));
         }
       }
       Path result = directory.resolve(id + "-nodes.json");
@@ -338,6 +347,13 @@ public class ChoiceLabelWindowTest {
             .put("importance", view.getImportantForAccessibility()).put("ancestors", ancestors));
       }
       return new JSONObject().put("traversal", tree).put("inspection", inspection).put("views", views);
+    }
+
+    JSONObject readOtpLabels(View root) throws Exception {
+      int reportIds = ReflectionHelpers.getStaticField(AccessibilityNodeInfo.class,
+          "FLAG_SERVICE_REQUESTS_REPORT_VIEW_IDS");
+      var traversal = nativeTree(root, reportIds, new HashSet<>());
+      return new JSONObject().put("views", read()).put("traversal", traversal);
     }
   }
 }

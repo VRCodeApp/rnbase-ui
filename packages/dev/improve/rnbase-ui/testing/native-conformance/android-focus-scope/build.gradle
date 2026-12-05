@@ -320,6 +320,11 @@ test {
         systemProperty 'robolectric.useRealAni', 'true'
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('otpLabelExchange').isPresent()) {
+        systemProperty 'rnbase.otpLabelExchange', file(providers.gradleProperty('otpLabelExchange').get()).absolutePath
+        systemProperty 'robolectric.useRealAni', 'true'
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('modalInsideExchange').isPresent()) {
         systemProperty 'rnbase.modalInsideExchange', file(providers.gradleProperty('modalInsideExchange').get()).absolutePath
         systemProperty 'robolectric.useRealAni', 'true'

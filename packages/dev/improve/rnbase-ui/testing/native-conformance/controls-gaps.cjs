@@ -10,7 +10,6 @@ function gaps(file, titles, reason, status = "browser-only") {
   return matches.map((title) => ({ file: `src/${file}`, title, status, reason }));
 }
 
-const nativeLabel = "Requires an HTML label's for/implicit association with a browser input.";
 const hiddenInput = "Requires the browser-only hidden HTML input and its native DOM events.";
 const pointerLock = "Requires the browser Pointer Lock API and a software cursor coupled to it.";
 const unported = "unported-behavior";
@@ -118,8 +117,13 @@ const behaviorGaps = [
   ),
   ...gaps(
     "otp-field/input/OTPFieldInput.test.tsx",
-    /applies a native label to every slot|when a native label is associated/,
-    nativeLabel,
+    /applies a native label to every slot$/,
+    "The original associates a raw HTML label through for. The packed Android replay verifies six active Field.Label relationships by exact node identity and verifies that an unrelated stock Text node does not create an implicit association. See android-focus-scope/otp-slot-labels.md.",
+  ),
+  ...gaps(
+    "otp-field/input/OTPFieldInput.test.tsx",
+    /does not warn for a first-slot aria-label when a native label is associated$/,
+    "The original suppresses the warning through the browser's HTML label association. The native replay verifies warning suppression when Field.Label is registered and one warning when that label is removed while the first-slot aria-label remains. See android-focus-scope/otp-slot-labels.md.",
   ),
   ...gaps(
     "slider/root/SliderRoot.test.tsx",

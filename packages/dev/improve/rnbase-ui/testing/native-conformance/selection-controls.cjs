@@ -1995,6 +1995,13 @@ const nativeContracts = {
   "otp-slot-names.native.test.tsx": {
     "<OTPField.Input /> › preserves explicit slot references and group-only references": 1,
   },
+  ...(process.env.RNBASE_OTP_LABEL_EXCHANGE && {
+    "otp-label-window.native.test.tsx": {
+      "reads six Field.Label associations and clears withdrawn names on the same Android editors": 1,
+      "reads actual first-slot and per-slot Android ID destinations independently of the group": 1,
+      "keeps stock Android text separate from an HTML label-for association": 1,
+    },
+  }),
   "radio-group-field.native.test.tsx": {
     "<RadioGroup /> › requests focus and commits selection for a delivered arrow": 1,
     "<RadioGroup /> › prop: onValueChange › keeps selection and Field state unchanged when a delivered arrow change is canceled": 1,
@@ -2009,6 +2016,16 @@ const nativeContracts = {
     "<RadioGroup /> › Form › keeps required radio validation with the explicit owner": 1,
   },
 };
+
+function otpLabelEvidence(scene) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "otp-label-window.native.test.tsx",
+    receipt: "android-focus-scope/otp-slot-labels.json",
+    scene,
+  };
+}
 
 const behaviorResiduals = [
   {
@@ -2264,16 +2281,19 @@ const behaviorResiduals = [
     ],
     [
       "applies the Field label to every slot",
-      "Checks every slot's native label IDs and the group description split. Assistive technology announcements remain a device check.",
+      "Six distinct stock Android editors each resolve the exact registered Field.Label node. Its text updates and its node can be replaced under the same native ID. The slot tooltip fields are empty. The literal aria-labelledby and aria-describedby attributes and installed assistive speech remain separate.",
+      "field-label",
     ],
     [
       "keeps the shared label on the first slot even if an aria-label is provided",
-      "Field.Label supplies the shared name to stock iOS TextInputs. Slot one keeps it, slot two keeps its override, and both follow their respective owners across rerenders. The HTML label/for association, VoiceOver speech and other native delivery remain outside this replay.",
+      "Stock Android still resolves Field.Label for slot one when a competing aria-label is passed, and slot two exposes its direct name. Mounted iOS TextInputs independently expose the shared and direct names. HTML label for and installed assistive speech remain separate.",
+      "field-label",
     ],
-  ].map(([title, remaining]) => ({
+  ].map(([title, remaining, scene]) => ({
     file: "src/otp-field/input/OTPFieldInput.test.tsx",
     title: "<OTPField.Input /> › " + title,
     remaining,
+    ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
   })),
   ...[
     [
@@ -2288,7 +2308,8 @@ const behaviorResiduals = [
   ...[
     [
       "Field › associates Field.Label with the first slot",
-      "Checks native label IDs, accessible name, and the first-slot focus command. HTML for and physical focus delivery remain platform assertions.",
+      "The first stock Android editor points to the exact Field.Label node. The ordinary renderer also checks the first-slot label focus command. The HTML for attribute and installed focus delivery remain separate.",
+      "field-label",
     ],
     [
       "prop: readOnly › tracks focus state when a readonly slot receives focus",
@@ -2342,10 +2363,11 @@ const behaviorResiduals = [
       "Form › prop: autoSubmit › keeps the completed value when the owning form has no requestSubmit method",
       "Checks completion with no registered native submit owner. The browser-specific missing requestSubmit method has no native equivalent.",
     ],
-  ].map(([title, remaining]) => ({
+  ].map(([title, remaining, scene]) => ({
     file: "src/otp-field/root/OTPFieldRoot.test.tsx",
     title: "<OTPField.Root /> › " + title,
     remaining,
+    ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
   })),
   ...[
     "should handle browser autofill",

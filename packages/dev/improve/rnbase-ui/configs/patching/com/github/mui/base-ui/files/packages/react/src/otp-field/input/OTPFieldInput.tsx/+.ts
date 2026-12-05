@@ -210,12 +210,20 @@ const iosMarkedText: IOSMarkedText | undefined =
     );
     prop("aria-label", "'aria-label': ariaLabel, accessibilityLabel: inheritedFieldLabel");
     replace(
+      "const inheritedLabel = externalAriaLabelledBy ?? inputAriaLabelledBy;",
+      `const nativeLabelledBy = Platform.OS === 'android' ? elementProps.accessibilityLabelledBy : undefined;
+  const inheritedLabel = externalAriaLabelledBy ?? (nativeLabelledBy == null ? inputAriaLabelledBy : undefined);`,
+    );
+    replace(
       "const ariaLabel = index === 0 ? undefined : slotAriaLabel;",
       `const ariaLabel = index === 0 ? undefined : slotAriaLabel;
   // iOS TextInput needs label text because it cannot resolve accessibilityLabelledBy.
   const usesFieldLabel = Platform.OS === 'ios' && inputAriaLabelledBy != null &&
     ariaLabel == null && externalAriaLabelledBy == null && elementProps.accessibilityLabelledBy == null;
-  const inheritedFieldLabel = index === 0 || usesFieldLabel ? fieldLabel : undefined;
+  const hasExplicitAndroidLabelId = Platform.OS === 'android' &&
+    (externalAriaLabelledBy != null || nativeLabelledBy != null);
+  const inheritedFieldLabel = (index === 0 && !hasExplicitAndroidLabelId) || usesFieldLabel
+    ? fieldLabel : undefined;
   const hasFieldLabel = fieldLabel != null || inputAriaLabelledBy != null;
   const readHasFieldLabel = useStableCallback(() => hasFieldLabel);`,
     );
@@ -236,7 +244,15 @@ const iosMarkedText: IOSMarkedText | undefined =
     );
     replace(
       "[inputProps, elementProps]",
-      "[inputProps, elementProps, readOnly && { inputMode: 'none' }]",
+      `[
+    inputProps,
+    elementProps,
+    // A null label leaves React Android's previous content description on the editor.
+    Platform.OS === 'android' && {
+      accessibilityLabel: elementProps.accessibilityLabel ?? inheritedFieldLabel ?? '',
+    },
+    readOnly && { inputMode: 'none' },
+  ]`,
     );
     replace(
       "return element;",

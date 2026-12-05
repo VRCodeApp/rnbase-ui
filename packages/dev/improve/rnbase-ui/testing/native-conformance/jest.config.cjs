@@ -161,6 +161,7 @@ module.exports = {
     ...(process.env.RNBASE_CHOICE_LABEL_EXCHANGE
       ? []
       : ["/choice-label-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_OTP_LABEL_EXCHANGE ? [] : ["/otp-label-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE
       ? []
       : ["/floating-focus-modal-android\\.native\\.test\\.tsx$"]),
