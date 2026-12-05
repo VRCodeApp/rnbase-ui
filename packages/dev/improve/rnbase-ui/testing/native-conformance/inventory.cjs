@@ -501,7 +501,7 @@ function classifyBehaviorDispositions(rows) {
     row.status = status;
     row.reason = reason;
   }
-  for (const { file, title, line, remaining } of behaviorResiduals) {
+  for (const { file, title, line, remaining, platformEvidence } of behaviorResiduals) {
     const matches = rows.filter(
       (row) =>
         row.file === file &&
@@ -521,6 +521,7 @@ function classifyBehaviorDispositions(rows) {
     const [row] = matches;
     row.status = row.status === "dedicated" ? "dedicated-partial" : "generated-partial";
     row.remaining = remaining;
+    if (platformEvidence) row.platformEvidence = platformEvidence;
   }
   if (errors.length) throw new Error(errors.join("\n"));
 }

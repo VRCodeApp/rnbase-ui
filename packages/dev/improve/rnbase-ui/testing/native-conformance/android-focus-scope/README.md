@@ -125,6 +125,8 @@ Run the command above with `--tests '*ToastShortcutTest'` and the combined Menu 
 
 The positive controls enter the viewport with F6 and return to the exact origin with F6 or Shift+Tab. The [renderer cases](../toast-scoped-keyboard.native.test.tsx) check the PortalHost registration, expansion state and command sent for a delivered shortcut. Physical delivery on a Fabric build containing this routing change and the original browser default focus behavior remain open.
 
+The [live Toast focus exchange](toast-focus-window.md) checks the pinned first-root and final-Action return paths, the complete reverse traversal, and Escape handoff in an index-keyed stack.
+
 ## Combobox with an external editor
 
 Run with `--tests '*ComboboxTabTest'` to check the stock React Android editor and popup controls under a shared host. The renderer verifies that `initialFocus={true}` in the modal case requests One and places One and Two within the Android trap. The JVM dispatches Tab twice and observes Two and then One. A nonmodal Combobox with `initialFocus={false}` registers its exact editor and popup tags. In the JVM, Tab enters that popup at One and Shift+Tab returns to the editor. With no binding, Android's default focus search chooses the outside control instead. The enabled binding still permits forward exit after the last popup control.

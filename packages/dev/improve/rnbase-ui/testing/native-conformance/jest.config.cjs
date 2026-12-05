@@ -8,6 +8,9 @@ module.exports = {
   rootDir: __dirname,
   testPathIgnorePatterns: [
     "/node_modules/",
+    ...(process.env.RNBASE_TOAST_FOCUS_EXCHANGE
+      ? []
+      : ["/toast-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE
       ? []
       : ["/otp-editor-window\\.native\\.test\\.tsx$"]),

@@ -31,6 +31,7 @@ const { behaviorGaps } = require("#overlay-gaps");
 const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 const navigationFocusObservations = require("#navigation-focus-observations");
+const toastFocusObservations = require("#toast-focus-observations");
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
 
@@ -2726,8 +2727,6 @@ behaviorResiduals.push({
 
 const toastFocusCoverage = {
   "toast/root/ToastRoot.test.tsx": {
-    "<Toast.Root /> › moves focus to the next toast when closing in an index-keyed list":
-      "Closing the focused native host requests focus on the current next host after its index key was reused. Browser F6, Escape delivery and CSS animation are outside this fixture.",
     "<Toast.Root /> › swipe behavior › prevents native touchmove only during an active touch swipe":
       "The renderer verifies responder slop, dominant-axis filtering, active ownership, and reset. An iOS ScrollView replay moved horizontally with the toast retained, then dismissed it on an upward swipe. The DOM touchmove.defaultPrevented assertion and Android scroll routing remain distinct.",
     "<Toast.Root /> › swipe behavior › does not start swiping from elements with the data-base-ui-swipe-ignore attribute":
@@ -2794,10 +2793,6 @@ const scopedToastCases = {
     "Android hardware F6 moves focus from a stock TextInput to the viewport within one registered PortalHost. The renderer checks the scoped key and resulting focus notification. Browser-global entry and the HTML button origin remain platform-specific.",
   "focuses first toast upon tab after viewport is focused":
     "Android hardware Tab moves real focus from the F6-focused viewport to the first eligible toast. The renderer verifies the first host tag and focus notification. Browser focus guards differ.",
-  "returns focus to previous element when pressing shift+Tab on first toast":
-    "Android hardware Shift+Tab returns from the first toast to the exact TextInput that had focus for F6 entry. The renderer checks the scoped chord and outside focus notification.",
-  "returns focus to previous element when pressing shift+Tab on last toast":
-    "The pinned input is seven forward Tabs. The renderer verifies six eligible hosts and models intermediate Tab delivery, the return command, and the outside focus notification. Actual traversal through every Close and Action remains unobserved.",
   "returns focus to previous element when F6 is pressed from inside the viewport":
     "The Android replay sends F6, Tab, and F6 and observes the stock TextInput regain focus. The renderer checks delivery from the toast and relinquishing viewport focus.",
   "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
@@ -2840,6 +2835,33 @@ nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "native Toast viewport keyboard scope › keeps eligibility in activation order and publishes the first committed toast host": 1,
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
+
+for (const {
+  file,
+  line,
+  title,
+  scene,
+  rendererFile,
+  remaining,
+} of toastFocusObservations.declarations) {
+  if (!toastFocusObservations.observations[scene]?.keyPhases.length) {
+    throw new Error(`Missing Android Toast focus observations for ${file}:${line}`);
+  }
+  dedicatedCases[file.slice(4)][rendererFile].push(title);
+  behaviorResiduals.push({
+    file,
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/toast-focus-observations.json",
+      scene,
+    },
+  });
+}
 
 behaviorResiduals.push({
   file: "src/toast/viewport/ToastViewport.test.tsx",

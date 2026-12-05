@@ -19,6 +19,7 @@ jest.mock("react-native", () => {
   const scope = "RnbaseHardwareKeyScope";
   const props = {
     inputTag: "number",
+    toastViewports: "Array",
     ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",
@@ -44,6 +45,7 @@ jest.mock("react-native", () => {
     directEventTypes: {
       topHardwareKey: { registrationName: "onHardwareKey" },
       topOtpComposition: { registrationName: "onOtpComposition" },
+      topToastScopeFocus: { registrationName: "onToastScopeFocus" },
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
@@ -109,6 +111,7 @@ const projectedProps = [
   "menuTabAnchor",
   "popoverFocusTag",
   "popupViewFocus",
+  "toastViewports",
   "popoverTabBindings",
   "retainedExitTabAnchor",
   "popupTabBindings",
@@ -135,6 +138,7 @@ const focusCommands = new Set([
   "focusMenuTarget",
   "focusPopoverTarget",
   "focusPopupView",
+  "applyToastShortcut",
 ]);
 
 export function projectPopupWindow(

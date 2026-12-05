@@ -1,0 +1,183 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/toast/viewport/ToastViewport.test.tsx": "0d86248c30fd7dc186bdc832f91e6b9dfbc2291f",
+      "src/toast/root/ToastRoot.test.tsx": "eac783106444f48b3d36ceffe8621234834532b1"
+    }
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "genericKeys": false
+  },
+  "archives": {
+    "source": "8c57c5495e548f0bb7a4efc59e1c1783e1ff87db",
+    "react": "dd5ffb07628d7f1f99496e6060010c4bcc559fbe305d56bceba7c852afab8d74",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "declarations": [
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 199,
+      "title": "<Toast.Viewport /> › returns focus to previous element when pressing shift+Tab on first toast",
+      "scene": "viewport-199",
+      "rendererFile": "toast-scoped-keyboard.native.test.tsx",
+      "remaining": "After add and F6, Android Tab focuses the first toast. Shift+Tab restores the exact Add button past a separate preceding control. Browser DOM focus guards and current installed Fabric and iOS delivery remain open."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 219,
+      "title": "<Toast.Viewport /> › returns focus to previous element when pressing shift+Tab on last toast",
+      "scene": "viewport-219",
+      "rendererFile": "toast-scoped-keyboard.native.test.tsx",
+      "remaining": "The pinned body sends seven forward Tabs. Android visits both roots and every Close and Action, then bypasses the following control to restore the exact Add button. A separate full reverse pass restores the same origin. Browser DOM focus guards and current installed Fabric and iOS delivery remain open."
+    },
+    {
+      "file": "src/toast/root/ToastRoot.test.tsx",
+      "line": 648,
+      "title": "<Toast.Root /> › moves focus to the next toast when closing in an index-keyed list",
+      "scene": "root-648",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "remaining": "After three adds reuse the index-keyed hosts, Android F6 and Tab focus root-0. Escape dismisses toast 3 once and focuses root-1 while the exiting root remains mounted. Native exit retention models the pinned CSS transition. Browser CSS and current installed Fabric and iOS delivery remain open."
+    }
+  ],
+  "keyPhaseColumns": ["key", "beforeDown", "afterDown", "afterUp", "afterCommands"],
+  "observations": {
+    "viewport-199": {
+      "hosts": {
+        "origin": 20,
+        "viewport": 8,
+        "root-0": 46
+      },
+      "keyPhases": [
+        ["Enter", 20, 20, 20, 20],
+        ["F6", 20, 20, 20, 8],
+        ["Tab", 8, 8, 8, 46],
+        ["Shift+Tab", 46, 46, 46, 20]
+      ]
+    },
+    "viewport-219": {
+      "hosts": {
+        "origin": 68,
+        "viewport": 56,
+        "root-0": 114,
+        "close-0": 106,
+        "action-0": 112,
+        "root-1": 94,
+        "close-1": 86,
+        "action-1": 92
+      },
+      "keyPhases": [
+        ["Enter", 68, 68, 68, 68],
+        ["Enter", 68, 68, 68, 68],
+        ["F6", 68, 68, 68, 56],
+        ["Tab", 56, 56, 56, 114],
+        ["Tab", 114, 106, 106, 106],
+        ["Tab", 106, 112, 112, 112],
+        ["Tab", 112, 94, 94, 94],
+        ["Tab", 94, 86, 86, 86],
+        ["Tab", 86, 92, 92, 92],
+        ["Tab", 92, 92, 92, 68]
+      ]
+    },
+    "root-648": {
+      "hosts": {
+        "origin": 238,
+        "viewport": 246,
+        "root-0": 266,
+        "root-1": 276
+      },
+      "keyPhases": [
+        ["Enter", 238, 238, 238, 238],
+        ["Enter", 238, 238, 238, 238],
+        ["Enter", 238, 238, 238, 238],
+        ["F6", 238, 238, 238, 246],
+        ["Tab", 246, 246, 246, 266],
+        ["Escape", 266, 266, 266, 276]
+      ],
+      "closed": [3],
+      "focusCommands": [
+        {
+          "tag": 278,
+          "name": "focusMenuTarget",
+          "args": [276]
+        }
+      ]
+    },
+    "reverse": {
+      "hosts": {
+        "origin": 136,
+        "viewport": 124,
+        "root-0": 182,
+        "close-0": 174,
+        "action-0": 180,
+        "root-1": 162,
+        "close-1": 154,
+        "action-1": 160
+      },
+      "keyPhases": [
+        ["Enter", 136, 136, 136, 136],
+        ["Enter", 136, 136, 136, 136],
+        ["F6", 136, 136, 136, 124],
+        ["Tab", 124, 124, 124, 182],
+        ["Tab", 182, 174, 174, 174],
+        ["Tab", 174, 180, 180, 180],
+        ["Tab", 180, 162, 162, 162],
+        ["Tab", 162, 154, 154, 154],
+        ["Tab", 154, 160, 160, 160],
+        ["Shift+Tab", 160, 154, 154, 154],
+        ["Shift+Tab", 154, 162, 162, 162],
+        ["Shift+Tab", 162, 180, 180, 180],
+        ["Shift+Tab", 180, 174, 174, 174],
+        ["Shift+Tab", 174, 182, 182, 182],
+        ["Shift+Tab", 182, 182, 182, 136]
+      ]
+    },
+    "veto": {
+      "hosts": {
+        "origin": 204,
+        "viewport": 192,
+        "root-0": 230
+      },
+      "keyPhases": [
+        ["Enter", 204, 204, 204, 204],
+        ["F6", 204, 204, 204, 192],
+        ["Tab", 192, 192, 192, 230],
+        ["Shift+Tab", 230, 230, 230, 230]
+      ],
+      "vetoes": [230]
+    }
+  },
+  "genericKeyReplay": {
+    "passedScenes": ["viewport-199", "viewport-219", "root-648", "reverse", "veto"],
+    "escape": ["Escape", 266, 266, 266, 276],
+    "closed": [3]
+  },
+  "controls": {
+    "keyColumns": ["key", "source", "settled", "settledHost"],
+    "delegateBoundaryTab": {
+      "react": "27c8eca311980f10df2cee0e3d3a7fcbe55b499a396edf04c84bb8aea14baec7",
+      "changed": "android/src/main/java/com/rnbaseui/keyboard/RnbaseToastKeyboard.java",
+      "assertion": "Delegate Tab from descendants to the ordinary window route.",
+      "failedScenes": {
+        "viewport-199": ["Shift+Tab", 46, 8, "viewport"],
+        "viewport-219": ["Tab", 92, 62, "after"],
+        "reverse": ["Shift+Tab", 182, 124, "viewport"],
+        "veto": ["Shift+Tab", 230, 192, "viewport"]
+      },
+      "passingScenes": ["root-648"]
+    },
+    "omitCloseFocus": {
+      "react": "abe7de3d8ece402bbf25a6ce812748961bf3c2bee099c5dcfb559f332f70b3e0",
+      "changed": "dist/native/toast/utils/ToastNativeParts.native.js",
+      "assertion": "Omit the focus request to the surviving toast.",
+      "failedScenes": {
+        "root-648": ["Escape", 266, 266, "root-0"]
+      },
+      "closed": [3],
+      "passingScenes": ["viewport-199", "viewport-219", "reverse", "veto"]
+    }
+  }
+}
