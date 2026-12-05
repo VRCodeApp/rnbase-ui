@@ -2035,10 +2035,18 @@ const behaviorResiduals = [
   })),
   {
     file: "src/form/Form.test.tsx",
+    line: 96,
     title:
       "<Form /> › keeps the registration-order focus fallback stable across disconnected trees",
     remaining:
-      "Two independently mounted native portal destinations register required checkboxes with the source Form. The first registered host receives the same focus request after toggling twice, and the second receives it once the first is valid. Android and iOS input focus and the browser ShadowRoot activeElement assertions remain open.",
+      "Two distinct Fabric PortalHosts mount required checkboxes for the source Form. In both mounted Android API 35 profiles, window focus reaches the first registered checkbox before and after two toggles, and reaches the other checkbox once the first is valid. Installed Fabric input delivery, iOS focus, and the original browser ShadowRoot activeElement assertions remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "invalid-submit-window.native.test.tsx",
+      receipt: "android-focus-scope/form-disconnected-registration.json",
+      scene: "form-96",
+    },
   },
   {
     file: "src/field/error/FieldError.test.tsx",

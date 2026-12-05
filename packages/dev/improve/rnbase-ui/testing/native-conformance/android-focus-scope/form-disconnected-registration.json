@@ -1,0 +1,573 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/form/Form.test.tsx",
+    "lines": [96, 149],
+    "assertionLines": [135, 141],
+    "title": "<Form /> \u203a keeps the registration-order focus fallback stable across disconnected trees"
+  },
+  "packageSource": "df5566ac8dc91b1a0f4d105ef3270132a008189f",
+  "scope": {
+    "renderer": "React Native 0.88.1 Fabric with substituted JNI boundary",
+    "platform": "Robolectric Android API 35 Activity with stock React Native View managers",
+    "fabricSurfaces": {
+      "source-form": 1,
+      "destination-a": 21,
+      "destination-b": 11
+    },
+    "pointerEvents": true,
+    "residuals": [
+      "installed Fabric input delivery",
+      "iOS focus",
+      "browser ShadowRoot activeElement and native HTML form semantics"
+    ]
+  },
+  "archivesSHA256": {
+    "react": "f77a301fee8d2ba4086baf175de777c831fbea713beeaef549d0b46d83d03c14",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "wrongOrderControlReact": "aa9bb7d58fe7899d1f0436c0ca64a52b3262b9b9f142b7a8b15e91c793d9b134"
+  },
+  "changedControlArchiveMembers": ["package/dist/native/form/useNativeFormSubmit.native.js"],
+  "profiles": {
+    "canonical-stock": {
+      "genericKeys": false,
+      "mutated": false,
+      "form96": "passed",
+      "form151": "passed",
+      "activityAssertionFailures": 0,
+      "jestTestsPassed": 8,
+      "jestTestsFailed": 0,
+      "portalTags": {
+        "destination-a": 178,
+        "destination-b": 172
+      },
+      "checkboxTags": {
+        "a": 190,
+        "b": 202
+      },
+      "checkedRefDocumentPositions": [1, 1],
+      "mountedChildren": ["destination-b", "destination-a", "surface"],
+      "checkpoints": [
+        {
+          "label": "initial",
+          "checked": [false, false],
+          "stockWindowFocusTag": 184,
+          "stockWindowFocus": "submit",
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [["action", -1, "submit"]],
+          "focusEvents": [["submit", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "first invalid submit",
+          "checked": [false, false],
+          "stockWindowFocusTag": 190,
+          "stockWindowFocus": "a",
+          "portalAncestorTags": [178],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 200,
+              "target": "a"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "a"]],
+          "focusEvents": [["a", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a checked once",
+          "checked": [true, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a unchecked again",
+          "checked": [false, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after toggling a twice",
+          "checked": [false, false],
+          "stockWindowFocusTag": 190,
+          "stockWindowFocus": "a",
+          "portalAncestorTags": [178],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 200,
+              "target": "a"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "a"]],
+          "focusEvents": [["a", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after checking a",
+          "checked": [true, false],
+          "stockWindowFocusTag": 202,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [172],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 212,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "valid submit after checking both",
+          "checked": [true, true],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [true],
+          "submissions": [
+            {
+              "a": true,
+              "b": true
+            }
+          ]
+        }
+      ]
+    },
+    "canonical-generic": {
+      "genericKeys": true,
+      "mutated": false,
+      "form96": "passed",
+      "form151": "passed",
+      "activityAssertionFailures": 0,
+      "jestTestsPassed": 2,
+      "jestTestsFailed": 0,
+      "portalTags": {
+        "destination-a": 12,
+        "destination-b": 6
+      },
+      "checkboxTags": {
+        "a": 24,
+        "b": 36
+      },
+      "checkedRefDocumentPositions": [1, 1],
+      "mountedChildren": ["destination-b", "destination-a", "surface"],
+      "checkpoints": [
+        {
+          "label": "initial",
+          "checked": [false, false],
+          "stockWindowFocusTag": 18,
+          "stockWindowFocus": "submit",
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [["action", -1, "submit"]],
+          "focusEvents": [["submit", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "first invalid submit",
+          "checked": [false, false],
+          "stockWindowFocusTag": 24,
+          "stockWindowFocus": "a",
+          "portalAncestorTags": [12],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 34,
+              "target": "a"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "a"]],
+          "focusEvents": [["a", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a checked once",
+          "checked": [true, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a unchecked again",
+          "checked": [false, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after toggling a twice",
+          "checked": [false, false],
+          "stockWindowFocusTag": 24,
+          "stockWindowFocus": "a",
+          "portalAncestorTags": [12],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 34,
+              "target": "a"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "a"]],
+          "focusEvents": [["a", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after checking a",
+          "checked": [true, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "valid submit after checking both",
+          "checked": [true, true],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [true],
+          "submissions": [
+            {
+              "a": true,
+              "b": true
+            }
+          ]
+        }
+      ]
+    },
+    "wrong-stock": {
+      "genericKeys": false,
+      "mutated": true,
+      "form96": "failed",
+      "form151": "passed",
+      "activityAssertionFailures": 0,
+      "jestTestsPassed": 1,
+      "jestTestsFailed": 1,
+      "portalTags": {
+        "destination-a": 12,
+        "destination-b": 6
+      },
+      "checkboxTags": {
+        "a": 24,
+        "b": 36
+      },
+      "checkedRefDocumentPositions": [1, 1],
+      "mountedChildren": ["destination-b", "destination-a", "surface"],
+      "checkpoints": [
+        {
+          "label": "initial",
+          "checked": [false, false],
+          "stockWindowFocusTag": 18,
+          "stockWindowFocus": "submit",
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [["action", -1, "submit"]],
+          "focusEvents": [["submit", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "first invalid submit",
+          "checked": [false, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a checked once",
+          "checked": [true, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a unchecked again",
+          "checked": [false, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after toggling a twice",
+          "checked": [false, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after checking a",
+          "checked": [true, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "valid submit after checking both",
+          "checked": [true, true],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [true],
+          "submissions": [
+            {
+              "a": true,
+              "b": true
+            }
+          ]
+        }
+      ]
+    },
+    "wrong-generic": {
+      "genericKeys": true,
+      "mutated": true,
+      "form96": "failed",
+      "form151": "passed",
+      "activityAssertionFailures": 0,
+      "jestTestsPassed": 1,
+      "jestTestsFailed": 1,
+      "portalTags": {
+        "destination-a": 12,
+        "destination-b": 6
+      },
+      "checkboxTags": {
+        "a": 24,
+        "b": 36
+      },
+      "checkedRefDocumentPositions": [1, 1],
+      "mountedChildren": ["destination-b", "destination-a", "surface"],
+      "checkpoints": [
+        {
+          "label": "initial",
+          "checked": [false, false],
+          "stockWindowFocusTag": 18,
+          "stockWindowFocus": "submit",
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [["action", -1, "submit"]],
+          "focusEvents": [["submit", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "first invalid submit",
+          "checked": [false, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a checked once",
+          "checked": [true, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "a unchecked again",
+          "checked": [false, false],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after toggling a twice",
+          "checked": [false, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "invalid submit after checking a",
+          "checked": [true, false],
+          "stockWindowFocusTag": 36,
+          "stockWindowFocus": "b",
+          "portalAncestorTags": [6],
+          "focusCommands": [
+            {
+              "command": "focusMenuTarget",
+              "tag": 46,
+              "target": "b"
+            }
+          ],
+          "focusTimeline": [["commands", -1, "b"]],
+          "focusEvents": [["b", "topFocus"]],
+          "rejectedCommands": [],
+          "submitterMatches": [],
+          "submissions": []
+        },
+        {
+          "label": "valid submit after checking both",
+          "checked": [true, true],
+          "stockWindowFocusTag": -1,
+          "stockWindowFocus": -1,
+          "portalAncestorTags": [],
+          "focusCommands": [],
+          "focusTimeline": [],
+          "focusEvents": [],
+          "rejectedCommands": [],
+          "submitterMatches": [true],
+          "submissions": [
+            {
+              "a": true,
+              "b": true
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

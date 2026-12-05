@@ -248,6 +248,7 @@ test {
     }
     if (providers.gradleProperty('invalidSubmitExchange').isPresent()) {
         systemProperty 'rnbase.invalidSubmitExchange', file(providers.gradleProperty('invalidSubmitExchange').get()).absolutePath
+        systemProperty 'rnbase.invalidSubmitGenericKeys', providers.gradleProperty('invalidSubmitGenericKeys').getOrElse('false')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('popupRetentionExchange').isPresent()) {

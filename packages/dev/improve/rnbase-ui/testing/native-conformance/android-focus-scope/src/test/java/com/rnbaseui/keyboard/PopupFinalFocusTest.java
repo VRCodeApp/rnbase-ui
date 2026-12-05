@@ -111,7 +111,8 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchInvalidSubmitInTheActivity() throws Exception {
-    runExchange("rnbase.invalidSubmitExchange", false, true);
+    boolean genericKeys = Boolean.getBoolean("rnbase.invalidSubmitGenericKeys");
+    runExchange("rnbase.invalidSubmitExchange", genericKeys, !genericKeys);
   }
 
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {

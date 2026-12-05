@@ -22,6 +22,12 @@ The pinned Form test reorders two required Checkbox fields from `a, b` to `b, a`
 
 The control changes only the packaged `useNativeFormSubmit.native.js` to take the first invalid control in registration order. The same reorder still preserves the tags and produces `b, a` in the mounted tree. This time the window focuses `a` on the first submit. The new case fails and the preceding six scenes still pass. The baseline required no runtime change. Installed Android Fabric delivery of this scene remains open. The earlier iOS probe did not move input focus to a generic checkbox or deliver its focus event.
 
+## Registration order across portal destinations
+
+Form 96 places required fields `a` and `b` in separate open browser shadow roots. The native replay uses two explicit public `PortalHost` destinations on independent Fabric surfaces. The source Form lives on a third surface. It registers `a` before adding `b`, and both public checkbox refs report a disconnected document position even while connected to their respective surfaces. The Activity mounts the projected destinations as separate branches in one window, with B's branch ahead of A's. The original shadow-root `activeElement` and browser form semantics remain browser assertions. [Pinned Form source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/form/Form.test.tsx#L96-L149)
+
+The packed `df5566ac` replay focuses the original `a` after Submit, focuses it again after toggling it twice, and focuses the original `b` after `a` becomes valid. Each measured focus transition reaches the stock View inside its own PortalHost, with no submit callback while either field is invalid. The final valid submit delivers `{ a: true, b: true }` through the original submitter. Both the stock React Native defaults and the opt-in generic-key profile pass. The wrong-order archive prefers the last registered eligible field when document order compares equal. It focuses `b` in both of the original `a` checkpoints, and the separate keyed Form 151 control still passes. Installed Fabric input delivery and iOS focus remain unmeasured. [Archives and window traces](form-disconnected-registration.json)
+
 ## Reproduce
 
 Stage the React and Utils archives using the [isolated package recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). From the repo root, run the renderer and Android commands together with a new `exchange` directory. Use the same React archive for both halves. The [API 35 setup](README.md) lists the SDK and dependency inputs.
@@ -41,3 +47,5 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 ```
 
 Set `RNBASE_INVALID_SUBMIT_WITHHOLD_FOCUS=1` for the renderer on a separate exchange directory to exercise the control. The fixture writes summaries with the original host tags, native pointer hits, focus transitions, Form callbacks and validity results.
+
+Set `RNBASE_INVALID_SUBMIT_FILTER='^form-(96|151)$'` to select just the two Form scenes. For the opt-in generic-key profile, also set `RNBASE_INVALID_SUBMIT_GENERIC_KEYS=1` on the renderer and pass `-PinvalidSubmitGenericKeys=true` to Gradle. Repeat against a separately repacked archive with the first-invalid comparator changed from `< 0` to `<= 0` in `dist/native/form/useNativeFormSubmit.native.js` to replay the wrong-order control.

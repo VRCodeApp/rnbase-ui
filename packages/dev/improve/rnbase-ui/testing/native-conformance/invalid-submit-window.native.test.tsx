@@ -10,7 +10,8 @@ import {
 
 jest.setTimeout(180_000);
 
-const fabric = createPopupWindowHarness({ viewFocus: false, imperativeEvents: false });
+const genericKeys = process.env.RNBASE_INVALID_SUBMIT_GENERIC_KEYS === "1";
+const fabric = createPopupWindowHarness({ viewFocus: genericKeys, imperativeEvents: genericKeys });
 const { View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Checkbox } =
@@ -19,8 +20,11 @@ const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui
 const { Fieldset } =
   require("@rnbase-ui/react/fieldset") as typeof import("@rnbase-ui/react/fieldset");
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { NumberField } =
   require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
+const { Popover } =
+  require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui/react/radio");
 const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
@@ -41,6 +45,10 @@ const cases = [
   ["radios-skip-disabled", "invalid submit skips a radio that remains disabled"],
   ["radios-valid", "valid submit preserves the selected value and leaves radio focus alone"],
   ["number-no-error", "the same NumberField submit without an error leaves editor focus alone"],
+  [
+    "form-96",
+    "<Form /> › keeps the registration-order focus fallback stable across disconnected trees",
+  ],
   [
     "form-151",
     "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
@@ -153,6 +161,7 @@ type AndroidFrame = {
   selection?: number[];
   visibleTags: number[];
   rejectedCommands: unknown[];
+  focusAncestors: number[];
   focusTimeline: [string, number, number][];
   childOrder?: number[];
   events: { tag: number; type: string; payload: object }[];
@@ -161,7 +170,10 @@ type AndroidFrame = {
 const exchange = process.env.RNBASE_INVALID_SUBMIT_EXCHANGE!;
 const withhold = process.env.RNBASE_INVALID_SUBMIT_WITHHOLD_FOCUS === "1";
 const surface = 1;
-const find = (id: string) => fabric.find(surface, id);
+const portalSurfaces = [21, 11] as const;
+const portalNames = ["destination-a", "destination-b"] as const;
+const filter = new RegExp(process.env.RNBASE_INVALID_SUBMIT_FILTER ?? "");
+const selectedCases = cases.filter(([id]) => filter.test(id));
 
 function write(name: string, value: unknown) {
   const path = join(exchange, name + ".json");
@@ -183,18 +195,31 @@ function text(node: PopupWindowNode | undefined): string {
   return node.props?.text ?? node.children.map(text).join("");
 }
 
-beforeAll(() => write("scenarios", { ids: cases.map(([id]) => id) }));
+beforeAll(() => write("scenarios", { ids: selectedCases.map(([id]) => id) }));
 afterEach(async () => {
-  await React.act(async () => fabric.renderer.stopSurface(surface));
+  await React.act(async () => {
+    fabric.renderer.stopSurface(surface);
+    for (const portal of portalSurfaces) {
+      if (fabric.find(portal, "destination-a") || fabric.find(portal, "destination-b")) {
+        fabric.renderer.stopSurface(portal);
+      }
+    }
+  });
   fabric.reset();
 });
 
-test.each(cases)("%s %s", async (id, title) => {
+test.each(selectedCases)("%s %s", async (id, title) => {
+  const disconnected = id === "form-96";
   const reorder = id === "form-151";
+  const find = (name: string) =>
+    fabric.find(surface, name) ??
+    (disconnected
+      ? portalSurfaces.map((portal) => fabric.find(portal, name)).find(Boolean)
+      : undefined);
   write(id + "-plan", {
     invalidSubmitReplay: true,
     tracePopupFocus: true,
-    reconcileChildOrder: reorder,
+    reconcileChildOrder: reorder || disconnected,
   });
   const calls = { submit: jest.fn(), values: jest.fn(), clicks: jest.fn() };
   const number = id.startsWith("number-");
@@ -202,25 +227,30 @@ test.each(cases)("%s %s", async (id, title) => {
   const expectedFocus = number ? "number" : id === "radios-skip-disabled" ? "b" : "a";
   const radioIDs = ["a", "b"];
   const trace: Awaited<ReturnType<typeof exchangePacket>>[] = [];
+  let portalTags: (number | undefined)[] = [];
+  let positions: number[] = [];
   let index = 0;
   let nodes = new Map<number, PopupWindowNode>();
-  await React.act(async () =>
-    fabric.renderer.render(
-      reorder ? <OrderedFields calls={calls} /> : <Fixture id={id} calls={calls} />,
-      surface,
-      null,
-      true,
-    ),
-  );
-  const original = Object.fromEntries(
-    (number ? ["number"] : radioIDs).map((name) => [name, find(name)?.tag]),
-  );
+  let original: Record<string, number | undefined> = {};
 
   async function exchangePacket(label: string, action?: string, target?: string) {
     const prefix = `${id}-${index++}`;
     const previous = nodes;
     nodes = new Map();
-    const tree = projectPopupWindow(find("surface")!, nodes, ["skipKeyboardTab"]);
+    const source = projectPopupWindow(find("surface")!, nodes, ["skipKeyboardTab"]);
+    const tree = disconnected
+      ? {
+          tag: 0x7fffff00,
+          name: "RCTView",
+          props: {},
+          // The Activity shares one window for focus. Keep the three Fabric trees separate,
+          // with B's physical destination ahead of A's registration in the mounted layout.
+          children: [
+            ...[...portalNames].reverse().map((id) => projectPopupWindow(find(id)!, nodes)),
+            source,
+          ],
+        }
+      : source;
     const commands = takePopupFocusCommands(fabric);
     const suppressed = withhold && label === "submit committed";
     const tag = (name: string) => find(name)?.tag;
@@ -233,8 +263,12 @@ test.each(cases)("%s %s", async (id, title) => {
         : commands,
       action,
       target: target && tag(target),
-      orderHost: tag("order"),
-      observeTags: tag("error") ? [tag("error")] : [],
+      orderHost: disconnected ? tree.tag : tag("order"),
+      observeTags: disconnected
+        ? [...portalTags, original.a, original.b]
+        : tag("error")
+          ? [tag("error")]
+          : [],
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
     await fabric.dispatchBatch(
@@ -248,6 +282,7 @@ test.each(cases)("%s %s", async (id, title) => {
       action,
       target,
       focus: name(frame.focus),
+      focusAncestors: frame.focusAncestors.map(name),
       beforeCommands: name(frame.beforeCommands),
       focusClass: frame.focusClass,
       touchMode: frame.touchMode,
@@ -289,10 +324,133 @@ test.each(cases)("%s %s", async (id, title) => {
   }
 
   try {
+    if (disconnected) {
+      const destinations = portalNames.map(() =>
+        React.createRef<React.ComponentRef<typeof PortalHost>>(),
+      );
+      const controls = radioIDs.map(() =>
+        React.createRef<React.ComponentRef<typeof Checkbox.Root>>(),
+      );
+      const submit = React.createRef<React.ComponentRef<typeof Button>>();
+      await React.act(async () => {
+        for (const index of [1, 0]) {
+          fabric.renderer.render(
+            <PortalHost ref={destinations[index]} testID={portalNames[index]} />,
+            portalSurfaces[index]!,
+            null,
+            true,
+          );
+        }
+      });
+      const fields = (count: number) => (
+        <View testID="surface">
+          <Form
+            onSubmit={(event) => {
+              const { submitter } = event.nativeEvent as Event & { submitter?: unknown };
+              calls.submit(submitter === submit.current);
+            }}
+            onFormSubmit={calls.values}
+          >
+            {radioIDs.slice(0, count).map((name, index) => (
+              <Popover.Root key={name} open>
+                <Popover.Portal container={destinations[index]}>
+                  <Field.Root name={name}>
+                    <Checkbox.Root ref={controls[index]} required testID={name} />
+                  </Field.Root>
+                </Popover.Portal>
+              </Popover.Root>
+            ))}
+            <Button ref={submit} type="submit" testID="submit">
+              Submit
+            </Button>
+          </Form>
+        </View>
+      );
+      await React.act(async () => fabric.renderer.render(fields(1), surface, null, true));
+      expect(controls[0]!.current).not.toBeNull();
+      expect(controls[1]!.current).toBeNull();
+      const firstTag = find("a")?.tag;
+      await React.act(async () => fabric.renderer.render(fields(2), surface, null, true));
+      expect(fabric.find(portalSurfaces[0], "a")?.tag).toBe(firstTag);
+      expect(fabric.find(portalSurfaces[1], "b")).toBeDefined();
+      expect(fabric.find(portalSurfaces[0], "b")).toBeUndefined();
+      expect(fabric.find(portalSurfaces[1], "a")).toBeUndefined();
+      expect(fabric.find(surface, "a")).toBeUndefined();
+      expect(fabric.find(surface, "b")).toBeUndefined();
+      const a = controls[0]!.current!;
+      const b = controls[1]!.current!;
+      expect([a.isConnected, b.isConnected]).toEqual([true, true]);
+      positions = [a.compareDocumentPosition(b), b.compareDocumentPosition(a)];
+      expect(positions.map((value) => value & Node.DOCUMENT_POSITION_DISCONNECTED)).toEqual([1, 1]);
+      portalTags = portalNames.map((id) => find(id)?.tag);
+    } else {
+      await React.act(async () =>
+        fabric.renderer.render(
+          reorder ? <OrderedFields calls={calls} /> : <Fixture id={id} calls={calls} />,
+          surface,
+          null,
+          true,
+        ),
+      );
+    }
+    original = Object.fromEntries(
+      (number ? ["number"] : radioIDs).map((name) => [name, find(name)?.tag]),
+    );
     const initial = await packet("initial", "focus-from-touch", "submit");
-    expect(initial.genericKeys).toBe(false);
+    expect(initial.genericKeys).toBe(genericKeys);
     expect(initial.focus).toBe("submit");
     expect(initial.error).toBe("");
+    if (disconnected) {
+      expect(initial.visible).toEqual([...portalNames, ...radioIDs]);
+      expect(initial.childOrder).toEqual(["destination-b", "destination-a", "surface"]);
+      await click("submit");
+      const first = await packet("first invalid submit");
+      await click("a");
+      const checked = await packet("a checked once");
+      await click("a");
+      const unchecked = await packet("a unchecked again");
+      await click("submit");
+      const repeat = await packet("invalid submit after toggling a twice");
+      await click("a");
+      await click("submit");
+      const next = await packet("invalid submit after checking a");
+      await click("b");
+      await click("submit");
+      const valid = await packet("valid submit after checking both");
+
+      expect(Object.fromEntries(radioIDs.map((name) => [name, find(name)?.tag]))).toEqual(original);
+      expect(portalNames.map((name) => find(name)?.tag)).toEqual(portalTags);
+      expect(checked.radios.map((radio) => radio.checked)).toEqual([true, false]);
+      expect(unchecked.radios.map((radio) => radio.checked)).toEqual([false, false]);
+      expect(next.radios.map((radio) => radio.checked)).toEqual([true, false]);
+      expect([first.focus, repeat.focus, next.focus]).toEqual(["a", "a", "b"]);
+      for (const [state, target, destination] of [
+        [first, "a", "destination-a"],
+        [repeat, "a", "destination-a"],
+        [next, "b", "destination-b"],
+      ] as const) {
+        expect(state.visible).toEqual([...portalNames, ...radioIDs]);
+        expect(
+          state.focusAncestors.filter(
+            (name) => name === "destination-a" || name === "destination-b",
+          ),
+        ).toEqual([destination]);
+        expect(state.focusAncestors).not.toContain("surface");
+        expect(state.focusClass).toBe("ReactViewGroup");
+        expect(state.beforeCommands).not.toBe(target);
+        expect(state.focusTimeline).toContainEqual(["commands", state.beforeCommands, target]);
+        expect(state.events).toContainEqual([target, "topFocus"]);
+        expect(state.rejectedCommands).toEqual([]);
+        expect(state.submitters).toEqual([]);
+        expect(state.submissions).toEqual([]);
+      }
+      expect(valid.radios.map((radio) => radio.checked)).toEqual([true, true]);
+      expect(valid.commands.filter((command) => command.command.startsWith("focus"))).toEqual([]);
+      expect(valid.submitters).toEqual([true]);
+      expect(valid.submissions).toEqual([{ a: true, b: true }]);
+      expect(calls.submit).toHaveBeenCalledTimes(1);
+      return;
+    }
     if (reorder) {
       expect(initial.childOrder).toEqual(["field-a", "field-b"]);
       expect(initial.radios.map((radio) => radio.checked)).toEqual([false, false]);
@@ -381,6 +539,12 @@ test.each(cases)("%s %s", async (id, title) => {
     }
   } finally {
     write(`${id}-${index}-send`, { action: "done" });
-    write(id + "-summary", { id, title, original, trace });
+    write(id + "-summary", {
+      id,
+      title,
+      original,
+      ...(disconnected && { portalTags, positions }),
+      trace,
+    });
   }
 });
