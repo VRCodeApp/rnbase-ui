@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { getContextMenuMouseTime, useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';",
+      "\nimport { getContextMenuMouseTime, useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, NativePopupViewFocusContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';\nimport { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';\nimport { isNativeMenuPrimaryPress } from '../utils/useNativeMenuOpenMethod.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -103,7 +103,33 @@ export default definePatch({
   const focusPopupOnPointerOpen = secondaryContextPress ||
     ((parent.type === undefined || parent.type === 'menubar') && openMethod === 'mouse');
   const focusMenuOnInitialOpen = !virtualFocus && parent.type === undefined &&
-    openMethod === null && initialFocusProp === undefined;`,
+    openMethod === null && initialFocusProp === undefined;
+  const destination = React.useContext(NativePortalDestinationContext);
+  const focusPopupView = React.useContext(NativePopupViewFocusContext);
+  React.useLayoutEffect(() => {
+    const opening = store.context.openEvent;
+    if (Platform.OS !== 'android' || !open || parent.type !== undefined || virtualFocus ||
+        initialFocusProp !== undefined || listElement || !activeTriggerElement ||
+        !destination || !focusPopupView || !opening || !isNativeMenuPrimaryPress(opening)) return;
+    // A held press can focus an item for drag selection. If the same press ends on
+    // its trigger, the ordinary click leaves focus on the popup instead.
+    return destination.watchPointerRelease(opening, (event) => {
+      const popup = store.context.popupRef.current;
+      const target = event.target as unknown as Node;
+      const owner = getNativeDismissalStore();
+      if (!popup || !store.select('open') || store.context.openEvent !== opening ||
+          store.select('activeTriggerElement') !== activeTriggerElement || store.select('listElement') ||
+          store.select('activeIndex') === null || (owner && owner !== store) ||
+          (target !== activeTriggerElement && !activeTriggerElement.contains?.(target))) return;
+      const focused = getNativeFocusTarget(focusScope?.current.focused) ?? TextInput.State.currentlyFocusedInput();
+      if (focused && focused !== activeTriggerElement && focused !== popup && !popup.contains?.(focused)) return;
+      if (focusPopupView(popup)) {
+        // The pending initial-item command also checks activeIndex before it runs.
+        store.setActiveIndex(null, REASONS.none);
+      }
+    });
+  }, [activeTriggerElement, destination, focusPopupView, focusScope, initialFocusProp,
+      listElement, open, parent.type, store, virtualFocus]);`,
     );
     replace(
       "initialFocusProp === undefined && listElement && parent.type !== 'menu'",

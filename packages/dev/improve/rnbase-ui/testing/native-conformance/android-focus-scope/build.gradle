@@ -270,6 +270,7 @@ test {
     if (providers.gradleProperty('menuFocusOwnershipExchange').isPresent()) {
         systemProperty 'rnbase.menuFocusOwnershipExchange', file(providers.gradleProperty('menuFocusOwnershipExchange').get()).absolutePath
         systemProperty 'rnbase.menuFocusOwnershipViewFocus', providers.gradleProperty('menuFocusOwnershipViewFocus').getOrElse('true')
+        systemProperty 'rnbase.menuFocusOwnershipPointerEvents', providers.gradleProperty('menuFocusOwnershipPointerEvents').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('popupPressFocusExchange').isPresent()) {

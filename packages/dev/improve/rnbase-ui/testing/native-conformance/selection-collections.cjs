@@ -1594,13 +1594,13 @@ const menuModalFocus = [
   "<Menu.Popup /> › does not move focus behind a modal dialog to $name when an item hides the menu trigger",
   "<Menu.Popup /> › keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
 ];
-const menuMountedFocusEvidence = (scene) => ({
+const menuMountedFocus = {
   platform: "android-jvm-api-35",
   status: "passed",
   nativeFile: "menu-focus-ownership-window.native.test.tsx",
   receipt: "android-focus-scope/menu-focus-ownership.md",
-  scene,
-});
+};
+const menuMountedFocusEvidence = (scene) => ({ ...menuMountedFocus, scene });
 const menuNestedDialogFocus = menuDialogWindowCases
   .filter(({ line }) => line !== 1506)
   .map(({ line, title, remaining }) => ({
@@ -2049,7 +2049,7 @@ const menuTabLimits = {
     "Both mounted modal rows deliver the native backward Tab from a focused item and verify focus returns to the active trigger after exactly one close. The retained APK still focused the open popup. Physical delivery and dismissal with the new bridge remain unverified.",
   kept: "The mounted detached menu opens with Enter and focuses the highlighted native item. The Menu bridge's first forward Tab moves to the next editor. The subsequent imperative close leaves the retained row unfocusable and the editor focused. The retained APK missed the first-Tab destination. Physical delivery and the original browser tabindex and data-open serialization remain residual.",
   "trigger-modal":
-    "Both stock Android Shift+Tab rows reach the preceding button and dismiss once. The renderer verifies native expanded state and dismissal after the accepted destination event. The initial Android pointer opening focuses the item instead of the popup, and the stock snapshot does not expose expanded state.",
+    "Both API 35 key profiles give the popup Window focus after a primary mouse click. The same trigger regains focus while its native accessibility node offers Collapse. Shift+Tab focuses Before and dismisses once in both modal variants. The earlier installed APK focused the item and its snapshot omitted expanded state. Browser DOM assertions and current installed Fabric delivery remain open.",
 };
 
 const menuHeldPointerFixture = "menu-held-pointer.native.test.tsx";
@@ -3519,6 +3519,15 @@ behaviorResiduals.push(
             remaining: menuTabLimits[id],
             ...((id === "ignored" || id === "canceled") && {
               platformEvidence: menuMountedFocusEvidence(id),
+            }),
+            ...(id === "trigger-modal" && {
+              platformEvidence: {
+                ...menuMountedFocus,
+                variants: [
+                  { scene: "trigger-modal", title: title.replace("%s", "true") },
+                  { scene: "trigger-nonmodal", title: title.replace("%s", "false") },
+                ],
+              },
             }),
           },
         ]

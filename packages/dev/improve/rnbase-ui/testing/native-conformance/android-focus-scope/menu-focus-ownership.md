@@ -18,6 +18,18 @@ The packed baseline eagerly requests the initial item during standalone default 
 
 The three exact source mappings retain their ordinary renderer fixtures and now identify the mounted Android evidence. The local `final/exact-title-mapping.json` compares each mapping against its passing ordinary result and the identical title in both mounted profiles. Installed Fabric input and mounting are outside this replay.
 
+## Backward Tab from the open standard trigger
+
+Both variants of [MenuTrigger line 41](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/trigger/MenuTrigger.test.tsx#L41-L79) mount an ordinary Before button followed by the public Menu with Toggle, a Portal, Positioner, Popup and Item. Both React Native key profiles send primary mouse down and up to Toggle at the same measured window point. The Java receipts identify the popup, trigger and Before by committed tag and View identity.
+
+On `8ff73df2`, the held opening scheduled item focus even after the press finished on Toggle. Item owned Window focus for both modal values. A native focus request already reached the same expanded Toggle, and stock Shift+Tab from Toggle already reached Before and closed the Menu once with `focus-out`. The repair pairs the accepted release with the popup's original mouse press. A release on the opening trigger focuses the popup and cancels its pending item focus. Drag releases, a caller's explicit initial focus and a canceled release keep their existing focus paths. The held-release veto control observes the same Item View before and after its canceled release. The adjacent accepted forward-Tab control enters Item using a real ArrowDown when the opening click focuses the popup.
+
+The mounted trigger commits `accessibilityState.expanded` in Fabric. The Java fixture also reads React Native's native state tag and the actual `AccessibilityNodeInfo` actions. On API 35 the focused, expanded Toggle offers Collapse and the closed node offers Expand. Both exact originals and the already-qualified MenuRoot 114 and 163 run in each key profile. The single-member negative restores the pinned base `MenuPopup.native.js`: both line 41 variants again settle on Item, while the seven earlier ownership cases and the release veto remain available.
+
+With Android pointer delivery disabled, the raw input is still a primary mouse press. React Native exposes TouchStart and TouchEnd and opens on release, without a PointerUp or pointer-backed click for the watcher. Both fallback controls settle on Item before the same trigger refocus and one Shift+Tab dismissal. This is a capability control on the current archives.
+
+The [earlier installed record](../device/menu-tab/observations.md) is from Android API 36 and combined checkout `72b32e6`. It observed Item after opening and an Android snapshot without an explicit expanded field. The API 35 Window replay measures current accessibility actions separately from snapshot serialization. It leaves browser `aria-expanded`, browser DOM focus and installed delivery with the current React package open.
+
 ## Archive identity
 
 | Package     | Baseline SHA-256                                                   | Repair SHA-256                                                     |
@@ -71,3 +83,5 @@ SELECT_PACKAGE_STAGE="$packed" SELECT_PEER_ROOT="$checkout/npm/@rnbase-ui" \
   --config "$fixture/jest.config.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
   --testPathPattern='menu-focus-ownership-window[.]native[.]test'
 ```
+
+For the responder-only comparison, filter with `RNBASE_MENU_FOCUS_OWNERSHIP_FILTER='^trigger-(modal|nonmodal)$'` and set `RNBASE_MENU_FOCUS_POINTER_EVENTS=false` in Jest and `-PmenuFocusOwnershipPointerEvents=false` in Gradle.

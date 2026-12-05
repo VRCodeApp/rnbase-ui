@@ -11,13 +11,15 @@ import {
 jest.setTimeout(180_000);
 
 const generic = process.env.RNBASE_MENU_FOCUS_STOCK_FLAGS === "false";
+const pointerEvents = process.env.RNBASE_MENU_FOCUS_POINTER_EVENTS !== "false";
 const viewFocus = generic && process.env.RNBASE_MENU_FOCUS_VIEW_FOCUS !== "false";
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: () => [24, 48, 144, 48],
   viewFocus,
   imperativeEvents: generic,
 });
-const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
+const { Pressable, Text, TextInput, View } =
+  require("react-native") as typeof import("react-native");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 type Change = NonNullable<React.ComponentProps<typeof Menu.Root>["onOpenChange"]>;
@@ -39,25 +41,39 @@ const rootCases = [
   ["forward", "moves focus to the next stock editor after an accepted Tab close"],
   ["modified", "leaves the popup focused when a modified Tab is outside the Menu key binding"],
 ] as const;
-type Scenario = (typeof popupCases | typeof rootCases)[number][0];
+const triggerCases = [
+  ["trigger-modal", true],
+  ["trigger-nonmodal", false],
+] as const;
+const triggerControl = "trigger-release-veto";
+type Scenario =
+  | (typeof popupCases | typeof rootCases | typeof triggerCases)[number][0]
+  | typeof triggerControl;
 const pattern = new RegExp(process.env.RNBASE_MENU_FOCUS_OWNERSHIP_FILTER ?? ".");
 const popupTrials = popupCases.filter(([id]) => pattern.test(id));
 const rootTrials = rootCases.filter(([id]) => pattern.test(id));
+const triggerTrials = triggerCases.filter(([id]) => pattern.test(id));
 
 function Parts({
   prefix = "",
   other = false,
   rename,
   hidden = false,
+  onPointerUp,
 }: {
   prefix?: string;
   other?: boolean;
   rename?: () => void;
   hidden?: boolean;
+  onPointerUp?: React.ComponentProps<typeof Menu.Trigger>["onPointerUp"];
 }) {
   return (
     <>
-      <Menu.Trigger testID={prefix + "trigger"} style={hidden ? { display: "none" } : undefined}>
+      <Menu.Trigger
+        testID={prefix + "trigger"}
+        style={hidden ? { display: "none" } : undefined}
+        onPointerUp={onPointerUp}
+      >
         <Text>{other ? "Other" : rename ? "Actions" : "Toggle"}</Text>
       </Menu.Trigger>
       <Menu.Portal>
@@ -125,6 +141,20 @@ function RenameFixture({
 
 function KeyFixture({ id, onChange }: { id: Scenario; onChange: Change }) {
   const [open, setOpen] = React.useState(false);
+  if (id === "trigger-modal" || id === "trigger-nonmodal" || id === triggerControl) {
+    return (
+      <>
+        <Pressable testID="before" accessibilityRole="button" focusable>
+          <Text>Before</Text>
+        </Pressable>
+        <Menu.Root modal={id === "trigger-modal"} onOpenChange={onChange}>
+          <Parts
+            onPointerUp={id === triggerControl ? (event) => event.preventDefault() : undefined}
+          />
+        </Menu.Root>
+      </>
+    );
+  }
   return (
     <>
       <Menu.Root
@@ -162,6 +192,27 @@ type Frame = {
   focus: number;
   focusClass: string;
   focusIdentity: number;
+  focusAccepted?: boolean;
+  pointerEvents: boolean;
+  mouseInput: {
+    action: string;
+    source: number;
+    buttons: number;
+    x: number;
+    y: number;
+    downTime: number;
+  }[];
+  accessibility?: Record<
+    string,
+    {
+      identity: number;
+      focused: boolean;
+      expand: boolean;
+      collapse: boolean;
+      expandedTag: boolean | null;
+    }
+  >;
+  observedHosts?: Record<string, { identity: number; attached: boolean; shown: boolean }>;
   hit: number;
   visibleTags: number[];
   genericKeys: boolean;
@@ -198,7 +249,13 @@ async function read(name: string, timeout: number): Promise<Frame> {
 
 let finish: (() => void) | undefined;
 beforeAll(() => {
-  write("scenarios", { ids: [...popupTrials, ...rootTrials].map(([id]) => id) });
+  write("scenarios", {
+    ids: [
+      ...triggerTrials.map(([id]) => id),
+      ...(pattern.test(triggerControl) ? [triggerControl] : []),
+      ...[...popupTrials, ...rootTrials].map(([id]) => id),
+    ],
+  });
 });
 afterEach(async () => {
   finish?.();
@@ -229,6 +286,7 @@ async function replay(id: Scenario) {
     if (handle != null) pending.delete(handle);
   });
   const renameCase = id === "autofocus" || id === "no-autofocus";
+  const triggerCase = id === "trigger-modal" || id === "trigger-nonmodal" || id === triggerControl;
   write(id + "-plan", { menuFocusOwnershipReplay: true, tracePopupFocus: true });
   await React.act(async () =>
     fabric.renderer.render(
@@ -259,7 +317,7 @@ async function replay(id: Scenario) {
   const trace: Awaited<ReturnType<typeof packet>>[] = [];
   finish = () => {
     write(id + "-" + index + "-send", { action: "done" });
-    write(id + "-summary", { id, generic, viewFocus, trace });
+    write(id + "-summary", { id, generic, viewFocus, pointerEvents, trace });
   };
   async function packet(
     label: string,
@@ -281,12 +339,15 @@ async function replay(id: Scenario) {
     const name = (tag: number) => names.get(tag) ?? tag;
     const { target, ...parameters } = input;
     const commands = takePopupFocusCommands(fabric, ["focusMenuTabTarget"]);
+    const triggerTag = node("trigger")?.tag;
     write(prefix + "-send", {
       tree,
       commands,
       ...parameters,
       target: target && node(target)?.tag,
       observeTags: [...names.keys()],
+      ...(!renameCase && triggerTag != null && { observeAccessibility: [triggerTag] }),
+      ...(triggerCase && { observeHosts: [...names.keys()] }),
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
     await fabric.dispatchBatch(
@@ -316,6 +377,10 @@ async function replay(id: Scenario) {
         args,
       })),
       expanded: node("trigger")?.props?.accessibilityState?.expanded,
+      triggerAccessibility: triggerTag == null ? undefined : frame.accessibility?.[triggerTag],
+      hosts: Object.fromEntries(
+        Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [name(Number(tag)), host]),
+      ),
       popup: Boolean(node("popup")),
       callbacks: change.mock.results.map(({ value }) => value),
       otherCallbacks: other.mock.results.map(({ value }) => value),
@@ -331,6 +396,7 @@ async function replay(id: Scenario) {
     expect(frame.genericKeys).toBe(generic);
     expect(frame.imperativeFocus).toBe(viewFocus);
     expect(frame.imperativeEvents).toBe(generic);
+    expect(frame.pointerEvents).toBe(pointerEvents);
     expect(frame.rejectedCommands).toEqual([]);
     return frame;
   }
@@ -348,10 +414,13 @@ async function replay(id: Scenario) {
   }
   async function click(target: string) {
     const down = await record(target + " primary press", { action: "mouse-down", target });
+    const held = id === triggerControl ? await settle("Held opening") : undefined;
     const up = await record(target + " primary release", { action: "mouse-up", target });
     expect(down.hit).toBe(target);
     expect(up.hit).toBe(target);
-    expect(up.events).toContainEqual(expect.objectContaining({ target, type: "topClick" }));
+    const release = pointerEvents ? "topClick" : "topTouchEnd";
+    expect(up.events).toContainEqual(expect.objectContaining({ target, type: release }));
+    return { down, up, held };
   }
   async function key(
     keyName: string,
@@ -375,7 +444,77 @@ async function replay(id: Scenario) {
     return { down, up, settled: await settle(keyName) };
   }
 
-  await record("initial commit");
+  const initial = await record("initial commit");
+  if (triggerCase) {
+    const { down, up, held } = await click("trigger");
+    const opened = await settle("Menu opening");
+    const requested = await record("Request focus on the open trigger", {
+      action: "focus",
+      target: "trigger",
+    });
+    const trigger = await settle("Open trigger");
+    const shifted = await key("Shift+Tab");
+    expect(initial.triggerAccessibility).toMatchObject({
+      expandedTag: false,
+      expand: true,
+      collapse: false,
+    });
+    expect(down.mouseInput).toEqual([
+      expect.objectContaining({ action: "ACTION_DOWN", source: 8194, buttons: 1 }),
+    ]);
+    expect(up.mouseInput).toEqual([
+      expect.objectContaining({ action: "ACTION_UP", source: 8194, buttons: 0 }),
+    ]);
+    expect(up.mouseInput[0]).toMatchObject({
+      x: down.mouseInput[0].x,
+      y: down.mouseInput[0].y,
+      downTime: down.mouseInput[0].downTime,
+    });
+    expect(down.events.some(({ type }) => type === "topPointerDown")).toBe(pointerEvents);
+    expect(up.events.some(({ type }) => type === "topPointerUp")).toBe(pointerEvents);
+    expect(up.events.some(({ type }) => type === "topClick")).toBe(pointerEvents);
+    expect(down.callbacks).toEqual(pointerEvents ? [[true, "trigger-press", false]] : []);
+    const openingOwner = id === triggerControl || !pointerEvents ? "item" : "popup";
+    if (held) {
+      expect(held.owner).toBe("item");
+      expect(held.focusIdentity).toBe(opened.focusIdentity);
+    }
+    expect(opened.owner).toBe(openingOwner);
+    expect(opened.focusIdentity).toBe(opened.hosts[openingOwner]?.identity);
+    expect(opened.callbacks).toEqual([[true, "trigger-press", false]]);
+    expect(opened.triggerAccessibility).toMatchObject({
+      expandedTag: true,
+      expand: false,
+      collapse: true,
+    });
+    expect(requested.focusAccepted).toBe(true);
+    expect(trigger).toMatchObject({
+      owner: "trigger",
+      expanded: true,
+      popup: true,
+      callbacks: [[true, "trigger-press", false]],
+      triggerAccessibility: { expandedTag: true, focused: true, expand: false, collapse: true },
+    });
+    expect(trigger.focusIdentity).toBe(initial.triggerAccessibility?.identity);
+    expect(trigger.hosts.popup?.identity).toBe(opened.hosts.popup?.identity);
+    expect(shifted.down.keyInput).toMatchObject({ keyCode: 61, metaState: 1 });
+    expect(shifted.down.before).toBe("trigger");
+    expect(shifted.down.owner).toBe("before");
+    expect(shifted.up.focusIdentity).toBe(initial.hosts.before?.identity);
+    expect(shifted.settled).toMatchObject({
+      owner: "before",
+      expanded: false,
+      popup: false,
+      callbacks: [
+        [true, "trigger-press", false],
+        [false, "focus-out", false],
+      ],
+      triggerAccessibility: { expandedTag: false, expand: true, collapse: false },
+    });
+    expect(shifted.settled.focusIdentity).toBe(initial.hosts.before?.identity);
+    expect(shifted.settled.hosts.popup?.attached ?? false).toBe(false);
+    return;
+  }
   if (renameCase) {
     await click("other-trigger");
     const openedOther = await settle("Other opening");
@@ -425,14 +564,22 @@ async function replay(id: Scenario) {
 
   if (id === "ignored" || id === "forward") await click("trigger");
   const opened = await settle("Menu opening");
+  const tabStart =
+    id === "forward" && opened.owner === "popup" ? (await key("ArrowDown")).settled : opened;
+  expect(tabStart.owner).toBe(id === "forward" ? "item" : "popup");
   expect(opened.expanded).toBe(true);
+  expect(opened.triggerAccessibility).toMatchObject({
+    expandedTag: true,
+    expand: false,
+    collapse: true,
+  });
   const keyName = id === "forward" ? "Tab" : "Shift+Tab";
   // Ctrl+Shift+Tab is outside Menu's hardware navigation scope.
   const shifted = await key(
     keyName,
     id === "modified" ? { extraModifiers: 4096, canceled: true } : { canceled: id === "backward" },
   );
-  expect(opened.owner).toBe(id === "forward" ? "item" : "popup");
+  expect(shifted.down.before).toBe(tabStart.owner);
   const requests = (frame: typeof opened) =>
     frame.callbacks.filter(([, reason]) => reason === "focus-out");
   const bridgeTabs = (frame: typeof opened) =>
@@ -453,7 +600,8 @@ async function replay(id: Scenario) {
   expect(bridgeTabs(shifted.down)).toEqual([
     expect.objectContaining({
       payload: expect.objectContaining({
-        focusedTag: opened.focus,
+        focusedTag:
+          id === "forward" ? trace.find((frame) => frame.owner === "item")?.focus : opened.focus,
         menuTabTarget: expect.any(Number),
         shiftKey: id !== "forward",
       }),
@@ -467,10 +615,19 @@ async function replay(id: Scenario) {
   if (id === "canceled") {
     expect(shifted.settled.focusIdentity).toBe(opened.focusIdentity);
     expect(shifted.settled.expanded).toBe(true);
+    expect(shifted.settled.triggerAccessibility).toMatchObject({
+      expandedTag: true,
+      collapse: true,
+    });
     expect(shifted.settled.popup).toBe(true);
   } else if (id === "ignored") {
     expect(shifted.settled.owner).toBe("trigger");
     expect(shifted.settled.expanded).toBe(true);
+    expect(shifted.settled.triggerAccessibility).toMatchObject({
+      expandedTag: true,
+      focused: true,
+      collapse: true,
+    });
     const navigated = (await key("ArrowDown")).settled;
     expect(navigated.owner).toBe("item");
     const escaped = (await key("Escape")).settled;
@@ -488,6 +645,29 @@ async function replay(id: Scenario) {
     expect(shifted.settled.popup).toBe(false);
     expect(shifted.settled.expanded).toBe(false);
   }
+}
+
+if (triggerTrials.length || pattern.test(triggerControl)) {
+  describe("<Menu.Trigger />", () => {
+    if (triggerTrials.length) {
+      if (pointerEvents) {
+        describe("tabbing backward from the open trigger", () => {
+          for (const [id, modal] of triggerTrials) {
+            test(`focuses the preceding element when modal=${modal}`, () => replay(id));
+          }
+        });
+      } else {
+        for (const [id, modal] of triggerTrials) {
+          test(`keeps responder-only mouse traversal working when modal=${modal}`, () =>
+            replay(id));
+        }
+      }
+    }
+    if (pattern.test(triggerControl)) {
+      test("keeps the focused item when the opening trigger's release is canceled", () =>
+        replay(triggerControl));
+    }
+  });
 }
 
 if (popupTrials.length) {

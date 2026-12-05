@@ -230,6 +230,9 @@ public class PopupFinalFocusTest {
         .getJSONArray("ids");
     if (property.equals("rnbase.popoverToolbarExchange") && defaultFlags) {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
+    } else if (property.equals("rnbase.menuFocusOwnershipExchange")) {
+      ReactFeatureFlags.dispatchPointerEvents = Boolean.parseBoolean(
+          System.getProperty("rnbase.menuFocusOwnershipPointerEvents", "true"));
     } else if (property.equals("rnbase.disclosureTriggerExchange")) {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");
@@ -572,6 +575,8 @@ public class PopupFinalFocusTest {
                 .put("identity", System.identityHashCode(host))
                 .put("bounds", new JSONArray().put(point[0]).put(point[1])
                     .put(host.getWidth()).put(host.getHeight()))
+                .put("expandedTag", host.getTag(R.id.accessibility_state_expanded) == null
+                    ? JSONObject.NULL : host.getTag(R.id.accessibility_state_expanded))
                 .put("focused", info.isFocused()).put("enabled", info.isEnabled())
                 .put("shown", host.isShown()).put("visibleToUser", info.isVisibleToUser())
                 .put("expand", actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND))
@@ -632,6 +637,7 @@ public class PopupFinalFocusTest {
           }
           result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         }
+        if (menuFocusOwnershipReplay) result.put("focusAccepted", focusAccepted);
         if (traceSelectFieldFocus) {
           result.put("focusTimeline", focusTimeline[0]).put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
