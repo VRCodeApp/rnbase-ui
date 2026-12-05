@@ -1386,11 +1386,20 @@ const dedicatedCases = {
     ),
   },
   "toast/root/ToastRoot.test.tsx": {
-    "toast-public-contracts.native.test.tsx": cases(
-      "<Toast.Root />",
-      "closes when pressing escape",
-      "sets the vertical offset CSS variable",
-    ),
+    "toast-public-contracts.native.test.tsx": [
+      {
+        title: "<Toast.Root /> › closes when pressing escape",
+        line: 715,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toast-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/toast-root-escape.md",
+          scene: "root-715",
+        },
+      },
+      "<Toast.Root /> › sets the vertical offset CSS variable",
+    ],
   },
   "tooltip/root/TooltipRoot.test.tsx": {
     "hover-overlay-close-ownership.native.test.tsx": cases(
@@ -2232,14 +2241,6 @@ behaviorResiduals.push(
 );
 
 behaviorResiduals.push(
-  ...Object.entries({
-    "closes when pressing escape":
-      "Verifies dismissal for a delivered Escape. A companion renderer test verifies the Android bridge binds Escape to the exact toast host and requests native focus on the next active toast. Physical Escape, F6 entry, and Tab traversal remain unverified.",
-  }).map(([title, remaining]) => ({
-    file: "src/toast/root/ToastRoot.test.tsx",
-    title: `<Toast.Root /> › ${title}`,
-    remaining,
-  })),
   {
     file: "src/toast/useToastManager.test.tsx",
     title:

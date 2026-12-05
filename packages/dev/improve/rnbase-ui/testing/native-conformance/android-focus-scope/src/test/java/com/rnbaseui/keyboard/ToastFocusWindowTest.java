@@ -109,7 +109,7 @@ public class ToastFocusWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Toast focus", 1);
-      var root = genericKeys || pointerReplay
+      var root = genericKeys || pointerReplay || id.equals("root-715")
           ? PopupFinalFocusTest.inputRoot(context, genericKeys, pointerReplay)
           : new ReactRootView(context);
       root.setIsFabric(true);

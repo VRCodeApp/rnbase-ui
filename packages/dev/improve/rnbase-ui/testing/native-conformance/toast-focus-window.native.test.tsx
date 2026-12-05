@@ -69,6 +69,7 @@ type Case =
   | "veto"
   | "root-326"
   | "root-648"
+  | "root-715"
   | "root-737"
   | "viewport-461-entry"
   | "viewport-461-direct"
@@ -363,7 +364,7 @@ async function mount(id: Case) {
       const close = fabric.find(surface, "dismiss-middle");
       if (close) observedTags.add(close.tag);
     }
-    if (expandedReplay) {
+    if (expandedReplay || id === "root-715") {
       for (const name of [
         "viewport",
         "root-0",
@@ -1176,6 +1177,28 @@ describe("<Toast.Root />", () => {
       expect(scene.expanded()).toBe(true);
     },
   );
+
+  windowCase("root-715", "closes when pressing escape", async (scene) => {
+    await scene.focus("origin");
+    const added = await scene.addByMouse();
+    const root = scene.tag("root-0");
+    expect(added.hosts?.[root]).toMatchObject({ shown: true, focusable: true });
+    expect(added.focus).toBe(-1);
+    await scene.press("F6", null, "viewport", true);
+    await scene.press("Tab", "viewport", "root-0", true);
+    expect(scene.closed).toEqual([]);
+    const down = await scene.packet("down", { key: "Escape" });
+    expect(down.before).toBe(root);
+    const up = await scene.packet("up");
+    const settled = await scene.settle();
+    const releases = up.events.filter(({ type }) => type === "topHardwareKey");
+    expect(releases.map(({ payload }) => [payload.key, payload.focusedTag])).toEqual([
+      ["Escape", root],
+    ]);
+    expect(scene.closed).toEqual([1]);
+    expect(fabric.find(surface, "root-0")).toBeUndefined();
+    expect(settled.hosts?.[root]).toBeNull();
+  });
 
   windowCase("root-737", "ignores Escape when focus is in portaled content", async (scene) => {
     await scene.add();
