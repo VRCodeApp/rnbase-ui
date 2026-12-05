@@ -2492,10 +2492,6 @@ const behaviorResiduals = [
   },
   ...[
     [
-      "typing behavior (parseable changes) › does not fire onValueChange for non-numeric composition/partial input",
-      "Checks change and commit ordering for the same native text sequence. React Native TextInput does not expose the composition-start/end phase.",
-    ],
-    [
       "integration: exotic inputs and IME › pastes %s numerals through the input contract",
       "Four iPhone system pastes kept the original numerals while focused and parsed to 123 once each. Every callback reported input-change. After a paste hit maxLength, the next ordinary keystroke also carried the stock iOS paste flag. The upstream callback expects input-paste.",
     ],

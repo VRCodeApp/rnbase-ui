@@ -15,6 +15,22 @@ The archive control removes only `nativeInput?.focus();` from `dist/native/numbe
 
 The supported evidence ends at Android window dispatch, the mounted stock editor, and the exchanged renderer callbacks. Installed Fabric transport, physical peripherals and the literal DOM cancellation assertions remain outside this replay. All eight scenarios pass in each key profile and 123 neighboring tests pass against the same package archives. [Pinned source hashes and mounted results](number-field-caret-window.json)
 
+## Composing text and committing a numeral
+
+The original at NumberFieldRoot line 352 checks the numeric callbacks for two composing drafts, a parseable Han numeral and blur. In both Android key profiles the focused stock editor accepted each edit through its `InputConnection`. The exchange uses the existing Fabric event coalescing helper for consecutive changes from the same editor. The packed public NumberField produced these results. [Pinned declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/number-field/root/NumberFieldRoot.test.tsx#L352-L378)
+
+| Stock editor operation  | Text  | Composing span | New numeric callback                   |
+| ----------------------- | ----- | -------------- | -------------------------------------- |
+| Set composing text      | `n`   | 0–1            | None                                   |
+| Replace composing text  | `ni`  | 0–2            | None                                   |
+| Finish composition      | Empty | Cleared        | None                                   |
+| Commit replacement text | `一`  | Cleared        | One change to 1, reason `input-change` |
+| Move focus outside      | `一`  | Cleared        | One commit of 1, reason `input-blur`   |
+
+The controlled input cleared the invalid draft during reconciliation. Finishing composition emitted no new text change. Repeating the sequence with ASCII `1` gave the same callbacks. In a control archive, making only the input-change parser reject `一` delayed the first numeric change until blur. The Han case failed at replacement and the ASCII case passed. The two package profiles each passed all ten scenarios, including the eight earlier caret and key cases. The replay covers the stock input connection and public callbacks. Installed Fabric scheduling and individual keyboards remain unmeasured.
+
+The package source for this measurement was `1aa74d778a9827ab21e810a588557500a8700279`. React SHA-256 was `059a89f7b903a8af0c49cc0268f80fff48baa90bb6e7478731829b7ad4432fab`, Utils SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`, and the control React archive SHA-256 was `c3d3f3de9d8b46e4352acbc5fb3042c9243c7f48fd86b42b4d610855ed2e2f7d`. Select the Han and ASCII cases with `RNBASE_NUMBER_FIELD_CARET_FILTER='^root-352'` in the replay below.
+
 ## Replay
 
 Use the React and Utils 0.1.0 archives staged for package source revision `478c39cf2e377fad372857a694f2a86364ee3784`. Its package sources match the worker basis `41a9e0856e97d783e12ceacc10f47343d69fbf3e`. The React SHA-256 is `468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3`. The Utils SHA-256 is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Use a fresh exchange for each profile. The resolver log identifies the public entry, packaged renderer sources and peer dependencies used by the test. [Dependency and staging paths](README.md)

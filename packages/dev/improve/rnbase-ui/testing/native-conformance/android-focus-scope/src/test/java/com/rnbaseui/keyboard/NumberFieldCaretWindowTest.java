@@ -14,6 +14,9 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.BaseInputConnection;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -93,6 +96,7 @@ public class NumberFieldCaretWindowTest {
       var projection = new ToolbarFocusTest.Projection(context, root, true, true);
       PopupFinalFocusTest.collectEvents(true);
 
+      InputConnection connection = null;
       KeyEvent pressed = null;
       View mouseTarget = null;
       long mouseDown = 0;
@@ -114,6 +118,21 @@ public class NumberFieldCaretWindowTest {
             assertTrue(packet + " setup focus", target.requestFocus());
             JSONArray selection = request.optJSONArray("selection");
             if (selection != null) editor.setSelection(selection.getInt(0), selection.getInt(1));
+          }
+          case "compose" -> {
+            assertSame(packet + " editor owns the IME", editor, decor.findFocus());
+            if (connection == null) connection = editor.onCreateInputConnection(new EditorInfo());
+            assertNotNull(packet + " stock input connection", connection);
+            assertTrue(connection.setComposingText(request.getString("text"), 1));
+          }
+          case "finish-composition" -> {
+            assertNotNull(connection);
+            assertTrue(connection.finishComposingText());
+          }
+          case "replace-text" -> {
+            assertNotNull(connection);
+            assertTrue(connection.setSelection(0, editor.length()));
+            assertTrue(connection.commitText(request.getString("text"), 1));
           }
           case "mouse-down" -> {
             assertNotNull(packet + " pointer target", target);
@@ -154,8 +173,10 @@ public class NumberFieldCaretWindowTest {
             .put("editorClass", editor.getClass().getSimpleName())
             .put("text", editor.getText().toString())
             .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()))
+            .put("composing", new JSONArray().put(BaseInputConnection.getComposingSpanStart(editor.getText()))
+                .put(BaseInputConnection.getComposingSpanEnd(editor.getText())))
             .put("activityKeys", reached)
-            .put("events", PopupFinalFocusTest.collectEvents(true));
+            .put("events", PopupFinalFocusTest.collectEvents(true, true));
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
     }

@@ -28,6 +28,8 @@ const scenarios = (
     "root-3039",
     "stock-editor",
     "bounded-editor",
+    "root-352",
+    "root-352-ascii",
   ] as const
 ).filter((scenario) => filter.test(scenario));
 type Range = [number, number];
@@ -51,6 +53,7 @@ type Frame = {
   editorClass: string;
   text: string;
   selection: Range;
+  composing: Range;
   activityKeys: [action: number, code: number, source: number, handled: boolean][];
   events: Event[];
 };
@@ -87,6 +90,7 @@ afterEach(async () => {
   const scrub = scenario.startsWith("scrub");
   const stock = scenario === "stock-editor";
   const bounded = scenario === "bounded-editor";
+  const composing = scenario.startsWith("root-352");
   const initialValue = scenario === "increment-carry" ? 99 : increment || scrub ? 100 : 5;
   const selectOnFocus = scenario === "scrub-128";
   const editor = React.createRef<React.ComponentRef<typeof TextInput>>();
@@ -126,7 +130,7 @@ afterEach(async () => {
   }
   async function packet(
     action: string,
-    options: { target?: string; selection?: Range; key?: Key } = {},
+    options: { target?: string; selection?: Range; key?: Key; text?: string } = {},
   ) {
     const prefix = scenario + "-" + step++;
     const previous = nodes;
@@ -144,6 +148,7 @@ afterEach(async () => {
       input,
       target: options.target ? find(options.target).tag : undefined,
       selection: options.selection,
+      text: options.text,
       code: options.key ? keys[options.key].code : undefined,
     });
     const frame = await read(prefix + "-receive", step === 1 ? 300_000 : 45_000);
@@ -163,11 +168,13 @@ afterEach(async () => {
       editorClass: frame.editorClass,
       text: frame.text,
       selection: frame.selection,
+      composing: frame.composing,
       activityKeys: frame.activityKeys,
       consumerKeys: consumerKeys.slice(keyOffset),
       events: frame.events.map(({ tag, type, payload }) => ({
         target: label(tag),
         type,
+        text: payload.text,
         key: payload.key,
         code: payload.code,
         pointer: payload.pointerType,
@@ -218,7 +225,7 @@ afterEach(async () => {
             <TextInput {...editorProps} defaultValue={String(initialValue)} />
           ) : (
             <NumberField.Root
-              defaultValue={initialValue}
+              defaultValue={composing ? undefined : initialValue}
               min={bounded ? 0 : undefined}
               max={bounded ? 9 : undefined}
               onValueChange={(value, details) => changes.push([value, details.reason])}
@@ -276,6 +283,40 @@ afterEach(async () => {
           expect(afterPress.commits).toEqual([]);
           expect(afterRelease.commits).toEqual(afterPress.changes);
         }
+      });
+    } else if (composing) {
+      await packet("focus", { target: "input" });
+      for (const text of ["n", "ni"]) {
+        const marked = await packet("compose", { text });
+        check(() => {
+          expect(marked).toMatchObject({
+            focus: "input",
+            text,
+            composing: [0, text.length],
+            changes: [],
+            commits: [],
+          });
+          expect(marked.events).toContainEqual(
+            expect.objectContaining({ type: "topChange", text }),
+          );
+        });
+      }
+      const finished = await packet("finish-composition");
+      const replacement = scenario === "root-352" ? "一" : "1";
+      const replaced = await packet("replace-text", { text: replacement });
+      const blurred = await packet("focus", { target: "outside" });
+      check(() => {
+        expect(finished).toMatchObject({ composing: [-1, -1], changes: [], commits: [] });
+        expect(finished.events.map((event) => event.type)).not.toContain("topChange");
+        expect(replaced).toMatchObject({ text: replacement, composing: [-1, -1], focus: "input" });
+        expect(replaced.events.filter((event) => event.type === "topChange")).toEqual([
+          expect.objectContaining({ target: "input", text: replacement }),
+        ]);
+        expect(replaced.changes.map(([value]) => value)).toEqual([1]);
+        expect(replaced.commits).toEqual([]);
+        expect(blurred.focus).toBe("outside");
+        expect(blurred.changes.map(([value]) => value)).toEqual([1]);
+        expect(blurred.commits.map(([value]) => value)).toEqual([1]);
       });
     } else {
       await packet("focus", { target: "input", selection: [1, 1] });
