@@ -187,21 +187,21 @@ describe("<Slider.Root />", () => {
 
   describe("prop: disabled", () => {
     it("should not respond to drag events after becoming disabled", async () => {
+      const onValueChange = jest.fn();
       const onValueCommitted = jest.fn();
-      const result = await render(
-        <TestSlider defaultValue={0} onValueCommitted={onValueCommitted} />,
-      );
+      const callbacks = { onValueChange, onValueCommitted };
+      const result = await render(<TestSlider defaultValue={0} {...callbacks} />);
       await layout(control(), 100, 10);
       await fireEvent(control(), "responderGrant", contact(21));
       expect(thumb()).toHaveAccessibilityValue({ now: 21 });
       expect(thumb()).toHaveProp("focusable", true);
-      await result.rerender(
-        <TestSlider defaultValue={0} disabled onValueCommitted={onValueCommitted} />,
-      );
+      await result.rerender(<TestSlider defaultValue={0} disabled {...callbacks} />);
       expect(thumb()).toHaveProp("focusable", false);
-      await fireEvent(control(), "responderMove", contact(30));
-      await fireEvent(control(), "responderRelease", contact(30));
+      // The retained contact reaches its host even though new contacts are declined.
+      await act(() => control().props.onResponderMove(contact(30)));
+      await act(() => control().props.onResponderRelease(contact(30)));
       expect(thumb()).toHaveAccessibilityValue({ now: 21 });
+      expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([21]);
       expect(onValueCommitted).not.toHaveBeenCalled();
     });
 

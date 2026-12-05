@@ -630,7 +630,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [disabledThumbFocus],
-    "The packed renderer issues one blur command for the focused adjustable tag. The mounted Android Activity observes its blur, the outside focus destination, and a subsequent hardware Tab that skips the disabled thumb. The browser input blur spy and installed Fabric transport remain outside the replay. See android-focus-scope/slider-thumb-focus.md.",
+    "The packed renderer issues one blur command for the focused adjustable tag. The mounted Android Activity observes its blur, the outside focus destination, and a subsequent hardware Tab that skips the disabled thumb. The retained iPhone thumb does not acquire focus on request, while a stock editor reports both focus and blur. The browser input blur spy and installed Android Fabric transport remain outside these replays.",
   ),
   ...residual(
     rootPath,
@@ -660,7 +660,7 @@ const behaviorResiduals = [
   ...residual(
     rootPath,
     [path(disabled, "should not respond to drag events after becoming disabled")],
-    "The native adjustable host becomes non-focusable and the live drag can neither change nor commit after disabling. Physical focus from a touch and blur delivery remain device checks.",
+    "A retained iPhone finger contact moves from 21% to 30% after disable, while the accessible value remains 21 and no commit fires. The stock thumb does not acquire UIKit or accessibility focus from the contact under the measured settings. The original HTML focus and blur assertions remain outside this iPhone replay. See ../device/slider-taps-ios/disabled-contact/README.md.",
   ),
   ...Object.entries(pointerCases).map(([name, { line, scene, remaining }]) => ({
     file: `src/${rootPath}`,

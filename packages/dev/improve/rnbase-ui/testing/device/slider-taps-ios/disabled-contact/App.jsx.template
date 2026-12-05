@@ -1,0 +1,118 @@
+import React from "react";
+import { NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Slider } from "@rnbase-ui/react/slider";
+
+const scenes = ["held-disable", "enabled", "initial-disabled", "explicit-blur"];
+const log = (event, value) =>
+  console.log("SLIDER_DISABLED_IOS " + JSON.stringify({ event, value: { time: Date.now(), ...value } }));
+const button = { padding: 8, marginBottom: 4, minHeight: 35 };
+
+function Action({ id, onPress, children }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress} style={button}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Trial({ scene }) {
+  const initial = scene === "initial-disabled" ? 21 : scene === "explicit-blur" ? 30 : 0;
+  const [disabled, setDisabled] = React.useState(scene === "initial-disabled");
+  const [value, setValue] = React.useState(initial);
+  const [commits, setCommits] = React.useState(0);
+  const control = React.useRef(null);
+  const thumb = React.useRef(null);
+  const editor = React.useRef(null);
+  const armed = React.useRef(scene === "held-disable");
+  const timer = React.useRef(null);
+  const record = (event, data) => log(event, { scene, ...data });
+
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  React.useLayoutEffect(() => {
+    record("props", { disabled });
+  }, [disabled]);
+
+  const contact = (event, action) => {
+    const { pageX, pageY, identifier, timestamp, target, touches } = event.nativeEvent;
+    record(action, { x: pageX, y: pageY, identifier, timestamp, target, contacts: touches.length });
+    if (action === "touch-start" && armed.current) {
+      armed.current = false;
+      timer.current = setTimeout(() => setDisabled(true), 450);
+    }
+  };
+  const layout = () => requestAnimationFrame(() => {
+    const { x, y, width, height } = control.current.getBoundingClientRect();
+    record("layout", { x, y, width, height });
+  });
+
+  return (
+    <>
+      <Text testID="case-id" accessibilityLabel={scene}>{scene}</Text>
+      <Text testID="status">{scene} {disabled ? "disabled" : "enabled"} {value} commits {commits}</Text>
+      <View
+        onTouchStartCapture={(event) => contact(event, "touch-start")}
+        onTouchMoveCapture={(event) => contact(event, "touch-move")}
+        onTouchEndCapture={(event) => contact(event, "touch-end")}
+        onTouchCancelCapture={(event) => contact(event, "touch-cancel")}
+      >
+        <Slider.Root defaultValue={initial} disabled={disabled}
+          onValueChange={(next, details) => {
+            record("change", { value: next, reason: details.reason });
+            setValue(next);
+          }}
+          onValueCommitted={(next, details) => {
+            record("commit", { value: next, reason: details.reason });
+            setCommits((count) => count + 1);
+          }}
+        >
+          <Slider.Value testID="value" />
+          <Slider.Control ref={control} testID="control" collapsable={false}
+            onLayout={layout} style={{ width: 200, height: 40, marginVertical: 18 }}>
+            <Slider.Track style={{ width: "100%", height: 40, backgroundColor: "#ddd" }}>
+              <Slider.Indicator style={{ height: 40, backgroundColor: "#abc" }} />
+              <Slider.Thumb ref={thumb} testID="thumb" accessibilityLabel="Stock slider thumb"
+                onFocus={() => record("thumb-focus")} onBlur={() => record("thumb-blur")}
+                style={{ width: 12, height: 30, backgroundColor: "#135" }} />
+            </Slider.Track>
+          </Slider.Control>
+        </Slider.Root>
+      </View>
+      {scene === "held-disable" && (
+        <Action id="enable" onPress={() => setDisabled(false)}>Enable Slider</Action>
+      )}
+      {scene === "explicit-blur" && (
+        <>
+          <TextInput ref={editor} testID="editor" defaultValue="focus witness"
+            showSoftInputOnFocus={false}
+            onFocus={() => record("editor-focus")} onBlur={() => record("editor-blur")}
+            style={{ height: 38, borderWidth: 1 }} />
+          <Action id="focus-editor" onPress={() => editor.current.focus()}>Focus stock editor</Action>
+          <Action id="focus-thumb" onPress={() => {
+            record("thumb-focus-request");
+            thumb.current.focus();
+          }}>Focus stock thumb</Action>
+          <Action id="disable" onPress={() => setDisabled(true)}>Disable Slider</Action>
+          <Action id="blur-editor" onPress={() => editor.current.blur()}>Blur stock editor</Action>
+        </>
+      )}
+    </>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(0);
+  React.useEffect(() => {
+    log("ready", {
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+    });
+  }, []);
+
+  return (
+    <View style={{ paddingTop: 82, paddingHorizontal: 50 }}>
+      <Action id="next" onPress={() => setScene((index) => (index + 1) % scenes.length)}>Next</Action>
+      <Trial key={scene} scene={scenes[scene]} />
+    </View>
+  );
+}

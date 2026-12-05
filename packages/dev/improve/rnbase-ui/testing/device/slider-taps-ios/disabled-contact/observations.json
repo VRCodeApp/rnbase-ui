@@ -1,0 +1,1206 @@
+{
+  "sourceCommit": "c3cf1e150abd734d68bf845418af3cdaf8cd1e02",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "archiveMember": {
+    "path": "package/dist/native/slider/control/SliderControl.native.js",
+    "matched": "f0994573818b10dcdc6ebb9112fcaafe09a3484d96d6df474c7af52d9454661c",
+    "fault": "0ad9fb762e78eb40194e97bd05300314bf7e7d17baeff6798adb0c00337cbea6"
+  },
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "aa076dfeefec8e8c0e235a50d65cc3072b729a3a3da78017ee6191f084375dea",
+      "mapSha256": "35722b883352efbb10ec596ed6d79cb5c7d4f12a212f7c4156db1b05398db04d",
+      "runtime": {
+        "time": 1796476966479,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "3138bc68b212367e4c98e67fee4fd10da589b892435fd248a0eff2c2038381eb",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 73
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 25
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    },
+    "scenes": {
+      "held-disable": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796476975873.641,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [44, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "0%",
+            "tag": 34,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "0%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "0"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 36,
+            "startTime": 1796476978942,
+            "startUptime": 35886319.67625,
+            "endTime": 1796476980762,
+            "endUptime": 35888136.342917,
+            "firstMoveTime": 1796476980278,
+            "moveCount": 30,
+            "disabledTime": 1796476979398,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [["change", 21, "track-press", 1796476978941]],
+            "after": {
+              "time": 1796476979473.5132,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "21%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "21%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "21"
+            },
+            "beforeDisable": {
+              "time": 1796476978994.2131,
+              "firstResponder": null,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "21%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              }
+            },
+            "disabledBeforeMove": {
+              "time": 1796476979473.5132,
+              "firstResponder": null,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "21%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              }
+            }
+          },
+          {
+            "action": "fresh-contact",
+            "start": [190, 210],
+            "end": [230, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 36,
+            "startTime": 1796476983511,
+            "startUptime": 35890897.960083,
+            "endTime": 1796476985345,
+            "endUptime": 35892714.62675,
+            "firstMoveTime": 1796476984861,
+            "moveCount": 23,
+            "disabledTime": null,
+            "observedFrom": [190, 210],
+            "observedTo": [230, 210],
+            "callbacks": [
+              ["change", 70, "track-press", 1796476983511],
+              ["change", 71, "drag", 1796476984861],
+              ["change", 72, "drag", 1796476984878],
+              ["change", 73, "drag", 1796476984911],
+              ["change", 74, "drag", 1796476984928],
+              ["change", 75, "drag", 1796476984977],
+              ["change", 77, "drag", 1796476984995],
+              ["change", 78, "drag", 1796476985027],
+              ["change", 79, "drag", 1796476985045],
+              ["change", 80, "drag", 1796476985077],
+              ["change", 81, "drag", 1796476985094],
+              ["change", 82, "drag", 1796476985111],
+              ["change", 83, "drag", 1796476985128],
+              ["change", 84, "drag", 1796476985163],
+              ["change", 85, "drag", 1796476985178],
+              ["change", 86, "drag", 1796476985211],
+              ["change", 87, "drag", 1796476985228],
+              ["change", 88, "drag", 1796476985261],
+              ["change", 89, "drag", 1796476985294],
+              ["change", 90, "drag", 1796476985311],
+              ["commit", 90, "drag", 1796476985345]
+            ],
+            "after": {
+              "time": 1796476985395.318,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [224, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "90%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "90%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "90"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "enabled": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796476987235.154,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [44, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "0%",
+            "tag": 176,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "0%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "0"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 178,
+            "startTime": 1796476988451,
+            "startUptime": 35895839.769583,
+            "endTime": 1796476990279,
+            "endUptime": 35897656.43625,
+            "firstMoveTime": 1796476989795,
+            "moveCount": 30,
+            "disabledTime": null,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [
+              ["change", 21, "track-press", 1796476988451],
+              ["change", 22, "drag", 1796476989811],
+              ["change", 23, "drag", 1796476989878],
+              ["change", 24, "drag", 1796476989928],
+              ["change", 25, "drag", 1796476989978],
+              ["change", 26, "drag", 1796476990028],
+              ["change", 27, "drag", 1796476990078],
+              ["change", 28, "drag", 1796476990128],
+              ["change", 29, "drag", 1796476990177],
+              ["change", 30, "drag", 1796476990245],
+              ["commit", 30, "drag", 1796476990278]
+            ],
+            "after": {
+              "time": 1796476990273.6511,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 176,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "initial-disabled": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796476992434.226,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [86, 195, 12, 30],
+            "accessible": true,
+            "disabled": 1,
+            "value": "21%",
+            "tag": 254,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "21%",
+          "axEnabled": false,
+          "axHittable": false,
+          "display": "21"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 254,
+            "startTime": 1796476994094,
+            "startUptime": 35901482.970792,
+            "endTime": 1796476995911,
+            "endUptime": 35903298.983708,
+            "firstMoveTime": 1796476995445,
+            "moveCount": 29,
+            "disabledTime": null,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [],
+            "after": {
+              "time": 1796476992434.226,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "21%",
+                "tag": 254,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "21%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "21"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "explicit-blur": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796476997794.171,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [104, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "30%",
+            "tag": 290,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "30%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "30"
+        },
+        "actions": [
+          {
+            "action": "focus-editor",
+            "after": {
+              "time": 1796476999361.6062,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 290,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          },
+          {
+            "action": "focus-thumb",
+            "after": {
+              "time": 1796476999361.6062,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 290,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          },
+          {
+            "action": "disable",
+            "after": {
+              "time": 1796477002515.2039,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "30%",
+                "tag": 290,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "30"
+            }
+          },
+          {
+            "action": "blur-editor",
+            "after": {
+              "time": 1796477004034.3499,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "30%",
+                "tag": 290,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "30"
+            }
+          }
+        ],
+        "focusEvents": ["editor-focus", "thumb-focus-request", "editor-blur"]
+      }
+    },
+    "renderer": {
+      "passed": 119,
+      "failed": 0,
+      "failedTitles": []
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "aa076dfeefec8e8c0e235a50d65cc3072b729a3a3da78017ee6191f084375dea",
+      "mapSha256": "bc8ebf6182cb1745cf300be4fa50c75bebdac8e7ce57a364c2a8779870049e4e",
+      "runtime": {
+        "time": 1796477052848,
+        "scriptURL": "http://127.0.0.1:8084/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+        "fabric": true,
+        "hermes": true
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "27ddd82ab81c4f69720003c27143cc170e9380e5deb9da041faadc3e77d398f4",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 73
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 25
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    },
+    "scenes": {
+      "held-disable": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796477070557.7312,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [44, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "0%",
+            "tag": 34,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "0%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "0"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 36,
+            "startTime": 1796477073727,
+            "startUptime": 35981103.337833,
+            "endTime": 1796477075546,
+            "endUptime": 35982920.0045,
+            "firstMoveTime": 1796477075063,
+            "moveCount": 30,
+            "disabledTime": 1796477074198,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [
+              ["change", 21, "track-press", 1796477073727],
+              ["change", 22, "drag", 1796477075079],
+              ["change", 23, "drag", 1796477075145],
+              ["change", 24, "drag", 1796477075195],
+              ["change", 25, "drag", 1796477075245],
+              ["change", 26, "drag", 1796477075295],
+              ["change", 27, "drag", 1796477075345],
+              ["change", 28, "drag", 1796477075395],
+              ["change", 29, "drag", 1796477075445],
+              ["change", 30, "drag", 1796477075511]
+            ],
+            "after": {
+              "time": 1796477075596.299,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "30%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "30"
+            },
+            "beforeDisable": {
+              "time": 1796477073757.735,
+              "firstResponder": null,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "21%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              }
+            },
+            "disabledBeforeMove": {
+              "time": 1796477074236.945,
+              "firstResponder": null,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "21%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              }
+            }
+          },
+          {
+            "action": "fresh-contact",
+            "start": [190, 210],
+            "end": [230, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 36,
+            "startTime": 1796477081217,
+            "startUptime": 35988604.7505,
+            "endTime": 1796477083046,
+            "endUptime": 35990421.417167,
+            "firstMoveTime": 1796477082562,
+            "moveCount": 30,
+            "disabledTime": null,
+            "observedFrom": [190, 210],
+            "observedTo": [230, 210],
+            "callbacks": [
+              ["change", 70, "track-press", 1796477081216],
+              ["change", 71, "drag", 1796477082561],
+              ["change", 72, "drag", 1796477082595],
+              ["change", 73, "drag", 1796477082628],
+              ["change", 74, "drag", 1796477082645],
+              ["change", 75, "drag", 1796477082678],
+              ["change", 76, "drag", 1796477082695],
+              ["change", 77, "drag", 1796477082712],
+              ["change", 78, "drag", 1796477082745],
+              ["change", 79, "drag", 1796477082762],
+              ["change", 80, "drag", 1796477082779],
+              ["change", 81, "drag", 1796477082811],
+              ["change", 82, "drag", 1796477082829],
+              ["change", 83, "drag", 1796477082845],
+              ["change", 84, "drag", 1796477082878],
+              ["change", 85, "drag", 1796477082895],
+              ["change", 86, "drag", 1796477082912],
+              ["change", 87, "drag", 1796477082945],
+              ["change", 88, "drag", 1796477082962],
+              ["change", 89, "drag", 1796477082995],
+              ["change", 90, "drag", 1796477083028],
+              ["commit", 90, "drag", 1796477083046]
+            ],
+            "after": {
+              "time": 1796477083038.297,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [224, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "90%",
+                "tag": 34,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "90%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "90"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "enabled": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796477086878.597,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [44, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "0%",
+            "tag": 216,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "0%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "0"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 218,
+            "startTime": 1796477090318,
+            "startUptime": 35997705.597042,
+            "endTime": 1796477092148,
+            "endUptime": 35999522.263708,
+            "firstMoveTime": 1796477091662,
+            "moveCount": 30,
+            "disabledTime": null,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [
+              ["change", 21, "track-press", 1796477090317],
+              ["change", 22, "drag", 1796477091678],
+              ["change", 23, "drag", 1796477091745],
+              ["change", 24, "drag", 1796477091795],
+              ["change", 25, "drag", 1796477091845],
+              ["change", 26, "drag", 1796477091895],
+              ["change", 27, "drag", 1796477091945],
+              ["change", 28, "drag", 1796477091995],
+              ["change", 29, "drag", 1796477092045],
+              ["change", 30, "drag", 1796477092112],
+              ["commit", 30, "drag", 1796477092147]
+            ],
+            "after": {
+              "time": 1796477092158.084,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 216,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "initial-disabled": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796477095278.945,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [86, 195, 12, 30],
+            "accessible": true,
+            "disabled": 1,
+            "value": "21%",
+            "tag": 294,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "21%",
+          "axEnabled": false,
+          "axHittable": false,
+          "display": "21"
+        },
+        "actions": [
+          {
+            "action": "same-contact",
+            "start": [92, 210],
+            "end": [110, 210],
+            "pointerCount": 1,
+            "identifier": 0,
+            "target": 294,
+            "startTime": 1796477097922,
+            "startUptime": 36005310.380708,
+            "endTime": 1796477099747,
+            "endUptime": 36007127.047375,
+            "firstMoveTime": 1796477099262,
+            "moveCount": 30,
+            "disabledTime": null,
+            "observedFrom": [92, 210],
+            "observedTo": [110, 210],
+            "callbacks": [],
+            "after": {
+              "time": 1796477095278.945,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [86, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "21%",
+                "tag": 294,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "21%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "21"
+            }
+          }
+        ],
+        "focusEvents": []
+      },
+      "explicit-blur": {
+        "rect": {
+          "x": 50,
+          "y": 190,
+          "width": 200,
+          "height": 40
+        },
+        "before": {
+          "time": 1796477102957.9949,
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusSystem": 0,
+          "focusedItem": null,
+          "accessibilityFocus": null,
+          "voiceOver": false,
+          "thumb": {
+            "id": "thumb",
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "focused": false,
+            "frame": [104, 195, 12, 30],
+            "accessible": true,
+            "disabled": 0,
+            "value": "30%",
+            "tag": 330,
+            "adjustable": 1,
+            "class": "RCTViewComponentView",
+            "firstResponder": false
+          },
+          "axValue": "30%",
+          "axEnabled": true,
+          "axHittable": true,
+          "display": "30"
+        },
+        "actions": [
+          {
+            "action": "focus-editor",
+            "after": {
+              "time": 1796477105924.461,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 330,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          },
+          {
+            "action": "focus-thumb",
+            "after": {
+              "time": 1796477105924.461,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 0,
+                "value": "30%",
+                "tag": 330,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": true,
+              "axHittable": true,
+              "display": "30"
+            }
+          },
+          {
+            "action": "disable",
+            "after": {
+              "time": 1796477110398.48,
+              "firstResponder": "editor",
+              "firstResponderClass": "RCTUITextField",
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "30%",
+                "tag": 330,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "30"
+            }
+          },
+          {
+            "action": "blur-editor",
+            "after": {
+              "time": 1796477112250.145,
+              "firstResponder": null,
+              "firstResponderClass": null,
+              "focusSystem": 0,
+              "focusedItem": null,
+              "accessibilityFocus": null,
+              "voiceOver": false,
+              "thumb": {
+                "id": "thumb",
+                "canBecomeFirstResponder": false,
+                "canBecomeFocused": true,
+                "focused": false,
+                "frame": [104, 195, 12, 30],
+                "accessible": true,
+                "disabled": 1,
+                "value": "30%",
+                "tag": 330,
+                "adjustable": 1,
+                "class": "RCTViewComponentView",
+                "firstResponder": false
+              },
+              "axValue": "30%",
+              "axEnabled": false,
+              "axHittable": false,
+              "display": "30"
+            }
+          }
+        ],
+        "focusEvents": ["editor-focus", "thumb-focus-request", "editor-blur"]
+      }
+    },
+    "renderer": {
+      "passed": 117,
+      "failed": 2,
+      "failedTitles": [
+        "Slider native pointer ownership releases on disable and unmount without committing the active gesture",
+        "<Slider.Root /> prop: disabled should not respond to drag events after becoming disabled"
+      ]
+    }
+  }
+}
