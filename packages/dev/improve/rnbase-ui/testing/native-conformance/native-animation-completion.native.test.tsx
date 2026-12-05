@@ -696,102 +696,247 @@ describe("native animation completion", () => {
     expect(second).toHaveStyle({ opacity: 1 });
   });
 
-  it.each([
+  type PopupCloseCase = {
+    name: string;
+    duration: number | null;
+    releaseFirst?: boolean;
+    source?: "prop" | "request" | "ignored" | "canceled";
+  };
+  const popupCloseCases: PopupCloseCase[] = [
     { name: "with a same-frame reopen", duration: 32 },
+    { name: "with a same-frame reopen after release", duration: 32, releaseFirst: true },
     { name: "with a reopen in an earlier turn", duration: 160 },
+    { name: "with an accepted handle reopen", duration: 32, source: "request" },
+    {
+      name: "with an accepted handle reopen after release",
+      duration: 32,
+      source: "request",
+      releaseFirst: true,
+    },
+    { name: "with an ignored controlled reopen request", duration: 32, source: "ignored" },
+    { name: "with a canceled reopen request", duration: 32, source: "canceled" },
     { name: "for a unique release", duration: null },
-  ])("reports public popup close completion $name", async ({ duration }) => {
-    const firstOpacity = new Animated.Value(1);
-    const popupOpacity = new Animated.Value(1);
-    const first = motion(firstOpacity, 0, 32);
-    const exit = motion(popupOpacity, 0, duration ?? 160);
-    const onComplete = jest.fn<void, [boolean]>();
-    const actions = React.createRef<Popover.Root.Actions>();
-    const popupRef = React.createRef<React.ComponentRef<typeof Popover.Popup>>();
-    const release = () => actions.current!.unmount();
+  ];
 
-    function ExitSurface({ host, ending }: { host: ViewProps; ending: boolean }) {
-      React.useLayoutEffect(() => {
-        if (ending) return exit.run(release);
-        return undefined;
-      }, [ending]);
-      return <Surface host={host} opacity={popupOpacity} />;
-    }
-    function Pair() {
-      const [open, setOpen] = React.useState(true);
-      return (
+  it.each(popupCloseCases)(
+    "reports public popup close completion $name",
+    async ({ duration, releaseFirst = false, source = "prop" }) => {
+      const firstOpacity = new Animated.Value(1);
+      const popupOpacity = new Animated.Value(1);
+      const handle = Popover.createHandle();
+      const onComplete = jest.fn<void, [boolean]>();
+      const actions = React.createRef<Popover.Root.Actions>();
+      const popupRef = React.createRef<React.ComponentRef<typeof Popover.Popup>>();
+      const events: string[] = [];
+      const releaseObservations: { open: boolean; closeCallbacks: number }[] = [];
+      const openRequests: { next: boolean; canceled: boolean }[] = [];
+      let reopenEnabled = duration !== null;
+      let cancelNextClose = false;
+      const release = () => {
+        events.push("release");
+        const open = handle.isOpen;
+        actions.current!.unmount();
+        releaseObservations.push({
+          open,
+          closeCallbacks: onComplete.mock.calls.filter(([next]) => !next).length,
+        });
+      };
+      const exit = motion(popupOpacity, 0, duration ?? 160, (finished) => {
+        if (finished) release();
+      });
+      const first = motion(firstOpacity, 0, 32);
+
+      function ExitSurface({
+        host,
+        ending,
+        reopen,
+      }: {
+        host: ViewProps;
+        ending: boolean;
+        reopen: () => void;
+      }) {
+        React.useLayoutEffect(() => {
+          if (!ending) return undefined;
+          if (!reopenEnabled) return exit.run(release);
+          let stopFirst: () => void;
+          let stopExit: () => void;
+          if (releaseFirst) {
+            stopExit = exit.run(release);
+            stopFirst = first.run(reopen);
+          } else {
+            stopFirst = first.run(reopen);
+            stopExit = exit.run(release);
+          }
+          return () => {
+            stopFirst();
+            stopExit();
+          };
+        }, [ending, reopen]);
+        return <Surface host={host} opacity={popupOpacity} />;
+      }
+      function Pair() {
+        const [open, setOpen] = React.useState(true);
+        const reopen = React.useCallback(() => {
+          events.push("reopen");
+          if (source === "prop") setOpen(true);
+          else handle.open("probe-trigger");
+        }, []);
+        return (
+          <PortalHost>
+            <Popover.Root
+              actionsRef={actions}
+              handle={handle}
+              open={open}
+              onOpenChange={(next, details) => {
+                if (next ? source === "canceled" : cancelNextClose) details.cancel();
+                openRequests.push({ next, canceled: details.isCanceled });
+                if (details.isCanceled || (next && source === "ignored")) return;
+                if (!next) details.preventUnmountOnClose();
+                setOpen(next);
+              }}
+              onOpenChangeComplete={onComplete}
+            >
+              <Popover.Trigger id="probe-trigger" handle={handle} testID="trigger" />
+              <Popover.Portal>
+                <Popover.Positioner>
+                  <Popover.Popup
+                    ref={popupRef}
+                    testID="popup"
+                    render={(host, state) => (
+                      <ExitSurface
+                        host={host}
+                        ending={state.transitionStatus === "ending"}
+                        reopen={reopen}
+                      />
+                    )}
+                  />
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          </PortalHost>
+        );
+      }
+      await render(<Pair />);
+      const popup = screen.getByTestId("popup");
+      const initialHost = popupRef.current;
+      expect(initialHost).not.toBeNull();
+      onComplete.mockClear();
+      await act(() => actions.current!.close());
+      expect(expectEnding("popup")).toBe(popup);
+      if (duration === null) {
+        await act(release);
+        expect(screen.queryByTestId("popup", hidden)).toBeNull();
+        expect(onComplete.mock.calls).toEqual([[false]]);
+        expect(releaseObservations).toEqual([{ open: false, closeCallbacks: 1 }]);
+        return;
+      }
+      await nativeClock.tickAsync(48);
+      expect(first.ended.mock.calls).toEqual([[true]]);
+      expect(exit.ended.mock.calls).toEqual(duration === 32 ? [[true]] : []);
+      await nativeClock.tickAsync(192);
+      expect(exit.ended.mock.calls).toEqual([[true]]);
+      expect(events).toEqual(releaseFirst ? ["release", "reopen"] : ["reopen", "release"]);
+      if (source !== "prop") {
+        expect(openRequests).toEqual([
+          { next: false, canceled: false },
+          { next: true, canceled: source === "canceled" },
+        ]);
+      }
+      if (source === "ignored" || source === "canceled") {
+        expect(onComplete.mock.calls).toEqual([[false]]);
+        expect(popupRef.current).toBeNull();
+        await act(() => actions.current!.unmount());
+        expect(onComplete.mock.calls).toEqual([[false]]);
+        expect(releaseObservations).toEqual([{ open: false, closeCallbacks: 1 }]);
+        return;
+      }
+
+      const repaired = process.env.RNBASE_ANIMATION_EXPECT_COMMITTED_REOPEN === "1";
+      const staleRelease = duration === 32 && !repaired;
+      const reopened = screen.getByTestId("popup");
+      const reopenedHost = popupRef.current;
+      expect(reopened).not.toHaveProp("data-ending-style");
+      expect({
+        sameHost: reopenedHost === initialHost,
+        sameInstance: reopened === popup,
+        callbacks: onComplete.mock.calls,
+      }).toEqual({
+        sameHost: !staleRelease,
+        sameInstance: !staleRelease,
+        callbacks: staleRelease ? [[false], [true]] : [[true]],
+      });
+      expect(releaseObservations).toEqual([
+        { open: duration !== 32, closeCallbacks: staleRelease ? 1 : 0 },
+      ]);
+
+      reopenEnabled = false;
+      cancelNextClose = true;
+      await act(() => actions.current!.close());
+      expect(openRequests.at(-1)).toEqual({ next: false, canceled: true });
+      expect(popupRef.current).toBe(reopenedHost);
+      expect(screen.getByTestId("popup")).toBe(reopened);
+      expect(exit.run).toHaveBeenCalledTimes(1);
+      const earlierNotifications = onComplete.mock.calls.length;
+      cancelNextClose = false;
+      await act(() => actions.current!.close());
+      expect(expectEnding("popup")).toBe(reopened);
+      await nativeClock.tickAsync(192);
+      expect(popupRef.current).toBeNull();
+      expect(screen.queryByTestId("popup", hidden)).toBeNull();
+      expect(onComplete.mock.calls.slice(earlierNotifications)).toEqual([[false]]);
+      await act(() => actions.current!.unmount());
+      expect(onComplete.mock.calls.slice(earlierNotifications)).toEqual([[false]]);
+    },
+  );
+
+  it("releases retained Popovers independently across React roots", async () => {
+    async function mountPopup() {
+      const actions = React.createRef<Popover.Root.Actions>();
+      const completed = jest.fn<void, [boolean]>();
+      const view = await render(
         <PortalHost>
-          <OwnedHost
-            id="first"
-            opacity={firstOpacity}
-            animation={!open && duration !== null ? first.run : undefined}
-            complete={() => setOpen(true)}
-          />
           <Popover.Root
+            defaultOpen
             actionsRef={actions}
-            open={open}
-            onOpenChange={(next, details) => {
-              if (!next) details.preventUnmountOnClose();
-              setOpen(next);
+            onOpenChange={(open, details) => {
+              if (!open) details.preventUnmountOnClose();
             }}
-            onOpenChangeComplete={onComplete}
+            onOpenChangeComplete={completed}
           >
-            <Popover.Trigger testID="trigger" />
+            <Popover.Trigger />
             <Popover.Portal>
               <Popover.Positioner>
-                <Popover.Popup
-                  ref={popupRef}
-                  testID="popup"
-                  render={(host, state) => (
-                    <ExitSurface host={host} ending={state.transitionStatus === "ending"} />
-                  )}
-                />
+                <Popover.Popup testID="popup" />
               </Popover.Positioner>
             </Popover.Portal>
           </Popover.Root>
-        </PortalHost>
+        </PortalHost>,
       );
+      const popup = view.getByTestId("popup");
+      completed.mockClear();
+      await act(() => actions.current!.close());
+      expect(view.getByTestId("popup", hidden)).toBe(popup);
+      return { actions, completed, view, popup };
     }
-    await render(<Pair />);
-    const popup = screen.getByTestId("popup");
-    const initialHost = popupRef.current;
-    expect(initialHost).not.toBeNull();
-    onComplete.mockClear();
-    await act(() => actions.current!.close());
-    expect(expectEnding("popup")).toBe(popup);
-    if (duration === null) {
-      let inlineCallbacks: [boolean][] = [];
-      await act(() => {
-        release();
-        inlineCallbacks = [...onComplete.mock.calls];
-      });
-      expect(screen.queryByTestId("popup", hidden)).toBeNull();
-      expect(onComplete.mock.calls).toEqual([[false]]);
-      expect(inlineCallbacks).toEqual([[false]]);
-      return;
-    }
-    await nativeClock.tickAsync(48);
-    expect(first.ended.mock.calls).toEqual([[true]]);
-    expect(exit.ended.mock.calls).toEqual(duration === 32 ? [[true]] : []);
-    const reopened = screen.getByTestId("popup");
-    const observation = {
-      sameHost: popupRef.current === initialHost,
-      sameInstance: reopened === popup,
-      callbacks: [...onComplete.mock.calls],
-    };
-    await nativeClock.tickAsync(192);
-    expect(screen.getByTestId("popup")).toBe(reopened);
-    expect(reopened).not.toHaveProp("data-ending-style");
-    expect(exit.cleanUp).toHaveBeenCalledTimes(1);
-    expect(exit.ended.mock.calls).toEqual([[true]]);
-    expect(onComplete.mock.calls).toEqual(observation.callbacks);
-    const staleRelease =
-      duration === 32 && process.env.RNBASE_ANIMATION_EXPECT_COMMITTED_REOPEN !== "1";
-    expect(observation).toEqual({
-      sameHost: !staleRelease,
-      sameInstance: !staleRelease,
-      callbacks: staleRelease ? [[false], [true]] : [[true]],
+    const first = await mountPopup();
+    const second = await mountPopup();
+    let firstInline = 0;
+    await act(() => {
+      first.actions.current!.unmount();
+      firstInline = first.completed.mock.calls.length;
     });
+    expect(first.view.queryByTestId("popup", hidden)).toBeNull();
+    expect(second.view.getByTestId("popup", hidden)).toBe(second.popup);
+    expect(second.completed).not.toHaveBeenCalled();
+    let secondInline = 0;
+    await act(() => {
+      second.actions.current!.unmount();
+      secondInline = second.completed.mock.calls.length;
+    });
+    expect(second.view.queryByTestId("popup", hidden)).toBeNull();
+    expect(first.completed.mock.calls).toEqual([[false]]);
+    expect(second.completed.mock.calls).toEqual([[false]]);
+    expect([firstInline, secondInline]).toEqual([1, 1]);
   });
 
   it("keeps the native discovery shim inline for the old animation scope", async () => {
