@@ -446,7 +446,9 @@ function Fixture({
                         : undefined
                   }
                 >
-                  {(id === "dialog-editor" || id === "alert-arrow-touch") && (
+                  {(id === "dialog-editor" ||
+                    id === "dialog-opt-out" ||
+                    id === "alert-arrow-touch") && (
                     <TextInput
                       ref={editor}
                       testID="editor"
@@ -638,8 +640,7 @@ afterEach(async () => {
     const commands = takePopupFocusCommands(fabric, [
       "activateButton",
       "focusToolbarDialogPopup",
-      ...((id === "210" || id === "242") &&
-      process.env.RNBASE_POPOVER_TOOLBAR_CONTROL !== "omit-toolbar-focus"
+      ...(process.env.RNBASE_POPOVER_TOOLBAR_CONTROL !== "omit-toolbar-focus"
         ? ["focusToolbarItem", "focusToolbarItemFromKeyboard"]
         : []),
     ]);
@@ -722,7 +723,7 @@ afterEach(async () => {
     popoverToolbar: true,
     tracePopupFocus: true,
     filterListReplay: isMouseVeto(id) || id === "alert-arrow-touch",
-    tracePopupPressRoute: id === "242" || id === "242-touch",
+    tracePopupPressRoute: id === "242" || id === "242-touch" || id === "dialog-opt-out",
   });
   try {
     const vetoClose = id.endsWith("enabled-veto") || id === "alert-return-veto";
@@ -747,6 +748,7 @@ afterEach(async () => {
       expect(changes).toEqual(["true:trigger-press"]);
       expect(tag("editor")).toBeDefined();
       expect(opened.windowFocused).toBe(true);
+      expect(opened.focus).not.toBe(tag("trigger"));
       expect(opened.focus).not.toBe(tag("editor"));
       expect(opened.focus).not.toBe(tag("last"));
       expect(issues).toEqual([]);
@@ -1085,10 +1087,20 @@ afterEach(async () => {
       const opened = await settle("Dialog opening focus");
       const popup = tag("popup");
       if (id === "dialog-opt-out" || id === "dialog-editor") {
+        if (id === "dialog-opt-out") {
+          check("the mouse down focuses its original trigger before the popup takes effect", () => {
+            expect(
+              down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute,
+            ).toBe(pointerEvents ? 2 : 1);
+            expect(up.focus).toBe(trigger);
+            expect(opened.focusIdentity).toBe(up.focusIdentity);
+          });
+        }
         const owner = id === "dialog-opt-out" ? "trigger" : "editor";
         focused(opened, owner, "the caller controls initial focus");
         check("the Dialog stays open with the caller's focus policy", () => {
           expect(opened.attachedTags).toContain(popup);
+          expect(opened.attachedTags).toContain(tag("editor"));
           expect(changes).toEqual(["true:trigger-press"]);
         });
         expect(issues).toEqual([]);

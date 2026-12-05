@@ -15,6 +15,8 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 
+import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../../internals/nativeMouseModifiers.native";
+
 import { isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
 
 import { NativePopupViewFocusContext } from "../../../internals/NativeHardwareKeyScope.native";
@@ -74,6 +76,7 @@ type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number
           "const storeContext",
           `const timeout = useTimeout();
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
+const mouse = enabled && focusTriggerOnMouseDown && focusPopupView ? getNativeMouseModifiers() : null;
 const pointerType = React.useRef<string | undefined>(undefined);
 const mouseContact = React.useRef<PointerEvent | undefined>(undefined);
 const editorPress = React.useRef<NativePopupPress | undefined>(undefined);
@@ -107,16 +110,26 @@ const activate = useStableCallback((event: React.MouseEvent, activation?: string
     }
   });
 
+// A stock Android mouse enters touch mode through the responder when pointer dispatch is off.
+const focusMouseTrigger = useStableCallback((event: React.SyntheticEvent) => {
+    if (focusTriggerOnMouseDown && !store.select("open") && !isNativeEventPrevented(event)) {
+      focusPopupView?.(event.currentTarget as HTMLElement);
+    }
+  });
+const onTouchStart = useStableCallback((event: React.TouchEvent) => {
+    if (getNativePrimaryPressRoute(mouse, event) === "responder") {
+      focusMouseTrigger(event);
+    }
+  });
+
 const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     const native = event.nativeEvent as NativePopupPress;
     const priorEditorPress = editorPress.current;
     editorPress.current = undefined;
     pointerType.current = native.pointerType;
     mouseContact.current = undefined;
-    if (focusTriggerOnMouseDown && native.pointerType === "mouse" && native.button === 0 &&
-        native.isPrimary !== false && !store.select("open") && !isNativeEventPrevented(event)) {
-      // Android can enter touch mode on mouse down without focusing a stock View trigger.
-      focusPopupView?.(event.currentTarget as HTMLElement);
+    if (native.pointerType === "mouse" && native.button === 0 && native.isPrimary !== false) {
+      focusMouseTrigger(event);
     }
     // Only a full primary mouse contact can own activation before release. Older
     // bridge events and touch still reach the regular activation handler.
@@ -188,10 +201,11 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
           `return React.useMemo(
     () => (enabled ? { reference: {
       onClick,
+      ...(mouse?.getPrimaryPressRoute && { onTouchStart }),
       ...(trackPointer && { onPointerDown, onPointerCancel }),
       ...(activateOnMouseDown && { onPointerUp }),
     } } : {}),
-    [enabled, trackPointer, activateOnMouseDown, onClick, onPointerCancel, onPointerDown, onPointerUp],
+    [enabled, trackPointer, activateOnMouseDown, mouse, onTouchStart, onClick, onPointerCancel, onPointerDown, onPointerUp],
   );`,
         );
       }
