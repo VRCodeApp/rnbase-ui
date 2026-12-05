@@ -879,6 +879,9 @@ module.exports = {
             "select-mouse-veto-open",
             "honors one opening veto per Android mouse gesture on a filterable Select",
           ],
+          ["210", "does not relay composite keys from the popup to the toolbar"],
+          ["242", "keeps composite keys working inside the popup content"],
+          ["242-touch", "keeps the Popover editor unfocused after a finger opens it"],
         ]
           .filter(([id]) => new RegExp(process.env.RNBASE_POPOVER_TOOLBAR_FILTER ?? ".").test(id))
           .map(([, title]) => [title, 1]),

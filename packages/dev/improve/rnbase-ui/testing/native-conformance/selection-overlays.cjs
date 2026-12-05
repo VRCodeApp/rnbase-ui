@@ -3569,20 +3569,34 @@ behaviorResiduals.push({
 
 const toolbarPopupKeys = "<Popover.Popup /> › inside a toolbar";
 const toolbarPopupKeyChecks = {
-  "does not relay composite keys from the popup to the toolbar":
-    "The packed Android API 35 Window replay uses stock Tab, ArrowRight, and Enter through a public Toolbar and PortalHost. Inside receives default focus and retains its Window host through ArrowRight, while Last never takes focus. The original React DOM portal propagation and installed keyboard transport remain outside this replay.",
-  "keeps composite keys working inside the popup content":
-    "A stock Android Window mouse press opens the packed Popover. The focused ReactEditText keeps the same host and text, advances its caret from zero to one on ArrowRight, and leaves Last unfocused. The DOM selection API, React DOM portal propagation, and installed keyboard transport remain outside this replay.",
+  "does not relay composite keys from the popup to the toolbar": {
+    line: 210,
+    remaining:
+      "The packed Android API 35 Window replay uses stock Tab, ArrowRight, and Enter through a public Toolbar and PortalHost in all three key configurations. Inside receives default focus and retains the same Window host through ArrowRight, while Last never takes focus. React DOM portal propagation and installed keyboard transport remain outside this replay.",
+  },
+  "keeps composite keys working inside the popup content": {
+    line: 242,
+    remaining:
+      "A verified primary mouse contact opens the packed Popover in all three Android API 35 configurations. The focused ReactEditText keeps the same host and text, advances its caret from zero to one on ArrowRight, and leaves Last unfocused. The browser selection API, React DOM portal propagation, and installed keyboard transport remain outside this replay.",
+  },
 };
 dedicatedCases["popover/popup/PopoverPopup.test.tsx"]["popover-toolbar.native.test.tsx"] = cases(
   toolbarPopupKeys,
   ...Object.keys(toolbarPopupKeyChecks),
 );
-for (const [title, remaining] of Object.entries(toolbarPopupKeyChecks)) {
+for (const [title, { line, remaining }] of Object.entries(toolbarPopupKeyChecks)) {
   behaviorResiduals.push({
     file: "src/popover/popup/PopoverPopup.test.tsx",
+    line,
     title: `${toolbarPopupKeys} › ${title}`,
     remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-toolbar-window.native.test.tsx",
+      receipt: "android-focus-scope/popover-toolbar-arrows.md",
+      scene: String(line),
+    },
   });
 }
 

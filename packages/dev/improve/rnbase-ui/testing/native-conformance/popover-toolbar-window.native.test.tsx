@@ -16,7 +16,18 @@ const fabric = createPopupWindowHarness({
   viewFocus: imperativeFocus,
   imperativeEvents: imperativeFocus,
 });
-const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
+const { NativeModules, Text, TextInput, View } =
+  require("react-native") as typeof import("react-native");
+let mousePress: { identity: number[]; route: number } | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    getPrimaryPressRoute: (...identity: number[]) =>
+      mousePress && identity.every((value, index) => value === mousePress?.identity[index])
+        ? mousePress.route
+        : 0,
+  },
+});
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { AlertDialog } =
@@ -39,6 +50,7 @@ const toolbarInteraction = (
 const cases = [
   { id: "210", title: "does not relay composite keys from the popup to the toolbar" },
   { id: "242", title: "keeps composite keys working inside the popup content" },
+  { id: "242-touch", title: "keeps the Popover editor unfocused after a finger opens it" },
   { id: "inner", title: "keeps the nested Toolbar's directional navigation and caller veto" },
   { id: "ordinary", title: "keeps ordinary directional navigation in the outer Toolbar" },
   {
@@ -131,6 +143,7 @@ type Frame = {
   focus: number;
   focusClass: string | null;
   focusIdentity: number;
+  windowFocused: boolean;
   focusAncestors: number[];
   focusTimeline: [string, number, number][];
   selection?: [number, number];
@@ -141,7 +154,6 @@ type Frame = {
   imperativeFocus: boolean;
   imperativeEvents: boolean;
   pointerEvents: boolean;
-  windowFocused: boolean;
   mouseInput: {
     action: string;
     source: number;
@@ -152,7 +164,18 @@ type Frame = {
   stockRightCandidate?: number;
   keyInput?: { action: number; keyCode: number; source: number; downTime: number };
   observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
-  events: { tag: number; type: string; payload: { key?: string; target?: number } }[];
+  events: {
+    tag: number;
+    type: string;
+    primaryPressRoute?: number;
+    payload: {
+      key?: string;
+      target?: number;
+      targetSurface?: number;
+      identifier?: number;
+      timestamp?: number;
+    };
+  }[];
 };
 const observed = [
   "toolbar",
@@ -495,7 +518,7 @@ function Fixture({
                     >
                       {id === "210" ? (
                         <Button testID="inside">Inside</Button>
-                      ) : id === "242" ? (
+                      ) : id === "242" || id === "242-touch" ? (
                         <TextInput testID="editor" defaultValue="ab" showSoftInputOnFocus={false} />
                       ) : (
                         <Toolbar.Root data-testid="inner-toolbar">
@@ -612,7 +635,14 @@ afterEach(async () => {
       ["RnbaseDisabledFocusRegistration"],
     );
     const file = `${id}-${step++}`;
-    const commands = takePopupFocusCommands(fabric, ["activateButton", "focusToolbarDialogPopup"]);
+    const commands = takePopupFocusCommands(fabric, [
+      "activateButton",
+      "focusToolbarDialogPopup",
+      ...((id === "210" || id === "242") &&
+      process.env.RNBASE_POPOVER_TOOLBAR_CONTROL !== "omit-toolbar-focus"
+        ? ["focusToolbarItem", "focusToolbarItemFromKeyboard"]
+        : []),
+    ]);
     const tags = Object.fromEntries(observed.map((name) => [name, tag(name)]));
     for (const value of Object.values(tags)) {
       if (value != null) knownTags.add(value);
@@ -629,6 +659,18 @@ afterEach(async () => {
         isListPopup(id) || isKeyboardOpen(id) || isDialogCase(id) ? [...knownTags] : undefined,
     });
     const result = await read(file + "-receive");
+    const start = result.events.find((event) => event.type === "topTouchStart");
+    mousePress = start?.primaryPressRoute
+      ? {
+          route: start.primaryPressRoute,
+          identity: [
+            start.payload.targetSurface!,
+            start.payload.target!,
+            start.payload.identifier!,
+            start.payload.timestamp!,
+          ],
+        }
+      : undefined;
     await fabric.dispatchBatch(
       result.events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag) ?? previous.get(tag);
@@ -680,6 +722,7 @@ afterEach(async () => {
     popoverToolbar: true,
     tracePopupFocus: true,
     filterListReplay: isMouseVeto(id) || id === "alert-arrow-touch",
+    tracePopupPressRoute: id === "242" || id === "242-touch",
   });
   try {
     const vetoClose = id.endsWith("enabled-veto") || id === "alert-return-veto";
@@ -692,6 +735,23 @@ afterEach(async () => {
       expect(mounted.pointerEvents).toBe(pointerEvents);
       expect(mounted.windowFocused).toBe(true);
     });
+    if (id === "242-touch") {
+      const down = await packet("finger presses Open", "touch-down", "trigger");
+      const up = await packet("finger releases Open", "touch-up", "trigger");
+      const opened = await settle("finger opening settles");
+      expect(down.hit).toBe(tag("trigger"));
+      expect(up.hit).toBe(tag("trigger"));
+      expect(down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute).toBe(
+        0,
+      );
+      expect(changes).toEqual(["true:trigger-press"]);
+      expect(tag("editor")).toBeDefined();
+      expect(opened.windowFocused).toBe(true);
+      expect(opened.focus).not.toBe(tag("editor"));
+      expect(opened.focus).not.toBe(tag("last"));
+      expect(issues).toEqual([]);
+      return;
+    }
     if (isKeyboardOpen(id)) {
       const trigger = tag("trigger");
       check("the public overlay starts closed", () => {
@@ -1084,6 +1144,15 @@ afterEach(async () => {
         check("Window mouse input hits the public Open host", () => {
           expect(down.hit).toBe(tag("trigger"));
           expect(up.hit).toBe(tag("trigger"));
+          expect(down.mouseInput).toContainEqual(
+            expect.objectContaining({ action: "ACTION_DOWN", source: 8194, buttons: 1 }),
+          );
+          expect(up.mouseInput).toContainEqual(
+            expect.objectContaining({ action: "ACTION_UP", source: 8194, buttons: 0 }),
+          );
+          expect(
+            down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute,
+          ).toBe(pointerEvents ? 2 : 1);
         });
       } else {
         await press("Enter");
@@ -1098,6 +1167,7 @@ afterEach(async () => {
       check("the popup opens once through the public trigger", () => {
         expect(changes).toEqual(["true:trigger-press"]);
       });
+      if (id === "210" || id === "242") expect(issues).toEqual([]);
       const openedHost = tag("popup");
       const originalInside = tag(inside);
       const previousKeyCount = keys.filter((key) => key.startsWith("outer:")).length;
@@ -1116,6 +1186,15 @@ afterEach(async () => {
       check("the stock arrow starts at the focused native child", () => {
         expect(arrow.down.before).toBe(originalInside);
         expect(initial.focusClass).toBe(id === "242" ? "ReactEditText" : "ReactViewGroup");
+        if (id === "210" || id === "242") {
+          expect(arrow.down.keyInput).toMatchObject({ keyCode: 22, action: 0, source: 257 });
+          expect(arrow.up.keyInput).toMatchObject({ ...arrow.down.keyInput, action: 1 });
+          for (const frame of [arrow.down, arrow.up, arrow.settled]) {
+            expect(frame.windowFocused).toBe(true);
+            expect(frame.focus).toBe(originalInside);
+            expect(frame.focusIdentity).toBe(initial.focusIdentity);
+          }
+        }
       });
       if (id === "210") {
         check("Android's ordinary directional search still finds the outer Last host", () => {

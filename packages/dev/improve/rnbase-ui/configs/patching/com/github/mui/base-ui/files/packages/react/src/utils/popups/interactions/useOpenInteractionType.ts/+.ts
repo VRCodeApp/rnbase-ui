@@ -7,6 +7,10 @@ export default definePatch({
         'import { useEnhancedClickHandler } from "@base-ui/utils/useEnhancedClickHandler" ;',
         "import from @base-ui/utils/platform",
       );
+      module.after(
+        "import from react",
+        'import { useFilterMousePress } from "../../../internals/nativeMouseModifiers.native";',
+      );
       module.signature(
         "export function useOpenMethodTriggerProps",
         `export function useOpenMethodTriggerProps(
@@ -14,6 +18,7 @@ export default definePatch({
   setOpenMethod: (interactionType: InteractionType | null) => void,
   trackPointerType = false,
   trackNonPointerPress = false,
+  trackResponderMouse = false,
 ) `,
       );
       {
@@ -21,6 +26,7 @@ export default definePatch({
         body.replace(
           "const handleTriggerClick",
           `const pointerType = React.useRef<string | undefined>(undefined);
+const responderMouse = useFilterMousePress(trackResponderMouse);
 
 const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     pointerType.current = event.nativeEvent.pointerType;
@@ -36,8 +42,9 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
       identifier?: number;
       key?: string;
     };
+    const responderPointer = trackResponderMouse ? responderMouse.takeMouse(event) : undefined;
     const pointer = trackPointerType
-      ? nativeEvent.pointerType || pointerType.current
+      ? nativeEvent.pointerType || pointerType.current || responderPointer
       : undefined;
     pointerType.current = undefined;
     if (!(typeof open === "function" ? open() : open)) {
@@ -53,8 +60,8 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
         body.replace(
           "return",
           `return React.useMemo(
-    () => (trackPointerType ? { onClick, onPointerDown, onPointerCancel } : { onClick }),
-    [onClick, onPointerCancel, onPointerDown, trackPointerType],
+    () => (trackPointerType ? { ...responderMouse.touchProps, onClick, onPointerDown, onPointerCancel } : { onClick }),
+    [onClick, onPointerCancel, onPointerDown, responderMouse.touchProps, trackPointerType],
   );`,
         );
       }

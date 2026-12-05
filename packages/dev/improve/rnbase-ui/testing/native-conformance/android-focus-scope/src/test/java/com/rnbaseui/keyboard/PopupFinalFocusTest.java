@@ -270,6 +270,8 @@ public class PopupFinalFocusTest {
     boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean filterOpeningContact = scenario.optBoolean("filterOpeningContact");
+    boolean tracePopupPressRoute = scenario.optBoolean("tracePopupPressRoute");
+    boolean observeMousePress = filterOpeningContact || tracePopupPressRoute;
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
     boolean popoverToolbar = scenario.optBoolean("popoverToolbar");
@@ -283,7 +285,7 @@ public class PopupFinalFocusTest {
       }
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = filterOpeningContact ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
+      var react = observeMousePress ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         @Override public boolean hasActiveReactInstance() {
           return pressFocusReplay || menuFocusOwnershipReplay || super.hasActiveReactInstance();
@@ -310,8 +312,8 @@ public class PopupFinalFocusTest {
           }
         });
       }
-      mouseObserver = filterOpeningContact ? new RnbaseMouseModifiers(react) : null;
-      var pressProbe = filterOpeningContact ? ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute") : null;
+      mouseObserver = observeMousePress ? new RnbaseMouseModifiers(react) : null;
+      var pressProbe = observeMousePress ? ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute") : null;
       if (mouseObserver != null) mouseObserver.initialize();
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       projection.reconcileChildOrder = scenario.optBoolean("reconcileChildOrder");
@@ -397,13 +399,13 @@ public class PopupFinalFocusTest {
         } else if (action.equals("hold-mouse")) {
           assertTrue(id + " mouse is held", pointerDown != 0);
           shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
-        } else if ((initialFocusReplay || filterListReplay)
+        } else if ((initialFocusReplay || filterListReplay || tracePopupPressRoute)
             && (action.equals("touch-down") || action.equals("touch-up") || action.equals("pen-down") || action.equals("pen-up"))) {
           assertTrue(id + " touch target is shown", target != null && target.isShown());
           boolean down = action.endsWith("-down");
           if (down) pointerDown = SystemClock.uptimeMillis();
           PointF point = centerInWindow(target);
-          if (filterListReplay) hit = hitTag(root, point);
+          if (filterListReplay || tracePopupPressRoute) hit = hitTag(root, point);
           dispatch(window, pointerEvent(point, down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
               pointerDown, action.startsWith("pen-") ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_FINGER, 0));
         } else if (action.equals("hover") || action.equals("mouse-hover")) {
@@ -496,7 +498,7 @@ public class PopupFinalFocusTest {
             && focused != null && projection.mounted.containsKey(focused.getId())) {
           assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
         }
-        var records = collectEvents(recordStockPayloads);
+        var records = collectEvents(recordStockPayloads || tracePopupPressRoute);
         View close = root.findViewById(command.optInt("closeTag", View.NO_ID));
         var result = ToolbarFocusTest.result(decor).put("events", records)
             .put("closeAttached", close != null && close.isAttachedToWindow())

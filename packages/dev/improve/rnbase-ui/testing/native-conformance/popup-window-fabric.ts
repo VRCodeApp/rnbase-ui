@@ -201,7 +201,10 @@ jest.mock("react-native", () => {
               : DisabledRegistration && name === disabledRegistration
                 ? { NativeProps: disabledProps }
                 : toolbarExchange && name === toolbar
-                  ? { NativeProps: { toolbarFocus: "Map" } }
+                  ? {
+                      NativeProps: { toolbarFocus: "Map" },
+                      Commands: { focusToolbarItem: 3, focusToolbarItemFromKeyboard: 4 },
+                    }
                   : native.UIManager.getViewManagerConfig(name),
         };
       if (key === "requireNativeComponent")

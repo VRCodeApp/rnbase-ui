@@ -175,13 +175,21 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      " restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates} retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}",
+      ` restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}
+      initialFocusViaScope={nativeToolbar ? 'descendant' : undefined}
+      retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}`,
     );
     addAfter(
       one(
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
       `
+  // The portal can render outside the Toolbar context. Follow the active trigger's native host.
+  let nativeToolbar = initialFocus === undefined && openMethod === 'keyboard'
+    ? activeTriggerElement?.parentElement : null;
+  while (nativeToolbar && nativeToolbar.tagName !== 'RN:RnbaseToolbarFocus') {
+    nativeToolbar = nativeToolbar.parentElement;
+  }
   const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
   const popupElement = store.useState('popupElement');
   const tabBoundary = React.useContext(NativePopupTabContext);

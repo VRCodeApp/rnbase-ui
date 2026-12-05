@@ -40,3 +40,15 @@ SELECT_PACKAGE_STAGE="$packed_app" SELECT_PEER_ROOT="$repo/npm/@rnbase-ui" \
 ```
 
 For the replay with generic capture off, use `-PpopoverToolbarGenericKeys=false` and `RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS=0` with a new exchange directory and the same archives.
+
+## Stock Android defaults
+
+The three profiles are Android defaults, imperative focus and event delivery with generic keys off, and imperative focus and event delivery with generic keys on. The Android-default profile uses `-PpopoverToolbarPointerEvents=false`, `-PpopoverToolbarGenericKeys=false`, `RNBASE_POPOVER_TOOLBAR_POINTER_EVENTS=0`, and `RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS=0`. These settings also leave React Native's imperative focus and events disabled. Select `RNBASE_POPOVER_TOOLBAR_FILTER='^(210|242|242-touch)$'` to replay the two declarations and the finger control.
+
+The earlier stock portal exchange lacked the Toolbar manager's keyboard-focus command in the Fabric view configuration and omitted the command from the packet sent to Android. On pristine `73edb223`, restoring that route moves the stock focus from First to Open. Enter then opens the public Popover, but the default child remains unfocused and Open keeps Window focus. The native Popover now uses the existing scoped focus command when a keyboard-opened Toolbar Popover chooses an implicit descendant. The portaled subtree can render outside the Toolbar context, so the condition follows the active trigger's native ancestry. The caller's initial focus option and default touch path still govern their own targets.
+
+On the same pristine archive, line 242 records a primary Android mouse down and its paired release. Without the pointer dispatcher, RN carries it as a responder contact. The public Popover opens, but its inferred touch method leaves the Window without a focused View. The trigger now recognizes an Android-signed primary responder contact before resolving the open method. The separate finger contact opens without focusing the editor.
+
+The exchange reads the actual focused View and separates the key-down, release, and settled checkpoints. For line 210, the native focus search identifies Last as the fallback, and focus remains on Inside without relaying ArrowRight to the outer Toolbar. For line 242, the stock editor starts at `(0, 0)` and moves to `(1, 1)` on the same native host with text `ab`. The prior portal sweep's other stock scenarios are outside this verification.
+
+The pristine React archive is `3fbae51152ce86fd72922f7db85e4e6e72b431b0bdbebba2698eaf494e09245a`. The candidate is `1e27689931669ebb198d407a5fb9c38c72da252c3fc66b326ba1d5918668581c`. Both use Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The controls separately omit Toolbar command forwarding, omit the keyboard descendant focus route, drop responder mouse provenance, and remove the native Window directional guard.
