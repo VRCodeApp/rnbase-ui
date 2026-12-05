@@ -52,6 +52,7 @@ const structuralRoles = new Set([
   "alertdialog",
   "group",
   "listbox",
+  "menu",
   "tablist",
   "tabpanel",
   "textbox",

@@ -5,6 +5,8 @@ import { act, fireEvent, screen } from "@testing-library/react-native";
 import { Animated, View, type ViewProps } from "react-native";
 import { nativeClock, renderUnderPortalHost } from "#overlay-fixture";
 
+const { queryNativeRole } = require("#fixture");
+
 const animationSettings = globalThis as { BASE_UI_ANIMATIONS_DISABLED?: boolean | undefined };
 const indicatorId = "indicator";
 const hidden = { includeHiddenElements: true };
@@ -16,6 +18,9 @@ it("leaves iOS popup rows individually accessible unless the caller groups the p
   const result = await renderUnderPortalHost(<MenuRadioPopups changed={changed} />);
   const a = screen.getByRole("radio", { name: "First" });
   const b = screen.getByRole("radio", { name: "Second" });
+  const menus = queryNativeRole("getAllByRole", "menu");
+  expect(menus).toContain(screen.getByTestId("outer-popup"));
+  expect(menus).toContain(screen.getByTestId("inner-popup"));
   expect(screen.getByTestId("outer-popup")).toHaveProp("accessible", false);
   expect(screen.getByTestId("inner-popup")).toHaveProp("accessible", false);
   expect(a.props.accessibilityState.checked).toBe(true);

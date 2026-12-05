@@ -18,6 +18,8 @@ import {
 } from "#menu-keyboard-fixture";
 import { nativeClock, nativeFocusObserved, renderUnderPortalHost } from "#overlay-fixture";
 
+const { queryNativeRole } = require("#fixture");
+
 describe("<Menu.Item />", () => {
   it.each([
     { name: "default", nativeButton: false },
@@ -72,7 +74,7 @@ describe("<Menu.Item />", () => {
       await sendMenuPointer(item, "pointerUp", { button: 0, buttons: 0 });
       await releaseMenuTouch(item);
       expect(focusPhases).toEqual(["pointerUp", "click"]);
-      expect(screen.getByRole("menu")).toBeOnTheScreen();
+      expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
     },
   );
 });
@@ -216,7 +218,7 @@ describe("<Menu.Portal />", () => {
           height: 124,
         });
         const region = screen.getByTestId("container");
-        const popup = screen.getByRole("menu");
+        const popup = queryNativeRole("getByRole", "menu");
         expect(region).toContainElement(screen.getByTestId("portal"));
         expect(region).toContainElement(popup);
         await waitFor(() => expect(nativeFocusObserved(popup)).toBe(true));
@@ -325,7 +327,7 @@ describe("<Menu.Trigger />", () => {
     expect(trigger).toHaveProp("accessibilityState", expect.objectContaining({ expanded: false }));
     await fireEvent.press(trigger);
     expect(trigger).toHaveProp("accessibilityState", expect.objectContaining({ expanded: true }));
-    expect(screen.getByRole("menu")).toBeOnTheScreen();
+    expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
   });
 });
 

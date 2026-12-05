@@ -12,6 +12,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { useMemo, useState, type ReactNode } from "react";
 import { View } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 const { collectionKeyEvent } = require("#collection-fixture");
 
 type Node = ReturnType<typeof screen.getByTestId>;
@@ -255,7 +257,7 @@ describe("<Menu.Root />", () => {
             expect.objectContaining({ checked: true }),
           );
           expectMenuFocus(checkbox);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
           await pressMenuKeys("{ArrowDown}");
           expectMenuFocus(screen.getByTestId("three"));
         });
@@ -277,7 +279,7 @@ describe("<Menu.Root />", () => {
           await mouse("two", "PointerUp", secondItem);
           expectMenuFocus(screen.getByTestId("two"));
           expect(onClick).not.toHaveBeenCalled();
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
         });
 
         it("closes the menu on click, drag outside, release", async () => {

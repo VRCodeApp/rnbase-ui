@@ -9,6 +9,8 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import type { ViewProps } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 type NativePointer = Parameters<NonNullable<ViewProps["onPointerDown"]>>[0]["nativeEvent"];
 type Contact = Partial<Pick<NativePointer, "width" | "height" | "pressure">>;
 
@@ -92,7 +94,7 @@ describe("<Menu.Root />", () => {
         }),
       );
       expect(onOpenChange).not.toHaveBeenCalled();
-      expect(screen.queryByRole("menu")).toBeNull();
+      expect(queryNativeRole("queryByRole", "menu")).toBeNull();
       await sendMenuPointer(trigger(), "pointerUp", { ...pointer, ...init, buttons: 0 });
       expect(onPointerUp).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -118,7 +120,7 @@ describe("<Menu.Root />", () => {
       const first = screen.getByRole("menuitem", { name: "One" });
       await waitFor(() => expectMenuFocus(first, false));
       expectMenuFocus(screen.getByRole("menuitem", { name: "Two" }), true);
-      expect(screen.getByRole("menu")).toHaveProp("data-instant", "click");
+      expect(queryNativeRole("getByRole", "menu")).toHaveProp("data-instant", "click");
     });
   });
 });
@@ -139,7 +141,7 @@ describe("native Menu pointer activation", () => {
     await endMouseContact(pressureless);
     await waitFor(() => expect(handle.store.select("openMethod")).toBe("mouse"));
     expect(onOpenChange).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("menu")).toBeOnTheScreen();
+    expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
   });
 
   it("keeps a pressured 1x1 mouse contact on the pointer route", async () => {
@@ -147,10 +149,10 @@ describe("native Menu pointer activation", () => {
     await renderMenuKeyboard(renderWithNativeUser, <OpeningMenu handle={handle} />);
     const contact = { ...pressureless, pressure: 0.5 };
     await startMouseContact(contact, 0);
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(queryNativeRole("queryByRole", "menu")).toBeNull();
     await endMouseContact(contact);
     await waitFor(() => expect(handle.store.select("openMethod")).toBe("mouse"));
-    await waitFor(() => expectMenuFocus(screen.getByRole("menu"), false));
+    await waitFor(() => expectMenuFocus(queryNativeRole("getByRole", "menu"), false));
   });
 
   it.each(["pen", "touch"] as const)(
@@ -179,7 +181,7 @@ describe("native Menu pointer activation", () => {
     await startMouseContact(pressureless, 0);
     await endMouseContact(pressureless);
     expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(queryNativeRole("queryByRole", "menu")).toBeNull();
   });
 
   it("clears a cancelled mouse contact before a separate pointerless responder press", async () => {
@@ -189,7 +191,7 @@ describe("native Menu pointer activation", () => {
     await startMouseContact(pressureless, 0);
     await sendMenuPointer(trigger(), "pointerCancel", { ...pointer, ...pressureless, buttons: 0 });
     expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole("menu")).toBeNull();
+    expect(queryNativeRole("queryByRole", "menu")).toBeNull();
 
     await userEvent.setup().press(trigger());
     await waitFor(() => expect(handle.store.select("openMethod")).toBe("touch"));

@@ -4,6 +4,8 @@ import { ContextMenu } from "@rnbase-ui/react/context-menu";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { Dimensions, View } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 type NativeNode = ReturnType<typeof screen.getByTestId>;
 
 function secondaryPointer(
@@ -192,7 +194,7 @@ describe("<ContextMenu.Trigger />", () => {
       await contact("outside", "PointerUp");
       expect(onOpenChange).toHaveBeenCalledTimes(1);
       if (withSubmenu) expect(screen.queryByTestId("submenu-popup")).not.toBeNull();
-      else expect(screen.queryByRole("menu")).not.toBeNull();
+      else expect(queryNativeRole("queryByRole", "menu")).not.toBeNull();
     } finally {
       jest.useRealTimers();
     }
@@ -275,7 +277,7 @@ describe("native ContextMenu focus", () => {
         stopPropagation: jest.fn(),
       });
     }
-    expect(await screen.findByRole("menu")).toBeOnTheScreen();
+    expect(await queryNativeRole("findByRole", "menu")).toBeOnTheScreen();
     await act(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
     expect(focusPopup).toHaveBeenCalledTimes(focusCalls);
   });

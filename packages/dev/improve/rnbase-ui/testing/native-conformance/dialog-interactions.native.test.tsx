@@ -15,6 +15,8 @@ import {
   renderUnderPortalHost,
 } from "#overlay-fixture";
 
+const { queryNativeRole } = require("#fixture");
+
 afterAll(flushOverlayCloseFocus);
 
 function button(label: string, includeHiddenElements = false) {
@@ -220,13 +222,13 @@ describe("<Dialog.Root />", () => {
         );
         await press("Open menu");
         await placeNestedFixturePopover("Open menu", "menu-popup");
-        expect(screen.getByRole("menu")).toBeVisible();
+        expect(queryNativeRole("getByRole", "menu")).toBeVisible();
         await fireEvent.press(await screen.findByRole("menuitem", { name: "Open dialog" }));
         const dialog = await screen.findByTestId("nested-dialog");
         expect(dialog).toBeVisible();
         await nativeEscape(dialog);
         await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-        expect(screen.getByRole("menu")).toBeVisible();
+        expect(queryNativeRole("getByRole", "menu")).toBeVisible();
       });
     });
   });

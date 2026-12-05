@@ -18,6 +18,8 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { act, render, screen, waitFor } from "@testing-library/react-native";
 import { Pressable, Text, View } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 const popup = () => screen.getByTestId("popup", { includeHiddenElements: true });
 const currentTrigger = () => screen.getByRole("button", { name: "Trigger" });
 
@@ -98,22 +100,22 @@ describe("<Menu.Root />", () => {
           await sendMenuPointer(trigger, "pointerEnter", { pageX: 38, pageY: 90 });
           await moveMenuPointer(trigger, { pageX: 48, pageY: 90 });
           await tick(99);
-          expect(screen.queryByRole("menu")).toBeNull();
+          expect(queryNativeRole("queryByRole", "menu")).toBeNull();
           await tick(1);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
 
           await tick(PATIENT_CLICK_THRESHOLD - 1);
           await pressMenuPointer(trigger);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
           await pressMenuPointer(screen.getByTestId("item-1"));
-          expect(screen.queryByRole("menu")).toBeNull();
+          expect(queryNativeRole("queryByRole", "menu")).toBeNull();
 
           // Re-entry through movement alone follows the native path where enter was missed.
           await moveMenuPointer(trigger, { pageX: 58, pageY: 90 });
           await tick(99);
-          expect(screen.queryByRole("menu")).toBeNull();
+          expect(queryNativeRole("queryByRole", "menu")).toBeNull();
           await tick(1);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
         });
 
         it("treats hover-opened menus as modal after a click", async () => {
@@ -121,12 +123,12 @@ describe("<Menu.Root />", () => {
           await renderMenuKeyboard(render, <HoverMenu delay={0} />);
           const trigger = currentTrigger();
           await hoverMenuPointer(trigger);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
           expect(menuBackdropSurfaces()).toHaveLength(0);
 
           await tick(PATIENT_CLICK_THRESHOLD - 1);
           await pressMenuPointer(trigger);
-          expect(screen.getByRole("menu")).toBeOnTheScreen();
+          expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen();
           expect(menuBackdropSurfaces()).toHaveLength(1);
           expect(menuBackdropSurfaces()[0]).toHaveProp("role", "presentation");
         });
@@ -151,7 +153,7 @@ describe("<Menu.Root />", () => {
                 {...props}
                 onPointerEnter={(event) => {
                   props.onPointerEnter?.(event);
-                  menuPresentDuringEvent.push(screen.queryByRole("menu") !== null);
+                  menuPresentDuringEvent.push(queryNativeRole("queryByRole", "menu") !== null);
                 }}
               />
             )}
@@ -175,7 +177,7 @@ describe("<Menu.Root />", () => {
         true,
         expect.objectContaining({ reason: "trigger-hover" }),
       );
-      await waitFor(() => expect(screen.getByRole("menu")).toBeOnTheScreen());
+      await waitFor(() => expect(queryNativeRole("getByRole", "menu")).toBeOnTheScreen());
       expect(menuPresentDuringEvent).toEqual([false]);
     });
 

@@ -6,6 +6,8 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { useState, type ComponentRef, type Ref } from "react";
 import { TextInput } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 const anchor = {
   measureInWindow(
     this: void,
@@ -91,7 +93,7 @@ describe("<ContextMenu.Trigger />", () => {
         </ContextMenu.Root>,
       );
       await userEvent.setup().longPress(screen.getByTestId("trigger"), { duration: 500 });
-      expect(screen.queryByRole("menu")).not.toBeNull();
+      expect(queryNativeRole("queryByRole", "menu")).not.toBeNull();
     });
 
     it("does not open on long press when disabled", async () => {
@@ -118,7 +120,7 @@ describe("<ContextMenu.Trigger />", () => {
         await fireEvent(trigger, "responderGrant", responderTouch(trigger, 100, 100));
         await fireEvent(trigger, "responderMove", responderTouch(trigger, 120, 100));
         await act(() => jest.advanceTimersByTime(500));
-        expect(screen.queryByRole("menu")).toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).toBeNull();
         expect(onOpenChange).not.toHaveBeenCalled();
       } finally {
         jest.useRealTimers();
@@ -132,7 +134,7 @@ describe("<ContextMenu.Trigger />", () => {
         await fireEvent(trigger, "responderGrant", responderTouch(trigger, 100, 100));
         await fireEvent(trigger, "responderMove", responderTouch(trigger, 105, 105));
         await act(() => jest.advanceTimersByTime(500));
-        expect(screen.queryByRole("menu")).not.toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).not.toBeNull();
       } finally {
         jest.useRealTimers();
       }
@@ -150,7 +152,7 @@ describe("<ContextMenu.Trigger />", () => {
         });
         await act(() => jest.advanceTimersByTime(500));
         expect(onOpenChange).not.toHaveBeenCalled();
-        expect(screen.queryByRole("menu")).toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).toBeNull();
       } finally {
         jest.useRealTimers();
       }
@@ -178,7 +180,7 @@ describe("<ContextMenu.Trigger />", () => {
         await fireEvent(trigger, "responderMove", first);
         await act(() => jest.advanceTimersByTime(500));
         expect(onOpenChange).not.toHaveBeenCalled();
-        expect(screen.queryByRole("menu")).toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).toBeNull();
 
         const end = { ...first, nativeEvent: { ...first.nativeEvent, touches: [] } };
         await fireEvent(trigger, "touchEnd", end);
@@ -188,7 +190,7 @@ describe("<ContextMenu.Trigger />", () => {
         await fireEvent(trigger, "touchStart", both);
         await act(() => jest.advanceTimersByTime(500));
         expect(onOpenChange).not.toHaveBeenCalled();
-        expect(screen.queryByRole("menu")).toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).toBeNull();
 
         await fireEvent(trigger, "touchEnd", end);
         await fireEvent(trigger, "responderRelease", end);
@@ -196,7 +198,7 @@ describe("<ContextMenu.Trigger />", () => {
         await fireEvent(trigger, "responderGrant", first);
         await act(() => jest.advanceTimersByTime(500));
         expect(onOpenChange).toHaveBeenCalledTimes(1);
-        expect(screen.queryByRole("menu")).toBeOnTheScreen();
+        expect(queryNativeRole("queryByRole", "menu")).toBeOnTheScreen();
       } finally {
         jest.useRealTimers();
       }
@@ -221,11 +223,11 @@ describe("<ContextMenu.Trigger />", () => {
           });
         }
         await pressOutside();
-        expect(screen.queryByRole("menu")).not.toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).not.toBeNull();
 
         await act(() => jest.advanceTimersByTime(500));
         await pressOutside();
-        expect(screen.queryByRole("menu")).toBeNull();
+        expect(queryNativeRole("queryByRole", "menu")).toBeNull();
       } finally {
         jest.useRealTimers();
       }
@@ -322,13 +324,13 @@ describe("<Menu.Trigger />", () => {
       const trigger = screen.getByRole("button", { name: "Actions" });
       await user.press(trigger);
       await layout("actions-positioner");
-      await screen.findByRole("menu");
+      await queryNativeRole("findByRole", "menu");
       expect(trigger).toHaveProp("data-popup-open", "");
       expect(handle.isOpen).toBe(true);
 
       await user.press(screen.getByTestId("outside", { includeHiddenElements: true }));
       expect(onOpenChange).toHaveBeenLastCalledWith(false, "outside-press");
-      expect(screen.getByRole("menu")).toHaveProp("data-open", "");
+      expect(queryNativeRole("getByRole", "menu")).toHaveProp("data-open", "");
       expect(trigger).toHaveProp("data-popup-open", "");
       expect(handle.isOpen).toBe(true);
     });

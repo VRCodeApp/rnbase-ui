@@ -16,6 +16,8 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { act, render, screen, waitFor } from "@testing-library/react-native";
 import { Pressable, Text } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 const deliveredFocus = { observeContainment: true, deliverFocusTransitions: true };
 
 function PlainMenu({
@@ -195,7 +197,7 @@ describe("<Menu.Root />", () => {
     const change = jest.fn();
     await renderMenuKeyboard(render, <IgnoreFocusOutMenu onOpenChange={change} />, deliveredFocus);
     await pressMenuPointer(trigger());
-    const menu = await screen.findByRole("menu");
+    const menu = await queryNativeRole("findByRole", "menu");
     change.mockClear();
 
     // Android accepted focus on the popup and emitted no close; ArrowDown and Escape were delivered.
@@ -210,7 +212,7 @@ describe("<Menu.Root />", () => {
     expect(change).not.toHaveBeenCalled();
 
     await pressMenuKeys("[Escape]");
-    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    await waitFor(() => expect(queryNativeRole("queryByRole", "menu")).toBeNull());
     await waitFor(() => expectMenuFocus(trigger()));
     expect(change.mock.calls).toEqual([[false, expect.objectContaining({ reason: "escape-key" })]]);
   });
@@ -228,7 +230,7 @@ describe("<Menu.Root />", () => {
       />,
       deliveredFocus,
     );
-    const menu = await screen.findByRole("menu");
+    const menu = await queryNativeRole("findByRole", "menu");
 
     // This physical key moved within the open Menu, so no cancellation was exercised on Android.
     await focusMenuHost(menu);

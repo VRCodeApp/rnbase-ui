@@ -13,6 +13,8 @@ import { Menu } from "@rnbase-ui/react/menu";
 import { render, screen, waitFor } from "@testing-library/react-native";
 import { TextInput } from "react-native";
 
+const { queryNativeRole } = require("#fixture");
+
 async function renderTabMenu({
   cancel,
   defaultOpen = true,
@@ -68,7 +70,7 @@ async function renderTabMenu({
 describe("<Menu.Root />", () => {
   it("keeps focus in the menu when a Shift+Tab close is canceled", async () => {
     const changes = await renderTabMenu({ cancel: true });
-    const menu = screen.getByRole("menu");
+    const menu = queryNativeRole("getByRole", "menu");
     // Establish the popup focus the pinned test starts from. The renderer supplies no Tab traversal.
     await focusMenuHost(menu);
     expectMenuFocus(menu);
@@ -86,7 +88,7 @@ async function openTabMenu() {
   const trigger = screen.getByRole("button", { name: "Toggle" });
   await focusMenuHost(trigger);
   await activateMenuAccessibility(trigger);
-  const menu = await screen.findByRole("menu");
+  const menu = await queryNativeRole("findByRole", "menu");
   await focusMenuHost(menu);
   return { trigger, menu };
 }
@@ -97,7 +99,7 @@ it("returns focus to the trigger when an explicitly delivered Shift+Tab closes t
   changes.mockClear();
 
   expect(await dispatchMenuHostKey(menu, { key: "Tab", shiftKey: true }, "keyDown")).toBe(false);
-  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  await waitFor(() => expect(queryNativeRole("queryByRole", "menu")).toBeNull());
   await waitMenuFrame();
   expect(changes.mock.calls).toEqual([[false, "focus-out"]]);
   expectMenuFocus(trigger);
@@ -115,7 +117,7 @@ it("preserves explicit editor focus requested during a delivered Shift+Tab close
   changes.mockClear();
 
   expect(await dispatchMenuHostKey(menu, { key: "Tab", shiftKey: true }, "keyDown")).toBe(false);
-  await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  await waitFor(() => expect(queryNativeRole("queryByRole", "menu")).toBeNull());
   await waitMenuFrame();
   expect(changes.mock.calls).toEqual([[false, "focus-out"]]);
   expectMenuFocus(editor);
@@ -127,7 +129,7 @@ it("keeps the menu open when its item hands focus to its own popup after reverse
   expectMenuFocus(item);
 
   // Replay the focus destination observed on Android independently of JS key delivery.
-  const menu = screen.getByRole("menu");
+  const menu = queryNativeRole("getByRole", "menu");
   await focusMenuHost(menu);
   expectMenuFocus(menu);
   expect(changes).not.toHaveBeenCalled();
@@ -154,7 +156,7 @@ it.each([
     "accessibilityState",
     expect.objectContaining({ expanded: cancel }),
   );
-  expect(screen.queryAllByRole("menu")).toHaveLength(cancel ? 1 : 0);
+  expect(queryNativeRole("queryAllByRole", "menu")).toHaveLength(cancel ? 1 : 0);
   expectMenuFocus(editor);
 });
 
@@ -219,7 +221,7 @@ it("keeps a standalone Menu open across a portaled submenu handoff and closes bo
 
   const outside = screen.getByTestId("outside");
   await focusMenuHost(outside);
-  await waitFor(() => expect(screen.queryAllByRole("menu")).toHaveLength(0));
+  await waitFor(() => expect(queryNativeRole("queryAllByRole", "menu")).toHaveLength(0));
   for (const change of [parentChange, submenuChange]) {
     expect(change).toHaveBeenCalledTimes(1);
     expect(change).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "focus-out" }));
