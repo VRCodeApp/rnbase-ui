@@ -18,6 +18,16 @@ The renderer loads packed public Menu, Select, Combobox and PortalHost exports. 
 
 The trunk baseline and the rebuild of the older iPhone evidence revision `fc496ff8` both passed all three families. The older Gradle run compiled the focused test and its helper classes against the older archive's own Android sources. The rebuilt package hashes differ from the historical simulator receipt. That earlier iPhone evidence used touch at the same measured button center for each family. Browser `document.body` dispatch, actual browser hit testing, and installed Android or iOS mouse delivery remain open. [iPhone touch receipt](../../device/popup-list-outside-ios/README.md)
 
+## Combined verification at trunk base `43cc7db2`
+
+The fresh combined React and Utils archives passed all six popup registrations and all 20 Drawer velocity trials over 110 timed MotionEvents. The popup replay now runs both originals separately for each family. Line 1005 hovers the measured Item 1 host, confirms it is highlighted, and clicks a neutral page View at `(190, 420)`. The exact trigger host reports closed and no item or value callback fires. The case declared at line 1020, with its title at 1021, clicks the measured After button center at `(190, 320)` without first hovering an item. Menu and Select hit the measured backdrop region on both phases and produce zero page activations. Combobox hits After on both phases and invokes its callback once. All six closed controls hit the same underlying host at the same point and invoke its click observer once. [Combined archive hashes, host tags, events and callbacks](popup-list-outside-mouse-integration.json)
+
+The independent transparent-backdrop archive redirected both phases to the underlying page hosts. All four modal cases failed their backdrop assertions. Both nonmodal cases and all six closed controls passed. The original archived runs and the earlier iPhone touch receipt remain linked above.
+
+The inventory marks all six portable popup equivalents complete. Browser `document.body` dispatch, DOM hit testing for the forced click, and mouse delivery in an installed Fabric app remain outside this replay. The Drawer velocity inventory retains browser-only paired velocity assertions on lines 1479, 1579 and 2254. [Drawer velocity mappings](../drawer-android-velocity-evidence.md)
+
+The combined packages also passed 950 neighboring renderer checks across 66 suites. The strict conformance and public native React type gates passed. The class membership inventory retained 681 browser-class declarations with 1,145 native membership assertions and three adapted skipped declarations with five assertions. The Drawer geometry verifier passed its 17 retained checks. The AST and Vite+ suites passed 18 and two tests, respectively. The Vite+ lint and formatting gate reported zero errors and 53 warnings.
+
 ## Repeat the exchange
 
 Stage matching React and Utils archives with the packed resolver. Start Gradle and Jest separately with the same fresh exchange directory. The Gradle fixture uses JDK 17 and the local Android dependencies. [Packed resolver](../README.md#native-useclick-phases) · [Android JVM dependencies](README.md)

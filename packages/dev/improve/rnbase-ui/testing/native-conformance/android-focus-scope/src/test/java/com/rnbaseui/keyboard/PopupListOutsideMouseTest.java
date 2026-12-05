@@ -96,6 +96,10 @@ public class PopupListOutsideMouseTest {
             height = Math.max(0, props.optInt("height", height - top - bottom));
           }
           if (props.optString("testID").equals("popup")) height = 160;
+          if (props.optString("testID").equals("outside-surface")) {
+            top = 400;
+            height = 40;
+          }
           super.layout(view, left, top, width, height);
         }
       };

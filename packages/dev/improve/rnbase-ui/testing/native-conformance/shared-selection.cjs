@@ -463,6 +463,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     nativeFile: "popup-list-outside-mouse-window.native.test.tsx",
     receipt: "android-focus-scope/popup-list-outside-mouse-observations.json",
     scene: outsideMouseScene,
+    verification: "android-focus-scope/popup-list-outside-mouse-integration.json",
   };
   const registration = {
     file: rootInvocations[part],
@@ -627,10 +628,19 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     {
       ...registration,
       nativeFile: "shared-list-outside.native.test.tsx",
-      platformEvidence: outsideMouseEvidence,
-      remaining: outsideMouseEvidence
-        ? "A stock Android mouse press at the measured page control closes once with outside-press after Item 1 is highlighted. No item activation or value callback fires. The native coordinate stands in for document.body. Browser document dispatch and installed Fabric mouse delivery remain open."
-        : "A delivered primary mouse press on the mounted native backdrop or outside surface closes the list without committing its highlighted item. Browser document dispatch and OS hit testing remain open.",
+      ...(outsideMouseEvidence
+        ? {
+            platformEvidence: {
+              ...outsideMouseEvidence,
+              verificationCase: `${outsideMouseScene}-outside-press`,
+              browserBoundary:
+                "Dispatch on document.body and installed Fabric mouse delivery remain open. The mounted Android replay uses a neutral native page View.",
+            },
+          }
+        : {
+            remaining:
+              "A delivered primary mouse press on the mounted native backdrop or outside surface closes the list without committing its highlighted item. Browser document dispatch and OS hit testing remain open.",
+          }),
     },
     "Popup list conformance › dismissal",
     ["closes on an outside press without committing"],
@@ -639,7 +649,6 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     {
       ...registration,
       nativeFile: "shared-list-outside.native.test.tsx",
-      platformEvidence: outsideMouseEvidence,
       resolveFixtureTitle: (title) =>
         title.replace(
           "$modal",
@@ -647,11 +656,19 @@ for (const part of ["Combobox", "Menu", "Select"]) {
             ? "that reaches the page underneath"
             : "that the page underneath does not receive",
         ),
-      remaining: outsideMouseEvidence
-        ? part === "Combobox"
-          ? "The stock Android Window hits the same After button open and closed. The open Combobox dismisses on pointer down and the button activates once on release. Browser hit testing and installed Fabric mouse delivery remain open."
-          : "The stock Android Window hits the modal backdrop on both mouse phases. Release dismisses once and After receives no activation. The same coordinates activate After once when closed. Browser hit testing and installed Fabric mouse delivery remain open."
-        : "The mounted native popup closes after a delivered press at the outside button. On iPhone Fabric a touch at that button activated the nonmodal Combobox underlay and left the modal Menu and Select underlays untouched. Physical mouse delivery and browser hit testing remain open.",
+      ...(outsideMouseEvidence
+        ? {
+            platformEvidence: {
+              ...outsideMouseEvidence,
+              verificationCase: `${outsideMouseScene}-page-click`,
+              browserBoundary:
+                "Browser forced-click dispatch and DOM hit testing, and installed Fabric mouse delivery, remain open. The mounted Android replay uses Window hit testing at the measured After button.",
+            },
+          }
+        : {
+            remaining:
+              "The mounted native popup closes after a delivered press at the outside button. On iPhone Fabric a touch at that button activated the nonmodal Combobox underlay and left the modal Menu and Select underlays untouched. Physical mouse delivery and browser hit testing remain open.",
+          }),
     },
     "Popup list conformance › dismissal",
     ["closes on a real outside click $modal"],

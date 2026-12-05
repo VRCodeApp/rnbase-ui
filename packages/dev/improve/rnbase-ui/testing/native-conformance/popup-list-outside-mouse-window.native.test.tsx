@@ -31,7 +31,7 @@ type Reading = {
 type Action = { name: "settle" | "hover" | "down" | "up"; point?: Point };
 type Callback =
   | { name: "item" | "value"; value: string | null }
-  | { name: "outside"; target: number | undefined }
+  | { name: "outside" | "surface"; target: number | undefined }
   | { name: "open"; open: boolean; reason: string; event: unknown };
 
 const exchange = process.env.RNBASE_POPUP_OUTSIDE_MOUSE_EXCHANGE!;
@@ -56,6 +56,10 @@ const tag = (id: string) => {
 const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
 const families = ["menu", "select", "combobox"] as const;
 type Family = (typeof families)[number];
+const scenarios = families.flatMap((family) => [
+  { family, id: `${family}-outside-press`, line: 1005, pageID: "outside-surface" },
+  { family, id: `${family}-page-click`, line: 1020, pageID: "after" },
+]);
 const items = Array.from({ length: 12 }, (_, index) => `Item ${index}`);
 const highlightedItems = () =>
   items.flatMap((_, index) =>
@@ -158,6 +162,11 @@ function Fixture({ family, report }: { family: Family; report: (entry: Callback)
         >
           <Text>After</Text>
         </Pressable>
+        <View
+          testID="outside-surface"
+          collapsable={false}
+          onClick={(event) => report({ name: "surface", target: event.nativeEvent.target })}
+        />
       </PortalHost>
     </View>
   );
@@ -187,7 +196,7 @@ function projectGeometry(tree: Tree) {
 }
 
 beforeAll(async () => {
-  write("scenarios", { ids: families });
+  write("scenarios", { ids: scenarios.map(({ id }) => id) });
   await read("android-ready");
 }, 190_000);
 beforeEach(() => {
@@ -200,9 +209,9 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-it.each(families)(
-  "%s mounts an outside mouse click and a closed same-point control",
-  async (family) => {
+it.each(scenarios)(
+  "$id mounts a stock mouse click and a closed same-point control",
+  async ({ family, id, line, pageID }) => {
     const callbacks: Callback[] = [];
     const trace: unknown[] = [];
     let step = 0;
@@ -220,18 +229,29 @@ it.each(families)(
         "zIndex",
       ]);
       projectGeometry(tree);
-      const prefix = `${family}-${step++}`;
+      const prefix = `${id}-${step++}`;
       write(prefix + "-send", { action, tree, commands: takePopupFocusCommands(fabric) });
       const reading = await read(prefix + "-receive");
       bounds = reading.bounds;
-      const backdrop = reading.hitAncestors.some((ancestor) => {
-        const props = nodes.get(ancestor)?.props as
-          | Pick<ViewProps, "accessible" | "importantForAccessibility">
-          | undefined;
+      const backdrops = [...nodes.values()].filter((node) => {
+        const props = node.props as (ViewProps & { position?: string }) | null;
         return (
-          props?.accessible === false && props.importantForAccessibility === "no-hide-descendants"
+          props?.accessible === false &&
+          props.importantForAccessibility === "no-hide-descendants" &&
+          props.position === "absolute"
         );
       });
+      const backdrop = backdrops.find((node) => reading.hitAncestors.includes(node.tag));
+      const expectedBackdropHits = action.point
+        ? backdrops
+            .flatMap((node) => (node.children.length ? node.children : [node]))
+            .filter((node) => {
+              const [left, top, width, height] = bounds[node.tag] ?? [0, 0, 0, 0];
+              const [x, y] = action.point!;
+              return x >= left && x < left + width && y >= top && y < top + height;
+            })
+            .map((node) => node.tag)
+        : [];
       const delivered = [];
       for (const { tag: target, type, payload } of reading.events) {
         const node = nodes.get(target);
@@ -243,7 +263,8 @@ it.each(families)(
         label,
         action,
         delivered,
-        backdrop,
+        backdrop: backdrop?.tag,
+        expectedBackdropHits,
         open: isOpen(),
         highlighted: highlightedItems(),
         callbacks: callbacks.slice(),
@@ -311,20 +332,30 @@ it.each(families)(
       );
       await settle();
       const after = tag("after");
-      const outside = point("after");
+      const pageTarget = tag(pageID);
+      const outside = point(pageID);
+      const trigger = tag("trigger");
       const opening = point("trigger");
       const openingDown = await request({ name: "down", point: opening }, "trigger-down");
       const openingUp = await request({ name: "up", point: opening }, "trigger-up");
-      mouseClick(openingDown, openingUp, tag("trigger"), opening);
+      mouseClick(openingDown, openingUp, trigger, opening);
       await settle();
       expect(isOpen()).toBe(true);
-      expect((await request({ name: "hover", point: point("row-1") }, "hover-item")).hit).toBe(
-        tag("row-1"),
-      );
-      await settle();
-      expect(highlightedItems()).toEqual([1]);
+      point("row-0");
+      if (line === 1005) {
+        const item = tag("row-1");
+        const hover = await request({ name: "hover", point: point("row-1") }, "hover-item");
+        expect(hover.hit).toBe(item);
+        expect(hover.delivered).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ type: "topPointerEnter", target: item }),
+          ]),
+        );
+        await settle();
+        expect(highlightedItems()).toEqual([1]);
+      }
       expect(callbacks).toEqual([expect.objectContaining({ name: "open", open: true })]);
-      expect(point("after")).toEqual(outside);
+      expect(point(pageID)).toEqual(outside);
       callbacks.length = 0;
       const down = await request({ name: "down", point: outside }, "outside-down");
       await settle();
@@ -334,21 +365,37 @@ it.each(families)(
       const outsideCallbacks = callbacks.slice();
       const closedAfterOutside = !isOpen();
 
+      expect(tag("trigger")).toBe(trigger);
+      expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
       expect(tag("after")).toBe(after);
-      expect(point("after")).toEqual(outside);
+      expect(tag(pageID)).toBe(pageTarget);
+      expect(point(pageID)).toEqual(outside);
       callbacks.length = 0;
       const controlDown = await request({ name: "down", point: outside }, "closed-down");
       const controlUp = await request({ name: "up", point: outside }, "closed-up");
       await settle();
-      mouseClick(controlDown, controlUp, after, outside);
+      mouseClick(controlDown, controlUp, pageTarget, outside);
       expect(controlDown.callbacks).toEqual([]);
-      expect(callbacks).toEqual([{ name: "outside", target: after }]);
+      const pageCallbacks = [
+        line === 1020
+          ? { name: "outside", target: after }
+          : { name: "surface", target: pageTarget },
+      ];
+      expect(callbacks).toEqual(pageCallbacks);
       expect(isOpen()).toBe(false);
 
-      const outsideTarget = modal ? down.hit : after;
+      if (modal) {
+        expect(down.backdrop).toBeDefined();
+        expect(up.backdrop).toBe(down.backdrop);
+        expect(down.expectedBackdropHits).toHaveLength(1);
+        expect(up.expectedBackdropHits).toEqual(down.expectedBackdropHits);
+        expect(down.expectedBackdropHits[0]).not.toBe(pageTarget);
+      } else {
+        expect(down.backdrop).toBeUndefined();
+        expect(up.backdrop).toBeUndefined();
+      }
+      const outsideTarget = modal ? down.expectedBackdropHits[0] : pageTarget;
       mouseClick(down, up, outsideTarget, outside);
-      expect([down.backdrop, up.backdrop]).toEqual([modal, modal]);
-      if (modal) expect(outsideTarget).not.toBe(after);
       expect(down.open).toBe(modal);
       expect(openWhileHeld).toBe(modal);
       expect(up.open).toBe(false);
@@ -364,12 +411,10 @@ it.each(families)(
       };
       expect(dismissal.event).toBeDefined();
       expect(down.callbacks).toEqual(modal ? [] : [dismissal]);
-      expect(outsideCallbacks).toEqual(
-        modal ? [dismissal] : [dismissal, { name: "outside", target: after }],
-      );
+      expect(outsideCallbacks).toEqual(modal ? [dismissal] : [dismissal, ...pageCallbacks]);
     } finally {
-      write(`${family}-${step}-send`, { action: { name: "done" } });
-      write(`${family}-summary`, trace);
+      write(`${id}-${step}-send`, { action: { name: "done" } });
+      write(`${id}-summary`, trace);
     }
   },
   240_000,

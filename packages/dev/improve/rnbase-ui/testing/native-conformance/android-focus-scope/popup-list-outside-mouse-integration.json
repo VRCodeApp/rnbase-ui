@@ -1,0 +1,391 @@
+{
+  "integrationBase": "43cc7db294f61a9c84b58194bc7a550fe5249fa8",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "archiveSha256": {
+    "react": "c2bce7040ffb99b008749aa4d8696b96d7863fa1d8d8deedfb730a2463e5d164",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "drawerVelocity": {
+    "passed": 20,
+    "motions": 110
+  },
+  "popupOutsideMouse": [
+    {
+      "id": "menu-outside-press",
+      "helperLine": 1005,
+      "triggerTag": 12,
+      "hoverHit": 44,
+      "highlighted": [1],
+      "point": [190, 420],
+      "backdropTag": 128,
+      "expectedBackdropHit": 122,
+      "down": {
+        "hit": 122,
+        "open": true,
+        "events": {
+          "topPointerDown": 122
+        }
+      },
+      "up": {
+        "hit": 122,
+        "open": false,
+        "events": {
+          "topPointerUp": 122,
+          "topClick": 122
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topTouchEnd",
+        "target": 122
+      },
+      "openListCallbacks": [],
+      "closedControl": {
+        "down": {
+          "hit": 20,
+          "open": false,
+          "events": {
+            "topPointerDown": 20
+          }
+        },
+        "up": {
+          "hit": 20,
+          "open": false,
+          "events": {
+            "topPointerUp": 20,
+            "topClick": 20
+          }
+        },
+        "callbacks": [
+          {
+            "name": "surface",
+            "target": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "menu-page-click",
+      "helperLine": 1020,
+      "helperTitleLine": 1021,
+      "triggerTag": 140,
+      "point": [190, 320],
+      "backdropTag": 256,
+      "expectedBackdropHit": 250,
+      "down": {
+        "hit": 250,
+        "open": true,
+        "events": {
+          "topPointerDown": 250
+        }
+      },
+      "up": {
+        "hit": 250,
+        "open": false,
+        "events": {
+          "topPointerUp": 250,
+          "topClick": 250
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topTouchEnd",
+        "target": 250
+      },
+      "openListCallbacks": [],
+      "closedControl": {
+        "down": {
+          "hit": 146,
+          "open": false,
+          "events": {
+            "topPointerDown": 146
+          }
+        },
+        "up": {
+          "hit": 146,
+          "open": false,
+          "events": {
+            "topPointerUp": 146,
+            "topClick": 146
+          }
+        },
+        "callbacks": [
+          {
+            "name": "outside",
+            "target": 146
+          }
+        ]
+      }
+    },
+    {
+      "id": "select-outside-press",
+      "helperLine": 1005,
+      "triggerTag": 266,
+      "hoverHit": 302,
+      "highlighted": [1],
+      "point": [190, 420],
+      "backdropTag": 408,
+      "expectedBackdropHit": 402,
+      "down": {
+        "hit": 402,
+        "open": true,
+        "events": {
+          "topPointerDown": 402
+        }
+      },
+      "up": {
+        "hit": 402,
+        "open": false,
+        "events": {
+          "topPointerUp": 402,
+          "topClick": 402
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topTouchEnd",
+        "target": 402
+      },
+      "openListCallbacks": [],
+      "closedControl": {
+        "down": {
+          "hit": 274,
+          "open": false,
+          "events": {
+            "topPointerDown": 274
+          }
+        },
+        "up": {
+          "hit": 274,
+          "open": false,
+          "events": {
+            "topPointerUp": 274,
+            "topClick": 274
+          }
+        },
+        "callbacks": [
+          {
+            "name": "surface",
+            "target": 274
+          }
+        ]
+      }
+    },
+    {
+      "id": "select-page-click",
+      "helperLine": 1020,
+      "helperTitleLine": 1021,
+      "triggerTag": 418,
+      "point": [190, 320],
+      "backdropTag": 560,
+      "expectedBackdropHit": 554,
+      "down": {
+        "hit": 554,
+        "open": true,
+        "events": {
+          "topPointerDown": 554
+        }
+      },
+      "up": {
+        "hit": 554,
+        "open": false,
+        "events": {
+          "topPointerUp": 554,
+          "topClick": 554
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topTouchEnd",
+        "target": 554
+      },
+      "openListCallbacks": [],
+      "closedControl": {
+        "down": {
+          "hit": 424,
+          "open": false,
+          "events": {
+            "topPointerDown": 424
+          }
+        },
+        "up": {
+          "hit": 424,
+          "open": false,
+          "events": {
+            "topPointerUp": 424,
+            "topClick": 424
+          }
+        },
+        "callbacks": [
+          {
+            "name": "outside",
+            "target": 424
+          }
+        ]
+      }
+    },
+    {
+      "id": "combobox-outside-press",
+      "helperLine": 1005,
+      "triggerTag": 568,
+      "hoverHit": 600,
+      "highlighted": [1],
+      "point": [190, 420],
+      "backdropTag": null,
+      "expectedBackdropHit": null,
+      "down": {
+        "hit": 576,
+        "open": false,
+        "events": {
+          "topPointerDown": 576
+        }
+      },
+      "up": {
+        "hit": 576,
+        "open": false,
+        "events": {
+          "topPointerUp": 576,
+          "topClick": 576
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topPointerDown",
+        "target": 576
+      },
+      "openListCallbacks": [
+        {
+          "name": "surface",
+          "target": 576
+        }
+      ],
+      "closedControl": {
+        "down": {
+          "hit": 576,
+          "open": false,
+          "events": {
+            "topPointerDown": 576
+          }
+        },
+        "up": {
+          "hit": 576,
+          "open": false,
+          "events": {
+            "topPointerUp": 576,
+            "topClick": 576
+          }
+        },
+        "callbacks": [
+          {
+            "name": "surface",
+            "target": 576
+          }
+        ]
+      }
+    },
+    {
+      "id": "combobox-page-click",
+      "helperLine": 1020,
+      "helperTitleLine": 1021,
+      "triggerTag": 684,
+      "point": [190, 320],
+      "backdropTag": null,
+      "expectedBackdropHit": null,
+      "down": {
+        "hit": 690,
+        "open": false,
+        "events": {
+          "topPointerDown": 690
+        }
+      },
+      "up": {
+        "hit": 690,
+        "open": false,
+        "events": {
+          "topPointerUp": 690,
+          "topClick": 690
+        }
+      },
+      "dismissal": {
+        "reason": "outside-press",
+        "event": "topPointerDown",
+        "target": 690
+      },
+      "openListCallbacks": [
+        {
+          "name": "outside",
+          "target": 690
+        }
+      ],
+      "closedControl": {
+        "down": {
+          "hit": 690,
+          "open": false,
+          "events": {
+            "topPointerDown": 690
+          }
+        },
+        "up": {
+          "hit": 690,
+          "open": false,
+          "events": {
+            "topPointerUp": 690,
+            "topClick": 690
+          }
+        },
+        "callbacks": [
+          {
+            "name": "outside",
+            "target": 690
+          }
+        ]
+      }
+    }
+  ],
+  "transparentBackdropControl": {
+    "archiveSha256": {
+      "react": "67c17f318e2bffa3fbd35e477e3e613a287fb4c40e9bdd236093bd632ba275d0",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "cases": [
+      {
+        "id": "menu-outside-press",
+        "status": "failed",
+        "openHits": [20, 20],
+        "closedControl": 20
+      },
+      {
+        "id": "menu-page-click",
+        "status": "failed",
+        "openHits": [146, 146],
+        "closedControl": 146
+      },
+      {
+        "id": "select-outside-press",
+        "status": "failed",
+        "openHits": [274, 274],
+        "closedControl": 274
+      },
+      {
+        "id": "select-page-click",
+        "status": "failed",
+        "openHits": [424, 424],
+        "closedControl": 424
+      },
+      {
+        "id": "combobox-outside-press",
+        "status": "passed",
+        "openHits": [576, 576],
+        "closedControl": 576
+      },
+      {
+        "id": "combobox-page-click",
+        "status": "passed",
+        "openHits": [690, 690],
+        "closedControl": 690
+      }
+    ]
+  }
+}
