@@ -7,7 +7,7 @@ import type { UseAnchorPositioningParameters } from "@rnbase-ui/react/internals/
 import { NavigationMenu } from "@rnbase-ui/react/navigation-menu";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { DeviceEventEmitter, Dimensions, Keyboard, StyleSheet, View } from "react-native";
-import { nativeBubble, nativePointer, nativePublicHost } from "#overlay-fixture";
+import { nativeBubble, nativeClock, nativePointer, nativePublicHost } from "#overlay-fixture";
 
 const nativePositioning: {
   useNativeAnchoredLayout: (options: Pick<UseAnchorPositioningParameters, "shift">) => unknown;
@@ -695,24 +695,50 @@ describe("<NavigationMenu.Root />", () => {
       });
 
       it("closes on the short exit path after switching content", async () => {
-        const onOpenChangeComplete = jest.fn();
-        await render(
-          <TestNavigationMenuWithKeepMountedContent
-            initiallyClosed
-            onOpenChangeComplete={onOpenChangeComplete}
-          />,
-        );
-        const product = screen.getByTestId("trigger-product");
-        const learn = screen.getByTestId("trigger-learn");
-        await fireEvent.press(product);
-        await fireEvent.press(learn);
-        expect(product).toBeCollapsed();
-        expect(learn).toBeExpanded();
-        const start = performance.now();
-        await nativeBubble(learn, "onKeyDown", { key: "Escape", nativeEvent: { key: "Escape" } });
-        expect(onOpenChangeComplete.mock.calls).toEqual([[false]]);
-        expect(performance.now() - start).toBeLessThan(325);
-        expect(learn).toBeCollapsed();
+        jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
+        try {
+          const onOpenChangeComplete = jest.fn<number, [boolean]>(() => performance.now());
+          await render(
+            <TestNavigationMenuWithKeepMountedContent
+              initiallyClosed
+              onOpenChangeComplete={onOpenChangeComplete}
+            />,
+          );
+          const product = screen.getByTestId("trigger-product");
+          const learn = screen.getByTestId("trigger-learn");
+          expect(product).toBeCollapsed();
+          expect(learn).toBeCollapsed();
+          await fireEvent.press(product);
+          expect(product).toBeExpanded();
+          expect(screen.getByTestId("product-panel")).toBeVisible();
+          await nativeClock.tickAsync(16);
+
+          await fireEvent.press(learn);
+          expect(product).toBeCollapsed();
+          expect(learn).toBeExpanded();
+          expect(screen.getByTestId("learn-panel")).toBeVisible();
+          expect(screen.getByTestId("product-panel", includeHidden)).not.toBeVisible();
+          await nativeClock.tickAsync(16);
+          expect(screen.getByTestId("popup-root")).not.toHaveProp("data-starting-style");
+          await nativeBubble(learn, "onFocus", { nativeEvent: {} });
+          expect(onOpenChangeComplete).not.toHaveBeenCalled();
+
+          const closeDeadline = 325;
+          const longExit = 350;
+          const start = performance.now();
+          await nativeBubble(learn, "onKeyDown", { key: "Escape", nativeEvent: { key: "Escape" } });
+          expect(learn).toBeCollapsed();
+          await nativeClock.tickAsync(closeDeadline - 1);
+          const popupBeforeDeadline = screen.queryByTestId("popup-root");
+          // Observe the deadline and the longer fallback separately from a missing callback.
+          await nativeClock.tickAsync(1);
+          await nativeClock.tickAsync(longExit - closeDeadline);
+          expect(onOpenChangeComplete.mock.calls).toEqual([[false]]);
+          expect(onOpenChangeComplete.mock.results[0].value - start).toBeLessThan(closeDeadline);
+          expect(popupBeforeDeadline).toBeNull();
+        } finally {
+          jest.useRealTimers();
+        }
       });
 
       it("does not collapse auto-sized popup to zero on close if measurement temporarily returns 0", async () => {
