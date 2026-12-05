@@ -1,0 +1,311 @@
+import * as React from "react";
+import { Animated, Easing, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Accordion } from "@rnbase-ui/react/accordion";
+
+const heights = { first: 96, second: 72, activity: 96 };
+const colors = { first: "#ff2300", second: "#00d031", activity: "#195dff" };
+const phases = { initial: "#161616", switched: "#fcc610", hidden: "#af10bb", revealed: "#10c7c7" };
+
+function log(event, detail = {}) {
+  console.log("ACCORDION_PANEL " + JSON.stringify({ event, ms: performance.now(), ...detail }));
+}
+
+function useHosts(trial, names, phase) {
+  const [tracker] = React.useState(() => {
+    const hosts = {};
+    const states = {};
+    const identities = new WeakMap();
+    let next = 0;
+    const refs = Object.fromEntries(
+      names.map((name) => [
+        name,
+        (node) => {
+          if (node) {
+            if (!identities.has(node)) identities.set(node, ++next);
+            hosts[name] = node;
+          }
+          log("ref", { trial, name, host: node ? identities.get(node) : null });
+        },
+      ]),
+    );
+    return { hosts, states, identities, refs };
+  });
+  const last = React.useRef(null);
+  React.useEffect(() => {
+    function sample() {
+      const panels = Object.fromEntries(
+        names.map((name) => {
+          const host = tracker.hosts[name];
+          const connected = Boolean(host?.isConnected);
+          const rect = connected ? host.getBoundingClientRect() : null;
+          return [
+            name,
+            {
+              host: host ? tracker.identities.get(host) : null,
+              connected,
+              bounds: rect && [rect.x, rect.y, rect.width, rect.height],
+              ...tracker.states[name],
+            },
+          ];
+        }),
+      );
+      const value = { trial, phase, panels };
+      const signature = JSON.stringify(value);
+      if (signature !== last.current) {
+        last.current = signature;
+        log("frame", value);
+      }
+    }
+    sample();
+    const timer = setInterval(sample, 18);
+    return () => clearInterval(timer);
+  }, [names, phase, tracker, trial]);
+  return tracker;
+}
+
+function stateOf(tracker, name, state, props) {
+  const style = StyleSheet.flatten(props.style);
+  tracker.states[name] = {
+    open: state.open,
+    starting: props["data-starting-style"] === "",
+    ending: props["data-ending-style"] === "",
+    display: style?.display ?? null,
+    pointerEvents: props.pointerEvents ?? null,
+  };
+}
+
+function PanelContent({ name, label }) {
+  return (
+    <View style={{ height: heights[name], backgroundColor: colors[name] }}>
+      <Text>{label}</Text>
+    </View>
+  );
+}
+
+function Mark({ phase }) {
+  return <View style={[styles.mark, { backgroundColor: phases[phase] }]} />;
+}
+
+const switchNames = ["first", "second"];
+function Switch() {
+  const [switched, setSwitched] = React.useState(false);
+  const [sampled, setSampled] = React.useState(false);
+  const phase = switched ? "switched" : "initial";
+  const tracker = useHosts("switch", switchNames, phase);
+  const height = React.useRef(new Animated.Value(heights.first)).current;
+  return (
+    <>
+      <Mark phase={phase} />
+      <View style={styles.subject}>
+        <Accordion.Root
+          defaultValue={[0]}
+          multiple={false}
+          onValueChange={(value, details) => {
+            log("value", { trial: "switch", value, reason: details.reason });
+            setSwitched(true);
+            setTimeout(() => setSampled(true), 625);
+          }}
+        >
+          {switchNames.map((name, index) => (
+            <Accordion.Item key={name} value={index}>
+              <Accordion.Header>
+                <Accordion.Trigger
+                  testID={`switch-${name}`}
+                  style={styles.trigger}
+                  onTouchStart={() => log("touch", { trial: "switch", name })}
+                >
+                  {name === "first" ? "Trigger 1" : "Trigger 2"}
+                </Accordion.Trigger>
+              </Accordion.Header>
+              <Accordion.Panel
+                ref={tracker.refs[name]}
+                testID={`switch-panel-${name}`}
+                keepMounted
+                collapsable={false}
+                className="transition-test-panel"
+                onExit={
+                  name !== "first"
+                    ? undefined
+                    : (complete) => {
+                        log("exit-start", { trial: "switch", duration: 300 });
+                        const animation = Animated.timing(height, {
+                          toValue: 0,
+                          duration: 300,
+                          easing: Easing.linear,
+                          useNativeDriver: false,
+                        });
+                        animation.start(({ finished }) => {
+                          log("exit-finish", { trial: "switch", finished });
+                          if (finished) complete();
+                        });
+                        return () => animation.stop();
+                      }
+                }
+                render={({ className, ...props }, state) => {
+                  stateOf(tracker, name, state, props);
+                  return (
+                    <Animated.View
+                      {...props}
+                      style={[
+                        props.style,
+                        className === "transition-test-panel" && { overflow: "hidden" },
+                        name === "first" && { height },
+                      ]}
+                    />
+                  );
+                }}
+              >
+                <PanelContent
+                  name={name}
+                  label={name === "first" ? "First panel" : "Second panel"}
+                />
+              </Accordion.Panel>
+            </Accordion.Item>
+          ))}
+        </Accordion.Root>
+      </View>
+      {sampled && <Text style={styles.status}>Switch sampled</Text>}
+    </>
+  );
+}
+
+function ActivityPanelHost({ animate, start, ...props }) {
+  const stop = React.useRef(null);
+  React.useLayoutEffect(() => () => stop.current?.(), []);
+  React.useLayoutEffect(() => {
+    if (animate) {
+      stop.current?.();
+      stop.current = start();
+    }
+  }, [animate, start]);
+  return <View {...props} />;
+}
+
+function ActivityAccordion({ trial, replay, tracker }) {
+  const [height, setHeight] = React.useState(heights.activity);
+  const start = React.useCallback(() => {
+    log("enter-start", { trial, duration: 100 });
+    const value = new Animated.Value(0);
+    setHeight(0);
+    const listener = value.addListener((frame) => setHeight(frame.value));
+    const segment = (toValue) =>
+      Animated.timing(value, {
+        toValue,
+        duration: 50,
+        easing: Easing.linear,
+        useNativeDriver: false,
+      });
+    const animation = Animated.sequence([segment(48), segment(heights.activity)]);
+    animation.start(({ finished }) => {
+      value.removeListener(listener);
+      log("enter-finish", { trial, finished });
+    });
+    return () => animation.stop();
+  }, [trial]);
+  return (
+    <Accordion.Root
+      onValueChange={(value, details) => log("value", { trial, value, reason: details.reason })}
+    >
+      <Accordion.Item value={0}>
+        <Accordion.Header>
+          <Accordion.Trigger
+            testID="activity-trigger"
+            style={styles.trigger}
+            onTouchStart={() => log("touch", { trial, name: "trigger" })}
+          >
+            Trigger
+          </Accordion.Trigger>
+        </Accordion.Header>
+        <Accordion.Panel
+          ref={tracker.refs.activity}
+          testID="activity-panel"
+          keepMounted
+          collapsable={false}
+          style={{ height, overflow: "hidden" }}
+          render={(props, state) => {
+            stateOf(tracker, "activity", state, props);
+            return (
+              <ActivityPanelHost
+                {...props}
+                animate={state.transitionStatus === "starting" || (replay && state.open)}
+                start={start}
+              />
+            );
+          }}
+        >
+          <PanelContent name="activity" label="This is panel content" />
+        </Accordion.Panel>
+      </Accordion.Item>
+    </Accordion.Root>
+  );
+}
+
+const activityNames = ["activity"];
+function ActivityTrial({ replay }) {
+  const trial = replay ? "activity-replay" : "activity";
+  const [phase, setPhase] = React.useState("initial");
+  const tracker = useHosts(trial, activityNames, phase);
+  return (
+    <>
+      <Mark phase={phase} />
+      <Pressable
+        testID="toggle-activity"
+        style={styles.toggle}
+        onPress={() => {
+          const next = phase === "hidden" ? "revealed" : "hidden";
+          log("activity-toggle", { trial, next });
+          setPhase(next);
+        }}
+      >
+        <Text>Toggle activity</Text>
+      </Pressable>
+      <React.Activity mode={phase === "hidden" ? "hidden" : "visible"}>
+        <View style={styles.subject}>
+          <ActivityAccordion trial={trial} replay={replay} tracker={tracker} />
+        </View>
+      </React.Activity>
+      <Text style={styles.status}>
+        {phase === "hidden"
+          ? "Activity hidden"
+          : phase === "revealed"
+            ? "Activity revealed"
+            : "Activity ready"}
+      </Text>
+    </>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  React.useEffect(
+    () =>
+      log("ready", {
+        value: {
+          fabric: Boolean(global.nativeFabricUIManager),
+          hermes: Boolean(global.HermesInternal),
+          scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+        },
+      }),
+    [],
+  );
+  return (
+    <View style={styles.screen}>
+      {index === 0 ? <Switch /> : <ActivityTrial key={index} replay={index === 2} />}
+      {index < 2 && (
+        <Pressable testID="next-trial" style={styles.next} onPress={() => setIndex(index + 1)}>
+          <Text>Next trial</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  subject: { position: "absolute", left: 48, top: 176, width: 142 },
+  mark: { position: "absolute", left: 150, top: 90, width: 24, height: 24 },
+  trigger: { height: 48, backgroundColor: "#eeeeee" },
+  toggle: { position: "absolute", top: 520, left: 48, padding: 14, backgroundColor: "#eeeeee" },
+  status: { position: "absolute", top: 580, left: 48 },
+  next: { position: "absolute", top: 625, left: 48, padding: 14, backgroundColor: "#eeeeee" },
+});

@@ -1,0 +1,529 @@
+{
+  "baseline": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "19699b175c32f727dd686deaea93fab28c274d160faef58571b3bb4ce07d2311",
+      "mapSha256": "5d32e8f62817e8a2bb33630ae1155c38ac3f5f6f59cca8718b6de51f2091551d",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "364815f8e21824b6588e3598032649d633765d989314a2cd38fd315172003807",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 51
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 17
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "panelModuleSha256": "647f9d37647150892fb5868597f1d80164805a23459f71aaa4d280ef203eea18",
+    "renderer": {
+      "does not replay open keyframe animations from inline styles when revealing a panel opened by the user": "passed",
+      "keeps the closing panel visible until its exit transition completes when switching items": "passed"
+    },
+    "observations": {
+      "switch": {
+        "layout": {
+          "initial": {
+            "first": {
+              "host": 1,
+              "connected": true,
+              "bounds": [48, 224, 142, 96],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            },
+            "second": {
+              "host": 2,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": false,
+              "starting": false,
+              "ending": false,
+              "display": "none",
+              "pointerEvents": null
+            }
+          },
+          "final": {
+            "first": {
+              "host": 1,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": false,
+              "starting": false,
+              "ending": false,
+              "display": "none",
+              "pointerEvents": null
+            },
+            "second": {
+              "host": 2,
+              "connected": true,
+              "bounds": [48, 272, 142, 72],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            }
+          },
+          "exitFinished": true,
+          "exitElapsedMs": 303.6,
+          "intermediateNativeHeights": [85, 74.33, 63.67, 53, 42.33, 31.67, 21, 10.33],
+          "intermediatePaintedHeightsWithSecondPanel": [
+            85, 85, 85, 80, 74, 69, 64, 58, 53, 48, 42, 37, 32, 26, 21, 16, 10, 5
+          ]
+        },
+        "paint": {
+          "sha256": "d97c9347d940fb4846bf518b5edd33557163cd408ac1cd54fc429d912754bf8d",
+          "encodedFrames": 22,
+          "column": 162,
+          "phases": {
+            "initial": [
+              {
+                "first": 96,
+                "second": 0
+              },
+              {
+                "first": 96,
+                "second": 0
+              }
+            ],
+            "switched": [
+              {
+                "first": 85,
+                "second": 72
+              },
+              {
+                "first": 85,
+                "second": 72
+              },
+              {
+                "first": 85,
+                "second": 72
+              },
+              {
+                "first": 80,
+                "second": 72
+              },
+              {
+                "first": 74,
+                "second": 71
+              },
+              {
+                "first": 69,
+                "second": 72
+              },
+              {
+                "first": 64,
+                "second": 72
+              },
+              {
+                "first": 58,
+                "second": 71
+              },
+              {
+                "first": 53,
+                "second": 72
+              },
+              {
+                "first": 48,
+                "second": 72
+              },
+              {
+                "first": 42,
+                "second": 71
+              },
+              {
+                "first": 37,
+                "second": 72
+              },
+              {
+                "first": 32,
+                "second": 72
+              },
+              {
+                "first": 26,
+                "second": 71
+              },
+              {
+                "first": 21,
+                "second": 72
+              },
+              {
+                "first": 16,
+                "second": 72
+              },
+              {
+                "first": 10,
+                "second": 71
+              },
+              {
+                "first": 5,
+                "second": 72
+              },
+              {
+                "first": 0,
+                "second": 72
+              },
+              {
+                "first": 0,
+                "second": 72
+              }
+            ]
+          }
+        }
+      },
+      "activity": {
+        "layout": {
+          "beforeHide": {
+            "host": 1,
+            "connected": true,
+            "bounds": [48, 224, 142, 96],
+            "open": true,
+            "starting": false,
+            "ending": false,
+            "display": null,
+            "pointerEvents": null
+          },
+          "hiddenFrames": [
+            {
+              "host": 1,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            }
+          ],
+          "afterReveal": {
+            "host": 1,
+            "connected": true,
+            "bounds": [48, 224, 142, 96],
+            "open": true,
+            "starting": false,
+            "ending": false,
+            "display": null,
+            "pointerEvents": null
+          },
+          "enterStartsMs": [7589873.9],
+          "enterFinishesMs": [7590001.0],
+          "openingIntermediatePaintedHeights": [25],
+          "revealIntermediateNativeHeights": [],
+          "revealIntermediatePaintedHeights": []
+        },
+        "paint": {
+          "sha256": "b14a5707b3abbf9ea2ceb1d41f3c6900b9c32453a2f36b4c0c789737214fdafd",
+          "encodedFrames": 10,
+          "column": 162,
+          "phases": {
+            "initial": [
+              {
+                "activity": 0
+              },
+              {
+                "activity": 25
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              }
+            ],
+            "hidden": [
+              {
+                "activity": 0
+              }
+            ],
+            "revealed": [
+              {
+                "activity": 96
+              }
+            ]
+          }
+        }
+      },
+      "activity-replay": {
+        "layout": {
+          "beforeHide": {
+            "host": 1,
+            "connected": true,
+            "bounds": [48, 224, 142, 96],
+            "open": true,
+            "starting": false,
+            "ending": false,
+            "display": null,
+            "pointerEvents": null
+          },
+          "hiddenFrames": [
+            {
+              "host": 1,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            }
+          ],
+          "afterReveal": {
+            "host": 1,
+            "connected": true,
+            "bounds": [48, 224, 142, 96],
+            "open": true,
+            "starting": false,
+            "ending": false,
+            "display": null,
+            "pointerEvents": null
+          },
+          "enterStartsMs": [7626355.3, 7636939.0],
+          "enterFinishesMs": [7626467.7, 7637067.4],
+          "openingIntermediatePaintedHeights": [7, 7, 28, 43, 48, 64, 81],
+          "revealIntermediateNativeHeights": [10.67, 43.33, 63.33, 95],
+          "revealIntermediatePaintedHeights": [27, 27, 27, 43, 48, 63, 80]
+        },
+        "paint": {
+          "sha256": "30f4c30401cbaee6bc2710cccd88a6836abd9e7a68f015a05d6035ff7e3a6e27",
+          "encodedFrames": 21,
+          "column": 162,
+          "phases": {
+            "initial": [
+              {
+                "activity": 0
+              },
+              {
+                "activity": 7
+              },
+              {
+                "activity": 7
+              },
+              {
+                "activity": 28
+              },
+              {
+                "activity": 43
+              },
+              {
+                "activity": 48
+              },
+              {
+                "activity": 64
+              },
+              {
+                "activity": 81
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              },
+              {
+                "activity": 96
+              }
+            ],
+            "hidden": [
+              {
+                "activity": 0
+              }
+            ],
+            "revealed": [
+              {
+                "activity": 27
+              },
+              {
+                "activity": 27
+              },
+              {
+                "activity": 27
+              },
+              {
+                "activity": 43
+              },
+              {
+                "activity": 48
+              },
+              {
+                "activity": 63
+              },
+              {
+                "activity": 80
+              },
+              {
+                "activity": 95
+              },
+              {
+                "activity": 96
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "no-exit-hold": {
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "19699b175c32f727dd686deaea93fab28c274d160faef58571b3bb4ce07d2311",
+      "mapSha256": "9bc5647dfe2cda8a1e3032268ca8a19144cdb4664837b2d3ed2e78a2486feddf",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "10a07355a1a83afa87bf26f90e116bf24e06440752d49939c6c5d04128ae4aee",
+          "verifiedRegularFiles": 7579,
+          "metroMatchedNativeModules": 51
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 17
+        }
+      }
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "panelModuleSha256": "6811f8775439abda0fd600654a046b3d01eae75c799922d79d1982a95cd65c81",
+    "renderer": {
+      "does not replay open keyframe animations from inline styles when revealing a panel opened by the user": "passed",
+      "keeps the closing panel visible until its exit transition completes when switching items": "failed"
+    },
+    "observations": {
+      "switch": {
+        "layout": {
+          "initial": {
+            "first": {
+              "host": 1,
+              "connected": true,
+              "bounds": [48, 224, 142, 96],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            },
+            "second": {
+              "host": 2,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": false,
+              "starting": false,
+              "ending": false,
+              "display": "none",
+              "pointerEvents": null
+            }
+          },
+          "final": {
+            "first": {
+              "host": 1,
+              "connected": true,
+              "bounds": [0, 0, 0, 0],
+              "open": false,
+              "starting": false,
+              "ending": false,
+              "display": "none",
+              "pointerEvents": null
+            },
+            "second": {
+              "host": 2,
+              "connected": true,
+              "bounds": [48, 272, 142, 72],
+              "open": true,
+              "starting": false,
+              "ending": false,
+              "display": null,
+              "pointerEvents": null
+            }
+          },
+          "exitFinished": false,
+          "exitElapsedMs": 6.8,
+          "intermediateNativeHeights": [],
+          "intermediatePaintedHeightsWithSecondPanel": []
+        },
+        "paint": {
+          "sha256": "fb0874bd2de81b5458c2b45bf33fcaff7b613b8c3bfc5ae433543e399e7d018f",
+          "encodedFrames": 3,
+          "column": 162,
+          "phases": {
+            "initial": [
+              {
+                "first": 96,
+                "second": 0
+              }
+            ],
+            "switched": [
+              {
+                "first": 0,
+                "second": 72
+              },
+              {
+                "first": 0,
+                "second": 72
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

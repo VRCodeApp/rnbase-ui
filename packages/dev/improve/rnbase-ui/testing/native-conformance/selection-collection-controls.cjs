@@ -599,7 +599,7 @@ const disclosureCases = {
   },
   "accordion/panel/AccordionPanel.test.tsx": {
     "<Accordion.Panel /> › CSS transitions › keeps the closing panel visible until its exit transition completes when switching items":
-      "The React Native Animated height moves from its starting value to zero while onExit retains the panel, and the panel is hidden at completion. The renderer does not lay out or paint the animation on a device.",
+      "The packed renderer and iPhone 17e Fabric replay retain the original panel through its measured and painted 300 ms Animated exit while the second opens, then hide the same kept-mounted host. CSS transition discovery, the pixel-valued height variable and the literal HTML hidden attribute are browser-only residuals.",
   },
   "collapsible/root/CollapsibleRoot.test.tsx": {
     "<Collapsible.Root /> › state callbacks › passes state to className and style callbacks":
@@ -658,7 +658,7 @@ const disclosurePanelMotionCases = {
     [
       209,
       "<Accordion.Panel /> › React.Activity › does not replay open keyframe animations from inline styles when revealing a panel opened by the user",
-      inlineActivityRemaining,
+      "The packed renderer and iPhone 17e Fabric replay verify a user-opened panel on the same host, zero bounds while Activity hides it, and full-height layout and paint on reveal without another entrance. The original inline CSS keyframes and DOM getAnimations list remain browser-only.",
     ],
   ],
   "collapsible/panel/CollapsiblePanel.test.tsx": [
