@@ -9,12 +9,15 @@ const { attachNativeResults, inventory } = require("#inventory");
 
 const args = process.argv.slice(2);
 const popupDelay = args[0] === "--popup-delay";
-if (popupDelay) args.shift();
-const suite = popupDelay ? "shared-popup-hover-delay" : "navigation-menu-hover-hit";
+const tooltipOpacity = args[0] === "--tooltip-opacity";
+const popup = popupDelay || tooltipOpacity;
+if (popup) args.shift();
+const suite = popup ? "shared-popup-hover-delay" : "navigation-menu-hover-hit";
+const opacityTitle = "inline opacity: 0 is removed before user CSS transitions run";
 assert.equal(
   args.length,
   5,
-  "Usage: node __run-navigation-hover-hit.cjs [--popup-delay] <react.tgz> <utils.tgz> <android.jar> <dependency-jars> <instrumented-sdk-dir>",
+  "Usage: node __run-navigation-hover-hit.cjs [--popup-delay|--tooltip-opacity] <react.tgz> <utils.tgz> <android.jar> <dependency-jars> <instrumented-sdk-dir>",
 );
 const [reactArchive, utilsArchive, androidJar, dependencyJars, robolectricSdk] = args.map((path) =>
   resolve(path),
@@ -64,6 +67,8 @@ async function runExchange() {
       [
         join(__dirname, "__run.cjs"),
         "--testPathPattern=" + suite,
+        ...(tooltipOpacity ? ["--testNamePattern=" + opacityTitle] : []),
+        ...(popupDelay ? ["--testNamePattern=^(?!.*" + opacityTitle + ")"] : []),
         "--resolver",
         join(__dirname, "select-aligned-packed-resolver.cjs"),
         "--json",
@@ -74,7 +79,7 @@ async function runExchange() {
         cwd: __dirname,
         env: {
           ...process.env,
-          [popupDelay ? "RNBASE_POPUP_HOVER_EXCHANGE" : "RNBASE_NAVIGATION_HOVER_EXCHANGE"]: run,
+          [popup ? "RNBASE_POPUP_HOVER_EXCHANGE" : "RNBASE_NAVIGATION_HOVER_EXCHANGE"]: run,
           SELECT_PACKAGE_STAGE: run,
           SELECT_PACKAGE_RESOLUTION: resolution,
           SELECT_PEER_ROOT: resolve(__dirname, "../../../../../../npm/@rnbase-ui"),
@@ -87,7 +92,11 @@ async function runExchange() {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line).request);
-  const parts = popupDelay ? ["preview-card", "tooltip"] : ["navigation-menu"];
+  const parts = popupDelay
+    ? ["preview-card", "tooltip"]
+    : tooltipOpacity
+      ? ["tooltip"]
+      : ["navigation-menu"];
   for (const entry of [...parts, "host"]) {
     const specifier = "@rnbase-ui/react/" + entry;
     assert.ok(requests.includes(specifier), `Missing packed entry ${specifier}`);
@@ -98,9 +107,9 @@ async function runExchange() {
   const results = JSON.parse(readFileSync(reportFile, "utf8"));
   const report = attachNativeResults(inventory(), results);
   const nativeFile = suite + ".native.test.tsx";
-  const cases = report.cases.filter(
-    (row) => row.nativeFile === nativeFile && row.status !== "native-contract",
-  );
+  const cases = report.cases
+    .filter((row) => row.nativeFile === nativeFile && row.status !== "native-contract")
+    .filter((row) => !popup || row.title.includes(opacityTitle) === tooltipOpacity);
   const assertions =
     results.testResults.find((result) => result.name.endsWith("/" + nativeFile))
       ?.assertionResults ?? [];
@@ -121,7 +130,13 @@ async function runExchange() {
         `Expected one exact result for ${row.nativeTitle}`,
       );
     }
-    assert.equal(assertions.length, 14);
+    assert.equal(assertions.filter((test) => test.status !== "pending").length, 14);
+    assert.deepEqual(report.jest.unmatchedTests, []);
+  } else if (tooltipOpacity) {
+    assert.equal(cases.length, 1);
+    assert.equal(cases[0].line, 694);
+    assert.equal(cases[0].status, "dedicated-partial");
+    assert.equal(cases[0].nativeResults?.length, 3);
     assert.deepEqual(report.jest.unmatchedTests, []);
   } else {
     assert.deepEqual(
@@ -134,7 +149,9 @@ async function runExchange() {
   }
   const output = popupDelay
     ? process.env.RNBASE_POPUP_HOVER_RECORDING
-    : process.env.RNBASE_NAVIGATION_HOVER_RECORDING;
+    : tooltipOpacity
+      ? process.env.RNBASE_TOOLTIP_OPACITY_RECORDING
+      : process.env.RNBASE_NAVIGATION_HOVER_RECORDING;
   if (output && jest === 0) copyFileSync(join(run, "recording.json"), output);
   process.stdout.write(
     JSON.stringify(
@@ -144,10 +161,11 @@ async function runExchange() {
         upstreamCommit: report.upstreamCommit,
         archiveSha256,
         origin: recording.origin,
-        mountedSamples: Object.values(popupDelay ? recording.cases : recording.frames).reduce(
+        mountedSamples: Object.values(popup ? recording.cases : recording.frames).reduce(
           (sum, frames) => sum + frames.length,
           0,
         ),
+        ...(tooltipOpacity && { opacity: recording.opacity }),
         jest: { passed: results.numPassedTests, failed: results.numFailedTests },
         cases,
       },

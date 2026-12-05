@@ -27,7 +27,19 @@ type Frame<T> = {
   hit: T;
   events: { type: string; target: T; payload: Pointer }[];
 };
-type Recording = { origin: Point; cases: Record<string, Frame<string>[]> };
+type Observation = {
+  tag: number;
+  className: string;
+  alpha: number;
+  effectiveAlpha: number;
+  shown: boolean;
+  bounds: Rect;
+};
+type Recording = {
+  origin: Point;
+  cases: Record<string, Frame<string>[]>;
+  opacity?: Record<string, Observation[]>;
+};
 
 const surface = 1;
 const scene: Rect = [0, 0, 400, 400];
@@ -44,10 +56,12 @@ const recording: Recording = exchange
 const wait = setTimeout;
 const wallTime = Date.now;
 const startupTimeout = 300_000;
+let deferAnchorMeasurement = false;
 
 const fabric = createFabricHarness({
   getMeasureRect: (node) => rects[node.props?.testID ?? ""] ?? scene,
   getBoundingClientRect(node) {
+    if (deferAnchorMeasurement && node.props?.testID === "trigger") return [0, 0, 0, 0];
     const [x, y, w, h] = rects[node.props?.testID ?? ""] ?? scene;
     return [x + recording.origin.x, y + recording.origin.y, w, h];
   },
@@ -63,6 +77,7 @@ const { Tooltip } =
   require("@rnbase-ui/react/tooltip") as typeof import("@rnbase-ui/react/tooltip");
 
 type Node = NonNullable<ReturnType<typeof fabric.find>>;
+type ProjectedProps = Node["props"] & { pointerEvents?: string; left?: number; top?: number };
 type Actions = { close(): void; unmount(): void };
 type Details = { reason: string; preventUnmountOnClose(): void };
 const find = (id: string) => fabric.find(surface, id);
@@ -89,26 +104,40 @@ async function read<T>(name: string, timeout = 60_000): Promise<T> {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
-function project(node: Node, nodes: Map<string, Node>, parentRect: Rect = scene, path = "scene") {
-  const props = node.props as (Node["props"] & { pointerEvents?: string }) | null;
+function project(
+  node: Node,
+  nodes: Map<string, Node>,
+  parentRect: Rect = scene,
+  path = "scene",
+  useCommittedPosition = false,
+) {
+  const props = node.props as ProjectedProps | null;
   const id = props?.testID;
-  const rect = (id && rects[id]) || parentRect;
+  const layout = (id && rects[id]) || parentRect;
+  const rect: Rect =
+    id === "positioner" && useCommittedPosition && props?.left != null && props.top != null
+      ? [props.left, props.top, layout[2], layout[3]]
+      : layout;
   nodes.set(id ?? path, node);
   return {
     tag: node.tag,
     name: node.name,
     rect,
+    opacity: props?.opacity,
     pointerEvents: props?.pointerEvents,
     listeners: Object.fromEntries(
       Object.entries(props ?? {}).filter(([key, value]) => key.startsWith("onPointer") && value),
     ),
     children: node.children.map((child, index): unknown =>
-      project(child, nodes, rect, `${id ?? path}/${index}`),
+      project(child, nodes, rect, `${id ?? path}/${index}`, useCommittedPosition),
     ),
   };
 }
 
-async function move(destination: "trigger" | "second-trigger" | "outside") {
+async function move(
+  destination: "trigger" | "second-trigger" | "outside",
+  recordedTitle = expect.getState().currentTestName!,
+) {
   const trial = expect.getState().currentTestName!;
   const [left, top] = rects[destination];
   const x = left + 15;
@@ -142,8 +171,8 @@ async function move(destination: "trigger" | "second-trigger" | "outside") {
     };
     (recording.cases[trial] ??= []).push(frame);
   } else {
-    const recordedFrame = recording.cases[trial]?.[sample];
-    if (!recordedFrame) throw new Error(`Missing Android sample ${sample} for ${trial}`);
+    const recordedFrame = recording.cases[recordedTitle]?.[sample];
+    if (!recordedFrame) throw new Error(`Missing Android sample ${sample} for ${recordedTitle}`);
     frame = recordedFrame;
   }
   sample++;
@@ -197,7 +226,103 @@ beforeEach(() => {
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
+  deferAnchorMeasurement = false;
   jest.useRealTimers();
+});
+
+describe("<Tooltip.Root />", () => {
+  // The pinned declaration renders the same contained Tooltip in all three outer rows.
+  describe.each(["contained triggers", "detached triggers", "multiple detached triggers"])(
+    "when using %s",
+    () => {
+      describe("animations", () => {
+        it("inline opacity: 0 is removed before user CSS transitions run", async () => {
+          deferAnchorMeasurement = true;
+          await React.act(async () =>
+            fabric.renderer.render(
+              <View testID="scene">
+                <PortalHost>
+                  <Tooltip.Root>
+                    <Tooltip.Trigger testID="trigger" delay={0} accessibilityLabel="Trigger" />
+                    <Tooltip.Portal>
+                      <Tooltip.Positioner testID="positioner">
+                        <Tooltip.Popup
+                          testID="popup"
+                          style={{ opacity: 1 }}
+                          accessibilityLabel="Tooltip"
+                        />
+                      </Tooltip.Positioner>
+                    </Tooltip.Portal>
+                  </Tooltip.Root>
+                </PortalHost>
+              </View>,
+              surface,
+              null,
+              true,
+            ),
+          );
+          expect(popup()).toBeUndefined();
+          await move(
+            "trigger",
+            "src/tooltip/root/TooltipRoot.test.tsx › <Tooltip.Root /> › Popup conformance › prop: onOpenChange opens once the hover delay ends without a `close` action",
+          );
+          await tick(0);
+
+          async function observe(
+            elapsed: number,
+          ): Promise<{ effectiveAlpha: number; bounds?: Rect }> {
+            const positioner = find("positioner")!;
+            const panel = popup()!;
+            expect(panel.props?.opacity).toBe(1);
+            if (!exchange) {
+              return { effectiveAlpha: positioner.props?.opacity ?? 1 };
+            }
+            const step = request++;
+            write("request-" + step, {
+              tree: project(find("scene")!, new Map(), scene, "scene", true),
+              observe: panel.tag,
+              elapsed,
+            });
+            const { observation } = await read<{ observation: Observation }>("response-" + step);
+            const samples = (recording.opacity ??= {});
+            (samples[expect.getState().currentTestName!] ??= []).push(observation);
+            expect(observation).toEqual(
+              expect.objectContaining({
+                tag: panel.tag,
+                className: "ReactViewGroup",
+                shown: true,
+                alpha: 1,
+              }),
+            );
+            return observation;
+          }
+
+          const pending = await observe(0);
+          const host = popup()!.tag;
+          deferAnchorMeasurement = false;
+          const left = () => (find("positioner")?.props as ProjectedProps | null)?.left;
+          let elapsed = 0;
+          while (elapsed < 80 && left() === 0) {
+            await tick(1);
+            elapsed++;
+          }
+          expect(left()).toBeGreaterThan(0);
+          const positioned = await observe(elapsed);
+          expect(popup()?.tag).toBe(host);
+          if (positioned.bounds) expect(positioned.bounds).not.toEqual(pending.bounds);
+          const alphas = [pending.effectiveAlpha, positioned.effectiveAlpha];
+          for (const frame of [16, 16, 168]) {
+            await tick(frame);
+            const next = await observe(frame);
+            expect(next.bounds).toEqual(positioned.bounds);
+            alphas.push(next.effectiveAlpha);
+            expect(popup()?.tag).toBe(host);
+          }
+          expect(alphas).toEqual([0, 1, 1, 1, 1]);
+        });
+      });
+    },
+  );
 });
 
 for (const [folder, part, Overlay] of [

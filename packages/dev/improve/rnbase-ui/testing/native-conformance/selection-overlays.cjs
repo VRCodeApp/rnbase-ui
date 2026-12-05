@@ -3013,13 +3013,33 @@ behaviorResiduals.push(
   })),
 );
 
-behaviorGaps.push({
-  file: "src/tooltip/root/TooltipRoot.test.tsx",
-  title:
-    "<Tooltip.Root /> › when using $name › animations › inline opacity: 0 is removed before user CSS transitions run",
-  status: "browser-only",
-  reason:
-    "The assertions read computed opacity and enumerate CSS transitions. Native has no inline DOM opacity attribute or CSS transition list.",
+const tooltipOpacityFile = "tooltip/root/TooltipRoot.test.tsx";
+const tooltipOpacityTitle =
+  "<Tooltip.Root /> › when using $name › animations › inline opacity: 0 is removed before user CSS transitions run";
+dedicatedCases[tooltipOpacityFile]["shared-popup-hover-delay.native.test.tsx"] = [
+  ...(dedicatedCases[tooltipOpacityFile]["shared-popup-hover-delay.native.test.tsx"] ?? []),
+  {
+    line: 694,
+    title: tooltipOpacityTitle,
+    nativeTitle: tooltipOpacityTitle.replace("$name", "%s"),
+    parameterTitles: () =>
+      ["contained triggers", "detached triggers", "multiple detached triggers"].map((name) =>
+        tooltipOpacityTitle.replace("$name", name),
+      ),
+  },
+];
+behaviorResiduals.push({
+  file: `src/${tooltipOpacityFile}`,
+  line: 694,
+  title: tooltipOpacityTitle,
+  remaining:
+    "A mounted Android window sees effective opacity zero while anchor measurement is pending and one at the first positioned commit and subsequent frames. The same stock Popup stays mounted. Browser computed CSS opacity and enumeration of CSS transitions remain browser-specific.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "shared-popup-hover-delay.native.test.tsx",
+    receipt: "android-drawer-text-selection/tooltip-opacity-observations.json",
+  },
 });
 
 nativeContracts["hover-overlay-window-focus.native.test.tsx"] = {

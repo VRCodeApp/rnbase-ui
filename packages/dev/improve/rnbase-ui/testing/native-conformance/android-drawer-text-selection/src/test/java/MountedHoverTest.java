@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.MotionEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -73,12 +74,29 @@ public class MountedHoverTest {
         var visited = new HashMap<Integer, ReactViewGroup>();
         mount(root, request.getJSONObject("tree"), 0, 0, 0, visited);
         views.keySet().retainAll(visited.keySet());
-        float x = request.getInt("x");
-        float y = request.getInt("y");
-        int hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
-        hover(root, x, y);
-        respond(directory, "response-" + step,
-            new JSONObject().put("hit", hit).put("events", root.takeEvents()));
+        var response = new JSONObject();
+        if (request.has("x")) {
+          float x = request.getInt("x");
+          float y = request.getInt("y");
+          response.put("hit", TouchTargetHelper.findTargetTagForTouch(x, y, root));
+          hover(root, x, y);
+        }
+        if (request.has("observe")) {
+          ReactViewGroup view = views.get(request.getInt("observe"));
+          assertTrue("Current mounted host", view != null && view.isAttachedToWindow());
+          float effectiveAlpha = 1;
+          for (View ancestor = view; ancestor != root; ancestor = (View) ancestor.getParent()) {
+            effectiveAlpha *= ancestor.getAlpha();
+          }
+          int[] location = new int[2];
+          view.getLocationInWindow(location);
+          response.put("observation", new JSONObject().put("tag", view.getId())
+              .put("className", view.getClass().getSimpleName()).put("alpha", view.getAlpha())
+              .put("effectiveAlpha", effectiveAlpha).put("shown", view.isShown())
+              .put("bounds", new JSONArray().put(location[0]).put(location[1])
+                  .put(view.getWidth()).put(view.getHeight())));
+        }
+        respond(directory, "response-" + step, response.put("events", root.takeEvents()));
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
@@ -97,6 +115,7 @@ public class MountedHoverTest {
       parent.addView(view, index);
     }
     var listeners = node.getJSONObject("listeners");
+    manager.setOpacity(view, (float) node.optDouble("opacity", 1));
     manager.setPointerEvents(view, node.optString("pointerEvents", "auto"));
     manager.setPointerEnter(view, listeners.optBoolean("onPointerEnter"));
     manager.setPointerEnterCapture(view, listeners.optBoolean("onPointerEnterCapture"));

@@ -1,0 +1,46 @@
+{
+  "publishedCommit": "36abde7d738557cb747dbe872b388319cced59d2",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "source": "src/tooltip/root/TooltipRoot.test.tsx",
+  "line": 694,
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "origin": {
+    "x": 17,
+    "y": 95
+  },
+  "archives": {
+    "publishedReact": "9473a3db874687f9629027aa4e0d38f1bd52ddf3bc1c05c83d118bf23b5f602d",
+    "controlReact": "7196f7f4a1dd3dc43cf0d90f15158ce8ad6398a57141d589a75cd3bbc127f5c2",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "samples": [
+    {
+      "title": "<Tooltip.Root /> when using contained triggers animations inline opacity: 0 is removed before user CSS transitions run",
+      "tag": 12,
+      "localAlpha": 1,
+      "baselineAlpha": [0, 1, 1, 1, 1],
+      "controlAlpha": [0, 0, 1, 1, 1],
+      "beforeBounds": [17, 95, 100, 55],
+      "positionedBounds": [27, 100, 100, 55]
+    },
+    {
+      "title": "<Tooltip.Root /> when using detached triggers animations inline opacity: 0 is removed before user CSS transitions run",
+      "tag": 30,
+      "localAlpha": 1,
+      "baselineAlpha": [0, 1, 1, 1, 1],
+      "controlAlpha": [0, 0, 1, 1, 1],
+      "beforeBounds": [17, 95, 100, 55],
+      "positionedBounds": [27, 100, 100, 55]
+    },
+    {
+      "title": "<Tooltip.Root /> when using multiple detached triggers animations inline opacity: 0 is removed before user CSS transitions run",
+      "tag": 48,
+      "localAlpha": 1,
+      "baselineAlpha": [0, 1, 1, 1, 1],
+      "controlAlpha": [0, 0, 1, 1, 1],
+      "beforeBounds": [17, 95, 100, 55],
+      "positionedBounds": [27, 100, 100, 55]
+    }
+  ]
+}
