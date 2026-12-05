@@ -570,15 +570,16 @@ const toolbarHostCases = {
       "The stock TextInput is noneditable and suppresses press delivery while disabled. Its registered pointer handler vetoes the default, and enabling restores press delivery. The HTML checkbox toggle remains browser-specific.",
   },
 };
+const tabsPointerCallbacks = [
+  "<Tabs.Root /> › prop: onValueChange › when `activateOnFocus = true` should call onValueChange on pointerdown",
+  "<Tabs.Root /> › prop: onValueChange › should not call onValueChange on non-main button clicks",
+];
 const tabsInteractionCases = {
   "tabs/list/TabsList.test.tsx": ["<Tabs.List /> › can be named via `aria-labelledby`"],
   "tabs/panel/TabsPanel.test.tsx": [
     "<Tabs.Panel /> › Suspense integration › renders a panel that suspends when opened with the boundary outside the root",
   ],
-  "tabs/root/TabsRoot.test.tsx": [
-    "<Tabs.Root /> › prop: onValueChange › when `activateOnFocus = true` should call onValueChange on pointerdown",
-    "<Tabs.Root /> › prop: onValueChange › should not call onValueChange on non-main button clicks",
-  ],
+  "tabs/root/TabsRoot.test.tsx": tabsPointerCallbacks,
   "tabs/tab/TabsTab.test.tsx": [
     "does not activate a disabled tab that is pressed and focused",
     "does not activate a tab focused by a held secondary-button press",
@@ -902,7 +903,10 @@ module.exports = {
     ),
     ...Object.entries(tabsInteractionCases).flatMap(([file, titles]) =>
       titles
-        .filter(() => file !== "tabs/panel/TabsPanel.test.tsx")
+        .filter(
+          (title) =>
+            file !== "tabs/panel/TabsPanel.test.tsx" && !tabsPointerCallbacks.includes(title),
+        )
         .map((title) => ({
           file: `src/${file}`,
           title,

@@ -31,6 +31,12 @@ Gradle compiles the keyboard scope from the packed React archive and mounts the 
 
 Both packs used Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. React archive contents differ in the Android scope and the generated native TabsTab source and executable module. The same candidate archives passed all 62 existing mounted Tabs keyboard cases in each mode and 275 ordinary neighboring tests across ten suites. The ordinary inventory matched 213 upstream runs and 62 native contracts, including one match for each of the 11 titles above.
 
+## Primary and secondary callback counts
+
+TabsRoot lines 522 and 557 assert public callback counts. In the API 35 replay the primary down event hit the second tab with mouse button 0 and buttons mask 1. The tab received one caller pointerdown and the controlled root requested value 1 once during that down. The secondary release hit the same second tab and generated one compatibility click with button 2 and buttons mask 0. The caller received one click and the root made zero value requests. These two declarations now have dedicated native coverage.
+
+React archive `0d38f0d799c1b3329e3091cc726e0c01f58c420067fd14f69da9340549e69a92` from `b51e44df` and the Utils archive above passed all 18 mounted cases in each key profile and 107 adjacent packed checks. In a separate four-case replay, disabling activation on primary down moved the value request to release and failed only line 522. Allowing a secondary click to activate made the same request on release and failed only line 557. Each control changed only the packed TabsTab module. The window and Fabric fixture exercise Android input dispatch and public callbacks. Installed-device delivery remains unmeasured.
+
 ## Reproduction
 
 Build and stage the packed React and Utils archives using the [Tabs window setup](tabs-roving.md#repeat-the-exchange). Set `RNBASE_TABS_POINTER_EXCHANGE` to a fresh directory and leave the packed resolver environment configured. Start the renderer, then run the JVM harness against the same React archive.

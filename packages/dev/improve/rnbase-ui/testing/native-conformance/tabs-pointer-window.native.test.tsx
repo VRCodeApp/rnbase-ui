@@ -95,7 +95,11 @@ type Frame = {
   selected: boolean[];
   rects: [number, number, number, number][];
   touchMode: boolean;
-  events: { tag: number; type: string; payload: { button?: number; pointerType?: string } }[];
+  events: {
+    tag: number;
+    type: string;
+    payload: { button?: number; buttons?: number; pointerType?: string };
+  }[];
 };
 
 const root = "<Tabs.Root /> › prop: onValueChange › ";
@@ -430,10 +434,30 @@ test.each(scenarios)(
       scenario.selected === 1,
     ]);
     if (scenario.id === "automatic-down") {
+      const down = frames.find(({ action }) => action === "down")!.frame;
+      expect(down.hit).toBe(tabs[1]);
+      expect(down.events.filter(({ type }) => type === "topPointerDown")).toEqual([
+        expect.objectContaining({
+          tag: tabs[1],
+          payload: expect.objectContaining({ button: 0, buttons: 1, pointerType: "mouse" }),
+        }),
+      ]);
+      expect(publicCalls.filter(([, name]) => name === "pointerDown")).toHaveLength(1);
       expect(publicCalls.filter(([action]) => action === "down")).toEqual([
         ["down", "pointerDown", "mouse"],
         ["down", "change", 1],
       ]);
+    }
+    if (scenario.id === "secondary-click") {
+      const release = frames.find(({ action }) => action === "up")!.frame;
+      expect(release.hit).toBe(tabs[1]);
+      expect(release.events.filter(({ type }) => type === "topClick")).toEqual([
+        expect.objectContaining({
+          tag: tabs[1],
+          payload: expect.objectContaining({ button: 2, buttons: 0, pointerType: "mouse" }),
+        }),
+      ]);
+      expect(publicCalls.filter(([, name]) => name === "click")).toEqual([["up", "click", "two"]]);
     }
     if (scenario.id === "manual-click") {
       expect(publicCalls.filter(([action]) => action === "up")).toEqual([
