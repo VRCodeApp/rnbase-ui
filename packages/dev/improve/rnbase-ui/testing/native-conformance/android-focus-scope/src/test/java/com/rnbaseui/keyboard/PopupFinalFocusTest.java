@@ -465,6 +465,10 @@ public class PopupFinalFocusTest {
   }
 
   static ReactRootView inputRoot(ThemedReactContext context, boolean genericKeys) {
+    return inputRoot(context, genericKeys, true);
+  }
+
+  static ReactRootView inputRoot(ThemedReactContext context, boolean genericKeys, boolean pointerEvents) {
     var events = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
     var root = new ReactRootView(context) {
       private final JSKeyDispatcher keys = new JSKeyDispatcher();
@@ -485,7 +489,7 @@ public class PopupFinalFocusTest {
       }
 
       @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
-        pointers.handleMotionEvent(event, events, capture);
+        if (pointerEvents) pointers.handleMotionEvent(event, events, capture);
       }
 
       // Forward native gesture ownership to the same dispatchers used by this projected root.

@@ -7,9 +7,10 @@ export default definePatch({
     after(
       importFrom("react"),
       `
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { focusNativeHardwareMenuTarget } from '../../internals/NativeHardwareKeyScope.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
+import { getNativeMouseModifiers, isNativeNonPrimaryMouseRelease } from '../../internals/nativeMouseModifiers.native';
 import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.native';`,
     );
@@ -18,6 +19,7 @@ import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.na
       `const { store, virtualFocus } = useMenuRootContext();
   const visibilityRef = React.useRef<HTMLElement | null>(null);
   const mousePress = React.useRef<PointerEvent | undefined>(undefined);
+  const mouse = Platform.OS === 'android' ? getNativeMouseModifiers() : null;
 
   function focusItem(target: HTMLElement) {
     if (!focusNativeHardwareMenuTarget(target)) {
@@ -46,10 +48,13 @@ import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.na
           focusItem(event.currentTarget);
         }
       },
-    }, elementProps, closeOnClick ? (externalProps) => {
-      const props = getItemProps(externalProps);
+    }, elementProps, (externalProps) => {
+      const props = getItemProps(externalProps) as ReturnType<typeof getItemProps> & Pick<PressableProps, 'onPress'>;
       return {
         ...props,
+        onPress: props.onPress && ((event: GestureResponderEvent) => {
+          if (!isNativeNonPrimaryMouseRelease(mouse, event)) props.onPress?.(event);
+        }),
         onPointerCancel(event) {
           mousePress.current = undefined;
           props.onPointerCancel?.(event);
@@ -57,8 +62,9 @@ import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.na
         onClick(event) {
           const press = mousePress.current;
           mousePress.current = undefined;
+          if (isNativeNonPrimaryMouseRelease(mouse, event)) return;
           props.onClick?.(event);
-          if (!matchesNativeMenuMouseClick(event.nativeEvent, press) || !store.select('open')) {
+          if (!closeOnClick || !matchesNativeMenuMouseClick(event.nativeEvent, press) || !store.select('open')) {
             return;
           }
           const target = event.currentTarget;
@@ -70,7 +76,7 @@ import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.na
           });
         },
       };
-    } : getItemProps]`,
+    }]`,
     );
     replace(
       "[itemRef, forwardedRef, listItem.ref]",

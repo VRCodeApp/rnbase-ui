@@ -9,8 +9,11 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
+import android.view.KeyEvent;
+import android.view.KeyCharacterMap;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -20,6 +23,8 @@ import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcherProvider;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.json.JSONArray;
@@ -40,7 +45,15 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 })
 public class ContextMenuReleaseTest {
   @Test public void dispatchesSecondaryMouseThroughTheActivityWindow() throws Exception {
-    String path = System.getProperty("rnbase.contextMenuReleaseExchange");
+    exchange("rnbase.contextMenuReleaseExchange", true, false);
+  }
+
+  @Test public void dispatchesOrdinaryMenuActivationThroughTheActivityWindow() throws Exception {
+    exchange("rnbase.ordinaryMenuReleaseExchange", Boolean.getBoolean("rnbase.ordinaryMenuPointerEvents"), true);
+  }
+
+  private static void exchange(String property, boolean pointers, boolean observeMouse) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
@@ -49,99 +62,151 @@ public class ContextMenuReleaseTest {
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
     JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 180).getJSONArray("ids");
     boolean previous = ReactFeatureFlags.dispatchPointerEvents;
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    ReactFeatureFlags.dispatchPointerEvents = pointers;
     try {
-      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i));
+      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), observeMouse);
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = previous;
     }
   }
 
-  private static void replay(Path directory, String id) throws Exception {
+  private static final class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {
+    ReleaseContext(Activity activity) { super(activity); }
+    @Override public boolean hasActiveReactInstance() { return true; }
+    @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+    @Override public EventDispatcher getEventDispatcher() {
+      return ToolbarFocusTest.EventBoundary.getEventDispatcher(this);
+    }
+  }
+
+  private static void replay(Path directory, String id, boolean observeMouse) throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
-      var react = new BridgeReactContext(activity) {
-        @Override public boolean hasActiveReactInstance() { return true; }
-        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
-      };
+      var react = new ReleaseContext(activity);
       var context = new ThemedReactContext(react, activity, "ContextMenu Release", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, false);
+      var root = PopupFinalFocusTest.inputRoot(context, false, ReactFeatureFlags.dispatchPointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       Object window = ReflectionHelpers.callInstanceMethod(activity.getWindow().getDecorView(), "getViewRootImpl");
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
-      var projection = new PopupListScrollTest.Projection(context, root, true) {
-        @Override void layout(View view, int left, int top, int width, int height) throws Exception {
-          JSONObject props = previous.get(view.getId());
-          if (props.optString("position").equals("absolute")) {
-            left = props.optInt("left", 0);
-            top = props.optInt("top", 0);
-            width = props.optInt("width", width - left - props.optInt("right", 0));
-            height = props.optInt("height", height - top - props.optInt("bottom", 0));
-          }
-          super.layout(view, left, top, width, height);
-          reportLayout(view);
-        }
-      };
-      PopupFinalFocusTest.collectEvents(true);
-      long downTime = 0;
-      for (int step = 0; ; step++) {
-        String packet = id + "-" + step;
-        JSONObject request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 120);
-        JSONObject action = request.getJSONObject("action");
-        String name = action.getString("name");
-        if (name.equals("done")) return;
-        projection.layoutEvents = new JSONArray();
-        projection.rejectedCommands = new JSONArray();
-        projection.apply(request);
-        for (var entry : projection.previous.entrySet()) {
-          View view = projection.mounted.get(entry.getKey());
-          view.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
-        }
-
-        int hit = View.NO_ID;
-        JSONObject input = null;
-        if (!name.equals("settle")) {
-          JSONArray point = action.getJSONArray("point");
-          float x = (float) point.getDouble(0);
-          float y = (float) point.getDouble(1);
-          hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
-          int phase = switch (name) {
-            case "down" -> MotionEvent.ACTION_DOWN;
-            case "move" -> MotionEvent.ACTION_MOVE;
-            case "up" -> MotionEvent.ACTION_UP;
-            default -> throw new AssertionError(name);
-          };
-          if (phase == MotionEvent.ACTION_DOWN) downTime = SystemClock.uptimeMillis();
-          long time = downTime + action.getInt("elapsed");
-          shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(time - SystemClock.uptimeMillis()));
-          int[] origin = new int[2];
-          root.getLocationInWindow(origin);
-          int buttons = phase == MotionEvent.ACTION_UP ? 0 : MotionEvent.BUTTON_SECONDARY;
-          var properties = new MotionEvent.PointerProperties();
-          properties.id = 0;
-          properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
-          var coords = new MotionEvent.PointerCoords();
-          coords.x = x + origin[0];
-          coords.y = y + origin[1];
-          coords.pressure = buttons == 0 ? 0 : 1;
-          var motion = MotionEvent.obtain(downTime, time, phase, 1,
-              new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coords},
-              0, buttons, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
-          input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
-              .put("buttons", motion.getButtonState()).put("source", motion.getSource())
-              .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime())
-              .put("eventTime", motion.getEventTime());
-          ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
-        }
-        shadowOf(Looper.getMainLooper()).idle();
-        assertTrue(activity.getWindow().getDecorView().hasWindowFocus());
-        ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"),
-            projection.result(hit, false, true).put("input", input));
+      var mouse = observeMouse ? new RnbaseMouseModifiers(react) : null;
+      if (mouse != null) mouse.initialize();
+      try {
+        replayPackets(directory, id, context, root, window, mouse);
+      } finally {
+        if (mouse != null) mouse.invalidate();
       }
+    }
+  }
+
+  private static void replayPackets(
+      Path directory, String id, ThemedReactContext context,
+      ViewGroup root, Object window, RnbaseMouseModifiers mouse) throws Exception {
+    var projection = new PopupListScrollTest.Projection(context, root, true) {
+      @Override void layout(View view, int left, int top, int width, int height) throws Exception {
+        JSONObject props = previous.get(view.getId());
+        if (props.optString("position").equals("absolute")) {
+          left = props.optInt("left", 0);
+          top = props.optInt("top", 0);
+          width = props.optInt("width", width - left - props.optInt("right", 0));
+          height = props.optInt("height", height - top - props.optInt("bottom", 0));
+        }
+        super.layout(view, left, top, width, height);
+        reportLayout(view);
+      }
+    };
+    PopupFinalFocusTest.collectEvents(true);
+    long downTime = 0;
+    for (int step = 0; ; step++) {
+      String packet = id + "-" + step;
+      JSONObject request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 120);
+      JSONObject action = request.getJSONObject("action");
+      String name = action.getString("name");
+      if (name.equals("done")) return;
+      projection.layoutEvents = new JSONArray();
+      projection.rejectedCommands = new JSONArray();
+      projection.apply(request);
+      for (var entry : projection.previous.entrySet()) {
+        View view = projection.mounted.get(entry.getKey());
+        view.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
+      }
+
+      int hit = View.NO_ID;
+      JSONObject input = null;
+      if (name.equals("focus")) {
+        hit = action.getInt("tag");
+        assertTrue(root.findViewById(hit).requestFocusFromTouch());
+      } else if (name.equals("key-down") || name.equals("key-up")) {
+        int phase = name.equals("key-down") ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
+        long time = SystemClock.uptimeMillis();
+        if (phase == KeyEvent.ACTION_DOWN) downTime = time;
+        var key = new KeyEvent(downTime, time, phase, KeyEvent.KEYCODE_ENTER, 0, 0,
+            KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+        input = new JSONObject().put("action", phase).put("source", key.getSource())
+            .put("downTime", key.getDownTime());
+        ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, key));
+      } else if (!name.equals("settle")) {
+        JSONArray point = action.getJSONArray("point");
+        float x = (float) point.getDouble(0);
+        float y = (float) point.getDouble(1);
+        hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
+        int phase = switch (name) {
+          case "down" -> MotionEvent.ACTION_DOWN;
+          case "move" -> MotionEvent.ACTION_MOVE;
+          case "up" -> MotionEvent.ACTION_UP;
+          case "cancel" -> MotionEvent.ACTION_CANCEL;
+          default -> throw new AssertionError(name);
+        };
+        if (phase == MotionEvent.ACTION_DOWN) downTime = SystemClock.uptimeMillis();
+        long time = downTime + action.getInt("elapsed");
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(time - SystemClock.uptimeMillis()));
+        int[] origin = new int[2];
+        root.getLocationInWindow(origin);
+        String device = action.optString("device", "secondary");
+        boolean touch = device.equals("touch");
+        boolean held = phase == MotionEvent.ACTION_DOWN || phase == MotionEvent.ACTION_MOVE;
+        int buttons = !held || touch ? 0 :
+            device.equals("primary") ? MotionEvent.BUTTON_PRIMARY : MotionEvent.BUTTON_SECONDARY;
+        var properties = new MotionEvent.PointerProperties();
+        properties.id = 0;
+        properties.toolType = touch ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+        var coords = new MotionEvent.PointerCoords();
+        coords.x = x + origin[0];
+        coords.y = y + origin[1];
+        coords.pressure = held ? 1 : 0;
+        var motion = MotionEvent.obtain(downTime, time, phase, 1,
+            new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coords},
+            0, buttons, 1, 1, 0, 0, touch ? InputDevice.SOURCE_TOUCHSCREEN : InputDevice.SOURCE_MOUSE, 0);
+        input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
+            .put("buttons", motion.getButtonState()).put("source", motion.getSource())
+            .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime())
+            .put("eventTime", motion.getEventTime());
+        ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
+      }
+      shadowOf(Looper.getMainLooper()).idle();
+      assertTrue(root.hasWindowFocus());
+      var result = projection.result(hit, false, true).put("input", input);
+      if (mouse != null) recordReleaseOwnership(result, mouse);
+      ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
+    }
+  }
+
+  private static void recordReleaseOwnership(JSONObject result, RnbaseMouseModifiers mouse) throws Exception {
+    result.put("pointerEvents", ReactFeatureFlags.dispatchPointerEvents);
+    JSONArray events = result.getJSONArray("events");
+    for (int i = 0; i < events.length(); i++) {
+      var event = events.getJSONObject(i);
+      if (!event.getString("type").equals("topTouchEnd")) continue;
+      var nativeEvent = event.getJSONObject("payload");
+      int surface = nativeEvent.getInt("targetSurface");
+      int target = nativeEvent.getInt("target");
+      int pointer = nativeEvent.getInt("identifier");
+      long time = nativeEvent.getLong("timestamp");
+      event.put("nonPrimaryMouse", mouse.isNonPrimaryRelease(surface, target, pointer, time));
+      assertTrue(!mouse.isNonPrimaryRelease(surface, target, pointer, time + 1));
     }
   }
 }

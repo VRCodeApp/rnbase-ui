@@ -98,6 +98,11 @@ test {
         systemProperty 'rnbase.contextMenuReleaseExchange', file(providers.gradleProperty('contextMenuReleaseExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('ordinaryMenuReleaseExchange').isPresent()) {
+        systemProperty 'rnbase.ordinaryMenuReleaseExchange', file(providers.gradleProperty('ordinaryMenuReleaseExchange').get()).absolutePath
+        systemProperty 'rnbase.ordinaryMenuPointerEvents', providers.gradleProperty('ordinaryMenuPointerEvents').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('contextMenuTabExchange').isPresent()) {
         systemProperty 'rnbase.contextMenuTabExchange', file(providers.gradleProperty('contextMenuTabExchange').get()).absolutePath
         systemProperty 'rnbase.contextMenuTabGenericKeys', providers.gradleProperty('contextMenuTabGenericKeys').getOrElse('false')

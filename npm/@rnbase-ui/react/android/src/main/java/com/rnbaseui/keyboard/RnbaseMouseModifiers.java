@@ -14,23 +14,30 @@ import com.facebook.react.uimanager.events.EventDispatcherProvider;
 import com.facebook.react.uimanager.events.TouchEvent;
 import com.facebook.react.uimanager.events.TouchEventType;
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Map;
 
 public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     implements EventDispatcherListener {
   private static final int MAX_PENDING_RELEASES = 32;
   private final ArrayDeque<Release> releases = new ArrayDeque<>();
+  private final Map<MouseDevice, Long> nonPrimaryDowns = new HashMap<>();
   private EventDispatcher dispatcher;
+
+  private record MouseDevice(int surface, int deviceId) {}
 
   private static final class Release {
     final int surface, target, pointer, modifiers;
     final long time;
+    final boolean nonPrimary;
 
-    Release(TouchEvent event, MotionEvent motion) {
+    Release(TouchEvent event, MotionEvent motion, boolean nonPrimary) {
       surface = event.getSurfaceId();
       target = event.getViewTag();
       pointer = motion.getPointerId(motion.getActionIndex());
       time = event.getTimestampMs();
+      this.nonPrimary = nonPrimary;
       int state = KeyEvent.normalizeMetaState(motion.getMetaState());
       modifiers = ((state & KeyEvent.META_SHIFT_ON) != 0 ? 1 : 0)
           | ((state & KeyEvent.META_CTRL_ON) != 0 ? 2 : 0)
@@ -58,22 +65,52 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     if (dispatcher != null) dispatcher.removeListener(this);
     dispatcher = null;
     releases.clear();
+    nonPrimaryDowns.clear();
     super.invalidate();
   }
 
   @Override public void onEventDispatch(Event<?> event) {
     if (!(event instanceof TouchEvent)) return;
     TouchEvent touch = (TouchEvent) event;
-    if (touch.getTouchEventType() != TouchEventType.END) return;
     MotionEvent motion = touch.getMotionEvent();
-    if (motion.getActionMasked() != MotionEvent.ACTION_UP
-        || !motion.isFromSource(InputDevice.SOURCE_MOUSE)) return;
+    if (!motion.isFromSource(InputDevice.SOURCE_MOUSE)) return;
     synchronized (this) {
       if (dispatcher == null) return;
+      var device = new MouseDevice(touch.getSurfaceId(), motion.getDeviceId());
+      if (touch.getTouchEventType() == TouchEventType.START
+          && motion.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        int buttons = motion.getButtonState();
+        if (buttons != 0 && (buttons & MotionEvent.BUTTON_PRIMARY) == 0) {
+          nonPrimaryDowns.put(device, motion.getDownTime());
+        } else {
+          nonPrimaryDowns.remove(device);
+        }
+        return;
+      }
+      if (touch.getTouchEventType() == TouchEventType.CANCEL) {
+        nonPrimaryDowns.remove(device, motion.getDownTime());
+        return;
+      }
+      if (touch.getTouchEventType() != TouchEventType.END
+          || motion.getActionMasked() != MotionEvent.ACTION_UP) return;
+      // An Android UP has already cleared buttonState. Match it to its own DOWN.
+      boolean nonPrimary = nonPrimaryDowns.remove(device, motion.getDownTime());
       // The JS responder can run several releases behind the Android dispatcher.
       if (releases.size() == MAX_PENDING_RELEASES) releases.removeLast();
-      releases.addFirst(new Release(touch, motion));
+      releases.addFirst(new Release(touch, motion, nonPrimary));
     }
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized boolean isNonPrimaryRelease(
+      double surface, double target, double pointer, double time) {
+    for (Release release : releases) {
+      if (release.time == time && release.surface == surface
+          && release.target == target && release.pointer == pointer) {
+        return release.nonPrimary;
+      }
+    }
+    return false;
   }
 
   @ReactMethod(isBlockingSynchronousMethod = true)
