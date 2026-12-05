@@ -2290,20 +2290,6 @@ const behaviorResiduals = [
     remaining,
   })),
   ...[
-    [
-      "applies custom normalization after built-in validation",
-      "The packed native utility independently returns AB12CD and invokes its normalizer exactly once with ab12cd. Reordered and repeated-call controls preserve output but change the arguments or call count. The default public renderer covers filtering and output across the component lifecycle. See control-followup-observations.json.",
-    ],
-    [
-      "leaves the value unchanged when removing an out-of-bounds index",
-      "Checks the original value and index by delivering Delete to the previously focused slot after a controlled shrink. Native OS dispatch to the stale target was not exercised.",
-    ],
-  ].map(([title, remaining]) => ({
-    file: "src/otp-field/utils/otp.test.ts",
-    title: "otp utils › " + title,
-    remaining,
-  })),
-  ...[
     "should handle browser autofill",
     "validates the parsed number when handling browser autofill",
     "ignores hidden-input autofill when $lockState inside Field",

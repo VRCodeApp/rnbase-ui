@@ -1,3 +1,4 @@
+import { dirname, join } from "node:path";
 import * as React from "react";
 import { findNodeHandle, type KeyDownEvent, Text, type TextInput, View } from "react-native";
 import { act, fireEvent, render, screen, userEvent } from "@testing-library/react-native";
@@ -747,8 +748,21 @@ describe("<OTPField.Input /> Android", () => {
 });
 
 describe("otp utils", () => {
+  const { normalizeOTPValue, removeOTPCharacter } = jest.requireActual<{
+    normalizeOTPValue: (
+      value: string,
+      length: number,
+      validationType: NonNullable<OTPField.Root.Props["validationType"]>,
+      normalizeValue?: OTPField.Root.Props["normalizeValue"],
+    ) => string;
+    removeOTPCharacter: (value: string, index: number) => string;
+  }>(join(dirname(require.resolve("@rnbase-ui/react/otp-field")), "../../otp-field/utils/otp.js"));
+
   it("applies custom normalization after built-in validation", async () => {
     const normalizeValue = jest.fn((value: string) => value.toUpperCase());
+    expect(normalizeOTPValue("ab-12 cd!", 6, "alphanumeric", normalizeValue)).toBe("AB12CD");
+    expect(normalizeValue.mock.calls).toEqual([["ab12cd"]]);
+
     const otp = await renderOTP({ validationType: "alphanumeric", normalizeValue });
     normalizeValue.mockClear();
     await otp.change(0, "ab-12 cd!");
@@ -758,6 +772,7 @@ describe("otp utils", () => {
   });
 
   it("returns an empty string for negative lengths", async () => {
+    expect(normalizeOTPValue("1234", -1, "none")).toBe("");
     const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
     try {
       await render(
@@ -779,6 +794,7 @@ describe("otp utils", () => {
   });
 
   it("leaves the value unchanged when removing an out-of-bounds index", async () => {
+    expect(removeOTPCharacter("1234", 10)).toBe("1234");
     const onValueChange = jest.fn();
     const otp = await renderOTP({
       slotKeys: Array.from({ length: 11 }, (_, index) => index),
