@@ -12,16 +12,19 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.view.ReactViewGroup;
 import java.nio.file.Path;
 import org.json.JSONArray;
@@ -38,6 +41,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
+    PopupFinalFocusTest.MouseCursor.class,
 })
 public class ToastFocusWindowTest {
   public static class KeyboardActivity extends Activity {
@@ -71,11 +75,12 @@ public class ToastFocusWindowTest {
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     boolean genericKeys = Boolean.getBoolean("rnbase.toastFocusGenericKeys");
+    boolean stockFlags = Boolean.getBoolean("rnbase.toastFocusStockFlags");
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return genericKeys; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
+      @Override public boolean enableImperativeFocus() { return !stockFlags; }
+      @Override public boolean enableImperativeEvents() { return !stockFlags; }
     });
     Path directory = Path.of(path);
     try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
@@ -83,10 +88,20 @@ public class ToastFocusWindowTest {
     }
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
     JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 240).getJSONArray("ids");
-    for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), genericKeys);
+    boolean previousPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
+    try {
+      for (int i = 0; i < ids.length(); i++) {
+        String id = ids.getString(i);
+        boolean pointerReplay = id.startsWith("viewport-641") || id.startsWith("viewport-666");
+        ReactFeatureFlags.dispatchPointerEvents = pointerReplay;
+        replay(directory, id, genericKeys, pointerReplay);
+      }
+    } finally {
+      ReactFeatureFlags.dispatchPointerEvents = previousPointerEvents;
+    }
   }
 
-  private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
+  private static void replay(Path directory, String id, boolean genericKeys, boolean pointerReplay) throws Exception {
     try (var controller = Robolectric.buildActivity(KeyboardActivity.class).setup().visible()) {
       KeyboardActivity activity = controller.get();
       var react = new BridgeReactContext(activity) {
@@ -94,7 +109,9 @@ public class ToastFocusWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Toast focus", 1);
-      var root = genericKeys ? PopupFinalFocusTest.inputRoot(context) : new ReactRootView(context);
+      var root = genericKeys || pointerReplay
+          ? PopupFinalFocusTest.inputRoot(context, genericKeys, pointerReplay)
+          : new ReactRootView(context);
       root.setIsFabric(true);
       root.setRootViewTag(1);
       activity.setContentView(root);
@@ -110,6 +127,7 @@ public class ToastFocusWindowTest {
           focusChanges.put(new JSONArray().put(tag(from)).put(tag(to))));
       int recordedChanges = 0;
       KeyEvent pressed = null;
+      long contactTime = 0;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
         var request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 45);
@@ -150,6 +168,12 @@ public class ToastFocusWindowTest {
             assertTrue(packet, target.isEnabled());
             assertTrue(packet, target.performClick());
           }
+          case "hover", "mouse-down", "mouse-up", "touch-down", "touch-move", "touch-up" -> {
+            View target = root.findViewById(request.getInt("target"));
+            assertNotNull(packet, target);
+            if (action.endsWith("-down")) contactTime = SystemClock.uptimeMillis();
+            sendMotion(window, root, target, action, contactTime, result);
+          }
           case "down" -> {
             long now = SystemClock.uptimeMillis();
             String key = request.getString("key");
@@ -168,6 +192,7 @@ public class ToastFocusWindowTest {
         }
         View focused = decor.findFocus();
         assertSame(packet, focused, root.findFocus());
+        assertSame(packet, focused, activity.getWindow().getCurrentFocus());
         if (focused != null) {
           assertSame(packet, ReactViewGroup.class, focused.getClass());
           assertSame(packet, projection.mounted.get(focused.getId()), focused);
@@ -198,6 +223,8 @@ public class ToastFocusWindowTest {
             .put("ancestors", ancestors)
             .put("delegated", activity.takeDelegatedKeys())
             .put("genericKeys", genericKeys)
+            .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
+            .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents())
             .put("events", PopupFinalFocusTest.collectEvents(true)));
       }
     }
@@ -207,7 +234,41 @@ public class ToastFocusWindowTest {
     return view == null ? View.NO_ID : view.getId();
   }
 
-  private static void dispatch(Object window, KeyEvent event) {
+  private static void sendMotion(Object window, ReactRootView root, View target, String action,
+      long contactTime, JSONObject result) throws Exception {
+    boolean mouse = !action.startsWith("touch-");
+    int phase = switch (action) {
+      case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
+      case "mouse-down", "touch-down" -> MotionEvent.ACTION_DOWN;
+      case "touch-move" -> MotionEvent.ACTION_MOVE;
+      case "mouse-up", "touch-up" -> MotionEvent.ACTION_UP;
+      default -> throw new IllegalArgumentException(action);
+    };
+    int[] location = new int[2];
+    int[] origin = new int[2];
+    target.getLocationInWindow(location);
+    root.getLocationInWindow(origin);
+    var coords = new MotionEvent.PointerCoords();
+    coords.x = location[0] + target.getWidth() / 2f;
+    coords.y = location[1] + target.getHeight() / 2f;
+    if (!mouse && phase != MotionEvent.ACTION_DOWN) coords.y += 20;
+    boolean held = phase == MotionEvent.ACTION_DOWN || phase == MotionEvent.ACTION_MOVE;
+    coords.pressure = held ? 1 : 0;
+    var pointer = new MotionEvent.PointerProperties();
+    pointer.id = mouse ? 1 : 0;
+    pointer.toolType = mouse ? MotionEvent.TOOL_TYPE_MOUSE : MotionEvent.TOOL_TYPE_FINGER;
+    long now = SystemClock.uptimeMillis();
+    var event = MotionEvent.obtain(phase == MotionEvent.ACTION_HOVER_MOVE ? now : contactTime,
+        now, phase, 1, new MotionEvent.PointerProperties[]{pointer},
+        new MotionEvent.PointerCoords[]{coords}, 0,
+        mouse && held ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
+        mouse ? InputDevice.SOURCE_MOUSE : InputDevice.SOURCE_TOUCHSCREEN, 0);
+    result.put("hit", TouchTargetHelper.findTargetTagForTouch(coords.x - origin[0], coords.y - origin[1], root))
+        .put("point", new JSONArray().put(coords.x).put(coords.y));
+    dispatch(window, event);
+  }
+
+  private static void dispatch(Object window, InputEvent event) {
     ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
     shadowOf(Looper.getMainLooper()).idle();
   }

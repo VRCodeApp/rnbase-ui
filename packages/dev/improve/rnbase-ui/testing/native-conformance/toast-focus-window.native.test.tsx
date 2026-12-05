@@ -11,7 +11,8 @@ import {
 
 jest.setTimeout(300_000);
 
-const fabric = createPopupWindowHarness({});
+const stockFlags = process.env.RNBASE_TOAST_FOCUS_STOCK_FLAGS === "1";
+const fabric = createPopupWindowHarness({ viewFocus: !stockFlags, imperativeEvents: !stockFlags });
 const { View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -38,8 +39,12 @@ type Android = {
   focus: number;
   events: NativeEvent[];
   ancestors: number[];
+  hit?: number;
+  point?: [number, number];
   delegated: [code: number, action: number, target: number][];
   genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   hosts?: Record<number, { identity: number; focusable: boolean; shown: boolean } | null>;
   focusChanges?: [from: number, to: number][];
 };
@@ -67,7 +72,11 @@ type Case =
   | "root-737"
   | "viewport-461-entry"
   | "viewport-461-direct"
-  | "viewport-461-veto";
+  | "viewport-461-veto"
+  | "viewport-641"
+  | "viewport-641-outside"
+  | "viewport-666"
+  | "viewport-666-hovered-release";
 const cases: Case[] = [];
 
 function write(name: string, data: unknown) {
@@ -121,6 +130,7 @@ async function mount(id: Case) {
   const remount = id === "root-326";
   const transaction = /^(viewport-(1734|1975|2017|2063)|close-control)$/.test(id);
   const heldTraversal = id.startsWith("viewport-1643");
+  const expandedReplay = /^viewport-(641|666)/.test(id);
   const heldToastIds =
     id === "viewport-1643-between" ? ["oldest", "middle", "newest"] : ["oldest", "newest"];
   const replacement = id === "viewport-1813";
@@ -197,14 +207,21 @@ async function mount(id: Case) {
                     ? () => {}
                     : undefined
               }
-              style={({ transitionStatus, limited }) => ({
+              style={({ transitionStatus, limited, swiping }) => ({
                 borderLeftWidth: transitionStatus === "ending" ? 2 : 0,
                 ...(transaction && { borderRightWidth: limited ? 2 : 0 }),
+                borderBottomWidth: swiping ? 2 : 0,
               })}
             >
-              <Toast.Title>
-                {root === "remounted" ? "This title is much longer than before" : undefined}
-              </Toast.Title>
+              {expandedReplay ? (
+                <View testID="toast-body" collapsable={false}>
+                  <Toast.Title />
+                </View>
+              ) : (
+                <Toast.Title>
+                  {root === "remounted" ? "This title is much longer than before" : undefined}
+                </Toast.Title>
+              )}
               {portaled ? (
                 <>
                   <Toast.Action
@@ -346,6 +363,20 @@ async function mount(id: Case) {
       const close = fabric.find(surface, "dismiss-middle");
       if (close) observedTags.add(close.tag);
     }
+    if (expandedReplay) {
+      for (const name of [
+        "viewport",
+        "root-0",
+        "toast-body",
+        "close-0",
+        "action-0",
+        "origin",
+        "after",
+      ]) {
+        const node = fabric.find(surface, name);
+        if (node) observedTags.add(node.tag);
+      }
+    }
     const commands = takePopupFocusCommands(fabric);
     applied.push(...commands);
     write(prefix + "-send", { action, ...extra, commands, tree, observe: [...observedTags] });
@@ -360,7 +391,15 @@ async function mount(id: Case) {
       }),
     );
     focusChanges.push(...(reply.focusChanges ?? []));
-    evidence.push({ action, ...extra, commands, toasts, reply });
+    evidence.push({
+      action,
+      ...extra,
+      commands,
+      toasts,
+      reply,
+      expanded: find("viewport").props?.borderTopWidth === 2,
+      swiping: fabric.find(surface, "root-0")?.props?.borderBottomWidth === 2,
+    });
     return reply;
   }
 
@@ -375,9 +414,9 @@ async function mount(id: Case) {
     expect(ready.focus).toBe(tag(name));
     return ready;
   }
-  async function press(key: Key, from: string, to: string, scoped = false) {
+  async function press(key: Key, from: string | null, to: string, scoped = false) {
     const start = applied.length;
-    const source = tag(from);
+    const source = from == null ? -1 : tag(from);
     const down = await packet("down", { key });
     const up = await packet("up");
     const settled = await settle();
@@ -392,14 +431,15 @@ async function mount(id: Case) {
       expect(up.focus).toBe(source);
       expect(toastEvents).toEqual([
         expect.objectContaining({
-          tag: source,
+          tag: from == null ? expect.any(Number) : source,
           payload: expect.objectContaining({
-            target: source,
+            target: from == null ? expect.any(Number) : source,
             key: key === "Shift+Tab" ? "Tab" : key,
             shiftKey: key === "Shift+Tab",
           }),
         }),
       ]);
+      if (from == null) expect(toastEvents[0].tag).toBe(toastEvents[0].payload.target);
     } else {
       expect(toastEvents).toEqual([]);
       if (key === "Tab" || key === "Shift+Tab") {
@@ -426,6 +466,7 @@ async function mount(id: Case) {
     focus,
     packet,
     settle,
+    swiping: () => find("root-0").props?.borderBottomWidth === 2,
     async addReplacingToast() {
       await React.act(async () => {
         primary.add({
@@ -489,6 +530,15 @@ async function mount(id: Case) {
       const addButton = heldTraversal ? "add" : "origin";
       await press("Enter", addButton, addButton);
       expect(additions).toBe(count + 1);
+    },
+    async addByMouse() {
+      const target = tag("origin");
+      const down = await packet("mouse-down", { target });
+      const up = await packet("mouse-up", { target });
+      const settled = await settle();
+      expect([down.hit, up.hit]).toEqual([target, target]);
+      expect(additions).toBe(1);
+      return settled;
     },
     enter: async () => {
       await press("F6", "origin", "viewport", true);
@@ -691,7 +741,141 @@ async function checkHeldTraversal(scene: Awaited<ReturnType<typeof mount>>, hold
   ).toBe(originIdentity);
 }
 
+async function hoverToast(
+  scene: Awaited<ReturnType<typeof mount>>,
+  name: "toast-body" | "after",
+  boundary: "topPointerEnter" | "topPointerLeave",
+) {
+  const target = scene.tag(name);
+  const frame = await scene.packet("hover", { target });
+  const mouse = { pointerType: "mouse", buttons: 0 };
+  expect(frame.hit).toBe(target);
+  expect(frame.events).toContainEqual(
+    expect.objectContaining({
+      tag: target,
+      type: "topPointerMove",
+      payload: expect.objectContaining(mouse),
+    }),
+  );
+  expect(frame.events).toContainEqual(
+    expect.objectContaining({
+      tag: scene.tag("viewport"),
+      type: boundary,
+      payload: expect.objectContaining(mouse),
+    }),
+  );
+  return { frame, expanded: scene.expanded() };
+}
+
+async function checkSwipeExpansion(
+  scene: Awaited<ReturnType<typeof mount>>,
+  leaveDuringSwipe: boolean,
+) {
+  await scene.addByMouse();
+  const target = scene.tag("toast-body");
+  const down = await scene.packet("touch-down", { target });
+  const moved = await scene.packet("touch-move", { target });
+  expect(down.hit).toBe(target);
+  expect(down.point).toBeDefined();
+  expect(moved.point).toEqual([down.point![0], down.point![1] + 20]);
+  expect(scene.swiping()).toBe(true);
+  expect(scene.expanded()).toBe(true);
+  await hoverToast(scene, "toast-body", "topPointerEnter");
+  const leftWhileHeld = leaveDuringSwipe
+    ? await hoverToast(scene, "after", "topPointerLeave")
+    : undefined;
+  expect(scene.swiping()).toBe(true);
+  const released = await scene.packet("touch-up", { target });
+  await scene.settle();
+  const expandedAfterRelease = scene.expanded();
+  expect(scene.swiping()).toBe(false);
+  expect(scene.closed).toEqual([]);
+  expect(released.events).toContainEqual(
+    expect.objectContaining({
+      tag: scene.tag("viewport"),
+      type: "topPointerLeave",
+      payload: expect.objectContaining({ pointerType: "touch", buttons: 0 }),
+    }),
+  );
+  if (leftWhileHeld) {
+    expect(leftWhileHeld.expanded).toBe(true);
+    expect(expandedAfterRelease).toBe(false);
+  } else {
+    await scene.packet("hover", { target });
+    const leftFinally = await hoverToast(scene, "after", "topPointerLeave");
+    expect(expandedAfterRelease).toBe(true);
+    expect(leftFinally.expanded).toBe(false);
+  }
+}
+
 describe("<Toast.Viewport />", () => {
+  windowCase(
+    "viewport-641",
+    "keeps expanded on mouseleave when focus-visible is inside",
+    async (scene) => {
+      const initial = await scene.addByMouse();
+      expect(initial.focus).toBe(-1);
+      expect([initial.imperativeFocus, initial.imperativeEvents]).toEqual([
+        !stockFlags,
+        !stockFlags,
+      ]);
+      const entered = await scene.press("F6", null, "viewport", true);
+      const tabbed = await scene.press("Tab", "viewport", "root-0", true);
+      const root = scene.tag("root-0");
+      const rootEntered = await hoverToast(scene, "toast-body", "topPointerEnter");
+      const rootLeft = await hoverToast(scene, "after", "topPointerLeave");
+      await scene.press("Tab", "root-0", "close-0");
+      const actionVisit = await scene.press("Tab", "close-0", "action-0");
+      const action = scene.tag("action-0");
+      const actionEntered = await hoverToast(scene, "toast-body", "topPointerEnter");
+      const actionLeft = await hoverToast(scene, "after", "topPointerLeave");
+      const outside = await scene.focus("after");
+      await scene.settle();
+      const expandedAfterBlur = scene.expanded();
+      expect([rootEntered.frame.focus, rootLeft.frame.focus]).toEqual([root, root]);
+      expect([actionEntered.frame.focus, actionLeft.frame.focus]).toEqual([action, action]);
+      const rootIdentity = tabbed.settled.hosts?.[root]?.identity;
+      const actionIdentity = actionVisit.settled.hosts?.[action]?.identity;
+      expect([rootIdentity, actionIdentity]).toEqual([expect.any(Number), expect.any(Number)]);
+      expect(rootLeft.frame.hosts?.[root]?.identity).toBe(rootIdentity);
+      expect(actionLeft.frame.hosts?.[action]?.identity).toBe(actionIdentity);
+      expect(outside.events).toContainEqual(
+        expect.objectContaining({ tag: action, type: "topBlur" }),
+      );
+      expect(entered.settled.focus).toBe(scene.tag("viewport"));
+      expect([
+        rootEntered.expanded,
+        rootLeft.expanded,
+        actionEntered.expanded,
+        actionLeft.expanded,
+      ]).toEqual([true, true, true, true]);
+      expect(expandedAfterBlur).toBe(false);
+    },
+  );
+
+  windowCase(
+    "viewport-641-outside",
+    "collapses on mouseleave while focus remains outside",
+    async (scene) => {
+      const initial = await scene.addByMouse();
+      const entered = await hoverToast(scene, "toast-body", "topPointerEnter");
+      const left = await hoverToast(scene, "after", "topPointerLeave");
+      expect([initial.focus, entered.frame.focus, left.frame.focus]).toEqual(Array(3).fill(-1));
+      expect([entered.expanded, left.expanded]).toEqual([true, false]);
+    },
+  );
+
+  windowCase(
+    "viewport-666",
+    "keeps expanded during an active touch swipe even if mouseleave fires",
+    (scene) => checkSwipeExpansion(scene, true),
+  );
+  windowCase(
+    "viewport-666-hovered-release",
+    "keeps mouse hover expanded when a concurrent short touch swipe ends",
+    (scene) => checkSwipeExpansion(scene, false),
+  );
+
   describe("focus management", () => {
     windowCase(
       "viewport-1643",

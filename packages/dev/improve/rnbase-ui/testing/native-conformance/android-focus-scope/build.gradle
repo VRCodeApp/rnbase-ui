@@ -83,6 +83,7 @@ test {
     if (providers.gradleProperty('toastFocusExchange').isPresent()) {
         systemProperty 'rnbase.toastFocusExchange', file(providers.gradleProperty('toastFocusExchange').get()).absolutePath
         systemProperty 'rnbase.toastFocusGenericKeys', providers.gradleProperty('toastFocusGenericKeys').getOrElse('false')
+        systemProperty 'rnbase.toastFocusStockFlags', providers.gradleProperty('toastFocusStockFlags').getOrElse('false')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('otpEditorExchange').isPresent()) {

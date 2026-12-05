@@ -225,7 +225,12 @@ React.useEffect(() => {
         onPointerOver(event: React.PointerEvent) {
           insideInput.current.add(event.nativeEvent);
         },
-        onPointerLeave: leaveHover,
+        onPointerLeave(event: React.PointerEvent) {
+          // A finger release can emit pointer leave while the mouse is still hovering.
+          if (event.nativeEvent.pointerType !== "touch") {
+            leaveHover();
+          }
+        },
         onFocus(event: React.FocusEvent) {
           if (keyboardTag != null) return;
           focusRevision.current += 1;

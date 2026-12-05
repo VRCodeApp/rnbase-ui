@@ -2330,8 +2330,6 @@ for (const [suite, entries] of Object.entries({
       "The portaled viewport handles touch within and outside its own host on each empty-to-populated cycle and keeps one AppState subscription. An iframe owner document and F6 routing remain browser and native hardware concerns respectively.",
     "sets the measured frontmost toast height CSS variable":
       "The native viewport's public render/style state receives the measured height of the frontmost toast and restores the previous toast height when the newest closes. Yoga measurement and CSS variable serialization are outside the renderer assertion.",
-    "keeps expanded on mouseleave when focus-visible is inside":
-      "Renderer focus reaches the toast action, holds expansion after pointer leave, and releases it on blur. F6 and Tab hardware focus navigation into the viewport remains unimplemented.",
   },
   "<Toast.Viewport /> › timers": {
     "pauses timers when the viewport is focused":
@@ -2911,6 +2909,37 @@ for (const { line, title, remaining } of toastWindowTimer.declarations) {
       status: "passed",
       nativeFile: "toast-window-timer.native.test.tsx",
       receipt: "android-focus-scope/toast-window-timer-observations.json",
+      scene,
+    },
+  });
+}
+
+for (const { line, title, scene, remaining } of [
+  {
+    line: 641,
+    title: "keeps expanded on mouseleave when focus-visible is inside",
+    scene: "viewport-641",
+    remaining:
+      "The packed API 35 Activity mouse-clicks Add, enters the viewport with F6, and Tabs onto the toast root. Actual mouse enter and leave preserve the public expanded state and the focused native View. Additional Tabs reach Close and Action. The same leave retains expansion with Action focused, and focusing outside collapses. The browser :focus-visible selector, mouse event synthesis, data-expanded attribute, and installed delivery remain platform-specific.",
+  },
+  {
+    line: 665,
+    title: "keeps expanded during an active touch swipe even if mouseleave fires",
+    scene: "viewport-666",
+    remaining:
+      "A stock Android touchscreen move of 20 points activates the swipe. A separate mouse enters and leaves the public viewport during that contact. The viewport stays expanded through leave and collapses when the finger releases without dismissal. The browser's synthetic mouseleave, DOM pointer capture and data-expanded attribute remain browser assertions. Installed device delivery remains unverified.",
+  },
+]) {
+  behaviorResiduals.push({
+    file: `src/${scopedToastViewportFile}`,
+    line,
+    title: scopedToastViewport + title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/toast-viewport-expanded.md",
       scene,
     },
   });
