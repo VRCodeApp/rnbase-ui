@@ -1964,7 +1964,7 @@ const menuTabLimits = {
   canceled:
     "The renderer establishes popup focus, delivers one canceled Shift+Tab close and checks retained focus and expanded state. Verified Android hardware starts on the item and moves to the popup without a close request. The Android keyboard cancellation remains partial. A separate genuine outside focus move produces one canceled request and leaves the outside editor focused.",
   "nested-contained":
-    "Both mounted parameter rows hover-open a portaled submenu, focus its item, and deliver the Menu bridge's backward Tab event. Only the submenu closes and its trigger receives focus. The retained APK predates the Menu Tab bridge and still focuses the open submenu popup. Physical hover, key delivery and focus return with the new bridge remain unverified.",
+    "Both contained and detached rows mouse-hover their submenu trigger in a stock Android API 35 Window and focus Item 4.1. Shift+Tab closes only the child and returns input focus to the same submenu trigger before release. The parent remains open through release in both key modes. Cancellation preserves the focused item, and a caller-directed move to a sibling editor keeps that editor focused. The retained APK predates this repair. Installed Fabric delivery and browser DOM focus remain open.",
   "dialog-contained": menuDialogWindowCases.find(({ line }) => line === 1506).remaining,
   "forward-contained":
     "Both mounted nonmodal rows deliver forward Tab from Item 1, close once with focus-out, and focus the next stock TextInput through release and popup unmount. Companion controls preserve caller focus and vetoes. The retained APK predates the bridge, so installed Android transport and browser coverage remain open.",

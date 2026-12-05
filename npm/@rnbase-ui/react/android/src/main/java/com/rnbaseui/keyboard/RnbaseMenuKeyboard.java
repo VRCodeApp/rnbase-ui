@@ -30,8 +30,8 @@ final class RnbaseMenuKeyboard {
   private int anchorTag;
   private boolean backwardOnly;
   private boolean contextMenu;
-  private TabFocusHandoff forwardTabFocus;
-  private final Runnable clearForwardTab = this::stopWatchingForwardTab;
+  private TabFocusHandoff tabFocus;
+  private final Runnable clearTabFocus = this::stopWatchingTabFocus;
 
   RnbaseMenuKeyboard(ViewGroup scope, Predicate<View> isMenuBoundary,
       Predicate<View> isDialogBoundary) {
@@ -51,7 +51,7 @@ final class RnbaseMenuKeyboard {
   void reset() {
     pressed.clear();
     contextTabDown.clear();
-    stopWatchingForwardTab();
+    stopWatchingTabFocus();
   }
 
   boolean isBoundary() {
@@ -111,11 +111,16 @@ final class RnbaseMenuKeyboard {
     View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor, null);
     // Zero asks the trigger registration to search again when the controlled close commits.
     // Shift+Tab always sends the actual anchor tag, including when a new neighbor appears.
-    RnbaseMenuKeyboard triggerKeyboard =
-        event.isShiftPressed() ? null : RnbaseHardwareKeyScope.menuKeyboardForTrigger(anchor);
-    if (triggerKeyboard != null) triggerKeyboard.watchForwardTab(root, anchor, focused);
+    RnbaseMenuKeyboard triggerKeyboard = null;
+    if (!event.isShiftPressed()) {
+      triggerKeyboard = RnbaseHardwareKeyScope.menuKeyboardForTrigger(anchor);
+    } else if (backwardOnly) {
+      // The child can detach before its Shift+Tab return command reaches the parent popup.
+      triggerKeyboard = RnbaseHardwareKeyScope.menuKeyboardForItem(anchor);
+    }
+    if (triggerKeyboard != null) triggerKeyboard.watchTabFocus(root, anchor, focused);
     if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) {
-      if (triggerKeyboard != null) triggerKeyboard.stopWatchingForwardTab();
+      if (triggerKeyboard != null) triggerKeyboard.stopWatchingTabFocus();
       return false;
     }
 
@@ -174,9 +179,10 @@ final class RnbaseMenuKeyboard {
   void moveFocus(int sourceTag, int destinationTag, int triggerTag) {
     View root = scope.getRootView();
     View current = root.findFocus();
-    TabFocusHandoff handoff = forwardTabFocus;
-    if (handoff != null && handoff.sourceTag == sourceTag && handoff.triggerTag == triggerTag) {
-      stopWatchingForwardTab();
+    TabFocusHandoff handoff = tabFocus;
+    int handoffTag = triggerTag > 0 ? triggerTag : destinationTag;
+    if (handoff != null && handoff.sourceTag == sourceTag && handoff.triggerTag == handoffTag) {
+      stopWatchingTabFocus();
       if (!handoff.canMove(root, current)) return;
     } else if (current != null && current.getId() != sourceTag
         && (current.getId() != triggerTag || root.findViewById(sourceTag) != null)) return;
@@ -198,18 +204,18 @@ final class RnbaseMenuKeyboard {
     }
   }
 
-  private void watchForwardTab(View root, View trigger, View source) {
-    stopWatchingForwardTab();
-    // The trigger registration survives removal of the portaled Menu and receives the command.
-    forwardTabFocus = new TabFocusHandoff(root, trigger, source);
-    scope.postDelayed(clearForwardTab, TAB_FOCUS_TIMEOUT_MS);
+  private void watchTabFocus(View root, View trigger, View source) {
+    stopWatchingTabFocus();
+    // The receiving scope outlives the popup whose focused row is about to detach.
+    tabFocus = new TabFocusHandoff(root, trigger, source);
+    scope.postDelayed(clearTabFocus, TAB_FOCUS_TIMEOUT_MS);
   }
 
-  private void stopWatchingForwardTab() {
-    if (forwardTabFocus == null) return;
-    forwardTabFocus.detach();
-    forwardTabFocus = null;
-    scope.removeCallbacks(clearForwardTab);
+  private void stopWatchingTabFocus() {
+    if (tabFocus == null) return;
+    tabFocus.detach();
+    tabFocus = null;
+    scope.removeCallbacks(clearTabFocus);
   }
 
   static final class TabFocusHandoff implements ViewTreeObserver.OnGlobalFocusChangeListener,

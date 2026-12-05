@@ -275,6 +275,12 @@ test {
     if (providers.gradleProperty('navigationFocusExchange').isPresent()) {
         systemProperty 'rnbase.navigationFocusExchange', file(providers.gradleProperty('navigationFocusExchange').get()).absolutePath
     }
+    if (providers.gradleProperty('menuSubmenuTabExchange').isPresent()) {
+        systemProperty 'rnbase.menuSubmenuTabExchange', file(providers.gradleProperty('menuSubmenuTabExchange').get()).absolutePath
+        systemProperty 'rnbase.menuSubmenuTabGenericKeys', providers.gradleProperty('menuSubmenuTabGenericKeys').getOrElse('false')
+        systemProperty 'rnbase.menuSubmenuTabStockFlags', providers.gradleProperty('menuSubmenuTabStockFlags').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('menuDialogExchange').isPresent()) {
         systemProperty 'rnbase.menuDialogExchange', file(providers.gradleProperty('menuDialogExchange').get()).absolutePath
         systemProperty 'rnbase.menuDialogStockFocus', providers.gradleProperty('menuDialogStockFocus').getOrElse('true')

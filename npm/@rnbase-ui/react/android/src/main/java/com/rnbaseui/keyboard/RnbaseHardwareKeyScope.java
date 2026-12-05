@@ -349,6 +349,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return owner != null && owner.menuTrigger ? owner.menuKeyboard : null;
   }
 
+  static RnbaseMenuKeyboard menuKeyboardForItem(View item) {
+    // A submenu trigger is registered as an item in its parent's popup scope.
+    for (ViewParent parent = item.getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (parent instanceof RnbaseHardwareKeyScope scope && scope.menuBindings.containsKey(item.getId())) {
+        return scope.menuKeyboard;
+      }
+    }
+    return null;
+  }
+
   void focusMenuTarget(int tag) {
     cancelMenuFocus();
     if (!isAttachedToWindow()) {
