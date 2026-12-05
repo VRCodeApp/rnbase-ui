@@ -68,7 +68,7 @@ const cases = {
       withProvider(
         "IME composition › filters on the committed text, not the composition in progress",
       ),
-      "A committed native edit to 日本 filters the public menu and calls the change callback once. Native TextInput has no portable composition start, marked-text change and composition end sequence for the original intermediate にほ assertion.",
+      "A committed native edit to 日本 filters the public menu and calls the change callback once. On the same stock Android editor path, both marked Japanese edits emit ordinary text changes before finish and an unchanged finish emits no event. Menu.Input commits each native text change, so buffering にほ and filtering only after composition end still needs a composition-aware transport.",
       "filters the native query on the committed Japanese edit",
     ],
     [

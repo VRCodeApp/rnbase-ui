@@ -1811,13 +1811,19 @@ const comboboxDialogRetentionTitles = [
   "<Combobox.Root /> › dialog pattern › clears the highlight when an inline list in an unbound dialog unmounts",
 ];
 
+const comboboxEmptyCompositionCases = [
+  [
+    974,
+    "<Combobox.Input /> › interaction behavior › closes on an empty composition update when input clicks do not open the popup",
+    "The mounted stock Android editor replaces marked x with empty text before finish. The public Combobox clears the query and selection and requests one input-clear close using the same edit. The list is gone in the next Android commit and duplicate empty edits and finishes produce no additional callbacks. Installed Fabric, keyboard IME, iOS, and browser composition event delivery remain unverified.",
+  ],
+  [
+    1009,
+    "<Combobox.Input /> › interaction behavior › clears the highlight on an empty composition update while staying open",
+    "An Android window ArrowDown highlights the mounted apple option. The stock editor replaces marked x with empty text before finish. The public Combobox clears the query, selection, and active option with the same edit while the mounted list and apple remain visible. Duplicate empty edits and finishes produce no additional callbacks. Installed Fabric, keyboard IME, iOS, and browser composition event delivery remain unverified.",
+  ],
+];
 const comboboxEditorMountCases = {
-  "combobox/input/ComboboxInput.test.tsx": {
-    "<Combobox.Input /> › interaction behavior › closes on an empty composition update when input clicks do not open the popup":
-      "The native editor delivers committed text, and the same native payload reaches both input callbacks and the close callback. Physical IME composition phase delivery remains unverified.",
-    "<Combobox.Input /> › interaction behavior › clears the highlight on an empty composition update while staying open":
-      "The native committed text payload clears the active descendant and reports one highlight clear while the list stays open. Physical IME composition phase delivery remains unverified.",
-  },
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › IME composition › does not move the highlight with arrow keys that pick an IME candidate":
       "The renderer verifies composition-marked key payloads preserve the active option and leave the event default available. Physical IME key and composition delivery remain unverified.",
@@ -2230,8 +2236,8 @@ const dedicatedCases = {
   "combobox/input/ComboboxInput.test.tsx": {
     "combobox-multiline.native.test.tsx": [multilineEditorAccessibilityTitle],
     "combobox-native-caret.native.test.tsx": Object.keys(comboboxNativeCaretCases),
-    "combobox-editor-mounts.native.test.tsx": Object.keys(
-      comboboxEditorMountCases["combobox/input/ComboboxInput.test.tsx"],
+    "combobox-editor-mounts.native.test.tsx": comboboxEmptyCompositionCases.map(
+      ([, title]) => title,
     ),
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
@@ -3283,6 +3289,19 @@ behaviorResiduals.push(
   ),
 );
 behaviorResiduals.push(
+  ...comboboxEmptyCompositionCases.map(([line, title, remaining]) => ({
+    file: "src/combobox/input/ComboboxInput.test.tsx",
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "combobox-empty-composition-window.native.test.tsx",
+      receipt: "android-focus-scope/combobox-empty-composition.md",
+      scene: `combobox-input-${line}`,
+    },
+  })),
   ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
   ),

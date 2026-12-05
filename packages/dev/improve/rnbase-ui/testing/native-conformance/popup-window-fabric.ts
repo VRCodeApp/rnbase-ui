@@ -34,6 +34,10 @@ jest.mock("react-native", () => {
       compositeTabOrientation: "String",
       compositeTabStop: "number",
     }),
+    ...(process.env.RNBASE_EMPTY_COMPOSITION_EXCHANGE && {
+      textInputMode: "String",
+      comboboxArrowBindings: "Array",
+    }),
     buttonActivation: "boolean",
     keyBindings: "Array",
     menuBindings: "Array",

@@ -15,7 +15,9 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputConnection;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
@@ -93,6 +95,8 @@ public class TextPopupFieldWindowTest {
       KeyEvent pressed = null;
       View mouseTarget = null;
       long mouseDown = 0;
+      ReactEditText composingEditor = null;
+      InputConnection composition = null;
       for (int index = 0; ; index++) {
         String packet = id + "-" + index;
         var request = ToolbarFocusTest.read(exchange.resolve(packet + "-send.json"), index == 0 ? 150 : 45);
@@ -150,6 +154,22 @@ public class TextPopupFieldWindowTest {
             }
             assertTrue(connection.commitText(request.getString("text"), 1));
           }
+          case "compose-region", "compose-text", "finish-composition" -> {
+            assertTrue(packet + " focused editor", decor.findFocus() instanceof ReactEditText);
+            var editor = (ReactEditText) decor.findFocus();
+            if (composingEditor != editor) {
+              composingEditor = editor;
+              composition = editor.onCreateInputConnection(new EditorInfo());
+            }
+            assertNotNull(packet + " input connection", composition);
+            if (action.equals("compose-region")) {
+              assertTrue(composition.setComposingRegion(0, editor.length()));
+            } else if (action.equals("compose-text")) {
+              assertTrue(composition.setComposingText(request.getString("text"), 1));
+            } else {
+              assertTrue(composition.finishComposingText());
+            }
+          }
           case "" -> {}
           default -> throw new AssertionError(packet + " unknown action " + action);
         }
@@ -164,6 +184,7 @@ public class TextPopupFieldWindowTest {
           if (event.getString("type").equals("topChange")) event.put("projectedInitialText", true);
           events.put(event);
         }
+        boolean traceComposition = request.optBoolean("traceComposition");
         // Keep the newest coalescible edit per input transaction, as Fabric does.
         var delivered = PopupFinalFocusTest.collectEvents(true,
             id.startsWith("autocomplete-348") || request.optBoolean("coalesceTextChanges"));
@@ -176,6 +197,11 @@ public class TextPopupFieldWindowTest {
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
+          if (traceComposition) {
+            result.put("composingSpan", new JSONArray()
+                .put(BaseInputConnection.getComposingSpanStart(input.getText()))
+                .put(BaseInputConnection.getComposingSpanEnd(input.getText())));
+          }
         }
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
@@ -190,6 +216,10 @@ public class TextPopupFieldWindowTest {
           result.put("observed", new JSONObject().put("tag", tag).put("className", observed.getClass().getSimpleName())
               .put("focused", observed.isFocused()).put("focusable", observed.isFocusable()).put("nativeID", nativeID)
               .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents()));
+          if (traceComposition) {
+            result.getJSONObject("observed").put("visible", observed.isShown())
+                .put("accessibilityLabel", observed.createAccessibilityNodeInfo().getContentDescription());
+          }
         }
         View popup = root.findViewById(request.optInt("popup", View.NO_ID));
         result.put("popupVisible", popup != null && popup.isAttachedToWindow() && popup.isShown());
