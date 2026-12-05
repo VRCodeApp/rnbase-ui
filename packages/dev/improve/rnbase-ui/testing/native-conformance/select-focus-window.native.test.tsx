@@ -1731,6 +1731,7 @@ afterEach(async () => {
       });
 
       const press = await packet("mouse-down", "trigger");
+      const openedOnMouseDown = opened();
       const release = await packet("mouse-up", "trigger");
       const openedPopup = await packet();
       check(() => {
@@ -1768,17 +1769,9 @@ afterEach(async () => {
       });
       if (fieldCase === "control-field-veto-open") {
         check(() => expect(openedPopup.field?.open).toBe(false));
-        check(() =>
-          expect(opened()).toEqual([
-            [true, "trigger-press"],
-            [true, "trigger-press"],
-          ]),
-        );
-        check(() =>
-          expect(calls.open.mock.calls.every(([open, details]) => open && details.isCanceled)).toBe(
-            true,
-          ),
-        );
+        check(() => expect(openedOnMouseDown).toEqual([[true, "trigger-press"]]));
+        check(() => expect(opened()).toEqual(openedOnMouseDown));
+        check(() => expect(calls.open.mock.calls[0]?.[1].isCanceled).toBe(true));
         check(() => expect(press.field).toEqual({ ...invalidated, open: false }));
         const outside = await packet("focus-from-touch", "outside");
         expectFocus(outside, "outside");

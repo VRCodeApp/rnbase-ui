@@ -58,11 +58,19 @@ The closed-trigger control passes in every modified archive. Start the default-f
 
 On `14d88b42` the primary mouse press hits the trigger and opens Select once. Before the release settles, the PortalHost focuses the ScrollView and then Option 1. The original option still owns Window focus after a plain, descendant-first ScrollView focus request. The Field remains focused, untouched and valid, with zero validations and no value change. This covers line 4247 with and without Form in both key profiles. The original supplies a browser listbox as `relatedTarget`; Android sends a blur without that field.
 
-Line 4288 moves Window focus from Option 1 to the outside button. It reports one `focus-out` close request, validates once, and clears Field focus while marking it touched and invalid. A separate control directly focuses the ScrollView and observes the same departure from that host. The close veto keeps Select open without validating. When opening is vetoed, both opening requests are canceled and actual trigger blurs still validate.
+Line 4288 moves Window focus from Option 1 to the outside button. It reports one `focus-out` close request, validates once, and clears Field focus while marking it touched and invalid. A separate control directly focuses the ScrollView and observes the same departure from that host. The close veto keeps Select open without validating. That historical package emits two canceled requests for a vetoed opening. Its actual trigger blurs still validate.
 
 The two-option control dispatches native Down and Up to the focused option. The Select hardware scope reports the source on key down, and the original option hosts own focus 1 → 2 → 1 over the two releases. Highlight callbacks report `keyboard`, and intermediate focus changes neither select a value nor validate the Field. Select's stock hardware scope provides this route with generic events and imperative focus disabled. The opt-in profile exercises the same scripts with those flags enabled.
 
 The prior stock fixture expected the ScrollView to hold focus through an idle frame and expected arrows to change only the highlight. Ten cases failed their focus assertions on the current package pair while the Field state and callbacks matched. Disabling the existing Select item focus fallback in a single packed module reproduces the older physical focus route. The corrected exchange checks Android's focus timeline, rejected commands and committed host identity in both profiles. The ordinary exact title bindings remain on `select-focus-routing.native.test.tsx`. Installed Fabric delivery, physical input, iOS and the browser's DOM focus and event fields remain outside this exchange.
+
+### One canceled opening request per mouse gesture
+
+The Select Field controls with and without Form now require one canceled `trigger-press` on mouse down. Android still emits pointer up and click on the same trigger after release. Those events leave the popup closed and the callback list unchanged. The real opening-press blur validates once. The separate outside-focus action moves through the trigger and produces the second real trigger blur and second validation. This control checks both React Native's default key and focus flags and the opt-in generic-key configuration. [Opening guard and fresh-gesture controls](filter-mouse-open-veto.md)
+
+The accepted-open script at line 4247 retains Field focus and leaves it untouched and valid with zero validations as Window focus enters the popup. Line 4288 validates once and reports one `focus-out` close when Window focus leaves the option. These are the original titles and checks in both Form arrangements.
+
+The independent rollback restores `resetNativeSelectMouse(store)` after a canceled request in `dist/native/select/utils/nativeSelect.native.js`. It discards the press used to recognize the compatibility activation. The same release produces a second canceled opening request while the popup stays closed. Both Field arrangements detect the duplicate in both key profiles. The Menu veto remains isolated from the Select rollback.
 
 ## Focus returns to the selected option on reopening
 
