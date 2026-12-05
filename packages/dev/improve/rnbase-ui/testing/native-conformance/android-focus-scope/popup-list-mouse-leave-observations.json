@@ -1,0 +1,591 @@
+{
+  "source": {
+    "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "upstreamHelperBlob": "7adc9f68629b97e75ee9b387bfa19629d81d9543",
+    "baselineCommit": "11ce117096dc6ae9a83a11a4a5bd685e048a3e98",
+    "runtime": {
+      "react": "19.3.1",
+      "reactNative": "0.88.1",
+      "node": "24.22.2",
+      "jest": "29.7.0",
+      "androidApi": 35,
+      "robolectric": "4.14.1",
+      "gradle": "9.4.1"
+    },
+    "fixtureSHA256": {
+      "Fabric": "74d0d366bba9aac72afa99ccf34b78fe371893df407f0ed9ce59e880f996a8d4",
+      "Window": "bf0b72059aba54a89038ebb03a9b39c8b40acba36927620e0b02964dd75223fe"
+    },
+    "publicNativeExports": [
+      {
+        "request": "@rnbase-ui/react/host",
+        "resolved": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js"
+      },
+      {
+        "request": "@rnbase-ui/react/menu",
+        "resolved": "node_modules/@rnbase-ui/react/dist/native/@exports/menu/index.js"
+      },
+      {
+        "request": "@rnbase-ui/react/select",
+        "resolved": "node_modules/@rnbase-ui/react/dist/native/@exports/select/index.js"
+      },
+      {
+        "request": "@rnbase-ui/react/combobox",
+        "resolved": "node_modules/@rnbase-ui/react/dist/native/@exports/combobox/index.js"
+      }
+    ]
+  },
+  "baseline": {
+    "archives": {
+      "rnbase-ui-react-0.1.0.tgz": "660774721b801a50f912d3767e6d7d7acef98711faed0dcb5d83a9a0b2412657",
+      "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "compiledModules": {
+      "useListNavigation.native.js": "a8b2a73f10653a00e79c49cc1caa6679d345d8e4af6a856d3e5630616d841bb6",
+      "MenuRoot.native.js": "34d4dcbda79dd8990449d2d8c9fd2bdad949f7c595a88c841df6c338059f1931"
+    },
+    "passed": 12,
+    "failed": 3,
+    "regressions": {
+      "menu-nested": {
+        "highlight": [2],
+        "inputFocus": "row-2",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "popup", "row-2"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [],
+          "activeDescendant": null
+        }
+      },
+      "select-nested": {
+        "highlight": [2],
+        "inputFocus": "row-2",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "scroller", "row-2"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [],
+          "activeDescendant": null
+        }
+      },
+      "combobox-nested": {
+        "highlight": [2],
+        "inputFocus": "trigger",
+        "activeDescendant": "base-ui-_r_31_-2",
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["trigger"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [],
+          "activeDescendant": null
+        }
+      }
+    }
+  },
+  "repair": {
+    "archives": {
+      "rnbase-ui-react-0.1.0.tgz": "7e951c905a8b3b2d960339c297c9e80fd8f3b91bcf43a468e9fc0362ffdb6f9d",
+      "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "compiledModules": {
+      "useListNavigation.native.js": "aab2132a98700eaf43f6da4a69f4a9b6e0d3e68e05cfc9828e2f350f6b561feb",
+      "MenuRoot.native.js": "5495fbe40a85120adc767dc8ae4d6aea5012597484f1ebcdb6c5e3913a4e6f61"
+    },
+    "passed": 15,
+    "failed": 0,
+    "mounted": {
+      "menu-outside": {
+        "highlight": [],
+        "inputFocus": "popup",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "popup"],
+        "hit": "after",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        },
+        "enterFocus": "popup",
+        "enterEvents": []
+      },
+      "menu-nested": {
+        "highlight": [2],
+        "inputFocus": "row-2",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "row-2"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        }
+      },
+      "menu-exit": {
+        "highlight": [],
+        "inputFocus": "popup",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "popup"],
+        "hit": null,
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        },
+        "enterFocus": "popup",
+        "enterEvents": []
+      },
+      "menu-enter-control": {
+        "highlight": [],
+        "inputFocus": "trigger",
+        "activeDescendant": null,
+        "activations": ["Item 1"],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "before", "trigger"],
+        "enterFocus": "row-1",
+        "enterEvents": ["topClick"]
+      },
+      "select-outside": {
+        "highlight": [],
+        "inputFocus": "scroller",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "scroller"],
+        "hit": "after",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        },
+        "enterFocus": "scroller",
+        "enterEvents": ["topKeyDown", "topKeyUp"]
+      },
+      "select-nested": {
+        "highlight": [2],
+        "inputFocus": "row-2",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "row-2"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        }
+      },
+      "select-exit": {
+        "highlight": [],
+        "inputFocus": "scroller",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["scroller", "row-1", "scroller"],
+        "hit": null,
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": null
+        },
+        "enterFocus": "scroller",
+        "enterEvents": ["topKeyDown", "topKeyUp"]
+      },
+      "select-enter-control": {
+        "highlight": [],
+        "inputFocus": "trigger",
+        "activeDescendant": null,
+        "activations": ["Item 1"],
+        "valueChanges": ["Item 1"],
+        "focusEvents": ["scroller", "row-1", "trigger"],
+        "enterFocus": "row-1",
+        "enterEvents": ["topKeyDown", "topKeyUp", "topClick"]
+      },
+      "combobox-outside": {
+        "highlight": [],
+        "inputFocus": "trigger",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["trigger"],
+        "hit": "after",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": "base-ui-_r_2s_-1"
+        },
+        "enterFocus": "trigger",
+        "enterEvents": ["topSubmitEditing"]
+      },
+      "combobox-nested": {
+        "highlight": [2],
+        "inputFocus": "trigger",
+        "activeDescendant": "base-ui-_r_31_-2",
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["trigger"],
+        "hit": "nested",
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": "base-ui-_r_31_-1"
+        }
+      },
+      "combobox-exit": {
+        "highlight": [],
+        "inputFocus": "trigger",
+        "activeDescendant": null,
+        "activations": [],
+        "valueChanges": [],
+        "focusEvents": ["trigger"],
+        "hit": null,
+        "atLeave": {
+          "highlight": [1],
+          "activeDescendant": "base-ui-_r_36_-1"
+        },
+        "enterFocus": "trigger",
+        "enterEvents": ["topSubmitEditing"]
+      },
+      "combobox-enter-control": {
+        "highlight": [],
+        "inputFocus": "trigger",
+        "activeDescendant": null,
+        "activations": ["Item 1"],
+        "valueChanges": ["Item 1"],
+        "focusEvents": ["trigger"],
+        "enterFocus": "trigger",
+        "enterEvents": ["topSubmitEditing"]
+      }
+    },
+    "explicitDestinations": {
+      "menu": [
+        {
+          "target": "connected child",
+          "highlighted": [1]
+        },
+        {
+          "target": "outside host",
+          "highlighted": []
+        },
+        {
+          "target": "explicit null",
+          "highlighted": []
+        },
+        {
+          "target": "disconnected child",
+          "highlighted": []
+        }
+      ],
+      "select": [
+        {
+          "target": "connected child",
+          "highlighted": [1]
+        },
+        {
+          "target": "outside host",
+          "highlighted": []
+        },
+        {
+          "target": "explicit null",
+          "highlighted": []
+        },
+        {
+          "target": "disconnected child",
+          "highlighted": []
+        }
+      ],
+      "combobox": [
+        {
+          "target": "connected child",
+          "highlighted": [1]
+        },
+        {
+          "target": "outside host",
+          "highlighted": []
+        },
+        {
+          "target": "explicit null",
+          "highlighted": []
+        },
+        {
+          "target": "disconnected child",
+          "highlighted": []
+        }
+      ]
+    }
+  },
+  "pointerSamples": {
+    "menu-nested": {
+      "input": {
+        "x": 32,
+        "y": 194,
+        "action": 7,
+        "rootWidth": 400,
+        "eventTime": 613
+      },
+      "hoverIntercept": [7],
+      "hit": "nested",
+      "events": [
+        {
+          "type": "topPointerLeave",
+          "host": "row-1",
+          "payload": {
+            "pointerType": "mouse",
+            "button": -1,
+            "timestamp": 613,
+            "buttons": 0,
+            "clientY": 194,
+            "clientX": 32,
+            "target": 196,
+            "pointerId": 0
+          },
+          "highlighted": [1],
+          "activeDescendant": null
+        },
+        {
+          "type": "topPointerEnter",
+          "host": "row-2",
+          "payload": {
+            "pointerType": "mouse",
+            "button": -1,
+            "timestamp": 613,
+            "buttons": 0,
+            "clientY": 194,
+            "clientX": 32,
+            "target": 204,
+            "pointerId": 0
+          },
+          "highlighted": [1],
+          "activeDescendant": null
+        },
+        {
+          "type": "topPointerMove",
+          "host": "nested",
+          "payload": {
+            "pointerType": "mouse",
+            "button": -1,
+            "timestamp": 613,
+            "buttons": 0,
+            "clientY": 194,
+            "clientX": 32,
+            "target": 202,
+            "pointerId": 0
+          },
+          "highlighted": [2],
+          "activeDescendant": null
+        }
+      ]
+    },
+    "select-outside": {
+      "input": {
+        "x": 190,
+        "y": 320,
+        "action": 7,
+        "rootWidth": 400,
+        "eventTime": 1462
+      },
+      "hoverIntercept": [7],
+      "hit": "after",
+      "events": [
+        {
+          "type": "topPointerLeave",
+          "host": "row-1",
+          "payload": {
+            "pointerType": "mouse",
+            "button": -1,
+            "timestamp": 1462,
+            "buttons": 0,
+            "clientY": 320,
+            "clientX": 190,
+            "target": 644,
+            "pointerId": 0
+          },
+          "highlighted": [1],
+          "activeDescendant": null
+        }
+      ]
+    },
+    "combobox-exit": {
+      "input": {
+        "x": 410,
+        "y": 165,
+        "action": 10,
+        "rootWidth": 400,
+        "eventTime": 3220
+      },
+      "hoverIntercept": [10],
+      "hit": null,
+      "events": [
+        {
+          "type": "topPointerLeave",
+          "host": "row-1",
+          "payload": {
+            "pointerType": "mouse",
+            "button": -1,
+            "timestamp": 3220,
+            "buttons": 0,
+            "clientY": 165,
+            "clientX": 410,
+            "target": 1528,
+            "pointerId": 0
+          },
+          "highlighted": [1],
+          "activeDescendant": "base-ui-_r_36_-1"
+        }
+      ]
+    }
+  },
+  "counterfactuals": {
+    "drop-clear": {
+      "compiledModules": {
+        "useListNavigation.native.js": "96d84f004082b1b749c6fb97a09e25fdaaafa558959d343c56a8045158f600cb",
+        "MenuRoot.native.js": "5495fbe40a85120adc767dc8ae4d6aea5012597484f1ebcdb6c5e3913a4e6f61"
+      },
+      "passed": 3,
+      "failed": 6,
+      "failedCases": {
+        "menu-outside": {
+          "highlight": [1],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        },
+        "menu-exit": {
+          "highlight": [1],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        },
+        "select-outside": {
+          "highlight": [1],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        },
+        "select-exit": {
+          "highlight": [1],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        },
+        "combobox-outside": {
+          "highlight": [1],
+          "inputFocus": "trigger",
+          "activeDescendant": "base-ui-_r_25_-1",
+          "activations": [],
+          "valueChanges": []
+        },
+        "combobox-exit": {
+          "highlight": [1],
+          "inputFocus": "trigger",
+          "activeDescendant": "base-ui-_r_2f_-1",
+          "activations": [],
+          "valueChanges": []
+        }
+      }
+    },
+    "drop-menu-focus": {
+      "compiledModules": {
+        "useListNavigation.native.js": "aab2132a98700eaf43f6da4a69f4a9b6e0d3e68e05cfc9828e2f350f6b561feb",
+        "MenuRoot.native.js": "f1c6634e9c6453470f935076261d2e2c9970b735dc232ef911ef12e5fbcd2af4"
+      },
+      "passed": 3,
+      "failed": 2,
+      "failedCases": {
+        "menu-outside": {
+          "highlight": [],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        },
+        "menu-exit": {
+          "highlight": [],
+          "inputFocus": "row-1",
+          "activeDescendant": null,
+          "activations": [],
+          "valueChanges": []
+        }
+      }
+    },
+    "accept-disconnected": {
+      "compiledModules": {
+        "useListNavigation.native.js": "e813843140cf6224455d263b33c6f00949d42d195c3aec2f45b035760c9a85ca",
+        "MenuRoot.native.js": "5495fbe40a85120adc767dc8ae4d6aea5012597484f1ebcdb6c5e3913a4e6f61"
+      },
+      "passed": 0,
+      "failed": 3,
+      "failedCases": {
+        "menu": [
+          {
+            "target": "connected child",
+            "highlighted": [1]
+          },
+          {
+            "target": "outside host",
+            "highlighted": []
+          },
+          {
+            "target": "explicit null",
+            "highlighted": []
+          },
+          {
+            "target": "disconnected child",
+            "highlighted": [1]
+          }
+        ],
+        "select": [
+          {
+            "target": "connected child",
+            "highlighted": [1]
+          },
+          {
+            "target": "outside host",
+            "highlighted": []
+          },
+          {
+            "target": "explicit null",
+            "highlighted": []
+          },
+          {
+            "target": "disconnected child",
+            "highlighted": [1]
+          }
+        ],
+        "combobox": [
+          {
+            "target": "connected child",
+            "highlighted": [1]
+          },
+          {
+            "target": "outside host",
+            "highlighted": []
+          },
+          {
+            "target": "explicit null",
+            "highlighted": []
+          },
+          {
+            "target": "disconnected child",
+            "highlighted": [1]
+          }
+        ]
+      }
+    }
+  },
+  "packedSharedChecks": {
+    "passed": 124,
+    "matchedRegistrations": 9
+  },
+  "packedMountedNeighborChecks": {
+    "passed": 18,
+    "filter": "-(stationary|edges|hover-(focus|arrow|enter|after-key))$"
+  }
+}

@@ -606,25 +606,26 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "closes on Shift+Tab without committing, and moves focus to the element before the popup",
     ],
   );
-  const pointerLeave = {
-    ...registration,
-    remaining:
-      "The native renderer delivers mouse leave and touch cancellation to mounted hosts, and checks highlight, focus requests and activation. OS hit testing, scroll takeover and physical focus remain unverified.",
-  };
   addCases(
-    part === "Combobox"
-      ? {
-          ...registration,
-          remaining:
-            "The mounted Android mouse moves from Item 1 to After. The focused editor’s accessibility state description clears and Enter commits nothing. Installed service delivery, speech and browser assertions remain open. See android-focus-scope/combobox-active-option.md.",
-        }
-      : pointerLeave,
+    {
+      ...registration,
+      remaining:
+        part === "Combobox"
+          ? "A mounted Android window hit-tests the outside control, clears the highlight and focused editor’s accessibility state description, and verifies Enter commits nothing. The hovered-item control activates once. Installed pointer and accessibility service delivery and the browser focus assertion remain open. See android-focus-scope/popup-list-mouse-leave.md and android-focus-scope/combobox-active-option.md."
+          : "A mounted Android window hit-tests the outside control, clears the Fabric highlight, and checks the actual focus owner and zero item/value commits on Enter. A hovered-item control activates once. Installed pointer delivery and the browser focus assertion remain open. See android-focus-scope/popup-list-mouse-leave.md.",
+    },
     "Popup list conformance › pointer",
     ["clears the highlight when the pointer leaves the list without leaving focus on an item"],
   );
-  addCases(pointerLeave, "Popup list conformance › pointer", [
-    "clears the highlight when the pointer leaves an item to outside the document",
-  ]);
+  addCases(
+    {
+      ...registration,
+      remaining:
+        "Android's root hover intercept emits a leave for the departing row on window exit. The packed highlight clears and the mounted focus matches the outside-hover case. JS Fabric separately checks explicit null. Browser React's window destination and installed delivery remain open. See android-focus-scope/popup-list-mouse-leave.md.",
+    },
+    "Popup list conformance › pointer",
+    ["clears the highlight when the pointer leaves an item to outside the document"],
+  );
   addCases(
     {
       ...registration,
@@ -638,7 +639,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     {
       ...registration,
       remaining:
-        "The leave names the native child host inside the next item. Host ancestry and highlight are checked on the rendered tree. Stock Android's pointer payload omits relatedTarget, and OS hit testing and the browser DOM destination remain open.",
+        "JS Fabric leaves to a connected child of the next item and retains the old highlight. A disconnected child clears it. The mounted Android window hits that child with a mouse move and transfers highlight and focus directly to the new row or editor active descendant. Android emits separate events without relatedTarget. Browser DOM destination and installed delivery remain open. See android-focus-scope/popup-list-mouse-leave.md.",
     },
     "Popup list conformance › pointer",
     ["keeps the highlight when the pointer moves straight onto content inside another item"],

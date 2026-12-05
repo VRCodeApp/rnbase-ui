@@ -51,6 +51,10 @@ test {
         systemProperty 'rnbase.otpEditorGenericKeys', providers.gradleProperty('otpEditorGenericKeys').getOrElse('false')
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('popupMouseLeaveExchange').isPresent()) {
+        systemProperty 'rnbase.popupMouseLeaveExchange', file(providers.gradleProperty('popupMouseLeaveExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('useButtonExchange').isPresent()) {
         systemProperty 'rnbase.useButtonExchange', file(providers.gradleProperty('useButtonExchange').get()).absolutePath
         outputs.upToDateWhen { false }

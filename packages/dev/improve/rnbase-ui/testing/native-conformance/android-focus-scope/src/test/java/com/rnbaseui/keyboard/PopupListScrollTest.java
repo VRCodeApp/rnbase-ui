@@ -248,7 +248,7 @@ public class PopupListScrollTest {
         InputDevice.SOURCE_MOUSE, 0);
   }
 
-  private static final class Projection {
+  static class Projection {
     final ThemedReactContext context;
     final ViewGroup root;
     final ReactViewManager views = new ReactViewManager();
@@ -397,7 +397,7 @@ public class PopupListScrollTest {
       if (view == scroll || id.equals("trigger")) reportLayout(view);
     }
 
-    private static void frame(View view, int left, int top, int width, int height) {
+    static void frame(View view, int left, int top, int width, int height) {
       view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
           View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
       view.layout(left, top, left + width, top + height);
@@ -457,13 +457,13 @@ public class PopupListScrollTest {
     return new JSONObject().put("tag", tag).put("type", type).put("payload", payload);
   }
 
-  private static String read(Path file) throws Exception {
+  static String read(Path file) throws Exception {
     long deadline = System.nanoTime() + 120_000_000_000L;
     while (!Files.isRegularFile(file) && System.nanoTime() < deadline) Thread.sleep(10);
     return Files.readString(file);
   }
 
-  private static void write(Path file, JSONObject data) throws Exception {
+  static void write(Path file, JSONObject data) throws Exception {
     Path temporary = file.resolveSibling(file.getFileName() + ".tmp");
     Files.writeString(temporary, data.toString());
     Files.move(temporary, file, StandardCopyOption.ATOMIC_MOVE);

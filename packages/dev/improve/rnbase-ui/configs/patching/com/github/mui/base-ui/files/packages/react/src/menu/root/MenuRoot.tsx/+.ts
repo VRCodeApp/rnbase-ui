@@ -48,7 +48,6 @@ import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeLis
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
 import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
-import { getNativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
 import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
 import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/useNativeContextMenuTrigger.native';`,
@@ -92,6 +91,13 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
       `
   const pointerHighlightedItem = React.useRef<HTMLElement | undefined>(undefined);
   const focusedItemRef = React.useRef<HTMLElement | null>(null);
+  const onPlainItemPointerLeave = useStableCallback((item: HTMLElement, event: React.PointerEvent) => {
+    if (!highlightItemOnHover || item !== pointerHighlightedItem.current) return;
+    store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
+    if (focusedItemRef.current === item) {
+      store.context.popupRef.current?.focus();
+    }
+  });
   const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
   const hoverChildOfFilteredMenu =
     parent.type === 'menu' && parentVirtualFocus && !virtualFocus && lastOpenChangeReason === REASONS.triggerHover;
@@ -125,6 +131,14 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
         ? keyboardOpen
         : keyboardOpen || undefined`,
       ),
+    );
+    after(
+      kind(
+        "shorthand_property_identifier",
+        (node) => node.text() === "resetOnPointerLeave",
+        "list reset option",
+      ),
+      ",\n    onItemPointerLeave: virtualFocus ? undefined : onPlainItemPointerLeave",
     );
     edits.push(
       method(
@@ -250,22 +264,7 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     );
     replace(
       "const itemProps = listNavigation.item ?? EMPTY_OBJECT;",
-      `const { onFocus: onItemFocus, onPointerMove: onItemPointerMove, onPointerLeave: onItemPointerLeave } =
-    listNavigation.item ?? EMPTY_OBJECT;
-  const onPlainItemPointerLeave = useStableCallback((event: React.PointerEvent<HTMLElement>) => {
-    if (!store.select('open') || !highlightItemOnHover || !resetOnPointerLeave ||
-        event.nativeEvent.pointerType === 'touch' || event.currentTarget !== pointerHighlightedItem.current) {
-      return;
-    }
-    const related = getNativeFocusTarget(event.relatedTarget ?? event.nativeEvent.relatedTarget);
-    if (related && store.context.itemDomElements.current.some((item) => nativePortalContains(item, related))) {
-      return;
-    }
-    store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
-    if (focusedItemRef.current === event.currentTarget) {
-      store.context.popupRef.current?.focus();
-    }
-  });
+      `const onItemFocus = listNavigation.item?.onFocus;
   const onPlainItemFocus = useStableCallback((event: React.FocusEvent<HTMLElement>) => {
     focusedItemRef.current = event.currentTarget;
     onItemFocus?.(event);
@@ -273,15 +272,13 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
   const onPlainItemBlur = useStableCallback((event: React.FocusEvent<HTMLElement>) => {
     if (focusedItemRef.current === event.currentTarget) focusedItemRef.current = null;
   });
-  const onPointerLeave = virtualFocus ? onItemPointerLeave : onPlainItemPointerLeave;
   const itemProps = React.useMemo(
     () => ({
+      ...listNavigation.item,
       onFocus: virtualFocus ? onItemFocus : onPlainItemFocus,
       onBlur: virtualFocus ? undefined : onPlainItemBlur,
-      onPointerMove: onItemPointerMove,
-      onPointerLeave,
     }),
-    [virtualFocus, onItemFocus, onPlainItemFocus, onPlainItemBlur, onItemPointerMove, onPointerLeave],
+    [virtualFocus, listNavigation.item, onItemFocus, onPlainItemFocus, onPlainItemBlur],
   );`,
     );
     for (const node of root.findAll<"method_definition">({

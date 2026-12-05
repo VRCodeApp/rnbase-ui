@@ -4,7 +4,6 @@ export default definePatch({
   native(root) {
     return editStatements(root, (module) => {
       module.remove(
-        "import from @base-ui/utils/useAnimationFrame",
         "import from @base-ui/utils/useIsoLayoutEffect",
         "import from @base-ui/utils/owner",
       );
@@ -27,6 +26,7 @@ import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.
 import { getNativeFocusTarget } from "../focus/NativeOverlayFocusContext.native";
 import { nativePortalContains } from "../portal/NativePortalHost.native";
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
+import { Platform } from "react-native";
 
 import { focusNativeHardwareMenuTarget } from "../../../internals/NativeHardwareKeyScope.native";`,
       );
@@ -94,12 +94,14 @@ export type { UseListNavigationProps };`,
     grid,
     closeOnTab = false,
     focusOnPointerLeave,
+    onItemPointerLeave,
     nativeInitialItem,
     deferInitialNavigation = false,
     navigateUnmounted = false,
   }: Omit<UseListNavigationProps, "focusItemOnOpen"> & {
     focusItemOnOpen?: UseListNavigationProps["focusItemOnOpen"] | (() => boolean);
     focusOnPointerLeave?: (() => void) | undefined;
+    onItemPointerLeave?: ((item: HTMLElement, event: React.PointerEvent) => void) | undefined;
     deferInitialNavigation?: boolean | undefined;
     nativeInitialItem?:
       | {
@@ -124,6 +126,20 @@ const initialized = React.useRef(false);
 
 const pointerModality = React.useRef(false);
 const lastMousePosition = React.useRef<{ id: number; x: number; y: number } | null>(null);
+const mouseLeaveFrame = useAnimationFrame();
+const pendingMouseLeave = React.useRef<number | null>(null);
+
+const cancelMouseLeave = useStableCallback(() => {
+    pendingMouseLeave.current = null;
+    mouseLeaveFrame.cancel();
+  });
+
+const onPointerEnter = useStableCallback((event: React.PointerEvent) => {
+    const native = event.nativeEvent;
+    if (native?.pointerType === "mouse" && native.pointerId === pendingMouseLeave.current) {
+      cancelMouseLeave();
+    }
+  });
 
 // Fabric reports window coordinates on both platforms. A keyboard scroll can
 // put another item under a mouse that has stayed at the same window position.
@@ -233,6 +249,7 @@ React.useLayoutEffect(() => {
       return undefined;
     }
     if (!open) {
+      cancelMouseLeave();
       cancelInitialFocus();
       lastMousePosition.current = null;
       pointerModality.current = false;
@@ -252,7 +269,7 @@ React.useLayoutEffect(() => {
       unsubscribe?.();
       cancelAnimationFrame(frame);
     };
-  }, [activeIndex, cancelInitialFocus, deferInitialNavigation, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
+  }, [activeIndex, cancelInitialFocus, cancelMouseLeave, deferInitialNavigation, enabled, initialize, nativeInitialItem, navigate, open, positioner]);
 
 React.useLayoutEffect(() => {
     if (!enabled || !open || virtual || activeIndex == null) {
@@ -367,6 +384,7 @@ React.useLayoutEffect(() => {
     }
     const pendingIndex = pendingInitialFocus.current?.index;
     cancelInitialFocus();
+    cancelMouseLeave();
     pointerModality.current = false;
     const items = listRef.current;
     const minIndex = getMinListIndex(listRef, navigableDisabledIndices);
@@ -451,6 +469,7 @@ const onItemFocus = useStableCallback((event: React.FocusEvent) => {
 
 const onPointerMove = useStableCallback((event: React.PointerEvent) => {
     if (event.nativeEvent?.pointerType === "touch" || recordMousePosition(event) === false) return;
+    onPointerEnter(event);
     pointerModality.current = true;
     const index = listRef.current.indexOf(event.currentTarget);
     if (index >= 0 && index !== activeIndex) {
@@ -458,22 +477,49 @@ const onPointerMove = useStableCallback((event: React.PointerEvent) => {
     }
   });
 
-const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
-    if (event.nativeEvent?.pointerType === "touch") return;
-    const related = getNativeFocusTarget(event.relatedTarget ?? event.nativeEvent?.relatedTarget);
-    if (related && listRef.current.some((item) => nativePortalContains(item, related))) return;
+const settlePointerLeave = useStableCallback((item: HTMLElement, event: React.PointerEvent, deferred = false) => {
+    if (!enabled || !resetOnPointerLeave || !store.select("open")) return;
+    if (deferred && listRef.current[activeIndex ?? -1] !== item) return;
+    if (onItemPointerLeave) {
+      onItemPointerLeave(item, event);
+      return;
+    }
     if (virtual) {
-      if (pointerModality.current && store.select("open")) navigate(null, event);
-    } else if (focusItemOnHover && store.select("open")) {
+      if (pointerModality.current) navigate(null, event);
+    } else if (focusItemOnHover) {
       const pending = pendingInitialFocus.current?.index === activeIndex;
       if (!pending && (!focusOnPointerLeave || !pointerModality.current)) return;
       const activeItem = listRef.current[activeIndex ?? -1];
-      if (activeItem !== event.currentTarget) return;
+      if (activeItem !== item) return;
       cancelInitialFocus();
       navigate(null, event);
       // No focus had landed inside the list when this request was cancelled.
       if (!pending) focusOnPointerLeave?.();
     }
+  });
+
+const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
+    const native = event.nativeEvent;
+    if (native?.pointerType === "touch") return;
+    const related = getNativeFocusTarget(event.relatedTarget ?? native?.relatedTarget);
+    if (related && listRef.current.some((item) => nativePortalContains(item, related))) return;
+
+    const item = event.currentTarget;
+    if (Platform.OS === "android" && native?.pointerType === "mouse" &&
+        native.button === -1 && native.buttons === 0 &&
+        event.relatedTarget === undefined && native.relatedTarget === undefined &&
+        Number.isFinite(native.pointerId)) {
+      // Android sends separate leave and enter events for one hit-path change, with no
+      // related target. Give another item a chance to receive the same mouse before clearing.
+      event.persist?.();
+      pendingMouseLeave.current = native.pointerId;
+      mouseLeaveFrame.request(() => {
+        pendingMouseLeave.current = null;
+        settlePointerLeave(item, event, true);
+      });
+      return;
+    }
+    settlePointerLeave(item, event);
   });`,
         );
         body.remove(
@@ -506,6 +552,7 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     const floating = { onKeyDown: onListKeyDown, onPointerMove: onFloatingPointerMove };
     const item = {
       onFocus: onItemFocus,
+      onPointerEnter: resetOnPointerLeave ? onPointerEnter : undefined,
       onPointerMove: focusItemOnHover ? onPointerMove : undefined,
       onPointerLeave: resetOnPointerLeave ? onPointerLeave : undefined,
     };
@@ -520,6 +567,7 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
     onFloatingPointerMove,
     recordMousePosition,
     onListKeyDown,
+    onPointerEnter,
     onPointerLeave,
     onPointerMove,
     onReferenceFocus,
