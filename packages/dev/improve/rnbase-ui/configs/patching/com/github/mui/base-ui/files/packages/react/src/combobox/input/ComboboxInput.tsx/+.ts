@@ -148,7 +148,8 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
             return;
           }
 
-          if (multiline && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+          const key = event.key ?? nativeEvent.key;
+          if (multiline && (key === 'ArrowUp' || key === 'ArrowDown')) {
             event.preventBaseUIHandler();
             return;
           }

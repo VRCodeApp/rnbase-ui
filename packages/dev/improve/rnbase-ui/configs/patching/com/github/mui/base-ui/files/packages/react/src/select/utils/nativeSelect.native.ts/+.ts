@@ -20,7 +20,7 @@ import type { HTMLProps } from "../../internals/types";
 import { nativePopupTriggerPressType } from "../../utils/popups/interactions/useClick.native";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
-import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
@@ -541,7 +541,8 @@ export function useNativeSelectBlurTarget() {
 export function selectPopupContains(store: SelectStore, target: unknown) {
   const { positionerElement, popupElement, listElement } = store.state;
   return [positionerElement, popupElement, listElement].some((part) => selectContains(part, target)) ||
-    store.context.listRef.current.some((item) => selectContains(item, target));
+    store.context.listRef.current.some((item) => selectContains(item, target)) ||
+    nativeOverlayDescendantContains(store, (part) => selectContains(part, target));
 }
 
 export function normalizeSelectKeyboardEvent<T extends Element>(event: React.KeyboardEvent<T>) {

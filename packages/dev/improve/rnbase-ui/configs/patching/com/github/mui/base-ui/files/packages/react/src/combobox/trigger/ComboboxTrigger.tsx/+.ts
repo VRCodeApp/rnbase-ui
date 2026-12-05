@@ -118,7 +118,12 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
       `// The linked editor consumes Escape before Android can leave touch mode.
   // Returning to the trigger in that mode needs the linked native focus command.
   return (
-    <NativeHardwareViewTarget targetRef={triggerRef} menuFocus={inputInsidePopup && !disabled} keys={[]}>
+    <NativeHardwareViewTarget
+      targetRef={triggerRef}
+      menuFocus={inputInsidePopup && !disabled}
+      keys={!disabled && !open && !inputInsidePopup && inputElement != null ? ['ArrowUp', 'ArrowDown'] : []}
+      onKeyDown={(element?.props as React.ComponentPropsWithoutRef<'button'> | undefined)?.onKeyDown}
+    >
       {element}
     </NativeHardwareViewTarget>
   );`,

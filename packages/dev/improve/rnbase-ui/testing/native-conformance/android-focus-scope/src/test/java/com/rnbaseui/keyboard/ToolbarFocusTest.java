@@ -343,7 +343,7 @@ public class ToolbarFocusTest {
       if (current == null) {
         current = manager.createView(tag, context, new ReactStylesDiffMap((JavaOnlyMap) nativeValue(props)), null, responder);
         if (current instanceof ReactEditText editor) {
-          editor.setSingleLine();
+          if (!props.optBoolean("multiline")) editor.setSingleLine();
           editor.setShowSoftInputOnFocus(false);
           if (initializeEditorState) {
             // Match Fabric's initial text write without advancing the native edit counter.

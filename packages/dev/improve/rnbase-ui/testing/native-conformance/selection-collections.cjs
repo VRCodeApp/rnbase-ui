@@ -3506,7 +3506,7 @@ behaviorResiduals.push(
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
     title: comboboxTriggerMultilineTitle,
     remaining:
-      "Checks forwarded ArrowDown and ArrowUp on the public multiline TextInput, its focus and unprevented editor default, and a separate trigger arrow opening. Actual multiline caret motion, hardware delivery and the browser textarea remain unverified.",
+      "The Android window sends both arrow phases to the focused multiline ReactEditText without opening the list. A bare multiline editor reports the same selection checkpoints, and ArrowDown opens from a real trigger and a single-line editor. The original button and bare textarea scene also sends real keys with no list mounted. Installed Fabric, iOS and literal HTML textarea behavior remain separate. See android-focus-scope/selection-filter-window.md.",
   },
   ...comboboxOutsideReleaseCases.map((title) => ({
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
@@ -3739,14 +3739,14 @@ behaviorResiduals.push({
   title:
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › renders a combobox trigger that opens a dialog with a searchbox and a listbox",
   remaining:
-    "The native modal removes its trigger and label from the accessibility tree while open. The test inspects both retained public hosts to verify the popup's label and trigger relationship.",
+    "Stock Android accessibility nodes expose a named dialog, editable searchbox, named list and four options. Mouse opening and ArrowDown give or preserve input focus on the searchbox. Native modal isolation hides the combobox trigger from discovery while open. The literal button, listbox, ARIA ID relations and tabindex attributes are browser assertions. Installed accessibility services and iOS remain open. See android-focus-scope/selection-filter-window.md.",
 });
 behaviorResiduals.push({
   file: "src/select/filter-root/SelectFilterRoot.test.tsx",
   title:
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › semantics › leaves a plain select nested inside the popup unfiltered",
   remaining:
-    "The nested native modal hides the enclosing options and filter input from accessibility. The test dispatches the original query change to the retained input host and checks that it removes France while the visible nested option stays.",
+    "Android window focus enters the portaled nested Select without dismissing the outer popup. Selecting Name commits only the inner value, and the outer stock editor still filters France on zz. The held-open nonmodal control filters France while Name remains visible and independently selectable. The default nested modal isolates the outer accessibility subtree. Literal browser roles, installed delivery and iOS remain separate. See android-focus-scope/selection-filter-window.md.",
 });
 
 for (const title of menuPopupEntryCases) {

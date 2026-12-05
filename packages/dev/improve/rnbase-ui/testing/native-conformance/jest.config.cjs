@@ -134,6 +134,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE
       ? []
       : ["/popup-editor-composition-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_SELECTION_FILTER_EXCHANGE
+      ? []
+      : ["/selection-filter-window\\.native\\.test\\.tsx$"]),
   ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",

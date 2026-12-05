@@ -20,7 +20,8 @@ jest.mock("react-native", () => {
   const props = {
     inputTag: "number",
     toastViewports: "Array",
-    ...(process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE && {
+    ...((process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE ||
+      process.env.RNBASE_SELECTION_FILTER_EXCHANGE) && {
       filterTrigger: "boolean",
       textInputMode: "String",
       readOnlyText: "String",

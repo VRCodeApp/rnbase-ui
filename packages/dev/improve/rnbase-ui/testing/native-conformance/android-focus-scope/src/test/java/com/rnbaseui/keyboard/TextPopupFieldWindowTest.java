@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.content.res.Resources;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -18,9 +19,11 @@ import android.view.ViewGroup;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
+import com.facebook.react.R;
 import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.UIManager;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
@@ -38,15 +41,31 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.RealObject;
+import org.robolectric.shadow.api.Shadow;
+import org.robolectric.shadows.ShadowResources;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp", shadows = {
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
-    PopupFinalFocusTest.MouseCursor.class,
+    PopupFinalFocusTest.MouseCursor.class, TextPopupFieldWindowTest.ReactStrings.class,
 })
 public class TextPopupFieldWindowTest {
+  @Implements(Resources.class)
+  public static class ReactStrings extends ShadowResources {
+    @RealObject private Resources resources;
+
+    @Implementation protected String getString(int id) {
+      // The packed fixture uses React Native's classes without its Android resource bundle.
+      if (id == R.string.combobox_description) return "Combo Box";
+      return Shadow.directlyOn(resources, Resources.class, "getString", ClassParameter.from(int.class, id));
+    }
+  }
+
   @Test public void dispatchFieldInputInTheActivity() throws Exception {
     String directory = System.getProperty("rnbase.textPopupFieldExchange");
     Assume.assumeNotNull(directory);
@@ -82,6 +101,8 @@ public class TextPopupFieldWindowTest {
       var react = new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+        // Stock ScrollView can query Fabric during editor focus search. There is no JNI tree here.
+        @Override public UIManager getFabricUIManager() { return null; }
       };
       var context = new ThemedReactContext(react, activity, "TextPopupField", 1);
       var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
@@ -121,6 +142,10 @@ public class TextPopupFieldWindowTest {
             assertNotNull(packet + " focus target", target);
             target.requestFocus();
           }
+          case "focus-from-touch" -> {
+            assertNotNull(packet + " focus target", target);
+            assertTrue(packet + " focus target accepts request", target.requestFocusFromTouch());
+          }
           case "mouse-down" -> {
             assertNotNull(packet + " pointer target", target);
             assertTrue(packet + " pointer target visible", target.isShown());
@@ -144,7 +169,7 @@ public class TextPopupFieldWindowTest {
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
             pressed = null;
           }
-          case "text", "replace-text" -> {
+          case "text", "replace-text", "select-text" -> {
             assertTrue(packet + " focused editor", decor.findFocus() instanceof ReactEditText);
             var editor = (ReactEditText) decor.findFocus();
             var connection = editor.onCreateInputConnection(new EditorInfo());
@@ -152,7 +177,14 @@ public class TextPopupFieldWindowTest {
             if (action.equals("replace-text")) {
               assertTrue(connection.setSelection(0, editor.length()));
             }
-            assertTrue(connection.commitText(request.getString("text"), 1));
+            if (action.equals("select-text")) {
+              ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
+              assertSame(packet + " editor retains keyboard-mode focus", editor, decor.findFocus());
+              int caret = request.getInt("caret");
+              assertTrue(connection.setSelection(caret, caret));
+            } else {
+              assertTrue(connection.commitText(request.getString("text"), 1));
+            }
           }
           case "compose-region", "compose-text", "finish-composition" -> {
             assertTrue(packet + " focused editor", decor.findFocus() instanceof ReactEditText);
@@ -202,7 +234,12 @@ public class TextPopupFieldWindowTest {
                 .put(BaseInputConnection.getComposingSpanStart(input.getText()))
                 .put(BaseInputConnection.getComposingSpanEnd(input.getText())));
           }
+          if (request.has("inspect")) {
+            result.put("selection", new JSONArray().put(input.getSelectionStart()).put(input.getSelectionEnd()));
+            result.put("lineCount", input.getLayout() == null ? 0 : input.getLayout().getLineCount());
+          }
         }
+        if (request.has("inspect")) result.put("nodes", inspectNodes(root, request.getJSONArray("inspect")));
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
         if (request.has("observe")) {
@@ -233,6 +270,47 @@ public class TextPopupFieldWindowTest {
     return view == null ? View.NO_ID : view.getId();
   }
 
+  private static JSONArray inspectNodes(ReactRootView root, JSONArray tags) throws Exception {
+    var result = new JSONArray();
+    for (int i = 0; i < tags.length(); i++) {
+      View view = root.findViewById(tags.getInt(i));
+      if (view == null || !view.isAttachedToWindow()) continue;
+      var info = view.createAccessibilityNodeInfo();
+      int[] location = new int[2];
+      int[] rootLocation = new int[2];
+      view.getLocationInWindow(location);
+      root.getLocationInWindow(rootLocation);
+      var ignoredAncestor = false;
+      for (var parent = view.getParent(); parent instanceof View ancestor; parent = ancestor.getParent()) {
+        if (ancestor.getImportantForAccessibility() == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) {
+          ignoredAncestor = true;
+          break;
+        }
+      }
+      var actions = new JSONArray();
+      for (var action : info.getActionList()) actions.put(action.getId());
+      long labeledBy = ReflectionHelpers.getField(info, "mLabeledById");
+      long source = ReflectionHelpers.getField(info, "mSourceNodeId");
+      result.put(new JSONObject().put("tag", view.getId())
+          .put("role", String.valueOf(view.getTag(R.id.role)))
+          .put("roleDescription", info.getExtras().getCharSequence("AccessibilityNodeInfo.roleDescription"))
+          .put("sourceNodeId", Long.toString(source)).put("labeledByNodeId", Long.toString(labeledBy))
+          .put("bounds", new JSONArray().put(location[0] - rootLocation[0])
+              .put(location[1] - rootLocation[1]).put(view.getWidth()).put(view.getHeight()))
+          .put("className", info.getClassName())
+          .put("viewClass", view.getClass().getSimpleName())
+          .put("contentDescription", info.getContentDescription())
+          .put("text", info.getText()).put("stateDescription", info.getStateDescription())
+          .put("focusable", view.isFocusable()).put("focused", view.isFocused())
+          .put("editable", info.isEditable()).put("clickable", info.isClickable())
+          .put("selected", info.isSelected()).put("multiLine", info.isMultiLine())
+          .put("visible", info.isVisibleToUser()).put("shown", view.isShown())
+          .put("important", view.getImportantForAccessibility())
+          .put("ignoredAncestor", ignoredAncestor).put("actions", actions));
+    }
+    return result;
+  }
+
   private static int keyCode(String key) {
     return switch (key) {
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
@@ -254,7 +332,7 @@ public class TextPopupFieldWindowTest {
         height += layout(group.getChildAt(index), height);
       }
     }
-    height = Math.max(48, height);
+    height = Math.max(view instanceof ReactEditText editor && editor.getMaxLines() > 1 ? 100 : 48, height);
     if (!(view instanceof ReactRootView)) {
       view.measure(View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.EXACTLY),
           View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
