@@ -24,6 +24,8 @@ All eight trigger hosts measured `(36,232,200,48)` in UIKit. The touch arrived a
 
 The four disabled triggers had UIKit's `UIAccessibilityTraitNotEnabled` set. The raw accessibility snapshots reported `enabled=false` and `hittable=false` for each. Their touch events still reached the fixture. The four enabled controls cleared the disabled trait and reported `enabled=true` and `hittable=true` in AX. Each enabled popup closed through its public Close control, leaving no mounted popup in the following UIKit sample.
 
+The stock Android API 35 window exercises the same four pinned declarations in both keyboard configurations. Each disabled trigger was skipped on Tab and Shift+Tab, and each enabled trigger received Tab and opened after a primary mouse press. [Android window observations](../../native-conformance/android-focus-scope/popup-initial-focus.md#disabled-dialog-and-popover-triggers)
+
 ## Keyboard traversal
 
 Under the simulator's original settings with Full Keyboard Access inactive, Tab moved actual first responder from the before editor to the after editor in all nine lanes. Shift+Tab returned it in all nine. The TextInputs held `ac` and `b` at the end of each lane. The scene had no UIFocusSystem throughout the keyboard sequence. All eight generic trigger views reported `canBecomeFocused=true` and `canBecomeFirstResponder=false`. Both directions skipped all eight, including the four enabled ones. This route cannot establish a disablement-specific difference in system Tab eligibility.

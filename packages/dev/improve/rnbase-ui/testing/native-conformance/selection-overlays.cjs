@@ -2662,12 +2662,14 @@ behaviorResiduals.push(
       line,
       title: `<${part}.Trigger /> › prop: disabled › ${name}`,
       remaining:
-        "The mounted API 35 Window skips the disabled trigger in both Tab directions after a primary mouse press. The enabled control receives focus and opens. Installed input delivery, UIKit traversal and literal HTML disabled attributes remain separate.",
+        "Android API 35 skips the disabled trigger in both Tab directions and focuses its enabled counterpart. On iPhone, the disabled trigger exposes the disabled accessibility trait and stays closed after a touch. The enabled control opens. UIKit Tab moved between the two editors in both configurations. Disablement-specific UIKit traversal, installed Android delivery and literal HTML disabled attributes remain open.",
       platformEvidence: {
         platform: "android-jvm-api-35",
         status: "passed",
         nativeFile: "popup-initial-focus-window.native.test.tsx",
         receipt: "android-focus-scope/disabled-popup-trigger-observations.json",
+        iosReceipt: "../device/trigger-disabled-ios/observations.json",
+        iosTrial: `${family}-${host === "custom" ? "view" : "stock"}-disabled`,
         scene: `${scope}-trigger-${host}-disabled`,
       },
     }));

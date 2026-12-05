@@ -38,6 +38,8 @@ Dialog.Trigger lines 35 and 59 and Popover.Trigger lines 48 and 71 compare the s
 
 The first packed control removed tab-index suppression in `useButton`. Android continued to skip the disabled Views. The second control exposed enabled button properties on the host while retaining the disabled press handlers. The four disabled clicks still left the popup closed, then Tab reached the trigger in each case and failed the original traversal check. The four enabled counterparts passed. The ordinary renderer separately checks the disabled state and custom-host props. Installed Android input and the HTML attribute assertions remain outside this replay. [Pinned Dialog cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/trigger/DialogTrigger.test.tsx#L35-L82) · [Pinned Popover cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/trigger/PopoverTrigger.test.tsx#L48-L93)
 
+On the iPhone 17e simulator, all eight touches reached the trigger. The four disabled triggers reported the disabled accessibility trait and kept their popup closed. The four enabled controls opened. Tab and Shift+Tab moved between the stock TextInputs in all nine lanes, including the enabled controls and the editor-only comparison. This leaves disablement-specific UIKit Tab eligibility unresolved. [iPhone touch, accessibility and first-responder observations](../../device/trigger-disabled-ios/README.md)
+
 Use `RNBASE_POPUP_INITIAL_FOCUS_FILTER='trigger-(stock|custom)'` with the exchange below to repeat the eight trigger scenarios.
 
 ## Reproduce
