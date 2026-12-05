@@ -1295,6 +1295,8 @@ for (const [path, titles] of Object.entries(comboboxPortableCases)) {
   });
 }
 
+const selectReopenSelectedItem =
+  "<Select.Item /> › should focus the selected item upon opening the popup";
 const selectKeyboardCases = {
   "select/root/SelectRoot.test.tsx": [
     "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` was called while open",
@@ -1322,7 +1324,7 @@ const selectKeyboardCases = {
     "<Select.Item /> › should select item when Enter key is pressed",
     "<Select.Item /> › should select an unhighlighted item with the mouse",
     "<Select.Item /> › should highlight a hovered item and commit it with a mouse click",
-    "<Select.Item /> › should focus the selected item upon opening the popup",
+    selectReopenSelectedItem,
     "<Select.Item /> › should allow pointer click after a typeahead sequence that ends with Space",
     "<Select.Item /> › style hooks › should apply data-highlighted attribute when item is highlighted",
   ],
@@ -3604,6 +3606,8 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
   for (const test of findAll(source, isTest)) {
     const title = testName(test);
     if (!titles.includes(title) || !/\btoHaveFocus\(/.test(test.getText(source))) continue;
+    // The item-493 Android window replay measures the selected host after the popup reopens.
+    if (title === selectReopenSelectedItem) continue;
     behaviorResiduals.push({
       file: `src/${path}`,
       title,

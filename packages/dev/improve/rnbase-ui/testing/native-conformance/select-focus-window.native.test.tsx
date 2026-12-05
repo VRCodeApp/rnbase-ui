@@ -151,6 +151,9 @@ const cases = [
     "popup-1734",
     "<Select.Popup /> › passes the keyboard close type of an item press to a finalFocus function",
   ],
+  ["item-493", "<Select.Item /> › should focus the selected item upon opening the popup"],
+  ["control-item-493-mouse", "reopens a selected option with a primary mouse press"],
+  ["control-item-493-key", "reopens a selected option with Enter on the trigger"],
   ["control-pointer", "a mouse item press reports mouse close type"],
   [
     "control-refresh-hover",
@@ -237,7 +240,8 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const hoverExit = id === "root-7019" || id === "control-outside-focus";
   const hoverDisabled = id === "root-7195" || listViewport;
   const disabledItem = id === "item-220" || id === "item-281";
-  const itemCase = id.startsWith("item-");
+  const selectedOnReopen = id.includes("item-493");
+  const itemCase = id.startsWith("item-") || selectedOnReopen;
   const fieldCase = id.replace(/-form$/, "");
   const fieldFocus =
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
@@ -248,7 +252,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const [controlled, setControlled] = React.useState<string | null>("b");
   const values =
     itemCase || nested
-      ? id === "item-152"
+      ? id === "item-152" || selectedOnReopen
         ? ["one", "two", "three"]
         : ["one", "two"]
       : fieldCase === "control-field-keyboard"
@@ -751,6 +755,39 @@ afterEach(async () => {
         await key("Enter");
         check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["two"]));
       }
+    } else if (id.includes("item-493")) {
+      async function openTrigger() {
+        if (id === "control-item-493-mouse") return click("trigger");
+        if (id === "control-item-493-key") {
+          expectFocus(await packet("focus", "trigger"), "trigger");
+          return (await key("Enter")).after;
+        }
+        const activation = await packet("activate", "trigger");
+        check(() =>
+          expect(activation.events).toEqual([
+            expect.objectContaining({ type: "topClick", target: "trigger" }),
+          ]),
+        );
+        return packet();
+      }
+      await openTrigger();
+      check(() => expect(isOpen()).toBe(true));
+      const selected = await click("three");
+      check(() =>
+        expect(selected.release.events).toContainEqual(
+          expect.objectContaining({
+            type: "topClick",
+            target: "three",
+          }),
+        ),
+      );
+      check(() => expect(values()).toEqual(["three"]));
+      check(() => expect(isOpen()).toBe(false));
+      const reopened = await openTrigger();
+      check(() => expect(isOpen()).toBe(true));
+      expectFocus(reopened, "three");
+      check(() => expect(find("three")?.props?.accessibilityState?.selected).toBe(true));
+      check(() => expect(values()).toEqual(["three"]));
     } else if (id === "item-220" || id === "item-281") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       expectFocus((await key("ArrowDown")).after, "one");

@@ -253,6 +253,9 @@ public class PopupFinalFocusTest {
             hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
                 SystemClock.uptimeMillis(), mouseInput, 0);
           }
+        } else if (action.equals("activate")) {
+          assertTrue(id + " stock click target is shown", target != null && target.isShown());
+          assertTrue(id + " stock click listener", target.performClick());
         } else if (action.equals("focus")) {
           if (target != null) focusAccepted = target.requestFocus();
         } else if (action.equals("focus-from-touch")) {
