@@ -950,21 +950,35 @@ for (const part of ["Menu", "Select"]) {
       "moves typing on the trigger into the input",
     ],
   );
-  addCases(
-    {
-      ...registration,
-      nativeFile: "filterable-list-focus.native.test.tsx",
-      remaining:
-        "The renderer delivers primary pointer and focus events on native list and editor hosts. Platform scrolling, actual screen-reader navigation, browser compatibility events and OS focus remain open.",
-    },
-    "filterable popup conformance › list focus",
+  const listFocusCases = [
     [
       "returns focus to the input when a press focuses the list",
-      "returns focus to the input when a touch press focuses the list after the touch ends",
-      "keeps focus on the list when a screen reader moves it there from the input",
-      "leaves focus on the list when the input did not have it",
+      "A stock Android window hits a nested group label and retains editor input focus until an explicit list focus request during mouse down. The list receives input focus and the packed component returns it to the editor before release. The browser's mousedown-driven focus transfer remains open.",
     ],
-  );
+    [
+      "returns focus to the input when a touch press focuses the list after the touch ends",
+      `A stock Android window hits a nested group label on touch down and release. An explicit list input-focus request after release returns focus to the editor.${part === "Menu" ? " The baseline unbounded Menu left focus on the list after its Pressable completed the tap." : " Select already returned focus to the editor on the baseline."} Browser compatibility mousedown remains open.`,
+    ],
+    [
+      "keeps focus on the list when a screen reader moves it there from the input",
+      "A stock Android window lets the list retain input focus after an explicit request with no intervening pointer event. Safari VoiceOver navigation and Android accessibility focus remain open.",
+    ],
+    [
+      "leaves focus on the list when the input did not have it",
+      "A touch opening of the public native popup leaves the editor without input focus, and a later explicit list request leaves input focus on the list. The renderer mapping separately exercises the original explicit blur setup.",
+    ],
+  ];
+  for (const [title, observed] of listFocusCases) {
+    addCases(
+      {
+        ...registration,
+        nativeFile: "filterable-list-focus.native.test.tsx",
+        remaining: `${observed} Installed Android event transport and iOS input focus remain open. See android-focus-scope/filterable-list-focus.md.`,
+      },
+      "filterable popup conformance › list focus",
+      [title],
+    );
+  }
   addCases(
     {
       ...registration,

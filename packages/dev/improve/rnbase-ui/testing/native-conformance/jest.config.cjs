@@ -26,6 +26,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_FINAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-final-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE
+      ? []
+      : ["/filterable-list-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_INITIAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-initial-focus-window\\.native\\.test\\.tsx$"]),

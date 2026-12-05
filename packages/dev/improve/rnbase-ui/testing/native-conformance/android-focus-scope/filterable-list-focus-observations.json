@@ -1,0 +1,536 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamHelperBlob": "eb1e427442953bcf980ccdcdcd805d28bc28a67b",
+  "baselineCommit": "39418ce8",
+  "archiveSha256": {
+    "baselineReact": "1675c2d27494f275aa08c7c6372471e10269468c0d73748a78721cd595f99386",
+    "repairedReact": "fd6bd69bd82d0d6ce2d500311af1214ba70f9e9e09558036f13bfb8bc89b1dca",
+    "oldClickHandlerReact": "967abd845bd8b3f5c290b1911327f0e0e251fd8a0881307514bd652e04c503d7",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "scope": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "window": "Robolectric Activity"
+  },
+  "cases": [
+    {
+      "id": "menu-289",
+      "helperLine": 289,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a press focuses the list",
+      "listHost": "ReactViewGroup",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "mouse-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "mouse-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "duringMouseDown": {
+        "before": "editor",
+        "focusedByRequest": "list",
+        "settled": "editor"
+      },
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "menu-303",
+      "helperLine": 303,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a touch press focuses the list after the touch ends",
+      "listHost": "ReactViewGroup",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "touch-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "touch-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "menu-323",
+      "helperLine": 323,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a keeps focus on the list when a screen reader moves it there from the input",
+      "listHost": "ReactViewGroup",
+      "focusAfterOpen": "editor",
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "menu-335",
+      "helperLine": 335,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a leaves focus on the list when the input did not have it",
+      "listHost": "ReactViewGroup",
+      "focusAfterOpen": null,
+      "afterLastRequest": {
+        "baseline": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "select-289",
+      "helperLine": 289,
+      "title": "src/select/filter-root/SelectFilterRoot.test.tsx \u203a <Select.FilterProvider><Select.Root/></Select.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a press focuses the list",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "mouse-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "mouse-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "duringMouseDown": {
+        "before": "editor",
+        "focusedByRequest": "list",
+        "settled": "editor"
+      },
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "select-303",
+      "helperLine": 303,
+      "title": "src/select/filter-root/SelectFilterRoot.test.tsx \u203a <Select.FilterProvider><Select.Root/></Select.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a touch press focuses the list after the touch ends",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "touch-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "touch-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        }
+      }
+    },
+    {
+      "id": "select-323",
+      "helperLine": 323,
+      "title": "src/select/filter-root/SelectFilterRoot.test.tsx \u203a <Select.FilterProvider><Select.Root/></Select.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a keeps focus on the list when a screen reader moves it there from the input",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "select-335",
+      "helperLine": 335,
+      "title": "src/select/filter-root/SelectFilterRoot.test.tsx \u203a <Select.FilterProvider><Select.Root/></Select.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a leaves focus on the list when the input did not have it",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": null,
+      "afterLastRequest": {
+        "baseline": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "scrollable-menu-289",
+      "helperLine": 289,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a press focuses the list",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "mouse-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "mouse-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "duringMouseDown": {
+        "before": "editor",
+        "focusedByRequest": "list",
+        "settled": "editor"
+      },
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "scrollable-menu-303",
+      "helperLine": 303,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a returns focus to the input when a touch press focuses the list after the touch ends",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "touch-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "touch-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "editor",
+          "editorFocusCommands": 1
+        }
+      }
+    },
+    {
+      "id": "scrollable-menu-323",
+      "helperLine": 323,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a keeps focus on the list when a screen reader moves it there from the input",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "scrollable-menu-335",
+      "helperLine": 335,
+      "title": "src/menu/filter-root/MenuFilterRoot.test.tsx \u203a <Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> \u203a filterable popup conformance \u203a list focus \u203a leaves focus on the list when the input did not have it",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": null,
+      "afterLastRequest": {
+        "baseline": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": null,
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "menu-expired",
+      "helperLine": null,
+      "title": "permits later unrelated list focus",
+      "listHost": "ReactViewGroup",
+      "focusAfterOpen": "editor",
+      "labelContacts": [
+        {
+          "action": "touch-down",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerDown"]
+        },
+        {
+          "action": "touch-up",
+          "hit": "label",
+          "inputFocus": "editor",
+          "pointerEvents": ["topPointerUp", "topClick"]
+        }
+      ],
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "list",
+          "settled": "list",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "select-scroll-request",
+      "helperLine": null,
+      "title": "reports the stock ScrollView request's default descendant focus",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        }
+      }
+    },
+    {
+      "id": "menu-scroll-request",
+      "helperLine": null,
+      "title": "reports the stock ScrollView request's default descendant focus",
+      "listHost": "ReactScrollView",
+      "focusAfterOpen": "editor",
+      "afterLastRequest": {
+        "baseline": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        },
+        "repaired": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        },
+        "oldClickHandler": {
+          "before": "editor",
+          "focusedByRequest": "Alpha",
+          "settled": "Alpha",
+          "editorFocusCommands": 0
+        }
+      }
+    }
+  ]
+}

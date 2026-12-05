@@ -1,0 +1,46 @@
+# Filterable popup list input focus on Android
+
+The four declarations in Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` run once each through `MenuFilterRoot.test.tsx` and `SelectFilterRoot.test.tsx`. The Android replay uses the public FilterProvider, trigger, editor, list, group label and three items in both families. The same packed React archive supplies the Java focus primitive and the React components. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/filterablePopupConformanceTests.tsx#L288) · [Mounted cases](../filterable-list-focus-window.native.test.tsx)
+
+| Line and exact title                                                                      | Menu.FilterProvider                                                                                                                                                                                               | Select.FilterProvider                                                                                                                                           |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 289 · returns focus to the input when a press focuses the list                            | A mouse press hits the label and leaves the editor focused. A list request during the press focuses the list, then the packed Menu restores the editor before release.                                            | The same sequence restores the editor from the ScrollView.                                                                                                      |
+| 303 · returns focus to the input when a touch press focuses the list after the touch ends | Down and release hit the label with the editor still focused. The subsequent list request accepts focus. The baseline leaves focus on the list. The repair issues an editor focus command and Android accepts it. | Down and release hit the label with the editor still focused. The subsequent request transfers focus to the ScrollView and the editor regains it on both packs. |
+| 323 · keeps focus on the list when a screen reader moves it there from the input          | With the editor focused and no intervening pointer event, an explicit request puts input focus on the list and it stays there.                                                                                    | The ScrollView also retains input focus after the same request.                                                                                                 |
+| 335 · leaves focus on the list when the input did not have it                             | The actual touch opening leaves the editor unfocused. A list request gives it input focus and it stays there.                                                                                                     | The actual touch opening and ScrollView request give the same result.                                                                                           |
+
+The nested label renders as a stock native View through each public GroupLabel. The fixture verifies the hit tag and the dispatched pointer down and up targets. For 303 it also checks the stock touch click and advances the Android looper by 20 ms after release. Android keeps the editor focused during contact. A later explicit request makes the stock list take input focus, so the test observes the component's restoration on an actual focus transfer. For 289 a second request after release proves that the first transfer consumed the press. In 335, attempting to blur the only editor after mouse opening made Android immediately refocus it in the mounted window. The replay uses the touch-opening setup described in the source comment to verify the intended no-editor-focus precondition. [Window observations](filterable-list-focus-observations.json)
+
+Unbounded Menu uses a stock React View and Select uses a stock React ScrollView. Menu also uses ScrollView when its list has a height bound, so the replay covers all four rows with a bounded Menu as supplemental cases. Android's plain ScrollView focus request uses its default descendant preference and focuses Alpha in both scroll hosts. For the list-specific request the fixture uses the shipped popup focus primitive, which temporarily prefers the ViewGroup itself for the stock request. It verifies an accepted window focus transfer to the exact list tag before applying any new editor command.
+
+In the unbounded Menu the Android touch-end event completes the Pressable activation before React handles the pointer-up event. Clearing the pending press from that activation lost the editor owner before delayed focus could reach the list. The repair remembers that the original pointer was Android touch and preserves ownership for 150 ms after click or pointer release. It consumes that ownership on focus. A delayed independent list request also remains on the list after the window expires. Reinstating only the old click handler in the repaired archive reproduces the Menu failure with Select and the remaining controls still passing.
+
+The API 35 Robolectric Activity mounts stock RN 0.88.1 View, TextInput and ScrollView managers and dispatches input through Android's window. The Java process and packed Fabric harness exchange projected tags, props, native events and commands. Layout and the JNI transport are provided by the fixture. The observations cover window input focus, with installed Fabric delivery, iOS, Android accessibility focus and Safari VoiceOver navigation still open. Browser compatibility mouse events also remain outside this replay. The exact DOM `MouseEvent.defaultPrevented` assertion in adjacent `ComboboxItem.test.tsx` line 251 remains browser coverage. [Pinned Combobox assertion](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/item/ComboboxItem.test.tsx#L251)
+
+## Reproduce
+
+Build and stage both archives using the [isolated package staging example](../composite-form-space.md#reproduce-with-isolated-package-archives) and the [API 35 JVM dependencies](README.md). Start the React harness first and use the same React archive for both halves.
+
+| Archive                                        | SHA-256                                                            |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| Baseline React at `39418ce8`                   | `1675c2d27494f275aa08c7c6372471e10269468c0d73748a78721cd595f99386` |
+| Repaired React                                 | `fd6bd69bd82d0d6ce2d500311af1214ba70f9e9e09558036f13bfb8bc89b1dca` |
+| React with only the old click handler restored | `967abd845bd8b3f5c290b1911327f0e0e251fd8a0881307514bd652e04c503d7` |
+| Utils for all runs                             | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+```sh
+RNBASE_FILTER_LIST_FOCUS_EXCHANGE="$exchange" SELECT_PACKAGE_STAGE="$app" \
+  SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
+  node "$fixture/__run.cjs" --testPathPattern='filterable-list-focus-window\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*PopupFinalFocusTest.dispatchFilterListFocusInTheActivity' \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk" \
+  -PfilterListFocusExchange="$exchange"
+```
+
+To repeat the isolated control, replace only the emitted `onClick()` in `dist/native/filter-dropdown/list/useNativeFilterListFocus.native.js` with `onClick: clearPress` before repacking React. Each exchange writes an exact title and a phase trace for every scenario.
+
+The repaired pack passed 15 mounted scenarios and 106 neighboring conformance tests across nine suites. The baseline and isolated counterfactual each passed 14 of 15 mounted scenarios, with Menu 303 the only failure. The focused inventory matched each of the eight exact declarations once as `dedicated-shared-partial`. Both strict native fixture type checks, the NodeNext and Bundler native React type checks, `vp check`, `vp test run` and the 18 AST tests passed.

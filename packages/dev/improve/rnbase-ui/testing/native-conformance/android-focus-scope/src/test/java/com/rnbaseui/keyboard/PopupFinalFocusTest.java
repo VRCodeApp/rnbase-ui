@@ -72,6 +72,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupFinalFocusExchange", true);
   }
 
+  @Test public void dispatchFilterListFocusInTheActivity() throws Exception {
+    runExchange("rnbase.filterListFocusExchange", true);
+  }
+
   @Test public void dispatchPopupInitialFocusInputInTheActivity() throws Exception {
     runExchange("rnbase.popupInitialFocusExchange", true);
   }
@@ -117,7 +121,8 @@ public class PopupFinalFocusTest {
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
-    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay;
+    boolean filterListReplay = scenario.optBoolean("filterListReplay");
+    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay || filterListReplay;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {
@@ -178,6 +183,7 @@ public class PopupFinalFocusTest {
         View before = decor.findFocus();
         View target = root.findViewById(command.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
+        boolean focusAccepted = false;
         JSONArray mouseInput = new JSONArray();
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
           if (target != null) {
@@ -197,19 +203,33 @@ public class PopupFinalFocusTest {
             }
             hit = mouse(window, root, point, phase, pointerDown, mouseInput, 0);
           }
-        } else if (initialFocusReplay && (action.equals("touch-down") || action.equals("touch-up"))) {
+        } else if ((initialFocusReplay || filterListReplay)
+            && (action.equals("touch-down") || action.equals("touch-up"))) {
           assertTrue(id + " touch target is shown", target != null && target.isShown());
           boolean down = action.equals("touch-down");
           if (down) pointerDown = SystemClock.uptimeMillis();
-          pointer(window, target, down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
-              pointerDown, MotionEvent.TOOL_TYPE_FINGER);
+          PointF point = centerInWindow(target);
+          if (filterListReplay) hit = hitTag(root, point);
+          dispatch(window, pointerEvent(point, down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP,
+              pointerDown, MotionEvent.TOOL_TYPE_FINGER, 0));
         } else if (action.equals("hover") || action.equals("mouse-hover")) {
           if (target != null && target.isShown()) {
             hit = mouse(window, root, centerInWindow(target), MotionEvent.ACTION_HOVER_MOVE,
                 SystemClock.uptimeMillis(), mouseInput, 0);
           }
         } else if (action.equals("focus")) {
-          if (target != null) target.requestFocus();
+          if (target != null) focusAccepted = target.requestFocus();
+        } else if (action.equals("focus-from-touch")) {
+          assertTrue(id + " focus target is shown", target != null && target.isShown());
+          focusAccepted = target.requestFocusFromTouch();
+          shadowOf(Looper.getMainLooper()).idle();
+        } else if (action.equals("focus-list")) {
+          assertTrue(id + " focus target is shown", target != null && target.isShown());
+          // The popup focus primitive requests the group itself, including for stock ScrollView.
+          focusAccepted = RnbaseDialogKeyboard.requestFocus(target, false);
+          shadowOf(Looper.getMainLooper()).idle();
+        } else if (action.equals("delay")) {
+          shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20));
         } else if (action.equals("key-down")) {
           long time = SystemClock.uptimeMillis();
           String key = command.getString("key");
@@ -284,6 +304,10 @@ public class PopupFinalFocusTest {
           result.put("targetEnabled", target.isEnabled())
               .put("targetFocusable", target.isFocusable())
               .put("targetShown", target.isShown());
+        }
+        if (filterListReplay) {
+          result.put("focusAccepted", focusAccepted);
+          if (target != null) result.put("targetClass", target.getClass().getSimpleName());
         }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
@@ -459,9 +483,7 @@ public class PopupFinalFocusTest {
 
   private static int mouse(Object window, ReactRootView root, PointF point, int action,
       long downTime, JSONArray input, int pointerId) throws Exception {
-    int[] origin = new int[2];
-    root.getLocationInWindow(origin);
-    int hit = TouchTargetHelper.findTargetTagForTouch(point.x - origin[0], point.y - origin[1], root);
+    int hit = hitTag(root, point);
     MotionEvent event = pointerEvent(point, action, downTime, MotionEvent.TOOL_TYPE_MOUSE, pointerId);
     input.put(new JSONObject().put("action", MotionEvent.actionToString(action))
         .put("x", event.getX()).put("y", event.getY()).put("deviceId", event.getDeviceId())
@@ -469,6 +491,12 @@ public class PopupFinalFocusTest {
         .put("source", event.getSource()).put("downTime", event.getDownTime()));
     dispatch(window, event);
     return hit;
+  }
+
+  private static int hitTag(ReactRootView root, PointF point) {
+    int[] origin = new int[2];
+    root.getLocationInWindow(origin);
+    return TouchTargetHelper.findTargetTagForTouch(point.x - origin[0], point.y - origin[1], root);
   }
 
   static void pointer(Object window, View target, int action, long downTime, int toolType) {
