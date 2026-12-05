@@ -374,6 +374,7 @@ import {
   NativeOverlayFocusContext,
   recordNativeItemClose,
   subscribeNativeOverlayFocus,
+  wasLastNativeOverlayFocus,
   type NativeOverlayFocusScope,
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
@@ -444,15 +445,21 @@ export function useRestoreNativePopupFocusOnRemoval(store: PopupInteractionStore
   const frame = useAnimationFrame();
   return useStableCallback((event: { currentTarget: unknown; target: unknown }) => {
     const popup = getNativeFocusTarget(event.currentTarget);
-    const active = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
+    const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
+    const pressed = getNativeFocusTarget(event.target);
+    // Android can enter touch mode and blur the pressed View before React receives pointerdown.
+    const active = focused ?? (Platform.OS === "android" && scope && pressed &&
+      wasLastNativeOverlayFocus(scope.current, pressed) ? pressed : null);
     if (!popup || !active || active === popup ||
         (event.target !== active && !popup.contains?.(active))) {
       return;
     }
     frame.request(() => {
       const current = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? scope?.current.focused);
-      if (store.select("open") && active.isConnected === false && !current) {
-        focusNativeOverlayTarget(popup);
+      const owner = getNativeDismissalStore();
+      if (store.select("open") && active.isConnected === false && !current && (!owner || owner === store)) {
+        const scoped = focusNativeDialogTarget(store, popup as HTMLElement, popup);
+        focusNativeOverlayTarget(popup, scoped);
       }
     });
   });

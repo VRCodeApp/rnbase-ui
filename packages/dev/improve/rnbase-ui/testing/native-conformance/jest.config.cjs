@@ -86,6 +86,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_INITIAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-initial-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_DIALOG_FOCUS_OWNERSHIP_EXCHANGE
+      ? []
+      : ["/dialog-focus-ownership-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
       ? []
       : ["/popover-tab-window\\.native\\.test\\.tsx$"]),

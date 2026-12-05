@@ -14,7 +14,7 @@ export default definePatch({
     );
     addAfter(
       focusManager.field("name")!,
-      " restoreItemTrigger selectInitiallyOpenFocus={initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap} initialFocusCandidates={focusCandidates}",
+      " restoreItemTrigger selectInitiallyOpenFocus={focusProgrammaticAlert || (initialFocus === undefined && modal === 'trap-focus' && store.initiallyOpenTrap)} initialFocusCandidates={focusCandidates} initialFocusViaScope={focusProgrammaticAlert}",
     );
     addAfter(
       importFrom("../../internals/useRenderElement"),
@@ -34,6 +34,7 @@ export default definePatch({
     addAfter(
       importFrom("../../utils/popups/focus/FloatingFocusManager"),
       `
+import { Platform } from 'react-native';
 import type { NativeOverlayFocus } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { NativeInitialFocusContext, registerNativeInitialFocusPopup, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
@@ -41,7 +42,7 @@ import { NativeInitialFocusContext, registerNativeInitialFocusPopup, type Native
       one(
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
-      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());",
+      "\n  const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());\n  const focusProgrammaticAlert =\n    Platform.OS === 'android' && initialFocus === undefined && role === 'alertdialog' && openMethod === null;",
     );
     const managerElement = findKind(
       "jsx_element",

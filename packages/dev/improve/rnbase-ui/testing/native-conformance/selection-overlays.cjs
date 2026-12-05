@@ -3095,13 +3095,13 @@ behaviorResiduals.push(
     file: "src/dialog/root/DialogRoot.test.tsx",
     title: dialogNestedConfirmationFocus,
     remaining:
-      "The fixture drives an actual native TextInput and checks that the canceled backdrop close restores it after Enter. It supplies the blur event and explicit Go back initialFocus ref. Verify system blur, automatic initial focus, and hardware Enter on a device.",
+      "The packed Android API 35 window types into the parent draft and sends the backdrop press. The veto keeps the parent mounted, the triggerless AlertDialog focuses Go back by default, and Enter returns focus to the same draft. An additional native blur trial proves the parent return when no View was focused at opening. Installed Fabric delivery, UIKit focus and the browser body-blur sequence remain separate.",
   },
   {
     file: "src/dialog/root/DialogRoot.test.tsx",
     title: dialogUnrelatedNonmodalFocus,
     remaining:
-      "The fixture dispatches native focus and blur for the field and requires the unrelated close to issue no focus request for it. Verify the physical blur and default Go back initial focus after clicking the non-focusable surface.",
+      "The packed Android API 35 window focuses Go back by default and Enter dismisses the unrelated alert. A stock click on the nonfocusable surface keeps editor focus until the alert takes over. After a separately established native blur, default dismissal issues no request for the unrelated editor. Android assigns the only available editor on unmount, or a neutral button when present. Explicit finalFocus overrides that choice. Installed delivery, iOS and the original body-focus sequence remain open.",
   },
 );
 
@@ -3306,7 +3306,9 @@ for (const [family, root] of [
     file: "src/" + file,
     title,
     remaining:
-      "The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.",
+      family === "dialog"
+        ? "In all three trigger arrangements, a stock Android API 35 mouse down blurs and removes the focused button. The same Dialog popup View takes window focus before release and a fresh outside press dismisses exactly once. The iPhone touch run recorded a focus request. Installed Android delivery and actual UIKit fallback focus remain unverified."
+        : "The three native trigger arrangements reproduce removal during pointer down, the popup focus request, and the first outside press. The iPhone 17e Dialog run reproduces the sequence on touch start and records the popup focus request before dismissal. UIKit focus on the fallback View remains unobserved.",
   });
 }
 

@@ -94,6 +94,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popupInitialFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchDialogFocusOwnershipInTheActivity() throws Exception {
+    runExchange("rnbase.dialogFocusOwnershipExchange", true, Boolean.getBoolean("rnbase.dialogFocusStockFlags"));
+  }
+
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
     runExchange("rnbase.popoverTabExchange", false, true);
   }
@@ -176,6 +180,7 @@ public class PopupFinalFocusTest {
       };
       var context = new ThemedReactContext(react, activity, "PopupFinalFocus", 1);
       var root = inputRoot(context, !defaultFlags);
+      int focusPolicy = root.getDescendantFocusability();
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -297,6 +302,10 @@ public class PopupFinalFocusTest {
           // The popup focus primitive requests the group itself, including for stock ScrollView.
           focusAccepted = RnbaseDialogKeyboard.requestFocus(target, false);
           shadowOf(Looper.getMainLooper()).idle();
+        } else if (action.equals("hold-no-focus")) {
+          root.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        } else if (action.equals("resume-default-focus")) {
+          root.setDescendantFocusability(focusPolicy);
         } else if (action.equals("delay")) {
           shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(20));
         } else if (action.equals("key-down")) {
@@ -475,6 +484,7 @@ public class PopupFinalFocusTest {
       case "End" -> KeyEvent.KEYCODE_MOVE_END;
       case "b" -> KeyEvent.KEYCODE_B;
       case "m" -> KeyEvent.KEYCODE_M;
+      case "x" -> KeyEvent.KEYCODE_X;
       default -> throw new IllegalArgumentException(key);
     };
   }
