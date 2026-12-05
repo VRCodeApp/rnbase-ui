@@ -3135,7 +3135,14 @@ behaviorResiduals.push(
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogDefaultPopoverFocus,
     remaining:
-      "The native fixture uses an explicit Close initialFocus ref and sends the native blur event before programmatic open. Verify default initial focus and hardware Escape dispatch on a device.",
+      "In the packed Android API 35 Window, a stock Popover Close click and real native blur precede programmatic Dialog open. Its default manager focuses Close and stock Escape dismisses it. The package issues no input or accessibility focus request to the default-open Tip trigger. Android selects Tip when it is the sole remaining eligible View and an unrelated View when one precedes it. The browser body-focus outcome and installed delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "dialog-programmatic-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/dialog-programmatic-focus.md",
+      scene: "399 and 399-neutral, package focus ownership",
+    },
   },
   {
     file: "src/dialog/root/DialogRoot.test.tsx",
@@ -3210,7 +3217,14 @@ behaviorResiduals.push(
     file: "src/dialog/popup/DialogPopup.test.tsx",
     title: dialogPopupItemFocus,
     remaining:
-      "All four source and retention variants exercise the public item press, Escape, and requested trigger focus. The unfocused-trigger variant delivers a valid pointer press and omits native trigger focus. The fixture delivers source popup focus and passes an explicit Close initialFocus ref. Verify physical source focus, default Close focus and hardware Escape on device.",
+      "All four source and retention variants replay stock mouse activation, default Dialog Close focus and Escape through the packed Android API 35 Window. The unfocused Menu variant observes no trigger focus during either press phase. Native Menu and Select controls with an unrelated default stop distinguish the scoped return request from automatic Window focus. Browser mouse-down default prevention and installed delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "dialog-programmatic-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/dialog-programmatic-focus.md",
+      scene: "four 367 variants and two competing Window focus controls",
+    },
   },
   {
     file: "src/dialog/root/DialogRoot.test.tsx",

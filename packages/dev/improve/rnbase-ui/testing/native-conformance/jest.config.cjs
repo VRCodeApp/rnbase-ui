@@ -113,6 +113,9 @@ module.exports = {
     ...(process.env.RNBASE_DIALOG_FOCUS_OWNERSHIP_EXCHANGE
       ? []
       : ["/dialog-focus-ownership-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_DIALOG_PROGRAMMATIC_FOCUS_EXCHANGE
+      ? []
+      : ["/dialog-programmatic-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MENU_FOCUS_OWNERSHIP_EXCHANGE
       ? []
       : ["/menu-focus-ownership-window\\.native\\.test\\.tsx$"]),

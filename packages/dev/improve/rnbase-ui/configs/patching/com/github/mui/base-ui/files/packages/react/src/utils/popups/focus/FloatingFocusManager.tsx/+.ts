@@ -401,7 +401,7 @@ export type FloatingFocusManagerProps = Omit<
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   menuModalFocusFallback?: "implicit" | "resolved" | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
-  initialFocusViaScope?: boolean | undefined;
+  initialFocusViaScope?: boolean | "descendant" | undefined;
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
@@ -807,11 +807,13 @@ const runInitialFocus = useStableCallback((
       const modalFallback = menuModalFocusFallback !== undefined && modalFromMenu && target === popup &&
         defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
           !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
+      const scopeInitialFocus = initialFocusViaScope === true ||
+        (initialFocusViaScope === "descendant" && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
-        ((type === "mouse" || accessibilityActivation || initialFocusViaScope || keyboardFromMenu) &&
+        ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu) &&
           focusPopupView?.(target as HTMLElement))
       );
       // On touch, a popup View's stock focus command can focus a descendant editor.
@@ -855,9 +857,10 @@ const restore = useStableCallback(
       const rememberedTrigger = restorePreviousTrigger
         ? getNativeFocusTarget(previousTriggerByStore.get(store))
         : null;
+      const itemTrigger = getNativeFocusTarget(previousItemClose.current?.anchor);
       const fallback = (preferPreviousFocus.current
         ? (previous ?? reference)
-        : (reference ?? previous)) ?? getNativeFocusTarget(previousItemClose.current?.anchor) ??
+        : (reference ?? previous)) ?? itemTrigger ??
         rememberedTrigger ?? getNativeParentModalFocus(store);
       const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocus;
       if (option === undefined && closedFromMouseLeave.current) {
@@ -883,14 +886,18 @@ const restore = useStableCallback(
             return;
           }
         }
-        // A real Android mouse press can leave the window in touch mode. A View
-        // focus command alone cannot return focus to a keyboard-focusable trigger.
+        // Stock View focus may be disabled. For a programmatic modal dismissed by
+        // keyboard, restore only an observed opener or the closing item's trigger.
         const alreadyFocused = target === currentInput || target === focusScope?.current.focused;
-        const mouseFocused = !alreadyFocused && closeType.current === "mouse" &&
+        const programmaticModalReturn = initialFocusViaScope === "descendant" &&
+          preferPreviousFocus.current && option === undefined && closeType.current === "keyboard" &&
+          (target === previous || target === itemTrigger) &&
+          typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
+        const scopeFocused = !alreadyFocused && (closeType.current === "mouse" || programmaticModalReturn) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,
-          alreadyFocused || mouseFocused,
+          alreadyFocused || scopeFocused,
         );
       } else if (option === true || option === undefined) {
         if (currentInput && element?.contains?.(currentInput)) {

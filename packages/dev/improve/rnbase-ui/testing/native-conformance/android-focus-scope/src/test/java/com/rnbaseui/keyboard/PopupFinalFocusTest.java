@@ -2,6 +2,7 @@ package com.rnbaseui.keyboard;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -137,6 +138,11 @@ public class PopupFinalFocusTest {
 
   @Test public void dispatchPopupReturnPolicyInTheActivity() throws Exception {
     runExchange("rnbase.popupReturnPolicyExchange", true,
+        Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
+  @Test public void dispatchDialogProgrammaticFocusInTheActivity() throws Exception {
+    runExchange("rnbase.dialogProgrammaticFocusExchange", false,
         Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
@@ -387,6 +393,14 @@ public class PopupFinalFocusTest {
           assertTrue(id + " focus target is shown", target != null && target.isShown());
           focusAccepted = target.requestFocusFromTouch();
           shadowOf(Looper.getMainLooper()).idle();
+        } else if (action.equals("clear-window-focus")) {
+          assertNotNull(id + " has a real focused View to blur", before);
+          root.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+          try {
+            before.clearFocus();
+          } finally {
+            root.setDescendantFocusability(focusPolicy);
+          }
         } else if (action.equals("focus-list")) {
           assertTrue(id + " focus target is shown", target != null && target.isShown());
           // The popup focus primitive requests the group itself, including for stock ScrollView.
@@ -472,7 +486,7 @@ public class PopupFinalFocusTest {
               .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
               .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents());
         }
-        if (menuFocusOwnershipReplay) {
+        if (menuFocusOwnershipReplay || tracePopupFocus) {
           result.put("focusIdentity", focused == null ? 0 : System.identityHashCode(focused));
           if (keyboardInput != null) {
             result.put("keyInput", new JSONObject().put("action", keyboardInput.getAction())
