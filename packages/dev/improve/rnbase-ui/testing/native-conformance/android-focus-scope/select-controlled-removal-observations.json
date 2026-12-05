@@ -1,0 +1,400 @@
+{
+  "testedCommit": "2b5f1ce369177f010f1a1ffdeedcf1cbb054acb8",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "packages/react/src/select/root/SelectRoot.test.tsx",
+  "upstreamBlob": "0f650c8a62c8bffc46c9dff288a28e0feec0c3a6",
+  "declarations": {
+    "644": {
+      "title": "<Select.Root /> › prop: value › keeps a new controlled value and focus in $name mode when the previous item is removed in the same update",
+      "caseIds": ["root-644-single", "root-644-multiple"],
+      "status": "generated-partial"
+    },
+    "4829": {
+      "title": "<Select.Root /> › dynamic items › unselects the selected item if removed",
+      "caseIds": ["root-4829"],
+      "status": "generated-behavior"
+    }
+  },
+  "archives": {
+    "pristine": {
+      "react": {
+        "sha256": "b110059df312e2c50fb90bbb6995d548bd2f406a87108510bf286bdd053f36b1",
+        "fileCount": 7600,
+        "compiledAndroidSources": 27
+      },
+      "utils": {
+        "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "fileCount": 478,
+        "compiledAndroidSources": 0
+      }
+    },
+    "staleFocus": {
+      "react": {
+        "sha256": "df05becf3d8fc88e3fe6d373df960e31d9408a867e36162fceecb0a0adb8214e",
+        "fileCount": 7600,
+        "compiledAndroidSources": 27
+      },
+      "utils": {
+        "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "fileCount": 478,
+        "compiledAndroidSources": 0
+      }
+    }
+  },
+  "fault": {
+    "member": "package/dist/native/select/utils/nativeSelect.native.js",
+    "effect": "On collection shrinkage with a valid selection, write the selected index as the active index."
+  },
+  "runtime": {
+    "platform": "android-jvm-api-35",
+    "reactNative": "0.88.1",
+    "click": "The stock View performClick emits topClick. For scripted updates the fixture prevents the PortalHost outside press.",
+    "text": "Committed native Fabric text tree.",
+    "scopeLimit": [
+      "Literal HTML data-selected and data-highlighted",
+      "Browser event delivery",
+      "Installed Fabric transport and physical key delivery",
+      "iOS traversal"
+    ]
+  },
+  "columns": {
+    "counts": ["passed", "failed"],
+    "replacementPhase": [
+      "phase",
+      "focus",
+      "publicSelection",
+      "publicHighlight",
+      "triggerText",
+      "ownerText"
+    ],
+    "focus": ["viewId", "fabricTag", "javaIdentity"],
+    "host": ["fabricTag", "javaIdentity", "attached", "shown", "nativeSelected"],
+    "key": ["key", "androidAction", "androidKeyCode", "androidInputSource"],
+    "removalPhase": ["focus", "open", "ownerText"]
+  },
+  "ordinaryPackedCounts": [198, 0],
+  "profiles": {
+    "stock": {
+      "positiveCounts": [13, 0],
+      "groupAndTypeaheadCounts": [6, 0],
+      "negativeCounts": [2, 2],
+      "positive": {
+        "root-644-single": {
+          "title": "<Select.Root /> › prop: value › keeps a new controlled value and focus in single mode when the previous item is removed in the same update",
+          "phases": [
+            ["before", ["alice", 32, 972593977], ["dave"], ["alice"], "dave", "\"dave\""],
+            ["stock-activation", ["alice", 32, 972593977], ["bob"], ["alice"], "bob", "\"bob\""],
+            ["after-update", ["alice", 32, 972593977], ["bob"], ["alice"], "bob", "\"bob\""],
+            ["arrow-down-press", ["alice", 32, 972593977], ["bob"], ["bob"], "bob", "\"bob\""],
+            ["arrow-down-release", ["bob", 38, 1948414276], ["bob"], ["bob"], "bob", "\"bob\""],
+            ["settled", ["bob", 38, 1948414276], ["bob"], ["bob"], "bob", "\"bob\""]
+          ],
+          "keys": [
+            ["ArrowDown", 0, 20, 257],
+            ["ArrowDown", 1, 20, 257]
+          ],
+          "beforeHosts": {
+            "trigger": [6, 1609764628, true, true, false],
+            "alice": [32, 972593977, true, true, false],
+            "bob": [38, 1948414276, true, true, false],
+            "carol": [44, 1498930691, true, true, false],
+            "dave": [50, 1258572709, true, true, true],
+            "list": [54, 142504672, true, true, false],
+            "popup": [58, 1057840753, true, true, false]
+          },
+          "afterUpdateHosts": {
+            "trigger": [6, 1609764628, true, true, false],
+            "alice": [32, 972593977, true, true, false],
+            "bob": [38, 1948414276, true, true, true],
+            "list": [54, 142504672, true, true, false],
+            "popup": [58, 1057840753, true, true, false]
+          },
+          "removedTags": [44, 50],
+          "controlledCommits": [
+            [["alice", "bob", "carol", "dave"], "dave"],
+            [["alice", "bob"], "bob"]
+          ],
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-644-multiple": {
+          "title": "<Select.Root /> › prop: value › keeps a new controlled value and focus in multiple mode when the previous item is removed in the same update",
+          "phases": [
+            ["before", ["alice", 102, 2082437144], ["dave"], ["alice"], "dave", "[\"dave\"]"],
+            [
+              "stock-activation",
+              ["alice", 102, 2082437144],
+              ["bob"],
+              ["alice"],
+              "bob",
+              "[\"bob\"]"
+            ],
+            ["after-update", ["alice", 102, 2082437144], ["bob"], ["alice"], "bob", "[\"bob\"]"],
+            ["arrow-down-press", ["alice", 102, 2082437144], ["bob"], ["bob"], "bob", "[\"bob\"]"],
+            ["arrow-down-release", ["bob", 108, 1180856970], ["bob"], ["bob"], "bob", "[\"bob\"]"],
+            ["settled", ["bob", 108, 1180856970], ["bob"], ["bob"], "bob", "[\"bob\"]"]
+          ],
+          "keys": [
+            ["ArrowDown", 0, 20, 257],
+            ["ArrowDown", 1, 20, 257]
+          ],
+          "beforeHosts": {
+            "trigger": [76, 1472328539, true, true, false],
+            "alice": [102, 2082437144, true, true, false],
+            "bob": [108, 1180856970, true, true, false],
+            "carol": [114, 1974017753, true, true, false],
+            "dave": [120, 243911251, true, true, true],
+            "list": [124, 2099630460, true, true, false],
+            "popup": [128, 789254161, true, true, false]
+          },
+          "afterUpdateHosts": {
+            "trigger": [76, 1472328539, true, true, false],
+            "alice": [102, 2082437144, true, true, false],
+            "bob": [108, 1180856970, true, true, true],
+            "list": [124, 2099630460, true, true, false],
+            "popup": [128, 789254161, true, true, false]
+          },
+          "removedTags": [114, 120],
+          "controlledCommits": [
+            [["alice", "bob", "carol", "dave"], ["dave"]],
+            [["alice", "bob"], ["bob"]]
+          ],
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-4829": {
+          "title": "<Select.Root /> › dynamic items › unselects the selected item if removed",
+          "afterOpening": [["a", 178, 222911970], true, "a"],
+          "afterRemoval": [["b", 184, 1442217888], true, ""],
+          "afterRestoration": [["b", 184, 1442217888], true, ""],
+          "originalA": [178, 222911970, true, true, true],
+          "restoredA": [220, 1733747315, true, true, false],
+          "survivingB": [184, 1442217888, true, true, false],
+          "survivingC": [190, 968207775, true, true, false],
+          "updates": [["remove"], ["add"]],
+          "valueChanges": [[null, "none"]],
+          "openChanges": [[true, "list-navigation"]]
+        },
+        "control-4829-outside-click": {
+          "title": "dismisses on a stock outside activation",
+          "afterOpening": [["a", 258, 1136170252], true, "a"],
+          "afterRemoval": [["trigger", 238, 1383716404], false, ""],
+          "afterRestoration": [["trigger", 238, 1383716404], false, ""],
+          "originalA": [258, 1136170252, true, true, true],
+          "restoredA": [300, 704723496, true, false, false],
+          "survivingB": [264, 1600926521, true, false, false],
+          "survivingC": [270, 763639359, true, false, false],
+          "updates": [["remove"], ["add"]],
+          "valueChanges": [[null, "none"]],
+          "openChanges": [
+            [true, "list-navigation"],
+            [false, "outside-press"]
+          ]
+        }
+      },
+      "negative": {
+        "root-644-single": {
+          "before": ["before", ["alice", 32, 1695018506], ["dave"], ["alice"], "dave", "\"dave\""],
+          "afterUpdate": [
+            "after-update",
+            ["bob", 38, 2132179103],
+            ["bob"],
+            ["bob"],
+            "bob",
+            "\"bob\""
+          ],
+          "firstKeyTarget": "bob",
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-644-multiple": {
+          "before": [
+            "before",
+            ["alice", 102, 296208970],
+            ["dave"],
+            ["alice"],
+            "dave",
+            "[\"dave\"]"
+          ],
+          "afterUpdate": [
+            "after-update",
+            ["bob", 108, 1231004663],
+            ["bob"],
+            ["bob"],
+            "bob",
+            "[\"bob\"]"
+          ],
+          "firstKeyTarget": "bob",
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "passingControls": ["root-4829", "control-4829-outside-click"]
+      }
+    },
+    "generic": {
+      "positiveCounts": [13, 0],
+      "groupAndTypeaheadCounts": [6, 0],
+      "negativeCounts": [2, 2],
+      "positive": {
+        "root-644-single": {
+          "title": "<Select.Root /> › prop: value › keeps a new controlled value and focus in single mode when the previous item is removed in the same update",
+          "phases": [
+            ["before", ["alice", 32, 711505025], ["dave"], ["alice"], "dave", "\"dave\""],
+            ["stock-activation", ["alice", 32, 711505025], ["bob"], ["alice"], "bob", "\"bob\""],
+            ["after-update", ["alice", 32, 711505025], ["bob"], ["alice"], "bob", "\"bob\""],
+            ["arrow-down-press", ["alice", 32, 711505025], ["bob"], ["bob"], "bob", "\"bob\""],
+            ["arrow-down-release", ["bob", 38, 1668865069], ["bob"], ["bob"], "bob", "\"bob\""],
+            ["settled", ["bob", 38, 1668865069], ["bob"], ["bob"], "bob", "\"bob\""]
+          ],
+          "keys": [
+            ["ArrowDown", 0, 20, 257],
+            ["ArrowDown", 1, 20, 257]
+          ],
+          "beforeHosts": {
+            "trigger": [6, 1915707621, true, true, false],
+            "alice": [32, 711505025, true, true, false],
+            "bob": [38, 1668865069, true, true, false],
+            "carol": [44, 1097670142, true, true, false],
+            "dave": [50, 2091622698, true, true, true],
+            "list": [54, 208021194, true, true, false],
+            "popup": [58, 1541970427, true, true, false]
+          },
+          "afterUpdateHosts": {
+            "trigger": [6, 1915707621, true, true, false],
+            "alice": [32, 711505025, true, true, false],
+            "bob": [38, 1668865069, true, true, true],
+            "list": [54, 208021194, true, true, false],
+            "popup": [58, 1541970427, true, true, false]
+          },
+          "removedTags": [44, 50],
+          "controlledCommits": [
+            [["alice", "bob", "carol", "dave"], "dave"],
+            [["alice", "bob"], "bob"]
+          ],
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-644-multiple": {
+          "title": "<Select.Root /> › prop: value › keeps a new controlled value and focus in multiple mode when the previous item is removed in the same update",
+          "phases": [
+            ["before", ["alice", 102, 1630943063], ["dave"], ["alice"], "dave", "[\"dave\"]"],
+            [
+              "stock-activation",
+              ["alice", 102, 1630943063],
+              ["bob"],
+              ["alice"],
+              "bob",
+              "[\"bob\"]"
+            ],
+            ["after-update", ["alice", 102, 1630943063], ["bob"], ["alice"], "bob", "[\"bob\"]"],
+            ["arrow-down-press", ["alice", 102, 1630943063], ["bob"], ["bob"], "bob", "[\"bob\"]"],
+            ["arrow-down-release", ["bob", 108, 173193981], ["bob"], ["bob"], "bob", "[\"bob\"]"],
+            ["settled", ["bob", 108, 173193981], ["bob"], ["bob"], "bob", "[\"bob\"]"]
+          ],
+          "keys": [
+            ["ArrowDown", 0, 20, 257],
+            ["ArrowDown", 1, 20, 257]
+          ],
+          "beforeHosts": {
+            "trigger": [76, 1915916966, true, true, false],
+            "alice": [102, 1630943063, true, true, false],
+            "bob": [108, 173193981, true, true, false],
+            "carol": [114, 501761759, true, true, false],
+            "dave": [120, 1744873932, true, true, true],
+            "list": [124, 1420161498, true, true, false],
+            "popup": [128, 964980193, true, true, false]
+          },
+          "afterUpdateHosts": {
+            "trigger": [76, 1915916966, true, true, false],
+            "alice": [102, 1630943063, true, true, false],
+            "bob": [108, 173193981, true, true, true],
+            "list": [124, 1420161498, true, true, false],
+            "popup": [128, 964980193, true, true, false]
+          },
+          "removedTags": [114, 120],
+          "controlledCommits": [
+            [["alice", "bob", "carol", "dave"], ["dave"]],
+            [["alice", "bob"], ["bob"]]
+          ],
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-4829": {
+          "title": "<Select.Root /> › dynamic items › unselects the selected item if removed",
+          "afterOpening": [["a", 178, 1820718401], true, "a"],
+          "afterRemoval": [["b", 184, 1276269265], true, ""],
+          "afterRestoration": [["b", 184, 1276269265], true, ""],
+          "originalA": [178, 1820718401, true, true, true],
+          "restoredA": [220, 782311842, true, true, false],
+          "survivingB": [184, 1276269265, true, true, false],
+          "survivingC": [190, 1764938612, true, true, false],
+          "updates": [["remove"], ["add"]],
+          "valueChanges": [[null, "none"]],
+          "openChanges": [[true, "list-navigation"]]
+        },
+        "control-4829-outside-click": {
+          "title": "dismisses on a stock outside activation",
+          "afterOpening": [["a", 258, 366618727], true, "a"],
+          "afterRemoval": [["trigger", 238, 1954653724], false, ""],
+          "afterRestoration": [["trigger", 238, 1954653724], false, ""],
+          "originalA": [258, 366618727, true, true, true],
+          "restoredA": [300, 1750814572, true, false, false],
+          "survivingB": [264, 1821564294, true, false, false],
+          "survivingC": [270, 1812768553, true, false, false],
+          "updates": [["remove"], ["add"]],
+          "valueChanges": [[null, "none"]],
+          "openChanges": [
+            [true, "list-navigation"],
+            [false, "outside-press"]
+          ]
+        }
+      },
+      "negative": {
+        "root-644-single": {
+          "before": ["before", ["alice", 32, 1463590171], ["dave"], ["alice"], "dave", "\"dave\""],
+          "afterUpdate": [
+            "after-update",
+            ["bob", 38, 1577165008],
+            ["bob"],
+            ["bob"],
+            "bob",
+            "\"bob\""
+          ],
+          "firstKeyTarget": "bob",
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "root-644-multiple": {
+          "before": [
+            "before",
+            ["alice", 102, 1409719930],
+            ["dave"],
+            ["alice"],
+            "dave",
+            "[\"dave\"]"
+          ],
+          "afterUpdate": [
+            "after-update",
+            ["bob", 108, 1055629795],
+            ["bob"],
+            ["bob"],
+            "bob",
+            "[\"bob\"]"
+          ],
+          "firstKeyTarget": "bob",
+          "updates": [["replace"]],
+          "valueChanges": [],
+          "openChanges": []
+        },
+        "passingControls": ["root-4829", "control-4829-outside-click"]
+      }
+    }
+  }
+}

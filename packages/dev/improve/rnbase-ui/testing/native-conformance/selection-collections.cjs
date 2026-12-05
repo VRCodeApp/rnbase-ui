@@ -1305,6 +1305,8 @@ const selectLabelMatch =
   "<Select.Root /> › typeahead › matches an item by its label when the rendered text differs";
 const selectSearchSpace =
   "<Select.Root /> › typeahead › does not trigger selection when Space is pressed during text navigation";
+const selectControlledRemoval =
+  "<Select.Root /> › prop: value › keeps a new controlled value and focus in $name mode when the previous item is removed in the same update";
 const selectMultipleFocus = {
   "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list":
     {
@@ -1335,7 +1337,7 @@ const measuredSelectFocus = new Set([
 const selectKeyboardCases = {
   "select/root/SelectRoot.test.tsx": [
     "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` was called while open",
-    "<Select.Root /> › prop: value › keeps a new controlled value and focus in $name mode when the previous item is removed in the same update",
+    selectControlledRemoval,
     "<Select.Root /> › prop: readOnly › opens the popup with $name",
     "<Select.Root /> › prop: readOnly › does not commit a value with Enter on a highlighted item",
     "<Select.Root /> › prop: readOnly › does not commit a value with typeahead on a closed trigger",
@@ -3820,6 +3822,23 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
     // Android window replays assert focus on the original option host.
     if (measuredSelectFocus.has(title)) continue;
     const file = `src/${path}`;
+    if (title === selectControlledRemoval) {
+      behaviorResiduals.push({
+        file,
+        title,
+        line: 644,
+        remaining:
+          "Both controlled variants retain the original Alice View and native highlight when one update removes Carol and Dave and selects Bob. Trigger text changes to Bob, ArrowDown focuses the original Bob View, and onValueChange is never called. Literal HTML data-selected and data-highlighted, browser event delivery, installed Fabric transport, physical key delivery and iOS traversal remain open.",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "select-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/select-controlled-removal-observations.json",
+          scenes: ["root-644-single", "root-644-multiple"],
+        },
+      });
+      continue;
+    }
     const multipleFocus = selectMultipleFocus[title];
     if (multipleFocus) {
       behaviorResiduals.push({

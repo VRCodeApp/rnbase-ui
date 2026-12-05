@@ -78,6 +78,14 @@ The ArrowDown keyboard open also focused B. Reversing the selected value order t
 
 Use the exchange below with `RNBASE_SELECT_FOCUS_FILTER='^(root-6488|root-6529|control-multiple-)'` in both key modes. The repair was unnecessary on the pinned package. The two repacks each differ by one JavaScript archive member.
 
+## Controlled replacement and removal
+
+Select.Root line 644 opens a nonmodal Select with Dave selected and explicitly focuses Alice. In the same event, the owner first replaces Alice, Bob, Carol, and Dave with Alice and Bob, then sets the controlled value to Bob. Both the single-value and array-value variants committed the two changes together on `2b5f1ce3`. The same attached Alice View retained focus and its public highlight, the native selected state moved from Dave to Bob, and the committed trigger text changed from Dave to Bob. Android ArrowDown then focused the original Bob View. Each variant ran one update handler with zero value or open callbacks. Both key profiles passed. [Pinned declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/root/SelectRoot.test.tsx#L644) · [Archive hashes and measured checkpoints](select-controlled-removal-observations.json)
+
+Line 4829 uses the literal trigger `Toggle` and removes A without setting a replacement value. The native fixture cancels the PortalHost's outside dismissal on the stock click used to drive the scripted update. The collection emitted one null value callback, the popup stayed open, and the same B and C Views stayed attached. Reinserting A attached a new, unselected View. The uncanceled stock outside-click control closed with `outside-press` and cleared the same value once. [Pinned removal control](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/root/SelectRoot.test.tsx#L4829)
+
+A one-member React repack makes collection shrinkage adopt the new selected index as the active index. Both line 644 variants then move focus and highlight to Bob before ArrowDown, despite retaining the correct owner value, trigger text, and single update. Both line 4829 controls pass on that repack. Use the exchange below with `RNBASE_SELECT_FOCUS_FILTER='^(root-(644-|4829$)|control-4829-)'` in both key modes. Line 644 stays generated-partial. Literal HTML `data-selected` and `data-highlighted`, browser event delivery, installed Fabric transport, physical key delivery, and iOS traversal remain outside this replay.
+
 ## Reproduce
 
 Build and pack the pristine and candidate React and Utils in separate staging directories as in the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `app` to the extracted consumer and `react_archive` to the same React archive. Use a fresh `exchange` directory for each run. Set the API 35 SDK and dependency paths described in the [Gradle setup](README.md).

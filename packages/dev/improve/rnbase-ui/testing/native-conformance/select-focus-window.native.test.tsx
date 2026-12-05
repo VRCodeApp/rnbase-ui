@@ -134,7 +134,14 @@ const fieldCases = [
   ],
 ] as const;
 
+const controlledRemovalTitle =
+  "<Select.Root /> › prop: value › keeps a new controlled value and focus in $name mode when the previous item is removed in the same update";
+
 const cases = [
+  ["root-644-single", controlledRemovalTitle.replace("$name", "single")],
+  ["root-644-multiple", controlledRemovalTitle.replace("$name", "multiple")],
+  ["root-4829", "<Select.Root /> › dynamic items › unselects the selected item if removed"],
+  ["control-4829-outside-click", "dismisses on a stock outside activation"],
   ["item-152", "<Select.Item /> › navigating with keyboard should focus item"],
   ["item-191", "<Select.Item /> › should select item when Enter key is pressed"],
   ["item-220", "<Select.Item /> › should focus disabled items"],
@@ -232,6 +239,8 @@ const cases = [
 ] as const;
 const callbacks = () => ({
   value: jest.fn(),
+  update: jest.fn(),
+  controlledCommit: jest.fn(),
   open: jest.fn(),
   toolbarKey: jest.fn(),
   listKey: jest.fn<
@@ -254,6 +263,108 @@ const callbacks = () => ({
 
 function multipleAnchorCase(id: string) {
   return id === "root-6488" || id === "root-6529" || id.startsWith("control-multiple-");
+}
+
+function controlledRemovalCase(id: string) {
+  return id.startsWith("root-644-") || id === "root-4829" || id === "control-4829-outside-click";
+}
+
+function ControlledRemoval({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
+  const removalOnly = !id.startsWith("root-644-");
+  const outsideClick = id === "control-4829-outside-click";
+  const multiple = id === "root-644-multiple";
+  const [options, setOptions] = React.useState(
+    removalOnly ? ["a", "b", "c"] : ["alice", "bob", "carol", "dave"],
+  );
+  const [value, setValue] = React.useState<string | string[] | null>(
+    removalOnly ? "a" : multiple ? ["dave"] : "dave",
+  );
+  React.useLayoutEffect(() => {
+    calls.controlledCommit(options, value);
+  }, [calls, options, value]);
+  // The pinned fireEvent.click drives the setter without an outside press.
+  // Keep the stock View click and exclude the PortalHost's native-only dismissal.
+  const scriptUpdate = (event: React.SyntheticEvent) => {
+    if (!outsideClick) event.preventDefault();
+  };
+  const rows = options.map((option) => (
+    <Select.Item
+      key={option}
+      testID={option}
+      value={option}
+      className={(state) => {
+        calls.itemState.set(option, state);
+        return undefined;
+      }}
+    >
+      {option}
+    </Select.Item>
+  ));
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {removalOnly && (
+          <>
+            <Button
+              testID="remove"
+              onClick={(event) => {
+                scriptUpdate(event);
+                calls.update("remove");
+                setOptions((previous) => previous.filter((option) => option !== "a"));
+              }}
+            >
+              Remove
+            </Button>
+            <Button
+              testID="add"
+              onClick={(event) => {
+                scriptUpdate(event);
+                calls.update("add");
+                setOptions(["a", "b", "c"]);
+              }}
+            >
+              Add
+            </Button>
+          </>
+        )}
+        <Select.Root<string, boolean>
+          multiple={multiple}
+          value={value}
+          onValueChange={(next, details) => {
+            calls.value(next, details);
+            setValue(next);
+          }}
+          onOpenChange={(next, details) => calls.open(next, details)}
+          {...(!removalOnly && { open: true, modal: false })}
+        >
+          <Select.Trigger testID="trigger">
+            {removalOnly ? "Toggle" : <Select.Value testID="value" />}
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner testID="positioner">
+              <Select.Popup testID="popup">
+                {removalOnly ? rows : <Select.List testID="list">{rows}</Select.List>}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
+        {!removalOnly && (
+          <Button
+            testID="update"
+            onClick={(event) => {
+              scriptUpdate(event);
+              calls.update("replace");
+              setOptions(["alice", "bob"]);
+              setValue(multiple ? ["bob"] : "bob");
+            }}
+          >
+            Update options and value
+          </Button>
+        )}
+        <Text testID="controlled-value">{removalOnly ? value : JSON.stringify(value)}</Text>
+      </PortalHost>
+    </View>
+  );
 }
 
 function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
@@ -512,6 +623,9 @@ const knownResiduals: Record<string, string[]> = {
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
+function hostText(node: Node | undefined): string {
+  return node ? String(node.props?.text ?? "") + node.children.map(hostText).join("") : "";
+}
 type Projection = {
   tag: number;
   name: string;
@@ -657,13 +771,19 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
   const calls = callbacks();
   const multipleAnchor = multipleAnchorCase(id);
+  const controlledRemoval = controlledRemovalCase(id);
+  const traceIdentities = multipleAnchor || controlledRemoval;
   const traceMouse = multipleAnchor || id.includes("item-956");
+  const observedIds = controlledRemoval
+    ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
+    : ["trigger", "popup", "a", "b", "c", "d"];
   const fieldCase = id.replace(/-form$/, "");
   const tracedField =
     defaultFlags &&
     (fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur");
   let step = 0;
   let nodes = new Map<number, Node>();
+  const observedTags = new Set<number>();
   const trace: unknown[] = [];
   const failures: string[] = [];
   const residuals: Record<string, string> = {};
@@ -698,6 +818,12 @@ afterEach(async () => {
       .map(([node, name, args]) => ({ tag: node.tag, name, args }));
     fabric.dispatchCommand.mockClear();
     const target = testID ? find(testID)?.tag : undefined;
+    if (traceIdentities) {
+      for (const id of observedIds) {
+        const tag = find(id)?.tag;
+        if (tag !== undefined) observedTags.add(tag);
+      }
+    }
     const applied = id === "control-withhold-focus" ? [] : nativeCommands;
     write(prefix + "-send", {
       tree,
@@ -707,12 +833,7 @@ afterEach(async () => {
       key,
       mouseOffsetY,
       trigger: find("trigger")?.tag,
-      ...(multipleAnchor && {
-        observeHosts: ["trigger", "popup", "a", "b", "c", "d"].flatMap((name) => {
-          const node = find(name);
-          return node ? [node.tag] : [];
-        }),
-      }),
+      ...(traceIdentities && { observeHosts: [...observedTags] }),
     });
     const frame = await read(prefix + "-receive", timeout);
     if (!id.startsWith("trigger-")) triggerBounds = frame.triggerBounds ?? triggerBounds;
@@ -733,7 +854,7 @@ afterEach(async () => {
       before: name(frame.before),
       focus: name(frame.focus),
       ...(traceMouse && { hit: name(frame.hit), mouseInput: frame.mouseInput }),
-      ...(multipleAnchor && {
+      ...(traceIdentities && {
         focusTag: frame.focus,
         focusIdentity: frame.focusIdentity,
         genericKeys: frame.genericKeys,
@@ -742,14 +863,21 @@ afterEach(async () => {
         triggerBounds: frame.triggerBounds,
         keyInput: frame.keyInput,
         observedHosts: Object.fromEntries(
-          Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [
-            name(Number(tag)),
-            { tag: Number(tag), ...host },
-          ]),
+          Object.entries(frame.observedHosts ?? {})
+            .filter(([tag]) => nodes.has(Number(tag)))
+            .map(([tag, host]) => [name(Number(tag)), { tag: Number(tag), ...host }]),
         ),
         selected: [...calls.itemState].flatMap(([value, state]) =>
           find(value) && state.selected ? [value] : [],
         ),
+      }),
+      ...(controlledRemoval && {
+        triggerText: hostText(find("trigger")),
+        controlledValue: hostText(find("controlled-value")),
+        open: find("trigger")?.props?.accessibilityState?.expanded === true,
+        detachedTags: Object.entries(frame.observedHosts ?? {})
+          .filter(([, host]) => !host.attached)
+          .map(([tag]) => Number(tag)),
       }),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
@@ -828,17 +956,155 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: id === "popup-49",
     selectReplay: true,
-    tracePopupFocus: traceMouse,
-    traceSelectSelection: multipleAnchor,
+    tracePopupFocus: traceMouse || controlledRemoval,
+    traceSelectSelection: traceIdentities,
     traceSelectFieldFocus: tracedField,
   });
   try {
-    await React.act(async () =>
-      fabric.renderer.render(<Fixture id={id} calls={calls} />, surface, null, true),
+    const tree = controlledRemoval ? (
+      <ControlledRemoval id={id} calls={calls} />
+    ) : (
+      <Fixture id={id} calls={calls} />
     );
+    await React.act(async () => fabric.renderer.render(tree, surface, null, true));
     await packet();
 
-    if (id === "item-152" || id === "item-191") {
+    if (controlledRemoval) {
+      const activate = async (id: string) => {
+        const click = await packet("activate", id);
+        check(() =>
+          expect(click.events.filter(({ type }) => type === "topClick")).toEqual([
+            expect.objectContaining({ target: id }),
+          ]),
+        );
+        return packet();
+      };
+      const attached = (
+        before: Awaited<ReturnType<typeof packet>>,
+        after: Awaited<ReturnType<typeof packet>>,
+        surviving: string[],
+      ) =>
+        check(() => {
+          for (const id of surviving) {
+            const initial = before.observedHosts?.[id];
+            expect(initial).toMatchObject({
+              attached: true,
+              nativeClass: expect.any(String),
+              identity: expect.any(Number),
+            });
+            expect(after.observedHosts?.[id]).toMatchObject({
+              attached: true,
+              identity: initial?.identity,
+              tag: initial?.tag,
+            });
+          }
+        });
+      if (!id.startsWith("root-644-")) {
+        expectFocus(await packet("focus", "trigger"), "trigger");
+        const selected = (await key("ArrowDown")).after;
+        check(() => {
+          expect(selected.controlledValue).toBe("a");
+          expect(selected.selected).toEqual(["a"]);
+          expect(selected.observedHosts?.a?.selected).toBe(true);
+          expect(selected.triggerText).toBe("Toggle");
+          expect(selected.open).toBe(true);
+        });
+        const removed = await activate("remove");
+        check(() => {
+          expect(find("a")).toBeUndefined();
+          expect(removed.detachedTags).toContain(selected.observedHosts?.a?.tag);
+          expect(removed.controlledValue).toBe("");
+          expect(removed.selected).toEqual([]);
+          expect(removed.observedHosts?.b?.selected).toBe(false);
+          expect(removed.triggerText).toBe("Toggle");
+        });
+        const restored = await activate("add");
+        attached(selected, removed, ["trigger", "popup", "b", "c"]);
+        attached(selected, restored, ["trigger", "popup", "b", "c"]);
+        check(() => {
+          expect(restored.observedHosts?.a).toMatchObject({ attached: true, selected: false });
+          expect(restored.observedHosts?.a?.tag).not.toBe(selected.observedHosts?.a?.tag);
+          expect(restored.selected).toEqual([]);
+          expect(values()).toEqual([null]);
+          expect(calls.update.mock.calls).toEqual([["remove"], ["add"]]);
+        });
+        if (id === "root-4829") {
+          check(() => {
+            expect(removed.open).toBe(true);
+            expect(removed.observedHosts?.b?.shown).toBe(true);
+            expect(restored.open).toBe(true);
+            expect(restored.observedHosts?.a?.shown).toBe(true);
+            expect(opened()).toEqual([[true, "list-navigation"]]);
+          });
+        } else {
+          check(() => {
+            expect(removed.open).toBe(false);
+            expect(restored.open).toBe(false);
+            expect(opened()).toEqual([
+              [true, "list-navigation"],
+              [false, "outside-press"],
+            ]);
+          });
+        }
+      } else {
+        const isMultiple = id === "root-644-multiple";
+        const ownerValue = (value: string) => (isMultiple ? [value] : value);
+        await packet("focus", "alice");
+        const before = await packet();
+        expectFocus(before, "alice");
+        check(() => {
+          expect(before.highlighted).toEqual(["alice"]);
+          expect(before.selected).toEqual(["dave"]);
+          expect(before.observedHosts?.dave?.selected).toBe(true);
+          expect(before.triggerText).toBe("dave");
+          expect(before.controlledValue).toBe(JSON.stringify(ownerValue("dave")));
+          expect(before.focusIdentity).toBe(before.observedHosts?.alice?.identity);
+        });
+
+        const after = await activate("update");
+        expectFocus(after, "alice");
+        attached(before, after, ["trigger", "popup", "list", "alice", "bob"]);
+        check(() => {
+          expect(after.focusIdentity).toBe(before.focusIdentity);
+        });
+        check(() => {
+          expect(after.highlighted).toEqual(["alice"]);
+        });
+        check(() => {
+          expect(after.selected).toEqual(["bob"]);
+          expect(after.observedHosts?.bob?.selected).toBe(true);
+          expect(after.observedHosts?.alice?.selected).toBe(false);
+          expect(after.triggerText).toBe("bob");
+          expect(after.controlledValue).toBe(JSON.stringify(ownerValue("bob")));
+          expect(find("carol")).toBeUndefined();
+          expect(find("dave")).toBeUndefined();
+          expect(after.detachedTags).toEqual(
+            expect.arrayContaining([
+              before.observedHosts?.carol?.tag,
+              before.observedHosts?.dave?.tag,
+            ]),
+          );
+          expect(calls.update.mock.calls).toEqual([["replace"]]);
+          expect(calls.controlledCommit.mock.calls).toEqual([
+            [["alice", "bob", "carol", "dave"], ownerValue("dave")],
+            [["alice", "bob"], ownerValue("bob")],
+          ]);
+          expect(values()).toEqual([]);
+          expect(opened()).toEqual([]);
+        });
+        const { down, after: navigated } = await key("ArrowDown");
+        expectFocus(navigated, "bob");
+        attached(before, navigated, ["trigger", "popup", "list", "alice", "bob"]);
+        check(() => {
+          expect(down.before).toBe("alice");
+          expect(navigated.focusIdentity).toBe(before.observedHosts?.bob?.identity);
+          expect(navigated.highlighted).toEqual(["bob"]);
+          expect(navigated.selected).toEqual(["bob"]);
+          expect(navigated.triggerText).toBe("bob");
+          expect(values()).toEqual([]);
+        });
+      }
+    } else if (id === "item-152" || id === "item-191") {
       // fireEvent.click without a pointer sequence represents an activation with keyboard origin.
       expectFocus(await packet("focus", "trigger"), "trigger");
       expectFocus((await key("Enter")).after, "one");
@@ -1504,6 +1770,10 @@ afterEach(async () => {
         details.index,
       ]),
       validation: calls.validate.mock.calls,
+      ...(controlledRemoval && {
+        updates: calls.update.mock.calls,
+        controlledCommits: calls.controlledCommit.mock.calls,
+      }),
     });
   }
   expect(failures).toEqual([]);
