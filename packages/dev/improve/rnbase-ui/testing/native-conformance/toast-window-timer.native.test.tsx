@@ -189,7 +189,9 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
   const pauseOnF6 = id.startsWith("885");
   const redirectOnFocus = id.startsWith("905");
   const closeOnFocus = id.startsWith("934");
-  const focusTimer = pauseOnF6 || redirectOnFocus || closeOnFocus;
+  const focusTransfer = id === "1023" || id === "1053" || id === "1295";
+  const focusTimer = pauseOnF6 || redirectOnFocus || closeOnFocus || focusTransfer;
+  let focusAddButton: () => void;
   const mouseOrigin = id.startsWith("1355-mouse") || pauseOnF6;
   let setOriginDisabled: React.Dispatch<React.SetStateAction<boolean>>;
   let vetoTab = id === "1355-veto";
@@ -215,6 +217,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     const originRef = React.useRef<React.ComponentRef<typeof Button>>(null);
     const editorRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
     setOriginDisabled = setDisabled;
+    focusAddButton = () => originRef.current?.focus();
     const outside = <Button testID="outside">{originTimer ? "Other" : "Outside"}</Button>;
     return (
       <>
@@ -222,6 +225,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         {id === "905-editor" ? (
           <TextInput ref={editorRef} testID="origin" showSoftInputOnFocus={false} />
         ) : (
+          !focusTransfer &&
           (originTimer || focusTimer) && (
             <Button
               ref={originRef}
@@ -233,7 +237,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
             </Button>
           )
         )}
-        {id !== "1355-mouse-return" && outside}
+        {!focusTransfer && id !== "1355-mouse-return" && outside}
         <Toast.Viewport
           testID="viewport"
           style={({ expanded: open }) => ({ borderTopWidth: open ? 2 : 0 })}
@@ -261,6 +265,11 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         >
           <List scene={id} contact={(phase) => contacts.push(phase)} />
         </Toast.Viewport>
+        {focusTransfer && (
+          <Button ref={originRef} testID="origin" onClick={add}>
+            Add
+          </Button>
+        )}
       </>
     );
   }
@@ -345,13 +354,14 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     expect(activeToast()).toBe(false);
   }
   async function press(
-    key: "f6" | "tab",
+    key: "f6" | "tab" | "shift-tab",
     from: number,
     to: number,
     scoped: boolean,
     entry?: number,
   ) {
     const start = applied.length;
+    const shortcut = key === "f6" ? "F6" : "Tab";
     const down = await packet(`${key}-down`);
     const up = await packet(`${key}-up`);
     const entered = await packet("settle");
@@ -369,19 +379,18 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         expect.objectContaining({
           type: "topKeyDown",
           ...(from !== -1 && { tag: from }),
-          payload: expect.objectContaining({ key: key === "f6" ? "F6" : "Tab" }),
+          payload: expect.objectContaining({ key: shortcut }),
         }),
       ]);
       if (to !== from || entry !== undefined) {
         expect(
           commands.filter(
-            ({ name, args }) =>
-              name === "applyToastShortcut" && args[1] === (key === "f6" ? "F6" : "Tab"),
+            ({ name, args }) => name === "applyToastShortcut" && args[1] === shortcut,
           ),
         ).toEqual([
           expect.objectContaining({
             name: "applyToastShortcut",
-            args: [delivered[0].tag, key === "f6" ? "F6" : "Tab", false],
+            args: [delivered[0].tag, shortcut, key === "shift-tab"],
           }),
         ]);
         if (entry !== undefined) {
@@ -476,11 +485,46 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         true,
       ),
     );
-    if (id !== "1262" && !mouseOrigin) await React.act(async () => add());
+    if (id !== "1262" && !mouseOrigin && !focusTransfer) await React.act(async () => add());
     await packet("settle");
     await packet("settle");
 
-    if (focusTimer) {
+    if (focusTransfer) {
+      const origin = tag("origin");
+      const viewport = tag("viewport");
+      if (id !== "1295") expect((await packet("focus", origin)).focus).toBe(origin);
+      const clicked = await packet("click", origin);
+      expect([clicked.before, clicked.focus]).toEqual(id === "1295" ? [-1, -1] : [origin, origin]);
+      expect(clicked.events).toContainEqual(
+        expect.objectContaining({ tag: origin, type: "topClick" }),
+      );
+      expect(additions).toEqual([0]);
+      expect(activeToast()).toBe(true);
+      const entry = await press("f6", clicked.focus, viewport, true, viewport);
+      expect(expanded()).toBe(true);
+      expect(entry.hosts?.[origin]?.identity).toBe(clicked.hosts?.[origin]?.identity);
+      if (id === "1053") {
+        await press("tab", viewport, tag("timed-toast"), true);
+        await survives(5001);
+      } else {
+        await survives(5001);
+        if (id === "1023") {
+          await press("shift-tab", viewport, origin, true);
+        } else {
+          await React.act(async () => focusAddButton());
+          const transfer = await packet("settle");
+          expect(transfer.focus).toBe(imperativeFocus ? origin : viewport);
+          if (!imperativeFocus) {
+            await survives(5001);
+            expect((await packet("focus", origin)).focus).toBe(origin);
+          }
+        }
+        expect(expanded()).toBe(false);
+        await expiresAt(5000);
+        await tick(1);
+        expect(activeToast()).toBe(false);
+      }
+    } else if (focusTimer) {
       const origin = tag("origin");
       const viewport = tag("viewport");
       let before: Frame;

@@ -77,6 +77,18 @@ Removing the keyboard focus pause lets 885 close at 5000 ms even though the view
 
 The rebuilt base React archive has SHA-256 `d9410abf711da214f855e4f70bf7bc76215df3e055ac3c57156ec46ae9cfec9a`. Its matched Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The fixture and catalog changes leave the packaged runtime byte-identical. The mounted evidence records the Button focus capability and idle hover limits without changing the Toast runtime.
 
+## Focus transfer and timer expiry
+
+The fixtures for ToastViewport lines 1023, 1053 and 1295 render the Add button after the viewport. A real Android View click adds one toast. The test sends F6 down and up to the Activity, verifies the focused viewport identity, and advances the renderer clock while the same toast is mounted.
+
+| Original | Window behavior                                                                                                                                                                                          | Timer                                                                                                                                                      |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1023     | Shift+Tab from the focused viewport returns to the same Add button.                                                                                                                                      | The toast survives 5,001 ms in the viewport. After focus returns it survives another 4,999 ms and closes on the next millisecond.                          |
+| 1053     | Forward Tab enters the mounted toast root.                                                                                                                                                               | The same toast survives another 5,001 ms with focus inside.                                                                                                |
+| 1295     | With imperative View focus enabled, the public Add ref takes focus from the viewport. With the stock flag it leaves focus there. An Android `requestFocus()` on that same button then produces the blur. | Each successful transfer resumes the timer for exactly 5,000 ms. The ineffective stock ref call leaves the timer paused throughout a second 5,001 ms hold. |
+
+Rows 1023 and 1053 have complete native equivalents. Row 1295 retains the stock Button ref limitation. The matched React archive has SHA-256 `77614c2c98190625767e7680be35364d997d7cf99dce8d299e9d6fb071129a32` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Removing the focus pause failed all three cases. Removing the focus resume failed 1023 and 1295. Dropping Shift from the forwarded shortcut failed only 1023. The exchange observes Android API 35 Window events and the package timer under a controlled clock.
+
 ## Matched package controls
 
 The baseline was packed from `41a9e085`. Each control repacks that same React archive with one change to `ToastNativeLifecycle.native.js`. All three runs use the same Utils archive and mounted exchange.

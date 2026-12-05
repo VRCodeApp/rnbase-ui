@@ -201,6 +201,10 @@ public class ToastWindowTimerTest {
           }
           case "activity-pause" -> controller.pause();
           case "activity-resume" -> controller.resume();
+          case "click" -> {
+            assertNotNull(packet, target);
+            assertTrue(packet, target.isShown() && target.performClick());
+          }
           case "focus" -> {
             assertNotNull(packet, target);
             assertTrue(packet, target.requestFocus());
@@ -245,12 +249,13 @@ public class ToastWindowTimerTest {
                 .put("eventTime", event.getEventTime()));
             PopupFinalFocusTest.dispatch(window, event);
           }
-          case "f6-down", "f6-up", "tab-down", "tab-up" -> {
+          case "f6-down", "f6-up", "tab-down", "tab-up", "shift-tab-down", "shift-tab-up" -> {
             if (action.endsWith("-down")) {
               long now = SystemClock.uptimeMillis();
               int code = action.startsWith("f6") ? KeyEvent.KEYCODE_F6 : KeyEvent.KEYCODE_TAB;
               pressed = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code,
-                  0, 0, -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
+                  0, action.startsWith("shift-tab") ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0,
+                  -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
             }
             assertNotNull(pressed);
             KeyEvent event = action.endsWith("-down")
