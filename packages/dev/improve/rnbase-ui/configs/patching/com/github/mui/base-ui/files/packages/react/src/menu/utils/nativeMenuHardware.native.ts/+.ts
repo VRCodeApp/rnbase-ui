@@ -6,6 +6,7 @@ export default createModule(
 import {
   focusNativeHardwareMenuTarget,
   focusNativeMenuTabTarget,
+  hasNativeContextMenuTab,
   hasNativeHardwareMenu,
   hasNativeMenuTab,
   nativeHardwareMenuTag,
@@ -138,6 +139,13 @@ export function useNativeMenuListKeyDown(
   }, [handler, store]);
 }
 
+export function getContextMenuMouseTime(event: unknown) {
+  const mouse = event as { button?: number; pointerType?: string; timestamp?: number } | undefined;
+  return mouse?.button === 2 && mouse.pointerType === "mouse" && typeof mouse.timestamp === "number"
+    ? mouse.timestamp
+    : undefined;
+}
+
 export function useNativeMenuPortalHardware(
   store: MenuStore<unknown>,
   enabled: boolean,
@@ -154,13 +162,15 @@ export function useNativeMenuPortalHardware(
   let ancestor = parent;
   while (ancestor.type === "menu") ancestor = ancestor.store.select("parent");
   const menubarOrientation = ancestor.type === "menubar" ? ancestor.context.orientation : undefined;
-  const hardware = hasNativeHardwareMenu && enabled && open;
+  const contextMenu = parent.type === "context-menu" && hasNativeContextMenuTab &&
+    getContextMenuMouseTime(store.context.openEvent) !== undefined;
+  const hardware = hasNativeHardwareMenu && enabled && open && (parent.type !== "context-menu" || contextMenu);
   const tabTag = hasNativeMenuTab && (parent.type === undefined || parent.type === "menu")
     ? nativeHardwareMenuTag(anchor)
-    : null;
+    : contextMenu ? nativeHardwareMenuTag(popup) : null;
   const targets = React.useMemo(() => {
     if (!hardware) return [];
-    const keys: readonly NativeHardwareKey[] = [
+    const keys: readonly NativeHardwareKey[] = contextMenu ? ["Tab"] : [
       ...menuOpeningKeys(orientation),
       "Home",
       "End",
@@ -171,7 +181,7 @@ export function useNativeMenuPortalHardware(
         (key) => parent.type === "menu" && isCrossOrientationCloseKey(key, orientation, rtl, false),
       ),
     ];
-    const itemKeys: readonly NativeHardwareKey[] = [...keys, "MenuItem+Space"];
+    const itemKeys: readonly NativeHardwareKey[] = contextMenu ? keys : [...keys, "MenuItem+Space"];
     const rows = store.context.itemDomElements.current.flatMap((element): NativeHardwareMenuTarget[] => {
       const item = element && nativeMenuItems.get(element);
       if (!element || !item || isUnavailableNativeMenuItem(element)) return [];
@@ -181,7 +191,7 @@ export function useNativeMenuPortalHardware(
         {
           element,
           tag,
-          keys: item.opensSubmenu
+          keys: item.opensSubmenu && !contextMenu
             ? [
                 ...itemKeys,
                 ...directions.filter((key) => isCrossOrientationOpenKey(key, orientation, rtl)),
@@ -190,13 +200,13 @@ export function useNativeMenuPortalHardware(
         },
       ];
     });
-    const boundary = parent.type === undefined || parent.type === "menubar" ? (list ?? popup) : null;
+    const boundary = parent.type === undefined || parent.type === "menubar" || contextMenu ? (list ?? popup) : null;
     const tag = nativeHardwareMenuTag(boundary);
     if (boundary && tag != null) rows.push({ element: boundary, tag, keys });
     return rows;
     // The registry updates in batches independently of the root's active index.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hardware, list, menubarOrientation, orientation, parent.type, popup, revision, rtl, store, tabTag]);
+  }, [contextMenu, hardware, list, menubarOrientation, orientation, parent.type, popup, revision, rtl, store, tabTag]);
 
   React.useLayoutEffect(() => {
     if (!hardware) {
@@ -231,7 +241,7 @@ export function useNativeMenuPortalHardware(
   if (!hardware) return undefined;
   return {
     targets,
-    tabAnchor: tabTag == null ? undefined : { tag: tabTag, backwardOnly: parent.type === "menu" },
+    tabAnchor: tabTag == null ? undefined : { tag: tabTag, backwardOnly: parent.type === "menu", contextMenu },
     onKeyDown(event, tag) {
       const target = targets.find((entry) => entry.tag === tag)?.element;
       if (!target) return event;

@@ -3260,12 +3260,12 @@ behaviorResiduals.push(
     line,
     title,
     remaining:
-      "The mounted Android window gives Surface focus before the secondary press, then enters touch mode and gives no View focus. The attempted popup focus leaves the menu unfocused. Tab moves to the preceding editor and leaves the menu open. With popup focus supplied directly, generic key capture closes and restores Surface, while default capture keeps the menu open.",
+      "The mounted API 35 window focuses the popup after the secondary mouse press, preserves popup focus through both Tab phases, and restores the same Surface View when the popup closes. The packed renderer and mounted window exchange leaves installed Fabric input and event delivery unverified.",
     platformEvidence: {
       platform: "android-jvm-api-35",
-      status: "failed",
+      status: "passed",
       nativeFile: "context-menu-tab-window.native.test.tsx",
-      receipt: "android-focus-scope/context-menu-tab-observations.json",
+      receipt: "android-focus-scope/context-menu-tab-repair-observations.json",
       scene,
     },
   })),

@@ -1,6 +1,7 @@
 package com.rnbaseui.keyboard;
 
 import android.view.FocusFinder;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -15,7 +16,7 @@ import java.util.function.Predicate;
 
 /** Resolves a portaled Menu's Tab destination from its trigger in native focus order. */
 final class RnbaseMenuKeyboard {
-  private static final long TAB_FOCUS_TIMEOUT_MS = 1000;
+  static final long TAB_FOCUS_TIMEOUT_MS = 1000;
 
   interface Dispatch {
     boolean send(KeyEvent event, View source, int destinationTag);
@@ -25,9 +26,11 @@ final class RnbaseMenuKeyboard {
   private final Predicate<View> isMenuBoundary;
   private final Predicate<View> isDialogBoundary;
   private final Map<Integer, Long> pressed = new HashMap<>();
+  private final Map<Integer, TabPress> contextTabDown = new HashMap<>();
   private int anchorTag;
   private boolean backwardOnly;
-  private ForwardTabFocus forwardTabFocus;
+  private boolean contextMenu;
+  private TabFocusHandoff forwardTabFocus;
   private final Runnable clearForwardTab = this::stopWatchingForwardTab;
 
   RnbaseMenuKeyboard(ViewGroup scope, Predicate<View> isMenuBoundary,
@@ -37,15 +40,17 @@ final class RnbaseMenuKeyboard {
     this.isDialogBoundary = isDialogBoundary;
   }
 
-  void setAnchor(int tag, boolean backwardOnly) {
-    if (anchorTag == tag && this.backwardOnly == backwardOnly) return;
+  void setAnchor(int tag, boolean backwardOnly, boolean contextMenu) {
+    if (anchorTag == tag && this.backwardOnly == backwardOnly && this.contextMenu == contextMenu) return;
     anchorTag = tag;
     this.backwardOnly = backwardOnly;
+    this.contextMenu = contextMenu;
     reset();
   }
 
   void reset() {
     pressed.clear();
+    contextTabDown.clear();
     stopWatchingForwardTab();
   }
 
@@ -56,6 +61,35 @@ final class RnbaseMenuKeyboard {
   boolean hasAnchor(int tag) {
     return isBoundary() && anchorTag == tag;
   }
+
+  boolean isContextMenu() {
+    return isBoundary() && contextMenu;
+  }
+
+  boolean handleContextMenuTab(KeyEvent event, View focused, boolean registered, Dispatch dispatch) {
+    if (!event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    int device = event.getDeviceId();
+    TabPress press = contextTabDown.get(device);
+    boolean held = press != null && press.event.getDownTime() == event.getDownTime();
+    if (event.getAction() == KeyEvent.ACTION_UP && held) {
+      contextTabDown.remove(device);
+      if (registered && press.source == focused && focused.isFocused() && focused.hasWindowFocus() && !event.isCanceled()) {
+        dispatch.send(press.event, focused, anchorTag);
+      }
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !registered || !focused.isFocused()
+        || !focused.hasWindowFocus() || event.isCanceled()
+        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) return false;
+    if (held) return true;
+    if (event.getRepeatCount() != 0) return false;
+    // Keep both phases in the mounted popup and deliver the public key handler on release.
+    contextTabDown.put(device, new TabPress(event, focused));
+    return true;
+  }
+
+  private record TabPress(KeyEvent event, View source) {}
 
   boolean handleTab(KeyEvent event, View focused, boolean registered, Dispatch dispatch) {
     int device = event.getDeviceId();
@@ -140,7 +174,7 @@ final class RnbaseMenuKeyboard {
   void moveFocus(int sourceTag, int destinationTag, int triggerTag) {
     View root = scope.getRootView();
     View current = root.findFocus();
-    ForwardTabFocus handoff = forwardTabFocus;
+    TabFocusHandoff handoff = forwardTabFocus;
     if (handoff != null && handoff.sourceTag == sourceTag && handoff.triggerTag == triggerTag) {
       stopWatchingForwardTab();
       if (!handoff.canMove(root, current)) return;
@@ -167,7 +201,7 @@ final class RnbaseMenuKeyboard {
   private void watchForwardTab(View root, View trigger, View source) {
     stopWatchingForwardTab();
     // The trigger registration survives removal of the portaled Menu and receives the command.
-    forwardTabFocus = new ForwardTabFocus(root, trigger, source);
+    forwardTabFocus = new TabFocusHandoff(root, trigger, source);
     scope.postDelayed(clearForwardTab, TAB_FOCUS_TIMEOUT_MS);
   }
 
@@ -178,7 +212,7 @@ final class RnbaseMenuKeyboard {
     scope.removeCallbacks(clearForwardTab);
   }
 
-  private static final class ForwardTabFocus implements ViewTreeObserver.OnGlobalFocusChangeListener,
+  static final class TabFocusHandoff implements ViewTreeObserver.OnGlobalFocusChangeListener,
       ViewTreeObserver.OnWindowFocusChangeListener {
     private final View root;
     private final View source;
@@ -189,10 +223,10 @@ final class RnbaseMenuKeyboard {
     private boolean sourceLostFocus;
     private boolean interrupted;
 
-    ForwardTabFocus(View root, View trigger, View source) {
+    TabFocusHandoff(View root, View trigger, View source) {
       this.root = root;
       this.source = source;
-      triggerTag = trigger.getId();
+      triggerTag = trigger == null ? 0 : trigger.getId();
       sourceTag = source.getId();
       observer = root.getViewTreeObserver();
       observer.addOnGlobalFocusChangeListener(this);

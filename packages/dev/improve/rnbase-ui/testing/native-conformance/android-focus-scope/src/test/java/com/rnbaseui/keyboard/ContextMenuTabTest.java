@@ -87,6 +87,13 @@ public class ContextMenuTabTest {
       Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       var projection = new PopupListScrollTest.Projection(context, root, true) {
+        @Override View sync(ViewGroup parent, JSONObject spec, int index) throws Exception {
+          View view = super.sync(parent, spec, index);
+          String display = spec.getJSONObject("props").optString("display");
+          view.setVisibility(display.equals("none") ? View.GONE : View.VISIBLE);
+          return view;
+        }
+
         @Override void layout(View view, int left, int top, int width, int height) throws Exception {
           JSONObject props = previous.get(view.getId());
           if (props.optString("position").equals("absolute")) {
@@ -126,18 +133,6 @@ public class ContextMenuTabTest {
             input.requestFocusFromJS();
             assertTrue(input.isFocused());
           }
-          case "focus-popup-control" -> {
-            ViewGroup popup = root.findViewById(action.getInt("tag"));
-            assertNotNull(popup);
-            int descendantFocusability = popup.getDescendantFocusability();
-            popup.setDescendantFocusability(ViewGroup.FOCUS_BEFORE_DESCENDANTS);
-            try {
-              assertTrue(popup.requestFocusFromTouch());
-            } finally {
-              popup.setDescendantFocusability(descendantFocusability);
-            }
-            assertSame(popup, decor.findFocus());
-          }
           case "key-down" -> {
             long now = SystemClock.uptimeMillis();
             int modifiers = action.getBoolean("backward") ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0;
@@ -171,7 +166,10 @@ public class ContextMenuTabTest {
         JSONObject focusedProps = focused == null ? new JSONObject() : projection.previous.get(focused.getId());
         var changes = new JSONArray();
         while (recordedChanges < focusChanges.length()) changes.put(focusChanges.get(recordedChanges++));
+        var shown = new JSONArray();
+        projection.mounted.forEach((tag, view) -> { if (view.isShown()) shown.put(tag); });
         JSONObject reading = projection.result(hit, false, true)
+            .put("shown", shown)
             .put("windowFocus", decor.hasWindowFocus()).put("genericKeys", genericKeys)
             .put("touchMode", decor.isInTouchMode())
             .put("focusBeforeCommit", beforeCommit).put("focusBeforeInput", beforeInput)

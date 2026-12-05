@@ -343,6 +343,7 @@ export default definePatch({
   hasNativeHardwareInput,
   hasNativeHardwareMenuTarget,
   NativePopoverFocusContext,
+  NativeContextMenuFocusContext,
   NativePopupViewFocusContext,
   nativeHardwareMenuTag,
   NativeRetainedEscapeTabContext,
@@ -398,6 +399,8 @@ export type FloatingFocusManagerProps = Omit<
   initialFocusCandidates?: ReadonlySet<NativeFocusTarget> | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
   initialFocusViaScope?: boolean | undefined;
+  contextMenuPointerTime?: number | undefined;
+  contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
   returnFocus?: NativeOverlayFocus | undefined;
   hiddenFocusPopup?: HTMLElement | null | undefined;
   restoreOnUnmount?: boolean | undefined;
@@ -410,6 +413,7 @@ export type FloatingFocusManagerProps = Omit<
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
+const nativeContextMenuOrigin = Symbol();
 
 function resolveFocus(
   option: NativeOverlayFocus | undefined,
@@ -566,6 +570,8 @@ function useNativeFocusBoundary(
   initialFocusCandidates,
   selectInitiallyOpenFocus = false,
   initialFocusViaScope = false,
+  contextMenuPointerTime,
+  contextMenuPopupRef,
   returnFocus,
   restoreFocus,
   hiddenFocusPopup,
@@ -595,6 +601,7 @@ const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 const popoverFocus = React.useContext(NativePopoverFocusContext);
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
+const contextMenuFocus = React.useContext(NativeContextMenuFocusContext);
 const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
 
 React.useLayoutEffect(() => {
@@ -629,6 +636,7 @@ const focusCycle = React.useRef(0);
 const closeType = React.useRef<InteractionType>("touch");
 const mouseClosePress = React.useRef(false);
 const focusOutKind = React.useRef<"outside" | "tab" | null>(null);
+const contextMenuTabPopup = React.useRef<number | null>(null);
 const closedFromMouseLeave = React.useRef(false);
 const outsidePressTarget = React.useRef<unknown>(null);
 const closingFromEscape = React.useRef(false);
@@ -647,10 +655,13 @@ React.useLayoutEffect(() => {
           : undefined;
         // A handled Tab close prevents traversal. A native focus-out already has a destination.
         const focusOut = details.reason === "focus-out";
+        const contextTag = focusOut && event && "rnbaseContextMenuTab" in event
+          ? event.rnbaseContextMenuTab : null;
+        contextMenuTabPopup.current = typeof contextTag === "number" ? contextTag : null;
         const tabClose = restoreFocusOnTabClose && focusOut &&
           event != null && "key" in event && event.key === "Tab" &&
           !("menuTabTarget" in event || "popupTabBinding" in event);
-        const keyboard = tabClose || details.reason === "escape-key" ||
+        const keyboard = contextMenuTabPopup.current !== null || tabClose || details.reason === "escape-key" ||
           (details.reason === "item-press" && event != null &&
             (isNativeKeyboardActivation(event) || "key" in event || event.type?.startsWith("key")));
         const closePress = event && (details.reason === REASONS.closePress || details.reason === REASONS.itemPress)
@@ -711,7 +722,16 @@ const runInitialFocus = useStableCallback((
       // Move focus into the Dialog even when React Native's View focus flag is off.
       const keyboardFromMenu = type === "keyboard" && restoreItemTrigger &&
         hasNativeHardwareMenuTarget(anchor) && element?.contains?.(target as unknown as Node);
+      const contextPopup = getNativeFocusTarget(contextMenuPopupRef?.current);
+      const contextPopupTag = contextMenuPointerTime !== undefined && contextMenuFocus && contextPopup
+        ? findNodeHandle(contextPopup) : null;
+      const contextTargetTag = contextPopupTag == null ? null : findNodeHandle(target as NativeFocusTarget);
+      const focusContextMenu = contextPopupTag != null && contextTargetTag != null;
+      if (focusContextMenu && (!owner || owner === store)) {
+        contextMenuFocus?.focus(contextPopupTag, contextTargetTag, contextMenuPointerTime!);
+      }
       const keyboardFocused = (!owner || owner === store) && (
+        focusContextMenu ||
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup) ||
         ((type === "mouse" || initialFocusViaScope || keyboardFromMenu) && focusPopupView?.(target as HTMLElement))
@@ -799,6 +819,14 @@ const restoreAfterClose = useStableCallback(
         return;
       }
       wasOpen.current = false;
+      const contextPopupTag = contextMenuTabPopup.current;
+      if (contextPopupTag != null && contextMenuFocus) {
+        const target = resolveFocus(returnFocus, "keyboard", nativeContextMenuOrigin);
+        const explicitTarget = getNativeFocusTarget(target);
+        const targetTag = target === nativeContextMenuOrigin ? 0 : explicitTarget && findNodeHandle(explicitTarget);
+        if (targetTag != null) contextMenuFocus.restore(contextPopupTag, targetTag);
+        return;
+      }
       if ((preserveFocusOnFocusOut || (!modal && closeOnFocusOut === true)) && focusOutKind.current === "outside") {
         return;
       }
@@ -929,6 +957,7 @@ React.useLayoutEffect(() => {
         closeType.current = "touch";
         mouseClosePress.current = false;
         focusOutKind.current = null;
+        contextMenuTabPopup.current = null;
         closedFromMouseLeave.current = false;
         outsidePressTarget.current = null;
       }

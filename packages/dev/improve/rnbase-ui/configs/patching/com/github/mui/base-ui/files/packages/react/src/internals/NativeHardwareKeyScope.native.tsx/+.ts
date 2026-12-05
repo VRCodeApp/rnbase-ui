@@ -107,6 +107,10 @@ export const NativePopoverFocusContext = React.createContext<{
   focus: (popupTag: number, targetTag: number) => boolean;
 } | null>(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement) => boolean) | null>(null);
+export const NativeContextMenuFocusContext = React.createContext<{
+  focus: (popupTag: number, targetTag: number, eventTime: number) => void;
+  restore: (popupTag: number, targetTag: number) => void;
+} | null>(null);
 export const NativeRetainedEscapeTabContext = React.createContext<
   ((anchorTag: number | undefined) => void) | null
 >(null);
@@ -139,6 +143,7 @@ interface ScopeProps extends ViewProps {
   popupTabBindings?: readonly PopupTabBinding[] | undefined;
   popoverFocusTag?: number | undefined;
   popupViewFocus?: boolean | undefined;
+  contextMenuTab?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   comboboxActiveOption?: string | undefined;
@@ -183,6 +188,7 @@ const filterCommands = hasNativeFilterTrigger
     }>({ supportedCommands: ["commitFilterKey"] })
   : null;
 export const hasNativeMenuTab = scopeProps?.menuTabAnchor != null;
+export const hasNativeContextMenuTab = scopeProps?.contextMenuTab != null;
 export const hasNativeReadOnlyInput = scopeProps?.textInputMode != null;
 const hasNativeOtpComposition = scopeProps?.otpComposition != null;
 const hasNativeComboboxActiveOption = scopeProps?.comboboxActiveOption != null;
@@ -223,6 +229,21 @@ const popupViewFocusCommands = scopeProps?.popupViewFocus != null
         tag: number,
       ) => void;
     }>({ supportedCommands: ["focusPopupView"] })
+  : null;
+const contextMenuFocusCommands = hasNativeContextMenuTab
+  ? codegenNativeCommands<{
+      focusContextMenuPopup: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        popupTag: number,
+        targetTag: number,
+        eventTime: number,
+      ) => void;
+      restoreContextMenuFocus: (
+        ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
+        popupTag: number,
+        targetTag: number,
+      ) => void;
+    }>({ supportedCommands: ["focusContextMenuPopup", "restoreContextMenuFocus"] })
   : null;
 const buttonCommands = scopeProps?.buttonActivation != null
   ? codegenNativeCommands<{
@@ -308,6 +329,7 @@ export function focusNativeMenuTabTarget(anchor: object, sourceTag: number, targ
 export interface NativeMenuTabAnchor {
   tag: number;
   backwardOnly: boolean;
+  contextMenu?: boolean;
 }
 
 export interface NativeHardwareMenuTarget {
@@ -839,6 +861,21 @@ export function NativeToastKeyboardHost({
   ...props
 }: ViewProps & { toastShortcutsEnabled: boolean; hoverEscapeId?: number | undefined }) {
   const currentHost = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
+  const contextMenuFocus = React.useMemo(() => {
+    if (!contextMenuFocusCommands) return null;
+    return {
+      focus(popupTag: number, targetTag: number, eventTime: number) {
+        if (currentHost.current) {
+          contextMenuFocusCommands.focusContextMenuPopup(currentHost.current, popupTag, targetTag, eventTime);
+        }
+      },
+      restore(popupTag: number, targetTag: number) {
+        if (currentHost.current) {
+          contextMenuFocusCommands.restoreContextMenuFocus(currentHost.current, popupTag, targetTag);
+        }
+      },
+    };
+  }, []);
   const focusPopupView = React.useCallback((target: HTMLElement) => {
     const host = currentHost.current;
     const tag = nativeHardwareMenuTag(target);
@@ -966,10 +1003,11 @@ export function NativeToastKeyboardHost({
       }
     }, controlledExit);
   }
-  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !hasNativeNavigationMenuTab && !popupViewFocusCommands)) {
+  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !hasNativeNavigationMenuTab && !popupViewFocusCommands && !contextMenuFocus)) {
     return <View {...props} />;
   }
   return (
+    <NativeContextMenuFocusContext.Provider value={contextMenuFocus}>
     <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
     <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
     <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
@@ -979,6 +1017,7 @@ export function NativeToastKeyboardHost({
           {...props}
           ref={currentHost}
           keyBindings={none}
+          contextMenuTab={contextMenuFocus != null || undefined}
           hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
           popupViewFocus={popupViewFocusCommands != null || undefined}
           toastViewports={toastViewports}
@@ -1009,6 +1048,7 @@ export function NativeToastKeyboardHost({
     </NativeComboboxTabContext.Provider>
     </NativeNavigationMenuTabContext.Provider>
     </NativePopupViewFocusContext.Provider>
+    </NativeContextMenuFocusContext.Provider>
   );
 }
 `,

@@ -1,0 +1,622 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/context-menu/root/ContextMenuRoot.test.tsx",
+  "upstreamBlob": "bb43620b18e732de479dd327985669fefb0f2794",
+  "declarations": [
+    {
+      "line": 286,
+      "scene": "backward",
+      "title": "<ContextMenu.Root /> › returns focus to the focused surface when closing with Shift+Tab"
+    },
+    {
+      "line": 315,
+      "scene": "forward",
+      "title": "<ContextMenu.Root /> › returns focus to the focused surface when closing with Tab"
+    }
+  ],
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "keyboardBase": "7fa37c39d48a7be06ad905889acdf2b94a2e19c4",
+  "originalAudit": "dffdf1968c626949fbfea55c4fe3e2b7a98c8162",
+  "preservedAudit": "461fab06226055a1bcb7c24f0cc92903e59d842c",
+  "archives": {
+    "reactSha256": "1b2e66556b84bbe8902b1af64745a56c62615ccb194ae2da5fd034aaa78ba086",
+    "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "byteMatchedAndroidJavaSources": 24,
+    "reactEntry": "@rnbase-ui/react/dist/native/@exports/context-menu/index.js",
+    "utilsExample": "@rnbase-ui/utils/dist/native/useId.js"
+  },
+  "focusPhaseColumns": [
+    "beforeProjection",
+    "beforeInput",
+    "afterInput",
+    "testID",
+    "viewIdentity",
+    "touchMode",
+    "popupShown"
+  ],
+  "tabEventColumns": ["phase", "type", "tag", "shift"],
+  "genericKeysDisabled": {
+    "passed": 12,
+    "failed": 0,
+    "scenes": {
+      "backward": {
+        "beforeEditorTag": 2,
+        "afterEditorTag": 10,
+        "surfaceTag": 8,
+        "surfaceIdentity": 1523550630,
+        "popupTag": 28,
+        "ordinaryTraversal": {
+          "before": [8, 10, 8, 2, 8],
+          "after": [10, 8, 2]
+        },
+        "focusPhases": {
+          "secondaryDown": [8, 8, -1, null, 0, true, false],
+          "openingCommit": [-1, 28, 28, "context-popup", 675541452, false, true],
+          "beforeTab": [28, 28, 28, "context-popup", 675541452, false, true],
+          "tabDown": [28, 28, 28, "context-popup", 675541452, false, true],
+          "tabUp": [28, 28, 28, "context-popup", 675541452, false, true],
+          "closingCommit": [28, 8, 8, "trigger", 1523550630, false, false],
+          "settled": [8, 8, 8, "trigger", 1523550630, false, false]
+        },
+        "openingPointer": [180, 20],
+        "windowFocusedThroughout": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "tabEvents": [["tabUp", "topKeyDown", 28, true]],
+        "focusChanges": {
+          "secondaryDown": [[8, -1]],
+          "openingCommit": [[-1, 28]],
+          "closingCommit": [
+            [-1, 2],
+            [2, 8]
+          ]
+        }
+      },
+      "forward": {
+        "beforeEditorTag": 38,
+        "afterEditorTag": 46,
+        "surfaceTag": 44,
+        "surfaceIdentity": 1370276821,
+        "popupTag": 64,
+        "ordinaryTraversal": {
+          "before": [44, 46, 44, 38, 44],
+          "after": [46, 44, 38]
+        },
+        "focusPhases": {
+          "secondaryDown": [44, 44, -1, null, 0, true, false],
+          "openingCommit": [-1, 64, 64, "context-popup", 825185468, false, true],
+          "beforeTab": [64, 64, 64, "context-popup", 825185468, false, true],
+          "tabDown": [64, 64, 64, "context-popup", 825185468, false, true],
+          "tabUp": [64, 64, 64, "context-popup", 825185468, false, true],
+          "closingCommit": [64, 44, 44, "trigger", 1370276821, false, false],
+          "settled": [44, 44, 44, "trigger", 1370276821, false, false]
+        },
+        "openingPointer": [180, 20],
+        "windowFocusedThroughout": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "tabEvents": [["tabUp", "topKeyDown", 64, false]],
+        "focusChanges": {
+          "secondaryDown": [[44, -1]],
+          "openingCommit": [[-1, 64]],
+          "closingCommit": [
+            [-1, 38],
+            [38, 44]
+          ]
+        }
+      }
+    },
+    "safeguards": {
+      "caller-focus": {
+        "origins": [[332, 1713577721]],
+        "openingPopupViews": [[352, 1377308167]],
+        "settledFocus": ["after", 334, 803572209],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "close-veto": {
+        "origins": [[188, 41726087]],
+        "openingPopupViews": [[208, 1295480329]],
+        "settledFocus": ["context-popup", 208, 1295480329],
+        "popupVisible": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "disabled-origin": {
+        "origins": [[116, 1202528943]],
+        "openingPopupViews": [[136, 769062276]],
+        "settledFocus": ["before", 110, 885297969],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "editor-origin": {
+        "origins": [[82, 76863319]],
+        "openingPopupViews": [[100, 1976973023]],
+        "settledFocus": ["after", 82, 76863319],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "explicit-focus": {
+        "origins": [[260, 1832284542]],
+        "openingPopupViews": [[280, 539552278]],
+        "settledFocus": ["after", 262, 1799516339],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "finalFocusInteraction": ["keyboard"]
+      },
+      "key-veto": {
+        "origins": [[224, 619904442]],
+        "openingPopupViews": [[244, 107762075]],
+        "settledFocus": ["context-popup", 244, 107762075],
+        "popupVisible": true,
+        "changes": [[true, "trigger-press"]]
+      },
+      "nested-dialog": {
+        "origins": [[368, 891336260]],
+        "openingPopupViews": [[388, 1437213481]],
+        "settledFocus": ["dialog-first", 400, 1231413491],
+        "popupVisible": true,
+        "changes": [[true, "trigger-press"]]
+      },
+      "no-final-focus": {
+        "origins": [[296, 1202400398]],
+        "openingPopupViews": [[316, 634393512]],
+        "settledFocus": ["before", 290, 1107587602],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "removed-origin": {
+        "origins": [[152, 1356816400]],
+        "openingPopupViews": [[172, 1703449127]],
+        "settledFocus": ["before", 146, 1209741507],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "retained-popup": {
+        "origins": [
+          [418, 196433787],
+          [420, 181808463]
+        ],
+        "openingPopupViews": [
+          [436, 1352608500],
+          [436, 1352608500]
+        ],
+        "settledFocus": ["after", 420, 181808463],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"],
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      }
+    }
+  },
+  "genericKeysEnabled": {
+    "passed": 12,
+    "failed": 0,
+    "scenes": {
+      "backward": {
+        "beforeEditorTag": 2,
+        "afterEditorTag": 10,
+        "surfaceTag": 8,
+        "surfaceIdentity": 1156820039,
+        "popupTag": 28,
+        "ordinaryTraversal": {
+          "before": [8, 10, 8, 2, 8],
+          "after": [10, 8, 2]
+        },
+        "focusPhases": {
+          "secondaryDown": [8, 8, -1, null, 0, true, false],
+          "openingCommit": [-1, 28, 28, "context-popup", 1463766276, false, true],
+          "beforeTab": [28, 28, 28, "context-popup", 1463766276, false, true],
+          "tabDown": [28, 28, 28, "context-popup", 1463766276, false, true],
+          "tabUp": [28, 28, 28, "context-popup", 1463766276, false, true],
+          "closingCommit": [28, 8, 8, "trigger", 1156820039, false, false],
+          "settled": [8, 8, 8, "trigger", 1156820039, false, false]
+        },
+        "openingPointer": [180, 20],
+        "windowFocusedThroughout": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "tabEvents": [["tabUp", "topKeyDown", 28, true]],
+        "focusChanges": {
+          "secondaryDown": [[8, -1]],
+          "openingCommit": [[-1, 28]],
+          "closingCommit": [
+            [-1, 2],
+            [2, 8]
+          ]
+        }
+      },
+      "forward": {
+        "beforeEditorTag": 38,
+        "afterEditorTag": 46,
+        "surfaceTag": 44,
+        "surfaceIdentity": 1216554359,
+        "popupTag": 64,
+        "ordinaryTraversal": {
+          "before": [44, 46, 44, 38, 44],
+          "after": [46, 44, 38]
+        },
+        "focusPhases": {
+          "secondaryDown": [44, 44, -1, null, 0, true, false],
+          "openingCommit": [-1, 64, 64, "context-popup", 349651271, false, true],
+          "beforeTab": [64, 64, 64, "context-popup", 349651271, false, true],
+          "tabDown": [64, 64, 64, "context-popup", 349651271, false, true],
+          "tabUp": [64, 64, 64, "context-popup", 349651271, false, true],
+          "closingCommit": [64, 44, 44, "trigger", 1216554359, false, false],
+          "settled": [44, 44, 44, "trigger", 1216554359, false, false]
+        },
+        "openingPointer": [180, 20],
+        "windowFocusedThroughout": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "tabEvents": [["tabUp", "topKeyDown", 64, false]],
+        "focusChanges": {
+          "secondaryDown": [[44, -1]],
+          "openingCommit": [[-1, 64]],
+          "closingCommit": [
+            [-1, 38],
+            [38, 44]
+          ]
+        }
+      }
+    },
+    "safeguards": {
+      "caller-focus": {
+        "origins": [[332, 237052634]],
+        "openingPopupViews": [[352, 46371048]],
+        "settledFocus": ["after", 334, 1092766192],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "close-veto": {
+        "origins": [[188, 702156109]],
+        "openingPopupViews": [[208, 7622475]],
+        "settledFocus": ["context-popup", 208, 7622475],
+        "popupVisible": true,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "disabled-origin": {
+        "origins": [[116, 1298158962]],
+        "openingPopupViews": [[136, 388413131]],
+        "settledFocus": ["before", 110, 1589911681],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "editor-origin": {
+        "origins": [[82, 2137662229]],
+        "openingPopupViews": [[100, 1305466135]],
+        "settledFocus": ["after", 82, 2137662229],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "explicit-focus": {
+        "origins": [[260, 2019083833]],
+        "openingPopupViews": [[280, 1264411046]],
+        "settledFocus": ["after", 262, 1196071017],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ],
+        "finalFocusInteraction": ["keyboard"]
+      },
+      "key-veto": {
+        "origins": [[224, 2122883235]],
+        "openingPopupViews": [[244, 1903400264]],
+        "settledFocus": ["context-popup", 244, 1903400264],
+        "popupVisible": true,
+        "changes": [[true, "trigger-press"]]
+      },
+      "nested-dialog": {
+        "origins": [[368, 698892653]],
+        "openingPopupViews": [[388, 207612077]],
+        "settledFocus": ["dialog-first", 400, 1916272489],
+        "popupVisible": true,
+        "changes": [[true, "trigger-press"]]
+      },
+      "no-final-focus": {
+        "origins": [[296, 833727743]],
+        "openingPopupViews": [[316, 1823333911]],
+        "settledFocus": ["before", 290, 1464459],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "removed-origin": {
+        "origins": [[152, 2088108041]],
+        "openingPopupViews": [[172, 395059756]],
+        "settledFocus": ["before", 146, 139870847],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      },
+      "retained-popup": {
+        "origins": [
+          [418, 89595342],
+          [420, 1887035818]
+        ],
+        "openingPopupViews": [
+          [436, 1841946564],
+          [436, 1841946564]
+        ],
+        "settledFocus": ["after", 420, 1887035818],
+        "popupVisible": false,
+        "changes": [
+          [true, "trigger-press"],
+          [false, "focus-out"],
+          [true, "trigger-press"],
+          [false, "focus-out"]
+        ]
+      }
+    }
+  },
+  "negativeControlsGenericKeysDisabled": {
+    "no-repair": {
+      "archive": "5da679b1991187dc0b5891754a79af67059358ff04629b8e825a06806fda403c",
+      "changedModule": "dist/native/internals/NativeHardwareKeyScope.native.js",
+      "edit": "Set hasNativeContextMenuTab to false.",
+      "passed": 0,
+      "failed": 2,
+      "scenes": {
+        "backward": {
+          "beforeEditorTag": 2,
+          "afterEditorTag": 10,
+          "surfaceTag": 8,
+          "surfaceIdentity": 682279981,
+          "popupTag": 28,
+          "ordinaryTraversal": {
+            "before": [8, 10, 8, 2, 8],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [8, 8, -1, null, 0, true, false],
+            "openingCommit": [-1, -1, -1, null, 0, true, true],
+            "beforeTab": [-1, -1, -1, null, 0, true, true]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [[true, "trigger-press"]],
+          "tabEvents": [],
+          "focusChanges": {
+            "secondaryDown": [[8, -1]]
+          }
+        },
+        "forward": {
+          "beforeEditorTag": 38,
+          "afterEditorTag": 46,
+          "surfaceTag": 44,
+          "surfaceIdentity": 1217264126,
+          "popupTag": 64,
+          "ordinaryTraversal": {
+            "before": [44, 46, 44, 38, 44],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [44, 44, -1, null, 0, true, false],
+            "openingCommit": [-1, -1, -1, null, 0, true, true],
+            "beforeTab": [-1, -1, -1, null, 0, true, true]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [[true, "trigger-press"]],
+          "tabEvents": [],
+          "focusChanges": {
+            "secondaryDown": [[44, -1]]
+          }
+        }
+      }
+    },
+    "no-tab": {
+      "archive": "f794afdc69884f383abe52c89e4e17103292bd0722718ab7f7e0614524967d24",
+      "changedModule": "dist/native/menu/utils/nativeMenuHardware.native.js",
+      "edit": "Set the ContextMenu branch of the popup keyboard registration to false.",
+      "passed": 0,
+      "failed": 2,
+      "scenes": {
+        "backward": {
+          "beforeEditorTag": 2,
+          "afterEditorTag": 10,
+          "surfaceTag": 8,
+          "surfaceIdentity": 1280706454,
+          "popupTag": 28,
+          "ordinaryTraversal": {
+            "before": [8, 10, 8, 2, 8],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [8, 8, -1, null, 0, true, false],
+            "openingCommit": [-1, 28, 28, "context-popup", 59036157, false, true],
+            "beforeTab": [28, 28, 28, "context-popup", 59036157, false, true],
+            "tabDown": [28, 28, 20, null, 1298122371, false, true],
+            "tabUp": [20, 20, 20, null, 1298122371, false, true],
+            "closingCommit": [20, 20, 20, null, 1298122371, false, true],
+            "settled": [20, 20, 20, null, 1298122371, false, true]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [[true, "trigger-press"]],
+          "tabEvents": [],
+          "focusChanges": {
+            "secondaryDown": [[8, -1]],
+            "openingCommit": [[-1, 28]],
+            "tabDown": [[28, 20]]
+          }
+        },
+        "forward": {
+          "beforeEditorTag": 38,
+          "afterEditorTag": 46,
+          "surfaceTag": 44,
+          "surfaceIdentity": 1993549342,
+          "popupTag": 64,
+          "ordinaryTraversal": {
+            "before": [44, 46, 44, 38, 44],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [44, 44, -1, null, 0, true, false],
+            "openingCommit": [-1, 64, 64, "context-popup", 530528198, false, true],
+            "beforeTab": [64, 64, 64, "context-popup", 530528198, false, true],
+            "tabDown": [64, 64, 62, "item", 1676903624, false, true],
+            "tabUp": [62, 62, 62, "item", 1676903624, false, true],
+            "closingCommit": [62, 62, 62, "item", 1676903624, false, true],
+            "settled": [62, 62, 62, "item", 1676903624, false, true]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [[true, "trigger-press"]],
+          "tabEvents": [],
+          "focusChanges": {
+            "secondaryDown": [[44, -1]],
+            "openingCommit": [[-1, 64]],
+            "tabDown": [[64, 62]]
+          }
+        }
+      }
+    },
+    "no-restore": {
+      "archive": "635b5c96bcd7b567e67836e25db8eb7a95fc4044b5acca3af4f25ce197367f60",
+      "changedModule": "dist/native/utils/popups/focus/FloatingFocusManager.native.js",
+      "edit": "Omit the restoreContextMenuFocus command while keeping the marked close event.",
+      "passed": 0,
+      "failed": 2,
+      "scenes": {
+        "backward": {
+          "beforeEditorTag": 2,
+          "afterEditorTag": 10,
+          "surfaceTag": 8,
+          "surfaceIdentity": 1408227915,
+          "popupTag": 28,
+          "ordinaryTraversal": {
+            "before": [8, 10, 8, 2, 8],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [8, 8, -1, null, 0, true, false],
+            "openingCommit": [-1, 28, 28, "context-popup", 879045029, false, true],
+            "beforeTab": [28, 28, 28, "context-popup", 879045029, false, true],
+            "tabDown": [28, 28, 28, "context-popup", 879045029, false, true],
+            "tabUp": [28, 28, 28, "context-popup", 879045029, false, true],
+            "closingCommit": [28, 2, 2, "before", 2071621478, false, false],
+            "settled": [2, 2, 2, "before", 2071621478, false, false]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [
+            [true, "trigger-press"],
+            [false, "focus-out"]
+          ],
+          "tabEvents": [["tabUp", "topKeyDown", 28, true]],
+          "focusChanges": {
+            "secondaryDown": [[8, -1]],
+            "openingCommit": [[-1, 28]],
+            "closingCommit": [[-1, 2]]
+          }
+        },
+        "forward": {
+          "beforeEditorTag": 38,
+          "afterEditorTag": 46,
+          "surfaceTag": 44,
+          "surfaceIdentity": 1234737972,
+          "popupTag": 64,
+          "ordinaryTraversal": {
+            "before": [44, 46, 44, 38, 44],
+            "after": []
+          },
+          "focusPhases": {
+            "secondaryDown": [44, 44, -1, null, 0, true, false],
+            "openingCommit": [-1, 64, 64, "context-popup", 1603802478, false, true],
+            "beforeTab": [64, 64, 64, "context-popup", 1603802478, false, true],
+            "tabDown": [64, 64, 64, "context-popup", 1603802478, false, true],
+            "tabUp": [64, 64, 64, "context-popup", 1603802478, false, true],
+            "closingCommit": [64, 38, 38, "before", 1634700261, false, false],
+            "settled": [38, 38, 38, "before", 1634700261, false, false]
+          },
+          "openingPointer": [180, 20],
+          "windowFocusedThroughout": true,
+          "changes": [
+            [true, "trigger-press"],
+            [false, "focus-out"]
+          ],
+          "tabEvents": [["tabUp", "topKeyDown", 64, false]],
+          "focusChanges": {
+            "secondaryDown": [[44, -1]],
+            "openingCommit": [[-1, 64]],
+            "closingCommit": [[-1, 38]]
+          }
+        }
+      }
+    }
+  },
+  "regressions": {
+    "delayedSecondaryReleaseWindow": {
+      "passed": 5,
+      "failed": 0
+    },
+    "ordinaryMenuForwardTabWindowGenericKeysDisabled": {
+      "passed": 8,
+      "failed": 0
+    },
+    "ordinaryMenuForwardTabWindowGenericKeysEnabled": {
+      "passed": 8,
+      "failed": 0
+    },
+    "nearbyPackedRenderer": {
+      "passed": 131,
+      "failed": 0
+    },
+    "inventoryCases": 10673,
+    "inventoryChangedLines": [286, 315]
+  },
+  "remaining": "Installed Fabric input and event delivery remain unverified."
+}

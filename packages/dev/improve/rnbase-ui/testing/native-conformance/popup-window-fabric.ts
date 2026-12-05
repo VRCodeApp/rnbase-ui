@@ -45,6 +45,7 @@ jest.mock("react-native", () => {
     menuTabAnchor: "Map",
     popoverFocusTag: "number",
     popupViewFocus: "boolean",
+    contextMenuTab: "boolean",
     popoverTabBindings: "Array",
     retainedExitTabAnchor: "number",
     popupTabBindings: "Array",
@@ -145,6 +146,7 @@ const projectedProps = [
   "menuTabAnchor",
   "popoverFocusTag",
   "popupViewFocus",
+  "contextMenuTab",
   "toastViewports",
   "popoverTabBindings",
   "retainedExitTabAnchor",
@@ -173,6 +175,8 @@ const focusCommands = new Set([
   "focusMenuTarget",
   "focusPopoverTarget",
   "focusPopupView",
+  "focusContextMenuPopup",
+  "restoreContextMenuFocus",
   "applyToastShortcut",
 ]);
 

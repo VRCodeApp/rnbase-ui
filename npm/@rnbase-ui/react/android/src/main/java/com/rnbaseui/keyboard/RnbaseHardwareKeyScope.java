@@ -6,6 +6,7 @@ import android.text.TextUtils;
 import android.util.SparseLongArray;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
@@ -81,6 +82,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbasePopoverFocus popoverFocus = new RnbasePopoverFocus(this);
   final RnbaseComboboxKeyboard comboboxKeyboard = new RnbaseComboboxKeyboard();
   final RnbaseNavigationMenuKeyboard navigationMenuKeyboard = new RnbaseNavigationMenuKeyboard();
+  private RnbaseContextMenuFocus contextMenuFocus;
   private int inputTag;
   private boolean menuTrigger;
   boolean popupTrigger;
@@ -357,6 +359,30 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setContextMenuTab(boolean enabled) {
+    if (enabled && contextMenuFocus == null) {
+      contextMenuFocus = new RnbaseContextMenuFocus(this);
+      contextMenuFocus.attach();
+    } else if (!enabled && contextMenuFocus != null) {
+      contextMenuFocus.detach();
+      contextMenuFocus = null;
+    }
+  }
+
+  void focusContextMenuPopup(int popupTag, int targetTag, long eventTime) {
+    if (contextMenuFocus != null) contextMenuFocus.focusPopup(popupTag, targetTag, eventTime);
+  }
+
+  void restoreContextMenuFocus(int popupTag, int targetTag) {
+    if (contextMenuFocus != null) contextMenuFocus.restoreAfterTab(popupTag, targetTag);
+  }
+
+  @Override
+  public boolean dispatchTouchEvent(MotionEvent event) {
+    if (contextMenuFocus != null) contextMenuFocus.onTouch(event);
+    return super.dispatchTouchEvent(event);
+  }
+
   static boolean requestMouseFocus(View target) {
     if (!target.isFocusable()) return false;
     if (!target.isInTouchMode() || target.isFocusableInTouchMode()) {
@@ -433,11 +459,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       NoFocusHoverEscape.attach(this);
     }
     popoverFocus.attach();
+    if (contextMenuFocus != null) contextMenuFocus.attach();
   }
 
   @Override
   protected void onDetachedFromWindow() {
     if (sliderAccessibility != null) sliderAccessibility.update(0);
+    if (contextMenuFocus != null) contextMenuFocus.detach();
     popoverFocus.detach();
     excludedFromTab.remove(this);
     toastKeyboard.detach();
@@ -862,6 +890,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           if (scope.menuKeyboard.isBoundary()) {
             Set<String> keys = scope.menuBindings.get(focused.getId());
             boolean menuItem = !(focused instanceof EditText) && keys != null && keys.contains("Tab");
+            if (scope.menuKeyboard.isContextMenu()) {
+              return scope.menuKeyboard.handleContextMenuTab(event, focused, menuItem, scope::emitContextMenuTab);
+            }
             return scope.menuKeyboard.handleTab(event, focused, menuItem, scope::emitMenuTab);
           }
         }
@@ -1142,6 +1173,18 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     WritableMap data = keyboardPayload(event, focused, "Tab");
     data.putInt("menuTabTarget", destinationTag);
     return emitOnView(this, KEY_EVENT, data);
+  }
+
+  private boolean emitContextMenuTab(KeyEvent event, View focused, int popupTag) {
+    for (ViewParent parent = getParent(); parent instanceof View; parent = parent.getParent()) {
+      if (parent instanceof RnbaseHardwareKeyScope host && host.contextMenuFocus != null) {
+        host.contextMenuFocus.beginTabClose(focused, popupTag);
+        WritableMap data = viewKeyPayload(event, focused, "Tab");
+        data.putInt("rnbaseContextMenuTab", popupTag);
+        return emitOnView(focused, "topKeyDown", data);
+      }
+    }
+    return false;
   }
 
   private boolean emitButtonKey(KeyEvent event, View focused, String key) {

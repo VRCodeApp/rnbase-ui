@@ -7,7 +7,7 @@ export default definePatch({
       createMenusEdits(root, file);
     after(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';",
+      "\nimport { getContextMenuMouseTime, useNativeMenuDefaultInitialFocus } from '../utils/nativeMenuHardware.native';\nimport { hasNativeHardwareMenu, NativePopupTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';\nimport { landInNativeMenuSubmenu, useNativeMenuHoverBoundary } from '../utils/useNativeMenuHoverBoundary.native';\nimport { getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';",
     );
     edits.push(
       importFrom("../../internals/useOpenChangeComplete").replace(
@@ -53,6 +53,8 @@ export default definePatch({
     after(
       requireNode(manager.field("name"), "name"),
       `
+      contextMenuPointerTime={isContextMenu ? getContextMenuMouseTime(store.context.openEvent) : undefined}
+      contextMenuPopupRef={isContextMenu ? store.context.popupRef : undefined}
       retainedEscapeStore={parent.type === undefined && finalFocus === undefined && (virtualFocus || !modal) ? store : undefined}
       retainedEscapeEditor={virtualFocus ? store.context.virtualFocusRef : undefined}
       preserveFocusOnFocusOut={

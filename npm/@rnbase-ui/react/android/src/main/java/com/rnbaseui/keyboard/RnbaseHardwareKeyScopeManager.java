@@ -58,7 +58,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   @ReactProp(name = "menuTabAnchor")
   public void setMenuTabAnchor(ReactViewGroup view, ReadableMap anchor) {
     ((RnbaseHardwareKeyScope) view).menuKeyboard.setAnchor(
-        anchor == null ? 0 : anchor.getInt("tag"), anchor != null && anchor.getBoolean("backwardOnly"));
+        anchor == null ? 0 : anchor.getInt("tag"), anchor != null && anchor.getBoolean("backwardOnly"),
+        anchor != null && anchor.hasKey("contextMenu") && anchor.getBoolean("contextMenu"));
   }
 
   @ReactProp(name = "retainedExitTabAnchor")
@@ -109,6 +110,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
   @ReactProp(name = "popupViewFocus")
   public void setPopupViewFocus(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;
+  }
+
+  @ReactProp(name = "contextMenuTab")
+  public void setContextMenuTab(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setContextMenuTab(enabled);
   }
 
   @ReactProp(name = "controlledPopupTabBindings")
@@ -217,6 +223,10 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));
     } else if ("focusPopupView".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusPopupView(args.getInt(0));
+    } else if ("focusContextMenuPopup".equals(commandId) && args != null && args.size() == 3) {
+      ((RnbaseHardwareKeyScope) view).focusContextMenuPopup(args.getInt(0), args.getInt(1), (long) args.getDouble(2));
+    } else if ("restoreContextMenuFocus".equals(commandId) && args != null && args.size() == 2) {
+      ((RnbaseHardwareKeyScope) view).restoreContextMenuFocus(args.getInt(0), args.getInt(1));
     } else if ("focusMenuTarget".equals(commandId) && args != null && args.size() == 1) {
       ((RnbaseHardwareKeyScope) view).focusMenuTarget(args.getInt(0));
     } else if ("focusMenuTabTarget".equals(commandId) && args != null && args.size() == 2) {
