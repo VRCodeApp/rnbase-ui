@@ -3514,7 +3514,7 @@ behaviorResiduals.push(
   ...[
     [
       "keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
-      "The renderer delivers Tab and moves focus to the next native host. Physical Tab traversal and key delivery remain unverified.",
+      "The packed public Autocomplete and a mounted Android API 35 Activity confirm mouse focus, stock editor entry, Enter selecting alpha, clearing and retyping, and Tab closing the reopened list while focusing the next stock host with both Android key settings. Installed Fabric transport, a physical keyboard and IME, and iOS remain unverified.",
     ],
     [
       "opens the list with the arrow keys but does not commit on item press when readOnly",

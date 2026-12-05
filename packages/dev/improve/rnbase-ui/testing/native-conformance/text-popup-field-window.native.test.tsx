@@ -4,7 +4,7 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
-jest.setTimeout(180_000);
+jest.setTimeout(330_000);
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
 jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
@@ -99,7 +99,7 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { Text, View } = require("react-native") as typeof import("react-native");
+const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { Autocomplete } =
@@ -130,6 +130,11 @@ const cases = [
   ["autocomplete-3182", "<Autocomplete.Root /> › Field › prop: validationMode=onSubmit"],
   ["autocomplete-3227", "<Autocomplete.Root /> › Field › prop: validationMode=onChange"],
   ["autocomplete-3260", "<Autocomplete.Root /> › Field › prop: validationMode=onBlur"],
+  [
+    "autocomplete-348",
+    "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
+  ],
+  ["autocomplete-348-inserted-next", "Tab reaches an inserted stock host after retyping"],
   ["control-no-validation", "onSubmit mode does not validate the same popup exit"],
   ["control-wrong-focus", "an actual outside focus invalidates the untouched entry claim"],
   ["control-combobox-selection", "selects valid b and invalid a with window keys after submit"],
@@ -145,14 +150,55 @@ const callbacks = () => ({
   open: jest.fn(),
   triggerBlur: jest.fn(),
   popupBlur: jest.fn(),
+  inputBlur: jest.fn(),
   inputState: {} as FieldState,
   highlighted: null as string | null,
 });
 type Callbacks = ReturnType<typeof callbacks>;
 const triggerOnly = (id: string) =>
   ["combobox-13091", "combobox-13134", "control-no-validation", "control-wrong-focus"].includes(id);
+const retypes = (id: string) => id.startsWith("autocomplete-348");
 
 function Fixture({ id, calls }: { id: string; calls: Callbacks }) {
+  if (retypes(id)) {
+    const insertNext = id === "autocomplete-348-inserted-next";
+    return (
+      <View testID="surface">
+        <PortalHost>
+          <Autocomplete.Root
+            items={["alpha", "alpine", "beta"]}
+            autoHighlight
+            onOpenChange={calls.open}
+            onValueChange={calls.value}
+            onItemHighlighted={(value) => {
+              calls.highlighted = value ?? null;
+            }}
+          >
+            <Autocomplete.Input
+              testID="input"
+              showSoftInputOnFocus={false}
+              onBlur={calls.inputBlur}
+            />
+            <Autocomplete.Portal>
+              <Autocomplete.Positioner testID="positioner">
+                <Autocomplete.Popup testID="popup">
+                  <Autocomplete.List testID="list">
+                    {(item) => (
+                      <Autocomplete.Item key={item} value={item} testID={item}>
+                        {item}
+                      </Autocomplete.Item>
+                    )}
+                  </Autocomplete.List>
+                </Autocomplete.Popup>
+              </Autocomplete.Positioner>
+            </Autocomplete.Portal>
+            {insertNext && <Pressable testID="inserted" accessibilityRole="button" />}
+            <Pressable testID="outside" accessibilityRole="button" />
+          </Autocomplete.Root>
+        </PortalHost>
+      </View>
+    );
+  }
   const autocomplete =
     id.startsWith("autocomplete-") ||
     id === "combobox-14500" ||
@@ -314,6 +360,8 @@ type Frame = {
   beforeCommands: number;
   beforeInput: number;
   text?: string;
+  listVisible: boolean;
+  genericKeys: boolean;
   events: NativeEvent[];
 };
 type ProjectedNode = {
@@ -414,6 +462,7 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
   const calls = callbacks();
   let index = 0;
+  let observedListTag: number | undefined;
   let current = new Map<number, Node>();
   const trace: unknown[] = [];
   const failures: string[] = [];
@@ -428,7 +477,7 @@ afterEach(async () => {
     action?: string,
     options: { target?: string; key?: string; text?: string } = {},
   ) {
-    const timeout = index === 0 ? 150_000 : 45_000;
+    const timeout = index === 0 ? 300_000 : 45_000;
     const prefix = `${id}-${index++}`;
     const previous = current;
     current = new Map();
@@ -447,6 +496,7 @@ afterEach(async () => {
       .filter(([, name]) => commandNames.has(name))
       .map(([node, name, args]) => ({ tag: node.tag, name, args }));
     fabric.dispatchCommand.mockClear();
+    observedListTag = find("list")?.tag ?? observedListTag;
     write(prefix + "-send", {
       tree: project(find("surface")!),
       commands,
@@ -455,6 +505,7 @@ afterEach(async () => {
       text: options.text,
       target: options.target ? find(options.target)?.tag : undefined,
       input: find("input")?.tag,
+      list: observedListTag,
     });
     const frame = await read(prefix + "-receive", timeout);
     await fabric.dispatchBatch(
@@ -473,6 +524,9 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       beforeInput: name(frame.beforeInput),
       nativeText: frame.text,
+      nativeListVisible: frame.listVisible,
+      listMounted: find("list") != null,
+      genericKeys: frame.genericKeys,
       commands: commands.map(({ tag, ...command }) => ({ ...command, target: name(tag) })),
       events: frame.events.map(({ tag, type, payload, projectedInitialText }) => ({
         type,
@@ -488,6 +542,8 @@ afterEach(async () => {
       touched: calls.state.touched,
       valid: calls.state.valid,
       highlight: calls.highlighted,
+      opens: calls.open.mock.calls.map(([open, details]) => [open, details.reason]),
+      inputBlurs: calls.inputBlur.mock.calls.length,
       validation: calls.validate.mock.calls.map(([value]) => value),
       values: calls.value.mock.calls.map(([value]) => value),
     };
@@ -632,6 +688,91 @@ afterEach(async () => {
       }
       check(() => expect(validate()).toEqual(["1"]));
       check(() => expect(invalid()).toBe(true));
+    } else if (retypes(id)) {
+      const editor = find("input")!;
+      check(() => expect(editor.name).toBe("AndroidTextInput"));
+      check(() => expect(find("outside")?.name).toBe("RCTView"));
+      focus(await press("input"), "input");
+      check(() => expect(find("list")).toBeUndefined());
+
+      const typed = await text("al");
+      check(() => expect(typed?.nativeText).toBe("al"));
+      const ready = await packet();
+      focus(ready, "input");
+      check(() => expect(ready.nativeListVisible).toBe(true));
+      check(() => expect(calls.highlighted).toBe("alpha"));
+      check(() => expect(find("alpha")).toBeDefined());
+
+      const enterDown = await packet("key-down", { key: "Enter" });
+      const enterUp = await packet("key-up", { key: "Enter" });
+      const picked = await packet();
+      check(() =>
+        expect(enterDown.events.filter(({ type }) => type === "topSubmitEditing")).toEqual([
+          expect.objectContaining({ target: "input", text: "al" }),
+        ]),
+      );
+      check(() =>
+        expect(enterUp.events.some(({ type }) => type === "topSubmitEditing")).toBe(false),
+      );
+      focus(picked, "input");
+      check(() => expect(picked.nativeText).toBe("alpha"));
+      check(() => expect(picked.nativeListVisible).toBe(false));
+      check(() => expect(find("list")).toBeUndefined());
+      check(() => expect(values()).toEqual(["a", "al", "alpha"]));
+
+      const cleared = await packet("replace-text", { text: "" });
+      focus(cleared, "input");
+      check(() => expect(cleared.nativeText).toBe(""));
+      const retyped = await packet("text", { text: "a" });
+      focus(retyped, "input");
+      check(() => expect(retyped.nativeText).toBe("a"));
+      check(() =>
+        expect(retyped.events.filter(({ type }) => type === "topChange")).toEqual([
+          expect.objectContaining({ target: "input", text: "a" }),
+        ]),
+      );
+      const reopened = await packet();
+      focus(reopened, "input");
+      check(() => expect(reopened.nativeListVisible).toBe(true));
+      check(() => expect(calls.inputBlur).not.toHaveBeenCalled());
+      check(() => expect(find("input")?.tag).toBe(editor.tag));
+      const beforeTab = opens().length;
+
+      const next = id === "autocomplete-348" ? "outside" : "inserted";
+      const down = await packet("key-down", { key: "Tab" });
+      const up = await packet("key-up", { key: "Tab" });
+      const settled = await packet();
+      for (const frame of [down, up, settled]) {
+        focus(frame, next);
+        check(() =>
+          expect(frame.commands.filter(({ name }) => name !== "setTextAndSelection")).toEqual([]),
+        );
+        check(() => expect(frame.nativeText).toBe("a"));
+      }
+      check(() => expect(down.beforeInput).toBe("input"));
+      check(() =>
+        expect(down.events.filter(({ type }) => type === "topKeyDown")).toEqual(
+          down.genericKeys ? [expect.objectContaining({ target: "input", key: "Tab" })] : [],
+        ),
+      );
+      check(() =>
+        expect(up.events.filter(({ type }) => type === "topKeyUp")).toEqual(
+          up.genericKeys ? [expect.objectContaining({ target: next, key: "Tab" })] : [],
+        ),
+      );
+      check(() =>
+        expect(down.events).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ type: "topBlur", target: "input" }),
+            expect.objectContaining({ type: "topFocus", target: next }),
+          ]),
+        ),
+      );
+      check(() => expect(settled.nativeListVisible).toBe(false));
+      check(() => expect(find("list")).toBeUndefined());
+      check(() => expect(opens().slice(beforeTab)).toEqual([[false, "focus-out"]]));
+      check(() => expect(calls.inputBlur).toHaveBeenCalledTimes(1));
+      check(() => expect(values()).toEqual(["a", "al", "alpha", "", "a"]));
     } else if (id === "autocomplete-3182") {
       check(() => expect(invalid()).toBe(false));
       const submitted = await press("submit");

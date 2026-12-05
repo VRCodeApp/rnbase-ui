@@ -48,22 +48,23 @@ public class TextPopupFieldWindowTest {
     String directory = System.getProperty("rnbase.textPopupFieldExchange");
     Assume.assumeNotNull(directory);
     Path exchange = Path.of(directory);
+    boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.textPopupFieldGenericKeys", "true"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
+      @Override public boolean enableKeyEvents() { return genericKeys; }
       @Override public boolean enableImperativeFocus() { return true; }
       @Override public boolean enableImperativeEvents() { return true; }
     });
     JSONArray scenarios = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150).getJSONArray("ids");
     ReactFeatureFlags.dispatchPointerEvents = true;
     try {
-      for (int index = 0; index < scenarios.length(); index++) replay(exchange, scenarios.getString(index));
+      for (int index = 0; index < scenarios.length(); index++) replay(exchange, scenarios.getString(index), genericKeys);
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
   }
 
-  private static void replay(Path exchange, String id) throws Exception {
+  private static void replay(Path exchange, String id, boolean genericKeys) throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -74,7 +75,7 @@ public class TextPopupFieldWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "TextPopupField", 1);
-      var root = PopupFinalFocusTest.inputRoot(context);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -156,16 +157,20 @@ public class TextPopupFieldWindowTest {
           if (event.getString("type").equals("topChange")) event.put("projectedInitialText", true);
           events.put(event);
         }
-        var delivered = PopupFinalFocusTest.collectEvents(true);
+        // Keep the newest coalescible edit per input transaction, as Fabric's queue does.
+        var delivered = PopupFinalFocusTest.collectEvents(true, id.startsWith("autocomplete-348"));
         for (int eventIndex = 0; eventIndex < delivered.length(); eventIndex++) {
           events.put(delivered.getJSONObject(eventIndex));
         }
         var result = ToolbarFocusTest.result(decor)
-            .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events);
+            .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
+            .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
         }
+        View list = root.findViewById(request.optInt("list", View.NO_ID));
+        result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
     }

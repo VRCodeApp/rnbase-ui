@@ -198,6 +198,7 @@ test {
     }
     if (providers.gradleProperty('textPopupFieldExchange').isPresent()) {
         systemProperty 'rnbase.textPopupFieldExchange', file(providers.gradleProperty('textPopupFieldExchange').get()).absolutePath
+        systemProperty 'rnbase.textPopupFieldGenericKeys', providers.gradleProperty('textPopupFieldGenericKeys').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('invalidSubmitExchange').isPresent()) {
