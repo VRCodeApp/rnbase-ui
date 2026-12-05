@@ -32,7 +32,11 @@ type KeyProps = { onKeyDown?: (event: unknown) => void };
 type TriggerProps = KeyProps & { onClick?: (event: unknown) => void };
 
 export const { useFloatingRootStore } = jest.requireActual<{
-  useFloatingRootStore(options: { open: boolean; onOpenChange?: OnChange }): FloatingStore;
+  useFloatingRootStore(options: {
+    open: boolean;
+    onOpenChange?: OnChange;
+    nodeId?: string;
+  }): FloatingStore;
 }>(
   "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/floating-root/useFloatingRootStore.js",
 );
@@ -70,3 +74,9 @@ export const { getNativeDismissalStore, dismissNativeOutside, NativeOverlayConte
   }>(
     "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/portal/NativeOverlayLayer.native.js",
   );
+
+export const { PopupTree, PopupTreeNode, usePopupNodeId } = jest.requireActual<{
+  PopupTree: React.ComponentType<{ children: React.ReactNode }>;
+  PopupTreeNode: React.ComponentType<{ id: string; children: React.ReactNode }>;
+  usePopupNodeId(): string;
+}>("../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/tree/PopupTree.js");

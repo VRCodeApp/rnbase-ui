@@ -16,12 +16,21 @@ const referenceWindowCases = [
   [668, "does not dismiss when clicking portaled children"],
   [704, "outsidePress function guard"],
 ];
-const referenceWindowScenes = new Map(
-  referenceWindowCases.map(([line, title]) => [
+const outsideBubbleCases = [
+  [803, "when true"],
+  [821, "when false"],
+  [844, "mixed"],
+];
+const referenceWindowScenes = new Map([
+  ...referenceWindowCases.map(([line, title]) => [
     "useDismiss › " + (line < 649 ? "default options" : "options set to false") + " › " + title,
     line,
   ]),
-);
+  ...outsideBubbleCases.map(([line, title]) => [
+    "useDismiss › prop: bubbles › prop: bubbles.outsidePress › " + title,
+    line,
+  ]),
+]);
 function mapReferenceWindowCase([title, remaining]) {
   const line = referenceWindowScenes.get(title);
   return line && !remaining
@@ -221,18 +230,9 @@ const dismissCases = new Map(
     ["prop: bubbles › normalizeProp › {}"],
     ["prop: bubbles › normalizeProp › { escapeKey: false }"],
     ["prop: bubbles › normalizeProp › { outsidePress: false }"],
-    [
-      bubblePrefix + "outsidePress › when true",
-      "The native registry closes the child and parent in order on one delivered outside press using the original default options. Browser pointer-down dispatch through the document remains separate.",
-    ],
-    [
-      bubblePrefix + "outsidePress › when false",
-      "The native registry closes only the top layer per delivered outside press. The original uses browser pointer-down and document capture.",
-    ],
-    [
-      bubblePrefix + "outsidePress › mixed",
-      "The native registry stops at the non-bubbling child, then closes the parent on the next outside press. The original uses browser pointer-down and document capture.",
-    ],
+    [bubblePrefix + "outsidePress › when true"],
+    [bubblePrefix + "outsidePress › when false"],
+    [bubblePrefix + "outsidePress › mixed"],
     [
       bubblePrefix + "escapeKey › when true",
       "Delivered native Escape closes the child and its parent with the original boolean options. Browser key dispatch and physical key delivery remain unverified.",
@@ -508,6 +508,11 @@ const nativeContracts = {
     [referenceWindowFile]: Object.fromEntries(
       [
         ...referenceWindowCases,
+        ...outsideBubbleCases,
+        ["outside-other-tree", "keeps dismissal inside an independent nested popup tree"],
+        ["outside-finger", "defers a nested finger press until release"],
+        ["outside-intentional", "waits for intentional mouse activation"],
+        ["outside-veto", "offers one outside request when the child vetoes dismissal"],
         ["unmanaged-parent", "preserves nested inline popups without a focus manager"],
         ["hosted-parent", "presses an inline child inside a portaled parent"],
         ["outside-host", "ignores mouse contact in a sibling PortalHost"],

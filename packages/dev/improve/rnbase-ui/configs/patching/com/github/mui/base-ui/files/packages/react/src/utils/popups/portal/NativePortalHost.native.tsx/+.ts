@@ -19,6 +19,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../../internals/nativeMouseModifiers.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
@@ -785,6 +786,15 @@ export const PortalHost = React.forwardRef(function PortalHost(
       return;
     }
     const insideStore = pressOwner(event);
+    // Stock Android can send a primary mouse down through the touch responder.
+    // Honor its configured mouse phase once, even when the caller vetoes dismissal.
+    if (Platform.OS === "android" && layer.outsideMousePhase?.() === "pointerdown" &&
+        getNativePrimaryPressRoute(getNativeMouseModifiers(), event) === "responder") {
+      if (!isAnchorTarget(layer, event.target, { clientX: x, clientY: y })) {
+        dismissNativeOutside(store, event.nativeEvent as unknown as MouseEvent, undefined, insideStore);
+      }
+      return;
+    }
     const gesture = {
       x,
       y,

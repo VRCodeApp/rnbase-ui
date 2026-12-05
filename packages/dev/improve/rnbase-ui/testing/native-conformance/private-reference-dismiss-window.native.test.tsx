@@ -78,12 +78,25 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { FloatingPortal } = require("#private-floating-portal");
-const { useFloatingRootStore, useDismiss, FloatingFocusManager } =
-  require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
+const {
+  useFloatingRootStore,
+  useDismiss,
+  FloatingFocusManager,
+  PopupTree,
+  PopupTreeNode,
+  usePopupNodeId,
+} = require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
 const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
 const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
 const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
 const scenarios = [
+  ["803", "when true"],
+  ["821", "when false"],
+  ["844", "mixed"],
+  ["outside-other-tree", "keeps dismissal inside an independent nested popup tree"],
+  ["outside-finger", "defers a nested finger press until release"],
+  ["outside-intentional", "waits for intentional mouse activation"],
+  ["outside-veto", "offers one outside request when the child vetoes dismissal"],
   ["540", "outsidePress not ignored for nested floating elements"],
   ["unmanaged-parent", "preserves nested inline popups without a focus manager"],
   ["hosted-parent", "presses an inline child inside a portaled parent"],
@@ -129,21 +142,35 @@ type NestProps = {
   inner?: boolean;
   modal: boolean | null;
   portal?: boolean;
+  nodeId?: string;
+  treeOptions?: import("#popup-focus-dismiss-fixture").DismissOptions;
+  veto?: boolean;
   onClose: (name: string, reason: string) => void;
   children?: React.ReactNode;
 };
 
-function NestedPopup({ inner = false, modal, portal, onClose, children }: NestProps) {
+function NestedPopup({
+  inner = false,
+  modal,
+  portal,
+  nodeId,
+  treeOptions,
+  veto,
+  onClose,
+  children,
+}: NestProps) {
   const name = inner ? "child" : "popup";
   const [open, setOpen] = React.useState(true);
   const store = useFloatingRootStore({
     open,
+    ...(nodeId !== undefined && { nodeId }),
     onOpenChange(next, details) {
       if (!next) onClose(name, details.reason);
-      setOpen(next);
+      if (veto) details.cancel();
+      else setOpen(next);
     },
   });
-  const dismiss = useDismiss(store);
+  const dismiss = useDismiss(store, treeOptions);
   const anchor = React.useCallback(
     (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
     [store],
@@ -174,7 +201,7 @@ function NestedPopup({ inner = false, modal, portal, onClose, children }: NestPr
         {body}
       </FloatingFocusManager>
     );
-  return (
+  const popup = (
     <>
       <Button
         {...dismiss.reference}
@@ -185,6 +212,12 @@ function NestedPopup({ inner = false, modal, portal, onClose, children }: NestPr
       {open && (portal ? <FloatingPortal store={store}>{managed}</FloatingPortal> : managed)}
     </>
   );
+  return nodeId === undefined ? popup : <PopupTreeNode id={nodeId}>{popup}</PopupTreeNode>;
+}
+
+function TreePopup(props: NestProps) {
+  const nodeId = usePopupNodeId();
+  return <NestedPopup {...props} nodeId={nodeId} />;
 }
 
 function write(name: string, data: unknown) {
@@ -501,6 +534,107 @@ describe("useDismiss reference and portal in an Android Window", () => {
       }
 
       try {
+        if (
+          [
+            "803",
+            "821",
+            "844",
+            "outside-other-tree",
+            "outside-finger",
+            "outside-intentional",
+            "outside-veto",
+          ].includes(id)
+        ) {
+          const stopsBubbling = id === "821" || id === "844";
+          const separateTree = id === "outside-other-tree";
+          const single = stopsBubbling || separateTree;
+          const vetoed = id === "outside-veto";
+          const intentional = id === "outside-intentional";
+          const device = id === "outside-finger" ? "touch" : "primary";
+          const calls: string[] = [];
+          const onClose = (name: string, reason: string) => {
+            expect(reason).toBe("outside-press");
+            calls.push(name);
+            trace.push({ name, reason });
+          };
+          const childPopup = (
+            <TreePopup
+              inner
+              modal
+              treeOptions={
+                stopsBubbling
+                  ? { bubbles: { outsidePress: false } }
+                  : intentional
+                    ? { outsidePressEvent: "intentional" }
+                    : {}
+              }
+              veto={vetoed}
+              onClose={onClose}
+            >
+              <Button data-testid="inside" style={{ width: 40, height: 28 }} />
+            </TreePopup>
+          );
+          await React.act(async () =>
+            fabric.renderer.render(
+              <View testID="surface">
+                <PortalHost>
+                  <PopupTree>
+                    <TreePopup
+                      modal
+                      treeOptions={stopsBubbling ? { bubbles: { outsidePress: id === "844" } } : {}}
+                      onClose={onClose}
+                    >
+                      {separateTree ? <PopupTree>{childPopup}</PopupTree> : childPopup}
+                    </TreePopup>
+                  </PopupTree>
+                </PortalHost>
+              </View>,
+              surface,
+              null,
+              true,
+            ),
+          );
+          popupTag = tag("popup");
+          const child = tag("child");
+          const initial = await request({ name: "settle" });
+          expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+          expect(initial.bounds[child!]).toBeDefined();
+          const point: Point = [360, 480];
+          async function press(expectedRequests: string[]) {
+            const before = [...calls];
+            const beforeChild = tag("child");
+            const down = await request({ name: "down", device, point, elapsed: 0 });
+            expect(down.hit).toBeGreaterThan(0);
+            expect(down.hitPath).not.toContain(popupTag);
+            expect(down.hitPath).not.toContain(child);
+            expect(down.input).toMatchObject({ action: 0, buttons: device === "touch" ? 0 : 1 });
+            if (intentional || device === "touch" || (!pointerEvents && !pressBridge)) {
+              expect(calls).toEqual(before);
+              expect(tag("child")).toBe(beforeChild);
+            } else {
+              expect(calls).toEqual(expectedRequests);
+              expect(tag("child")).toBe(vetoed ? child : undefined);
+              expect(tag("popup")).toBe(
+                vetoed || (single && expectedRequests.length === 1) ? popupTag : undefined,
+              );
+            }
+            const up = await request({ name: "up", device, point, elapsed: 40 });
+            expect(up.hit).toBe(down.hit);
+            expect(up.input).toMatchObject({ action: 1, downTime: down.input!.downTime });
+            expect(calls).toEqual(expectedRequests);
+          }
+          await press(single || vetoed ? ["child"] : ["child", "popup"]);
+          if (single) await press(["child", "popup"]);
+          const settled = await request({ name: "settle" });
+          if (vetoed) {
+            expect(settled.observed).toEqual(initial.observed);
+            expect(settled.bounds[child!]).toEqual(initial.bounds[child!]);
+          } else {
+            expect(settled.observed).toBeNull();
+            expect(settled.bounds[child!]).toBeUndefined();
+          }
+          return;
+        }
         if (id === "540" || id === "hosted-parent" || id === "unmanaged-parent") {
           const arrangements: [boolean | null, boolean | null][] =
             id === "540"

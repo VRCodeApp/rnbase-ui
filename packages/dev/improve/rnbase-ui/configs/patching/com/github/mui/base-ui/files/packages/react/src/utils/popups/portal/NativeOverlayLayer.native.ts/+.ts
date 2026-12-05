@@ -47,16 +47,35 @@ const hardwareEscapeHandlers = new WeakMap<PopupInteractionStore, React.Keyboard
 const outsideTouches = new WeakSet<MouseEvent | TouchEvent>();
 let subscription: ReturnType<typeof BackHandler.addEventListener> | undefined;
 
+// A private PopupTree supplies node IDs rather than a native portal context.
+// Resolve the current parent after the layout effects have registered both layers.
+function parentStore(layer: Layer | undefined): PopupInteractionStore | undefined {
+  if (!layer || layer.parent) return layer?.parent;
+  const id = layer.store.select("popupParentNodeId");
+  const tree = layer.store.select("popupTree");
+  if (id && tree) {
+    for (const { store } of layers.values()) {
+      if (store.select("popupNodeId") === id && store.select("popupTree") === tree) return store;
+    }
+  }
+  return undefined;
+}
+
+function parentLayer(layer: Layer) {
+  const store = parentStore(layer);
+  return store ? layers.get(store) : undefined;
+}
+
 function getTopLayer() {
   const openLayers = Array.from(layers.values()).filter(({ store }) => store.select("open"));
-  const parents = new Set(openLayers.map((layer) => layer.parent));
+  const parents = new Set(openLayers.map(parentStore));
   const leaves = openLayers.filter((layer) => !parents.has(layer.store));
   if (leaves.length < 2) return leaves[0];
   // Inline popups can nest without a portal or popup tree. A parent's layout
   // effect can register after its child even though the child is on top.
-  for (const { store, parent } of openLayers) {
-    if (!parent) {
-      const enclosing = getNativePositionerStore(store.select("positionerElement")?.parentElement);
+  for (const layer of openLayers) {
+    if (!parentStore(layer)) {
+      const enclosing = getNativePositionerStore(layer.store.select("positionerElement")?.parentElement);
       if (enclosing) parents.add(enclosing);
     }
   }
@@ -169,7 +188,7 @@ export function getNativeDismissalLayer(isHosted?: (store: PopupInteractionStore
   for (
     let layer = top;
     layer;
-    layer = layer.inheritPortalHost && layer.parent ? layers.get(layer.parent) : undefined
+    layer = layer.inheritPortalHost ? parentLayer(layer) : undefined
   ) {
     if (isHosted(layer.store)) {
       return top;
@@ -186,7 +205,7 @@ export function nativeOverlayOwnsStore(
   owner: PopupInteractionStore,
   store: PopupInteractionStore | undefined,
 ) {
-  for (let layer = store; layer; layer = layers.get(layer)?.parent) {
+  for (let layer = store; layer; layer = parentStore(layers.get(layer))) {
     if (layer === owner) return true;
   }
   return false;
@@ -196,8 +215,9 @@ export function nativeOverlayDescendantContains(
   owner: PopupInteractionStore,
   contains: (element: unknown) => boolean,
 ) {
-  for (const { parent, store } of layers.values()) {
-    if (store.select("open") && nativeOverlayOwnsStore(owner, parent) &&
+  for (const layer of layers.values()) {
+    const { store } = layer;
+    if (store.select("open") && nativeOverlayOwnsStore(owner, parentStore(layer)) &&
         (contains(store.select("positionerElement")) || contains(store.select("anchorElement")))) {
       return true;
     }
@@ -261,7 +281,7 @@ function dismissEscapeLayer(layer: Layer | undefined, event?: KeyboardEvent) {
     if (result !== "bubble") {
       return { accepted, stop: true };
     }
-    layer = layer.parent ? layers.get(layer.parent) : undefined;
+    layer = parentLayer(layer);
   }
   return { accepted, stop: false };
 }
@@ -320,9 +340,9 @@ export function dismissNativeOutside(
   }
   const owner = backdrop?.owner;
   if (owner && owner !== store) {
-    let ancestor = layer.parent;
+    let ancestor = parentStore(layer);
     while (ancestor && ancestor !== owner) {
-      ancestor = layers.get(ancestor)?.parent;
+      ancestor = parentStore(layers.get(ancestor));
     }
     if (ancestor !== owner) {
       return;
@@ -333,7 +353,7 @@ export function dismissNativeOutside(
     const appliedToBackdrop = Boolean(backdrop && (!owner || owner === layer.store));
     const modalBoundary = appliedToBackdrop || (enclosingSurface && layer.store === store);
     if (!layer.outside(event, modalBoundary) || layer.store === owner) break;
-    layer = layer.parent ? layers.get(layer.parent) : undefined;
+    layer = parentLayer(layer);
   }
 }
 
