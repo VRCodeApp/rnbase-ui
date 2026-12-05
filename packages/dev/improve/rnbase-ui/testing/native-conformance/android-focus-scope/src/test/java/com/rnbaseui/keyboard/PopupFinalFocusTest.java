@@ -843,6 +843,12 @@ public class PopupFinalFocusTest {
     dispatch(window, pointerEvent(centerInWindow(target), action, downTime, toolType, 0));
   }
 
+  static MotionEvent pointer(Object window, PointF point, int action, long downTime, int toolType) {
+    MotionEvent event = pointerEvent(point, action, downTime, toolType, 0);
+    dispatch(window, event);
+    return event;
+  }
+
   private static MotionEvent pointerEvent(PointF point, int action, long downTime, int toolType,
       int pointerId) {
     var pointer = new MotionEvent.PointerProperties();

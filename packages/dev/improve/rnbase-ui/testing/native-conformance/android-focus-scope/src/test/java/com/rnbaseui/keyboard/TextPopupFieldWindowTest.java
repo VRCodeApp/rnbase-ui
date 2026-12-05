@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.content.res.Resources;
+import android.graphics.PointF;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -35,7 +36,9 @@ import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -93,7 +96,8 @@ public class TextPopupFieldWindowTest {
     var manifest = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150);
     JSONArray scenarios = manifest.getJSONArray("ids");
     var keyProfiles = manifest.optJSONObject("genericKeys");
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    boolean pointerEvents = manifest.optBoolean("pointerEvents", true);
+    ReactFeatureFlags.dispatchPointerEvents = pointerEvents;
     try {
       for (int index = 0; index < scenarios.length(); index++) {
         String id = scenarios.getString(index);
@@ -104,14 +108,14 @@ public class TextPopupFieldWindowTest {
           @Override public boolean enableImperativeFocus() { return true; }
           @Override public boolean enableImperativeEvents() { return true; }
         });
-        replay(exchange, id, genericKeys);
+        replay(exchange, id, genericKeys, pointerEvents);
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
   }
 
-  private static void replay(Path exchange, String id, boolean genericKeys) throws Exception {
+  private static void replay(Path exchange, String id, boolean genericKeys, boolean pointerEvents) throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -124,7 +128,7 @@ public class TextPopupFieldWindowTest {
         @Override public UIManager getFabricUIManager() { return null; }
       };
       var context = new ThemedReactContext(react, activity, "TextPopupField", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys, pointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -136,6 +140,7 @@ public class TextPopupFieldWindowTest {
       var typeaheadKeys = new TypeaheadKeys();
       View mouseTarget = null;
       long mouseDown = 0;
+      long tapDown = 0;
       ReactEditText composingEditor = null;
       InputConnection composition = null;
       for (int index = 0; ; index++) {
@@ -150,7 +155,14 @@ public class TextPopupFieldWindowTest {
             view.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
           }
         }
-        layout(root, 0, projection);
+        var absoluteDismissControls = new HashSet<Integer>();
+        var projectedDismissControls = request.optJSONArray("absoluteDismissControls");
+        if (projectedDismissControls != null) {
+          for (int i = 0; i < projectedDismissControls.length(); i++) {
+            absoluteDismissControls.add(projectedDismissControls.getInt(i));
+          }
+        }
+        layout(root, 0, projection, absoluteDismissControls);
         shadowOf(Looper.getMainLooper()).idle();
         var mountEvents = PopupFinalFocusTest.collectEvents(true);
         int beforeCommands = tag(decor.findFocus());
@@ -159,6 +171,7 @@ public class TextPopupFieldWindowTest {
         View target = root.findViewById(request.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
         KeyEvent inputKey = null;
+        JSONObject tapInput = null;
         switch (action) {
           case "focus" -> {
             assertNotNull(packet + " focus target", target);
@@ -195,6 +208,21 @@ public class TextPopupFieldWindowTest {
             hit = hit(root, mouseTarget);
             PopupFinalFocusTest.pointer(window, mouseTarget, phase, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
             if (phase != MotionEvent.ACTION_MOVE) mouseTarget = null;
+          }
+          case "tap-down", "tap-up" -> {
+            boolean down = action.equals("tap-down");
+            assertTrue(packet + " matched tap phase", down == (tapDown == 0));
+            if (down) tapDown = SystemClock.uptimeMillis();
+            var coordinates = request.getJSONArray("point");
+            var point = new PointF((float) coordinates.getDouble(0), (float) coordinates.getDouble(1));
+            hit = hit(root, point.x, point.y);
+            int tool = request.optBoolean("mouse") ? MotionEvent.TOOL_TYPE_MOUSE : MotionEvent.TOOL_TYPE_FINGER;
+            var event = PopupFinalFocusTest.pointer(window, point,
+                down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, tapDown, tool);
+            tapInput = new JSONObject().put("point", new JSONArray().put(event.getX()).put(event.getY()))
+                .put("source", event.getSource()).put("tool", event.getToolType(0))
+                .put("action", event.getActionMasked()).put("downTime", event.getDownTime());
+            if (!down) tapDown = 0;
           }
           case "key-down" -> {
             long time = SystemClock.uptimeMillis();
@@ -285,6 +313,7 @@ public class TextPopupFieldWindowTest {
               .put("capsLock", inputKey.isCapsLockOn()).put("shift", inputKey.isShiftPressed())
               .put("ctrl", inputKey.isCtrlPressed()).put("unicode", inputKey.getUnicodeChar()));
         }
+        if (tapInput != null) result.put("tapInput", tapInput);
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
           result.put("text", input.getText().toString());
@@ -298,7 +327,8 @@ public class TextPopupFieldWindowTest {
             result.put("lineCount", input.getLayout() == null ? 0 : input.getLayout().getLineCount());
           }
         }
-        if (request.has("inspect")) result.put("nodes", inspectNodes(root, request.getJSONArray("inspect")));
+        if (request.has("inspect")) result.put("nodes", inspectNodes(root, request.getJSONArray("inspect"),
+            request.optBoolean("traceChipRemove")));
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
         if (request.has("observeVisible")) {
@@ -351,7 +381,7 @@ public class TextPopupFieldWindowTest {
     return view == null ? View.NO_ID : view.getId();
   }
 
-  private static JSONArray inspectNodes(ReactRootView root, JSONArray tags) throws Exception {
+  private static JSONArray inspectNodes(ReactRootView root, JSONArray tags, boolean traceIdentity) throws Exception {
     var result = new JSONArray();
     for (int i = 0; i < tags.length(); i++) {
       View view = root.findViewById(tags.getInt(i));
@@ -372,7 +402,7 @@ public class TextPopupFieldWindowTest {
       for (var action : info.getActionList()) actions.put(action.getId());
       long labeledBy = ReflectionHelpers.getField(info, "mLabeledById");
       long source = ReflectionHelpers.getField(info, "mSourceNodeId");
-      result.put(new JSONObject().put("tag", view.getId())
+      var node = new JSONObject().put("tag", view.getId())
           .put("role", String.valueOf(view.getTag(R.id.role)))
           .put("roleDescription", info.getExtras().getCharSequence("AccessibilityNodeInfo.roleDescription"))
           .put("sourceNodeId", Long.toString(source)).put("labeledByNodeId", Long.toString(labeledBy))
@@ -387,7 +417,9 @@ public class TextPopupFieldWindowTest {
           .put("selected", info.isSelected()).put("multiLine", info.isMultiLine())
           .put("visible", info.isVisibleToUser()).put("shown", view.isShown())
           .put("important", view.getImportantForAccessibility())
-          .put("ignoredAncestor", ignoredAncestor).put("actions", actions));
+          .put("ignoredAncestor", ignoredAncestor).put("actions", actions);
+      if (traceIdentity) node.put("identity", System.identityHashCode(view));
+      result.put(node);
     }
     return result;
   }
@@ -439,14 +471,21 @@ public class TextPopupFieldWindowTest {
     }
   }
 
-  private static int layout(View view, int top, ToolbarFocusTest.Projection projection) {
+  private static int layout(View view, int top, ToolbarFocusTest.Projection projection,
+      Set<Integer> absoluteDismissControls) {
     if (view.getVisibility() == View.GONE) return 0;
     if (view instanceof ViewGroup group && group.getChildCount() == 0
         && view instanceof RnbaseHardwareKeyScope) return 0;
+    if (absoluteDismissControls.contains(view.getId())) {
+      view.measure(View.MeasureSpec.makeMeasureSpec(1, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(1, View.MeasureSpec.EXACTLY));
+      view.layout(0, top, 1, top + 1);
+      return 0;
+    }
     int height = 0;
     if (view instanceof ViewGroup group && !(view instanceof ReactEditText)) {
       for (int index = 0; index < group.getChildCount(); index++) {
-        height += layout(group.getChildAt(index), height, projection);
+        height += layout(group.getChildAt(index), height, projection, absoluteDismissControls);
       }
     }
     height = Math.max(view instanceof ReactEditText editor && editor.getMaxLines() > 1 ? 100 : 48, height);
@@ -461,14 +500,15 @@ public class TextPopupFieldWindowTest {
   }
 
   private static int hit(ReactRootView root, View target) {
-    int[] origin = new int[2];
     int[] location = new int[2];
-    root.getLocationInWindow(origin);
     target.getLocationInWindow(location);
-    return TouchTargetHelper.findTargetTagForTouch(
-        location[0] - origin[0] + target.getWidth() / 2f,
-        location[1] - origin[1] + target.getHeight() / 2f,
-        root);
+    return hit(root, location[0] + target.getWidth() / 2f, location[1] + target.getHeight() / 2f);
+  }
+
+  private static int hit(ReactRootView root, float x, float y) {
+    int[] origin = new int[2];
+    root.getLocationInWindow(origin);
+    return TouchTargetHelper.findTargetTagForTouch(x - origin[0], y - origin[1], root);
   }
 
   private static void dispatch(Object window, KeyEvent event) {

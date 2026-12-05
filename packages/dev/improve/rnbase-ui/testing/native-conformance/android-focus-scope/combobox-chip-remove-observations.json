@@ -1,0 +1,661 @@
+{
+  "base": "2b5f1ce369177f010f1a1ffdeedcf1cbb054acb8",
+  "upstream": {
+    "pin": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
+    "blob": "6998c35de2b41d400dc0fe2bbbd0c568efd4599f"
+  },
+  "catalog": [
+    {
+      "line": 181,
+      "title": "<Combobox.ChipRemove /> \u203a interaction behavior \u203a should focus input after removing chip",
+      "previous": "generated-behavior",
+      "current": "generated-partial"
+    },
+    {
+      "line": 202,
+      "title": "<Combobox.ChipRemove /> \u203a interaction behavior \u203a should keep the popup open while removing a chip",
+      "previous": "generated-behavior",
+      "current": "generated-partial"
+    },
+    {
+      "line": 235,
+      "title": "<Combobox.ChipRemove /> \u203a interaction behavior \u203a keeps a popup input focused when removing a chip rendered outside the popup",
+      "previous": "generated-partial",
+      "current": "generated-partial"
+    }
+  ],
+  "archives": {
+    "base": {
+      "react": "b110059df312e2c50fb90bbb6995d548bd2f406a87108510bf286bdd053f36b1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "final": {
+      "react": "b110059df312e2c50fb90bbb6995d548bd2f406a87108510bf286bdd053f36b1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "outside": {
+      "react": "2d5db353a65aa0257bfa5214c07c7f58f596a142d6e58adbf3fc34402fae241b",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "boundary": {
+      "react": "a34f71454ae9e43ce15e62eb5f2aa77c79526f69ad14b0b8bf77e9d8502ac6c4",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "focus": {
+      "react": "d81b19d8ca355bd6332f09143f75bb7be189d71a91e28201d82b4e3ad7cdc8ff",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "selection": {
+      "react": "63a1cd6e641abfe26287330184f69bb5d1d57eb7d8a93a36d0ce73a38443cf7c",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "profiles": {
+    "scoped-baseline": {
+      "passed": 10
+    },
+    "scoped-baseline-legacy": {
+      "passed": 10
+    },
+    "final": {
+      "181-touch": {
+        "tap": {
+          "tag": 248,
+          "bounds": [0, 48, 240, 48],
+          "point": [120, 72],
+          "source": 4098,
+          "downTime": 139,
+          "releaseEvents": [
+            ["topTouchEnd", 248],
+            ["topPointerUp", 248],
+            ["topClick", 248]
+          ]
+        },
+        "focusTags": [-1, -1, -1, 242],
+        "editorIdentity": 207563914,
+        "editorNode": "-4294967189",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [],
+        "removeClicks": 1
+      },
+      "181-mouse": {
+        "tap": {
+          "tag": 270,
+          "bounds": [0, 48, 240, 48],
+          "point": [120, 72],
+          "source": 8194,
+          "downTime": 146,
+          "releaseEvents": [
+            ["topTouchEnd", 270],
+            ["topPointerUp", 270],
+            ["topClick", 270]
+          ]
+        },
+        "focusTags": [-1, -1, -1, 264],
+        "editorIdentity": 1941171078,
+        "editorNode": "-4294967176",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [],
+        "removeClicks": 1
+      },
+      "202-touch": {
+        "tap": {
+          "tag": 138,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 4098,
+          "downTime": 125,
+          "releaseEvents": [
+            ["topTouchEnd", 138],
+            ["topPointerUp", 138],
+            ["topClick", 138]
+          ]
+        },
+        "focusTags": [126, 126, 126, 126],
+        "editorIdentity": 279772500,
+        "editorNode": "-4294967239",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 172,
+          "identity": 548531056,
+          "bounds": [0, 144, 240, 96]
+        },
+        "listIdentity": 1380379203,
+        "option": {
+          "tag": 162,
+          "identity": 2114540395,
+          "selected": [true, false]
+        },
+        "chipAttached": true
+      },
+      "202-mouse": {
+        "tap": {
+          "tag": 196,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 8194,
+          "downTime": 133,
+          "releaseEvents": [
+            ["topTouchEnd", 196],
+            ["topPointerUp", 196],
+            ["topClick", 196]
+          ]
+        },
+        "focusTags": [184, 184, 184, 184],
+        "editorIdentity": 325036274,
+        "editorNode": "-4294967214",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 230,
+          "identity": 1752579345,
+          "bounds": [0, 144, 240, 96]
+        },
+        "listIdentity": 1692021834,
+        "option": {
+          "tag": 220,
+          "identity": 1987091691,
+          "selected": [true, false]
+        },
+        "chipAttached": true
+      },
+      "235-touch": {
+        "tap": {
+          "tag": 6,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 4098,
+          "downTime": 107,
+          "releaseEvents": [
+            ["topTouchEnd", 6],
+            ["topPointerUp", 6],
+            ["topClick", 6]
+          ]
+        },
+        "focusTags": [28, 28, 28, 28],
+        "editorIdentity": 2107323654,
+        "editorNode": "-4294967278",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 44,
+          "identity": 1259339955,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 1987678501,
+        "option": {
+          "tag": 34,
+          "identity": 1208663204,
+          "selected": [true, false]
+        },
+        "chipAttached": false,
+        "reselection": {
+          "tap": {
+            "tag": 34,
+            "bounds": [0, 144, 240, 48],
+            "point": [120, 168],
+            "source": 4098,
+            "downTime": 107,
+            "releaseEvents": [
+              ["topTouchEnd", 34],
+              ["topPointerUp", 34],
+              ["topPointerLeave", 34],
+              ["topClick", 34]
+            ]
+          },
+          "optionSelected": true,
+          "replacementRemoveTag": 60
+        }
+      },
+      "235-mouse": {
+        "tap": {
+          "tag": 68,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 8194,
+          "downTime": 116,
+          "releaseEvents": [
+            ["topTouchEnd", 68],
+            ["topPointerUp", 68],
+            ["topClick", 68]
+          ]
+        },
+        "focusTags": [90, 90, 90, 90],
+        "editorIdentity": 1508807694,
+        "editorNode": "-4294967253",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 106,
+          "identity": 153939823,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 1815440843,
+        "option": {
+          "tag": 96,
+          "identity": 1193470993,
+          "selected": [true, false]
+        },
+        "chipAttached": false,
+        "reselection": {
+          "tap": {
+            "tag": 96,
+            "bounds": [0, 144, 240, 48],
+            "point": [120, 168],
+            "source": 8194,
+            "downTime": 116,
+            "releaseEvents": [
+              ["topTouchEnd", 96],
+              ["topPointerUp", 96],
+              ["topClick", 96]
+            ]
+          },
+          "optionSelected": true,
+          "replacementRemoveTag": 122
+        }
+      },
+      "veto-touch": {
+        "tap": {
+          "tag": 290,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 4098,
+          "downTime": 155,
+          "releaseEvents": [
+            ["topTouchEnd", 290],
+            ["topPointerUp", 290],
+            ["topClick", 290]
+          ]
+        },
+        "focusTags": [312, 312, 312, 312],
+        "editorIdentity": 1710052762,
+        "editorNode": "-4294967152",
+        "values": [[[], "chip-remove-press", true]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 328,
+          "identity": 1450274655,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 1344733581,
+        "option": {
+          "tag": 318,
+          "identity": 1534916700,
+          "selected": [true, true]
+        },
+        "chipAttached": true
+      },
+      "veto-mouse": {
+        "tap": {
+          "tag": 344,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 8194,
+          "downTime": 163,
+          "releaseEvents": [
+            ["topTouchEnd", 344],
+            ["topPointerUp", 344],
+            ["topClick", 344]
+          ]
+        },
+        "focusTags": [366, 366, 366, 366],
+        "editorIdentity": 1811176143,
+        "editorNode": "-4294967129",
+        "values": [[[], "chip-remove-press", true]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 382,
+          "identity": 1239088075,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 446638911,
+        "option": {
+          "tag": 372,
+          "identity": 574819965,
+          "selected": [true, true]
+        },
+        "chipAttached": true
+      },
+      "outside-touch": {
+        "outside": {
+          "tag": 410,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 4098,
+          "downTime": 171,
+          "releaseEvents": [
+            ["topTouchEnd", 410],
+            ["topPointerUp", 410],
+            ["topClick", 410]
+          ]
+        },
+        "openChanges": [
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ]
+      },
+      "outside-mouse": {
+        "outside": {
+          "tag": 466,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 8194,
+          "downTime": 181,
+          "releaseEvents": [
+            ["topBlur", 478],
+            ["topEndEditing", 478],
+            ["topFocus", 464],
+            ["topTouchEnd", 466],
+            ["topPointerUp", 466],
+            ["topClick", 466]
+          ]
+        },
+        "openChanges": [
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ]
+      }
+    },
+    "final-legacy": {
+      "181-touch": {
+        "tap": {
+          "tag": 248,
+          "bounds": [0, 48, 240, 48],
+          "point": [120, 72],
+          "source": 4098,
+          "downTime": 139,
+          "releaseEvents": [["topTouchEnd", 248]]
+        },
+        "focusTags": [-1, -1, -1, 242],
+        "editorIdentity": 1665414595,
+        "editorNode": "-4294967189",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [],
+        "removeClicks": 1
+      },
+      "181-mouse": {
+        "tap": {
+          "tag": 270,
+          "bounds": [0, 48, 240, 48],
+          "point": [120, 72],
+          "source": 8194,
+          "downTime": 146,
+          "releaseEvents": [["topTouchEnd", 270]]
+        },
+        "focusTags": [-1, -1, -1, 264],
+        "editorIdentity": 1136601857,
+        "editorNode": "-4294967176",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [],
+        "removeClicks": 1
+      },
+      "202-touch": {
+        "tap": {
+          "tag": 138,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 4098,
+          "downTime": 125,
+          "releaseEvents": [["topTouchEnd", 138]]
+        },
+        "focusTags": [126, 126, 126, 126],
+        "editorIdentity": 1011186863,
+        "editorNode": "-4294967239",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 172,
+          "identity": 2109833385,
+          "bounds": [0, 144, 240, 96]
+        },
+        "listIdentity": 9480359,
+        "option": {
+          "tag": 162,
+          "identity": 1321186398,
+          "selected": [true, false]
+        },
+        "chipAttached": true
+      },
+      "202-mouse": {
+        "tap": {
+          "tag": 196,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 8194,
+          "downTime": 133,
+          "releaseEvents": [["topTouchEnd", 196]]
+        },
+        "focusTags": [184, 184, 184, 184],
+        "editorIdentity": 1924013399,
+        "editorNode": "-4294967214",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 230,
+          "identity": 1210258294,
+          "bounds": [0, 144, 240, 96]
+        },
+        "listIdentity": 274777714,
+        "option": {
+          "tag": 220,
+          "identity": 1704177493,
+          "selected": [true, false]
+        },
+        "chipAttached": true
+      },
+      "235-touch": {
+        "tap": {
+          "tag": 6,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 4098,
+          "downTime": 107,
+          "releaseEvents": [["topTouchEnd", 6]]
+        },
+        "focusTags": [28, 28, 28, 28],
+        "editorIdentity": 636443065,
+        "editorNode": "-4294967278",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 44,
+          "identity": 438064021,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 231191610,
+        "option": {
+          "tag": 34,
+          "identity": 145119058,
+          "selected": [true, false]
+        },
+        "chipAttached": false,
+        "reselection": {
+          "tap": {
+            "tag": 34,
+            "bounds": [0, 144, 240, 48],
+            "point": [120, 168],
+            "source": 4098,
+            "downTime": 107,
+            "releaseEvents": [["topTouchEnd", 34]]
+          },
+          "optionSelected": true,
+          "replacementRemoveTag": 60
+        }
+      },
+      "235-mouse": {
+        "tap": {
+          "tag": 68,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 8194,
+          "downTime": 116,
+          "releaseEvents": [["topTouchEnd", 68]]
+        },
+        "focusTags": [90, 90, 90, 90],
+        "editorIdentity": 1666836942,
+        "editorNode": "-4294967253",
+        "values": [[[], "chip-remove-press", false]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 106,
+          "identity": 100858110,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 1136133125,
+        "option": {
+          "tag": 96,
+          "identity": 770175851,
+          "selected": [true, false]
+        },
+        "chipAttached": false,
+        "reselection": {
+          "tap": {
+            "tag": 96,
+            "bounds": [0, 144, 240, 48],
+            "point": [120, 168],
+            "source": 8194,
+            "downTime": 116,
+            "releaseEvents": [["topTouchEnd", 96]]
+          },
+          "optionSelected": true,
+          "replacementRemoveTag": 122
+        }
+      },
+      "veto-touch": {
+        "tap": {
+          "tag": 290,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 4098,
+          "downTime": 155,
+          "releaseEvents": [["topTouchEnd", 290]]
+        },
+        "focusTags": [312, 312, 312, 312],
+        "editorIdentity": 48824624,
+        "editorNode": "-4294967152",
+        "values": [[[], "chip-remove-press", true]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 328,
+          "identity": 917042959,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 537228299,
+        "option": {
+          "tag": 318,
+          "identity": 1602754183,
+          "selected": [true, true]
+        },
+        "chipAttached": true
+      },
+      "veto-mouse": {
+        "tap": {
+          "tag": 344,
+          "bounds": [0, 0, 240, 48],
+          "point": [120, 24],
+          "source": 8194,
+          "downTime": 163,
+          "releaseEvents": [["topTouchEnd", 344]]
+        },
+        "focusTags": [366, 366, 366, 366],
+        "editorIdentity": 1417993249,
+        "editorNode": "-4294967129",
+        "values": [[[], "chip-remove-press", true]],
+        "openChanges": [[true, "trigger-press"]],
+        "removeClicks": 1,
+        "popup": {
+          "tag": 382,
+          "identity": 1709811638,
+          "bounds": [0, 96, 240, 144]
+        },
+        "listIdentity": 514526172,
+        "option": {
+          "tag": 372,
+          "identity": 751643213,
+          "selected": [true, true]
+        },
+        "chipAttached": true
+      },
+      "outside-touch": {
+        "outside": {
+          "tag": 410,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 4098,
+          "downTime": 171,
+          "releaseEvents": [["topTouchEnd", 410]]
+        },
+        "openChanges": [
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ]
+      },
+      "outside-mouse": {
+        "outside": {
+          "tag": 466,
+          "bounds": [0, 96, 240, 48],
+          "point": [120, 120],
+          "source": 8194,
+          "downTime": 181,
+          "releaseEvents": [["topTouchEnd", 466]]
+        },
+        "openChanges": [
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ]
+      }
+    }
+  },
+  "faults": {
+    "focus": ["181-touch", "181-mouse"],
+    "selection": [
+      "235-touch",
+      "235-mouse",
+      "202-touch",
+      "202-mouse",
+      "181-touch",
+      "181-mouse",
+      "veto-touch",
+      "veto-mouse"
+    ],
+    "outside": [],
+    "boundary": {
+      "failures": ["235-touch", "235-mouse", "202-touch", "202-mouse", "veto-touch", "veto-mouse"],
+      "235-touch": {
+        "openChanges": [
+          [true, "trigger-press"],
+          [false, "outside-press"]
+        ],
+        "values": [[[], "chip-remove-press", false]]
+      }
+    }
+  },
+  "mutationMembers": {
+    "outside": "package/dist/native/combobox/root/AriaCombobox.native.js",
+    "boundary": "package/dist/native/combobox/chips/ComboboxChips.native.js",
+    "focus": "package/dist/native/combobox/chip-remove/ComboboxChipRemove.native.js",
+    "selection": "package/dist/native/combobox/chip-remove/ComboboxChipRemove.native.js"
+  },
+  "neighbors": {
+    "chips-mouse": 7,
+    "chip-focus": 9,
+    "composition": 14
+  },
+  "renderer": {
+    "passed": 62,
+    "suites": 9
+  }
+}
