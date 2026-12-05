@@ -26,6 +26,7 @@ export interface DismissOptions {
 }
 interface FloatingStore {
   update(state: { anchorElement?: Host | null; positionerElement?: Host | null }): void;
+  setOpen(open: boolean, details: DismissDetails): void;
 }
 type KeyProps = { onKeyDown?: (event: unknown) => void };
 type TriggerProps = KeyProps & { onClick?: (event: unknown) => void };

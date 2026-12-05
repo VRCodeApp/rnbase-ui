@@ -26,6 +26,7 @@ export const { FloatingFocusManager, useRestoreNativePopupFocusOnRemoval } = pri
     store: FocusStore;
     initialFocus?: FocusOption;
     initialFocusCandidates?: ReadonlySet<Host>;
+    initialFocusViaScope?: boolean;
     returnFocus?: FocusOption;
     explicitReturnFocus?: boolean;
     modal?: boolean;

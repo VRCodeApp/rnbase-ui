@@ -25,22 +25,39 @@ function record(nativeFile, suite, rows) {
   }
 }
 
-record(lifecycle, jsdom + "prop: initialFocus › ", [
+function privateInitialFocusWindowEvidence(scene) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "private-floating-initial-focus-window.native.test.tsx",
+    receipt: "android-focus-scope/private-floating-initial-focus.md",
+    scene,
+  };
+}
+
+for (const [scene, title, remaining] of [
   [
+    "208",
     "default behavior focuses first tabbable element",
-    "The keyboard-opened manager selects the first registered eligible native host after a disabled button. " +
-      hostFocus +
-      " Browser tabbable discovery is separate.",
+    "In both API 35 key profiles the stock window keeps the reference focused until frame one, then focuses the first of three native Buttons with one request. The renderer also checks eligibility after a disabled Button. Browser tabbable discovery and installed React Native delivery remain separate.",
   ],
   [
+    "217",
     "default behavior focuses the checked radio in a named group",
-    "The native keyboard-open route requests the checked eligible RadioGroup host. HTML name-group tab order and physical delivery remain separate.",
+    "In both API 35 key profiles the stock window focuses the second, checked host in the public native RadioGroup on frame one. HTML name-group tab order and installed React Native delivery remain separate.",
   ],
   [
+    "234",
     "respects autoFocus",
-    "An autoFocus TextInput delivers its focus before the pending initial request. The manager leaves the editor focused. Fabric autoFocus event timing remains device-only.",
+    "In both API 35 key profiles the mounted stock ReactEditText takes focus before frame one and retains it while the private manager issues zero focus requests. HTML autoFocus and installed React Native delivery remain separate.",
   ],
-]);
+]) {
+  cases.set(prefix + jsdom + "prop: initialFocus › " + title, {
+    nativeFile: lifecycle,
+    remaining,
+    platformEvidence: privateInitialFocusWindowEvidence(scene),
+  });
+}
 
 for (const [scene, title, remaining] of [
   [
@@ -411,4 +428,10 @@ const nativeContracts = {
   },
 };
 
-module.exports = { behaviorResiduals, dedicatedCases, disposition, nativeContracts };
+module.exports = {
+  behaviorResiduals,
+  dedicatedCases,
+  disposition,
+  nativeContracts,
+  privateInitialFocusWindowEvidence,
+};

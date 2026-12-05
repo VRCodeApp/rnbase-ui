@@ -51,7 +51,8 @@ const focusCases = new Map(
     [
       "initialFocus",
       "ref",
-      "The native renderer observes focus requests to the supplied host ref. Physical focus delivery remains device-only.",
+      "In both API 35 key profiles the stock window keeps the reference focused before frame one, then focuses the supplied second Button ref with one request. Browser activeElement and installed React Native delivery remain separate.",
+      "226",
     ],
     [
       "returnFocus",
@@ -76,7 +77,8 @@ const focusCases = new Map(
     [
       "returnFocus",
       "does not return focus while open when the reference changes",
-      "The native renderer sees no new request while open and restores only the replacement reference on close. Physical focus ownership remains device-only.",
+      "In both API 35 key profiles the same mounted child keeps stock window focus with zero requests while the same callback binds to the other mounted Button. A native mouse Close unmounts the private manager and popup and restores focus to the new reference exactly once. Browser pointer and focus sequencing and installed React Native delivery remain separate.",
+      "705",
     ],
     [
       "disabled",
@@ -103,15 +105,21 @@ const focusCases = new Map(
       "treats a returnFocus resolver returning true as explicit",
       "The resolver returns true and the native renderer observes the resulting request to the reference after outside close. Physical focus delivery remains device-only.",
     ],
-  ].map(([suite, title, remaining]) => [
+  ].map(([suite, title, remaining, scene]) => [
     "FloatingFocusManager › JSDOM-only coverage › prop: " + suite + " › " + title,
-    remaining,
+    {
+      remaining,
+      ...(scene && { platformEvidence: focusReplay.privateInitialFocusWindowEvidence(scene) }),
+    },
   ]),
 );
 
 focusCases.set(
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › returns focus to last connected element",
-  "The public Popover gives its focused action to a Drawer while closing. Native Escape restores the original Popover trigger after the disconnected action has unmounted. Physical focus remains unverified.",
+  {
+    remaining:
+      "The public Popover gives its focused action to a Drawer while closing. Native Escape restores the original Popover trigger after the disconnected action has unmounted. Physical focus remains unverified.",
+  },
 );
 
 const bubblePrefix = "prop: bubbles › prop: bubbles.";
@@ -408,10 +416,10 @@ const dedicatedCases = {
 
 const behaviorResiduals = [
   ...focusReplay.behaviorResiduals,
-  ...[...focusCases].map(([title, remaining]) => ({
+  ...[...focusCases].map(([title, evidence]) => ({
     file: "src/" + focusPath,
     title,
-    remaining,
+    ...evidence,
   })),
   ...[...focusHostCases].map(([title, evidence]) => ({
     file: "src/" + focusPath,

@@ -116,6 +116,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_INITIAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-initial-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_EXCHANGE
+      ? []
+      : ["/private-floating-initial-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPOVER_CHILD_FOCUS_EXCHANGE
       ? []
       : ["/popover-child-focus-window\\.native\\.test\\.tsx$"]),

@@ -12,6 +12,21 @@ POPUPS = "utils/popups/"
 FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
+    "ignore-checked-radio": (
+        POPUPS + "focus/NativeOverlayFocusContext.native.js",
+        r"if \(group && selectedGroups\.has\(group\)\)",
+        "if (false)",
+    ),
+    "ignore-mounted-editor-autofocus": (
+        FOCUS,
+        r"if \(current && \(initialFocusCandidates\.has\(current\) \|\| popup\?\.contains\?\.\(current\)\)\)",
+        "if (false)",
+    ),
+    "stale-floating-reference": (
+        FOCUS,
+        r"returnTarget\.current = anchor;",
+        "if (!wasOpen.current) returnTarget.current = anchor;",
+    ),
     "defer-accessibility-activation": (
         FOCUS,
         r'queueMicrotask(?=\(\(\) => \{\s+if \(!canceled && store\.select\("open"\)\)\s+runInitialFocus\(true\);)',
