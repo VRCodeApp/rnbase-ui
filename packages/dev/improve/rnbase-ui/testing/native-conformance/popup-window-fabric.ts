@@ -26,6 +26,11 @@ jest.mock("react-native", () => {
     ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1" && {
         focusNonTabStop: "boolean",
+        textInputMode: "String",
+        readOnlyText: "String",
+        ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_EDITOR_SCOPE !== "1" && {
+          comboboxChipStartKey: "String",
+        }),
       }),
     inputTag: "number",
     toastViewports: "Array",

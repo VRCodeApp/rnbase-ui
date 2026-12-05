@@ -35,6 +35,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setComboboxActiveOption(label);
   }
 
+  @ReactProp(name = "comboboxChipStartKey")
+  public void setComboboxChipStartKey(ReactViewGroup view, String key) {
+    ((RnbaseHardwareKeyScope) view).comboboxChipStartKey = key;
+  }
+
   @ReactProp(name = "compositeEndpointTags")
   public void setCompositeEndpointTags(ReactViewGroup view, ReadableArray tags) {
     ((RnbaseHardwareKeyScope) view).setCompositeEndpointTags(tags);

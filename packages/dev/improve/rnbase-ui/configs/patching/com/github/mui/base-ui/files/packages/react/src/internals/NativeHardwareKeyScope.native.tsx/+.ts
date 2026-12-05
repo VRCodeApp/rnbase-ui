@@ -160,6 +160,7 @@ interface ScopeProps extends ViewProps {
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   comboboxActiveOption?: string | undefined;
+  comboboxChipStartKey?: "ArrowLeft" | "ArrowRight" | undefined;
   navigationMenuTabBindings?: readonly NavigationMenuTabBinding[] | undefined;
   navigationMenuTrigger?: boolean | undefined;
   inputTag?: number | undefined;
@@ -220,6 +221,8 @@ export type NativeNumberFieldPasteEvent = NativeSyntheticEvent<{
   complete: boolean;
 }>;
 const hasNativeComboboxActiveOption = scopeProps?.comboboxActiveOption != null;
+export const hasNativeComboboxChipStartKey =
+  scopeProps?.comboboxChipStartKey != null && scopeProps?.focusNonTabStop != null;
 const hasNativePopoverTab = scopeProps?.popoverTabBindings != null;
 const hasNativeRetainedEscapeTab = scopeProps?.retainedExitTabAnchor != null;
 const hasNativePopupTab = scopeProps?.popupTabBindings != null;
@@ -441,6 +444,7 @@ export interface NativeHardwareInputProps<T extends Element> {
   onKeyDown?: React.KeyboardEventHandler<T> | undefined;
   textInput?: { disabled: boolean; readOnly: boolean; value: string } | undefined;
   comboboxActiveOption?: string | undefined;
+  comboboxChipStartKey?: ScopeProps["comboboxChipStartKey"];
   numberFieldPaste?: boolean | undefined;
   onOtpComposition?: ((event: NativeOtpCompositionEvent) => void) | undefined;
   onOtpBatchBackspace?: ((event: NativeOtpBatchBackspaceEvent) => void) | undefined;
@@ -478,6 +482,7 @@ function LinkedInput<T extends Element>({
   onKeyDown,
   textInput,
   comboboxActiveOption,
+  comboboxChipStartKey,
   onOtpComposition,
   onOtpBatchBackspace,
   onOtpPaste,
@@ -526,11 +531,12 @@ function LinkedInput<T extends Element>({
   return (
     <>
       {children}
-      {tag != null && (textInputMode || activeOption || (keys.length !== 0 && onKeyDown)) && (
+      {tag != null && (textInputMode || activeOption || comboboxChipStartKey || (keys.length !== 0 && onKeyDown)) && (
         <Scope
           ref={scopeRef}
           inputTag={tag}
           comboboxActiveOption={activeOption}
+          comboboxChipStartKey={comboboxChipStartKey}
           textInputMode={textInputMode}
           readOnlyText={textInputMode === "readonly" ? textInput?.value : undefined}
           {...(observeOtp && {

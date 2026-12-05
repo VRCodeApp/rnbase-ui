@@ -103,6 +103,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean skipKeyboardTab;
   private View input;
   private String comboboxActiveOption;
+  String comboboxChipStartKey;
   private String appliedComboboxOption;
   private CharSequence previousInputStateDescription;
   private ViewTreeObserver inputObserver;
@@ -662,11 +663,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
-      if (focusNonTabStop || navigationMenuTrigger || ((buttonActivation || choiceActivation || sliderThumb)
-          && ReactNativeFeatureFlags.enableKeyEvents())) {
-        viewKeyCapture = RnbaseViewKeyCapture.attach(view, reactContext.getCurrentActivity());
-      }
       updateInputMode();
+      updateKeyCapture();
     }
   }
 
@@ -676,7 +674,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return !ReactNativeFeatureFlags.enableKeyEvents();
     }
     return sliderThumb || menuTrigger || navigationMenuTrigger || textInputMode != null
-        || comboboxActiveOption != null || !bindings.isEmpty();
+        || comboboxActiveOption != null || comboboxChipStartKey != null || !bindings.isEmpty();
   }
 
   void setNavigationMenuTrigger(boolean enabled) {
@@ -689,6 +687,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     stopLookingForInput();
     if (input != null && input.getId() == inputTag && tracksInput()) {
       updateInputMode();
+      updateKeyCapture();
       return;
     }
     detachInput();
@@ -696,6 +695,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       inputObserver = getViewTreeObserver();
       inputObserver.addOnGlobalLayoutListener(connectInput);
       connectInput();
+    }
+  }
+
+  private void updateKeyCapture() {
+    boolean capture = focusNonTabStop || navigationMenuTrigger || ((buttonActivation || choiceActivation || sliderThumb
+        || comboboxChipStartKey != null) && ReactNativeFeatureFlags.enableKeyEvents());
+    if (capture && viewKeyCapture == null) {
+      viewKeyCapture = RnbaseViewKeyCapture.attach(input, reactContext.getCurrentActivity());
+    } else if (!capture && viewKeyCapture != null) {
+      viewKeyCapture.detach();
+      viewKeyCapture = null;
     }
   }
 
@@ -847,6 +857,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (owner.focusNonTabStop || owner.navigationMenuTrigger) {
       return owner.handleTargetNavigation(event, focused, keyName(event), true);
     }
+    if (owner.handleComboboxChipStart(event, focused, keyName(event))) return true;
     if (owner.sliderThumb) {
       // Capture adjustment keys before RN emits an unidentified key or Android
       // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
@@ -1126,6 +1137,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       boolean dispatch = !ReactNativeFeatureFlags.enableKeyEvents() || !RnbaseViewKeyCapture.hasReactRoot(focused);
       return !preIme && handleTargetNavigation(event, focused, key, dispatch);
     }
+    if (!preIme && handleComboboxChipStart(event, focused, key)) return true;
     if (choiceActivation && focused == input && isChoiceKey(key)) {
       return handleChoiceKey(event, focused, key);
     }
@@ -1240,6 +1252,31 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private static boolean isChoiceKey(String key) {
     return "Enter".equals(key) || " ".equals(key);
+  }
+
+  private boolean handleComboboxChipStart(KeyEvent event, View focused, String key) {
+    if (comboboxChipStartKey == null || !comboboxChipStartKey.equals(key)
+        || focused != input || !(focused instanceof ReactEditText editor)
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      pressed.remove(id);
+      if (!event.isCanceled()) emitViewKey(event, focused, key, "topKeyUp");
+      return true;
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()) return false;
+    if (tracked) return true;
+    // Read the live selection and IME mark before Android moves the caret or searches for focus.
+    if (event.getRepeatCount() != 0 || !event.hasNoModifiers() || !editor.isEnabled()
+        || editor.getKeyListener() == null || editor.getSelectionStart() != 0
+        || editor.getSelectionEnd() != 0 || RnbaseOtpComposition.hasMark(editor.getText())) return false;
+    WritableMap data = viewKeyPayload(event, focused, key);
+    data.putBoolean("rnbaseComboboxChipStart", true);
+    if (!emitOnView(focused, "topKeyDown", data)) return false;
+    pressed.put(id, event.getDownTime());
+    return true;
   }
 
   private boolean handleChoiceKey(KeyEvent event, View focused, String key) {

@@ -102,7 +102,9 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
     });
     after(
       keyDown.field("body").children()[0],
-      "\n          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);",
+      `\n          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);
+          // Let Android finish Tab traversal without re-focusing the current chip.
+          if (event.key === 'Tab') return;`,
     );
     return root.commitEdits(edits);
   },

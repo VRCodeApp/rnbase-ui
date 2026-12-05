@@ -29,7 +29,7 @@ import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.nat
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { dispatchNativeHardwareEscape, NativeOverlayContext, NativePopupEditorEscapeScope } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { getNativeHardwareTextInput, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, hasNativeComboboxChipStartKey, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
@@ -92,11 +92,13 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     edits.push(pair("value", "composingValue ?? inputValue").field("value").replace("inputValue"));
     replace(
       "(event.currentTarget.selectionStart ?? 0) === 0",
-      "(selectionStartRef.current ?? String(inputValue).length) === 0",
+      `(comboboxChipStartKey
+        ? (event.nativeEvent as KeyboardEvent & { rnbaseComboboxChipStart?: boolean }).rnbaseComboboxChipStart === true
+        : (selectionStartRef.current ?? String(inputValue).length) === 0)`,
     );
     replace(
       "if (!comboboxChipsContext) { return undefined; }",
-      "if (!comboboxChipsContext || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) { return undefined; }",
+      "if (!comboboxChipsContext || isNativeEventPrevented(event) || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) { return undefined; }",
     );
     replace(
       "const nextIndex = handleKeyDown(event);",
@@ -247,6 +249,10 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     ? getNativeHardwareTextInput(inputValue, readOnly, disabled, componentProps)
     : undefined;
   const readOnlyEditor = hasNativeReadOnlyInput && textInput?.readOnly && !textInput.disabled;
+  const comboboxChipStartKey = hasNativeComboboxChipStartKey && !render && textInput &&
+    !textInput.readOnly && !textInput.disabled && comboboxChipsContext &&
+    Array.isArray(selectedValue) && selectedValue.length > 0 && !(grid && open && activeIndex != null)
+    ? getChipNavigationKeys(direction)[0] : undefined;
   const hardwareKeys: NativeHardwareKey[] = [];
   if (!disabled && (!readOnly || readOnlyEditor)) {
     if (!multiline) hardwareKeys.push('ArrowUp', 'ArrowDown');
@@ -285,6 +291,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
         textInput={textInput}
+        comboboxChipStartKey={comboboxChipStartKey}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
         {hasPositionerParent ? renderedInput : (

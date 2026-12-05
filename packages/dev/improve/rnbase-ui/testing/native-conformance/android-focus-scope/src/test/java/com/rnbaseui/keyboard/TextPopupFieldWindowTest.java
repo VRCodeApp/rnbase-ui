@@ -199,7 +199,7 @@ public class TextPopupFieldWindowTest {
           case "key-down" -> {
             long time = SystemClock.uptimeMillis();
             pressed = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(request.getString("key")),
-                0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+                0, request.optInt("keyModifiers"), KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
             dispatch(window, pressed);
             if (request.optBoolean("traceInputKey")) inputKey = pressed;
           }
@@ -226,7 +226,7 @@ public class TextPopupFieldWindowTest {
               ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
               assertSame(packet + " editor retains keyboard-mode focus", editor, decor.findFocus());
               int caret = request.getInt("caret");
-              assertTrue(connection.setSelection(caret, caret));
+              assertTrue(connection.setSelection(caret, request.optInt("selectionEnd", caret)));
             } else {
               assertTrue(connection.commitText(request.getString("text"), 1));
             }

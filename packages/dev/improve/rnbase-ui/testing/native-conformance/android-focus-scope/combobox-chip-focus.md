@@ -18,7 +18,7 @@ The built-in chip's linked Android registration enables its stock View for imper
 
 ## Controls and evidence
 
-All nine mounted cases pass with generic React Native key delivery enabled. Eight pass with the scoped key route and generic delivery disabled. The latter run covers both vertical arrows for line 318. Enter, Space, printable input on a chip, and the editor-to-chip ArrowLeft control were exercised with generic delivery enabled.
+The original chip-focus run passed nine cases with generic React Native key delivery enabled and eight with generic delivery disabled. It exercised Enter, Space, and printable input on a chip in generic mode, and both vertical arrows in each mode. The stock editor-to-chip ArrowLeft limitation is covered by the follow-up below.
 
 The exact published archives fail lines 215 and 243 in the current fixture. The custom chip and ordinary Tab controls pass. For the single-module negative, remove only the `store.setOpen(false, … REASONS.focusOut …)` call in the packed `dist/native/combobox/chip/ComboboxChip.native.js`. Its default chip, editor ArrowLeft, and custom TextInput still acquire native focus, but the popup stays open. The veto fixture receives no close proposal. The mouse, sibling, return-to-editor, Delete and Tab controls still pass.
 
@@ -44,9 +44,6 @@ export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
 export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
 export RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE="$exchange"
 export RNBASE_COMBOBOX_CHIP_FOCUS_GENERIC_KEYS="${generic_keys:-true}"
-if [ "$RNBASE_COMBOBOX_CHIP_FOCUS_GENERIC_KEYS" = false ]; then
-  export RNBASE_COMBOBOX_CHIP_FOCUS_FILTER='^(243|cancel|custom|215|276|318|450|tab)$'
-fi
 (
   cd "$fixture"
   node "$(node -p 'require.resolve("jest/bin/jest")')" --config jest.config.cjs \
@@ -64,3 +61,19 @@ wait "$renderer"
 ```
 
 For the old bridge capability control, set `RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE=1` for Jest and use a fresh exchange. The fixture exposes the same native manager without `focusNonTabStop`. It checks that the default chip stays nonfocusable and leaves the editor and popup in place, while a custom TextInput chip still focuses and closes the popup. Mouse press and ordinary Tab also stay available as controls. Run this capability check with generic keys both enabled and disabled. It uses the matched archive's native code in the JVM fixture.
+
+## Stock Android editor-to-chip arrows
+
+The follow-up starts at `c3cf1e150abd734d68bf845418af3cdaf8cd1e02`. In the exact base, the stock window sends both ArrowLeft phases to the empty, focused chip editor. With generic keys off, no JS key arrives and focus stays on the editor. With generic keys on, ArrowLeft reaches JS and transfers focus. On the separate Tab replay, stock Tab reaches the editor on keydown and a queued focus request from the chip reverses that transfer by release.
+
+| Pinned declaration                                                                                                                                                      | Native window assertion                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [ComboboxChips 306](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L306-L338)    | ArrowLeft targets the focused empty editor at caret zero and reaches the last chip. ArrowDown from that chip opens the list. After refocusing and setting the caret to zero, a second Left reaches the same chip. |
+| [ComboboxInput 611](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/input/ComboboxInput.test.tsx#L611-L632)    | Two Left presses reach the last chip and then its preceding sibling. Restoring editor focus and pressing Left again reaches the last chip.                                                                        |
+| [ComboboxInput 1114](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/input/ComboboxInput.test.tsx#L1114-L1146) | A coordinate mouse press focuses the empty editor. Left reaches the last chip, a stock Tab returns to the editor, and Left reaches the same chip again.                                                           |
+| [ComboboxChip 276](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L276-L316)       | Right visits both following chips and then the editor. Left from the first chip also returns to the editor.                                                                                                       |
+| [ComboboxChip 476](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L476-L516)       | The stock RTL editor reaches Banana on Right at caret zero. A second Right reaches Apple and a third reaches the editor. Left from Apple visits Banana and then the editor.                                       |
+
+The editor registration checks the live stock selection, keyboard modifiers, and composing span before Android dispatches the boundary arrow. Eligible presses produce one keydown from the focused editor. Nonempty queries can transfer at caret zero. An interior caret, a range starting at zero, Shift and Control, a caller veto, read-only mode, an active composing span, and an editor outside the Chips context keep focus in the editor. Finishing composition re-enables the boundary transfer. Focus and chip identity are measured against the stock Android window. The renderer still maps the pinned declarations independently.
+
+To reproduce the older editor bridge with chip focusing still available, set `RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_EDITOR_SCOPE=1`. That profile preserves transfer through generic keys and preserves the original stock limitation. A custom editor render also keeps its existing generic key route. The separate `RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE=1` profile tests the absence of the earlier chip registration. Installed Fabric, physical input, iOS, and browser `activeElement` remain outside this replay.

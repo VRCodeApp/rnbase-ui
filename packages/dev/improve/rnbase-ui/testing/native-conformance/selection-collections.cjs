@@ -1457,17 +1457,28 @@ const controlledQueryRestoreTitle =
   "<Combobox.Root /> › selection behavior › single › waits for a controlled query clear to commit before restoring the selection (items prop)";
 const comboboxPopupFinalFocusTitle =
   "<Combobox.Popup /> › returns focus to an explicitly provided element when the popup closes";
+const chipEditorTabTitle =
+  "<Combobox.Input /> › interaction behavior › focuses the last chip with ArrowLeft after tabbing from a chip back to the input";
+const chipFocusWindow = "combobox-chip-focus-window.native.test.tsx";
+const chipFocusEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: chipFocusWindow,
+  receipt: "android-focus-scope/combobox-chip-focus.md",
+  scene,
+});
 
 const comboboxEditorBoundaryCases = {
   "combobox/input/ComboboxInput.test.tsx": {
     "<Combobox.Input /> › prop: readOnly › should open popup when readOnly":
       "The readonly native editor opens the list on press. The list's browser aria-readonly attribute has no native equivalent.",
+    [chipEditorTabTitle]:
+      "The packed API 35 window focuses the last chip from the empty editor, physically dispatches Tab back into the same editor, and then focuses the last chip again with ArrowLeft in both key profiles. The older editor bridge still requires generic key events. Installed Fabric, iOS, and DOM focus traversal remain separate.",
     ...Object.fromEntries(
       [
         "closes the popup when tabbing out",
         "removes the last chip after leaving a chip and tabbing back to the input",
         "removes the last chip after tabbing from a chip back to the input",
-        "focuses the last chip with ArrowLeft after tabbing from a chip back to the input",
       ].map((title) => [
         `<Combobox.Input /> › interaction behavior › ${title}`,
         "The renderer delivers the key, models focus traversal, and observes native focus and selection or dismissal effects. Physical Tab delivery and traversal remain unverified.",
@@ -2676,6 +2687,49 @@ const nativeContracts = {
         .map((id) => [id, 1]),
     ),
   }),
+  ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE && {
+    [chipFocusWindow]: Object.fromEntries(
+      [
+        ["243", "closes the popup when a chip receives focus"],
+        ["arrow", "ArrowLeft moves from the open editor to the last chip and closes the popup"],
+        ["cancel", "a canceled focus-out leaves the popup open and the chip focused"],
+        ["custom", "a TextInput-rendered chip keeps its native public focus method"],
+        ["215", "does not dismiss the popup when clicking a chip (outsidePress is blocked)"],
+        ["276", "should handle keyboard navigation when enabled"],
+        ["318", "returns focus to the input for activation, vertical navigation, and text entry"],
+        ["450", "focuses the next chip after removing a chip rendered from the value"],
+        ["tab", "Tab reaches the ordinary outside control without stopping on a chip"],
+        ["chips-306", "clears the highlighted chip when the popup opens"],
+        ["input-611", "clears the chip highlight when focus returns to the input"],
+        [
+          "input-1114",
+          "focuses the last chip with ArrowLeft after tabbing from a chip back to the input",
+        ],
+        ["chip-476", "mirrors chip keyboard navigation in RTL mode"],
+        ["caret", "keeps native caret movement and transfers only at the collapsed boundary"],
+        ["modifier", "leaves Shift and Control arrows with the editor"],
+        ["veto-editor", "honors the editor caller veto on the boundary key"],
+        ["read-only", "keeps a read-only editor focused on a horizontal arrow"],
+        ["marked", "keeps a marked-text arrow with the editor"],
+        ["standalone", "does not capture the arrow without a Chips editor context"],
+        ["custom-editor", "preserves generic arrow handling for a custom editor render"],
+        ["legacy-editor", "preserves the arrow routes when the editor capability is absent"],
+        [
+          "legacy-default",
+          "keeps the stock chip nonfocusable without the native chip registration capability",
+        ],
+      ]
+        .filter(([id]) => new RegExp(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_FILTER ?? ".").test(id))
+        .filter(([id]) =>
+          process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_EDITOR_SCOPE === "1"
+            ? id === "legacy-editor"
+            : process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE === "1"
+              ? ["legacy-default", "custom", "215", "tab"].includes(id)
+              : id !== "legacy-default" && id !== "legacy-editor",
+        )
+        .map(([, title]) => [title, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_READ_ONLY_EXCHANGE && {
     "combobox-read-only-window.native.test.tsx": Object.fromEntries(
       (process.env.RNBASE_COMBOBOX_READ_ONLY_LEGACY === "1"
@@ -3464,7 +3518,15 @@ behaviorResiduals.push(
 );
 behaviorResiduals.push(
   ...Object.entries(comboboxEditorBoundaryCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+    Object.entries(cases).map(([title, remaining]) => ({
+      file: `src/${file}`,
+      title,
+      remaining,
+      ...(title === chipEditorTabTitle && {
+        line: 1114,
+        platformEvidence: chipFocusEvidence("input-1114"),
+      }),
+    })),
   ),
 );
 behaviorResiduals.push({
@@ -3851,6 +3913,35 @@ behaviorResiduals.push({
     "The packed API 35 Window replay verifies default-chip focus and one focus-out close without a public tab stop. Installed Android delivery of that setup remains open. On retained iOS 27.2 Fabric, stock and generic View ref requests leave the editor as UIKit first responder and keep the popup open. An editor-backed chip becomes first responder and closes once with its own focus event. The canceled variant keeps that chip focused with the list open.",
 });
 behaviorResiduals.push(
+  ...[
+    [
+      "chips/ComboboxChips.test.tsx",
+      306,
+      "<Combobox.Chips /> › clears the highlighted chip when the popup opens",
+      "chips-306",
+      "Both left arrows move from caret zero to the same stock chip. Down from the chip opens the visible list and returns focus to the editor.",
+    ],
+    [
+      "input/ComboboxInput.test.tsx",
+      611,
+      "<Combobox.Input /> › interaction behavior › clears the chip highlight when focus returns to the input",
+      "input-611",
+      "Two left arrows reach the preceding chip. Restoring native editor focus and pressing Left again reaches the last chip.",
+    ],
+    [
+      "chip/ComboboxChip.test.tsx",
+      476,
+      "<Combobox.Chip /> › interaction behavior › mirrors chip keyboard navigation in RTL mode",
+      "chip-476",
+      "Right leaves the editor at caret zero, focuses both chips in reverse order and returns to the editor. Left from the first chip focuses both chips in order and returns to the editor.",
+    ],
+  ].map(([file, line, title, scene, observed]) => ({
+    file: `src/combobox/${file}`,
+    line,
+    title,
+    remaining: `Both packed API 35 key profiles pass. ${observed} Installed Fabric, iOS and DOM activeElement remain separate.`,
+    platformEvidence: chipFocusEvidence(scene),
+  })),
   {
     file: "src/combobox/chip/ComboboxChip.test.tsx",
     line: 276,
@@ -3858,6 +3949,7 @@ behaviorResiduals.push(
       "<Combobox.Chip /> › interaction behavior › should handle keyboard navigation when enabled",
     remaining:
       "Android Window navigation moves through the stock chips and returns to the editor. On retained iOS 27.2 Fabric, stock and generic Views cannot take first responder. HID Left and Right on the first-responder editor-backed chip do not traverse the chips or return to the Combobox editor.",
+    platformEvidence: chipFocusEvidence("276"),
   },
   {
     file: "src/combobox/chip/ComboboxChip.test.tsx",
