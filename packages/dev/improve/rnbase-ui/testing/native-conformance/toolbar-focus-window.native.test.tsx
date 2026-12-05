@@ -124,6 +124,7 @@ type Step = ({ key: Key; pointer?: never } | { pointer: "mouse" | "touch"; key?:
   disabledMiddle?: boolean;
   value?: string;
   text?: string;
+  keyRoute?: "stock-editor" | "toolbar";
 };
 type Scenario = {
   id: string;
@@ -136,6 +137,7 @@ type Scenario = {
     | "enabled"
     | "skip-editor"
     | "editor"
+    | "composite-editor"
     | "stock-editor"
     | "number"
     | "toggle"
@@ -162,6 +164,108 @@ const route = (
   sequence: Step[],
   options: Partial<Scenario> = {},
 ): Scenario => ({ id, family, steps: sequence, ...options });
+
+const compositeEditorCases: Scenario[] = [
+  route("composite-editor-registered", "composite-editor", [
+    { key: "Tab", focus: "one" },
+    { key: "ArrowRight", from: "one", focus: "editor", keyRoute: "toolbar", caret: [0, 4] },
+    {
+      key: "ArrowRight",
+      from: "editor",
+      focus: "editor",
+      selection: [1, 1],
+      caret: [2, 2],
+      keyRoute: "stock-editor",
+      text: "abcd",
+    },
+    {
+      key: "A",
+      from: "editor",
+      focus: "editor",
+      caret: [3, 3],
+      keyRoute: "stock-editor",
+      text: "abacd",
+    },
+    {
+      key: "ArrowRight",
+      from: "editor",
+      focus: "editor",
+      caret: [4, 4],
+      keyRoute: "stock-editor",
+      text: "abacd",
+    },
+    {
+      key: "ArrowRight",
+      from: "editor",
+      focus: "editor",
+      caret: [5, 5],
+      keyRoute: "stock-editor",
+      text: "abacd",
+    },
+    { key: "ArrowRight", from: "editor", focus: "three", keyRoute: "toolbar" },
+    {
+      key: "ArrowLeft",
+      from: "three",
+      focus: "editor",
+      keyRoute: "toolbar",
+      caret: [0, 5],
+      text: "abacd",
+    },
+  ]),
+  route(
+    "composite-editor-plain",
+    "composite-editor",
+    [
+      {
+        key: "ArrowRight",
+        from: "editor",
+        focus: "editor",
+        selection: [1, 1],
+        caret: [2, 2],
+        keyRoute: "stock-editor",
+        text: "abcd",
+      },
+      {
+        key: "A",
+        from: "editor",
+        focus: "editor",
+        caret: [3, 3],
+        keyRoute: "stock-editor",
+        text: "abacd",
+      },
+    ],
+    { mode: "plain" },
+  ),
+  route(
+    "composite-editor-veto",
+    "composite-editor",
+    [
+      { key: "Tab", focus: "one" },
+      { key: "ArrowRight", from: "one", focus: "editor", keyRoute: "toolbar", caret: [0, 4] },
+      {
+        key: "ArrowRight",
+        from: "editor",
+        focus: "editor",
+        selection: [4, 4],
+        caret: [4, 4],
+        keyRoute: "toolbar",
+        text: "abcd",
+        changes: ["caller-veto"],
+      },
+    ],
+    { mode: "veto" },
+  ),
+  route(
+    "composite-editor-buttons",
+    "composite-editor",
+    [
+      { key: "Tab", focus: "one" },
+      { key: "ArrowRight", from: "one", focus: "three", keyRoute: "toolbar" },
+      { key: "ArrowLeft", from: "three", focus: "one", keyRoute: "toolbar" },
+    ],
+    { mode: "buttons" },
+  ),
+];
 
 const cases: Scenario[] = [
   ...["stock", "custom"].flatMap((mode) =>
@@ -513,6 +617,9 @@ type Android = {
   selection?: [number, number];
   editorEditable?: boolean;
   text?: string;
+  focusClass?: string;
+  focusIdentity?: number;
+  genericKeys?: boolean;
 };
 const projectedProps = [
   "testID",
@@ -666,6 +773,20 @@ function Fixture({
           />
         </Toolbar.Group>
         <Toolbar.Input testID="editor" defaultValue="" disabled={family === "disabled"} />
+      </>
+    );
+  } else if (family === "composite-editor") {
+    content = (
+      <>
+        <Toolbar.Button testID="one" />
+        <View testID="wrapper">
+          {mode === "plain" ? (
+            <TextInput testID="editor" defaultValue="abcd" />
+          ) : mode === "buttons" ? null : (
+            <Toolbar.Input testID="editor" defaultValue="abcd" />
+          )}
+        </View>
+        <Toolbar.Button testID="three" />
       </>
     );
   } else if (family === "editor" || family === "skip-editor") {
@@ -850,6 +971,20 @@ function Fixture({
           dir={direction}
           orientation={scenario.vertical ? "vertical" : "horizontal"}
           loopFocus={family === "loop" ? false : undefined}
+          onKeyDown={
+            family === "composite-editor" && mode === "veto"
+              ? (event) => {
+                  if (
+                    event.nativeEvent.key === "ArrowRight" &&
+                    "target" in event.nativeEvent &&
+                    event.nativeEvent.target === find("editor")?.tag
+                  ) {
+                    event.preventBaseUIHandler();
+                    changed("caller-veto");
+                  }
+                }
+              : undefined
+          }
         >
           {content}
         </Toolbar.Root>
@@ -861,7 +996,11 @@ function Fixture({
 
 const exchange = process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE;
 const filter = new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".");
-const selected = cases.filter(({ id }) => filter.test(id));
+const compositeEditor = process.env.RNBASE_COMPOSITE_EDITOR_WINDOW === "1";
+const genericKeys = process.env.RNBASE_COMPOSITE_EDITOR_GENERIC_KEYS !== "0";
+const selected = (compositeEditor ? compositeEditorCases : cases).filter(({ id }) =>
+  filter.test(id),
+);
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
@@ -919,10 +1058,11 @@ afterEach(async () => {
   const pointerInput = scenario.steps.some((step) => step.pointer !== undefined);
   write(scenario.id + "-plan", {
     tree: tree(),
-    start: find("outside-before")!.tag,
+    start: find(compositeEditor && scenario.mode === "plain" ? "editor" : "outside-before")!.tag,
     button: standaloneTag,
     pointerInput,
     vertical: scenario.vertical,
+    traceEditor: compositeEditor,
     steps: scenario.steps,
   });
   const issues: unknown[] = [];
@@ -1015,6 +1155,31 @@ afterEach(async () => {
       });
     }
     const final = frames.at(-1)!;
+    if (step.keyRoute) {
+      const [before, down] = frames;
+      const expectedKeyCount = step.keyRoute === "toolbar" || genericKeys ? 1 : 0;
+      const downEvents = down!.events.filter(({ type }) => type === "topKeyDown");
+      if (
+        before!.genericKeys !== genericKeys ||
+        downEvents.length !== expectedKeyCount ||
+        downEvents.some(
+          ({ tag, payload }) =>
+            tag !== before!.focus ||
+            payload.target !== before!.focus ||
+            (payload.rnbaseToolbarKey === true) !== (step.keyRoute === "toolbar"),
+        ) ||
+        (step.keyRoute === "stock-editor" &&
+          (before!.focusClass !== "ReactEditText" ||
+            frames.some((frame) => frame.focusIdentity !== before!.focusIdentity)))
+      ) {
+        issues.push({
+          step,
+          genericKeys,
+          downEvents,
+          identities: frames.map((frame) => frame.focusIdentity),
+        });
+      }
+    }
     const focused = final.focus === -1 ? null : name(nodes().get(final.focus));
     const from = name(previous.get(frames[0]!.focus));
     const changes = changed.mock.calls.map(([value]) => value);

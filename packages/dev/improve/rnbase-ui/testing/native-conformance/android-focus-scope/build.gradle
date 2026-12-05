@@ -206,6 +206,11 @@ test {
         systemProperty 'rnbase.toolbarGenericKeys', providers.gradleProperty('toolbarGenericKeys').getOrElse('true')
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('compositeEditorExchange').isPresent()) {
+        systemProperty 'rnbase.compositeEditorExchange', file(providers.gradleProperty('compositeEditorExchange').get()).absolutePath
+        systemProperty 'rnbase.toolbarGenericKeys', providers.gradleProperty('toolbarGenericKeys').getOrElse('true')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('filterListFocusExchange').isPresent()) {
         systemProperty 'rnbase.filterListFocusExchange', file(providers.gradleProperty('filterListFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }

@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -52,6 +53,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
@@ -82,7 +84,16 @@ public class ToolbarFocusTest {
   }
 
   @Test public void exchangePackedToolbarEvents() throws Exception {
-    String path = System.getProperty("rnbase.toolbarFocusExchange");
+    runExchange("rnbase.toolbarFocusExchange");
+  }
+
+  @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  public void exchangePackedCompositeEditorEvents() throws Exception {
+    runExchange("rnbase.compositeEditorExchange");
+  }
+
+  private static void runExchange(String property) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     Path directory = Path.of(path);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
@@ -115,11 +126,14 @@ public class ToolbarFocusTest {
       };
       var context = new ThemedReactContext(react, activity, "Toolbar", SURFACE);
       var keys = new JSKeyDispatcher();
-      ViewGroup container = pointerInput ? PopupFinalFocusTest.inputRoot(context) : new FrameLayout(activity) {
+      boolean genericKeys = ReactNativeFeatureFlags.enableKeyEvents();
+      ViewGroup container = pointerInput ? PopupFinalFocusTest.inputRoot(context, genericKeys) : new FrameLayout(activity) {
         @Override public boolean dispatchKeyEvent(KeyEvent event) {
-          View source = findFocus();
-          keys.setFocusedView(source == null ? View.NO_ID : source.getId());
-          keys.handleKeyEvent(event, EventBoundary.getEventDispatcher(context), SURFACE);
+          if (genericKeys) {
+            View source = findFocus();
+            keys.setFocusedView(source == null ? View.NO_ID : source.getId());
+            keys.handleKeyEvent(event, EventBoundary.getEventDispatcher(context), SURFACE);
+          }
           return super.dispatchKeyEvent(event);
         }
       };
@@ -134,6 +148,7 @@ public class ToolbarFocusTest {
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       JSONArray steps = plan.getJSONArray("steps");
       int button = plan.optInt("button", View.NO_ID);
+      boolean traceEditor = plan.optBoolean("traceEditor");
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
         View source = view.findFocus();
@@ -142,7 +157,7 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput));
+        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
         String pointer = step.optString("pointer");
@@ -157,9 +172,9 @@ public class ToolbarFocusTest {
         } else {
           dispatch(window, down);
         }
-        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput));
+        write(directory.resolve(prefix + "-down.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput));
+        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
         if (click) {
           PopupFinalFocusTest.pointer(window, container.findViewById(button),
@@ -167,7 +182,7 @@ public class ToolbarFocusTest {
         } else {
           dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
         }
-        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput));
+        write(directory.resolve(prefix + "-up.json"), frame(view, button, pointerInput, traceEditor, projection, activity));
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
       }
     } finally {
@@ -175,10 +190,21 @@ public class ToolbarFocusTest {
     }
   }
 
-  private static JSONObject frame(View window, int button, boolean pointerInput) throws Exception {
-    if (!pointerInput) return result(window, button);
-    var events = PopupFinalFocusTest.collectEvents(false);
-    return result(window, button).put("events", events);
+  private static JSONObject frame(View decor, int button, boolean pointerInput, boolean traceEditor,
+      Projection projection, Activity activity) throws Exception {
+    var events = pointerInput ? PopupFinalFocusTest.collectEvents(false) : null;
+    var frame = result(decor, button);
+    if (events != null) frame.put("events", events);
+    if (traceEditor) {
+      View focused = decor.findFocus();
+      assertTrue("the scenario retains native focus", focused != null);
+      assertSame("Window focus agrees with the decor", focused, activity.getWindow().getCurrentFocus());
+      assertSame("the committed native host holds focus", projection.mounted.get(focused.getId()), focused);
+      frame.put("focusClass", focused.getClass().getSimpleName())
+          .put("focusIdentity", System.identityHashCode(focused))
+          .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+    }
+    return frame;
   }
 
   private static KeyEvent key(JSONObject step) throws Exception {

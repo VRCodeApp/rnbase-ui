@@ -1924,7 +1924,7 @@ const behaviorResiduals = [
     line: 158,
     title: compositeEditorTitle,
     remaining:
-      "The Fabric renderer delivers a wrapper key with the mounted editor’s tag. The stock input requests full selection on focus, keeps ArrowRight at offset 1, and yields at offset 4. DOM composedPath on a disconnected input and platform delivery of the retargeted key remain open.",
+      "The Fabric renderer delivers a wrapper key bearing the mounted editor’s tag and checks that a sibling focus command is withheld at an interior caret offset. A mounted Android API 35 Window selects the full text on entry, moves the caret from 1 to 2 on stock ArrowRight, and lets Toolbar roving take over at the boundary. The disconnected HTML input and supplied DOM composedPath remain browser assertions. Installed Fabric transport remains unverified.",
   },
   ...[
     "The iOS announcement request is queued when the native Text appears. The DOM word joiner and assistive-service delivery are outside the renderer replay.",
