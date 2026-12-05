@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
@@ -85,7 +86,7 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
-    runExchange("rnbase.selectFocusExchange", true);
+    runExchange("rnbase.selectFocusExchange", true, Boolean.getBoolean("rnbase.selectFocusDefaultFlags"));
   }
 
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
@@ -106,7 +107,11 @@ public class PopupFinalFocusTest {
     Assume.assumeNotNull(exchange);
     Path directory = Path.of(exchange);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    if (!defaultFlags) {
+    if (defaultFlags) {
+      assertFalse(ReactNativeFeatureFlags.enableKeyEvents());
+      assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
+      assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
+    } else {
       ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
         @Override public boolean enableKeyEvents() { return true; }
         @Override public boolean enableImperativeFocus() { return stockFocus; }
@@ -129,6 +134,7 @@ public class PopupFinalFocusTest {
   private static void exchange(Path directory, String id, boolean defaultFlags) throws Exception {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
+    boolean traceSelectFieldFocus = scenario.optBoolean("traceSelectFieldFocus");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
@@ -152,6 +158,17 @@ public class PopupFinalFocusTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       assertTrue(id + " window focus", decor.hasWindowFocus());
 
+      var focusTimeline = new JSONArray[1];
+      var focusPhase = new String[1];
+      if (traceSelectFieldFocus) {
+        decor.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+          if (focusTimeline[0] != null) {
+            focusTimeline[0].put(new JSONArray().put(focusPhase[0])
+                .put(oldFocus == null ? View.NO_ID : oldFocus.getId())
+                .put(newFocus == null ? View.NO_ID : newFocus.getId()));
+          }
+        });
+      }
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       int packets = scenario.optInt("packets", Integer.MAX_VALUE);
@@ -165,6 +182,8 @@ public class PopupFinalFocusTest {
         var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 40);
         var action = command.optString("action");
         if (action.equals("done")) break;
+        focusTimeline[0] = traceSelectFieldFocus ? new JSONArray() : null;
+        focusPhase[0] = "mount";
         projection.mount(command.getJSONObject("tree"));
         shadowOf(Looper.getMainLooper()).idle();
         for (var entry : projection.previous.entrySet()) {
@@ -178,6 +197,7 @@ public class PopupFinalFocusTest {
         View beforeCommands = decor.findFocus();
         var rejectedCommands = new JSONArray();
         var commands = command.getJSONArray("commands");
+        focusPhase[0] = "commands";
         if (recordStockPayloads) {
           for (int index = 0; index < commands.length(); index++) {
             var entry = commands.getJSONObject(index);
@@ -195,6 +215,7 @@ public class PopupFinalFocusTest {
         int hit = View.NO_ID;
         boolean focusAccepted = false;
         JSONArray mouseInput = new JSONArray();
+        focusPhase[0] = "action";
         if (action.equals("mouse-down") || action.equals("mouse-up")) {
           if (target != null) {
             int phase = action.equals("mouse-down") ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
@@ -275,7 +296,7 @@ public class PopupFinalFocusTest {
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
         View focused = decor.findFocus();
-        if ((navigationReplay || initialFocusReplay) && focused != null && projection.mounted.containsKey(focused.getId())) {
+        if ((navigationReplay || initialFocusReplay || traceSelectFieldFocus) && focused != null && projection.mounted.containsKey(focused.getId())) {
           assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
         }
         var records = collectEvents(recordStockPayloads);
@@ -318,6 +339,13 @@ public class PopupFinalFocusTest {
         if (filterListReplay) {
           result.put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
+        }
+        if (traceSelectFieldFocus) {
+          result.put("focusTimeline", focusTimeline[0]).put("focusAccepted", focusAccepted);
+          if (target != null) result.put("targetClass", target.getClass().getSimpleName());
+          if (target instanceof ViewGroup group) {
+            result.put("targetDescendantFocusability", group.getDescendantFocusability());
+          }
         }
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }

@@ -157,6 +157,7 @@ test {
     }
     if (providers.gradleProperty('selectFocusExchange').isPresent()) {
         systemProperty 'rnbase.selectFocusExchange', file(providers.gradleProperty('selectFocusExchange').get()).absolutePath
+        systemProperty 'rnbase.selectFocusDefaultFlags', providers.gradleProperty('selectFocusDefaultFlags').getOrElse('false')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('navigationFocusExchange').isPresent()) {

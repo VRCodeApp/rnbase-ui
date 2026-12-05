@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { Field as FieldTypes } from "@rnbase-ui/react/field";
 import type { Select as SelectTypes } from "@rnbase-ui/react/select";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -85,9 +86,10 @@ jest.mock("react-native", () => {
 });
 
 let triggerBounds: [number, number, number, number] | undefined;
+const defaultFlags = process.env.RNBASE_SELECT_FOCUS_DEFAULT_FLAGS === "1";
 const fabric = createFabricHarness({
-  viewFocus: true,
-  imperativeEvents: true,
+  viewFocus: !defaultFlags,
+  imperativeEvents: !defaultFlags,
   getBoundingClientRect: ({ props }) => {
     switch (props?.testID) {
       case "trigger":
@@ -116,6 +118,21 @@ const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
+
+const fieldCases = [
+  [
+    "root-4247",
+    "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
+  ],
+  ["root-4288", "<Select.Root /> › Field › validates when the popup is blurred"],
+  ["control-field-popup-self", "validates when the ScrollView itself blurs"],
+  ["control-field-veto-close", "does not validate an outside-focus close veto"],
+  ["control-field-veto-open", "validates an accepted trigger blur when opening is vetoed"],
+  [
+    "control-field-keyboard",
+    "keeps the Field focused while the keyboard changes the highlighted option",
+  ],
+] as const;
 
 const cases = [
   ["item-152", "<Select.Item /> › navigating with keyboard should focus item"],
@@ -164,11 +181,13 @@ const cases = [
     "<Select.Root /> › prop: disabled › updates the disabled state when the disabled prop changes",
   ],
   ["root-3202", "<Select.Root /> › prop: readOnly › sets the readOnly state"],
-  [
-    "root-4247",
-    "<Select.Root /> › Field › does not mark as touched when focus moves into the popup",
-  ],
-  ["root-4288", "<Select.Root /> › Field › validates when the popup is blurred"],
+  ...fieldCases.flatMap(([id, title]) =>
+    defaultFlags
+      ? [[id, title] as const, [`${id}-form`, `${title} with Form`] as const]
+      : id.startsWith("root-")
+        ? [[id, title] as const]
+        : [],
+  ),
   ["root-4399", "<Select.Root /> › Field › prop: validateMode=onSubmit"],
   ["root-4447", "<Select.Root /> › Field › prop: validationMode=onChange"],
   ["root-4533", "<Select.Root /> › Field › prop: validationMode=onBlur"],
@@ -206,6 +225,7 @@ const callbacks = () => ({
   validate: jest.fn(),
   itemState: new Map<string, SelectTypes.Item.State>(),
   triggerState: {} as Partial<SelectTypes.Trigger.State>,
+  fieldState: {} as Partial<FieldTypes.Root.State>,
   positionerSide: undefined as SelectTypes.Positioner.State["side"] | undefined,
   finalFocus: jest.fn(() => true as const),
 });
@@ -218,7 +238,9 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const hoverDisabled = id === "root-7195" || listViewport;
   const disabledItem = id === "item-220" || id === "item-281";
   const itemCase = id.startsWith("item-");
-  const fieldFocus = id === "root-4247" || id === "root-4288" || id === "control-field-closed-blur";
+  const fieldCase = id.replace(/-form$/, "");
+  const fieldFocus =
+    fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
   const validation = id === "root-4399" || id === "root-4447" || id === "root-4533";
   const nested = id === "root-2906";
   const multiple = id === "root-6198" || id === "control-refresh-hover";
@@ -229,15 +251,17 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       ? id === "item-152"
         ? ["one", "two", "three"]
         : ["one", "two"]
-      : fieldFocus || id === "root-4447" || id === "root-4533"
-        ? ["1"]
-        : validation
-          ? ["1", "2"]
-          : id === "trigger-72"
-            ? ["a"]
-            : boundary || multiple || hoverExit || hoverDisabled || id === "root-7419"
-              ? ["a", "b", "c"]
-              : ["a", "b"];
+      : fieldCase === "control-field-keyboard"
+        ? ["1", "2"]
+        : fieldFocus || id === "root-4447" || id === "root-4533"
+          ? ["1"]
+          : validation
+            ? ["1", "2"]
+            : id === "trigger-72"
+              ? ["a"]
+              : boundary || multiple || hoverExit || hoverDisabled || id === "root-7419"
+                ? ["a", "b", "c"]
+                : ["a", "b"];
   const rows = values.map((value) => (
     <Select.Item
       testID={value}
@@ -308,7 +332,15 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
         if (id === "root-7419" && (value == null || typeof value === "string"))
           setControlled(value);
       }}
-      onOpenChange={calls.open}
+      onOpenChange={(open, details) => {
+        if (
+          (open && fieldCase === "control-field-veto-open") ||
+          (!open && details.reason === "focus-out" && fieldCase === "control-field-veto-close")
+        ) {
+          details.cancel();
+        }
+        calls.open(open, details);
+      }}
       onItemHighlighted={calls.highlight}
     >
       {inToolbar ? (
@@ -335,6 +367,16 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   );
   const field = (
     <Field.Root
+      name={id.endsWith("-form") ? "choice" : undefined}
+      testID={fieldFocus ? "field" : undefined}
+      className={
+        fieldFocus
+          ? (state) => {
+              calls.fieldState = state;
+              return undefined;
+            }
+          : undefined
+      }
       validationMode={id === "root-4399" ? "onSubmit" : id === "root-4447" ? "onChange" : "onBlur"}
       validate={(value) => {
         calls.validate(value);
@@ -342,7 +384,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       }}
     >
       {select}
-      {id === "root-4533" && <Field.Error testID="error" />}
+      {(id === "root-4533" || (defaultFlags && fieldFocus)) && <Field.Error testID="error" />}
     </Field.Root>
   );
   let content = select;
@@ -356,7 +398,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       </Form>
     );
   } else if (validation || fieldFocus) {
-    content = field;
+    content = id.endsWith("-form") ? <Form>{field}</Form> : field;
   } else if (nested) {
     content = (
       <Popover.Root defaultOpen>
@@ -397,19 +439,17 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           </Button>
         )}
         {content}
-        {[
-          "root-3120",
-          "root-3150",
-          "root-3202",
-          "root-7019",
-          "root-7195",
-          "control-outside-focus",
-          "control-refresh-hover",
-          "root-4247",
-          "root-4288",
-          "control-field-closed-blur",
-          "root-4533",
-        ].includes(id) && (
+        {(fieldFocus ||
+          [
+            "root-3120",
+            "root-3150",
+            "root-3202",
+            "root-7019",
+            "root-7195",
+            "control-outside-focus",
+            "control-refresh-hover",
+            "root-4533",
+          ].includes(id)) && (
           <Pressable testID="outside" onPress={calls.neighbor}>
             <Text>Outside</Text>
           </Pressable>
@@ -447,6 +487,7 @@ type NativeEvent = {
     timestamp?: number;
     clientX?: number;
     clientY?: number;
+    relatedTarget?: number;
   };
 };
 type Frame = {
@@ -455,6 +496,10 @@ type Frame = {
   beforeCommands: number;
   targetEnabled?: boolean;
   targetFocusable?: boolean;
+  targetClass?: string;
+  targetDescendantFocusability?: number;
+  focusAccepted?: boolean;
+  focusTimeline?: [string, number, number][];
   rejectedCommands: { tag: number; name: string; error: string }[];
   focusClickable?: boolean;
   focusRole?: string;
@@ -543,6 +588,10 @@ afterEach(async () => {
 
 (exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
   const calls = callbacks();
+  const fieldCase = id.replace(/-form$/, "");
+  const tracedField =
+    defaultFlags &&
+    (fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur");
   let step = 0;
   let nodes = new Map<number, Node>();
   const trace: unknown[] = [];
@@ -608,6 +657,10 @@ afterEach(async () => {
       focus: name(frame.focus),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
+      targetClass: frame.targetClass,
+      targetDescendantFocusability: frame.targetDescendantFocusability,
+      focusAccepted: frame.focusAccepted,
+      focusTimeline: frame.focusTimeline?.map(([phase, from, to]) => [phase, name(from), name(to)]),
       focusClickable: frame.focusClickable,
       focusRole: frame.focusRole,
       rejectedCommands: frame.rejectedCommands.map(({ tag, ...entry }) => ({
@@ -625,6 +678,7 @@ afterEach(async () => {
         timestamp: payload.timestamp,
         clientX: payload.clientX,
         clientY: payload.clientY,
+        relatedTarget: payload.relatedTarget == null ? undefined : name(payload.relatedTarget),
       })),
       commands: nativeCommands.map(({ tag, name: command, args }) => ({
         target: name(tag),
@@ -634,6 +688,19 @@ afterEach(async () => {
       highlighted: [...calls.itemState].flatMap(([value, state]) =>
         find(value) && state.highlighted ? [value] : [],
       ),
+      field: tracedField
+        ? {
+            focused: calls.fieldState.focused === true,
+            touched: calls.fieldState.touched === true,
+            invalid: calls.fieldState.valid === false,
+            triggerFocused: calls.triggerState.focused === true,
+            triggerTouched: calls.triggerState.touched === true,
+            triggerInvalid: calls.triggerState.valid === false,
+            errorShown: Boolean(find("error")),
+            validations: calls.validate.mock.calls.length,
+            open: find("trigger")?.props?.accessibilityState?.expanded === true,
+          }
+        : undefined,
     };
     trace.push(result);
     return result;
@@ -664,6 +731,7 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: id === "popup-49",
     selectReplay: true,
+    traceSelectFieldFocus: tracedField,
   });
   try {
     await React.act(async () =>
@@ -778,6 +846,149 @@ afterEach(async () => {
       check(() => expect(calls.triggerState.readOnly).toBe(true));
       expectFocus(await packet("focus", "before"), "before");
       expectFocus((await key("Tab")).after, "trigger");
+    } else if (tracedField && fieldCase !== "control-field-closed-blur") {
+      const untouched = {
+        focused: true,
+        touched: false,
+        invalid: false,
+        validations: 0,
+        triggerFocused: true,
+        triggerTouched: false,
+        triggerInvalid: false,
+        errorShown: false,
+      };
+      const invalidated = {
+        focused: false,
+        touched: true,
+        invalid: true,
+        validations: 1,
+        triggerFocused: false,
+        triggerTouched: true,
+        triggerInvalid: true,
+        errorShown: true,
+      };
+      const start = await packet("focus", "trigger");
+      expectFocus(start, "trigger");
+      check(() => expect(start.field).toEqual({ ...untouched, open: false }));
+
+      const press = await packet("mouse-down", "trigger");
+      const release = await packet("mouse-up", "trigger");
+      const openedPopup = await packet();
+      check(() =>
+        expect(press.events).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({
+              target: "trigger",
+              type: "topBlur",
+              relatedTarget: undefined,
+            }),
+          ]),
+        ),
+      );
+      if (fieldCase === "control-field-veto-open") {
+        check(() => expect(openedPopup.field?.open).toBe(false));
+        check(() => expect(calls.open.mock.calls.length).toBeGreaterThan(0));
+        check(() =>
+          expect(calls.open.mock.calls.every(([open, details]) => open && details.isCanceled)).toBe(
+            true,
+          ),
+        );
+        check(() => expect(press.field).toEqual({ ...invalidated, open: false }));
+        const outside = await packet("focus-from-touch", "outside");
+        expectFocus(outside, "outside");
+        check(() => expect(outside.focusAccepted).toBe(true));
+        check(() =>
+          expect(outside.focusTimeline).toEqual([
+            ["action", -1, "trigger"],
+            ["action", "trigger", "outside"],
+          ]),
+        );
+        check(() =>
+          expect(outside.events.map(({ target, type }) => [target, type])).toEqual([
+            ["trigger", "topFocus"],
+            ["trigger", "topBlur"],
+            ["outside", "topFocus"],
+          ]),
+        );
+        const settled = await packet();
+        check(() => expect(settled.field).toEqual({ ...invalidated, open: false, validations: 2 }));
+      } else {
+        check(() => expect(press.field).toEqual({ ...untouched, open: true }));
+        check(() => expect(release.field).toEqual({ ...untouched, open: true }));
+        expectFocus(release, "popup");
+        expectFocus(openedPopup, "popup");
+        check(() => expect(release.focusTimeline).toContainEqual(["commands", -1, "popup"]));
+        check(() => expect(openedPopup.field).toEqual({ ...untouched, open: true }));
+        check(() => expect(opened()).toEqual([[true, "trigger-press"]]));
+
+        const direct = await packet("focus", "popup");
+        check(() => expect(direct.targetClass).toBe("ReactScrollView"));
+        check(() => expect(direct.targetDescendantFocusability).toBe(0x40000)); // FOCUS_AFTER_DESCENDANTS
+        check(() => expect(direct.focusAccepted).toBe(true));
+        expectFocus(direct, "1");
+        check(() => expect(direct.focusTimeline).toEqual([["action", "popup", "1"]]));
+        check(() => expect(direct.field).toEqual({ ...untouched, open: true }));
+        const scrollViewItself = fieldCase === "control-field-popup-self";
+        if (scrollViewItself) {
+          const forced = await packet("focus-list", "popup");
+          expectFocus(forced, "popup");
+          check(() => expect(forced.focusAccepted).toBe(true));
+          check(() =>
+            expect(forced.events.map(({ target, type }) => [target, type])).toEqual([
+              ["1", "topBlur"],
+              ["popup", "topFocus"],
+            ]),
+          );
+          check(() => expect(forced.field).toEqual({ ...untouched, open: true }));
+        }
+        if (fieldCase === "control-field-keyboard") {
+          const down = await key("ArrowDown");
+          expectFocus(down.after, "1");
+          check(() => expect(down.after.highlighted).toEqual(["2"]));
+          check(() => expect(down.after.field).toEqual({ ...untouched, open: true }));
+          // Stock generic key flags leave native input focus on the previous item.
+          // Focus the now-highlighted row to drive the next key through its native registration.
+          expectFocus(await packet("focus", "2"), "2");
+          const up = await key("ArrowUp");
+          expectFocus(up.after, "2");
+          check(() => expect(up.after.highlighted).toEqual(["1"]));
+          check(() => expect(up.after.field).toEqual({ ...untouched, open: true }));
+        }
+        if (fieldCase !== "root-4247") {
+          const outside = await packet("focus", "outside");
+          expectFocus(outside, "outside");
+          check(() =>
+            expect(outside.events).toEqual(
+              expect.arrayContaining([
+                expect.objectContaining({
+                  target: scrollViewItself
+                    ? "popup"
+                    : fieldCase === "control-field-keyboard"
+                      ? "2"
+                      : "1",
+                  type: "topBlur",
+                  relatedTarget: undefined,
+                }),
+              ]),
+            ),
+          );
+          const settled = await packet();
+          const veto = fieldCase === "control-field-veto-close";
+          expectFocus(settled, "outside");
+          check(() =>
+            expect(settled.field).toEqual(
+              veto ? { ...untouched, open: true } : { ...invalidated, open: false },
+            ),
+          );
+          check(() =>
+            expect(opened()).toEqual([
+              [true, "trigger-press"],
+              [false, "focus-out"],
+            ]),
+          );
+          check(() => expect(calls.open.mock.calls.at(-1)?.[1].isCanceled).toBe(veto));
+        }
+      }
     } else if (id === "control-field-closed-blur") {
       expectFocus(await packet("focus", "trigger"), "trigger");
       check(() => expect(calls.validate).not.toHaveBeenCalled());
@@ -1007,6 +1218,8 @@ afterEach(async () => {
   }
   expect(failures).toEqual([]);
   expect(Object.keys(residuals)).toEqual(
-    process.env.RNBASE_SELECT_FOCUS_ASSERT_ORIGINALS ? [] : (knownResiduals[id] ?? []),
+    tracedField || process.env.RNBASE_SELECT_FOCUS_ASSERT_ORIGINALS
+      ? []
+      : (knownResiduals[id] ?? []),
   );
 });

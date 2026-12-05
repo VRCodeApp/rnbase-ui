@@ -222,10 +222,7 @@ const filterListClass =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › resolves a function className on the list alongside scroll arrows";
 const toolbarKeys =
   "<Select.Popup /> › keeps arrow keys inside the popup when the trigger lives in a toolbar";
-const fieldFocus = [
-  "does not mark as touched when focus moves into the popup",
-  "validates when the popup is blurred",
-].map((title) => `<Select.Root /> › Field › ${title}`);
+const fieldFocus = selectFocusEvidence.neighborDeclarations.map(({ title }) => title);
 const triggerFocus = [
   "closes an aligned popup when focus lands on the trigger so it is not obscured",
   "keeps a non-aligned popup open when focus lands on the trigger",
@@ -513,11 +510,11 @@ const behaviorResiduals = [
     [nativeTouchRelease],
     "On iPhone Fabric, the stock list moves and terminates the option's press responder during a finger pan. The raw touch ends with no click or value change and no option selected. A separate tap commits once. Browser-generated mouseup following touch remains open. See testing/device/popup-touch-highlight-ios.",
   ),
-  ...residual(
-    rootPath,
-    fieldFocus,
-    "On mounted Android, focus moves from the trigger into the popup without touching or validating the Field. Moving focus to the outside button validates once and closes the popup. A direct stock ScrollView focus request resolves to its option. The exact listbox focus destination, installed Fabric delivery and original DOM attributes remain open.",
-  ),
+  ...selectFocusEvidence.neighborDeclarations.map(({ file, title, remaining }) => ({
+    file,
+    title,
+    remaining,
+  })),
   ...residual(
     screenReaderPath,
     [screenReaderOpen],
