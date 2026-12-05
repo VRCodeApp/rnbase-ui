@@ -62,3 +62,5 @@ gradle --offline --max-workers=1 -p "$fixture/android-focus-scope" test \
   -PtextPopupFieldGenericKeys="$RNBASE_COMBOBOX_CHIP_FOCUS_GENERIC_KEYS"
 wait "$renderer"
 ```
+
+For the old bridge capability control, set `RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE=1` for Jest and use a fresh exchange. The fixture exposes the same native manager without `focusNonTabStop`. It checks that the default chip stays nonfocusable and leaves the editor and popup in place, while a custom TextInput chip still focuses and closes the popup. Mouse press and ordinary Tab also stay available as controls. Run this capability check with generic keys both enabled and disabled. It uses the matched archive's native code in the JVM fixture.

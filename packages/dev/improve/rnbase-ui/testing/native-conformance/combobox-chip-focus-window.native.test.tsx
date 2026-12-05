@@ -17,6 +17,7 @@ const { Combobox } =
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const exchange = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE!;
 const genericKeys = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_GENERIC_KEYS !== "false";
+const legacyBridge = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE === "1";
 const surface = 1;
 const cases = [
   { id: "243", title: "closes the popup when a chip receives focus" },
@@ -34,10 +35,21 @@ const cases = [
   },
   { id: "450", title: "focuses the next chip after removing a chip rendered from the value" },
   { id: "tab", title: "Tab reaches the ordinary outside control without stopping on a chip" },
+  {
+    id: "legacy-default",
+    title: "keeps the stock chip nonfocusable without the native chip registration capability",
+  },
 ] as const;
 type ID = (typeof cases)[number]["id"];
 const filter = new RegExp(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_FILTER ?? ".");
-const selectedCases = cases.filter(({ id }) => filter.test(id));
+const selectedCases = cases.filter(
+  ({ id }) =>
+    filter.test(id) &&
+    (legacyBridge
+      ? ["legacy-default", "custom", "215", "tab"].includes(id)
+      : id !== "legacy-default"),
+);
+const opensByDefault = ["243", "arrow", "cancel", "custom", "215", "legacy-default"];
 type FocusHost = React.ComponentRef<typeof Combobox.Chip>;
 type Observation =
   | { name: "open"; open: boolean; reason: string; event: unknown; canceled: boolean }
@@ -76,7 +88,7 @@ function Fixture({
       <PortalHost>
         <Combobox.Root<string, true>
           multiple
-          defaultOpen={["243", "arrow", "cancel", "custom", "215"].includes(id)}
+          defaultOpen={opensByDefault.includes(id)}
           defaultValue={
             id === "318"
               ? ["apple"]
@@ -275,20 +287,29 @@ it.each(selectedCases)(
       );
       const mounted = await settle("initial mount");
       expect(mounted.genericKeys).toBe(genericKeys);
-      if (id === "243") {
+      if (id === "243" || id === "legacy-default") {
         expect(mounted.nodes).toEqual(
           expect.arrayContaining([
             expect.objectContaining({ tag: tag("chip-apple"), focusable: false, focused: false }),
           ]),
         );
       }
-      if (["243", "arrow", "cancel", "custom", "215"].includes(id)) {
+      if (opensByDefault.includes(id)) {
         expect(mounted.listVisible).toBe(true);
         const editor = await click("editor");
         expectFocus(editor, "editor");
         expect(editor.listVisible).toBe(true);
         calls.length = 0;
-        if (id === "215") {
+        if (id === "legacy-default") {
+          const final = await focusChip("apple");
+          expectFocus(final, "editor");
+          expect(final.focusIdentity).toBe(editor.focusIdentity);
+          expect(final.listVisible).toBe(true);
+          expect(final.nodes).toContainEqual(
+            expect.objectContaining({ tag: tag("chip-apple"), focusable: false, focused: false }),
+          );
+          expect(calls).toEqual([]);
+        } else if (id === "215") {
           const final = await click("chip-apple");
           expectFocus(final, "editor");
           expect(final.focusIdentity).toBe(editor.focusIdentity);

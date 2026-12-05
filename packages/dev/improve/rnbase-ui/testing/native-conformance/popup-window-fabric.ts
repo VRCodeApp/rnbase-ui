@@ -18,7 +18,10 @@ jest.mock("react-native", () => {
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const scope = "RnbaseHardwareKeyScope";
   const props = {
-    ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE && { focusNonTabStop: "boolean" }),
+    ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
+      process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1" && {
+        focusNonTabStop: "boolean",
+      }),
     inputTag: "number",
     toastViewports: "Array",
     ...((process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE ||
