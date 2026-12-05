@@ -78,6 +78,10 @@ test {
         systemProperty 'rnbase.popupOutsideMouseExchange', file(providers.gradleProperty('popupOutsideMouseExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('contextMenuReleaseExchange').isPresent()) {
+        systemProperty 'rnbase.contextMenuReleaseExchange', file(providers.gradleProperty('contextMenuReleaseExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('popupMouseLeaveExchange').isPresent()) {
         systemProperty 'rnbase.popupMouseLeaveExchange', file(providers.gradleProperty('popupMouseLeaveExchange').get()).absolutePath
         outputs.upToDateWhen { false }

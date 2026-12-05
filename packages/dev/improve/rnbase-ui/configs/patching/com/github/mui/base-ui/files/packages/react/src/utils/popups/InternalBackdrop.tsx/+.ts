@@ -27,7 +27,7 @@ import {
   NativeOverlayContext,
 } from "./portal/NativeOverlayLayer.native";
 
-import { markNativeBackdropTouch } from "./portal/NativePortalHost.native";
+import { markNativeBackdropEvent } from "./portal/NativePortalHost.native";
 
 import type { InternalBackdropProps } from "./InternalBackdrop.tsx";
 
@@ -52,8 +52,9 @@ export function useNativeBackdropProps(
   });
   return {
     onClick,
+    onPointerUpCapture: markNativeBackdropEvent,
     onTouchStart(event: React.TouchEvent) {
-      markNativeBackdropTouch(event);
+      markNativeBackdropEvent(event);
       touch.current = { store: getNativeDismissalStore() };
     },
     onTouchEnd() {
@@ -85,7 +86,7 @@ export function useNativeBackdropProps(
 
 const [hole, setHole] = React.useState<NativeRect | null>(null);
 
-const { onClick, ...touchProps } = useNativeBackdropProps();
+const { onClick, ...interactionProps } = useNativeBackdropProps();
 
 React.useLayoutEffect(() => {
     if (!cutout) {
@@ -133,7 +134,7 @@ React.useLayoutEffect(() => {
           "aria-hidden": true,
           pointerEvents: props.inert ? "none" : hole ? "box-none" : "auto",
           style: NativeBackdropStyle,
-          ...touchProps,
+          ...interactionProps,
           onClick: hole ? undefined : onClick,
           children:
             hole &&

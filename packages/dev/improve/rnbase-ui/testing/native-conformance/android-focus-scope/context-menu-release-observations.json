@@ -1,0 +1,741 @@
+{
+  "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/context-menu/trigger/ContextMenuTrigger.test.tsx",
+  "baselineRevision": "d8239f68f5d51db32a5e9352806cce6655a94140",
+  "platform": "Android API 35 Activity with React Native 0.88.1 stock views and pointer dispatcher",
+  "nativeFile": "context-menu-release-window.native.test.tsx",
+  "baseline": {
+    "archiveSha256": {
+      "rnbase-ui-react-0.1.0.tgz": "f9eae1980ee6537358e39ff0d473e231e3467f05b0ec8976a8a214f8be63411e",
+      "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "passed": 3,
+    "failed": 2,
+    "jvmPassed": true,
+    "scenes": {
+      "outside-499": {
+        "line": 98,
+        "title": "<ContextMenu.Trigger /> › does not cancel opening menu on mouseup after mousedown outside before 500ms",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 499,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 105,
+            "hitTag": 8,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 105
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 205,
+            "hitTag": 18,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 205
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 604,
+            "hitTag": 18,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 604
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 8,
+            "eventTimeStamp": 105
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "outside-501": {
+        "line": 128,
+        "title": "<ContextMenu.Trigger /> › cancels opening menu on mouseup after mousedown outside after 500ms",
+        "status": "failed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 610,
+            "hitTag": 44,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 610
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 710,
+            "hitTag": 54,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 710
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 1111,
+            "hitTag": 54,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 1111
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 44,
+            "eventTimeStamp": 610
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "removed-501": {
+        "line": 207,
+        "title": "<ContextMenu.Trigger /> › aborts the pending document mouseup listener when the trigger unmounts",
+        "status": "passed",
+        "heldTriggerAttached": false,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1117,
+            "hitTag": 80,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1117
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1217,
+            "hitTag": 90,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1217
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1618,
+            "hitTag": 90,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 1618
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 80,
+            "eventTimeStamp": 1117
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "outside-500": {
+        "line": null,
+        "title": "<ContextMenu.Trigger /> › cancels opening at the 500ms boundary on the same outside path",
+        "status": "failed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 500,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 1624,
+            "hitTag": 116,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1624
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 1724,
+            "hitTag": 126,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1724
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 2124,
+            "hitTag": 126,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 2124
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 116,
+            "eventTimeStamp": 1624
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "item-501": {
+        "line": null,
+        "title": "<ContextMenu.Trigger /> › keeps the menu open on the same delayed release over a menu item",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "item",
+        "releaseTargetBounds": [182, 15, 120, 40],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2130,
+            "hitTag": 152,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 2130
+          },
+          {
+            "phase": "move",
+            "point": [242, 35],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2230,
+            "hitTag": 168,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 2230
+          },
+          {
+            "phase": "up",
+            "point": [242, 35],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2631,
+            "hitTag": 168,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 2631
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 152,
+            "eventTimeStamp": 2130
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      }
+    }
+  },
+  "candidate": {
+    "archiveSha256": {
+      "rnbase-ui-react-0.1.0.tgz": "6f898937a7d7a990c25b8370acb36bcce92f0b5b4eb19777904fbcac7193162e",
+      "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "passed": 5,
+    "failed": 0,
+    "jvmPassed": true,
+    "scenes": {
+      "outside-499": {
+        "line": 98,
+        "title": "<ContextMenu.Trigger /> › does not cancel opening menu on mouseup after mousedown outside before 500ms",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 499,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 105,
+            "hitTag": 8,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 105
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 205,
+            "hitTag": 18,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 205
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 105,
+            "eventTime": 604,
+            "hitTag": 18,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 604
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 8,
+            "eventTimeStamp": 105
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "outside-501": {
+        "line": 128,
+        "title": "<ContextMenu.Trigger /> › cancels opening menu on mouseup after mousedown outside after 500ms",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 610,
+            "hitTag": 44,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 610
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 710,
+            "hitTag": 54,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 710
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 610,
+            "eventTime": 1111,
+            "hitTag": 54,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 1111
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 44,
+            "eventTimeStamp": 610
+          },
+          {
+            "open": false,
+            "reason": "cancel-open",
+            "eventTarget": 54,
+            "eventTimeStamp": 1111
+          }
+        ],
+        "changesWhenReleased": 2,
+        "popupMountedAfterSettling": false,
+        "itemClicks": 0
+      },
+      "removed-501": {
+        "line": 207,
+        "title": "<ContextMenu.Trigger /> › aborts the pending document mouseup listener when the trigger unmounts",
+        "status": "passed",
+        "heldTriggerAttached": false,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1117,
+            "hitTag": 80,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1117
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1217,
+            "hitTag": 90,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1217
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1117,
+            "eventTime": 1618,
+            "hitTag": 90,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 1618
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 80,
+            "eventTimeStamp": 1117
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      },
+      "outside-500": {
+        "line": null,
+        "title": "<ContextMenu.Trigger /> › cancels opening at the 500ms boundary on the same outside path",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "modal backdrop",
+        "releaseTargetBounds": [0, 0, 380, 600],
+        "elapsedMs": 500,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 1624,
+            "hitTag": 116,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1624
+          },
+          {
+            "phase": "move",
+            "point": [180, 420],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 1724,
+            "hitTag": 126,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 1724
+          },
+          {
+            "phase": "up",
+            "point": [180, 420],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 1624,
+            "eventTime": 2124,
+            "hitTag": 126,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 2124
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 116,
+            "eventTimeStamp": 1624
+          },
+          {
+            "open": false,
+            "reason": "cancel-open",
+            "eventTarget": 126,
+            "eventTimeStamp": 2124
+          }
+        ],
+        "changesWhenReleased": 2,
+        "popupMountedAfterSettling": false,
+        "itemClicks": 0
+      },
+      "item-501": {
+        "line": null,
+        "title": "<ContextMenu.Trigger /> › keeps the menu open on the same delayed release over a menu item",
+        "status": "passed",
+        "heldTriggerAttached": true,
+        "mountedReleaseTarget": "item",
+        "releaseTargetBounds": [182, 15, 120, 40],
+        "elapsedMs": 501,
+        "motions": [
+          {
+            "phase": "down",
+            "point": [180, 20],
+            "action": 0,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2130,
+            "hitTag": 152,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 2130
+          },
+          {
+            "phase": "move",
+            "point": [242, 35],
+            "action": 2,
+            "buttons": 2,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2230,
+            "hitTag": 168,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": -1,
+            "pointerButtons": 2,
+            "pointerTimeStamp": 2230
+          },
+          {
+            "phase": "up",
+            "point": [242, 35],
+            "action": 1,
+            "buttons": 0,
+            "source": 8194,
+            "tool": 3,
+            "downTime": 2130,
+            "eventTime": 2631,
+            "hitTag": 168,
+            "pointerType": "mouse",
+            "pointerId": 0,
+            "pointerButton": 2,
+            "pointerButtons": 0,
+            "pointerTimeStamp": 2631
+          }
+        ],
+        "openChanges": [
+          {
+            "open": true,
+            "reason": "trigger-press",
+            "eventTarget": 152,
+            "eventTimeStamp": 2130
+          }
+        ],
+        "changesWhenReleased": 1,
+        "popupMountedAfterSettling": true,
+        "itemClicks": 0
+      }
+    }
+  }
+}

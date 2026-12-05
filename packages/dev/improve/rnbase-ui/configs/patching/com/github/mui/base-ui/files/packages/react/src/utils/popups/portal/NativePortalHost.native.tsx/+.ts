@@ -350,7 +350,7 @@ const hostListeners = new Set<() => void>();
 // Capture visits every enclosing host. Only the nearest one can act for a nested destination.
 const clickDestinations = new WeakMap<object, PortalDestination>();
 const portalEvents = new WeakMap<object, PopupInteractionStore>();
-const backdropTouches = new WeakSet<object>();
+const backdropEvents = new WeakSet<object>();
 
 export function subscribeToNativePortalHosts(listener: () => void) {
   hostListeners.add(listener);
@@ -363,8 +363,12 @@ function notifyPortalHostsChanged() {
   hostListeners.forEach((listener) => listener());
 }
 
-export function markNativeBackdropTouch(event: React.TouchEvent) {
-  backdropTouches.add(event.nativeEvent);
+export function markNativeBackdropEvent(event: { nativeEvent: object }) {
+  backdropEvents.add(event.nativeEvent);
+}
+
+export function isNativeBackdropEvent(event: object) {
+  return backdropEvents.has(event);
 }
 
 export function markNativePortalEvent(
@@ -651,7 +655,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       (pointer.current?.release === "pending" && matchesTouchStart(pointer.current.sample, x, y, timestamp)) ||
       !layer ||
       !store ||
-      backdropTouches.has(event.nativeEvent) ||
+      isNativeBackdropEvent(event.nativeEvent) ||
       (touches?.length ?? 1) !== 1
     ) {
       return;

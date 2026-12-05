@@ -12,7 +12,7 @@ import { createChangeEventDetails } from "../../internals/createBaseUIEventDetai
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { REASONS } from "../../internals/reasons";
 import type { MenuStore } from "../../menu/store/MenuStore";
-import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";
+import { isNativeBackdropEvent, NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";
 import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { nativeMenuAnchor } from "../../menu/utils/nativeMenuAnchor.native";
 import type { ContextMenuRootContext } from "../root/ContextMenuRootContext";
@@ -119,8 +119,10 @@ export function useNativeContextMenuTrigger(
       if (destination && secondaryOpening?.pointerType === "mouse") {
         const deadline = Date.now() + outsidePressDelay;
         const forget = destination.watchPointerRelease(secondaryOpening, (release, owner) => {
+          // The modal backdrop belongs to the portal but sits outside its menu content.
+          const onOwnBackdrop = owner === store && isNativeBackdropEvent(release.nativeEvent);
           if (!triggerRef.current || !store.select("open") || store.context.openEvent !== secondaryOpening ||
-              Date.now() < deadline || nativeOverlayOwnsStore(store, owner)) return;
+              Date.now() < deadline || (!onOwnBackdrop && nativeOverlayOwnsStore(store, owner))) return;
           context.actionsRef.current?.setOpen(false, createChangeEventDetails(
             REASONS.cancelOpen, release.nativeEvent as unknown as MouseEvent,
           ));

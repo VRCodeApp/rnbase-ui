@@ -41,6 +41,9 @@ module.exports = {
     ...(process.env.RNBASE_POPUP_OUTSIDE_MOUSE_EXCHANGE
       ? []
       : ["/popup-list-outside-mouse-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_CONTEXT_MENU_RELEASE_EXCHANGE
+      ? []
+      : ["/context-menu-release-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_FINAL_FOCUS_EXCHANGE
       ? []
       : ["/popup-final-focus-window\\.native\\.test\\.tsx$"]),

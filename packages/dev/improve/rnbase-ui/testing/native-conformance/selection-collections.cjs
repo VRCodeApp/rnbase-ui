@@ -12,6 +12,7 @@ const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
+const contextMenuRelease = require("#context-menu-release-observations");
 const selectAutofill = require("#select-autofill-cases");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -3756,16 +3757,26 @@ for (const { file, suite, cases } of [
   }
 }
 
-for (const title of [
-  "does not cancel opening menu on mouseup after mousedown outside before 500ms",
-  "cancels opening menu on mouseup after mousedown outside after 500ms",
-  "aborts the pending document mouseup listener when the trigger unmounts",
-]) {
+for (const [scene, { line, title, status }] of Object.entries(
+  contextMenuRelease.candidate.scenes,
+)) {
+  if (line === null) continue;
+  if (status !== "passed" || !contextMenuRelease.candidate.jvmPassed) {
+    throw new Error(`Missing Android ContextMenu release observations at line ${line}`);
+  }
   behaviorResiduals.push({
-    file: "src/context-menu/trigger/ContextMenuTrigger.test.tsx",
-    title: "<ContextMenu.Trigger /> › " + title,
+    file: contextMenuRelease.upstreamFile,
+    line,
+    title,
     remaining:
-      "A secondary mouse contact opens the mounted native ContextMenu. Its PortalHost receives the same contact’s release after 499 or 501 ms, including trigger removal. Physical pointer delivery and the browser document mouseup listener remain open.",
+      "The secondary contact and its timed release are verified in the stock Android Activity. Mouse delivery in an installed Fabric app and the browser document mouseup listener remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status,
+      nativeFile: contextMenuRelease.nativeFile,
+      receipt: "android-focus-scope/context-menu-release-observations.json",
+      scene,
+    },
   });
 }
 
