@@ -85,7 +85,7 @@ const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Pressable } = require("react-native") as typeof import("react-native");
+const { View, Pressable, TextInput } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Toolbar } =
   require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
@@ -119,6 +119,7 @@ type Step = ({ key: Key; pointer?: never } | { pointer: "mouse" | "touch"; key?:
   shift?: boolean;
   selection?: [number, number];
   caret?: [number, number];
+  editorEditable?: boolean;
   changes?: unknown[];
   disabledMiddle?: boolean;
   value?: string;
@@ -135,6 +136,7 @@ type Scenario = {
     | "enabled"
     | "skip-editor"
     | "editor"
+    | "stock-editor"
     | "number"
     | "toggle"
     | "trigger"
@@ -345,6 +347,48 @@ const cases: Scenario[] = [
       { rtl },
     );
   }),
+  ...[false, true].map((vertical) => {
+    const next = vertical ? down : right;
+    const previous = vertical ? up : left;
+    return route(
+      vertical ? "selected-entry-vertical" : "selected-entry-horizontal",
+      "editor",
+      [
+        { key: tab, focus: "one" },
+        { key: next, from: "one", focus: "editor", caret: [0, 4], text: "abcd" },
+        { key: right, from: "editor", focus: "editor", caret: [4, 4], text: "abcd" },
+        { key: next, from: "editor", focus: "three" },
+        { key: previous, from: "three", focus: "editor", caret: [0, 4], text: "abcd" },
+        { key: left, from: "editor", focus: "editor", caret: [0, 0], text: "abcd" },
+        { key: previous, from: "editor", focus: "one" },
+      ],
+      { vertical },
+    );
+  }),
+  route(
+    "selected-entry-disabled-tab",
+    "editor",
+    [
+      { key: tab, focus: "one" },
+      { key: right, from: "one", focus: "editor", text: "abcd", editorEditable: false },
+      { key: tab, from: "editor", focus: "outside" },
+      {
+        key: tab,
+        shift: true,
+        from: "outside",
+        focus: "editor",
+        text: "abcd",
+        editorEditable: false,
+      },
+    ],
+    { disabled: true, mode: "disabled-tab" },
+  ),
+  route("selected-entry-stock-editor", "stock-editor", [
+    { key: tab, focus: "editor", text: "abcd", caret: [0, 0], editorEditable: true },
+    { key: right, from: "editor", focus: "editor", selection: [0, 4], caret: [4, 4] },
+    { key: left, from: "editor", focus: "editor", selection: [0, 4], caret: [0, 0] },
+    { key: tab, from: "editor", focus: "outside" },
+  ]),
   route(
     "disabled-editor-vertical",
     "editor",
@@ -467,6 +511,7 @@ type Android = {
   accessibilityLabel?: string;
   events: NativeRecord[];
   selection?: [number, number];
+  editorEditable?: boolean;
   text?: string;
 };
 const projectedProps = [
@@ -593,6 +638,15 @@ function Fixture({
   const { disabled, excluded, family, mode } = scenario;
   if (family === "standalone-button")
     return <StandaloneButton scenario={scenario} changed={changed} />;
+  if (family === "stock-editor") {
+    return (
+      <View testID="surface">
+        <Pressable testID="outside-before" onPress={() => {}} />
+        <TextInput testID="editor" defaultValue="abcd" />
+        <Pressable testID="outside" onPress={() => {}} />
+      </View>
+    );
+  }
   let content: React.ReactNode;
   if (family === "mixed" || family === "disabled") {
     content = (
@@ -615,17 +669,18 @@ function Fixture({
       </>
     );
   } else if (family === "editor" || family === "skip-editor") {
+    const controlledEditor = disabled && mode !== "disabled-tab";
     content = (
       <>
         <Toolbar.Button testID="one" />
         <Toolbar.Input
           testID="editor"
-          defaultValue={disabled ? undefined : "abcd"}
-          value={disabled ? (value ?? "abcd") : undefined}
+          defaultValue={controlledEditor ? undefined : "abcd"}
+          value={controlledEditor ? (value ?? "abcd") : undefined}
           disabled={disabled || family === "skip-editor"}
           focusableWhenDisabled={family !== "skip-editor"}
         />
-        <Toolbar.Button testID="three" />
+        {mode !== "disabled-tab" && <Toolbar.Button testID="three" />}
       </>
     );
   } else if (family === "number") {
@@ -995,9 +1050,18 @@ afterEach(async () => {
       (step.focus !== undefined && focused !== step.focus) ||
       JSON.stringify(changes) !== JSON.stringify(step.changes ?? []) ||
       (step.caret && JSON.stringify(step.caret) !== JSON.stringify(final.selection)) ||
+      (step.editorEditable !== undefined && final.editorEditable !== step.editorEditable) ||
       (step.text !== undefined && final.text !== step.text)
     ) {
-      issues.push({ step, from, focused, changes, selection: final.selection, text: final.text });
+      issues.push({
+        step,
+        from,
+        focused,
+        changes,
+        selection: final.selection,
+        editorEditable: final.editorEditable,
+        text: final.text,
+      });
     }
   }
   write(scenario.id + "-summary", records);

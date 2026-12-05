@@ -1,0 +1,323 @@
+{
+  "locallyPackedSource": "41a9e0856e97d783e12ceacc10f47343d69fbf3e",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "file": "src/toolbar/input/ToolbarInput.test.tsx",
+  "platform": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "cases": [
+    {
+      "id": "selected-entry-horizontal",
+      "line": 140,
+      "title": "<Toolbar.Input /> › keyboard navigation › orientation: horizontal"
+    },
+    {
+      "id": "selected-entry-vertical",
+      "line": 140,
+      "title": "<Toolbar.Input /> › keyboard navigation › orientation: vertical"
+    },
+    {
+      "id": "selected-entry-disabled-tab",
+      "line": 180,
+      "title": "<Toolbar.Input /> › disabled › does not trap keyboard focus when disabled"
+    },
+    {
+      "id": "selected-entry-stock-editor"
+    }
+  ],
+  "runs": {
+    "defaultKeys": {
+      "enableGenericKeys": false,
+      "reactArchive": "468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3",
+      "utilsArchive": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "cases": [
+        {
+          "id": "selected-entry-horizontal",
+          "status": "passed",
+          "steps": [
+            {
+              "key": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "fromTag": 4,
+              "tag": 6
+            },
+            {
+              "key": "ArrowRight",
+              "from": "one",
+              "focus": "editor",
+              "fromTag": 6,
+              "tag": 8,
+              "selection": [0, 4],
+              "editorEditable": true,
+              "selectionEvents": [[8, 0, 4]]
+            },
+            {
+              "key": "ArrowRight",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 8,
+              "tag": 8,
+              "selection": [4, 4],
+              "editorEditable": true,
+              "selectionEvents": [[8, 4, 4]]
+            },
+            {
+              "key": "ArrowRight",
+              "from": "editor",
+              "focus": "three",
+              "fromTag": 8,
+              "tag": 10
+            },
+            {
+              "key": "ArrowLeft",
+              "from": "three",
+              "focus": "editor",
+              "fromTag": 10,
+              "tag": 8,
+              "selection": [0, 4],
+              "editorEditable": true,
+              "selectionEvents": [[8, 0, 4]]
+            },
+            {
+              "key": "ArrowLeft",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 8,
+              "tag": 8,
+              "selection": [0, 0],
+              "editorEditable": true,
+              "selectionEvents": [[8, 0, 0]]
+            },
+            {
+              "key": "ArrowLeft",
+              "from": "editor",
+              "focus": "one",
+              "fromTag": 8,
+              "tag": 6
+            }
+          ]
+        },
+        {
+          "id": "selected-entry-vertical",
+          "status": "passed",
+          "steps": [
+            {
+              "key": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "fromTag": 18,
+              "tag": 20
+            },
+            {
+              "key": "ArrowDown",
+              "from": "one",
+              "focus": "editor",
+              "fromTag": 20,
+              "tag": 22,
+              "selection": [0, 4],
+              "editorEditable": true,
+              "selectionEvents": [[22, 0, 4]]
+            },
+            {
+              "key": "ArrowRight",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 22,
+              "tag": 22,
+              "selection": [4, 4],
+              "editorEditable": true,
+              "selectionEvents": [[22, 4, 4]]
+            },
+            {
+              "key": "ArrowDown",
+              "from": "editor",
+              "focus": "three",
+              "fromTag": 22,
+              "tag": 24
+            },
+            {
+              "key": "ArrowUp",
+              "from": "three",
+              "focus": "editor",
+              "fromTag": 24,
+              "tag": 22,
+              "selection": [0, 4],
+              "editorEditable": true,
+              "selectionEvents": [[22, 0, 4]]
+            },
+            {
+              "key": "ArrowLeft",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 22,
+              "tag": 22,
+              "selection": [0, 0],
+              "editorEditable": true,
+              "selectionEvents": [[22, 0, 0]]
+            },
+            {
+              "key": "ArrowUp",
+              "from": "editor",
+              "focus": "one",
+              "fromTag": 22,
+              "tag": 20
+            }
+          ]
+        },
+        {
+          "id": "selected-entry-disabled-tab",
+          "status": "passed",
+          "steps": [
+            {
+              "key": "Tab",
+              "from": "outside-before",
+              "focus": "one",
+              "fromTag": 32,
+              "tag": 34
+            },
+            {
+              "key": "ArrowRight",
+              "from": "one",
+              "focus": "editor",
+              "fromTag": 34,
+              "tag": 36,
+              "selection": [0, 0],
+              "editorEditable": false
+            },
+            {
+              "key": "Tab",
+              "from": "editor",
+              "focus": "outside",
+              "fromTag": 36,
+              "tag": 40
+            },
+            {
+              "key": "Shift+Tab",
+              "from": "outside",
+              "focus": "editor",
+              "fromTag": 40,
+              "tag": 36,
+              "selection": [4, 4],
+              "editorEditable": false,
+              "selectionEvents": [[36, 4, 4]]
+            }
+          ]
+        },
+        {
+          "id": "selected-entry-stock-editor",
+          "status": "passed",
+          "steps": [
+            {
+              "key": "Tab",
+              "from": "outside-before",
+              "focus": "editor",
+              "fromTag": 44,
+              "tag": 46,
+              "selection": [0, 0],
+              "editorEditable": true
+            },
+            {
+              "key": "ArrowRight",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 46,
+              "tag": 46,
+              "selection": [4, 4],
+              "editorEditable": true,
+              "selectionEvents": [
+                [46, 0, 4],
+                [46, 4, 4]
+              ]
+            },
+            {
+              "key": "ArrowLeft",
+              "from": "editor",
+              "focus": "editor",
+              "fromTag": 46,
+              "tag": 46,
+              "selection": [0, 0],
+              "editorEditable": true,
+              "selectionEvents": [
+                [46, 0, 4],
+                [46, 0, 0]
+              ]
+            },
+            {
+              "key": "Tab",
+              "from": "editor",
+              "focus": "outside",
+              "fromTag": 46,
+              "tag": 48
+            }
+          ]
+        }
+      ]
+    },
+    "genericKeys": {
+      "enableGenericKeys": true,
+      "sameFocusAndSelectionAsDefault": true,
+      "passed": [
+        "selected-entry-horizontal",
+        "selected-entry-vertical",
+        "selected-entry-disabled-tab",
+        "selected-entry-stock-editor"
+      ]
+    },
+    "withoutSelection": {
+      "enableGenericKeys": false,
+      "reactArchive": "96bbcac837ba79a07698691fd8029457e7320d9610a9281184190d147d94c2bd",
+      "stepColumns": ["key", "from", "focus", "selection", "editorEditable"],
+      "cases": [
+        {
+          "id": "selected-entry-horizontal",
+          "status": "failed",
+          "steps": [
+            ["Tab", "outside-before", "one", null, null],
+            ["ArrowRight", "one", "editor", [0, 0], true],
+            ["ArrowRight", "editor", "editor", [0, 0], true],
+            ["ArrowRight", "editor", "editor", [0, 0], true],
+            ["ArrowLeft", "editor", "one", null, null],
+            ["ArrowLeft", "one", "three", null, null],
+            ["ArrowLeft", "three", "editor", [0, 0], true]
+          ]
+        },
+        {
+          "id": "selected-entry-vertical",
+          "status": "failed",
+          "steps": [
+            ["Tab", "outside-before", "one", null, null],
+            ["ArrowDown", "one", "editor", [0, 0], true],
+            ["ArrowRight", "editor", "editor", [0, 0], true],
+            ["ArrowDown", "editor", "editor", [4, 4], true],
+            ["ArrowUp", "editor", "editor", [0, 0], true],
+            ["ArrowLeft", "editor", "editor", [0, 0], true],
+            ["ArrowUp", "editor", "one", null, null]
+          ]
+        },
+        {
+          "id": "selected-entry-disabled-tab",
+          "status": "passed",
+          "steps": [
+            ["Tab", "outside-before", "one", null, null],
+            ["ArrowRight", "one", "editor", [0, 0], false],
+            ["Tab", "editor", "outside", null, null],
+            ["Shift+Tab", "outside", "editor", [4, 4], false]
+          ]
+        },
+        {
+          "id": "selected-entry-stock-editor",
+          "status": "passed",
+          "steps": [
+            ["Tab", "outside-before", "editor", [0, 0], true],
+            ["ArrowRight", "editor", "editor", [4, 4], true],
+            ["ArrowLeft", "editor", "editor", [0, 0], true],
+            ["Tab", "editor", "outside", null, null]
+          ]
+        }
+      ]
+    }
+  }
+}

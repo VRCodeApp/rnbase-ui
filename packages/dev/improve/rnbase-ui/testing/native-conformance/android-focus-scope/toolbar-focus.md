@@ -41,6 +41,24 @@ The previous pack lost focus on mouse-down, and Enter later reached the precedin
 
 The React archive had SHA-256 `71c145f66171de4a6ae243db2e1ff8616f02963c01156330baf0aacd71507aca`. Utils had SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Run the exchange below with `RNBASE_TOOLBAR_FOCUS_FILTER='^standalone-button-(mouse|pointer)-'` to select the seven pointer trials. They enable stock RN W3C pointer dispatch and pass the emitted touch, pointer, click and focus events to the packed ReactFabric renderer. Installed Android dispatch and the browser's literal HTML attribute remain open.
 
+## Toolbar.Input selected entry and disabled Tab
+
+The packed public Toolbar at `41a9e085` replays the three pinned registrations through the same mounted API 35 Activity. A tab stop immediately before the Toolbar gives the first Tab a known origin. Stock `ReactEditText` supplies the selection, text and editable state. The three Toolbar trials supply no selection writes. [Pinned Toolbar.Input assertions](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toolbar/input/ToolbarInput.test.tsx#L140-L209) · [Exact mappings](../toolbar-focus-coverage.cjs) · [Archive hashes and step receipts](toolbar-input-selected-entry-observations.json)
+
+| Original                            | Mounted result                                                                                                                                                                                                                                            |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Line 140, horizontal                | Tab reaches the first button. Right enters the editor and selects `abcd` at [0, 4]. Right collapses to [4, 4]. Right then reaches the second button. Left returns to the editor with [0, 4], Left collapses to [0, 0], and Left reaches the first button. |
+| Line 140, vertical                  | Down enters the editor and selects [0, 4]. Right collapses the selection and Down then reaches the second button. Up returns with [0, 4], Left collapses it, and Up reaches the first button.                                                             |
+| Line 180, disabled horizontal input | Tab reaches the button and Right enters the read-only editor with `abcd`. Tab reaches the outside control. Shift+Tab returns to the same editor host with the same text and no edit key listener.                                                         |
+
+An ordinary stock TextInput receives Tab with no full selection. With a known [0, 4] range, Right and Left collapse it to the two endpoints while keeping editor focus. An independently repacked React archive sets `selectTextOnFocus` to false in `dist/native/toolbar/input/useToolbarInputNavigation.native.js`. It breaks both original selection trials and preserves the disabled Tab path and ordinary editor control.
+
+The exact native mappings cover both orientations and the disabled path. Browser DOM selection and literal HTML disabled semantics, the installed Android Fabric transport and iOS hardware delivery remain outside this mounted exchange. The replay runs with generic RN key events both disabled and enabled. It retains the fixture's imperative event and focus settings.
+
+The published pack passed all three original registrations and the stock control under both key flag settings. It also passed 160 neighboring packed Toolbar and composite-editor checks. No runtime change was needed.
+
+Set `RNBASE_TOOLBAR_FOCUS_FILTER='^selected-entry-'` in the renderer command below. Run the same archive pair with `-PtoolbarGenericKeys=false` and then `-PtoolbarGenericKeys=true`, with a fresh exchange directory for each.
+
 ## Repeat the exchange
 
 Build and pack React and Utils as in the [packed staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use the same React archive for Gradle and the extracted consumer. Set `fixture` to the native-conformance directory and `app` to the consumer with both archives extracted under `node_modules/@rnbase-ui`. Use a new `exchange` directory per run. Set the JDK, SDK jar, dependency jars, and Robolectric API 35 paths as described in the [Gradle setup](README.md).

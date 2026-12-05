@@ -227,6 +227,7 @@ public class ToolbarFocusTest {
     if (focused instanceof ReactEditText editor) {
       result.put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()));
       result.put("text", editor.getText().toString());
+      result.put("editorEditable", editor.getKeyListener() != null);
     }
     return result;
   }

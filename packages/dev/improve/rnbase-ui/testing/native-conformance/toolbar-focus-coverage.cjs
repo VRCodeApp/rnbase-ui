@@ -7,6 +7,41 @@ const button = "<Toolbar.Button /> › rendering other Base UI components";
 const input = "<Toolbar.Input />";
 const group = `${button} › Toggle and ToggleGroup`;
 
+const selectedEntry = `${input} › keyboard navigation › orientation: $orientation`;
+const selectedEntryVariants = ["horizontal", "vertical"];
+const selectedEntryEvidence = {
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "toolbar-focus-window.native.test.tsx",
+  receipt: "android-focus-scope/toolbar-input-selected-entry-observations.json",
+};
+const toolbarSelectedEntry = [
+  {
+    line: 140,
+    title: selectedEntry,
+    parameterTitles: () =>
+      selectedEntryVariants.map((orientation) =>
+        selectedEntry.replace("$orientation", orientation),
+      ),
+    platformEvidence: {
+      ...selectedEntryEvidence,
+      scenarios: selectedEntryVariants.map((orientation) => `selected-entry-${orientation}`),
+      browserBoundary:
+        "The native replay measures stock editor selection and caret collapse. Browser DOM selection and installed Android and iOS delivery remain outside this capture.",
+    },
+  },
+  {
+    line: 180,
+    title: `${input} › disabled › does not trap keyboard focus when disabled`,
+    platformEvidence: {
+      ...selectedEntryEvidence,
+      scenarios: ["selected-entry-disabled-tab"],
+      browserBoundary:
+        "The stock Android window delivers Tab and Shift+Tab to its mounted focus hosts. HTML disabled semantics and installed Android and iOS delivery remain outside this capture.",
+    },
+  },
+];
+
 // The declaration line and title refer to the pinned upstream file.
 const toolbarFocus = [
   [
@@ -147,6 +182,7 @@ const toolbarFocus = [
 
 module.exports = {
   toolbarFocus,
+  toolbarSelectedEntry,
   toolbarFocusResiduals: Object.fromEntries(
     toolbarFocus.map(([, title, , result]) => [title, `${result} ${transport}`]),
   ),

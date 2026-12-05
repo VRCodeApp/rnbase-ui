@@ -3,7 +3,7 @@ const { join } = require("node:path");
 const { callName, findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
 const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
-const { toolbarFocusResiduals } = require("#toolbar-focus-coverage");
+const { toolbarFocusResiduals, toolbarSelectedEntry } = require("#toolbar-focus-coverage");
 
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
@@ -555,6 +555,7 @@ const toolbarInteractionCases = {
     "<Toolbar.Input /> › disabled › does not trap keyboard focus when disabled",
   ],
 };
+const selectedToolbarInput = new Map(toolbarSelectedEntry.map((entry) => [entry.title, entry]));
 const toolbarHostCases = {
   "toolbar/button/ToolbarButton.test.tsx": {
     "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false":
@@ -707,7 +708,9 @@ const dedicatedCases = {
     Object.entries(toolbarInteractionCases).map(([file, titles]) => [
       file,
       {
-        "toolbar-interactions.native.test.tsx": titles,
+        "toolbar-interactions.native.test.tsx": titles.map(
+          (title) => selectedToolbarInput.get(title) ?? title,
+        ),
         "toolbar-host-semantics.native.test.tsx": Object.keys(toolbarHostCases[file]),
       },
     ]),
@@ -871,17 +874,17 @@ module.exports = {
         "The native fixture renders the supplied link hosts and verifies selection after pressing one. The HTML anchor tag identity is browser-specific.",
     },
     ...Object.entries(toolbarInteractionCases).flatMap(([file, titles]) =>
-      titles.map((title) => ({
-        file: `src/${file}`,
-        title,
-        remaining: title.includes("dispatches real clicks")
-          ? "Both native press callbacks run once. HTML click capture and bubbling and OS keyboard action delivery remain outside the renderer."
-          : / › (?:Dialog|AlertDialog|Menu|Select) › /.test(title)
-            ? "Checks native focus requests, activation and key delivery. System focus transfer and restoration need an emulator run."
-            : title.includes("orientation:") || title.includes("does not trap")
-              ? "Checks native focus requests and delivered key and selection events. System Tab traversal, text selection and hardware key delivery need an emulator run."
+      titles
+        .filter((title) => !selectedToolbarInput.has(title))
+        .map((title) => ({
+          file: `src/${file}`,
+          title,
+          remaining: title.includes("dispatches real clicks")
+            ? "Both native press callbacks run once. HTML click capture and bubbling and OS keyboard action delivery remain outside the renderer."
+            : / › (?:Dialog|AlertDialog|Menu|Select) › /.test(title)
+              ? "Checks native focus requests, activation and key delivery. System focus transfer and restoration need an emulator run."
               : "The renderer exercises native handler delivery and state. Real mouse targeting and focus arbitration need a mouse on a device or emulator.",
-      })),
+        })),
     ),
     ...Object.entries(tabsInteractionCases).flatMap(([file, titles]) =>
       titles
