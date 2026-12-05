@@ -30,11 +30,13 @@ import { clamp } from "@base-ui/utils/clamp";`,
       );
       module.replace(
         "import from @base-ui/utils/useValueAsRef",
-        `import type { GestureResponderEvent, PointerEvent as NativePointerEvent, View } from "react-native";
+        `import { Platform, type GestureResponderEvent, type PointerEvent as NativePointerEvent, type View } from "react-native";
 
 import { useDirection } from "../../internals/direction-context/DirectionContext";
 
 import { hasNativeSliderControl } from "../../rn-host";
+
+import { getNativeMouseModifiers, isNativeNonPrimaryMousePress } from "../../internals/nativeMouseModifiers.native";
 
 import { useFieldRootContext } from "../../internals/field-root-context/FieldRootContext";`,
       );
@@ -146,6 +148,8 @@ function isCompatibilityPress(responder: ResponderInput, pointer: NativePointerE
         body.replace(
           "const { disabled",
           `const root = useSliderRootContext();
+
+const mouse = Platform.OS === "android" ? getNativeMouseModifiers() : null;
 
 const { layout, setLayout, thumbs, focus } = useNativeSliderLayout();
 
@@ -428,11 +432,13 @@ const props: React.ComponentProps<typeof View> = {
     onLostPointerCapture: finishPointer,
     onStartShouldSetResponder(event) {
       return (
-        !root.disabled && (!event || (size > 0 && (event.nativeEvent.touches?.length ?? 1) === 1))
+        !root.disabled && (!event || (size > 0 && (event.nativeEvent.touches?.length ?? 1) === 1 &&
+          !isNativeNonPrimaryMousePress(mouse, event)))
       );
     },
     onResponderGrant(event) {
-      if (isNativeEventPrevented(event) || root.disabled || size <= 0) return;
+      if (isNativeEventPrevented(event) || root.disabled || size <= 0 ||
+          isNativeNonPrimaryMousePress(mouse, event)) return;
       // Compatibility responder callbacks can precede their pointer counterparts.
       // Once the pointer owns the slider, only its pointer stream supplies samples and ends it.
       if (gestureRef.current?.input.type === "pointer") return true;

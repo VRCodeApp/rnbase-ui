@@ -1,11 +1,12 @@
 import { createModule } from "#patch";
 
 export default createModule(
-  "Read modifier keys and button ownership from Android mouse responder releases.",
+  "Read modifier keys and button ownership from Android mouse responder events.",
   `import { TurboModuleRegistry, type TurboModule } from "react-native";
 
 interface MouseModifiers extends TurboModule {
   consumeReleaseModifiers(surface: number, target: number, pointer: number, time: number): number;
+  isNonPrimaryPress?(surface: number, target: number, pointer: number, time: number): boolean;
   isNonPrimaryRelease?(surface: number, target: number, pointer: number, time: number): boolean;
 }
 
@@ -18,7 +19,7 @@ export function getNativeMouseModifiers() {
   return mouse;
 }
 
-type Release = {
+type MouseEventData = {
   button?: number;
   pointerType?: string;
   changedTouches?: unknown[];
@@ -29,24 +30,30 @@ type Release = {
   shiftKey?: boolean;
 };
 
-function releaseIdentity(native: Release) {
+function responderIdentity(native: MouseEventData) {
   if (!native.changedTouches?.length ||
       typeof native.targetSurface !== "number" || typeof native.target !== "number" ||
       typeof native.identifier !== "number" || typeof native.timestamp !== "number") return undefined;
   return [native.targetSurface, native.target, native.identifier, native.timestamp] as const;
 }
 
+export function isNativeNonPrimaryMousePress(mouse: MouseModifiers | null, event: React.SyntheticEvent) {
+  if (!mouse?.isNonPrimaryPress) return false;
+  const identity = responderIdentity(event.nativeEvent as MouseEventData);
+  return identity ? mouse.isNonPrimaryPress(...identity) : false;
+}
+
 export function isNativeNonPrimaryMouseRelease(mouse: MouseModifiers | null, event: React.SyntheticEvent) {
-  const native = event.nativeEvent as Release;
+  const native = event.nativeEvent as MouseEventData;
   if (native.pointerType === "mouse" && typeof native.button === "number") return native.button > 0;
   if (!mouse?.isNonPrimaryRelease) return false;
-  const identity = releaseIdentity(native);
+  const identity = responderIdentity(native);
   return identity ? mouse.isNonPrimaryRelease(...identity) : false;
 }
 
 export function applyNativeMouseModifiers(mouse: MouseModifiers, event: React.SyntheticEvent) {
-  const native = event.nativeEvent as Release;
-  const identity = releaseIdentity(native);
+  const native = event.nativeEvent as MouseEventData;
+  const identity = responderIdentity(native);
   if (!identity || native.shiftKey !== undefined) return;
   const mask = mouse.consumeReleaseModifiers(...identity);
   if (mask < 0) return;

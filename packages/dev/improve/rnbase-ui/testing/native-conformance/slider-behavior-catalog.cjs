@@ -16,6 +16,7 @@ const labelDestinations = "slider-label-destinations.native.test.tsx";
 const gestureAndLayoutFixture = "slider-remaining.native.test.tsx";
 const mouseCaptureFixture = "slider-mouse-capture.native.test.tsx";
 const progressFixture = "slider-progress-window.native.test.tsx";
+const buttonsFixture = "slider-buttons-window.native.test.tsx";
 
 const root = "<Slider.Root />";
 const thumb = "<Slider.Thumb />";
@@ -539,9 +540,17 @@ const behaviorResiduals = [
   },
   {
     file: `src/${rootPath}`,
+    line: 1959,
     title: path(change, "should not react to right clicks"),
     remaining:
-      "An injected secondary pointer notification reaches both handlers unchanged and produces no change or commit. With React Native 0.88.1 Fabric defaults on Android 36, an OS-injected secondary mouse press reaches Slider through the touch responder without button metadata, moves the thumb and commits. The stock Android exception is reproducible in the device fixture.",
+      "A secondary mouse down and release at 41 on the measured stock Android API 35 Slider leave value 50 with no change or commit in both pointer modes. The same-coordinate primary, finger and pen contacts move and commit. The older linked module still allows a compatibility touch to move and commit on secondary input. The API 36 receipt covers that historical path. DOM pointer dispatch and installed delivery of the repair remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: buttonsFixture,
+      receipt: "android-focus-scope/slider-secondary-button.md",
+      scene: "slider-secondary",
+    },
   },
   ...residual(
     rootPath,
@@ -703,6 +712,22 @@ const behaviorResiduals = [
 ];
 
 const nativeContracts = {
+  ...(process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE && {
+    [buttonsFixture]: Object.fromEntries(
+      [
+        "ignores a secondary mouse press on the same measured track",
+        ...(process.env.RNBASE_SLIDER_OLD_BUTTON_BRIDGE !== "1"
+          ? [
+              "changes on primary mouse down and commits on release",
+              "changes and commits for a touchscreen contact",
+              "changes and commits for an unbuttoned stylus tip",
+              "keeps a canceled secondary press separate from the next primary press",
+              "keeps the primary drag through a secondary button release",
+            ]
+          : []),
+      ].map((title) => [`Android Slider mouse ownership › ${title}`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE && {
     [progressFixture]: {
       ...(process.env.RNBASE_SLIDER_STOCK_RANGE !== "1" &&

@@ -29,6 +29,9 @@ module.exports = {
     ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE
       ? []
       : ["/slider-(?:focus|progress)-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE
+      ? []
+      : ["/slider-buttons-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE
       ? []
       : ["/tabs-pointer-window\\.native\\.test\\.tsx$"]),

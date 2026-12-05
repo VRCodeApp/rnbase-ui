@@ -20,12 +20,14 @@ import java.util.Map;
 
 public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     implements EventDispatcherListener {
-  private static final int MAX_PENDING_RELEASES = 32;
+  private static final int MAX_PENDING_CONTACTS = 32;
+  private final ArrayDeque<Press> presses = new ArrayDeque<>();
   private final ArrayDeque<Release> releases = new ArrayDeque<>();
   private final Map<MouseDevice, Long> nonPrimaryDowns = new HashMap<>();
   private EventDispatcher dispatcher;
 
   private record MouseDevice(int surface, int deviceId) {}
+  private record Press(int surface, int target, int pointer, long time) {}
 
   private static final class Release {
     final int surface, target, pointer, modifiers;
@@ -64,6 +66,7 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
   @Override public synchronized void invalidate() {
     if (dispatcher != null) dispatcher.removeListener(this);
     dispatcher = null;
+    presses.clear();
     releases.clear();
     nonPrimaryDowns.clear();
     super.invalidate();
@@ -82,6 +85,11 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
         int buttons = motion.getButtonState();
         if (buttons != 0 && (buttons & MotionEvent.BUTTON_PRIMARY) == 0) {
           nonPrimaryDowns.put(device, motion.getDownTime());
+          // Fabric's compatibility touch drops mouse buttons and can reach JS
+          // before the corresponding pointer event, or without one at all.
+          if (presses.size() == MAX_PENDING_CONTACTS) presses.removeLast();
+          presses.addFirst(new Press(touch.getSurfaceId(), touch.getViewTag(),
+              motion.getPointerId(motion.getActionIndex()), touch.getTimestampMs()));
         } else {
           nonPrimaryDowns.remove(device);
         }
@@ -96,9 +104,21 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
       // An Android UP has already cleared buttonState. Match it to its own DOWN.
       boolean nonPrimary = nonPrimaryDowns.remove(device, motion.getDownTime());
       // The JS responder can run several releases behind the Android dispatcher.
-      if (releases.size() == MAX_PENDING_RELEASES) releases.removeLast();
+      if (releases.size() == MAX_PENDING_CONTACTS) releases.removeLast();
       releases.addFirst(new Release(touch, motion, nonPrimary));
     }
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized boolean isNonPrimaryPress(
+      double surface, double target, double pointer, double time) {
+    for (Press press : presses) {
+      if (press.time() == time && press.surface() == surface
+          && press.target() == target && press.pointer() == pointer) {
+        return true;
+      }
+    }
+    return false;
   }
 
   @ReactMethod(isBlockingSynchronousMethod = true)

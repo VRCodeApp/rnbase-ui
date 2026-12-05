@@ -52,6 +52,10 @@ public class ContextMenuReleaseTest {
     exchange("rnbase.ordinaryMenuReleaseExchange", Boolean.getBoolean("rnbase.ordinaryMenuPointerEvents"), true);
   }
 
+  @Test public void dispatchesSliderButtonsThroughTheActivityWindow() throws Exception {
+    exchange("rnbase.sliderButtonsExchange", Boolean.getBoolean("rnbase.sliderPointerEvents"), true);
+  }
+
   private static void exchange(String property, boolean pointers, boolean observeMouse) throws Exception {
     String path = System.getProperty(property);
     Assume.assumeNotNull(path);
@@ -95,7 +99,7 @@ public class ContextMenuReleaseTest {
       var mouse = observeMouse ? new RnbaseMouseModifiers(react) : null;
       if (mouse != null) mouse.initialize();
       try {
-        replayPackets(directory, id, context, root, window, mouse);
+        replayPackets(directory, id, context, root, window, mouse, id.startsWith("slider-"));
       } finally {
         if (mouse != null) mouse.invalidate();
       }
@@ -104,7 +108,16 @@ public class ContextMenuReleaseTest {
 
   private static void replayPackets(
       Path directory, String id, ThemedReactContext context,
-      ViewGroup root, Object window, RnbaseMouseModifiers mouse) throws Exception {
+      ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider) throws Exception {
+    java.lang.reflect.Method pressProbe = null;
+    if (slider) {
+      try {
+        pressProbe = RnbaseMouseModifiers.class.getMethod("isNonPrimaryPress",
+            double.class, double.class, double.class, double.class);
+      } catch (NoSuchMethodException ignored) {
+        // The matching baseline and older linked module lack the start lookup.
+      }
+    }
     var projection = new PopupListScrollTest.Projection(context, root, true) {
       @Override void layout(View view, int left, int top, int width, int height) throws Exception {
         JSONObject props = previous.get(view.getId());
@@ -158,6 +171,8 @@ public class ContextMenuReleaseTest {
           case "move" -> MotionEvent.ACTION_MOVE;
           case "up" -> MotionEvent.ACTION_UP;
           case "cancel" -> MotionEvent.ACTION_CANCEL;
+          case "button-press" -> MotionEvent.ACTION_BUTTON_PRESS;
+          case "button-release" -> MotionEvent.ACTION_BUTTON_RELEASE;
           default -> throw new AssertionError(name);
         };
         if (phase == MotionEvent.ACTION_DOWN) downTime = SystemClock.uptimeMillis();
@@ -167,19 +182,26 @@ public class ContextMenuReleaseTest {
         root.getLocationInWindow(origin);
         String device = action.optString("device", "secondary");
         boolean touch = device.equals("touch");
+        boolean pen = device.equals("pen");
         boolean held = phase == MotionEvent.ACTION_DOWN || phase == MotionEvent.ACTION_MOVE;
-        int buttons = !held || touch ? 0 :
-            device.equals("primary") ? MotionEvent.BUTTON_PRIMARY : MotionEvent.BUTTON_SECONDARY;
+        int buttons = action.optInt("buttons", !held || touch || pen ? 0 :
+            device.equals("primary") ? MotionEvent.BUTTON_PRIMARY : MotionEvent.BUTTON_SECONDARY);
         var properties = new MotionEvent.PointerProperties();
         properties.id = 0;
-        properties.toolType = touch ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+        properties.toolType = touch ? MotionEvent.TOOL_TYPE_FINGER :
+            pen ? MotionEvent.TOOL_TYPE_STYLUS : MotionEvent.TOOL_TYPE_MOUSE;
         var coords = new MotionEvent.PointerCoords();
         coords.x = x + origin[0];
         coords.y = y + origin[1];
         coords.pressure = held ? 1 : 0;
         var motion = MotionEvent.obtain(downTime, time, phase, 1,
             new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coords},
-            0, buttons, 1, 1, 0, 0, touch ? InputDevice.SOURCE_TOUCHSCREEN : InputDevice.SOURCE_MOUSE, 0);
+            0, buttons, 1, 1, 0, 0,
+            touch ? InputDevice.SOURCE_TOUCHSCREEN : pen ? InputDevice.SOURCE_STYLUS : InputDevice.SOURCE_MOUSE, 0);
+        if (phase == MotionEvent.ACTION_BUTTON_PRESS || phase == MotionEvent.ACTION_BUTTON_RELEASE) {
+          ReflectionHelpers.callInstanceMethod(motion, "setActionButton",
+              ClassParameter.from(int.class, MotionEvent.BUTTON_SECONDARY));
+        }
         input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
             .put("buttons", motion.getButtonState()).put("source", motion.getSource())
             .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime())
@@ -196,7 +218,27 @@ public class ContextMenuReleaseTest {
       }
       var result = projection.result(hit, false, true).put("input", input).put("hitPath", path);
       if (mouse != null) recordReleaseOwnership(result, mouse);
+      if (slider && pressProbe != null) recordPressOwnership(result, mouse, pressProbe);
       ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
+    }
+  }
+
+  private static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
+      java.lang.reflect.Method probe) throws Exception {
+    JSONArray events = result.getJSONArray("events");
+    for (int i = 0; i < events.length(); i++) {
+      var event = events.getJSONObject(i);
+      if (!event.getString("type").equals("topTouchStart")) continue;
+      var data = event.getJSONObject("payload");
+      double surface = data.getInt("targetSurface");
+      double target = data.getInt("target");
+      double pointer = data.getInt("identifier");
+      double time = data.getLong("timestamp");
+      event.put("nonPrimaryPress", probe.invoke(mouse, surface, target, pointer, time));
+      assertEquals(false, probe.invoke(mouse, surface + 1, target, pointer, time));
+      assertEquals(false, probe.invoke(mouse, surface, target + 1, pointer, time));
+      assertEquals(false, probe.invoke(mouse, surface, target, pointer + 1, time));
+      assertEquals(false, probe.invoke(mouse, surface, target, pointer, time + 1));
     }
   }
 

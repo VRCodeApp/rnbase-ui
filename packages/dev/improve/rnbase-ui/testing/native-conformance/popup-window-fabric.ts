@@ -130,6 +130,15 @@ jest.mock("react-native", () => {
       })
     : undefined;
   const hasRadioGroup = Boolean(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE);
+  const slider = "RnbaseSliderControl";
+  const SliderControl = process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE
+    ? registry.get(slider, () => ({
+        ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+          "RCTView",
+        ),
+        uiViewClassName: slider,
+      }))
+    : undefined;
   const Group = hasRadioGroup
     ? registry.get(radioGroup, () => ({
         ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
@@ -147,6 +156,7 @@ jest.mock("react-native", () => {
             (hasScope && name === scope) ||
             (toolbarExchange && name === toolbar) ||
             (Wheel !== undefined && name === wheel) ||
+            (SliderControl !== undefined && name === slider) ||
             (hasRadioGroup && name === radioGroup) ||
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
@@ -160,13 +170,15 @@ jest.mock("react-native", () => {
         return (name: string) =>
           name === wheel && Wheel
             ? Wheel
-            : hasScope && name === scope
-              ? Scope
-              : name === toolbar && Toolbar
-                ? Toolbar
-                : name === radioGroup && Group
-                  ? Group
-                  : native.requireNativeComponent(name);
+            : name === slider && SliderControl
+              ? SliderControl
+              : hasScope && name === scope
+                ? Scope
+                : name === toolbar && Toolbar
+                  ? Toolbar
+                  : name === radioGroup && Group
+                    ? Group
+                    : native.requireNativeComponent(name);
       return Reflect.get(target, key, receiver);
     },
   });

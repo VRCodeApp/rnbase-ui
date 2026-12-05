@@ -366,6 +366,7 @@ public class PopupListScrollTest {
     final ThemedReactContext context;
     final ViewGroup root;
     final ReactViewManager views = new ReactViewManager();
+    final RnbaseSliderControlManager sliders = new RnbaseSliderControlManager();
     final ReactScrollViewManager scrolls = new ReactScrollViewManager();
     final ReactTextInputManager texts = new ReactTextInputManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
@@ -424,6 +425,7 @@ public class PopupListScrollTest {
         case "RCTScrollView" -> scrolls;
         case "AndroidTextInput" -> texts;
         case "RnbaseHardwareKeyScope" -> scopes;
+        case "RnbaseSliderControl" -> sliders;
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         default -> views;
       };
