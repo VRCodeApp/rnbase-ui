@@ -63,6 +63,11 @@ public class RadioArrowKeyTest {
 
   @Test public void genericArrows() throws Exception { replay("generic"); }
 
+  @Test public void acceptedSelection() throws Exception { replay("selection-accepted"); }
+  @Test public void canceledSelection() throws Exception { replay("selection-canceled"); }
+  @Test public void readOnlySelection() throws Exception { replay("selection-readOnly"); }
+  @Test public void disabledSelection() throws Exception { replay("selection-disabled"); }
+
   private static void dispatch(View decor, KeyEvent key) {
     Object root = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
     ReflectionHelpers.callInstanceMethod(root, "dispatchInputEvent", ClassParameter.from(InputEvent.class, key));
@@ -134,6 +139,17 @@ public class RadioArrowKeyTest {
     return result.put("focused", focused);
   }
 
+  private static JSONArray readSelection(ReactViewGroup group, JSONArray radios) throws Exception {
+    var checked = new JSONArray();
+    for (int i = 0; i < radios.length(); i++) {
+      ReactViewGroup radio = group.findViewById(radios.getJSONObject(i).getInt("tag"));
+      var node = radio.createAccessibilityNodeInfo();
+      assertTrue("native radio is checkable", node.isCheckable());
+      checked.put(node.isChecked());
+    }
+    return checked;
+  }
+
   private static void replay(String route) throws Exception {
     String path = System.getProperty("rnbase.radioArrowExchange");
     Assume.assumeTrue("Supply the packed Fabric radio tree", path != null);
@@ -143,6 +159,7 @@ public class RadioArrowKeyTest {
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     boolean generic = route.equals("generic");
     boolean ignored = route.startsWith("ignored-");
+    boolean selection = tree.optBoolean("selection");
     if (generic) ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return true; }
     });
@@ -209,7 +226,24 @@ public class RadioArrowKeyTest {
       applyExclusions(group, manager, radios, tree.getJSONArray("initialExcluded"));
       View decor = activity.getWindow().getDecorView();
       View first = root.findViewById(radios.getJSONObject(0).getInt("tag"));
-      if (route.equals("click") || ignored) {
+      JSONArray[] transitions = {new JSONArray()};
+      JSONArray entry = null;
+      JSONArray initialChecked = null;
+      if (selection) {
+        assertTrue(before.requestFocusFromTouch());
+        decor.getViewTreeObserver().addOnGlobalFocusChangeListener((old, next) -> {
+          try {
+            transitions[0].put(new JSONObject().put("from", old == null ? View.NO_ID : old.getId())
+                .put("to", next == null ? View.NO_ID : next.getId()));
+          } catch (org.json.JSONException error) {
+            throw new AssertionError(error);
+          }
+        });
+        assertTrue(first.requestFocusFromTouch());
+        assertSame(first, activity.getWindow().getCurrentFocus());
+        entry = transitions[0];
+        initialChecked = readSelection(group, radios);
+      } else if (route.equals("click") || ignored) {
         assertTrue(first.requestFocusFromTouch());
       } else {
         assertTrue(before.requestFocusFromTouch());
@@ -255,6 +289,7 @@ public class RadioArrowKeyTest {
         boolean shift = step.getBoolean("shiftKey");
         KeyEvent key = down(code, shift ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0);
         events.clear();
+        transitions[0] = new JSONArray();
         if (generic) {
           stock.setFocusedView(decor.findFocus().getId());
           stock.handleKeyEvent(key, UIManagerHelper.getEventDispatcherForReactTag(context, from.getInt("tag")), 1);
@@ -269,13 +304,18 @@ public class RadioArrowKeyTest {
         assertEquals(from.getInt("tag"), data.getInt(generic ? "target" : "focusedTag"));
         assertEquals(shift, data.getBoolean("shiftKey"));
         assertEquals(from.getInt("tag"), decor.findFocus().getId());
+        assertEquals("key does not move focus before its JS command", 0, transitions[0].length());
         JSONArray commands = step.getJSONArray("commands");
-        assertEquals(1, commands.length());
-        JSONObject command = commands.getJSONObject(0);
-        int target = command.getJSONArray("args").getInt(0);
-        assertEquals(to.getInt("tag"), target);
-        manager.receiveCommand(root.findViewById(command.getInt("scope")), command.getString("name"), JavaOnlyArray.of(target));
-        assertSame(root.findViewById(target), decor.findFocus());
+        assertEquals(fromTag == toTag ? 0 : 1, commands.length());
+        int target = to.getInt("tag");
+        if (commands.length() == 1) {
+          JSONObject command = commands.getJSONObject(0);
+          assertEquals(target, command.getJSONArray("args").getInt(0));
+          manager.receiveCommand(root.findViewById(command.getInt("scope")), command.getString("name"), JavaOnlyArray.of(target));
+        }
+        View expected = root.findViewById(target);
+        assertSame("command focus destination", expected, decor.findFocus());
+        assertSame("focused Window view identity", expected, activity.getWindow().getCurrentFocus());
         applyExclusions(group, manager, radios, step.getJSONArray("excluded"));
         KeyEvent up = KeyEvent.changeAction(key, KeyEvent.ACTION_UP);
         if (generic) {
@@ -283,7 +323,7 @@ public class RadioArrowKeyTest {
           stock.handleKeyEvent(up, UIManagerHelper.getEventDispatcherForReactTag(context, target), 1);
         }
         dispatch(decor, up);
-        assertSame(root.findViewById(target), decor.findFocus());
+        assertSame(expected, decor.findFocus());
         assertEquals(generic ? 2 : 1, events.size());
         var result = new JSONObject().put("eventTag", event.getViewTag())
             .put("payload", new JSONObject(data.toHashMap())).put("focusedAfter", decor.findFocus().getId());
@@ -291,6 +331,17 @@ public class RadioArrowKeyTest {
           assertEquals("topKeyUp", events.get(1).getEventName());
           assertEquals(target, events.get(1).getViewTag());
           result.put("up", new JSONObject(events.get(1).internal_getEventData$ReactAndroid().toHashMap()));
+        }
+        if (selection) {
+          result.put("focus", transitions[0]);
+          JSONArray projected = step.getJSONArray("checked");
+          for (int j = 0; j < radios.length(); j++) {
+            var row = radios.getJSONObject(j);
+            ReactViewGroup radio = group.findViewById(row.getInt("tag"));
+            views.updateProperties(radio, new ReactStylesDiffMap(JavaOnlyMap.of("accessibilityState",
+                JavaOnlyMap.of("checked", projected.getBoolean(j), "disabled", row.optBoolean("disabled")))));
+          }
+          result.put("checked", readSelection(group, radios));
         }
         returned.put(result);
       }
@@ -313,7 +364,10 @@ public class RadioArrowKeyTest {
           }
         }
       }
-      Files.writeString(directory.resolve(route + "-events.json"), returned.toString());
+      Object receipt = selection
+          ? new JSONObject().put("entry", entry).put("initialChecked", initialChecked).put("steps", returned)
+          : returned;
+      Files.writeString(directory.resolve(route + "-events.json"), receipt.toString());
     }
   }
 }

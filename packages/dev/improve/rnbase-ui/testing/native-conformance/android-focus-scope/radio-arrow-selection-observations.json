@@ -1,0 +1,441 @@
+{
+  "rnbaseSource": "5817398813a6d72746661f9e319cb33c38c6b354",
+  "baseUiSource": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baseUiFile": "packages/react/src/radio-group/RadioGroup.test.tsx",
+  "baseUiFileGitBlob": "3bd917569ad6b785b003852b6df796b916e10559",
+  "runtime": {
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "androidApi": 35,
+    "robolectric": "4.14.1",
+    "genericKeysInSelectionCases": false
+  },
+  "archivesSha256": {
+    "react": "915cd3bf473c79f87e6dd67b130cc32b946434813aad35460320c0ad9061e9bb",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "archiveModuleSha256": {
+    "react/dist/native/@exports/radio/index.js": "9096e1e917a292b2c0b11ce32f4bd4a0c77e93f5dc24bda6f6ba7ce61a52402e",
+    "react/dist/native/@exports/radio-group/index.js": "39471c21f940addefa0ee6e8b330901a5e05d648150567eab095431dabae8051",
+    "react/dist/native/@exports/field/index.js": "f0c573a4c0d33665fce5ee6d6561609b0e6b9f6d1542cf84789b0096d09b46fd",
+    "react/dist/native/radio/root/RadioRoot.native.js": "f514658bfebb5ad86509c81523bba417a50689a8cd8f6afb5019cc3b67a1ac8d",
+    "react/dist/native/radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+    "react/dist/native/field/root/FieldRoot.native.js": "a8ebed4321cb240c9d02dd27efe9ffc9e97d27c38d37b79aa18ef2416aec7a1f",
+    "react/dist/native/internals/composite/root/useCompositeRoot.native.js": "7a47d38a67f93a7fa86b85b77e94c7f4d1081d4bc87b2de9ad43dae9a5063f23",
+    "react/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java": "b1e5fc60c9213c57fb101fe9f5ef4a171a62044030b0c130824d259af7b8810d",
+    "react/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java": "b5d14ecccd024291c32b1267bff5de25a7bc41283dae928f9760b4dddc34783f",
+    "react/android/src/main/java/com/rnbaseui/keyboard/RnbaseRadioGroupManager.java": "83daecbef3feb7dd975890da45d5fe14dc4f15438959c5980b82a6ab6147131a",
+    "utils/dist/native/useAnimationFrame.native.js": "c488bab35ceb674e20dffd2338bff84227d5e2f1c00d12c8dcbaedf198834641"
+  },
+  "cases": {
+    "accepted": {
+      "line": 788,
+      "title": "<RadioGroup /> › should automatically select radio upon navigation",
+      "classification": "dedicated-partial",
+      "window": {
+        "entry": [
+          {
+            "from": 2,
+            "to": 46
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 54,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 46,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 48,
+            "focus": [
+              {
+                "from": 46,
+                "to": 48
+              }
+            ],
+            "checked": [false, true]
+          },
+          {
+            "eventTag": 56,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 48,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 46,
+            "focus": [
+              {
+                "from": 48,
+                "to": 46
+              }
+            ],
+            "checked": [true, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 50,
+        "radios": {
+          "a": 46,
+          "b": 48
+        },
+        "focusCallbacks": ["a", "b", "a"],
+        "blurCallbacks": ["a", "b"],
+        "changes": [
+          {
+            "value": "b",
+            "canceled": false,
+            "reason": "none"
+          },
+          {
+            "value": "a",
+            "canceled": false,
+            "reason": "none"
+          }
+        ],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, true],
+            "touched": true,
+            "dirty": true,
+            "filled": true
+          },
+          {
+            "checked": [true, false],
+            "touched": true,
+            "dirty": true,
+            "filled": true
+          }
+        ]
+      }
+    },
+    "canceled": {
+      "line": 166,
+      "title": "<RadioGroup /> › prop: onValueChange › does not change state when canceled via arrow key navigation",
+      "classification": "dedicated-partial",
+      "window": {
+        "entry": [
+          {
+            "from": 8,
+            "to": 58
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 66,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 58,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 60,
+            "focus": [
+              {
+                "from": 58,
+                "to": 60
+              }
+            ],
+            "checked": [false, false]
+          },
+          {
+            "eventTag": 68,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 60,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 58,
+            "focus": [
+              {
+                "from": 60,
+                "to": 58
+              }
+            ],
+            "checked": [false, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 62,
+        "radios": {
+          "a": 58,
+          "b": 60
+        },
+        "focusCallbacks": ["a", "b", "a"],
+        "blurCallbacks": ["a", "b"],
+        "changes": [
+          {
+            "value": "b",
+            "canceled": true,
+            "reason": "none"
+          },
+          {
+            "value": "a",
+            "canceled": true,
+            "reason": "none"
+          }
+        ],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          }
+        ]
+      }
+    },
+    "readOnly": {
+      "window": {
+        "entry": [
+          {
+            "from": 11,
+            "to": 70
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 78,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 70,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 72,
+            "focus": [
+              {
+                "from": 70,
+                "to": 72
+              }
+            ],
+            "checked": [false, false]
+          },
+          {
+            "eventTag": 80,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 72,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 70,
+            "focus": [
+              {
+                "from": 72,
+                "to": 70
+              }
+            ],
+            "checked": [false, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 74,
+        "radios": {
+          "a": 70,
+          "b": 72
+        },
+        "focusCallbacks": ["a", "b", "a"],
+        "blurCallbacks": ["a", "b"],
+        "changes": [],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          }
+        ]
+      }
+    },
+    "disabled": {
+      "window": {
+        "entry": [
+          {
+            "from": 3,
+            "to": 82
+          }
+        ],
+        "initialChecked": [false, false],
+        "steps": [
+          {
+            "eventTag": 90,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 82,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowDown"
+            },
+            "focusedAfter": 82,
+            "focus": [],
+            "checked": [false, false]
+          },
+          {
+            "eventTag": 90,
+            "payload": {
+              "shiftKey": false,
+              "focusedTag": 82,
+              "ctrlKey": false,
+              "repeat": false,
+              "metaKey": false,
+              "altKey": false,
+              "key": "ArrowUp"
+            },
+            "focusedAfter": 82,
+            "focus": [],
+            "checked": [false, false]
+          }
+        ]
+      },
+      "fabric": {
+        "groupTag": 86,
+        "radios": {
+          "a": 82,
+          "b": 84
+        },
+        "focusCallbacks": ["a"],
+        "blurCallbacks": [],
+        "changes": [],
+        "settled": [
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          },
+          {
+            "checked": [false, false],
+            "touched": false,
+            "dirty": false,
+            "filled": false
+          }
+        ]
+      }
+    }
+  },
+  "negativeControls": {
+    "lostVeto": {
+      "reactArchiveSha256": "5172391c4bf5cc76a8432cb59fef39c8fc7b7d74e6484ad410201e536f7d720f",
+      "failedCase": "canceled",
+      "checkedAtFailure": [false, true],
+      "touchedAtFailure": true,
+      "dirtyAtFailure": true,
+      "filledAtFailure": true,
+      "passingCases": ["accepted", "readOnly", "disabled"]
+    },
+    "ignoredFocusRequest": {
+      "reactArchiveSha256": "7d1915ac154dfcedccd691ef58f4838c090e6d3fbcdd6cb160b69c5ed0de622a",
+      "expectedDestination": "b",
+      "focusedAtFailure": "a",
+      "jvmResults": {
+        "acceptedSelection": "failed",
+        "disabledSelection": "passed",
+        "canceledSelection": "failed",
+        "readOnlySelection": "failed"
+      }
+    }
+  },
+  "validation": {
+    "focusedFabric": {
+      "passes": 15,
+      "failures": 0,
+      "suites": 1
+    },
+    "androidActivityCases": {
+      "ignoredAltArrow": "passed",
+      "acceptedSelection": "passed",
+      "disabledSelection": "passed",
+      "ignoredControlArrow": "passed",
+      "genericArrows": "passed",
+      "ignoredMetaArrow": "passed",
+      "tabAndArrowsLtr": "passed",
+      "tabAndArrowsRtl": "passed",
+      "onlyEnabledRadio": "passed",
+      "canceledSelection": "passed",
+      "shiftedLtrArrows": "passed",
+      "clickThenArrow": "passed",
+      "readOnlySelection": "passed",
+      "shiftedRtlArrows": "passed"
+    },
+    "neighboringFabric": {
+      "passes": 813,
+      "failures": 0,
+      "suites": 53
+    },
+    "scopedInventoryUnmatchedTests": 0,
+    "scopedInventoryDuplicateMappings": 0,
+    "strictNativeConsumers": ["NodeNext", "Bundler"]
+  },
+  "installedRun": {
+    "performed": false,
+    "retainedAvd": "stim-app",
+    "discoveredAvds": ["vrcode-openxr", "vrcode-shared"],
+    "initialDeviceClaims": 0
+  }
+}

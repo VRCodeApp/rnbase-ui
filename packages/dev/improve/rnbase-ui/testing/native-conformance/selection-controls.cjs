@@ -1444,8 +1444,6 @@ const dedicatedCases = {
   "radio-group/RadioGroup.test.tsx": {
     ...choiceControls.dedicatedCases["radio-group/RadioGroup.test.tsx"],
     "radio-group-field.native.test.tsx": [
-      "<RadioGroup /> › prop: onValueChange › does not change state when canceled via arrow key navigation",
-      "<RadioGroup /> › should automatically select radio upon navigation",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is kept when a previously focused radio unmounts after focus moves to a sibling",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not acquired when focus lands on a disabled radio",
       "<RadioGroup /> › Field › [data-focused] without a blur event › is not reacquired when a radio disabled while focused is refocused",
@@ -1924,6 +1922,8 @@ const nativeContracts = {
     "<OTPField.Input /> › preserves explicit slot references and group-only references": 1,
   },
   "radio-group-field.native.test.tsx": {
+    "<RadioGroup /> › requests focus and commits selection for a delivered arrow": 1,
+    "<RadioGroup /> › prop: onValueChange › keeps selection and Field state unchanged when a delivered arrow change is canceled": 1,
     "<RadioGroup /> › should manage arrow key navigation › leaves a delivered ignored arrow unprevented and issues no focus request (%s)": 4,
     "<RadioGroup /> › Field › [data-focused] without a blur event › clears the previous focus when the focused radio is replaced": 1,
     "<RadioGroup /> › Field › [data-focused] without a blur event › keeps the destination after a disabled radio blurs to the %s": 2,
@@ -2358,14 +2358,6 @@ const behaviorResiduals = [
     remaining,
   })),
   ...[
-    [
-      "prop: onValueChange › does not change state when canceled via arrow key navigation",
-      "Checks cancellation, checked state and the next radio's focus command. Hardware dispatch and native focus transfer are unverified.",
-    ],
-    [
-      "should automatically select radio upon navigation",
-      "Checks selection, touched state and the next radio's focus command. Hardware dispatch and native focus transfer are unverified.",
-    ],
     [
       "Form › omits a radio associated to another form via the `form` prop",
       "The parent onFormSubmit callback includes choice: null and the external native Form receives the selected value. The original HTML FormData membership assertion remains browser-specific.",

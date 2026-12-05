@@ -116,6 +116,14 @@ const originalCases = [
     "radio-hardware-arrows.native.test.tsx",
     [
       [
+        "prop: onValueChange › does not change state when canceled via arrow key navigation",
+        "The packed Fabric and mounted Android API 35 Activity replay verifies Down and Up on the original native hosts. Each change is canceled, both radios remain unchecked and the group stays untouched, clean and empty after focus transfers. Separate HTML radio input checked properties are browser-only. Installed Android delivery and iOS focus remain open.",
+      ],
+      [
+        "should automatically select radio upon navigation",
+        "The packed Fabric and mounted Android API 35 Activity replay verifies untouched entry, actual focus transfer to the original radio, checked state and touched state in both directions. Installed Android delivery and iOS focus remain open.",
+      ],
+      [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
         "A mounted Android window receives ArrowDown with Meta, Control or Alt, or with a disabled second radio. Tab leaves for the outside button and Shift+Tab returns to the first radio without selection in the paired Fabric replay. On the iPhone simulator, UIKit focus and the visible outline stayed on the first radio after both Tab directions. Installed Android delivery and physical keyboards remain open.",
       ],
@@ -639,6 +647,7 @@ const nativeContracts = {
   "radio-hardware-arrows.native.test.tsx": {
     "uses one selection per shifted arrow with generic Android key events enabled": 1,
     "updates Android tab eligibility when a highlighted radio unmounts or the caller overrides it": 1,
+    "<RadioGroup /> › preserves unchecked Field state during both arrows with %s": 2,
   },
   [choiceClick]: {
     "Android choice click delivery › consumes only the matching pointer click after a stopped release": 1,

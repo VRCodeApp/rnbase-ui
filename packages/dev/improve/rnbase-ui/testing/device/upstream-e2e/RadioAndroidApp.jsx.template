@@ -1,5 +1,6 @@
 import * as React from "react";
-import { NativeModules, StyleSheet, Text, View } from "react-native";
+import { findNodeHandle, NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Field } from "@rnbase-ui/react/field";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
 
@@ -9,7 +10,20 @@ const choices = [
   ["three", "granny-smith-apple", "Granny Smith"],
 ];
 
-export default function App() {
+function Trace({ data }) {
+  const status = JSON.stringify({
+    renderer: globalThis.nativeFabricUIManager ? "Fabric" : "legacy",
+    bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
+    ...data,
+  });
+  return (
+    <Text testID="radio-trace" accessibilityLabel={status}>
+      Radio replay ready
+    </Text>
+  );
+}
+
+function FocusLoop() {
   const [trace, setTrace] = React.useState({ value: "fuji-apple", events: [] });
   const record = React.useCallback((kind, id, detail) => {
     setTrace((current) => ({ ...current, events: [...current.events, [kind, id, detail]] }));
@@ -17,14 +31,8 @@ export default function App() {
   const selected = React.useCallback((value, details) => {
     setTrace((current) => ({ value, events: [...current.events, ["select", value, details.reason]] }));
   }, []);
-  const status = JSON.stringify({
-    renderer: globalThis.nativeFabricUIManager ? "Fabric" : "legacy",
-    bundle: NativeModules.SourceCode?.getConstants?.()?.scriptURL,
-    ...trace,
-  });
-
   return (
-    <View style={styles.screen}>
+    <>
       <RadioGroup
         aria-labelledby="apples-caption"
         defaultValue="fuji-apple"
@@ -50,9 +58,97 @@ export default function App() {
           </View>
         ))}
       </RadioGroup>
-      <Text testID="radio-trace" accessibilityLabel={status}>
-        Radio replay ready
-      </Text>
+      <Trace data={trace} />
+    </>
+  );
+}
+
+const ids = ["a", "b"];
+const modes = ["accepted", "canceled", "readOnly", "disabled"];
+
+function ArrowSelection({ mode }) {
+  const refs = React.useMemo(() => Object.fromEntries(ids.map((id) => [id, React.createRef()])), []);
+  const inputs = React.useMemo(() => Object.fromEntries(ids.map((id) => [id, React.createRef()])), []);
+  const [initialHosts, setInitialHosts] = React.useState(null);
+  const [trace, setTrace] = React.useState({ value: null, events: [] });
+  React.useLayoutEffect(() => {
+    setInitialHosts(Object.fromEntries(ids.map((id) => [id, refs[id].current])));
+  }, [refs]);
+  function record(kind, id, event) {
+    const { key, target } = event.nativeEvent;
+    const sameHost = event.currentTarget === refs[id].current;
+    setTrace((current) => ({
+      ...current,
+      events: [...current.events, { kind, id, key, target, sameHost }],
+    }));
+  }
+  function select(value, details) {
+    if (mode === "canceled") details.cancel();
+    const { isCanceled, reason, event } = details;
+    setTrace((current) => ({
+      value: isCanceled ? current.value : value,
+      events: [...current.events, { kind: "select", value, isCanceled, reason, key: event.key }],
+    }));
+  }
+  return (
+    <Field.Root
+      render={(props, { touched, dirty, filled }) => (
+        <View {...props}>
+          {props.children}
+          <Trace
+            data={{
+              mode,
+              touched: Boolean(touched),
+              dirty: Boolean(dirty),
+              filled: Boolean(filled),
+              hosts: initialHosts && Object.fromEntries(ids.map((id) => [
+                id,
+                {
+                  tag: findNodeHandle(refs[id].current),
+                  stable: initialHosts[id] === refs[id].current,
+                  aliases: refs[id].current === inputs[id].current,
+                },
+              ])),
+              ...trace,
+            }}
+          />
+        </View>
+      )}
+    >
+      <RadioGroup testID="choice-group" readOnly={mode === "readOnly"} onValueChange={select} style={styles.group}>
+        {ids.map((id) => (
+          <Radio.Root
+            key={id}
+            testID={id}
+            value={id}
+            ref={refs[id]}
+            inputRef={inputs[id]}
+            disabled={mode === "disabled" && id === "b"}
+            accessibilityLabel={id}
+            style={styles.radio}
+            onFocus={(event) => record("focus", id, event)}
+            onBlur={(event) => record("blur", id, event)}
+            onKeyDown={(event) => record("down", id, event)}
+          />
+        ))}
+      </RadioGroup>
+      <Pressable testID="focus-a" onPress={() => refs.a.current.focus()}>
+        <Text>Focus a</Text>
+      </Pressable>
+    </Field.Root>
+  );
+}
+
+export default function App() {
+  const [mode, setMode] = React.useState(null);
+  return (
+    <View style={styles.screen}>
+      {mode ? <ArrowSelection key={mode} mode={mode} /> : <FocusLoop />}
+      {modes.map((item) => (
+        <Pressable key={item} testID={`case-${item}`} onPress={() => setMode(item)}>
+          <Text>{item}</Text>
+        </Pressable>
+      ))}
     </View>
   );
 }

@@ -130,7 +130,7 @@ describe("<RadioGroup />", () => {
     };
   }
 
-  it("should automatically select radio upon navigation", async () => {
+  it("requests focus and commits selection for a delivered arrow", async () => {
     const onValueChange = jest.fn();
     const { arrow, firstNode, secondNode, secondRequest, group } =
       await prepareNavigation(onValueChange);
@@ -145,7 +145,7 @@ describe("<RadioGroup />", () => {
   });
 
   describe("prop: onValueChange", () => {
-    it("does not change state when canceled via arrow key navigation", async () => {
+    it("keeps selection and Field state unchanged when a delivered arrow change is canceled", async () => {
       const onValueChange = jest.fn((_, details: RadioGroup.ChangeEventDetails) =>
         details.cancel(),
       );

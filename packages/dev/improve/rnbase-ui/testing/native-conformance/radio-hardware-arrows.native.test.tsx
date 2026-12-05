@@ -33,7 +33,7 @@ jest.mock("react-native", () => {
   const groupName = "RnbaseRadioGroup";
   const Group = registry.get(groupName, () => ({
     uiViewClassName: groupName,
-    validAttributes: {},
+    validAttributes: { style: { opacity: true } },
   }));
   function Registration(props: { inputTag: number }) {
     return react.createElement(Scope, { ...props, testID: `keys-${props.inputTag}` });
@@ -70,6 +70,7 @@ const { View, Pressable } = require("react-native") as typeof import("react-nati
 const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
 const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui/react/radio");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
 const { DirectionProvider } =
   require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
 const root = 1;
@@ -304,6 +305,232 @@ async function run(route: Route, generic = false) {
     );
 }
 
+type SelectionMode = "accepted" | "canceled" | "readOnly" | "disabled";
+type FocusTransition = { from: number; to: number };
+type SelectionReceipt = {
+  entry: FocusTransition[];
+  initialChecked: boolean[];
+  steps: {
+    payload: { key: string; focusedTag: number };
+    eventTag: number;
+    focusedAfter: number;
+    focus: FocusTransition[];
+    checked: boolean[];
+  }[];
+};
+
+async function runSelection(mode: SelectionMode) {
+  const ids = ["a", "b"] as const;
+  const refs = {
+    a: React.createRef<React.ComponentRef<typeof Radio.Root>>(),
+    b: React.createRef<React.ComponentRef<typeof Radio.Root>>(),
+  };
+  const inputRefs = {
+    a: React.createRef<React.ComponentRef<typeof Radio.Root>>(),
+    b: React.createRef<React.ComponentRef<typeof Radio.Root>>(),
+  };
+  const focus = jest.fn();
+  const blur = jest.fn();
+  const change = jest.fn(
+    (_: string, details: import("@rnbase-ui/react/radio-group").RadioGroup.ChangeEventDetails) => {
+      if (mode === "canceled") details.cancel();
+    },
+  );
+
+  await React.act(async () =>
+    fabric.renderer.render(
+      <Field.Root>
+        <RadioGroup
+          testID="group"
+          readOnly={mode === "readOnly"}
+          onValueChange={change}
+          style={({ touched, dirty, filled }) => ({
+            opacity: (Number(touched) + 2 * Number(dirty) + 4 * Number(filled)) / 7,
+          })}
+        >
+          {ids.map((id) => (
+            <Radio.Root
+              key={id}
+              value={id}
+              testID={id}
+              ref={refs[id]}
+              inputRef={inputRefs[id]}
+              disabled={mode === "disabled" && id === "b"}
+              onFocus={(event) => focus(id, event.currentTarget)}
+              onBlur={(event) => blur(id, event.currentTarget)}
+            />
+          ))}
+        </RadioGroup>
+      </Field.Root>,
+      root,
+      null,
+      true,
+    ),
+  );
+  const initial = ids.map(radioRegistration);
+  expect(initial[0].tag).not.toBe(initial[1].tag);
+  const instances = { a: refs.a.current, b: refs.b.current };
+  const groupTag = host("group").tag;
+  const directory = process.env.RNBASE_RADIO_ARROW_EXCHANGE;
+  const basename = "selection-" + mode;
+  const recorded: SelectionReceipt | undefined =
+    directory && process.env.RNBASE_RADIO_ARROW_PHASE === "verify"
+      ? JSON.parse(readFileSync(join(directory, basename + "-events.json"), "utf8"))
+      : undefined;
+
+  function fieldState() {
+    // RadioGroup's public style callback maps its three Field flags onto the committed host.
+    const opacity = host("group").props?.opacity;
+    expect(typeof opacity).toBe("number");
+    const flags = Math.round(Number(opacity) * 7);
+    return { touched: Boolean(flags & 1), dirty: Boolean(flags & 2), filled: Boolean(flags & 4) };
+  }
+
+  async function deliverFocus(transitions: FocusTransition[]) {
+    for (const { from, to } of transitions) {
+      const previous = ids.find((id) => host(id).tag === from);
+      const next = ids.find((id) => host(id).tag === to);
+      if (previous) await fabric.dispatch(root, previous, "topBlur", { target: from });
+      if (next) await fabric.dispatch(root, next, "topFocus", { target: to });
+    }
+  }
+
+  function assertState(selected?: (typeof ids)[number]) {
+    expect(host("group").tag).toBe(groupTag);
+    const state = { checked: ids.map((id) => radioRegistration(id).checked), ...fieldState() };
+    expect(state).toEqual({
+      checked: ids.map((id) => id === selected),
+      touched: !!selected,
+      dirty: !!selected,
+      filled: !!selected,
+    });
+    for (const [index, id] of ids.entries()) {
+      expect(host(id).tag).toBe(initial[index].tag);
+      expect(instances[id]).not.toBeNull();
+      expect(refs[id].current === instances[id]).toBe(true);
+      expect(inputRefs[id].current === instances[id]).toBe(true);
+    }
+    return state;
+  }
+
+  const initialFocus = recorded?.entry ?? [{ from: -1, to: host("a").tag }];
+  expect(initialFocus.map(({ to }) => to)).toEqual([host("a").tag]);
+  if (recorded) expect(recorded.initialChecked).toEqual([false, false]);
+  await deliverFocus(initialFocus);
+  expect(focus.mock.calls).toHaveLength(1);
+  expect(focus.mock.lastCall?.[1] === instances.a).toBe(true);
+  expect(change).not.toHaveBeenCalled();
+  const steps = [];
+  const settled = [assertState()];
+  const moves =
+    mode === "disabled"
+      ? ([
+          ["ArrowDown", "a", "a"],
+          ["ArrowUp", "a", "a"],
+        ] as const)
+      : ([
+          ["ArrowDown", "a", "b"],
+          ["ArrowUp", "b", "a"],
+        ] as const);
+  for (const [index, [key, from, to]] of moves.entries()) {
+    const row = recorded?.steps[index];
+    const fromTag = host(from).tag;
+    const toTag = host(to).tag;
+    const scope = host(scopeID(from));
+    const payload = row?.payload ?? { key, focusedTag: fromTag, repeat: false };
+    expect(payload).toMatchObject({ key, focusedTag: fromTag });
+    if (row) expect(row.eventTag).toBe(scope.tag);
+    fabric.dispatchCommand.mockClear();
+    await fabric.dispatch(root, scopeID(from), "topHardwareKey", payload);
+    const commands = fabric.dispatchCommand.mock.calls
+      .filter(([, name]) => name === "focusMenuTarget")
+      .map(([node, name, args]) => ({ scope: node.tag, name, args }));
+    expect(commands).toEqual(
+      from === to ? [] : [{ scope: host(scopeID(to)).tag, name: "focusMenuTarget", args: [toTag] }],
+    );
+    const canChange = mode === "accepted" || mode === "canceled";
+    expect(change.mock.calls.map(([value]) => value)).toEqual(
+      canChange ? moves.slice(0, index + 1).map((move) => move[2]) : [],
+    );
+    if (canChange) {
+      expect(change.mock.lastCall?.[1]).toMatchObject({
+        reason: "none",
+        isCanceled: mode === "canceled",
+        event: expect.objectContaining({ key, focusedTag: fromTag }),
+      });
+    }
+    const selected = mode === "accepted" ? to : undefined;
+    const { checked } = assertState(selected);
+    const transitions = from === to ? [] : [{ from: fromTag, to: toTag }];
+    if (row) {
+      expect(row.focus).toEqual(transitions);
+      expect(row.focusedAfter).toBe(toTag);
+      expect(row.checked).toEqual(checked);
+    }
+    await deliverFocus(row?.focus ?? transitions);
+    React.act(() => jest.advanceTimersByTime(32));
+    settled.push(assertState(selected));
+    expect(focus.mock.calls).toHaveLength(from === to ? 1 : index + 2);
+    expect(blur.mock.calls).toHaveLength(from === to ? 0 : index + 1);
+    expect(focus.mock.lastCall?.[0]).toBe(to);
+    expect(focus.mock.lastCall?.[1] === instances[to]).toBe(true);
+    if (from !== to) {
+      expect(blur.mock.lastCall?.[0]).toBe(from);
+      expect(blur.mock.lastCall?.[1] === instances[from]).toBe(true);
+    }
+    steps.push({
+      key,
+      from: fromTag,
+      to: toTag,
+      commands,
+      checked,
+      shiftKey: false,
+      excluded: ids
+        .map(radioRegistration)
+        .filter((item) => item.skipTab)
+        .map((item) => item.tag),
+    });
+  }
+  if (directory && recorded) {
+    writeFileSync(
+      join(directory, basename + "-verified.json"),
+      JSON.stringify({
+        groupTag,
+        radios: Object.fromEntries(ids.map((id, index) => [id, initial[index].tag])),
+        focusCallbacks: focus.mock.calls.map(([id]) => id),
+        blurCallbacks: blur.mock.calls.map(([id]) => id),
+        changes: change.mock.calls.map(([value, details]) => ({
+          value,
+          canceled: details.isCanceled,
+          reason: details.reason,
+        })),
+        settled,
+      }),
+    );
+  }
+  if (directory && !recorded) {
+    writeFileSync(
+      join(directory, basename + "-tree.json"),
+      JSON.stringify({
+        ...groupRegistration(),
+        selection: true,
+        initial,
+        initialExcluded: initial.filter((item) => item.skipTab).map((item) => item.tag),
+        steps,
+      }),
+    );
+  }
+}
+
+async function runSelectionWithFrames(mode: SelectionMode) {
+  jest.useFakeTimers({ doNotFake: ["queueMicrotask"] });
+  try {
+    await runSelection(mode);
+  } finally {
+    jest.useRealTimers();
+  }
+}
+
 describe("<Radio.Root /> › prop: onClick", () => {
   it("does not propagate a click to ancestors when selecting with arrow keys", () => run("click"));
 });
@@ -313,6 +540,20 @@ describe("<RadioGroup /> › should manage arrow key navigation", () => {
     ({ direction }) => {
       it("when Shift is pressed arrow keys move focus normally", () => run(direction));
     },
+  );
+});
+
+describe("<RadioGroup />", () => {
+  it("should automatically select radio upon navigation", () => runSelectionWithFrames("accepted"));
+
+  describe("prop: onValueChange", () => {
+    it("does not change state when canceled via arrow key navigation", () =>
+      runSelectionWithFrames("canceled"));
+  });
+
+  it.each(["readOnly", "disabled"] as const)(
+    "preserves unchecked Field state during both arrows with %s",
+    (mode) => runSelectionWithFrames(mode),
   );
 });
 

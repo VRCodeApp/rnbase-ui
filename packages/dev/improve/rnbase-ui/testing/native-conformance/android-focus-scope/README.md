@@ -299,7 +299,9 @@ The packed Fabric replay checks RadioRoot line 226 and the two direction variant
 
 Previously the scope ignored both shifted horizontal keys. The Radio group's bindings now opt in to Shift for all four arrow keys. The JVM checks that Alt, Ctrl, Meta, and Ctrl+Shift produce no scoped key. With generic React Native key events enabled, the stock JSKeyDispatcher supplies the events on the focused host. The renderer issues one focus command for each accepted press in both modes.
 
-To repeat the exchange, use the same extracted React and Utils packages for both renderer runs, with the React archive supplied to Gradle. Start in the native conformance directory. The first Jest run writes the mounted tags, focusability, key bindings and focus commands. Gradle returns the dispatched events and resulting focus. Verification reads the Android results back into the same ten cases.
+The same exchange also covers the two pinned RadioGroup selection declarations at lines 166 and 788. Both original radio hosts retain their identity while focus moves. The canceled case stays unchecked and untouched, and the accepted case checks the destination and touches the Field. The read-only and disabled controls also exercise both arrows. [RadioGroup selection audit and archive identity](radio-arrow-selection.md)
+
+To repeat the exchange, use the same extracted React and Utils packages for both renderer runs, with the React archive supplied to Gradle. Start in the native conformance directory. The first Jest run writes the mounted tags, focusability, key bindings and focus commands. Gradle returns the dispatched events and resulting focus. The verify run reads the Android results back.
 
 ```sh
 export RNBASE_RADIO_ARROW_EXCHANGE="$(mktemp -d)"
