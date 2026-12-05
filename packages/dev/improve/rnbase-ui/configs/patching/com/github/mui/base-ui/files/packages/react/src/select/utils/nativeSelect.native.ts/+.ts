@@ -332,7 +332,8 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   const viewport = Platform.OS === "android" ? list ?? popup : null;
   const viewportTag = nativeHardwareMenuTag(viewport);
   const item = index == null ? null : store.context.listRef.current[index];
-  const tag = item && !selectItemDisabled(item) ? nativeHardwareMenuTag(item) : null;
+  const disabledItem = selectItemDisabled(item);
+  const tag = item ? nativeHardwareMenuTag(item) : null;
   const anchorTag = nativeHardwareMenuTag(anchor);
   if (anchorTag == null || (tag == null && viewportTag == null)) return undefined;
   return {
@@ -341,10 +342,11 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
       ...(item && tag != null ? [{
         element: item,
         tag,
-        keys: typing ? ["Tab", "Home", "End", " "] as const : ["Tab", "Home", "End"] as const,
+        keys: disabledItem ? ["Home", "End"] as const
+          : typing ? ["Tab", "Home", "End", " "] as const : ["Tab", "Home", "End"] as const,
       }] : []),
     ],
-    tabAnchor: tag == null ? undefined : { tag: anchorTag, backwardOnly: false },
+    tabAnchor: tag == null || disabledItem ? undefined : { tag: anchorTag, backwardOnly: false },
     onKeyDown(event, focusedTag) {
       const options = tabOptions.get(store);
       if (viewport && popup && focusedTag === viewportTag &&

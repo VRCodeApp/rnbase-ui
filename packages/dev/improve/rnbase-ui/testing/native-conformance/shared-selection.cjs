@@ -612,29 +612,24 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › pointer",
     ["keeps the highlight when the pointer moves straight onto content inside another item"],
   );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The native renderer delivers pointer and key events to the public component and checks the highlighted host and native focus requests. OS input focus and physical mouse delivery remain unverified.",
-    },
-    "Popup list conformance › pointer",
-    [
-      "highlights and focuses the hovered item",
-      "continues keyboard navigation from the hovered item",
-      "activates the hovered item with Enter",
-      "lets the pointer take the highlight back after keyboard navigation",
-    ],
-  );
+  const measuredItemFocus =
+    part === "Combobox"
+      ? {
+          ...registration,
+          remaining:
+            "Android keeps input focus on the stock editor and Fabric identifies the highlighted option by its mounted native ID. Accessibility-service delivery of this active descendant remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+        }
+      : registration;
+  addCases(measuredItemFocus, "Popup list conformance › pointer", [
+    "highlights and focuses the hovered item",
+    "continues keyboard navigation from the hovered item",
+    "activates the hovered item with Enter",
+    "lets the pointer take the highlight back after keyboard navigation",
+  ]);
   addCases(registration, "Popup list conformance › opening", [
     "opens on the first item with ArrowDown",
     "opens on the last item with ArrowUp",
   ]);
-  const listFocus = {
-    ...registration,
-    remaining:
-      "The renderer verifies the public highlight and focus requests after input. OS delivery and focus traversal remain unverified.",
-  };
   const openingObservation = (observation) => ({
     ...registration,
     remaining: `${observation} Installed input delivery and the original browser assertions remain open. See android-focus-scope/popup-list-opening.md.`,
@@ -678,13 +673,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › opening",
     ["starts fresh when reopened after Escape"],
   );
-  addCases(listFocus, "Popup list conformance › keyboard", [
-    "moves the highlight one item at a time with the arrow keys",
+  addCases(measuredItemFocus, "Popup list conformance › keyboard", [
     "moves focus along with the highlight",
+  ]);
+  addCases(registration, "Popup list conformance › keyboard", [
+    "moves the highlight one item at a time with the arrow keys",
     "stops on a disabled item while navigating",
   ]);
   if (part !== "Combobox") {
-    addCases(listFocus, "Popup list conformance › keyboard", [
+    addCases(registration, "Popup list conformance › keyboard", [
       "moves the highlight to the last and first items with End and Home",
       "moves to disabled ends with End and Home",
     ]);

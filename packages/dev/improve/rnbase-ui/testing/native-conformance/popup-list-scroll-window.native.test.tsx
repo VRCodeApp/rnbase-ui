@@ -20,6 +20,7 @@ jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const attributes = {
+    RnbaseDisabledFocusRegistration: { targetTag: "number", targetDisabled: "boolean" },
     RnbaseHardwareKeyScope: {
       inputTag: "number",
       buttonActivation: "boolean",
@@ -122,12 +123,21 @@ function Fixture({
   family,
   scenario,
   onActivate,
+  onSelect,
 }: {
   family: Family;
   scenario: string;
   onActivate: (target: string) => void;
+  onSelect: (value: string | null) => void;
 }) {
-  const disabledFirst = scenario === "disabled-first";
+  function isDisabled(index: number) {
+    if (scenario === "keys-disabled-ends" || scenario === "disabled-end-activation") {
+      return index === 0 || index === items.length - 1;
+    }
+    if (scenario === "keys-disabled") return index === 2;
+    return scenario === "disabled-first" && index === 0;
+  }
+  const trackActivation = scenario === "hover-enter" || scenario === "disabled-end-activation";
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -149,10 +159,7 @@ function Fixture({
                     key={item}
                     style={row}
                     testID={`row-${index}`}
-                    disabled={
-                      (disabledFirst && index === 0) ||
-                      (index === 1 && scenario === "space-disabled")
-                    }
+                    disabled={isDisabled(index) || (index === 1 && scenario === "space-disabled")}
                     closeOnClick={scenario !== "space-no-generic"}
                     onKeyDown={(event) => {
                       if (scenario === "space-key-veto" && "key" in event && event.key === " ") {
@@ -173,7 +180,7 @@ function Fixture({
         </Menu.Portal>
       </Menu.Root>
     ) : family === "select" ? (
-      <Select.Root>
+      <Select.Root<string> onValueChange={trackActivation ? onSelect : undefined}>
         <Select.Trigger testID="trigger">
           <Select.Value />
         </Select.Trigger>
@@ -185,7 +192,8 @@ function Fixture({
                   <Select.Item
                     key={item}
                     value={item}
-                    disabled={disabledFirst && index === 0}
+                    onClick={trackActivation ? () => onActivate(item) : undefined}
+                    disabled={isDisabled(index)}
                     style={row}
                     testID={`row-${index}`}
                   >
@@ -198,7 +206,7 @@ function Fixture({
         </Select.Portal>
       </Select.Root>
     ) : (
-      <Combobox.Root items={items}>
+      <Combobox.Root items={items} onValueChange={trackActivation ? onSelect : undefined}>
         <Combobox.Input testID="trigger" />
         <Combobox.Portal>
           <Combobox.Positioner>
@@ -208,7 +216,8 @@ function Fixture({
                   <Combobox.Item
                     key={item}
                     value={item}
-                    disabled={disabledFirst && item === items[0]}
+                    onClick={trackActivation ? () => onActivate(item) : undefined}
+                    disabled={isDisabled(items.indexOf(item))}
                     style={row}
                     testID={`row-${items.indexOf(item)}`}
                   >
@@ -237,6 +246,7 @@ const nativeNames = new Set([
   "RCTScrollContentView",
   "AndroidTextInput",
   "RnbaseHardwareKeyScope",
+  "RnbaseDisabledFocusRegistration",
 ]);
 const nativeProps = [
   "testID",
@@ -247,6 +257,8 @@ const nativeProps = [
   "scrollsChildToFocus",
   "scrollEnabled",
   "scrollEventThrottle",
+  "targetTag",
+  "targetDisabled",
   "inputTag",
   "keyBindings",
   "menuBindings",
@@ -269,9 +281,9 @@ type Projection = {
   props: Record<string, unknown>;
   children: Projection[];
 };
-function project(node: Node, nodes: Map<number, Node>, observeOpening = false): Projection {
+function project(node: Node, nodes: Map<number, Node>, observeFocus = false): Projection {
   nodes.set(node.tag, node);
-  const projectedProps = observeOpening
+  const projectedProps = observeFocus
     ? [...nativeProps, "nativeID", "accessibilityState"]
     : nativeProps;
   return {
@@ -285,7 +297,7 @@ function project(node: Node, nodes: Map<number, Node>, observeOpening = false): 
     ),
     children: node.children
       .filter((child) => nativeNames.has(child.name))
-      .map((child) => project(child, nodes, observeOpening)),
+      .map((child) => project(child, nodes, observeFocus)),
   };
 }
 
@@ -305,6 +317,13 @@ const menuSpaceScenarios = [
 const scenarios = families
   .flatMap<Scenario>((family) => {
     const cases: [name: string, line: number][] = [
+      ["keys-step", 602],
+      ["keys-focus", 617],
+      ["keys-disabled", 684],
+      ["hover-focus", 231],
+      ["hover-arrow", 265],
+      ["hover-enter", 281],
+      ["hover-after-key", 298],
       ["pointer-opening", 475],
       ["disabled-first", 527],
       ["reopening", 554],
@@ -313,11 +332,23 @@ const scenarios = families
       ["opening", 515],
       ["minimal", 754],
     ];
-    if (family !== "combobox") cases.push(["end-home", 718], ["typeahead", 786]);
+    if (family !== "combobox") {
+      cases.push(
+        ["keys-ends", 702],
+        ["keys-disabled-ends", 735],
+        ["end-home", 718],
+        ["typeahead", 786],
+      );
+    }
     if (family === "menu") cases.push(["wrap", 883]);
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
   })
-  .concat(menuSpaceScenarios)
+  .concat(menuSpaceScenarios, {
+    family: "select",
+    name: "disabled-end-activation",
+    id: "select-disabled-end-activation",
+    line: "native",
+  })
   .filter(({ id }) => filter.test(id));
 function write(name: string, value: unknown) {
   const path = join(exchange!, name + ".json");
@@ -378,14 +409,25 @@ type Action = {
       activeDescendant?: string;
     }[] = [];
     const activations: string[] = [];
+    const selections: (string | null)[] = [];
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
-    const checkOpening =
-      name === "pointer-opening" || name === "disabled-first" || name === "reopening";
+    const observeFocus =
+      name === "pointer-opening" ||
+      name === "disabled-first" ||
+      name === "disabled-end-activation" ||
+      name === "reopening" ||
+      name.startsWith("hover-") ||
+      name.startsWith("keys-");
     fabric.dispatchCommand.mockClear();
     await React.act(async () =>
       fabric.renderer.render(
-        <Fixture family={family} scenario={name} onActivate={(item) => activations.push(item)} />,
+        <Fixture
+          family={family}
+          scenario={name}
+          onActivate={(item) => activations.push(item)}
+          onSelect={(value) => selections.push(value)}
+        />,
         surface,
         null,
         true,
@@ -403,16 +445,23 @@ type Action = {
 
     async function request(action: Action) {
       const nodes = new Map<number, Node>();
-      const tree = project(find("surface")!, nodes, checkOpening);
+      const tree = project(find("surface")!, nodes, observeFocus);
       const commands = fabric.dispatchCommand.mock.calls
         .filter(([, command]) =>
-          ["scrollTo", "focus", "focusMenuTarget", "focusPopupView", "blur"].includes(command),
+          [
+            "scrollTo",
+            "focus",
+            "focusTarget",
+            "focusMenuTarget",
+            "focusPopupView",
+            "blur",
+          ].includes(command),
         )
         .map(([node, command, args]) => ({ tag: node.tag, name: command, args }));
       popupCommands.push(...commands.filter(({ name }) => name === "scrollTo"));
       fabric.dispatchCommand.mockClear();
       const file = `${id}-${step++}`;
-      write(file + "-request", { action, tree, commands });
+      write(file + "-request", { action, tree, commands, observeFocus });
       current = await read(file + "-result");
       bounds = current.bounds;
       for (const event of current.events) {
@@ -425,7 +474,7 @@ type Action = {
         highlighted: highlight(),
         open: isOpen(),
         activationCount: activations.length,
-        ...(checkOpening && family === "combobox" && { activeDescendant: activeDescendant() }),
+        ...(observeFocus && family === "combobox" && { activeDescendant: activeDescendant() }),
       });
       return current;
     }
@@ -446,7 +495,7 @@ type Action = {
     }
 
     async function open(key?: string) {
-      if (key || !checkOpening) await request({ name: "focus", tag: find("trigger")!.tag });
+      if (key || !observeFocus) await request({ name: "focus", tag: find("trigger")!.tag });
       else await request({ name: "settle" });
       if (key) await press(key);
       else {
@@ -562,7 +611,89 @@ type Action = {
     }
 
     try {
-      if (name === "pointer-opening") {
+      if (name === "disabled-end-activation") {
+        await open("ArrowDown");
+        await press("End");
+        const last = find("row-11")!;
+        expect(current.focus).toBe(last.tag);
+        expect(nativeIdentity(last).enabled).toBe(false);
+        for (const key of ["Enter", " "]) {
+          await request({ name: "down", key });
+          await request({ name: "up", key });
+          await settle();
+          expect(isOpen()).toBe(true);
+          expect(activations).toEqual([]);
+          expect(selections).toEqual([]);
+        }
+        await press("Home");
+        expect(highlight()).toEqual([0]);
+      } else if (name.startsWith("keys-")) {
+        await open("ArrowDown");
+        const [start] = highlight();
+        expect(start).toBeDefined();
+        if (name.endsWith("ends")) {
+          const disabled = name === "keys-disabled-ends";
+          expect(nativeIdentity(find("row-11")!).enabled).toBe(!disabled);
+          expect(nativeIdentity(find("row-0")!).enabled).toBe(!disabled);
+          await press("End");
+          expect(highlight()).toEqual([11]);
+          await press("Home");
+          expect(highlight()).toEqual([0]);
+        } else if (name === "keys-disabled") {
+          expect(start).toBe(0);
+          expect(nativeIdentity(find("row-2")!).enabled).toBe(false);
+          await navigate(0, 1);
+          await press("ArrowDown");
+          expect(highlight()).toEqual([2]);
+          await press("ArrowUp");
+          expect(highlight()).toEqual([1]);
+        } else {
+          const checkIndex =
+            name === "keys-focus"
+              ? focusOnItem
+              : (index: number) => expect(highlight()).toEqual([index]);
+          checkIndex(start!);
+          await press("ArrowDown");
+          checkIndex(start! + 1);
+          await press("ArrowUp");
+          checkIndex(start!);
+        }
+      } else if (name.startsWith("hover-")) {
+        if (name === "hover-after-key") {
+          await open("ArrowDown");
+          await navigate(highlight()[0]!, 3);
+        } else {
+          await open();
+        }
+        const index = {
+          "hover-focus": 2,
+          "hover-arrow": 4,
+          "hover-enter": 6,
+          "hover-after-key": 1,
+        }[name]!;
+        const viewport = find("scroller")!;
+        const item = find(`row-${index}`)!;
+        let relativeTop = current.bounds[item.tag]![1] - current.bounds[viewport.tag]![1];
+        const height = current.bounds[item.tag]![3];
+        if (relativeTop < 0 || relativeTop + height > current.bounds[viewport.tag]![3]) {
+          await request({ name: "user-scroll", y: current.offset + relativeTop });
+          await settle();
+          relativeTop = current.bounds[item.tag]![1] - current.bounds[viewport.tag]![1];
+        }
+        await hover(relativeTop + Math.floor(height / 2), index);
+        focusOnItem(index);
+        if (name === "hover-arrow") {
+          await press("ArrowDown");
+          focusOnItem(5);
+        } else if (name === "hover-enter") {
+          await request({ name: "down", key: "Enter" });
+          await request({ name: "up", key: "Enter" });
+          await settle();
+          expect(isOpen()).toBe(false);
+          expect(activations).toEqual([items[6]]);
+          expect(selections).toEqual(family === "menu" ? [] : [items[6]]);
+        }
+      } else if (name === "pointer-opening") {
         await open();
         noHighlight();
         if (family === "combobox") {
@@ -721,8 +852,8 @@ type Action = {
           expect(current.offset).toBe(200);
         }
       }
-      // Opening tests can mount a new viewport after Escape. The scroll cases use one viewport.
-      if (checkOpening) return;
+      // Only the scrolling cases require all scroll commands to address the same viewport.
+      if (observeFocus) return;
       const viewport = find("scroller")?.tag;
       for (const command of popupCommands) {
         expect(command.tag).toBe(viewport);
@@ -731,7 +862,7 @@ type Action = {
         expect(command.args[1]).toBeLessThanOrEqual(260);
       }
     } finally {
-      write(id + "-summary", { trace, popupCommands, activations });
+      write(id + "-summary", { trace, popupCommands, activations, selections });
       write(`${id}-${step}-request`, { action: { name: "done" } });
     }
   },

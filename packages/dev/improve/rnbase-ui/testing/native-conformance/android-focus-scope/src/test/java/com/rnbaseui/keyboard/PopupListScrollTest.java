@@ -109,7 +109,6 @@ public class PopupListScrollTest {
       var context = new ThemedReactContext(react, activity, "PopupListScroll", 1);
       var keys = new JSKeyDispatcher();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
-      boolean checkOpening = id.endsWith("-pointer-opening") || id.endsWith("-disabled-first") || id.endsWith("-reopening");
       var root = new FrameLayout(activity) {
         final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
 
@@ -149,6 +148,7 @@ public class PopupListScrollTest {
         var action = request.getJSONObject("action");
         String name = action.getString("name");
         if (name.equals("done")) break;
+        boolean observeFocus = request.getBoolean("observeFocus");
         projection.layoutEvents = new JSONArray();
         projection.rejectedCommands = new JSONArray();
         projection.apply(request);
@@ -169,7 +169,7 @@ public class PopupListScrollTest {
           case "hover", "mouse-down", "mouse-up" -> {
             var motion = mouse(name, action.getInt("x"), action.getInt("y"));
             hit = TouchTargetHelper.findTargetTagForTouch(motion.getX(), motion.getY(), root);
-            if (checkOpening && !name.equals("hover")) {
+            if (observeFocus && !name.equals("hover")) {
               int[] origin = new int[2];
               root.getLocationInWindow(origin);
               motion.offsetLocation(origin[0], origin[1]);
@@ -184,7 +184,7 @@ public class PopupListScrollTest {
           default -> throw new AssertionError(action);
         }
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(17));
-        write(directory.resolve(prefix + "-result.json"), projection.result(hit, checkOpening));
+        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus));
       }
     }
   }
@@ -193,6 +193,7 @@ public class PopupListScrollTest {
     int code = switch (key) {
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
+      case "Enter" -> KeyEvent.KEYCODE_ENTER;
       case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case "End" -> KeyEvent.KEYCODE_MOVE_END;
       case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
@@ -231,6 +232,7 @@ public class PopupListScrollTest {
     final ReactScrollViewManager scrolls = new ReactScrollViewManager();
     final ReactTextInputManager texts = new ReactTextInputManager();
     final RnbaseHardwareKeyScopeManager scopes = new RnbaseHardwareKeyScopeManager();
+    final RnbaseDisabledFocusManager disabledFocus = new RnbaseDisabledFocusManager();
     final JSResponderHandler responder = new JSResponderHandler();
     final Map<Integer, View> mounted = new HashMap<>();
     final Map<Integer, JSONObject> previous = new HashMap<>();
@@ -277,6 +279,7 @@ public class PopupListScrollTest {
         case "RCTScrollView" -> scrolls;
         case "AndroidTextInput" -> texts;
         case "RnbaseHardwareKeyScope" -> scopes;
+        case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         default -> views;
       };
       View view = mounted.get(tag);
@@ -332,13 +335,14 @@ public class PopupListScrollTest {
         int contentHeight = 0;
         for (int index = 0; index < content.getChildCount(); index++) {
           View row = content.getChildAt(index);
-          int rowHeight = previous.get(row.getId()).getInt("height");
+          int rowHeight = managers.get(row.getId()) == disabledFocus ? 0 : previous.get(row.getId()).getInt("height");
           layout(row, 0, contentHeight, width, rowHeight);
           contentHeight += rowHeight;
         }
         frame(content, 0, 0, width, contentHeight);
         reportLayout(content);
-      } else if (view instanceof RnbaseHardwareKeyScope && props.optInt("height", -1) == 0) {
+      } else if (managers.get(view.getId()) == disabledFocus
+          || view instanceof RnbaseHardwareKeyScope && props.optInt("height", -1) == 0) {
         width = height = 0;
       } else if (view instanceof ViewGroup group && !id.startsWith("row-")) {
         for (int index = 0; index < group.getChildCount(); index++) {
@@ -362,7 +366,7 @@ public class PopupListScrollTest {
       layoutEvents.put(event(view.getId(), "topLayout", new JSONObject().put("layout", layout)));
     }
 
-    JSONObject result(int hit, boolean checkOpening) throws Exception {
+    JSONObject result(int hit, boolean observeFocus) throws Exception {
       var bounds = new JSONObject();
       var identities = new JSONObject();
       int[] origin = new int[2];
@@ -375,7 +379,7 @@ public class PopupListScrollTest {
         bounds.put(entry.getKey().toString(), new JSONArray().put(point[0] - origin[0])
             .put(point[1] - origin[1]).put(view.getWidth()).put(view.getHeight()));
         JSONObject props = previous.get(view.getId());
-        if (checkOpening && props.has("testID")) {
+        if (observeFocus && props.has("testID")) {
           var node = view.createAccessibilityNodeInfo();
           var identity = new JSONObject().put("testID", node.getViewIdResourceName())
               .put("focused", node.isFocused()).put("enabled", node.isEnabled());
