@@ -626,7 +626,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
       (native.rnbaseHoverEscape != null && layer.hoverEscapeId === native.rnbaseHoverEscape) ||
       (native.rnbaseWindowEscape != null && layer.unfocusedEscapeId === native.rnbaseWindowEscape)
     )) {
-      dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, layer.store);
+      dismissNativeKeyboardEscape(event as unknown as React.KeyboardEvent, layer.store,
+        native.rnbaseWindowEscape == null ? undefined : (store) =>
+          destination.snapshot().some((entry) => entry.store === store) ||
+          nativePressScopeOf(store.select("positionerElement")) === destination);
     }
   }
 

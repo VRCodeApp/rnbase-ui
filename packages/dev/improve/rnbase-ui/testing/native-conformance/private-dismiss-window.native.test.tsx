@@ -21,6 +21,7 @@ const { FloatingPortal } = require("#private-floating-portal");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const {
   useFloatingRootStore,
+  useClick,
   useDismiss,
   FloatingFocusManager,
   PopupTree,
@@ -28,6 +29,16 @@ const {
   usePopupNodeId,
 } = require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
 
+const { mergeProps } =
+  require("@rnbase-ui/react/merge-props") as typeof import("@rnbase-ui/react/merge-props");
+const windowCases = [
+  ["1046", "closes only the most recently opened layer"],
+  ["1065", "closes the layers below when the layers above bubble"],
+  ["1080", "handles the Escape again once the layer above closed"],
+  ["window-siblings", "bubbles to an earlier independent sibling in the same host"],
+  ["window-foreign", "leaves an independent layer in another host open"],
+] as const;
+const isWindowCase = (id: string) => windowCases.some(([line]) => line === id);
 const treeCases = [
   ["938", "when true"],
   ["956", "when false"],
@@ -37,6 +48,7 @@ const treeCases = [
 const isTreeCase = (id: string) => treeCases.some(([line]) => line === id);
 const cases = [
   ...treeCases,
+  ...windowCases,
   ["649", "does not dismiss with escape key"],
   ["inline-91", "dismisses an inline tooltip after an unhandled Escape"],
   ["inline-98", "prevents the delivered inline Escape on accepted dismissal"],
@@ -62,7 +74,7 @@ type Frame = {
   focusIdentity: number;
   popupShown: boolean;
   genericKeys: boolean;
-  inputAction: { flags?: number };
+  inputAction: { flags?: number; hit?: number };
   downstream: [key: number, action: number, focus: number][];
   windowStages: {
     handled: boolean;
@@ -115,8 +127,9 @@ describe("useDismiss", () => {
   const scenarios = cases.map(([id, title]) => ({
     id,
     title,
-    suite:
-      id === "649"
+    suite: isWindowCase(id)
+      ? "prop: bubbles › prop: bubbles.escapeKey › when Escape reaches the document"
+      : id === "649"
         ? "options set to false"
         : isTreeCase(id)
           ? "prop: bubbles › prop: bubbles.escapeKey"
@@ -247,7 +260,67 @@ describe("useDismiss", () => {
       );
     }
 
-    type Action = "settle" | "focus-none" | "focus-host" | "compose" | "finish" | "down" | "up";
+    const independent = id === "1080" || id === "window-siblings" || id === "window-foreign";
+    const bubbleWindow = id === "1065" || id === "window-siblings" || id === "window-foreign";
+    function WindowLayer({ name, children }: { name: string; children?: React.ReactNode }) {
+      const outer = name === "popup";
+      const [open, setOpen] = React.useState(outer);
+      const store = useFloatingRootStore({
+        open,
+        onOpenChange(next, details) {
+          changes.push({
+            owner: name,
+            reason: details.reason,
+            canceled: details.isCanceled,
+            key: Reflect.get(details.event, "key"),
+          });
+          if (!details.isCanceled) setOpen(next);
+        },
+      });
+      const click = useClick(store);
+      const dismiss = useDismiss(
+        store,
+        outer && independent
+          ? { outsidePress: false }
+          : !outer && bubbleWindow
+            ? { bubbles: { escapeKey: true } }
+            : undefined,
+      );
+      const anchor = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
+        [store],
+      );
+      const positioner = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => store.update({ positionerElement: node }),
+        [store],
+      );
+      return (
+        <>
+          <Button
+            {...mergeProps<typeof Button>(click.reference, dismiss.reference)}
+            ref={anchor}
+            style={style}
+            data-testid={name + "-trigger"}
+          />
+          {open && (
+            <View {...dismiss.floating} ref={positioner} style={style} testID={name}>
+              {children}
+            </View>
+          )}
+        </>
+      );
+    }
+
+    type Action =
+      | "mouse-down"
+      | "mouse-up"
+      | "settle"
+      | "focus-none"
+      | "focus-host"
+      | "compose"
+      | "finish"
+      | "down"
+      | "up";
     async function phase(action: Action, options = {}) {
       const nodes = new Map<number, PopupWindowNode>();
       const tree = projectPopupWindow(find("surface")!, nodes);
@@ -312,6 +385,62 @@ describe("useDismiss", () => {
       expect(changes.at(-1)).toEqual({ owner, reason: "escape-key", canceled, key: "Escape" });
 
     try {
+      if (isWindowCase(id)) {
+        const inner = <WindowLayer name="inner" />;
+        const outerPopup = <WindowLayer name="popup">{!independent && inner}</WindowLayer>;
+        await React.act(async () => {
+          fabric.renderer.render(
+            <View testID="surface">
+              <PortalHost>
+                {outerPopup}
+                {independent && id !== "window-foreign" && inner}
+              </PortalHost>
+              {id === "window-foreign" && <PortalHost>{inner}</PortalHost>}
+            </View>,
+            surface,
+            null,
+            true,
+          );
+        });
+        const closesBoth = bubbleWindow && id !== "window-foreign";
+        const outer = tag("popup");
+        expect(outer).toBeDefined();
+        expect(tag("inner")).toBeUndefined();
+        const owners = () => changes.filter((c) => c.reason === "escape-key").map((c) => c.owner);
+        const sessions = id === "1080" ? 2 : 1;
+        for (let session = 0; session < sessions; session++) {
+          const target = tag("inner-trigger");
+          expect(target).toBeDefined();
+          for (const action of ["mouse-down", "mouse-up"] as const) {
+            expect((await phase(action, { target })).inputAction.hit).toBe(target);
+          }
+          expect(
+            changes
+              .filter((change) => change.reason === "trigger-press")
+              .map((change) => change.owner),
+          ).toEqual(Array(session + 1).fill("inner"));
+          const floating = tag("inner");
+          expect(floating).toBeDefined();
+          expect((await phase("settle", { popup: floating })).popupShown).toBe(true);
+          expectUnfocused(await phase("focus-none"));
+          const down = await phase("down");
+          expect(tag("inner")).toBe(floating);
+          expect(tag("popup")).toBe(outer);
+          const up = await phase("up");
+          expectDownstream({ down, up });
+          expect(tag("inner")).toBeUndefined();
+          expect((await phase("settle", { popup: floating })).popupShown).toBe(false);
+          if (!closesBoth) {
+            expect(tag("popup")).toBe(outer);
+            expect((await phase("settle")).popupShown).toBe(true);
+          }
+        }
+        if (!closesBoth) expectDownstream(await press());
+        expect(tag("popup")).toBeUndefined();
+        expect((await phase("settle", { popup: outer })).popupShown).toBe(false);
+        expect(owners()).toEqual(id === "1080" ? ["inner", "inner", "popup"] : ["inner", "popup"]);
+        return;
+      }
       if (isTreeCase(id)) {
         await React.act(async () => {
           fabric.renderer.render(

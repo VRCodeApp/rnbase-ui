@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
@@ -93,7 +94,8 @@ public class PopupImeReopenWindowTest {
         @Override public UIManager getFabricUIManager() { return null; }
       };
       var context = new ThemedReactContext(react, activity, "PopupImeReopen", 1);
-      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
+      boolean pointerEvents = Boolean.parseBoolean(System.getProperty("rnbase.popupImeReopenPointerEvents", "true"));
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys, pointerEvents);
       var windowStages = new JSONArray[1];
       var windowHost = new FrameLayout(activity) {
         @Override public boolean dispatchKeyEventPreIme(KeyEvent event) {
@@ -120,6 +122,7 @@ public class PopupImeReopenWindowTest {
       ReactEditText composingEditor = null;
       InputConnection connection = null;
       KeyEvent held = null;
+      long mouseDown = 0;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       if (waitForWindow) {
         ToolbarFocusTest.write(directory.resolve(id + "-ready.json"), new JSONObject());
@@ -149,6 +152,16 @@ public class PopupImeReopenWindowTest {
         var before = editorState(currentEditor);
         var inputAction = new JSONObject();
         switch (action) {
+          case "mouse-down", "mouse-up" -> {
+            View target = root.findViewById(request.getInt("target"));
+            assertNotNull(target);
+            boolean down = action.equals("mouse-down");
+            if (down) mouseDown = SystemClock.uptimeMillis();
+            var contact = new JSONArray();
+            int hit = PopupFinalFocusTest.mouse(window, root, PopupFinalFocusTest.centerInWindow(target),
+                down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, mouseDown, contact, 0);
+            inputAction.put("hit", hit).put("mouse", contact);
+          }
           case "focus" -> {
             assertNotNull(currentEditor);
             currentEditor.requestFocusFromJS();
@@ -217,6 +230,7 @@ public class PopupImeReopenWindowTest {
             .put("popupAttached", popup != null && popup.isAttachedToWindow())
             .put("popupShown", popup != null && popup.isAttachedToWindow() && popup.isShown())
             .put("genericKeys", genericKeys)
+            .put("pointerEvents", pointerEvents)
             .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
             .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents())
             .put("inputAction", inputAction)

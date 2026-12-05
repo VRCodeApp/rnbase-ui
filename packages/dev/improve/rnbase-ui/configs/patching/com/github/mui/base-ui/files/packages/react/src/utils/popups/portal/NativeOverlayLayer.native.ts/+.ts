@@ -66,8 +66,8 @@ function parentLayer(layer: Layer) {
   return store ? layers.get(store) : undefined;
 }
 
-function getTopLayer() {
-  const openLayers = Array.from(layers.values()).filter(({ store }) => store.select("open"));
+function getTopLayer(candidates: Iterable<RegisteredLayer> = layers.values()) {
+  const openLayers = Array.from(candidates).filter(({ store }) => store.select("open"));
   const parents = new Set(openLayers.map(parentStore));
   const leaves = openLayers.filter((layer) => !parents.has(layer.store));
   if (leaves.length < 2) return leaves[0];
@@ -273,20 +273,36 @@ export function dismissNativeBack(event?: KeyboardEvent) {
   return accepted || stop;
 }
 
-function dismissEscapeLayer(layer: Layer | undefined, event?: KeyboardEvent) {
+function dismissEscapeLayer(
+  layer: RegisteredLayer | undefined,
+  event?: KeyboardEvent,
+  windowOwns?: (store: PopupInteractionStore) => boolean,
+) {
+  // Unfocused Window Escape can reach independent layers. Snapshot the open
+  // registrations so a caller opening another popup cannot dismiss it with the same key.
+  const pending = windowOwns && new Set([...layers.values()].filter((entry) => entry.store.select("open")));
   let accepted = false;
   while (layer) {
+    pending?.delete(layer);
     const result = layer.escape(event);
     accepted ||= result !== "blocked";
     if (result !== "bubble") {
       return { accepted, stop: true };
     }
     layer = parentLayer(layer);
+    if (pending && windowOwns && (!layer || !pending.has(layer))) {
+      layer = getTopLayer([...pending].filter((entry) => layers.get(entry.store) === entry &&
+        entry.unfocusedEscapeId != null && windowOwns(entry.store)));
+    }
   }
   return { accepted, stop: false };
 }
 
-export function dismissNativeKeyboardEscape(event: React.KeyboardEvent, store?: PopupInteractionStore) {
+export function dismissNativeKeyboardEscape(
+  event: React.KeyboardEvent,
+  store?: PopupInteractionStore,
+  windowOwns?: (owner: PopupInteractionStore) => boolean,
+) {
   const native = event.nativeEvent;
   if (
     (event.key ?? native.key) !== "Escape" ||
@@ -298,7 +314,7 @@ export function dismissNativeKeyboardEscape(event: React.KeyboardEvent, store?: 
     return;
   }
   const layer = store ? layers.get(store) : getTopLayer();
-  const { accepted, stop } = dismissEscapeLayer(layer, native);
+  const { accepted, stop } = dismissEscapeLayer(layer, native, windowOwns);
   if (accepted) event.preventDefault?.();
   if (stop) event.stopPropagation?.();
 }

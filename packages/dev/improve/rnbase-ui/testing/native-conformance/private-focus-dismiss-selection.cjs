@@ -75,7 +75,14 @@ const escapeBubbleSuite = "useDismiss › prop: bubbles › prop: bubbles.escape
 const escapeBubbleScenes = new Map(
   escapeBubbleCases.map(([line, title]) => [escapeBubbleSuite + " › " + title, line]),
 );
+const windowOrderSuite = escapeBubbleSuite + " › when Escape reaches the document";
+const windowOrderCases = [
+  [1046, "closes only the most recently opened layer"],
+  [1065, "closes the layers below when the layers above bubble"],
+  [1080, "handles the Escape again once the layer above closed"],
+];
 const dismissWindowScenes = new Map([
+  ...windowOrderCases.map(([line, title]) => [windowOrderSuite + " › " + title, line]),
   ...dismissWindowCases.map(([line, title]) => ["useDismiss › default options › " + title, line]),
   ["useDismiss › options set to false › does not dismiss with escape key", 649],
 ]);
@@ -259,15 +266,15 @@ const dismissCases = new Map(
     [bubblePrefix + "escapeKey › mixed"],
     [
       backPrefix + "closes only the most recently opened layer",
-      "The registered Android BackHandler callback exercises the same native layer routing used by delivered Escape. Document focus, body dispatch, and physical Back or key delivery remain unverified.",
+      "The Android mouse opens the inner popup. With focus empty, successive completed Escape presses close the inner and then the same outer popup. Android leaves both visible on initial keydown. The original browser checks immediately after document.body keydown.",
     ],
     [
       backPrefix + "closes the layers below when the layers above bubble",
-      "The registered Android BackHandler callback exercises the native child-to-parent route. Document focus, body dispatch, and physical Back or key delivery remain unverified.",
+      "An unhandled Android Escape release closes both independent layers in one host when the newer layer bubbles. The original browser checks after document.body keydown. The Android mouse opening leaves focus empty.",
     ],
     [
       backPrefix + "handles the Escape again once the layer above closed",
-      "The registered Android BackHandler callback closes a later independent layer in both open sessions, then closes the earlier layer. Document focus and physical Back or key delivery remain unverified.",
+      "A second Android mouse click reopens the inner sibling. Unhandled Escape closes that sibling in both sessions and then closes the older popup. The browser checks after document.body keydown and explicitly blurs the active element.",
     ],
   ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
 );
@@ -554,6 +561,13 @@ const nativeContracts = {
   }),
   ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE && {
     [dismissWindowFile]: {
+      ...Object.fromEntries(
+        [
+          ...windowOrderCases,
+          ["window-siblings", "bubbles to an earlier independent sibling in the same host"],
+          ["window-foreign", "leaves an independent layer in another host open"],
+        ].map(([scene, title]) => [windowOrderSuite + " › " + scene + " › " + title, 1]),
+      ),
       "useDismiss › options set to false › 649 › does not dismiss with escape key": 1,
       ...Object.fromEntries(
         [

@@ -877,7 +877,7 @@ public class PopupFinalFocusTest {
     return new PointF(location[0] + target.getWidth() / 2f, location[1] + target.getHeight() / 2f);
   }
 
-  private static int mouse(Object window, ReactRootView root, PointF point, int action,
+  static int mouse(Object window, ReactRootView root, PointF point, int action,
       long downTime, JSONArray input, int pointerId) throws Exception {
     int hit = hitTag(root, point);
     MotionEvent event = pointerEvent(point, action, downTime, MotionEvent.TOOL_TYPE_MOUSE, pointerId);

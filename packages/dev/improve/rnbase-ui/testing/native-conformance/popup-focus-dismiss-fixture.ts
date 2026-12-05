@@ -56,6 +56,12 @@ export const { FloatingFocusManager } = jest.requireActual<{
   "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/focus/FloatingFocusManager.native.js",
 );
 
+export const { useClick } = jest.requireActual<{
+  useClick(store: FloatingStore): { reference?: TriggerProps };
+}>(
+  "../../../../../../npm/@rnbase-ui/react/dist/native/utils/popups/interactions/useClick.native.js",
+);
+
 export const { normalizeProp, useDismiss } = jest.requireActual<{
   normalizeProp(bubbles?: DismissOptions["bubbles"]): { escapeKey: boolean; outsidePress: boolean };
   useDismiss(
