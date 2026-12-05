@@ -8,7 +8,8 @@ import tarfile
 from pathlib import Path
 
 
-FOCUS = "focus/FloatingFocusManager.native.js"
+POPUPS = "utils/popups/"
+FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
     "defer-accessibility-activation": (
@@ -22,7 +23,7 @@ CONTROLS = {
         f'({ACTIVATION}) || openInteractionType === "mouse"',
     ),
     "no-trigger-focus": (
-        "interactions/useClick.native.js",
+        POPUPS + "interactions/useClick.native.js",
         r"focusPopupView\?\.\(event\.currentTarget\);",
         "void event.currentTarget;",
     ),
@@ -33,7 +34,7 @@ CONTROLS = {
     ),
     "stock-touch-focus": (FOCUS, r" \|\| touchPopup\);", ");"),
     "registered-only": (
-        "focus/NativeOverlayFocusContext.native.js",
+        POPUPS + "focus/NativeOverlayFocusContext.native.js",
         r"if \(!root\?\.children\)",
         "if (true)",
     ),
@@ -68,6 +69,16 @@ CONTROLS = {
         r"        if (explicitReturnFocus === false && focusedAtClose && focusedAtClose !== fallback &&\n"
         r"            !element?.contains?.(focusedAtClose)) return;\n        \2",
     ),
+    "ignore-implicit-return-policy": (
+        FOCUS,
+        r"if \(explicitReturnFocus === false\) \{",
+        "if (false) {",
+    ),
+    "omit-menu-outside-return-check": (
+        "menu/popup/MenuPopup.native.js",
+        r"if \(focused && focused !== target && focused !== popup && !popup\?\.contains\?\.\(focused\)\) \{",
+        "if (false) {",
+    ),
 }
 
 
@@ -81,7 +92,7 @@ def main():
         parser.error("source and output must differ")
 
     module, pattern, replacement = CONTROLS[args.control]
-    target = "package/dist/native/utils/popups/" + module
+    target = "package/dist/native/" + module
     with tarfile.open(args.source, "r:gz") as source:
         member = source.getmember(target)
         contents = source.extractfile(member).read().decode()

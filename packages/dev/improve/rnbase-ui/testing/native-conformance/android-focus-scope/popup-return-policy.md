@@ -1,30 +1,36 @@
-# FloatingFocusManager return policy changes while open
+# Native popup return focus
 
-The exact pinned line 1628 title is `FloatingFocusManager › JSDOM-only coverage › prop: disabled › uses the latest explicitReturnFocus value without moving focus while open`. The upstream test opens a nonmodal popup, focuses the child, rerenders the private flag from true to false, and clicks the outside Close. It checks child focus after the rerender and Close focus after dismissal. It leaves ordinary `returnFocus` at its default and conditionally unmounts the manager on close. [Pinned test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1628-L1669)
+The pinned `FloatingFocusManager` declaration at line 1628 is titled `FloatingFocusManager › JSDOM-only coverage › prop: disabled › uses the latest explicitReturnFocus value without moving focus while open`. A nonmodal manager mounts with `explicitReturnFocus` true, then the test sets it to false while the popup's child holds focus. The original outside Close takes focus and closes the popup, which unmounts the manager. The test expects the same child to hold focus through the update and Close to hold focus after dismissal. `returnFocus` stays at its default. [Pinned test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1628-L1669)
 
-The web flag classifies a return target as explicit. At cleanup, false lets an already focused outside element keep focus. The shipped native manager accepts ordinary `returnFocus` to choose whether or where to restore. Its generated native signature and close path have no private `explicitReturnFocus` policy. The existing exact-title renderer mapping exercises the ordinary prop and observes requests. The packed Window fixture measures both choices independently. [Web cleanup source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.tsx#L903-L954) · [Renderer mapping](../floating-focus-lifecycle.native.test.tsx) · [Window fixture](../popup-return-policy-window.native.test.tsx)
+The pinned manager uses the latest private flag to decide whether a return target can take focus from an already focused outside element. The public Menu caller supplies `explicitReturnFocus={false}` when a submenu or parent filter supplies its dynamic default. A consumer `finalFocus` ref uses the explicit path. The native manager now respects the false override when it can establish outside focus. It retains the last open popup host for a close commit that clears the positioner ref. A ref without the containment API falls back to the existing native restoration path. [Pinned cleanup](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.tsx#L903-L954) · [Public Menu caller](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/popup/MenuPopup.tsx#L180-L198)
 
-| Scene                    | Policy before and after rerender                                  | Input focus after the close commit                                              |
-| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `1628`                   | Private flag true → false with conditional manager                | The original outside Close stays focused after the child and manager unmount.   |
-| `mounted-explicit-false` | Private flag true → false with manager retained through the close | Ordinary default restoration focuses the original reference.                    |
-| `mounted-explicit-true`  | Private flag false → true with manager retained through the close | Ordinary default restoration focuses the original reference.                    |
-| `return-false`           | Ordinary `returnFocus` true → false                               | The original outside Close stays focused.                                       |
-| `return-true`            | Ordinary `returnFocus` false → true                               | The original reference receives the return-focus command and takes input focus. |
+## API 35 replay
 
-Each sequence opens from a stock View click, passes the mounted native Button labeled Close as the `initialFocus` ref, and checks its unchanged tag and Window focus after the rerender. The held frames produce no focus command, focus transition, or close during that update. To match the browser's focus-before-click order, the Activity focuses the outside Close, performs its stock click, and confirms the matching `topClick` and one controlled close. It compares the final View identity with both Window and decor focus and records whether a return command moved focus. In the exact conditional case the native nonmodal manager is removed without its native unmount-restoration option, so that result alone cannot distinguish the private flag from ordinary default behavior.
+| Case                      | Latest policy and close state                                     | Settled focus in the repaired pack  |
+| ------------------------- | ----------------------------------------------------------------- | ----------------------------------- |
+| `1628`                    | Implicit override with a conditionally unmounted nonmodal manager | Outside Close                       |
+| `mounted-explicit-false`  | Implicit override with a retained manager                         | Outside Close, zero return commands |
+| `mounted-explicit-true`   | Explicit override with a retained manager                         | Reference, one return command       |
+| `return-false`            | Ordinary `returnFocus` becomes false                              | Outside Close                       |
+| `return-true`             | Ordinary `returnFocus` becomes true                               | Reference                           |
+| `implicit-inside`         | Implicit override while focus is still inside                     | Reference                           |
+| `menu-implicit`           | Retained public submenu with a dynamic default                    | Outside Close                       |
+| `menu-explicit`           | Retained public submenu with an explicit `finalFocus` ref         | Parent filter editor                |
+| `menu-implicit-inside`    | Retained public submenu closes from its focused editor            | Parent filter editor                |
+| `menu-unmounted-implicit` | Public submenu unmounts with a dynamic default                    | Outside Close                       |
+| `menu-unmounted-explicit` | Public submenu unmounts with an explicit `finalFocus` ref         | Parent filter editor                |
 
-All five scenes passed against the packed `de4615c4` packages. Two separately repacked controls change only the generated private native module. The stale control captures ordinary `returnFocus` on opening and uses that value at close. It swaps the observed destinations of the two ordinary cases and leaves the three private-flag cases passing. The private-policy control implements the false flag's outside-focus guard for the mounted private case. That makes only `mounted-explicit-false` keep focus on Close instead of returning to the reference. The exact conditional case, the opposite order, and both ordinary cases continue to pass. These controls distinguish a stale portable value from a missing browser policy. The verified portable behavior required no runtime change. [Control repacker](popup-initial-focus-control.py)
+The opt-in profile enables generic keys, imperative focus and imperative events. The default profile has all three flags off and uses stock `ReactEditText` hosts for focus in the private fixture. Both profiles use the real public Menu editors. The Activity focuses Close before calling the stock View click and confirms the matching `topClick`. It compares Window and decor focus after each action. The renderer checks stable child and popup tags during the policy rerender and checks retained identity or unmount after the close. [Packed fixture](../popup-return-policy-window.native.test.tsx) · [Android fixture](src/test/java/com/rnbaseui/keyboard/PopupFinalFocusTest.java)
 
-The adjacent removed-reference originals at lines 393 and 447 remain separate renderer cases. They check that a disconnected reference receives no focus request and a neighboring editor can accept focus. Line 1590 uses a resolver returning true and exercises the browser's classification of a function as explicit. Line 1865 tests reopening during asynchronous restoration and retains its separate close-modality mapping. The packed neighbor audit also surfaced two restoration renderer failures after `e988b666` changed the removal hook to return an object. The fixture now calls the returned `restoreAfterRemoval` handler and retains both restoration assertions. [Removed-reference originals](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L393-L505) · [Resolver and reopening originals](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1590-L1930)
+On pristine `975a7be2`, `mounted-explicit-false` alone failed in each profile. Close held focus immediately after the click, then a generated return command moved focus to the reference. The candidate passed all 11 scenes in each profile. Removing only the new implicit guard in the candidate's generated module restored the same failure. The exact conditional case passes on pristine because the nonmodal manager does not request unmount restoration in that fixture. The public submenu cases also pass on pristine because the existing Menu caller's dynamic resolver already checks outside focus and its explicit `finalFocus` path bypasses that check.
 
-All 86 neighboring packed renderer checks passed after that fixture update, including the exact line 1590 resolver mapping. Six existing public nonmodal Dialog and Popover Window checks also passed, covering default `finalFocus`, a resolver returning true, and `finalFocus={false}` for both components.
+The separate `omit-menu-outside-return-check` control removes only that local check from `MenuPopup.native.js`. With default flags and the pristine manager, both implicit public outside-close cases request focus on the parent editor. With the candidate manager, all five public scenes pass, including both implicit outside-close cases and both explicit returns. The shipped Menu caller keeps its existing check.
 
-The API 35 Robolectric Activity uses stock React Native View managers, opt-in imperative View focus and generic events, and a projected Fabric tree. The browser's private outside-focus guard and single click gesture, installed native focus delivery, default-disabled imperative View focus, and other platforms remain outside the replay.
+The exact case maps to the conditional renderer fixture and API 35 scene `1628`. The retained and public submenu scenes are controls. Forty nested Menu and Dialog cases and eight three-level submenu cases passed across both flag profiles, covering focus transfer and canceled close requests. Six outside mouse cases passed with the default flags. The packed ordinary run passed 148 tests across 14 suites with no missing, duplicate or unmatched bindings. A literal browser click combines focus and click in one gesture. The exchange measures the equivalent ordered transitions in an API 35 Activity and projects the packed Fabric tree. Installed React Native delivery and other platforms remain outside the replay. [Exact inventory binding](../floating-focus-selection.cjs) · [Nested Menu and Dialog](../menu-dialog-window.native.test.tsx) · [Nested submenus](../menu-submenu-tab-window.native.test.tsx) · [Outside mouse](../popup-list-outside-mouse-window.native.test.tsx)
 
 ## Reproduce
 
-Build and stage the React and Utils archives, then start the renderer and Android commands together with a fresh exchange directory. Run the three archive lanes serially. The exchange writes native events, input focus identity, close callbacks and focus commands to each `*-trace.json`. [Isolated package recipe](../composite-form-space.md#reproduce-with-isolated-package-archives) · [API 35 setup](README.md)
+Stage the packed React and Utils archives and run the two halves together in a fresh exchange directory for each profile and archive. For the default profile, set `RNBASE_POPUP_RETURN_POLICY_STOCK_FLAGS=1` and `-PpopupFocusDefaultFlags=true`. Omit both settings for the opt-in profile. [Isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives) · [API 35 setup](README.md)
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
@@ -32,7 +38,8 @@ RNBASE_POPUP_RETURN_POLICY_EXCHANGE="$exchange" \
   SELECT_PACKAGE_STAGE="$app" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
   SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
   node "$fixture/__run.cjs" --testPathPattern='popup-return-policy-window\.native\.test\.tsx$' \
-  --resolver "$fixture/select-aligned-packed-resolver.cjs"
+  --resolver "$fixture/select-aligned-packed-resolver.cjs" \
+  --json --outputFile "$exchange/jest.json"
 
 gradle --offline -p "$fixture/android-focus-scope" test \
   --tests '*PopupFinalFocusTest.dispatchPopupReturnPolicyInTheActivity' \
@@ -41,11 +48,11 @@ gradle --offline -p "$fixture/android-focus-scope" test \
   -ProbolectricSdk="$instrumented_sdk_dir"
 ```
 
-Repack the baseline React archive with `popup-initial-focus-control.py stale-return-focus` and `popup-initial-focus-control.py honor-private-return-policy`. Stage each with the original Utils archive in its own consumer.
+Use `popup-initial-focus-control.py ignore-implicit-return-policy` on the candidate archive and stage the result with the same Utils archive. The independently repacked `stale-return-focus` control captures ordinary `returnFocus` when opening and reverses both expected destinations. Use `RNBASE_POPUP_RETURN_POLICY_FILTER='^return-'` to isolate those two checks, or `'^menu-'` for the caller-only control. The local evidence directory at `~/Library/Caches/rnbase-ui/popup-return-policy-975a7be2/` contains the per-scene traces, both runners' results, archive comparison and module resolutions. [Control repacker](popup-initial-focus-control.py)
 
-| Archive                      | SHA-256                                                            |
-| ---------------------------- | ------------------------------------------------------------------ |
-| React baseline               | `08694224f9e8d0bc9aa8086317d19d16fa3e0957eac56357cfa147d5607307eb` |
-| Utils in all stages          | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
-| React stale return           | `383483d23288d126186c4ed25ae3b1c1b48fcee98441a230c4cb609879176485` |
-| React private-policy control | `91c408478fcba0a923e3d8f9a515d85b5fc89794679ea55d2fea0cce9e7257a7` |
+| Archive                                | SHA-256                                                            |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Pristine React                         | `8bb3b51c3fb25cec46df7728f3feb664d36d097da1e783f27d30c001da34dbd7` |
+| Candidate React                        | `d62cfeead54d8f0376bf490fd093360248b52150fb6bf31c5116839cb2a24bfb` |
+| React with the implicit guard disabled | `5669fecd3f3f2ae01162b77d55d678fb91e6ee0c89fd21214a8ac1b561c4c51b` |
+| Utils in all stages                    | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |

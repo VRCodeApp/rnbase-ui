@@ -85,7 +85,7 @@ cases.set(
   {
     nativeFile: lifecycle,
     remaining:
-      "In the API 35 Window, the same Close child keeps input focus through the private flag rerender and the outside Close remains focused when the conditional manager unmounts. The packed native manager has no explicitReturnFocus policy. A manager that observes the close uses default restoration for both private flag orders, while the latest ordinary returnFocus controls the destination in both directions. Browser click focus, the DOM policy, and installed React Native delivery remain separate.",
+      "The API 35 Window keeps the same child focused through the explicitReturnFocus rerender and keeps outside Close focused when the conditional manager unmounts. A retained-manager control distinguishes implicit policy from explicit restoration, and the public filtered submenu checks the same distinction for its dynamic return target and finalFocus ref. The literal browser click and installed React Native delivery remain separate.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",

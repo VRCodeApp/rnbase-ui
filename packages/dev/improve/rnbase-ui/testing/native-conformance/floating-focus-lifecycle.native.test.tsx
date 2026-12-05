@@ -34,6 +34,8 @@ interface FocusAppProps {
   init?: Interaction;
   initialFocus?: FocusOption;
   finalFocus?: FocusOption;
+  explicitReturnFocus?: boolean;
+  unmountManagerWhenClosed?: boolean;
   autoFocus?: boolean;
   children?: React.ReactNode;
   removeEditor?: boolean;
@@ -48,6 +50,8 @@ function FocusApp({
   init = "keyboard",
   initialFocus,
   finalFocus,
+  explicitReturnFocus,
+  unmountManagerWhenClosed,
   autoFocus,
   children,
   removeEditor,
@@ -95,34 +99,37 @@ function FocusApp({
       <TextInput testID="fallback" />
       <Text testID="open-state">{String(open)}</Text>
       <NativeInitialFocusContext.Provider value={candidates}>
-        <FloatingFocusManager
-          store={store}
-          modal={modal}
-          initialFocus={removeEditor ? editor : initialFocus}
-          initialFocusCandidates={candidates}
-          returnFocus={finalFocus}
-          openInteractionType={init}
-        >
-          {open && (
-            <View
-              ref={popup}
-              testID="floating"
-              {...dismiss.floating}
-              {...(restorePopup && { onPointerDown: restoreAfterRemoval })}
-            >
-              <Button testID="disabled" disabled>
-                Disabled
-              </Button>
-              {autoFocus && <Input testID="input" autoFocus />}
-              {children}
-              <Button testID="one">close</Button>
-              <Button testID="two">confirm</Button>
-              {removeEditor && !removed && (
-                <TextInput ref={editor} testID="editor" onPointerDown={() => setRemoved(true)} />
-              )}
-            </View>
-          )}
-        </FloatingFocusManager>
+        {(!unmountManagerWhenClosed || open) && (
+          <FloatingFocusManager
+            store={store}
+            modal={modal}
+            initialFocus={removeEditor ? editor : initialFocus}
+            initialFocusCandidates={candidates}
+            returnFocus={finalFocus}
+            explicitReturnFocus={explicitReturnFocus}
+            openInteractionType={init}
+          >
+            {open && (
+              <View
+                ref={popup}
+                testID="floating"
+                {...dismiss.floating}
+                {...(restorePopup && { onPointerDown: restoreAfterRemoval })}
+              >
+                <Button testID="disabled" disabled>
+                  Disabled
+                </Button>
+                {autoFocus && <Input testID="input" autoFocus />}
+                {children}
+                <Button testID="one">close</Button>
+                <Button testID="two">confirm</Button>
+                {removeEditor && !removed && (
+                  <TextInput ref={editor} testID="editor" onPointerDown={() => setRemoved(true)} />
+                )}
+              </View>
+            )}
+          </FloatingFocusManager>
+        )}
       </NativeInitialFocusContext.Provider>
     </>
   );
@@ -280,16 +287,21 @@ describe("FloatingFocusManager", () => {
       it("uses the latest explicitReturnFocus value without moving focus while open", async () => {
         const requests = observeFocusRequests();
         const frames = holdFrames();
-        const { rerender } = await render(<FocusApp finalFocus />);
+        const { rerender } = await render(
+          <FocusApp modal={false} unmountManagerWhenClosed explicitReturnFocus />,
+        );
         await toggle();
         await frames.next();
         expectRequests(requests, "one");
         requests.mockClear();
-        await rerender(<FocusApp finalFocus={false} />);
+        await rerender(
+          <FocusApp modal={false} unmountManagerWhenClosed explicitReturnFocus={false} />,
+        );
         expectRequests(requests);
         await fireEvent.press(node("close"));
         await frames.next();
         await frames.next();
+        expect(screen.queryByTestId("floating")).toBeNull();
         expectRequests(requests);
       });
 

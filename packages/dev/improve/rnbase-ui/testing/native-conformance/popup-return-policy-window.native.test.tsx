@@ -9,9 +9,11 @@ import {
 } from "#popup-window-fabric";
 import type { Host } from "#popup-focus-dismiss-fixture";
 
-const fabric = createPopupWindowHarness({});
-const { View } = require("react-native") as typeof import("react-native");
+const stockFlags = process.env.RNBASE_POPUP_RETURN_POLICY_STOCK_FLAGS === "1";
+const fabric = createPopupWindowHarness({ viewFocus: !stockFlags, imperativeEvents: !stockFlags });
+const { TextInput, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { FloatingFocusManager, useFloatingRootStore, holdFrames } =
   require("#floating-focus-replay-fixture") as typeof import("#floating-focus-replay-fixture");
@@ -27,15 +29,15 @@ const scenarios = [
   },
   {
     id: "mounted-explicit-false",
-    title: "leaves mounted native default return active when the private flag becomes false",
+    title: "keeps the outside Close focused when the retained private policy becomes implicit",
     policy: "mounted-explicit",
     before: true,
     after: false,
-    destination: "reference",
+    destination: "close",
   },
   {
     id: "mounted-explicit-true",
-    title: "leaves mounted native default return active when the private flag becomes true",
+    title: "restores the reference when the retained private policy becomes explicit",
     policy: "mounted-explicit",
     before: false,
     after: true,
@@ -57,17 +59,126 @@ const scenarios = [
     after: true,
     destination: "reference",
   },
+  {
+    id: "implicit-inside",
+    title: "returns to the reference when an implicit close starts with focus inside",
+    policy: "mounted-explicit",
+    before: false,
+    after: false,
+    destination: "reference",
+  },
+  {
+    id: "menu-implicit",
+    title: "preserves outside focus during a retained public submenu close",
+    policy: "menu",
+    before: true,
+    after: false,
+    destination: "close",
+  },
+  {
+    id: "menu-explicit",
+    title: "honors an explicit finalFocus ref during a retained public submenu close",
+    policy: "menu",
+    before: false,
+    after: true,
+    destination: "reference",
+  },
+  {
+    id: "menu-implicit-inside",
+    title: "uses the submenu's implicit return target when focus starts inside",
+    policy: "menu",
+    before: false,
+    after: false,
+    destination: "reference",
+  },
+  {
+    id: "menu-unmounted-implicit",
+    title: "preserves outside focus after an implicit public submenu unmounts",
+    policy: "menu",
+    before: true,
+    after: false,
+    destination: "close",
+  },
+  {
+    id: "menu-unmounted-explicit",
+    title: "honors an explicit finalFocus ref after a public submenu unmounts",
+    policy: "menu",
+    before: false,
+    after: true,
+    destination: "reference",
+  },
 ] as const;
 type Scene = (typeof scenarios)[number];
+
+type RecordClose = (target: number | undefined) => void;
+
+function PublicSubmenu({
+  explicit,
+  keepMounted,
+  close,
+}: {
+  explicit: boolean;
+  keepMounted: boolean;
+  close: RecordClose;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const reference = React.useRef<React.ComponentRef<typeof Menu.Input>>(null);
+  return (
+    <View testID="state" nativeID={String(open)} collapsable={false}>
+      <View testID="reference-action" focusable onClick={() => setOpen(true)} />
+      <TextInput testID="close" showSoftInputOnFocus={false} />
+      <View
+        testID="close-action"
+        focusable
+        onClick={({ nativeEvent }) => {
+          close(nativeEvent.target);
+          setOpen(false);
+        }}
+      />
+      <Menu.FilterProvider>
+        <Menu.Root open modal={false}>
+          <Menu.Trigger>Actions</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup testID="parent-menu">
+                <Menu.Input ref={reference} testID="reference" showSoftInputOnFocus={false} />
+                <Menu.List>
+                  <Menu.FilterProvider>
+                    <Menu.SubmenuRoot open={open}>
+                      <Menu.SubmenuTrigger>More</Menu.SubmenuTrigger>
+                      <Menu.Portal keepMounted={keepMounted}>
+                        <Menu.Positioner>
+                          <Menu.Popup
+                            testID="floating"
+                            finalFocus={explicit ? reference : undefined}
+                          >
+                            <Menu.Input testID="child" showSoftInputOnFocus={false} />
+                            <Menu.List>
+                              <Menu.Item>Details</Menu.Item>
+                            </Menu.List>
+                          </Menu.Popup>
+                        </Menu.Positioner>
+                      </Menu.Portal>
+                    </Menu.SubmenuRoot>
+                  </Menu.FilterProvider>
+                </Menu.List>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </Menu.FilterProvider>
+    </View>
+  );
+}
 
 function Popup({
   policy,
   value,
   close,
 }: {
-  policy: Scene["policy"];
+  policy: Exclude<Scene["policy"], "menu">;
   value: boolean;
-  close: (target: number | undefined) => void;
+  close: RecordClose;
 }) {
   const [open, setOpen] = React.useState(false);
   const initialFocus = React.useRef<Host>(null);
@@ -80,26 +191,41 @@ function Popup({
     (host: Host | null) => store.update({ positionerElement: host }),
     [store],
   );
-  // Pass the web-only argument without adding it to the packed native type.
   const options = policy === "return" ? { returnFocus: value } : { explicitReturnFocus: value };
+  const closePopup = ({ nativeEvent }: { nativeEvent: { target: number | undefined } }) => {
+    close(nativeEvent.target);
+    setOpen(false);
+  };
   return (
     <View testID="state" nativeID={String(open)} collapsable={false}>
-      <View ref={reference} testID="reference" focusable onClick={() => setOpen(true)} />
-      <View
-        testID="close"
-        focusable
-        onClick={({ nativeEvent }) => {
-          close(nativeEvent.target);
-          setOpen(false);
-        }}
-      />
+      {stockFlags ? (
+        <>
+          <TextInput ref={reference} testID="reference" showSoftInputOnFocus={false} />
+          <View testID="reference-action" focusable onClick={() => setOpen(true)} />
+          <TextInput testID="close" showSoftInputOnFocus={false} />
+          <View testID="close-action" focusable onClick={closePopup} />
+        </>
+      ) : (
+        <>
+          <View ref={reference} testID="reference" focusable onClick={() => setOpen(true)} />
+          <View testID="close" focusable onClick={closePopup} />
+        </>
+      )}
       {(open || policy !== "conditional-explicit") && (
         <FloatingFocusManager store={store} modal={false} initialFocus={initialFocus} {...options}>
           {open && (
             <View ref={popup} testID="floating" collapsable={false}>
-              <Button ref={initialFocus} testID="child" onClick={() => setOpen(false)}>
-                Close
-              </Button>
+              {stockFlags ? (
+                <TextInput
+                  ref={initialFocus as React.Ref<React.ComponentRef<typeof TextInput>>}
+                  testID="child"
+                  showSoftInputOnFocus={false}
+                />
+              ) : (
+                <Button ref={initialFocus} testID="child" onClick={() => setOpen(false)}>
+                  Close
+                </Button>
+              )}
             </View>
           )}
         </FloatingFocusManager>
@@ -115,6 +241,8 @@ type Sample = {
   focusClass: string;
   focusTimeline: [phase: string, from: number, to: number][];
   genericKeys: boolean;
+  imperativeFocus: boolean;
+  imperativeEvents: boolean;
   touchMode: boolean;
   events: { tag: number; type: string; payload: object }[];
   rejectedCommands: unknown[];
@@ -122,6 +250,9 @@ type Sample = {
 };
 
 const exchange = process.env.RNBASE_POPUP_RETURN_POLICY_EXCHANGE;
+const selected = scenarios.filter(({ id }) =>
+  new RegExp(process.env.RNBASE_POPUP_RETURN_POLICY_FILTER ?? ".").test(id),
+);
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
@@ -141,7 +272,7 @@ async function read(name: string): Promise<Sample> {
 }
 
 beforeAll(() => {
-  if (exchange) write("scenarios", { ids: scenarios.map(({ id }) => id) });
+  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
 });
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
@@ -149,20 +280,25 @@ afterEach(async () => {
 });
 
 describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () => {
-  (exchange ? test : test.skip).each(scenarios)(
+  (exchange ? test : test.skip).each(selected)(
     "$title",
     async ({ id, policy, before, after, destination }) => {
       const frames = holdFrames();
       const trace: object[] = [];
       const close = jest.fn<void, [number | undefined]>();
       let index = 0;
+      const keepMounted = policy === "menu" && !id.startsWith("menu-unmounted-");
 
       async function render(value: boolean) {
         await React.act(async () =>
           fabric.renderer.render(
             <View testID="surface" collapsable={false}>
               <PortalHost>
-                <Popup policy={policy} value={value} close={close} />
+                {policy === "menu" ? (
+                  <PublicSubmenu explicit={value} keepMounted={keepMounted} close={close} />
+                ) : (
+                  <Popup policy={policy} value={value} close={close} />
+                )}
               </PortalHost>
             </View>,
             surface,
@@ -202,15 +338,29 @@ describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () =
         await render(before);
         const reference = find("reference")!.tag;
         const closeTag = find("close")!.tag;
+        const openAction = find("reference-action")?.tag ?? reference;
+        const closeAction = find("close-action")?.tag ?? closeTag;
+        const focusClass = stockFlags || policy === "menu" ? "ReactEditText" : "ReactViewGroup";
         const start = await packet("focus reference", "focus-from-touch", reference);
-        expect(start).toMatchObject({ focus: reference, genericKeys: true, windowFocused: true });
-        expect((await packet("open by stock click", "view-click", reference)).open).toBe("true");
+        expect(start).toMatchObject({
+          focus: reference,
+          genericKeys: !stockFlags,
+          imperativeFocus: !stockFlags,
+          imperativeEvents: !stockFlags,
+          windowFocused: true,
+        });
+        expect((await packet("open by stock click", "view-click", openAction)).open).toBe("true");
         await frames.next();
         const child = find("child")!.tag;
         const floating = find("floating")!.tag;
-        const opened = await packet("apply initial focus");
-        expect(opened).toMatchObject({ focus: child, focusClass: "ReactViewGroup" });
-        expect(opened.focusTimeline).toContainEqual(["commands", reference, child]);
+        const opened =
+          policy === "menu"
+            ? await packet("focus public submenu editor", "focus-from-touch", child)
+            : await packet("apply initial focus");
+        expect(opened).toMatchObject({ focus: child, focusClass });
+        if (policy !== "menu") {
+          expect(opened.focusTimeline).toContainEqual(["commands", reference, child]);
+        }
 
         await render(after);
         await frames.next();
@@ -228,31 +378,53 @@ describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () =
         expect(find("floating")?.tag).toBe(floating);
 
         // A stock Android View click alone does not focus the button as the browser click does.
-        const focusedClose = await packet("focus outside Close", "focus-from-touch", closeTag);
-        expect(focusedClose).toMatchObject({ focus: closeTag, open: "true", closeCalls: [] });
-        const closed = await packet("press outside Close", "view-click", closeTag);
-        expect(closed).toMatchObject({ before: closeTag, focus: closeTag, open: "false" });
+        const inside = id.endsWith("-inside");
+        let origin = child;
+        if (!inside) {
+          const focusedClose = await packet("focus outside Close", "focus-from-touch", closeTag);
+          expect(focusedClose).toMatchObject({ focus: closeTag, open: "true", closeCalls: [] });
+          origin = closeTag;
+        }
+        const closed = await packet("press outside Close", "view-click", closeAction);
+        expect(closed).toMatchObject({ before: origin, focus: origin, open: "false" });
         expect(closed.events).toEqual(
-          expect.arrayContaining([expect.objectContaining({ tag: closeTag, type: "topClick" })]),
+          expect.arrayContaining([expect.objectContaining({ tag: closeAction, type: "topClick" })]),
         );
-        expect(close.mock.calls).toEqual([[closeTag]]);
+        expect(close.mock.calls).toEqual([[closeAction]]);
         await frames.next();
         await frames.next();
 
         const settled = await packet("apply close policy");
         expect(settled).toMatchObject({
-          beforeCommands: closeTag,
           focus: destination === "reference" ? reference : closeTag,
-          focusClass: "ReactViewGroup",
+          focusClass,
           windowFocused: true,
           open: "false",
           commands:
-            destination === "reference" ? [{ tag: reference, name: "focus", args: [] }] : [],
-          focusTimeline: destination === "reference" ? [["commands", closeTag, reference]] : [],
-          closeCalls: [[closeTag]],
+            destination === "reference"
+              ? [
+                  ...(inside && stockFlags && policy !== "menu"
+                    ? [{ tag: child, name: "blur", args: [] }]
+                    : []),
+                  { tag: reference, name: "focus", args: [] },
+                ]
+              : [],
+          closeCalls: [[closeAction]],
         });
-        expect(find("floating")).toBeUndefined();
-        expect(find("child")).toBeUndefined();
+        if (!inside) {
+          expect(settled.beforeCommands).toBe(closeTag);
+          expect(settled.focusTimeline).toEqual(
+            destination === "reference" ? [["commands", closeTag, reference]] : [],
+          );
+        }
+        if (policy === "menu") expect(find("parent-menu")).toBeDefined();
+        if (keepMounted) {
+          expect(find("floating")?.tag).toBe(floating);
+          expect(find("child")?.tag).toBe(child);
+        } else {
+          expect(find("floating")).toBeUndefined();
+          expect(find("child")).toBeUndefined();
+        }
       } finally {
         write(id + "-trace", trace);
         write(id + "-" + index + "-send", { action: "done" });

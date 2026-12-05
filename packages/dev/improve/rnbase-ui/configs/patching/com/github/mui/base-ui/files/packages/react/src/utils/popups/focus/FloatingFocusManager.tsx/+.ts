@@ -351,7 +351,7 @@ export default definePatch({
 
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
-import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+import { getNativeDismissalStore, nativeOverlayDescendantContains, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
 import { NativePortalAccessibilityContext } from "../portal/NativePortalHost.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../../internals/reasons";
@@ -627,6 +627,7 @@ function useNativeFocusBoundary(
   initialFocusViaScope = false,
   contextMenuPointerTime,
   contextMenuPopupRef,
+  explicitReturnFocus,
   returnFocus,
   restoreFocus,
   hiddenFocusPopup,
@@ -690,6 +691,7 @@ const previousFocus = React.useRef<NativeFocusTarget | null>(null);
 const previousItemClose = React.useRef<ReturnType<typeof consumeNativeItemClose>>(null);
 
 const returnTarget = React.useRef<Element | null>(null);
+const returnPopup = React.useRef<NativeFocusTarget | null>(null);
 
 const preferPreviousFocus = React.useRef(false);
 
@@ -868,6 +870,19 @@ const restore = useStableCallback(
       }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
+        if (explicitReturnFocus === false) {
+          const focused = getNativeFocusTarget(currentInput ?? focusScope?.current.focused);
+          const popup = returnPopup.current;
+          // An internal return target should only take focus from inside the popup tree.
+          // Older host refs without containment cannot tell us whether focus left it.
+          if (focused && focused !== target && focused !== popup && popup?.contains &&
+              !popup.contains(focused) && !nativeOverlayDescendantContains(store, (element) => {
+                const descendant = getNativeFocusTarget(element);
+                return descendant === focused || descendant?.contains?.(focused) === true;
+              })) {
+            return;
+          }
+        }
         // A real Android mouse press can leave the window in touch mode. A View
         // focus command alone cannot return focus to a keyboard-focusable trigger.
         const alreadyFocused = target === currentInput || target === focusScope?.current.focused;
@@ -1021,6 +1036,9 @@ React.useLayoutEffect(() => {
       if (trigger) previousTriggerByStore.set(store, trigger);
     }
     returnTarget.current = anchor;
+    if (element || !wasOpen.current) {
+      returnPopup.current = getNativeFocusTarget(element);
+    }
     preferPreviousFocus.current = programmatic;
     wasModal.current = modal;
   }, [anchor, disabled, element, focusScope, modal, open, openInteractionType, restoreItemTrigger, restorePreviousTrigger, store]);

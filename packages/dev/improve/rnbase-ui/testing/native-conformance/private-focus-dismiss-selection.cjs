@@ -522,13 +522,6 @@ function disposition(file, title) {
         "The pinned declaration exercises real forward and reverse Tab, wrapping, or closing on focus leaving the popup. Native accessibility exposure is covered separately, and platform focus traversal remains unverified.",
       );
     }
-    if (
-      title.endsWith("uses the latest explicitReturnFocus value without moving focus while open")
-    ) {
-      return unported(
-        "The native manager reads current returnFocus values but has no separate explicitReturnFocus option. The native response to changing returnFocus itself is covered.",
-      );
-    }
     if (/focusVisible|preventScroll/.test(title)) {
       return browserOnly(
         "Asserts options on HTMLElement.focus. The native focus manager issues native host focus and accessibility focus requests.",
