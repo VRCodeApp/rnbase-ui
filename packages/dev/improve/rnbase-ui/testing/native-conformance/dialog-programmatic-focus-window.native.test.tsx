@@ -364,7 +364,9 @@ afterEach(async () => {
         expect(blurred.focusTimeline).toContainEqual(["action", blurred.before, -1]);
         expect(blurred.focus).toBe(-1);
         observedTransition = trace.length;
-        await React.act(() => openDialog?.());
+        await React.act(async () => {
+          openDialog?.();
+        });
       } else if (scene.source === "opener") {
         expect(
           (await packet("focus real opener", "focus-from-touch", "source-trigger")).focus,
