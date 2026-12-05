@@ -1,0 +1,475 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "src/combobox/root/ComboboxRoot.test.tsx",
+    "blob": "a630eae0cecc4ec2c4e604c9b34211abe9ac9119"
+  },
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "enableKeyEvents": false,
+    "enableImperativeFocus": false,
+    "enableImperativeEvents": false
+  },
+  "archives": {
+    "base": "84ef0c1a968301d5bb6d5a4c8dd91067644c97a7",
+    "pristine": {
+      "react": "69da0643478ae00d9d31c2ab4e3609f0c20714e6f5c06dc43d14b954170b8788",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repaired": {
+      "react": "29a8564f394a65a33945eb25bd9713d5f922a675fb29b70aecc57cb83f18d4a4",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "noRestore": {
+      "react": "81870097e8b2789b0e5d8e5e728b737f3cb8bafa5b356728fe72175192426f05",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "changedNativeMembers": {
+      "bridge": {
+        "path": "package/dist/native/utils/popups/portal/useNativePortalBridge.native.js",
+        "pristine": "18dc475242d7f5bb1b1ad4786b98f0fd196a812098c4ec456afd82db31a79beb",
+        "repaired": "47fbe7700d11a9c53c2b59d40ede6e00e1a93169d3093336c101fd52efb67dea"
+      },
+      "input": {
+        "path": "package/dist/native/combobox/input/ComboboxInput.native.js",
+        "repaired": "45dd13cbf3293a82aff80d845025803ed6a1e5ab0ed20c69b3d2cb2bed9e0d68",
+        "noRestore": "82a4eb00706ea9bb17c87662fa04e6fe60fad1c4b8bc0484685204b9d22474e9"
+      }
+    }
+  },
+  "declarations": [
+    {
+      "line": 11744,
+      "title": "<Combobox.Root /> › dialog pattern › multiple › clears input after filtering, removes filter and highlight",
+      "mode": "multiple",
+      "remaining": "Stock editor typing filters to Apple and Apricot. Clicking Apple clears the editor, restores Banana and leaves a relationship to the mounted Apple view. The original exercises HTML option roles and an ARIA attribute."
+    },
+    {
+      "line": 11766,
+      "title": "<Combobox.Root /> › dialog pattern › multiple › still filters after selecting an item",
+      "mode": "multiple",
+      "remaining": "After the same stock editor and option selection sequence, a second ap filters out Banana again. Browser option roles, DOM input value and the literal ARIA attribute remain outside this replay."
+    },
+    {
+      "line": 11794,
+      "title": "<Combobox.Root /> › dialog pattern › multiple › retains highlight on selected item when not filtering",
+      "mode": "multiple",
+      "remaining": "Stock ArrowDown and Enter retain the exact Apple relationship on the focused editor. The original tests that relationship, with no selection assertion. The HTML option ID and literal ARIA attribute remain browser-specific."
+    },
+    {
+      "line": 11819,
+      "title": "<Combobox.Root /> › dialog pattern › single › closes the dialog after selecting an item and updates the trigger value",
+      "mode": "single",
+      "remaining": "Stock pointer delivery opens the Dialog, selects Apple after filtering, removes the Dialog and updates the same trigger text. Browser role and accessible name queries remain outside this replay."
+    },
+    {
+      "line": 11844,
+      "title": "<Combobox.Root /> › dialog pattern › single › clears the filter input when re-opening after a selection",
+      "mode": "single",
+      "remaining": "The same trigger opens the Dialog after Apple selection and the new stock editor has empty text with Banana mounted. Browser role and accessible name queries and the DOM input value remain outside this replay."
+    },
+    {
+      "line": 11873,
+      "title": "<Combobox.Root /> › dialog pattern › single › restores highlight when the input regains focus",
+      "mode": "single",
+      "remaining": "Stock focus moves from the editor to Done and back to the same editor. The relationship and highlight style clear, then restore to the same Apple view without selecting or closing. Browser relatedTarget, literal ARIA and data-highlighted attributes remain browser-specific."
+    }
+  ],
+  "actionColumns": [
+    "step",
+    "focus",
+    "focusClass",
+    "editorText",
+    "activeId",
+    "activeIdTag",
+    "highlighted"
+  ],
+  "keyEventColumns": ["keyCode", "action", "focusedTagBeforeDispatch"],
+  "observations": {
+    "11744": {
+      "actions": [
+        ["type-ap", 18, "ReactEditText", "ap", null, null, []],
+        ["select-apple", 18, "ReactEditText", "", "base-ui-_r_0_-0", 24, ["Apple"]]
+      ],
+      "keyEvents": [
+        [29, 0, 18],
+        [29, 1, 18],
+        [44, 0, 18],
+        [44, 1, 18]
+      ],
+      "focusEvents": [["topFocus", 18]],
+      "pointerClicks": [24],
+      "callbacks": [
+        {
+          "name": "focus",
+          "target": 18
+        },
+        {
+          "name": "item",
+          "value": "Apple",
+          "target": 24
+        },
+        {
+          "name": "value",
+          "value": ["Apple"],
+          "reason": "item-press"
+        },
+        {
+          "name": "highlight",
+          "value": "Apple",
+          "reason": "none"
+        }
+      ]
+    },
+    "11766": {
+      "actions": [
+        ["type-ap", 92, "ReactEditText", "ap", null, null, []],
+        ["select-apple", 92, "ReactEditText", "", "base-ui-_r_8_-0", 98, ["Apple"]],
+        ["type-ap-again", 92, "ReactEditText", "ap", null, null, []]
+      ],
+      "keyEvents": [
+        [29, 0, 92],
+        [29, 1, 92],
+        [44, 0, 92],
+        [44, 1, 92],
+        [29, 0, 92],
+        [29, 1, 92],
+        [44, 0, 92],
+        [44, 1, 92]
+      ],
+      "focusEvents": [["topFocus", 92]],
+      "pointerClicks": [98],
+      "callbacks": [
+        {
+          "name": "focus",
+          "target": 92
+        },
+        {
+          "name": "item",
+          "value": "Apple",
+          "target": 98
+        },
+        {
+          "name": "value",
+          "value": ["Apple"],
+          "reason": "item-press"
+        },
+        {
+          "name": "highlight",
+          "value": "Apple",
+          "reason": "none"
+        },
+        {
+          "name": "highlight",
+          "reason": "none"
+        }
+      ]
+    },
+    "11794": {
+      "actions": [
+        ["arrow-down", 166, "ReactEditText", "", "base-ui-_r_g_-0", 172, ["Apple"]],
+        ["enter", 166, "ReactEditText", "", "base-ui-_r_g_-0", 172, ["Apple"]]
+      ],
+      "keyEvents": [
+        [20, 0, 166],
+        [20, 1, 166],
+        [66, 0, 166],
+        [66, 1, 166]
+      ],
+      "focusEvents": [["topFocus", 166]],
+      "pointerClicks": [],
+      "callbacks": [
+        {
+          "name": "focus",
+          "target": 166
+        },
+        {
+          "name": "highlight",
+          "value": "Apple",
+          "reason": "keyboard"
+        }
+      ]
+    },
+    "11819": {
+      "actions": [
+        ["open-trigger", 228, "ReactEditText", "", null, null, []],
+        ["type-ap", 228, "ReactEditText", "ap", null, null, []],
+        ["select-apple", -1, null, null, null, null, []]
+      ],
+      "keyEvents": [
+        [29, 0, 228],
+        [29, 1, 228],
+        [44, 0, 228],
+        [44, 1, 228]
+      ],
+      "focusEvents": [
+        ["topFocus", 216],
+        ["topBlur", 216],
+        ["topFocus", 216],
+        ["topBlur", 216],
+        ["topFocus", 228],
+        ["topBlur", 228]
+      ],
+      "pointerClicks": [216, 234],
+      "callbacks": [
+        {
+          "name": "dialog-open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "name": "focus",
+          "target": 228
+        },
+        {
+          "name": "item",
+          "value": "Apple",
+          "target": 234
+        },
+        {
+          "name": "value",
+          "value": "Apple",
+          "reason": "item-press"
+        },
+        {
+          "name": "combobox-open",
+          "value": false,
+          "reason": "item-press"
+        }
+      ]
+    },
+    "11844": {
+      "actions": [
+        ["open-trigger", 296, "ReactEditText", "", null, null, []],
+        ["type-ap", 296, "ReactEditText", "ap", null, null, []],
+        ["select-apple", -1, null, null, null, null, []],
+        ["reopen-trigger", 350, "ReactEditText", "", null, null, []]
+      ],
+      "keyEvents": [
+        [29, 0, 296],
+        [29, 1, 296],
+        [44, 0, 296],
+        [44, 1, 296]
+      ],
+      "focusEvents": [
+        ["topFocus", 284],
+        ["topBlur", 284],
+        ["topFocus", 284],
+        ["topBlur", 284],
+        ["topFocus", 296],
+        ["topBlur", 296],
+        ["topFocus", 284],
+        ["topBlur", 284],
+        ["topFocus", 350]
+      ],
+      "pointerClicks": [284, 302, 284],
+      "callbacks": [
+        {
+          "name": "dialog-open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "name": "focus",
+          "target": 296
+        },
+        {
+          "name": "item",
+          "value": "Apple",
+          "target": 302
+        },
+        {
+          "name": "value",
+          "value": "Apple",
+          "reason": "item-press"
+        },
+        {
+          "name": "combobox-open",
+          "value": false,
+          "reason": "item-press"
+        },
+        {
+          "name": "dialog-open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "name": "focus",
+          "target": 350
+        }
+      ]
+    },
+    "11873": {
+      "actions": [
+        ["focus-editor", 416, "ReactEditText", "", null, null, []],
+        ["arrow-down", 416, "ReactEditText", "", "base-ui-_r_1a_-0", 422, ["Apple"]],
+        ["focus-done", 454, "ReactViewGroup", "", null, null, []],
+        ["refocus-editor", 416, "ReactEditText", "", "base-ui-_r_1a_-0", 422, ["Apple"]]
+      ],
+      "keyEvents": [
+        [20, 0, 416],
+        [20, 1, 416]
+      ],
+      "focusEvents": [
+        ["topFocus", 416],
+        ["topBlur", 416],
+        ["topFocus", 454],
+        ["topBlur", 454],
+        ["topFocus", 416]
+      ],
+      "pointerClicks": [],
+      "callbacks": [
+        {
+          "name": "blur",
+          "target": 416
+        },
+        {
+          "name": "highlight",
+          "reason": "none"
+        },
+        {
+          "name": "focus",
+          "target": 416
+        },
+        {
+          "name": "highlight",
+          "value": "Apple",
+          "reason": "none"
+        }
+      ]
+    },
+    "no-highlight": {
+      "actions": [
+        ["focus-editor", 482, "ReactEditText", "", null, null, []],
+        ["focus-done", 520, "ReactViewGroup", "", null, null, []],
+        ["refocus-editor", 482, "ReactEditText", "", null, null, []]
+      ],
+      "keyEvents": [],
+      "focusEvents": [
+        ["topFocus", 482],
+        ["topBlur", 482],
+        ["topFocus", 520],
+        ["topBlur", 520],
+        ["topFocus", 482]
+      ],
+      "pointerClicks": [],
+      "callbacks": [
+        {
+          "name": "blur",
+          "target": 482
+        },
+        {
+          "name": "focus",
+          "target": 482
+        }
+      ]
+    },
+    "done-close": {
+      "actions": [
+        ["arrow-down", 548, "ReactEditText", "", "base-ui-_r_1q_-0", 554, ["Apple"]],
+        ["focus-done", 586, "ReactViewGroup", "", null, null, []],
+        ["click-done", -1, null, null, null, null, []],
+        ["reopen-trigger", 600, "ReactEditText", "", null, null, []],
+        ["focus-new-editor", 600, "ReactEditText", "", null, null, []],
+        ["enter", 600, "ReactEditText", "", null, null, []]
+      ],
+      "keyEvents": [
+        [20, 0, 548],
+        [20, 1, 548],
+        [66, 0, 600],
+        [66, 1, 600]
+      ],
+      "focusEvents": [
+        ["topFocus", 548],
+        ["topBlur", 548],
+        ["topFocus", 586],
+        ["topBlur", 586],
+        ["topFocus", 536],
+        ["topBlur", 536],
+        ["topFocus", 536],
+        ["topBlur", 536],
+        ["topFocus", 600]
+      ],
+      "pointerClicks": [586, 536],
+      "callbacks": [
+        {
+          "name": "blur",
+          "target": 548
+        },
+        {
+          "name": "highlight",
+          "reason": "none"
+        },
+        {
+          "name": "dialog-open",
+          "value": false,
+          "reason": "close-press"
+        },
+        {
+          "name": "dialog-open",
+          "value": true,
+          "reason": "trigger-press"
+        },
+        {
+          "name": "focus",
+          "target": 600
+        }
+      ]
+    }
+  },
+  "controls": {
+    "pristine": {
+      "failed": [
+        "11744",
+        "11766",
+        "11794",
+        "11819",
+        "11844",
+        "11873",
+        "no-highlight",
+        "done-close"
+      ],
+      "failure": "Base UI: ComboboxRootContext is missing."
+    },
+    "noRestore": {
+      "failed": ["11873"],
+      "passed": ["11744", "11766", "11794", "11819", "11844", "no-highlight", "done-close"],
+      "restoration": {
+        "actions": [
+          ["focus-editor", 416, "ReactEditText", "", null, null, []],
+          ["arrow-down", 416, "ReactEditText", "", "base-ui-_r_1a_-0", 422, ["Apple"]],
+          ["focus-done", 454, "ReactViewGroup", "", null, null, []],
+          ["refocus-editor", 416, "ReactEditText", "", null, null, []]
+        ],
+        "keyEvents": [
+          [20, 0, 416],
+          [20, 1, 416]
+        ],
+        "focusEvents": [
+          ["topFocus", 416],
+          ["topBlur", 416],
+          ["topFocus", 454],
+          ["topBlur", 454],
+          ["topFocus", 416]
+        ],
+        "pointerClicks": [],
+        "callbacks": [
+          {
+            "name": "blur",
+            "target": 416
+          },
+          {
+            "name": "highlight",
+            "reason": "none"
+          },
+          {
+            "name": "focus",
+            "target": 416
+          }
+        ]
+      }
+    }
+  }
+}

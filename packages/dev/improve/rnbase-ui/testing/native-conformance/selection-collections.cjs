@@ -11,6 +11,7 @@ const menuTabRows = require("#menu-tab-cases");
 const menuDialogWindowCases = require("#menu-dialog-window-cases");
 const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
+const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const selectAutofill = require("#select-autofill-cases");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
@@ -1874,14 +1875,6 @@ const comboboxRootResidualCases = {
     "<Combobox.Root /> › dialog pattern › does not let pending dialog initial focus steal focus from an async-enabled combobox":
       "Real native editors remain mounted through async enable and deferred Dialog focus. The renderer verifies that the request preserves the focused Combobox editor and leaves the other editor and popup unfocused. OS first-responder delivery remains unverified.",
   },
-  "combobox-dialog-single.native.test.tsx": {
-    "<Combobox.Root /> › dialog pattern › single › closes the dialog after selecting an item and updates the trigger value":
-      "The renderer checks the native option press identity, both close callbacks and the retained Dialog trigger text. Physical pointer delivery remains unverified.",
-    "<Combobox.Root /> › dialog pattern › single › clears the filter input when re-opening after a selection":
-      "The renderer reopens the same Dialog trigger after selection, checks the recreated editor host and verifies its empty filter, full list and absent highlight. Physical pointer and focus delivery remain unverified.",
-    "<Combobox.Root /> › dialog pattern › single › restores highlight when the input regains focus":
-      "The native editor-to-Done-and-back sequence verifies the exact active option and proves that clearing and restoring the relationship does not select or close. Physical focus delivery remains unverified.",
-  },
 };
 
 const inputGroupNestedPortalTitle =
@@ -2380,6 +2373,9 @@ const dedicatedCases = {
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     ...comboboxAutofill.dedicated("combobox/root/ComboboxRoot.test.tsx"),
+    "combobox-dialog-single.native.test.tsx": comboboxDialogPattern.declarations
+      .filter(({ mode }) => mode === "single")
+      .map(({ title }) => title),
     ...Object.fromEntries(
       Object.entries(comboboxRootResidualCases).map(([fixture, cases]) => [
         fixture,
@@ -3405,6 +3401,25 @@ behaviorResiduals.push(
       remaining,
     })),
   ),
+  ...comboboxDialogPattern.declarations.map(({ title, line, remaining }) => {
+    const scene = String(line);
+    if (!comboboxDialogPattern.observations[scene]?.actions.length) {
+      throw new Error(`Missing Android Combobox dialog pattern observations at line ${line}`);
+    }
+    return {
+      file: comboboxDialogPattern.upstream.file,
+      line,
+      title,
+      remaining,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "combobox-dialog-pattern-window.native.test.tsx",
+        receipt: "android-focus-scope/combobox-dialog-pattern-observations.json",
+        scene,
+      },
+    };
+  }),
   ...Object.entries(comboboxNativeCaretCases).map(([title, remaining]) => ({
     file: "src/combobox/input/ComboboxInput.test.tsx",
     title,

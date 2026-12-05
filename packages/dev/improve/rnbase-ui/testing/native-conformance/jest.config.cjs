@@ -8,6 +8,9 @@ module.exports = {
   rootDir: __dirname,
   testPathIgnorePatterns: [
     "/node_modules/",
+    ...(process.env.RNBASE_COMBOBOX_DIALOG_EXCHANGE
+      ? []
+      : ["/combobox-dialog-pattern-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TOAST_FOCUS_EXCHANGE
       ? []
       : ["/toast-focus-window\\.native\\.test\\.tsx$"]),

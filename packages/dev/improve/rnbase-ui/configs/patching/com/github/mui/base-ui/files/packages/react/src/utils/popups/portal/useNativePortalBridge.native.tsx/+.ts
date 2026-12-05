@@ -6,6 +6,12 @@ export default createModule(
 
 import * as React from "react";
 import { CheckboxGroupContext } from "../../../checkbox-group/CheckboxGroupContext";
+import {
+  ComboboxDerivedItemsContext,
+  ComboboxHasItemsContext,
+  ComboboxInputValueContext,
+  ComboboxRootContext,
+} from "../../../combobox/root/ComboboxRootContext";
 import { FieldItemContext } from "../../../field/item/FieldItemContext";
 import { FieldsetRootContext } from "../../../fieldset/root/FieldsetRootContext";
 import { CompositeListContext } from "../../../internals/composite/list/CompositeListContext";
@@ -33,6 +39,10 @@ import { PopupTreeContext, PopupTreeNode, usePopupParentNodeId } from "../tree/P
 
 const portalContexts = [
   CheckboxGroupContext,
+  ComboboxRootContext,
+  ComboboxHasItemsContext,
+  ComboboxDerivedItemsContext,
+  ComboboxInputValueContext,
   DirectionContext,
   FieldItemContext,
   FieldRootContext,

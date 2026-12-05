@@ -27,6 +27,7 @@
     "#combobox-autofill-cases": "./combobox-autofill-cases.cjs",
     "#combobox-autofill-events": "./android-number-field-autofill/combobox-autofill-events.json",
     "#combobox-composing-edits": "./android-number-field-autofill/combobox-composing-edits.json",
+    "#combobox-dialog-pattern-observations": "./android-focus-scope/combobox-dialog-pattern-observations.json",
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
     "#combobox-native-text-command": "./combobox-native-text-command.ts",
     "#combobox-portable": "./combobox-portable.cjs",
