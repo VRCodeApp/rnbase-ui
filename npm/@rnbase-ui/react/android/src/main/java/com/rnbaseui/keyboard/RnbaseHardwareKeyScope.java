@@ -303,7 +303,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     for (int i = 0; i < bindings.size(); i++) {
       ReadableMap binding = bindings.getMap(i);
       popoverKeyboard.bindPopupBoundary(binding.getInt("id"), binding.getInt("popupTag"),
-          binding.getInt("triggerTag"), binding.getBoolean("backwardOnly"));
+          binding.getInt("triggerTag"), binding.getBoolean("backwardOnly"),
+          binding.hasKey("focusEmptyPopup") && binding.getBoolean("focusEmptyPopup"));
     }
   }
 
@@ -796,7 +797,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     if (comboboxKeyboard.handleTab(event, this, focused)) return true;
     if (navigationMenuKeyboard.handleTab(event, this, focused)) return true;
-    if (popoverKeyboard.handleEditorTab(event, this, focused, comboboxKeyboard)) return true;
+    if (popoverKeyboard.handleContentTab(event, this, focused, comboboxKeyboard)) return true;
     return popoverKeyboard.handleTab(event, focused, (key, source, id, legacy, destination) -> {
       WritableMap data = keyboardPayload(key, source, "Tab");
       data.putInt(legacy ? "popoverTabBinding" : "popupTabBinding", id);

@@ -89,6 +89,7 @@ interface PopoverTabBinding {
 
 interface PopupTabBinding extends PopoverTabBinding {
   backwardOnly: boolean;
+  focusEmptyPopup?: boolean;
 }
 
 interface PopupTabRegistration extends PopupTabBinding {
@@ -872,8 +873,8 @@ export function NativeToastKeyboardHost({
   }, []);
   const popupTabBindings = React.useMemo(
     () => hasNativePopupTab && menuTabCommands
-      ? tabRegistrations.map(({ id, popupTag, triggerTag, backwardOnly }) =>
-          ({ id, popupTag, triggerTag, backwardOnly }))
+      ? tabRegistrations.map(({ id, popupTag, triggerTag, backwardOnly, focusEmptyPopup }) =>
+          ({ id, popupTag, triggerTag, backwardOnly, ...(focusEmptyPopup && { focusEmptyPopup }) }))
       : undefined,
     [tabRegistrations],
   );

@@ -25,7 +25,7 @@ Baseline `36abde7d` with Base UI pinned to `ecd391a1e65ed44f4dc837ae8d5ddba03fb0
 | `utils/useSwipeDismiss`                                |            1 |    1 | Native Drawer already measures swipe ownership and ScrollView offset. The original explicitly sets the scrolling element to HTML `body`, measures its extent and checks that a swipe starts. [Android gesture evidence](drawer-device-evidence.md) · [iOS ownership](drawer-ios-ownership-evidence.md)                                                                                                                                                                                                                                                                             |
 | `test/useTestInteractions`                             |            1 |    1 | The helper's literal marker and `tabIndex=-1` are browser test infrastructure. Native uses registered hosts and platform focus targets. [Native focus replay](floating-focus-replay-fixture.ts)                                                                                                                                                                                                                                                                                                                                                                                    |
 
-Generate the same census from a checkout at `36abde7d`. The current inventory has one fewer browser-only row after mapping line 3138.
+Generate the same census from a checkout at `36abde7d`. The combined inventory has two fewer browser-only rows after mapping line 3138 and verifying the dynamic popup stop at line 3018. [Dynamic Tab replay](android-focus-scope/popover-dynamic-tab.md)
 
 ```sh
 fixture=packages/dev/improve/rnbase-ui/testing/native-conformance
@@ -58,6 +58,6 @@ Use the [existing Popover Android exchange](android-focus-scope/popover-editor-t
 
 ## Bounded next measurements
 
-1. **floating element with managed tabIndex is downgraded once content becomes tabbable** (`FloatingFocusManager.test.tsx:3018`). Compare Tab into an empty native popup with Tab after a Button mounts, and verify the new child becomes the next focus stop. Keep the literal `tabindex` and `data-tabindex` assertions in the browser.
+1. **floating element with managed tabIndex is downgraded once content becomes tabbable** (`FloatingFocusManager.test.tsx:3018`). The follow-up verifies the empty-popup stop and the handoff to an enabled Button in the same mounted window. The literal `tabindex` and `data-tabindex` assertions stay in browser coverage. [Dynamic Tab replay](android-focus-scope/popover-dynamic-tab.md)
 2. **keeps live regions nested in an aria-live="off" region exposed** (`markOthers.test.ts:306`). Measure an actual announcement from a native live region nested under an otherwise hidden branch during a modal session. Use the existing TalkBack underlay test to control sibling focus independently of speech.
 3. **treats disabled child trigger as inactive in wrapper fallback mode** (`useHoverTriggerInteraction.test.tsx:179`). Enter an enabled native trigger and move through a shared wrapper onto a disabled sibling. Check the current popup owner and exact callback count. The browser delegate's fallback marker stays browser-specific.

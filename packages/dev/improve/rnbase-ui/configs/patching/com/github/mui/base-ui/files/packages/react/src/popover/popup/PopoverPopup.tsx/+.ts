@@ -186,6 +186,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
   const popupElement = store.useState('popupElement');
   const tabBoundary = React.useContext(NativePopupTabContext);
   const controlled = store.state.openProp !== undefined;
+  const focusEmptyPopup = modal === false && initialFocus === false && elementProps.tabIndex == null;
   const pendingTabReturn = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     function finishIfClosed() {
@@ -208,6 +209,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
       popupTag,
       triggerTag,
       backwardOnly: false,
+      focusEmptyPopup,
       resolveCommittedOrder: modal === false && controlled,
       onTab(event, moveFocus, controlledExit) {
         const owner = getNativeDismissalStore();
@@ -235,7 +237,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         else finishClose();
       },
     });
-  }, [activeTriggerElement, controlled, disabled, finalFocus, focusScope, hasClosePart, modal, open, openReason, popupElement, store, tabBoundary]);
+  }, [activeTriggerElement, controlled, disabled, finalFocus, focusEmptyPopup, focusScope, hasClosePart, modal, open, openReason, popupElement, store, tabBoundary]);
 `,
     );
     const managerElement = findKind(

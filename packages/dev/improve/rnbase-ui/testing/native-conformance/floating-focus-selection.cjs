@@ -175,6 +175,24 @@ cases.set(
   },
 );
 
+cases.set(
+  prefix +
+    comboboxAndHover +
+    "floating element with managed tabIndex is downgraded once content becomes tabbable",
+  {
+    nativeFile: boundaries,
+    remaining:
+      "The same open nonmodal Popover lets Tab reach the empty popup. An enabled mounted Button takes that stop, and disabling or removing it restores the empty-popup stop. Shift+Tab returns to the trigger in each state. The original tabindex and data-tabindex assertions remain browser-specific.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-tab-window.native.test.tsx",
+      receipt: "android-focus-scope/popover-dynamic-tab.md",
+      scene: "3018-contained",
+    },
+  },
+);
+
 cases.set(focusOut, {
   nativeFile: boundaries,
   remaining:

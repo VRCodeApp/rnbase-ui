@@ -5,6 +5,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.ViewTreeObserver;
 import android.widget.EditText;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -24,12 +25,14 @@ final class RnbasePopoverKeyboard {
     final int popup;
     final int trigger;
     final boolean backwardOnly;
+    final boolean focusEmptyPopup;
 
-    Binding(int id, int popup, int trigger, boolean backwardOnly) {
+    Binding(int id, int popup, int trigger, boolean backwardOnly, boolean focusEmptyPopup) {
       this.id = id;
       this.popup = popup;
       this.trigger = trigger;
       this.backwardOnly = backwardOnly;
+      this.focusEmptyPopup = focusEmptyPopup;
     }
   }
 
@@ -45,7 +48,7 @@ final class RnbasePopoverKeyboard {
   }
 
   void bind(int id, int popup, int trigger) {
-    Binding binding = new Binding(id, popup, trigger, false);
+    Binding binding = new Binding(id, popup, trigger, false, false);
     bindings.put(popup, binding);
     bindings.put(trigger, binding);
   }
@@ -55,8 +58,8 @@ final class RnbasePopoverKeyboard {
     triggerBoundaries.clear();
   }
 
-  void bindPopupBoundary(int id, int popup, int trigger, boolean backwardOnly) {
-    Binding binding = new Binding(id, popup, trigger, backwardOnly);
+  void bindPopupBoundary(int id, int popup, int trigger, boolean backwardOnly, boolean focusEmptyPopup) {
+    Binding binding = new Binding(id, popup, trigger, backwardOnly, focusEmptyPopup);
     popupBoundaries.put(popup, binding);
     triggerBoundaries.put(trigger, binding);
   }
@@ -67,7 +70,7 @@ final class RnbasePopoverKeyboard {
   }
 
   void bindControlled(int id, int popup, int trigger, boolean backwardOnly) {
-    Binding binding = new Binding(id, popup, trigger, backwardOnly);
+    Binding binding = new Binding(id, popup, trigger, backwardOnly, false);
     controlledPopups.put(popup, binding);
     controlledTriggers.put(trigger, binding);
   }
@@ -99,7 +102,7 @@ final class RnbasePopoverKeyboard {
     return true;
   }
 
-  boolean handleEditorTab(KeyEvent event, ViewGroup host, View source,
+  boolean handleContentTab(KeyEvent event, ViewGroup host, View source,
       RnbaseComboboxKeyboard comboboxes) {
     if (event.getKeyCode() != KeyEvent.KEYCODE_TAB || !source.isFocused()
         || !source.hasWindowFocus() || !source.isShown()
@@ -119,17 +122,19 @@ final class RnbasePopoverKeyboard {
     ArrayList<View> focusable = new ArrayList<>();
     group.addFocusables(focusable, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
     focusable.removeIf(inside.negate());
-    if (focusable.stream().noneMatch(view -> view instanceof EditText)) return false;
+    if (!binding.focusEmptyPopup && focusable.stream().noneMatch(view -> view instanceof EditText)) return false;
 
-    // The portaled editors belong immediately after the trigger in the Tab order.
+    // The portaled content belongs immediately after the trigger in the Tab order.
+    boolean fromPopupFallback = binding.focusEmptyPopup && source == popup;
+    boolean entering = source == trigger || (fromPopupFallback && !backward && !focusable.isEmpty());
     int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
-    int edgeDirection = source == trigger || backward ? View.FOCUS_FORWARD : View.FOCUS_BACKWARD;
+    int edgeDirection = entering || backward ? View.FOCUS_FORWARD : View.FOCUS_BACKWARD;
     // Android 15 returns no relative search result when only one tabbable host exists.
     View edge = focusable.size() == 1 ? focusable.get(0) : nextTabStop(group, null, edgeDirection, inside);
     View target;
-    if (source == trigger) {
-      target = edge;
-    } else if (source == edge) {
+    if (entering) {
+      target = focusable.isEmpty() ? popup : edge;
+    } else if (source == edge || fromPopupFallback) {
       target = backward ? trigger : nextTabStop(host, trigger, View.FOCUS_FORWARD,
           candidate -> isTabStop(candidate) && !contains(trigger, candidate)
               && !contains(popup, candidate) && !comboboxes.isPortaledFrom(host, group, candidate));
@@ -137,8 +142,31 @@ final class RnbasePopoverKeyboard {
       target = nextTabStop(group, source, direction, inside);
     }
     // Focus events keep dismissal, cancellation and final focus in the popup stores.
-    if (target == null || !RnbaseDialogKeyboard.requestFocus(target, false)) return false;
+    if (target == null || !(target == popup
+        ? requestEmptyPopupFocus(popup)
+        : RnbaseDialogKeyboard.requestFocus(target, false))) return false;
     pressed.put(event.getDeviceId(), event.getDownTime());
+    return true;
+  }
+
+  private boolean requestEmptyPopupFocus(View popup) {
+    if (popup.isFocusable()) return RnbaseDialogKeyboard.requestFocus(popup, false);
+    popup.setFocusable(true);
+    if (!RnbaseDialogKeyboard.requestFocus(popup, false)) {
+      popup.setFocusable(false);
+      return false;
+    }
+    // The fallback owns a single focus visit. Once focus leaves, ordinary
+    // traversal must not find the popup container ahead of its children.
+    ViewTreeObserver observer = popup.getViewTreeObserver();
+    observer.addOnGlobalFocusChangeListener(new ViewTreeObserver.OnGlobalFocusChangeListener() {
+      @Override public void onGlobalFocusChanged(View oldFocus, View newFocus) {
+        if (oldFocus != popup) return;
+        if (observer.isAlive()) observer.removeOnGlobalFocusChangeListener(this);
+        Binding binding = popupBoundaries.get(popup.getId());
+        if (binding == null || binding.focusEmptyPopup) popup.setFocusable(false);
+      }
+    });
     return true;
   }
 

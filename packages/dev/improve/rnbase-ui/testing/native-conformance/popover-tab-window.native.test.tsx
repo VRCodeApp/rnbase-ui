@@ -1,6 +1,7 @@
 import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { PopupTabContent } from "#popover-button-tab-fixture";
 import {
   createPopupWindowHarness,
   projectPopupWindow,
@@ -26,6 +27,8 @@ const arrangements = ["contained", "detached", "multiple"] as const;
 const originals = [1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
 const roundTripTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
+const dynamicTitle =
+  "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › floating element with managed tabIndex is downgraded once content becomes tabbable";
 const cases = [
   ...originals.flatMap((line) =>
     arrangements.map((arrangement) => ({ line, arrangement, control: "" })),
@@ -39,9 +42,14 @@ const cases = [
       }) as const,
   ),
   { line: 3138, arrangement: "contained", control: "" } as const,
+  { line: 3018, arrangement: "contained", control: "" } as const,
 ].map((entry) => {
   const id = entry.control || `${entry.line}-${entry.arrangement}`;
-  return { ...entry, id, title: entry.line === 3138 ? roundTripTitle : id };
+  return {
+    ...entry,
+    id,
+    title: entry.line === 3018 ? dynamicTitle : entry.line === 3138 ? roundTripTitle : id,
+  };
 });
 type Scenario = (typeof cases)[number];
 
@@ -52,16 +60,19 @@ function Editor({ id }: { id: string }) {
 function Fixture({
   scenario,
   onChange,
+  content,
 }: {
   scenario: Scenario;
   onChange: (record: string) => void;
+  content?: PopupTabContent;
 }) {
   const handle = React.useMemo(() => Popover.createHandle(), []);
   const { arrangement, line, control } = scenario;
-  if (line === 3138) {
+  if (line === 3138 || line === 3018) {
     return (
       <View testID="surface" collapsable={false}>
         <PopoverButtonTabFixture
+          content={content}
           onOpenChange={(open, details) => onChange(`popover:${open}:${details.reason}`)}
         />
       </View>
@@ -157,6 +168,7 @@ function write(name: string, value: unknown) {
 type Result = {
   focus: number;
   focusClass: string | null;
+  targetFocusable?: boolean;
   visibleTags: number[];
   rejectedCommands: unknown[];
   events: { tag: number; type: string; payload: { key?: string } }[];
@@ -166,6 +178,7 @@ type Checkpoint = {
   label: string;
   focus: string | number;
   focusClass: string | null;
+  targetFocusable?: boolean;
   open: boolean;
   combo: boolean;
   items: string[];
@@ -247,6 +260,7 @@ afterEach(async () => {
         label,
         focus: name(result.focus),
         focusClass: result.focusClass,
+        targetFocusable: result.targetFocusable,
         open: find("trigger")?.props?.accessibilityState?.expanded === true,
         combo: Boolean(find("list")),
         items: result.visibleTags.map(name).filter((part) => part === "a" || part === "b"),
@@ -262,33 +276,98 @@ afterEach(async () => {
       return checkpoint;
     }
 
-    async function settle(label: string) {
-      let checkpoint = await packet(label);
+    async function settle(label: string, target?: string) {
+      let checkpoint = await packet(label, undefined, target);
       for (let tick = 1; tick <= 4; tick++) {
         const callbacks = [...frames.values()];
         frames.clear();
         await React.act(async () => callbacks.forEach((run) => run(performance.now())));
-        checkpoint = await packet(`${label} frame ${tick}`);
+        checkpoint = await packet(`${label} frame ${tick}`, undefined, target);
       }
       return checkpoint;
     }
 
-    async function press(key: string) {
-      const down = await packet(key + " down", "key-down", undefined, key);
-      const up = await packet(key + " up", "key-up");
-      return { down, up, settled: await settle(key) };
+    async function press(key: string, label = key) {
+      const down = await packet(label + " down", "key-down", undefined, key);
+      const up = await packet(label + " up", "key-up");
+      return { down, up, settled: await settle(label) };
     }
 
     write(id + "-plan", { initialFocusReplay: true });
     try {
-      await React.act(async () =>
-        fabric.renderer.render(
-          <Fixture scenario={scenario} onChange={(record) => focusChanges.push(record)} />,
-          surface,
-          null,
-          true,
-        ),
-      );
+      async function renderFixture(content?: PopupTabContent) {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <Fixture
+              scenario={scenario}
+              onChange={(record) => focusChanges.push(record)}
+              content={content}
+            />,
+            surface,
+            null,
+            true,
+          ),
+        );
+      }
+      await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 3018) {
+        const initial = await settle("initial empty");
+        await packet("focus reference", "focus", "trigger");
+        const observations = [];
+        for (const [label, content, destination] of [
+          ["empty", "empty", "popup"],
+          ["inserted", "enabled", "inner"],
+          ["disabled", "disabled", "popup"],
+          ["enabled again", "enabled", "inner"],
+          ["removed", "empty", "popup"],
+        ] as const) {
+          if (label !== "empty") await renderFixture(content);
+          const beforeTab = await settle(label, "popup");
+          const inner = find("inner");
+          const disabled = inner?.props?.accessibilityState?.disabled === true;
+          const forward = await press("Tab", label + " Tab");
+          const reverse = await press("Shift+Tab", label + " Shift+Tab");
+          observations.push({ content, destination, beforeTab, forward, reverse, disabled });
+        }
+        const fallback = await press("Tab", "revisit empty popup");
+        await renderFixture("enabled");
+        const addedWhileFocused = await settle("button inserted during fallback focus", "popup");
+        const fromFallback = await press("Tab", "Tab from previously empty popup");
+        const afterHandoff = await packet("popup after focus handoff", undefined, "popup");
+        const state = { open: true, popupHost: initial.popupHost, changes: [] };
+        expect(initial).toMatchObject(state);
+        expect(initial.popupHost).not.toBeNull();
+        for (const {
+          content,
+          destination,
+          beforeTab,
+          forward,
+          reverse,
+          disabled,
+        } of observations) {
+          expect(beforeTab).toMatchObject({ ...state, focus: "trigger", targetFocusable: false });
+          expect(beforeTab.shown.includes("inner")).toBe(content !== "empty");
+          expect(disabled).toBe(content === "disabled");
+          for (const phase of Object.values(forward)) {
+            expect(phase).toMatchObject({ ...state, focus: destination });
+          }
+          for (const phase of Object.values(reverse)) {
+            expect(phase).toMatchObject({ ...state, focus: "trigger" });
+          }
+        }
+        expect(fallback.settled).toMatchObject({ ...state, focus: "popup" });
+        expect(addedWhileFocused).toMatchObject({
+          ...state,
+          focus: "popup",
+          targetFocusable: true,
+        });
+        for (const phase of Object.values(fromFallback)) {
+          expect(phase).toMatchObject({ ...state, focus: "inner" });
+        }
+        expect(afterHandoff).toMatchObject({ ...state, focus: "inner", targetFocusable: false });
+        expect(trace.flatMap((step) => step.rejected)).toEqual([]);
+        return;
+      }
       if (line === 3138) {
         const closed = await settle("initially closed");
         await packet("trigger mouse press", "mouse-down", "trigger");

@@ -125,6 +125,38 @@ function DialogBoundary() {
 
 describe("FloatingFocusManager", () => {
   describe("JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios", () => {
+    it("floating element with managed tabIndex is downgraded once content becomes tabbable", async () => {
+      jest.replaceProperty(Platform, "OS", "android");
+      const changes = jest.fn();
+      const requests = observeFocusRequests();
+      const { rerender } = await render(
+        <PopoverButtonTabFixture content="empty" onOpenChange={changes} />,
+      );
+      await placeNestedFixturePopover("Toggle", "popup");
+      const popup = nativePublicHost(node("popup"));
+      const trigger = nativePublicHost(node("trigger"));
+      await deliverFocus(node("trigger"));
+
+      for (const content of ["empty", "enabled", "disabled", "empty"] as const) {
+        await rerender(<PopoverButtonTabFixture content={content} onOpenChange={changes} />);
+        const target = content === "enabled" ? "inner" : "popup";
+        const inner = screen.queryByTestId("inner");
+        expect(Boolean(inner)).toBe(content !== "empty");
+        if (inner)
+          expect(inner.props.accessibilityState?.disabled === true).toBe(content === "disabled");
+        const forward = await moveTab("trigger", target);
+        expect(getPreviousNativeOverlayFocus({ nativeEvent: forward }) === trigger).toBe(true);
+        const reverse = await moveTab(target, "trigger", true);
+        expect(
+          getPreviousNativeOverlayFocus({ nativeEvent: reverse }) ===
+            nativePublicHost(node(target)),
+        ).toBe(true);
+        expect(nativePublicHost(node("popup")) === popup).toBe(true);
+      }
+      expect(changes.mock.calls.length).toBe(0);
+      expect(requests.mock.calls.length).toBe(0);
+    });
+
     it("standard tabbing back and forth of a non-modal floating element", async () => {
       jest.replaceProperty(Platform, "OS", "android");
       const changes = jest.fn();
