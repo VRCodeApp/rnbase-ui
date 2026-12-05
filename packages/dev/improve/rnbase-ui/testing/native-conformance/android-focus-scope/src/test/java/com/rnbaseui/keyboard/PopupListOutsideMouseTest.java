@@ -22,6 +22,7 @@ import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.views.scroll.ReactScrollView;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.json.JSONArray;
@@ -64,6 +65,7 @@ public class PopupListOutsideMouseTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean pageScroll = id.startsWith("menu-page-scroll-");
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -84,6 +86,30 @@ public class PopupListOutsideMouseTest {
       var projection = new PopupListScrollTest.Projection(context, root, true) {
         @Override void layout(View view, int left, int top, int width, int height) throws Exception {
           JSONObject props = previous.get(view.getId());
+          String testID = props.optString("testID");
+          if (pageScroll) {
+            switch (testID) {
+              case "menu-page-trigger" -> {
+                left = 78;
+                top = 200;
+                width = 136;
+                height = 48;
+              }
+              case "menu-page-sibling" -> {
+                left = 288;
+                top = 440;
+                width = 80;
+                height = 42;
+              }
+              case "menu-page-positioner" -> {
+                left = props.optInt("left");
+                top = props.optInt("top");
+                width = 160;
+                height = 120;
+              }
+              default -> {}
+            }
+          }
           if (props.optString("position").equals("absolute") && props.optString("testID").isEmpty()) {
             left = props.optInt("left", 0);
             top = props.optInt("top", 0);
@@ -100,10 +126,17 @@ public class PopupListOutsideMouseTest {
             top = 400;
             height = 40;
           }
-          super.layout(view, left, top, width, height);
+          if (pageScroll && testID.equals("page")) {
+            // ScrollView derives its scroll range from its immediate native content wrapper.
+            layout(((ReactScrollView) view).getChildAt(0), 0, 0, width, 1440);
+            frame(view, left, top, width, height);
+          } else {
+            super.layout(view, left, top, width, height);
+          }
         }
       };
       PopupFinalFocusTest.collectEvents(true);
+      ReactScrollView mountedPage = null;
       long downTime = 0;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
@@ -122,7 +155,17 @@ public class PopupListOutsideMouseTest {
         int hit = View.NO_ID;
         JSONObject input = null;
         var ancestors = new JSONArray();
-        if (!name.equals("settle")) {
+        ReactScrollView page = pageScroll ? root.findViewById(request.getInt("page")) : null;
+        int pageOffsetBefore = pageScroll ? page.getScrollY() : 0;
+        if (pageScroll) {
+          if (mountedPage == null) mountedPage = page;
+          assertSame("The page persists through popup changes", mountedPage, page);
+          assertTrue("The stock content wrapper is taller than its viewport",
+              page.getChildAt(0).getHeight() > page.getHeight());
+        }
+        if (name.equals("reset-scroll")) {
+          page.scrollTo(0, 0);
+        } else if (!name.equals("settle")) {
           JSONArray point = action.getJSONArray("point");
           float x = (float) point.getDouble(0);
           float y = (float) point.getDouble(1);
@@ -136,38 +179,65 @@ public class PopupListOutsideMouseTest {
             case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
             case "down" -> MotionEvent.ACTION_DOWN;
             case "up" -> MotionEvent.ACTION_UP;
+            case "pan" -> MotionEvent.ACTION_DOWN;
+            case "wheel" -> MotionEvent.ACTION_SCROLL;
             default -> throw new AssertionError(name);
           };
           if (phase == MotionEvent.ACTION_DOWN) downTime = time;
           int[] origin = new int[2];
           root.getLocationInWindow(origin);
-          int buttons = phase == MotionEvent.ACTION_DOWN ? MotionEvent.BUTTON_PRIMARY : 0;
-          var motion = mouse(x + origin[0], y + origin[1], phase, buttons,
-              phase == MotionEvent.ACTION_HOVER_MOVE ? time : downTime, time);
+          boolean touch = name.equals("pan") || action.optBoolean("touch");
+          int buttons = phase == MotionEvent.ACTION_DOWN && !touch ? MotionEvent.BUTTON_PRIMARY : 0;
+          var motion = contact(x + origin[0], y + origin[1], phase, buttons,
+              phase == MotionEvent.ACTION_HOVER_MOVE || name.equals("wheel") ? time : downTime, time, touch);
           input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
               .put("buttons", motion.getButtonState()).put("source", motion.getSource())
               .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime());
+          if (name.equals("wheel")) input.put("verticalWheel", motion.getAxisValue(MotionEvent.AXIS_VSCROLL));
           ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
+          if (name.equals("pan")) {
+            for (int stepIndex = 1; stepIndex <= 10; stepIndex++) {
+              shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(60));
+              var sample = contact(x + origin[0], y + origin[1] - stepIndex * 10,
+                  MotionEvent.ACTION_MOVE, 0, downTime, SystemClock.uptimeMillis(), true);
+              ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent",
+                  ClassParameter.from(InputEvent.class, sample));
+            }
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(150));
+            var up = contact(x + origin[0], y + origin[1] - 100, MotionEvent.ACTION_UP,
+                0, downTime, SystemClock.uptimeMillis(), true);
+            ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, up));
+          }
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
         assertTrue(id, decor.hasWindowFocus());
         assertSame(id, activity.getWindow().getCurrentFocus(), root.findFocus());
-        ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"),
-            projection.result(hit, false, true).put("input", input).put("hitAncestors", ancestors));
+        var result = projection.result(hit, false, true).put("input", input).put("hitAncestors", ancestors);
+        if (pageScroll) {
+          assertTrue("Mounted stock page ScrollView", page.isAttachedToWindow());
+          result.put("pageOffsetBefore", pageOffsetBefore).put("pageOffset", page.getScrollY())
+              .put("pageClass", page.getClass().getSimpleName())
+              .put("pageTag", page.getId()).put("pageHeight", page.getHeight())
+              .put("pageContentHeight", page.getChildAt(0).getHeight());
+        }
+        ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
     }
   }
 
-  private static MotionEvent mouse(float x, float y, int action, int buttons, long downTime, long time) {
+  private static MotionEvent contact(
+      float x, float y, int action, int buttons, long downTime, long time, boolean touch) {
     var properties = new MotionEvent.PointerProperties();
     properties.id = 0;
-    properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    properties.toolType = touch ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
     var coords = new MotionEvent.PointerCoords();
     coords.x = x;
     coords.y = y;
-    coords.pressure = buttons == MotionEvent.BUTTON_PRIMARY ? 1 : 0;
+    coords.pressure = action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_MOVE ? 1 : 0;
+    if (action == MotionEvent.ACTION_SCROLL) coords.setAxisValue(MotionEvent.AXIS_VSCROLL, -1);
     return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coords},
-        0, buttons, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+        0, buttons, 1, 1, 0, 0,
+        touch ? InputDevice.SOURCE_TOUCHSCREEN : InputDevice.SOURCE_MOUSE, 0);
   }
 }

@@ -48,7 +48,10 @@ node "$audit_fixture/__run-navigation-hover-hit.cjs" --tooltip-opacity \
 
 For the control, change only the extracted React archive's `dist/native/utils/popups/positioning/useFloating.native.js`. Track whether `measured.style != null` and schedule a React state update for the next `requestAnimationFrame` when that boolean becomes true. Return the original measured style with `opacity: 0` until the update, then return the original measured style. Keep the unmeasured fallback and all geometry unchanged. Repack that React copy and run the same command with the original Utils archive.
 
-## Native follow-up
+## Mounted Menu follow-up
 
-1. **MenuRoot 2338 and 2353.** Replay the exact narrow modal with mouse and touch opening in the same mounted stock scroll ancestor. Measure native scroll offset over the trigger cutout, outside the popup and after dismissal. Keep the source policy honest if native blocking is cutout-specific or identical for both modalities.
-2. **NumberFieldScrubArea.gecko 26.** The mounted Android scrub area committed the unchanged value of 0 when the 17 ms press ended. A separate ten-point drag then committed 10 once. The pinned Gecko test uses one drag and checks that Pointer Lock delays its commit by 20 ms. That timing remains a browser assertion. [Android release measurements](android-drawer-text-selection/number-field-scrub-window.md)
+MenuRoot 2338 and 2353 assert opposite browser document lock states after touch and mouse opening. In a packed Android window the narrow modal behaved identically after either opening method. The stock ancestor could scroll through the trigger cutout. The backdrop intercepted a finger pan at the outside point and let the wheel reach the page. Both browser registrations retain their original classification. [Pinned assertions and mounted controls](android-focus-scope/menu-page-scroll.md)
+
+## Native release measurement
+
+**NumberFieldScrubArea.gecko 26.** The mounted Android scrub area committed the unchanged value of 0 when the 17 ms press ended. A separate ten-point drag then committed 10 once. The pinned Gecko test uses one drag and checks that Pointer Lock delays its commit by 20 ms. That timing remains a browser assertion. [Android release measurements](android-drawer-text-selection/number-field-scrub-window.md)

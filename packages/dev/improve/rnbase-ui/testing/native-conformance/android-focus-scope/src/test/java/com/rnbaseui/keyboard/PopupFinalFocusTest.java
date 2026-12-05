@@ -442,6 +442,19 @@ public class PopupFinalFocusTest {
       @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
         pointers.handleMotionEvent(event, events, capture);
       }
+
+      // Forward native gesture ownership to the same dispatchers used by this projected root.
+      @Override public void onChildStartedNativeGesture(View child, MotionEvent event) {
+        touches.onChildStartedNativeGesture(event, events);
+        if (ReactFeatureFlags.dispatchPointerEvents) {
+          pointers.onChildStartedNativeGesture(child, event, events);
+        }
+      }
+
+      @Override public void onChildEndedNativeGesture(View child, MotionEvent event) {
+        touches.onChildEndedNativeGesture(event, events);
+        if (ReactFeatureFlags.dispatchPointerEvents) pointers.onChildEndedNativeGesture();
+      }
     };
     root.setIsFabric(true);
     root.setRootViewTag(1);

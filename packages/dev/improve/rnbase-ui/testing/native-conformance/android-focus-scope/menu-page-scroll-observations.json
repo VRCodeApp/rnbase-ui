@@ -1,0 +1,574 @@
+{
+  "productionRevision": "36abde7d738557cb747dbe872b388319cced59d2",
+  "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "runtime": "Robolectric Android API 35, React Native 0.88.1, mounted stock ReactScrollView",
+  "route": "Window MotionEvent dispatch, projected Fabric hierarchy, stock native offsets",
+  "archiveSha256": {
+    "react": "9473a3db874687f9629027aa4e0d38f1bd52ddf3bc1c05c83d118bf23b5f602d",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "resolvedPublicModules": {
+    "@rnbase-ui/react/host": "react/dist/native/@exports/host/index.js",
+    "@rnbase-ui/react/menu": "react/dist/native/@exports/menu/index.js"
+  },
+  "input": {
+    "wheelVerticalAxis": -1,
+    "fingerPanDistance": 100
+  },
+  "cases": {
+    "touch-contained": {
+      "modal": true,
+      "detached": false,
+      "scrollEnabled": true,
+      "opening": {
+        "pointerType": "touch",
+        "source": 4098,
+        "tool": 1,
+        "downAndUpTime": [156, 156]
+      },
+      "views": {
+        "trigger": [6, [78, 200, 136, 48]],
+        "sibling": [8, [288, 440, 80, 42]],
+        "positioner": [60, [146, 248, 160, 120]],
+        "popup": [58, [146, 248, 160, 120]],
+        "page": [14, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "outside-press"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 6,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 14]]
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 6,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 14],
+              ["topScrollBeginDrag", 14],
+              ["topTouchCancel", 6]
+            ]
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 70,
+            "backdropTag": 76,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 14]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 70,
+            "backdropTag": 76,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 8,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": false,
+            "nativeEvents": [["topScroll", 14]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 8,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": false,
+            "nativeEvents": [
+              ["topScroll", 14],
+              ["topScrollBeginDrag", 14],
+              ["topTouchCancel", 8]
+            ]
+          }
+        }
+      }
+    },
+    "mouse-contained": {
+      "modal": true,
+      "detached": false,
+      "scrollEnabled": true,
+      "opening": {
+        "pointerType": "mouse",
+        "source": 8194,
+        "tool": 3,
+        "downAndUpTime": [2895, 2895]
+      },
+      "views": {
+        "trigger": [82, [78, 200, 136, 48]],
+        "sibling": [84, [288, 440, 80, 42]],
+        "positioner": [136, [146, 248, 160, 120]],
+        "popup": [134, [146, 248, 160, 120]],
+        "page": [90, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "outside-press"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 82,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 90]]
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 82,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 90],
+              ["topScrollBeginDrag", 90],
+              ["topTouchCancel", 82]
+            ]
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 146,
+            "backdropTag": 152,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 90]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 146,
+            "backdropTag": 152,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 84,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": false,
+            "nativeEvents": [["topScroll", 90]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 84,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": false,
+            "nativeEvents": [
+              ["topScroll", 90],
+              ["topScrollBeginDrag", 90],
+              ["topTouchCancel", 84]
+            ]
+          }
+        }
+      }
+    },
+    "touch-detached": {
+      "modal": true,
+      "detached": true,
+      "scrollEnabled": true,
+      "opening": {
+        "pointerType": "touch",
+        "source": 4098,
+        "tool": 1,
+        "downAndUpTime": [5635, 5635]
+      },
+      "views": {
+        "trigger": [158, [78, 200, 136, 48]],
+        "sibling": [160, [288, 440, 80, 42]],
+        "positioner": [212, [146, 248, 160, 120]],
+        "popup": [210, [146, 248, 160, 120]],
+        "page": [166, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "outside-press"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 158,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 166]]
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 158,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 166],
+              ["topScrollBeginDrag", 166],
+              ["topTouchCancel", 158]
+            ]
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 222,
+            "backdropTag": 228,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 166]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 222,
+            "backdropTag": 228,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 160,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": false,
+            "nativeEvents": [["topScroll", 166]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 160,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": false,
+            "nativeEvents": [
+              ["topScroll", 166],
+              ["topScrollBeginDrag", 166],
+              ["topTouchCancel", 160]
+            ]
+          }
+        }
+      }
+    },
+    "mouse-detached": {
+      "modal": true,
+      "detached": true,
+      "scrollEnabled": true,
+      "opening": {
+        "pointerType": "mouse",
+        "source": 8194,
+        "tool": 3,
+        "downAndUpTime": [8374, 8374]
+      },
+      "views": {
+        "trigger": [234, [78, 200, 136, 48]],
+        "sibling": [236, [288, 440, 80, 42]],
+        "positioner": [288, [146, 248, 160, 120]],
+        "popup": [286, [146, 248, 160, 120]],
+        "page": [242, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "outside-press"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 234,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 242]]
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 234,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 242],
+              ["topScrollBeginDrag", 242],
+              ["topTouchCancel", 234]
+            ]
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 298,
+            "backdropTag": 304,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 242]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 298,
+            "backdropTag": 304,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 236,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": false,
+            "nativeEvents": [["topScroll", 242]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 236,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": false,
+            "nativeEvents": [
+              ["topScroll", 242],
+              ["topScrollBeginDrag", 242],
+              ["topTouchCancel", 236]
+            ]
+          }
+        }
+      }
+    },
+    "nonmodal": {
+      "modal": false,
+      "detached": false,
+      "scrollEnabled": true,
+      "opening": {
+        "pointerType": "mouse",
+        "source": 8194,
+        "tool": 3,
+        "downAndUpTime": [11114, 11114]
+      },
+      "views": {
+        "trigger": [310, [78, 200, 136, 48]],
+        "sibling": [312, [288, 440, 80, 42]],
+        "positioner": [362, [146, 248, 160, 120]],
+        "popup": [360, [146, 248, 160, 120]],
+        "page": [318, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "imperative-action"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 310,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 318]]
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 310,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 318],
+              ["topScrollBeginDrag", 318],
+              ["topTouchCancel", 310]
+            ]
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 312,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": true,
+            "nativeEvents": [["topScroll", 318]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 312,
+            "backdropTag": null,
+            "offset": [0, 100],
+            "openAfter": true,
+            "nativeEvents": [
+              ["topScroll", 318],
+              ["topScrollBeginDrag", 318],
+              ["topTouchCancel", 312]
+            ]
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 312,
+            "backdropTag": null,
+            "offset": [0, 64],
+            "openAfter": false,
+            "nativeEvents": [["topScroll", 318]]
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 312,
+            "backdropTag": null,
+            "offset": [0, 80],
+            "openAfter": false,
+            "nativeEvents": [
+              ["topScroll", 318],
+              ["topScrollBeginDrag", 318],
+              ["topTouchCancel", 312]
+            ]
+          }
+        }
+      }
+    },
+    "disabled-control": {
+      "modal": false,
+      "detached": false,
+      "scrollEnabled": false,
+      "opening": {
+        "pointerType": "mouse",
+        "source": 8194,
+        "tool": 3,
+        "downAndUpTime": [13856, 13856]
+      },
+      "views": {
+        "trigger": [374, [78, 200, 136, 48]],
+        "sibling": [376, [288, 440, 80, 42]],
+        "positioner": [426, [146, 248, 160, 120]],
+        "popup": [424, [146, 248, 160, 120]],
+        "page": [382, [0, 0, 380, 600]]
+      },
+      "contentHeight": 1440,
+      "callbacks": [
+        {
+          "open": true,
+          "reason": "trigger-press"
+        },
+        {
+          "open": false,
+          "reason": "imperative-action"
+        }
+      ],
+      "gestures": {
+        "triggerCutout": {
+          "wheel": {
+            "point": [146, 224],
+            "hitTag": 374,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": true,
+            "nativeEvents": []
+          },
+          "pan": {
+            "point": [146, 224],
+            "hitTag": 374,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": true,
+            "nativeEvents": []
+          }
+        },
+        "outsidePopup": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 376,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": true,
+            "nativeEvents": []
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 376,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": true,
+            "nativeEvents": []
+          }
+        },
+        "afterDismissal": {
+          "wheel": {
+            "point": [328, 461],
+            "hitTag": 376,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          },
+          "pan": {
+            "point": [328, 461],
+            "hitTag": 376,
+            "backdropTag": null,
+            "offset": [0, 0],
+            "openAfter": false,
+            "nativeEvents": []
+          }
+        }
+      }
+    }
+  }
+}
