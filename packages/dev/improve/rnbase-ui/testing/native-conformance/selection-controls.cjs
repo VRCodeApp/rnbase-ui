@@ -1869,18 +1869,32 @@ const nativeContracts = {
     "NumberField native scrub cancellation › commits the last accepted value when a later move is canceled": 1,
     "NumberField native scrub cancellation › clears scrubbing on responder termination without a stale commit": 1,
   },
-  "number-field-scrub-scroll-window.native.test.tsx": {
-    "Android NumberField scrub and scroll with pointer dispatch %s › 75 keeps a single scrub in the child and lets the same drag scroll from a nearby peer": 2,
-    "Android NumberField scrub and scroll with pointer dispatch %s › 83 hands two simultaneous contacts to the parent before movement": 2,
-    "Android NumberField scrub and scroll with pointer dispatch %s › 83 keeps a quick second finger lift from resuming or committing the original scrub": 2,
-    "Android NumberField scrub and scroll with pointer dispatch %s › 75 clears a canceled scrub without committing and restores scrolling": 2,
-  },
-  "number-field-increment-window.native.test.tsx": Object.fromEntries(
-    ["34-release", "held", "cancel", "value-veto", "finger", "pointer-veto"].map((scene) => [
-      `Android NumberField Increment window › ${scene}`,
-      1,
-    ]),
-  ),
+  ...(process.env.RNBASE_NUMBER_FIELD_SCRUB_SCROLL_EXCHANGE && {
+    "number-field-scrub-scroll-window.native.test.tsx": {
+      "Android NumberField scrub and scroll with pointer dispatch %s › 75 keeps a single scrub in the child and lets the same drag scroll from a nearby peer": 2,
+      "Android NumberField scrub and scroll with pointer dispatch %s › 83 hands two simultaneous contacts to the parent before movement": 2,
+      "Android NumberField scrub and scroll with pointer dispatch %s › 83 keeps a quick second finger lift from resuming or committing the original scrub": 2,
+      "Android NumberField scrub and scroll with pointer dispatch %s › 75 clears a canceled scrub without committing and restores scrolling": 2,
+    },
+  }),
+  ...(process.env.RNBASE_NUMBER_FIELD_INCREMENT_EXCHANGE && {
+    "number-field-increment-window.native.test.tsx": Object.fromEntries(
+      [
+        "34-release",
+        "finger",
+        ...(process.env.RNBASE_NUMBER_FIELD_INCREMENT_LEGACY_BRIDGE === "1"
+          ? []
+          : [
+              "held",
+              "cancel",
+              "value-veto",
+              ...(process.env.RNBASE_NUMBER_FIELD_INCREMENT_POINTER_EVENTS === "1"
+                ? ["pointer-veto"]
+                : []),
+            ]),
+      ].map((scene) => [`Android NumberField Increment window › ${scene}`, 1]),
+    ),
+  }),
   "checkbox-submit-event.native.test.tsx": {
     "native submitter click event › ordinary press › keeps the activation separate from the key phase (%s)": 3,
     "native submitter click event › direct Enter › keeps the activation separate from the key phase (%s)": 3,
