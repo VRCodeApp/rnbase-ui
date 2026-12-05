@@ -48,6 +48,7 @@ test {
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
     if (providers.gradleProperty('comboboxDialogExchange').isPresent()) {
         systemProperty 'rnbase.comboboxDialogExchange', file(providers.gradleProperty('comboboxDialogExchange').get()).absolutePath
+        systemProperty 'rnbase.comboboxDialogGenericKeys', providers.gradleProperty('comboboxDialogGenericKeys').getOrElse('false')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('toastFocusExchange').isPresent()) {

@@ -16,15 +16,13 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
-import com.facebook.react.ReactRootView;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
-import com.facebook.react.uimanager.JSPointerDispatcher;
-import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
@@ -46,13 +44,19 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
     PopupFinalFocusTest.MouseCursor.class,
 })
 public class ComboboxDialogPatternTest {
-  @Test public void exchangesPackedDialogPatternWithDefaultFlags() throws Exception {
+  @Test public void exchangesPackedDialogPattern() throws Exception {
     String path = System.getProperty("rnbase.comboboxDialogExchange");
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    assertFalse(ReactNativeFeatureFlags.enableKeyEvents());
+    boolean genericKeys = Boolean.getBoolean("rnbase.comboboxDialogGenericKeys");
+    if (genericKeys) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableKeyEvents() { return true; }
+      });
+    }
+    assertEquals(genericKeys, ReactNativeFeatureFlags.enableKeyEvents());
     assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
     assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     Path directory = Path.of(path);
@@ -61,10 +65,10 @@ public class ComboboxDialogPatternTest {
     }
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
     JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 150).getJSONArray("ids");
-    for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i));
+    for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), genericKeys);
   }
 
-  private static void replay(Path directory, String id) throws Exception {
+  private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
       var react = new BridgeReactContext(activity) {
@@ -72,21 +76,7 @@ public class ComboboxDialogPatternTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Combobox Dialog", 1);
-      var dispatcher = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
-      var root = new ReactRootView(context) {
-        private final JSPointerDispatcher pointers = new JSPointerDispatcher(this);
-        private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
-
-        @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
-          pointers.handleMotionEvent(event, dispatcher, capture);
-        }
-
-        @Override protected void dispatchJSTouchEvent(MotionEvent event) {
-          touches.handleTouchEvent(event, dispatcher);
-        }
-      };
-      root.setIsFabric(true);
-      root.setRootViewTag(1);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -127,7 +117,8 @@ public class ComboboxDialogPatternTest {
             if (action.equals("down")) {
               long time = SystemClock.uptimeMillis();
               pressed = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(request.getString("key")),
-                  0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+                  0, "B".equals(request.getString("key")) ? KeyEvent.META_SHIFT_ON : 0,
+                  KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
             }
             assertNotNull(packet, pressed);
             KeyEvent event = action.equals("down") ? pressed : KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP);
@@ -157,7 +148,7 @@ public class ComboboxDialogPatternTest {
         }
         if (root.findViewById(request.optInt("editor", View.NO_ID)) instanceof ReactEditText editor) {
           assertSame(packet, ReactEditText.class, editor.getClass());
-          result.put("text", editor.getText().toString());
+          result.put("text", editor.getText().toString()).put("editorShown", editor.isShown());
         }
         if (request.has("activeId")) {
           View option = ReactFindViewUtil.findView(root, request.getString("activeId"));
@@ -176,9 +167,11 @@ public class ComboboxDialogPatternTest {
   private static int keyCode(String key) {
     return switch (key) {
       case "a" -> KeyEvent.KEYCODE_A;
+      case "B" -> KeyEvent.KEYCODE_B;
       case "p" -> KeyEvent.KEYCODE_P;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
+      case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       default -> throw new IllegalArgumentException(key);
     };
   }

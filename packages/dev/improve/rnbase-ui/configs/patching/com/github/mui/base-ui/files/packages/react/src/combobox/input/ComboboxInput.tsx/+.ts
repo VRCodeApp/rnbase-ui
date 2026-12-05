@@ -27,6 +27,7 @@ import { useNativeLabelAction } from '../../internals/labelable-provider/NativeL
 import { NativeFormContext, useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
+import { dispatchNativeHardwareEscape, NativeOverlayContext } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
@@ -64,6 +65,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       `
   const registeredInsidePopup = React.useRef(false);
   const portalDestination = React.useContext(NativePortalDestinationContext);
+  const enclosingOverlay = React.useContext(NativeOverlayContext).store;
   const enclosingForm = React.useContext(NativeFormContext);
   React.useLayoutEffect(() => {
     if (!inputOwnsFormValue || form !== undefined || !enclosingForm) return undefined;
@@ -243,7 +245,13 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       if (inputValue === '') hardwareKeys.push('EmptyEditor+Space');
     }
   }
-  const hardwareKeyDown = (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown;
+  function hardwareKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown?.(event);
+    // The linked editor receives the Android key outside the popup's bubbling path.
+    if (inline && enclosingOverlay && event.key === 'Escape' && !isNativeEventPrevented(event) && !event.isPropagationStopped()) {
+      dispatchNativeHardwareEscape(enclosingOverlay, event);
+    }
+  }
   const hostProps = element?.props as TextInputProps | undefined;
   const receivesAutofill = enableNativeAutofill && !disabled && !readOnly &&
     (open || inline || !hasPositionerParent) && hostProps?.editable !== false && !hostProps?.readOnly;

@@ -17,6 +17,7 @@ const { Combobox } =
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const fruits = ["Apple", "Apricot", "Banana", "Grape", "Orange"];
+const unboundFruits = ["Apple", "Banana", "Cherry"];
 const exchange = process.env.RNBASE_COMBOBOX_DIALOG_EXCHANGE!;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
@@ -35,13 +36,37 @@ type Frame = {
   before: number;
   focusClass?: string;
   text?: string;
+  editorShown?: boolean;
   activeIdTag?: number;
   events: NativeRecord[];
   key?: [code: number, action: number, target: number];
 };
-type Key = "a" | "p" | "ArrowDown" | "Enter";
-const keyCodes = { a: 29, p: 44, ArrowDown: 20, Enter: 66 } as const;
+const keyCodes = { a: 29, B: 30, p: 44, ArrowDown: 20, Enter: 66, Escape: 111 } as const;
+type Key = keyof typeof keyCodes;
+const retainedCases = [false, true].flatMap((multiple) =>
+  ["", "Ba"].map((query) => ({
+    id: `11460-${multiple ? "multiple" : "single"}-${query || "empty"}`,
+    closed: true,
+    multiple,
+    query,
+    title: `clears the highlight when a keepMounted dialog closes (multiple=${multiple}, query="${query}")`,
+  })),
+);
 const scenarios = [
+  ...retainedCases,
+  ...(["preventDefault", "stopPropagation"] as const).map((veto) => ({
+    id: `veto-retained-${veto}`,
+    closed: true,
+    multiple: false,
+    query: "",
+    veto,
+    title: `a retained inline editor can cancel its first Escape with ${veto}`,
+  })),
+  {
+    id: "11548",
+    closed: true,
+    title: "clears the highlight when an inline list in an unbound dialog unmounts",
+  },
   {
     id: "11744",
     multiple: true,
@@ -67,14 +92,28 @@ const filter = new RegExp(process.env.RNBASE_COMBOBOX_DIALOG_FILTER ?? ".");
 const selected = scenarios.filter(({ id }) => filter.test(id));
 
 function Fixture({ scenario, report }: { scenario: Scenario; report: (notice: Callback) => void }) {
-  const multiple = "multiple" in scenario;
+  const multiple = "multiple" in scenario && scenario.multiple;
+  const unbound = scenario.id === "11548";
+  const retained = "query" in scenario;
   const [open, setOpen] = React.useState(!("closed" in scenario));
+  const vetoed = React.useRef(false);
   const editor = (
     <Combobox.Input
       testID="editor"
       accessibilityLabel="Fruit"
       placeholder="e.g. Apple"
       showSoftInputOnFocus={false}
+      onKeyDown={
+        "veto" in scenario
+          ? (event) => {
+              if (!vetoed.current && event.nativeEvent.key === "Escape") {
+                vetoed.current = true;
+                event[scenario.veto]();
+                report({ name: "veto", value: event.nativeEvent.key });
+              }
+            }
+          : undefined
+      }
       onFocus={(event) => report({ name: "focus", target: event.nativeEvent.target })}
       onBlur={(event) => report({ name: "blur", target: event.nativeEvent.target })}
     />
@@ -99,27 +138,28 @@ function Fixture({ scenario, report }: { scenario: Scenario; report: (notice: Ca
       <PortalHost>
         <Combobox.Root
           inline
-          items={fruits}
+          items={retained ? ["Apple", "Banana"] : unbound ? unboundFruits : fruits}
           multiple={multiple}
-          {...(!multiple && {
+          {...((retained || (!multiple && !unbound)) && {
             open,
             onOpenChange(next: boolean, details: { reason: string }) {
               report({ name: "combobox-open", value: next, reason: details.reason });
               setOpen(next);
             },
           })}
-          onValueChange={(value, details) =>
-            report({ name: "value", value, reason: details.reason })
-          }
+          onValueChange={(value, details) => {
+            report({ name: "value", value, reason: details.reason });
+            if (retained) setOpen(false);
+          }}
           onItemHighlighted={(value, details) =>
             report({ name: "highlight", value, reason: details.reason })
           }
         >
           <Dialog.Root
-            open={open}
+            open={unbound ? undefined : open}
             onOpenChange={(next, details) => {
               report({ name: "dialog-open", value: next, reason: details.reason });
-              setOpen(next);
+              if (!unbound) setOpen(next);
             }}
           >
             <Dialog.Trigger testID="trigger">
@@ -133,9 +173,9 @@ function Fixture({ scenario, report }: { scenario: Scenario; report: (notice: Ca
                 </Combobox.Value>
               )}
             </Dialog.Trigger>
-            <Dialog.Portal>
+            <Dialog.Portal keepMounted={retained}>
               <Dialog.Popup testID="dialog" aria-label="Fruit chooser">
-                {multiple ? (
+                {multiple && !retained ? (
                   <Combobox.Chips>
                     {editor}
                     {list}
@@ -144,9 +184,11 @@ function Fixture({ scenario, report }: { scenario: Scenario; report: (notice: Ca
                   <>
                     {editor}
                     {list}
-                    <Dialog.Close testID="done">
-                      <Text>Done</Text>
-                    </Dialog.Close>
+                    {!unbound && (
+                      <Dialog.Close testID="done">
+                        <Text>Done</Text>
+                      </Dialog.Close>
+                    )}
                   </>
                 )}
               </Dialog.Popup>
@@ -190,6 +232,7 @@ function activeId() {
 
 it.each(selected)("$id $title", async (scenario) => {
   const { id } = scenario;
+  const options = id === "11548" ? unboundFruits : fruits;
   const callbacks: Callback[] = [];
   const evidence: unknown[] = [];
   let step = 0;
@@ -232,7 +275,7 @@ it.each(selected)("$id $title", async (scenario) => {
       commands,
       frame,
       activeId: activeId(),
-      highlighted: fruits.filter((name) => find(name)?.props?.borderBottomWidth === 2),
+      highlighted: options.filter((name) => find(name)?.props?.borderBottomWidth === 2),
       callbacks: callbacks.slice(),
     });
     return frame;
@@ -254,6 +297,14 @@ it.each(selected)("$id $title", async (scenario) => {
     expect(frame.focusClass).toBe("ReactEditText");
     return frame;
   }
+  async function sendClosingKey(key: "Enter" | "Escape") {
+    const editor = tag("editor");
+    const down = await packet("down", { key });
+    const up = await packet("up");
+    expect(down.key).toEqual([keyCodes[key], 0, editor]);
+    expect(up.key?.slice(0, 2)).toEqual([keyCodes[key], 1]);
+    return packet("settle");
+  }
   async function click(name: string) {
     const target = tag(name);
     await packet("mouse-down", { target });
@@ -272,7 +323,7 @@ it.each(selected)("$id $title", async (scenario) => {
   function expectHighlight(frame: Frame, value: string | null, marker = true) {
     if (value === null) {
       expect(activeId()).toBeUndefined();
-      expect(fruits.every((fruit) => find(fruit)?.props?.borderBottomWidth !== 2)).toBe(true);
+      expect(options.every((fruit) => find(fruit)?.props?.borderBottomWidth !== 2)).toBe(true);
       return;
     }
     const item = find(value)!;
@@ -302,7 +353,73 @@ it.each(selected)("$id $title", async (scenario) => {
       await click("trigger");
       expect(find("dialog")).toBeDefined();
     }
-    if (id === "11873" || id === "no-highlight" || id === "done-close") {
+    if ("veto" in scenario) {
+      const editor = tag("editor");
+      expect((await packet("settle")).focus).toBe(editor);
+      expectHighlight(await press("ArrowDown"), "Apple");
+      const vetoed = await sendClosingKey("Escape");
+      expect(vetoed.focus).toBe(editor);
+      expect(vetoed.editorShown).toBe(true);
+      expectHighlight(vetoed, "Apple");
+      expect(callbacks.filter(({ name }) => name === "veto")).toEqual([
+        { name: "veto", value: "Escape" },
+      ]);
+      expect(openChanges().filter(({ value }) => value === false)).toEqual([]);
+      expect((await sendClosingKey("Escape")).editorShown).toBe(false);
+      expect(openChanges().filter(({ value }) => value === false)).toEqual([
+        { name: "dialog-open", value: false, reason: "escape-key" },
+      ]);
+      expect(selection()).toEqual([]);
+    } else if ("query" in scenario) {
+      const editor = tag("editor");
+      const opened = await packet("settle");
+      expect(opened.focus).toBe(editor);
+      if (scenario.query) {
+        await press("B");
+        expect((await press("a")).text).toBe(scenario.query);
+      } else {
+        expectHighlight(await press("ArrowDown"), "Apple");
+      }
+      expectHighlight(await press("ArrowDown"), "Banana");
+      callbacks.length = 0;
+      expect((await sendClosingKey("Enter")).editorShown).toBe(false);
+      expect(selection().map(({ value }) => value)).toEqual([
+        scenario.multiple ? ["Banana"] : "Banana",
+      ]);
+      expect(
+        callbacks.filter(({ name }) => name === "highlight").map(({ value }) => value),
+      ).toEqual([undefined]);
+      for (const close of ["Escape", "Done", "Done"]) {
+        await click("trigger");
+        const reopened = await packet("settle");
+        expect(tag("editor")).toBe(editor);
+        expect(reopened.focus).toBe(editor);
+        expectHighlight(reopened, null);
+        callbacks.length = 0;
+        await press("Enter");
+        expect(selection()).toEqual([]);
+        await press("ArrowDown");
+        const closed = close === "Escape" ? await sendClosingKey("Escape") : await click("done");
+        expect(closed.editorShown).toBe(false);
+      }
+    } else if (id === "11548") {
+      const first = tag("editor");
+      const opened = await packet("settle");
+      expect(opened.focus).toBe(first);
+      expectHighlight(await press("ArrowDown"), "Apple");
+      expectHighlight(await press("ArrowDown"), "Banana");
+      await sendClosingKey("Escape");
+      expect(find("dialog")).toBeUndefined();
+      expect(find("editor")).toBeUndefined();
+      await click("trigger");
+      const second = tag("editor");
+      expect(second).not.toBe(first);
+      const reopened = await packet("settle");
+      expect(reopened.focus).toBe(second);
+      expectHighlight(reopened, null);
+      expectHighlight(await press("ArrowDown"), "Apple");
+      expect(selection()).toEqual([]);
+    } else if (id === "11873" || id === "no-highlight" || id === "done-close") {
       const editor = tag("editor");
       await stockFocus("editor");
       if (id !== "no-highlight") {
@@ -344,7 +461,7 @@ it.each(selected)("$id $title", async (scenario) => {
       await filterAp();
       const previousEditor = tag("editor");
       const afterSelection = await click("Apple");
-      const multiple = "multiple" in scenario;
+      const multiple = "multiple" in scenario && scenario.multiple;
       expect(selection()).toEqual([
         { name: "value", value: multiple ? ["Apple"] : "Apple", reason: "item-press" },
       ]);

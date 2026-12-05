@@ -1798,14 +1798,10 @@ const menuNativeParts = {
   ],
 };
 
-const comboboxDialogRetentionCases = {
-  "combobox/root/ComboboxRoot.test.tsx": {
-    [retainedComboboxDialogTitle]:
-      "The renderer verifies the default mouse focus command on the mounted editor and the exact selection and dismiss events across all rows. The native Modal recreates its editor host between opens. The separate iOS replay verifies the touch focus policy and physical first-responder positive controls.",
-    "<Combobox.Root /> › dialog pattern › clears the highlight when an inline list in an unbound dialog unmounts":
-      "The renderer delivers the mouse activation and keys and verifies the native default editor focus command. Physical non-touch delivery remains unverified.",
-  },
-};
+const comboboxDialogRetentionTitles = [
+  retainedComboboxDialogTitle,
+  "<Combobox.Root /> › dialog pattern › clears the highlight when an inline list in an unbound dialog unmounts",
+];
 
 const comboboxEditorMountCases = {
   "combobox/input/ComboboxInput.test.tsx": {
@@ -2407,9 +2403,7 @@ const dedicatedCases = {
     "combobox-editor-mounts.native.test.tsx": Object.keys(
       comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
-    "combobox-dialog-retention.native.test.tsx": Object.keys(
-      comboboxDialogRetentionCases["combobox/root/ComboboxRoot.test.tsx"],
-    ),
+    "combobox-dialog-retention.native.test.tsx": comboboxDialogRetentionTitles,
     "combobox-root-retained-state.native.test.tsx": Object.keys(
       comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -3256,11 +3250,12 @@ behaviorResiduals.push(
     Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
   ),
 );
-behaviorResiduals.push(
-  ...Object.entries(comboboxDialogRetentionCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
-  ),
-);
+behaviorResiduals.push({
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  title: retainedComboboxDialogTitle,
+  remaining:
+    "A hosted Android Dialog preserves the same stock editor across selection, Escape and two Done closures in all four original variants. The standalone React Native Modal recreates the editor host between opens. Native window transport for that presentation and the browser exit animation remain unverified.",
+});
 behaviorResiduals.push(
   ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>
     Object.entries(cases).flatMap(([title, remaining]) =>
