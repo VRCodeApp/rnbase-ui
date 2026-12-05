@@ -1455,7 +1455,7 @@ const comboboxEditorBoundaryCases = {
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › prop: readOnly › should not submit the form with Enter on a highlighted item when readOnly":
-      "The renderer delivers Enter and submitEditing to the native editor and observes the Form callback. Physical Enter delivery remains unverified.",
+      "The renderer checks Form submission. The packed API 35 window verifies that Enter reaches the scope attached to the focused editor without submitting and that a subsequent mouse press submits through the Form button. The HTML implicit submit algorithm, installed Fabric transport, and iOS remain open.",
     "<Combobox.Root /> › selection behavior › multiple › should handle readOnly state with chips":
       "The renderer verifies the native non-editable input and inert removal control. The DOM chip aria-readonly attribute has no stock Native View equivalent.",
     ...Object.fromEntries(
@@ -2646,6 +2646,26 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_READ_ONLY_EXCHANGE && {
+    "combobox-read-only-window.native.test.tsx": Object.fromEntries(
+      (process.env.RNBASE_COMBOBOX_READ_ONLY_LEGACY === "1"
+        ? [
+            ["enabled", "edits and commits a keyboard selection in the stock enabled editor"],
+            ["legacy", "preserves the stock non-editable editor without the read-only capability"],
+          ]
+        : [
+            ["5547", "should browse the items with the arrow keys when readOnly"],
+            ["5692", "should report arrow-key highlights as keyboard-driven when readOnly"],
+            ["5725", "should not commit a value with Enter on a highlighted item when readOnly"],
+            ["5653", "blocks Form submit from a highlighted read-only editor"],
+            ["enabled", "edits and commits a keyboard selection in the stock enabled editor"],
+            ["unlock", "restores stock editing on the same focused host after removing readOnly"],
+          ]
+      )
+        .filter(([id]) => new RegExp(process.env.RNBASE_COMBOBOX_READ_ONLY_FILTER ?? ".").test(id))
+        .map(([, title]) => [title, 1]),
+    ),
+  }),
   "autocomplete-form-ownership.native.test.tsx": {
     "<Autocomplete.Root /> › Form › submits the highlighted item when the List directly receives Enter": 1,
   },

@@ -59,6 +59,9 @@ module.exports = {
     ...(process.env.RNBASE_COMBOBOX_GRID_EXCHANGE
       ? []
       : ["/combobox-grid-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_COMBOBOX_READ_ONLY_EXCHANGE
+      ? []
+      : ["/combobox-read-only-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE
       ? []
       : ["/toolbar-focus-window\\.native\\.test\\.tsx$"]),

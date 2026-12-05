@@ -29,7 +29,7 @@ import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.nat
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { dispatchNativeHardwareEscape, NativeOverlayContext, NativePopupEditorEscapeScope } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, hasNativeReadOnlyInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeTextInputAutofill } from '../../internals/NativeTextInputAutofill.native';
 import { nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, setNativeComboboxInputFocused, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';
 import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './nativeComboboxInputProps.native';`,
@@ -243,16 +243,22 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       renderedInput,
       `
   const multiline = Boolean((element?.props as { multiline?: boolean } | undefined)?.multiline);
+  const textInput = Platform.OS === 'android'
+    ? getNativeHardwareTextInput(inputValue, readOnly, disabled, componentProps)
+    : undefined;
+  const readOnlyEditor = hasNativeReadOnlyInput && textInput?.readOnly && !textInput.disabled;
   const hardwareKeys: NativeHardwareKey[] = [];
-  if (!disabled && !readOnly) {
+  if (!disabled && (!readOnly || readOnlyEditor)) {
     if (!multiline) hardwareKeys.push('ArrowUp', 'ArrowDown');
     if (grid && open && activeIndex != null) {
       hardwareKeys.push('ArrowLeft', 'ArrowRight');
     }
-    if (open) {
+    if (open && !readOnly) {
       hardwareKeys.push('Escape');
       if (inputValue === '') hardwareKeys.push('EmptyEditor+Space');
     }
+    // Native TextInput otherwise submits or moves focus before JS can veto the key.
+    if (readOnlyEditor && open && activeIndex != null) hardwareKeys.push('Enter');
   }
   function hardwareKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
     (element?.props as React.ComponentPropsWithoutRef<'input'> | undefined)?.onKeyDown?.(event);
@@ -278,6 +284,7 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
         targetRef={store.context.inputRef}
         keys={hardwareKeys}
         onKeyDown={hardwareKeyDown}
+        textInput={textInput}
         comboboxActiveOption={(open || inline) && !disabled ? activeItemLabel : undefined}
       >
         {hasPositionerParent ? renderedInput : (

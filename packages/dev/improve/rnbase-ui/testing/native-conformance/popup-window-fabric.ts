@@ -45,6 +45,12 @@ jest.mock("react-native", () => {
       textInputMode: "String",
       readOnlyText: "String",
     }),
+    ...(process.env.RNBASE_COMBOBOX_READ_ONLY_EXCHANGE &&
+      process.env.RNBASE_COMBOBOX_READ_ONLY_LEGACY !== "1" && {
+        textInputMode: "String",
+        readOnlyText: "String",
+        comboboxActiveOption: "String",
+      }),
     ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",

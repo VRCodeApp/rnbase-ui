@@ -263,7 +263,7 @@ comboboxEditorResiduals.push(
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title: `<Combobox.Root /> › prop: readOnly › ${title}`,
     remaining:
-      "The renderer delivers press and keyboard events directly to the read-only TextInput handlers. Platform delivery to a non-editable editor still needs device verification.",
+      "A packed API 35 window exercises mouse opening, focus on the non-editable stock editor, and hardware keys in both React Native key profiles with the read-only capability. Installed Fabric transport, iOS, and an Android bridge without that capability remain open. See android-focus-scope/combobox-read-only-window.md.",
   })),
   {
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",

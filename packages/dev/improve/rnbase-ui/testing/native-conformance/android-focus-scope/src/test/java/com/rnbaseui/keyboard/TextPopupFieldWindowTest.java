@@ -158,7 +158,7 @@ public class TextPopupFieldWindowTest {
         int beforeInput = tag(decor.findFocus());
         View target = root.findViewById(request.optInt("target", View.NO_ID));
         int hit = View.NO_ID;
-        KeyEvent typeaheadKey = null;
+        KeyEvent inputKey = null;
         switch (action) {
           case "focus" -> {
             assertNotNull(packet + " focus target", target);
@@ -201,15 +201,18 @@ public class TextPopupFieldWindowTest {
             pressed = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, keyCode(request.getString("key")),
                 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
             dispatch(window, pressed);
+            if (request.optBoolean("traceInputKey")) inputKey = pressed;
           }
           case "key-up" -> {
             assertNotNull(packet + " preceding key press", pressed);
-            dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
+            var release = KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP);
+            dispatch(window, release);
+            if (request.optBoolean("traceInputKey")) inputKey = release;
             pressed = null;
           }
           case "typeahead-key-down", "typeahead-key-up" -> {
-            typeaheadKey = typeaheadKeys.event(request.getString("key"), action.endsWith("down"));
-            dispatch(window, typeaheadKey);
+            inputKey = typeaheadKeys.event(request.getString("key"), action.endsWith("down"));
+            dispatch(window, inputKey);
           }
           case "text", "replace-text", "select-text" -> {
             assertTrue(packet + " focused editor", decor.findFocus() instanceof ReactEditText);
@@ -268,17 +271,19 @@ public class TextPopupFieldWindowTest {
         var result = ToolbarFocusTest.result(decor)
             .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
-        if ((request.optBoolean("traceChipFocus") || request.optBoolean("traceTypeahead"))
+        if ((request.optBoolean("traceChipFocus") || request.optBoolean("traceTypeahead")
+            || request.optBoolean("traceInputKey"))
             && decor.findFocus() != null) {
           View focused = decor.findFocus();
           assertSame(packet + " focused object is the projected host", projection.mounted.get(focused.getId()), focused);
           result.put("focusIdentity", System.identityHashCode(focused));
         }
-        if (typeaheadKey != null) {
-          result.put("inputKey", new JSONObject().put("keyCode", typeaheadKey.getKeyCode())
-              .put("action", typeaheadKey.getAction()).put("metaState", typeaheadKey.getMetaState())
-              .put("capsLock", typeaheadKey.isCapsLockOn()).put("shift", typeaheadKey.isShiftPressed())
-              .put("ctrl", typeaheadKey.isCtrlPressed()).put("unicode", typeaheadKey.getUnicodeChar()));
+        if (inputKey != null) {
+          result.put("inputKey", new JSONObject().put("keyCode", inputKey.getKeyCode())
+              .put("action", inputKey.getAction()).put("metaState", inputKey.getMetaState())
+              .put("source", inputKey.getSource())
+              .put("capsLock", inputKey.isCapsLockOn()).put("shift", inputKey.isShiftPressed())
+              .put("ctrl", inputKey.isCtrlPressed()).put("unicode", inputKey.getUnicodeChar()));
         }
         View editor = root.findViewById(request.optInt("input", View.NO_ID));
         if (editor instanceof ReactEditText input) {
