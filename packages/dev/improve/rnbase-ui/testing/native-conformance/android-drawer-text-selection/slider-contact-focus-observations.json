@@ -1,0 +1,849 @@
+{
+  "base": "2a9db96acce5429426de899db636892c7a720bc1",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamBlob": "1053d51b0ebdec737b87e7a50e0bc1cb0ed374ae",
+  "androidApi": 35,
+  "reactNative": "0.88.1",
+  "originals": [
+    {
+      "title": "<Slider.Root /> › events › should focus the slider when touching",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 1765,
+      "coverage": "window-focus",
+      "status": "passed",
+      "upstreamDeclaration": "it.skipIf(isJSDOM || isWebKit)('should focus the slider when touching', async () => {",
+      "ordinaryBinding": "slider-remaining.native.test.tsx",
+      "remaining": "A stock Android finger down at the start of the track focuses the only adjustable View and updates 30 to 0. The outside contact does neither. The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay."
+    },
+    {
+      "title": "<Slider.Root /> › events › should focus the slider when dragging",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 1780,
+      "coverage": "window-focus",
+      "status": "passed",
+      "upstreamDeclaration": "it('should focus the slider when dragging', async () => {",
+      "ordinaryBinding": "slider-remaining.native.test.tsx",
+      "remaining": "Primary mouse down at x=1 hits the laid-out adjustable View and focuses it at value 30 with step 10. The ensuing drag and release retain that View's focus. The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay."
+    },
+    {
+      "title": "<Slider.Root /> › prop: onValueChange › keeps focus and the active index on the logical thumb after a swap from a thumb drag",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 2119,
+      "coverage": "window-focus",
+      "status": "passed",
+      "upstreamDeclaration": "it.skipIf(isJSDOM).each(['thumb drag', 'track press'])(",
+      "ordinaryBinding": "slider-drag.native.test.tsx",
+      "remaining": "Both starting targets focus the first Android View. A drag from 20 to 70 reaches [40, 70], transfers focus to the same second View, changes with active index 1, and commits once. The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay."
+    },
+    {
+      "title": "<Slider.Root /> › prop: onValueChange › keeps focus and the active index on the logical thumb after a swap from a track press",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 2119,
+      "coverage": "window-focus",
+      "status": "passed",
+      "upstreamDeclaration": "it.skipIf(isJSDOM).each(['thumb drag', 'track press'])(",
+      "ordinaryBinding": "slider-drag.native.test.tsx",
+      "remaining": "Both starting targets focus the first Android View. A drag from 20 to 70 reaches [40, 70], transfers focus to the same second View, changes with active index 1, and commits once. The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay."
+    },
+    {
+      "title": "<Slider.Root /> › prop: onValueChange › keeps the original pressed thumb after a canceled swap and commits the next accepted move",
+      "file": "src/slider/root/SliderRoot.test.tsx",
+      "line": 2181,
+      "coverage": "window-focus",
+      "status": "passed",
+      "upstreamDeclaration": "it.skipIf(isJSDOM)(",
+      "ordinaryBinding": "slider-behavior.native.test.tsx",
+      "remaining": "A mounted first thumb starts focused. The vetoed [40, 70] proposal reports index 1 while focus and the value stay on the original path. The next accepted move and release keep the first View focused and commit [30, 40] with the drag reason. The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay."
+    }
+  ],
+  "archives": {
+    "base": {
+      "react": {
+        "sha256": "6aba887059978e2da406458813960877acba08f8d6f2fdbeb61fe94809ea7586",
+        "members": 7603
+      },
+      "utils": {
+        "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "members": 478
+      }
+    },
+    "candidate": {
+      "react": {
+        "sha256": "c003c35586c08301433fb2a4bc34e3250b13eabef69f82b48f40b0424efce1a0",
+        "members": 7603
+      },
+      "utils": {
+        "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "members": 478
+      }
+    }
+  },
+  "parentResults": {
+    "stock": {
+      "1765": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [2],
+        "nativeIdentities": [1434669353],
+        "requested": [],
+        "touchMode": true,
+        "value": [0],
+        "change": {
+          "value": 0,
+          "reason": "track-press",
+          "activeThumbIndex": 0,
+          "isCanceled": false
+        },
+        "commit": null
+      },
+      "1780": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [14],
+        "nativeIdentities": [1207681229],
+        "requested": [],
+        "touchMode": true,
+        "value": [30],
+        "change": null,
+        "commit": null
+      },
+      "2119-thumb-drag": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [26, 28],
+        "nativeIdentities": [2116937882, 1193140880],
+        "requested": [],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      },
+      "2119-track-press": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [42, 44],
+        "nativeIdentities": [54349037, 145071325],
+        "requested": [],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      },
+      "2181": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [58, 60],
+        "nativeIdentities": [827495040, 886721797],
+        "requested": [],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      }
+    },
+    "imperativeViewFocus": {
+      "1765": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [2],
+        "nativeIdentities": [2035514265],
+        "requested": [
+          {
+            "tag": 2,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "touchMode": true,
+        "value": [0],
+        "change": {
+          "value": 0,
+          "reason": "track-press",
+          "activeThumbIndex": 0,
+          "isCanceled": false
+        },
+        "commit": null
+      },
+      "1780": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [14],
+        "nativeIdentities": [1609818644],
+        "requested": [
+          {
+            "tag": 14,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "touchMode": true,
+        "value": [30],
+        "change": null,
+        "commit": null
+      },
+      "2119-thumb-drag": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [26, 28],
+        "nativeIdentities": [999188541, 610253468],
+        "requested": [
+          {
+            "tag": 26,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      },
+      "2119-track-press": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [42, 44],
+        "nativeIdentities": [1496623673, 1861528551],
+        "requested": [
+          {
+            "tag": 42,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      },
+      "2181": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [58, 60],
+        "nativeIdentities": [1577814760, 976476325],
+        "requested": [
+          {
+            "tag": 58,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "touchMode": true,
+        "value": [20, 40],
+        "change": null,
+        "commit": null
+      }
+    }
+  },
+  "replays": {
+    "stockPointer": {
+      "results": {
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0
+      },
+      "cases": {
+        "1765": {
+          "focusedThumb": 0,
+          "focusTag": 2,
+          "thumbTags": [2],
+          "nativeIdentities": [859622242],
+          "requested": [],
+          "touchMode": false,
+          "value": [0],
+          "change": {
+            "value": 0,
+            "reason": "track-press",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 0,
+            "reason": "track-press"
+          }
+        },
+        "1780": {
+          "focusedThumb": 0,
+          "focusTag": 14,
+          "thumbTags": [14],
+          "nativeIdentities": [819326802],
+          "requested": [],
+          "touchMode": false,
+          "value": [50],
+          "change": {
+            "value": 50,
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 50,
+            "reason": "drag"
+          }
+        },
+        "2119-thumb-drag": {
+          "focusedThumb": 1,
+          "focusTag": 28,
+          "thumbTags": [26, 28],
+          "nativeIdentities": [236067563, 279063883],
+          "requested": [
+            {
+              "tag": 40,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2119-track-press": {
+          "focusedThumb": 1,
+          "focusTag": 44,
+          "thumbTags": [42, 44],
+          "nativeIdentities": [1446633401, 1296285906],
+          "requested": [
+            {
+              "tag": 56,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2181": {
+          "focusedThumb": 0,
+          "focusTag": 58,
+          "thumbTags": [58, 60],
+          "nativeIdentities": [1465730603, 832994374],
+          "requested": [],
+          "touchMode": false,
+          "value": [30, 40],
+          "change": {
+            "value": [30, 40],
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": [30, 40],
+            "reason": "drag"
+          }
+        }
+      },
+      "vetoedCheckpoint": {
+        "value": [20, 40],
+        "proposal": {
+          "value": [40, 70],
+          "reason": "drag",
+          "activeThumbIndex": 1,
+          "isCanceled": true
+        },
+        "focusTag": 58
+      }
+    },
+    "imperativeViewFocusPointer": {
+      "results": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 22
+      },
+      "cases": {
+        "1765": {
+          "focusedThumb": 0,
+          "focusTag": 2,
+          "thumbTags": [2],
+          "nativeIdentities": [338808243],
+          "requested": [],
+          "touchMode": false,
+          "value": [0],
+          "change": {
+            "value": 0,
+            "reason": "track-press",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 0,
+            "reason": "track-press"
+          }
+        },
+        "1780": {
+          "focusedThumb": 0,
+          "focusTag": 14,
+          "thumbTags": [14],
+          "nativeIdentities": [259484225],
+          "requested": [],
+          "touchMode": false,
+          "value": [50],
+          "change": {
+            "value": 50,
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 50,
+            "reason": "drag"
+          }
+        },
+        "2119-thumb-drag": {
+          "focusedThumb": 1,
+          "focusTag": 28,
+          "thumbTags": [26, 28],
+          "nativeIdentities": [1155361611, 649503471],
+          "requested": [
+            {
+              "tag": 40,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2119-track-press": {
+          "focusedThumb": 1,
+          "focusTag": 44,
+          "thumbTags": [42, 44],
+          "nativeIdentities": [1992538942, 1419554147],
+          "requested": [
+            {
+              "tag": 56,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2181": {
+          "focusedThumb": 0,
+          "focusTag": 58,
+          "thumbTags": [58, 60],
+          "nativeIdentities": [1839838060, 1711357198],
+          "requested": [],
+          "touchMode": false,
+          "value": [30, 40],
+          "change": {
+            "value": [30, 40],
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": [30, 40],
+            "reason": "drag"
+          }
+        }
+      },
+      "vetoedCheckpoint": {
+        "value": [20, 40],
+        "proposal": {
+          "value": [40, 70],
+          "reason": "drag",
+          "activeThumbIndex": 1,
+          "isCanceled": true
+        },
+        "focusTag": 58
+      }
+    },
+    "stockResponder": {
+      "results": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 22
+      },
+      "cases": {
+        "1765": {
+          "focusedThumb": 0,
+          "focusTag": 2,
+          "thumbTags": [2],
+          "nativeIdentities": [814422072],
+          "requested": [],
+          "touchMode": false,
+          "value": [0],
+          "change": {
+            "value": 0,
+            "reason": "track-press",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 0,
+            "reason": "track-press"
+          }
+        },
+        "1780": {
+          "focusedThumb": 0,
+          "focusTag": 14,
+          "thumbTags": [14],
+          "nativeIdentities": [48052140],
+          "requested": [],
+          "touchMode": false,
+          "value": [50],
+          "change": {
+            "value": 50,
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 50,
+            "reason": "drag"
+          }
+        },
+        "2119-thumb-drag": {
+          "focusedThumb": 1,
+          "focusTag": 28,
+          "thumbTags": [26, 28],
+          "nativeIdentities": [1326585899, 1652538642],
+          "requested": [
+            {
+              "tag": 40,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2119-track-press": {
+          "focusedThumb": 1,
+          "focusTag": 44,
+          "thumbTags": [42, 44],
+          "nativeIdentities": [474246293, 1566989909],
+          "requested": [
+            {
+              "tag": 56,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2181": {
+          "focusedThumb": 0,
+          "focusTag": 58,
+          "thumbTags": [58, 60],
+          "nativeIdentities": [2064427983, 1334553176],
+          "requested": [],
+          "touchMode": false,
+          "value": [30, 40],
+          "change": {
+            "value": [30, 40],
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": [30, 40],
+            "reason": "drag"
+          }
+        }
+      },
+      "vetoedCheckpoint": {
+        "value": [20, 40],
+        "proposal": {
+          "value": [40, 70],
+          "reason": "drag",
+          "activeThumbIndex": 1,
+          "isCanceled": true
+        },
+        "focusTag": 58
+      }
+    },
+    "imperativeViewFocusResponder": {
+      "results": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 22
+      },
+      "cases": {
+        "1765": {
+          "focusedThumb": 0,
+          "focusTag": 2,
+          "thumbTags": [2],
+          "nativeIdentities": [881856757],
+          "requested": [],
+          "touchMode": false,
+          "value": [0],
+          "change": {
+            "value": 0,
+            "reason": "track-press",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 0,
+            "reason": "track-press"
+          }
+        },
+        "1780": {
+          "focusedThumb": 0,
+          "focusTag": 14,
+          "thumbTags": [14],
+          "nativeIdentities": [1628656584],
+          "requested": [],
+          "touchMode": false,
+          "value": [50],
+          "change": {
+            "value": 50,
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": 50,
+            "reason": "drag"
+          }
+        },
+        "2119-thumb-drag": {
+          "focusedThumb": 1,
+          "focusTag": 28,
+          "thumbTags": [26, 28],
+          "nativeIdentities": [570368210, 70852817],
+          "requested": [
+            {
+              "tag": 40,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2119-track-press": {
+          "focusedThumb": 1,
+          "focusTag": 44,
+          "thumbTags": [42, 44],
+          "nativeIdentities": [117024557, 232324701],
+          "requested": [
+            {
+              "tag": 56,
+              "name": "focusSliderThumb",
+              "args": []
+            }
+          ],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2181": {
+          "focusedThumb": 0,
+          "focusTag": 58,
+          "thumbTags": [58, 60],
+          "nativeIdentities": [1728277581, 1588572733],
+          "requested": [],
+          "touchMode": false,
+          "value": [30, 40],
+          "change": {
+            "value": [30, 40],
+            "reason": "drag",
+            "activeThumbIndex": 0,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": [30, 40],
+            "reason": "drag"
+          }
+        }
+      },
+      "vetoedCheckpoint": {
+        "value": [20, 40],
+        "proposal": {
+          "value": [40, 70],
+          "reason": "drag",
+          "activeThumbIndex": 1,
+          "isCanceled": true
+        },
+        "focusTag": 58
+      }
+    }
+  },
+  "isolatedFaults": {
+    "without-press-focus": {
+      "sha256": "2a1b038412bbdd99de836eae194d8d2b6ade8c79c7e073b879ba1d00c7340d6e",
+      "members": 7603,
+      "member": "package/dist/native/slider/control/SliderControl.native.js",
+      "before": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+      "after": "fc76ebe49cd3f65cf906e23215b7ba31fd4f264b4c0cf0c2f53ec1f17fbabfd8",
+      "failed": [
+        "should focus the slider when touching",
+        "should focus the slider when dragging",
+        "keeps focus and the active index on the logical thumb after a swap from a thumb drag",
+        "keeps focus and the active index on the logical thumb after a swap from a track press",
+        "keeps the original pressed thumb after a canceled swap and commits the next accepted move"
+      ],
+      "control": {
+        "focusedThumb": null,
+        "focusTag": -1,
+        "thumbTags": [2],
+        "nativeIdentities": [2010907338],
+        "requested": [],
+        "touchMode": true,
+        "value": [0],
+        "change": {
+          "value": 0,
+          "reason": "track-press",
+          "activeThumbIndex": 0,
+          "isCanceled": false
+        },
+        "commit": null
+      }
+    },
+    "without-swap-focus": {
+      "sha256": "446a1a6b75f83d688b10fdce8ebbf024fa85595f9d3a956a281839188f4fa503",
+      "members": 7603,
+      "member": "package/dist/native/slider/control/SliderControl.native.js",
+      "before": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+      "after": "5d33b52a35c6d9653f877aa1bdcaf7590286545b13de9cbcaaddf101fb4b542a",
+      "failed": [
+        "keeps focus and the active index on the logical thumb after a swap from a thumb drag",
+        "keeps focus and the active index on the logical thumb after a swap from a track press"
+      ],
+      "controls": {
+        "2119-thumb-drag": {
+          "focusedThumb": 0,
+          "focusTag": 26,
+          "thumbTags": [26, 28],
+          "nativeIdentities": [1044175916, 293360635],
+          "requested": [],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        },
+        "2119-track-press": {
+          "focusedThumb": 0,
+          "focusTag": 42,
+          "thumbTags": [42, 44],
+          "nativeIdentities": [551925091, 2028049895],
+          "requested": [],
+          "touchMode": false,
+          "value": [40, 70],
+          "change": {
+            "value": [40, 70],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": null
+        }
+      }
+    },
+    "advance-on-veto": {
+      "sha256": "899909bce27d7fcd4bb6be1eac21948ff5e4171ae2bc36889835a75c3c9b42e7",
+      "members": 7603,
+      "member": "package/dist/native/slider/control/SliderControl.native.js",
+      "before": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+      "after": "1bb00825505ed5a911a83dae4b9ae20119a92a5c5a0fed977ca59e3d38235eb0",
+      "failed": [
+        "keeps the original pressed thumb after a canceled swap and commits the next accepted move"
+      ],
+      "controls": {
+        "vetoedFocusTag": 60,
+        "vetoedValue": [20, 40],
+        "nextAccepted": {
+          "focusedThumb": 1,
+          "focusTag": 60,
+          "thumbTags": [58, 60],
+          "nativeIdentities": [928894934, 821463949],
+          "requested": [],
+          "touchMode": false,
+          "value": [20, 30],
+          "change": {
+            "value": [20, 30],
+            "reason": "drag",
+            "activeThumbIndex": 1,
+            "isCanceled": false
+          },
+          "commit": {
+            "value": [20, 30],
+            "reason": "drag"
+          }
+        }
+      }
+    }
+  },
+  "ordinarySlider": {
+    "passed": 303,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mountedFocusAndProgressNeighbors": {
+    "0": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    },
+    "1": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "packedStrictTypes": ["nodenext", "bundler"],
+  "fullFixtureTypes": "passed",
+  "scope": "Android API 35 JVM window. HTML range inputs, browser document routing, installed Fabric delivery, physical device input and UIKit remain outside the replay."
+}

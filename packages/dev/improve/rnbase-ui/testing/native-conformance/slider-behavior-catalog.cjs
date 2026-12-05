@@ -205,6 +205,40 @@ const pointerFocus = inSuite(path(root, "events"), [
   "should focus the slider when touching",
   "should focus the slider when dragging",
 ]);
+const swappedFocus = path(
+  change,
+  "keeps focus and the active index on the logical thumb after a swap from a %s",
+);
+const canceledSwapFocus = path(
+  change,
+  "keeps the original pressed thumb after a canceled swap and commits the next accepted move",
+);
+const contactFocusCases = [
+  [
+    1765,
+    pointerFocus[0],
+    ["1765"],
+    "A stock Android finger down at the start of the track focuses the only adjustable View and updates 30 to 0. The outside contact does neither.",
+  ],
+  [
+    1780,
+    pointerFocus[1],
+    ["1780"],
+    "Primary mouse down at x=1 hits the laid-out adjustable View and focuses it at value 30 with step 10. The ensuing drag and release retain that View's focus.",
+  ],
+  [
+    2119,
+    swappedFocus,
+    ["2119-thumb-drag", "2119-track-press"],
+    "Both starting targets focus the first Android View. A drag from 20 to 70 reaches [40, 70], transfers focus to the same second View, changes with active index 1, and commits once.",
+  ],
+  [
+    2181,
+    canceledSwapFocus,
+    ["2181"],
+    "A mounted first thumb starts focused. The vetoed [40, 70] proposal reports index 1 while focus and the value stay on the original path. The next accepted move and release keep the first View focused and commit [30, 40] with the drag reason.",
+  ],
+];
 const dragStyling = path(
   root,
   "dragging state",
@@ -321,10 +355,8 @@ const dedicatedCases = {
         "should only listen to changes from the same touchpoint",
       ]),
       path(commit, "single value"),
-      ...inSuite(change, [
-        "keeps the original pressed thumb after a canceled swap and commits the next accepted move",
-        "is not called when clicking on the thumb",
-      ]),
+      canceledSwapFocus,
+      path(change, "is not called when clicking on the thumb"),
       path(rootForm, "clears external errors on change"),
       ...inSuite(rootSubmission, formTitles),
       ...inSuite(path(root, "Field"), [
@@ -562,11 +594,19 @@ const behaviorResiduals = [
     [orientation],
     "Checks the vertical data orientation and contact geometry. React Native's adjustable accessibility role has no `aria-orientation` projection.",
   ),
-  ...residual(
-    rootPath,
-    pointerFocus,
-    "Checks the focus command from the responder interaction on the registered adjustable host. Actual device focus delivery and browser activeElement remain unverified.",
-  ),
+  ...contactFocusCases.map(([line, title, scenes, observed]) => ({
+    file: `src/${rootPath}`,
+    line,
+    title,
+    remaining: `${observed} The browser's range input, document event routing and installed focus delivery remain outside this Android JVM replay.`,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "slider-android-contacts.jest.tsx",
+      receipt: "android-drawer-text-selection/slider-contact-focus-observations.json",
+      scenes,
+    },
+  })),
   ...residual(
     rootPath,
     [dragStyling],
@@ -676,16 +716,6 @@ const behaviorResiduals = [
     },
   })),
   ...progressCases,
-  ...residual(
-    rootPath,
-    [
-      path(
-        change,
-        "keeps the original pressed thumb after a canceled swap and commits the next accepted move",
-      ),
-    ],
-    "The renderer delivers focus to the first native thumb, checks retained Field focus and unchanged values after canceling, and verifies the next move retains active thumb index zero. Browser document focus identity remains a platform assertion.",
-  ),
   ...residual(
     rootPath,
     inSuite(rootSubmission, formTitles),

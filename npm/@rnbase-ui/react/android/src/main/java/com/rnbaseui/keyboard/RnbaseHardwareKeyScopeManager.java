@@ -211,6 +211,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setSliderThumb(enabled);
   }
 
+  @ReactProp(name = "sliderContactFocus")
+  public void setSliderContactFocus(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).sliderContactFocus = enabled;
+  }
+
   @ReactProp(name = "sliderTabOnly")
   public void setSliderTabOnly(ReactViewGroup view, boolean tabOnly) {
     ((RnbaseHardwareKeyScope) view).setSliderTabOnly(tabOnly);
@@ -274,6 +279,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusCompositeTab(args.getInt(0), args.getInt(1));
     } else if ("focusReadOnlyInput".equals(commandId)) {
       ((RnbaseHardwareKeyScope) view).focusReadOnlyInput();
+    } else if ("focusSliderThumb".equals(commandId)) {
+      ((RnbaseHardwareKeyScope) view).focusSliderThumb();
     } else if ("commitFilterKey".equals(commandId) && args != null && args.size() == 3) {
       ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));
     } else if ("focusPopupView".equals(commandId) && args != null && args.size() == 1) {

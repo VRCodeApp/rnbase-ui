@@ -2587,13 +2587,6 @@ const behaviorResiduals = [
       "Checks one click from a native responder tap and the absence of a second View click handler. Physical mouse and compatibility click delivery remain unverified.",
   },
   {
-    file: "src/slider/root/SliderRoot.test.tsx",
-    title:
-      "<Slider.Root /> › prop: onValueChange › keeps focus and the active index on the logical thumb after a swap from a %s",
-    remaining:
-      "Checks the logical thumb's focus styling and active index for both starting points, plus the committed range. Physical focus transfer between native thumbs is unverified.",
-  },
-  {
     file: "src/number-field/input/NumberFieldInput.test.tsx",
     title: "<NumberField.Input /> › does not report a change when blurring a NaN value",
     remaining:

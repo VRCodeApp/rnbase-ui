@@ -100,6 +100,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean buttonActivation;
   private boolean choiceActivation;
   private boolean sliderThumb;
+  boolean sliderContactFocus;
   private boolean sliderTabOnly;
   private RnbaseSliderAccessibility sliderAccessibility;
   private boolean skipKeyboardTab;
@@ -291,6 +292,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       detachInput();
       pressed.clear();
       sliderThumb = enabled;
+    }
+  }
+
+  void focusSliderThumb() {
+    View target = input;
+    if (sliderContactFocus && sliderThumb && target != null && target.isAttachedToWindow()
+        && target.isShown() && target.isEnabled() && target.hasWindowFocus()
+        && registeredInput(target) == this) {
+      requestMouseFocus(target);
     }
   }
 

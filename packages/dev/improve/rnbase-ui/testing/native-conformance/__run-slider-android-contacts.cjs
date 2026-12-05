@@ -18,7 +18,7 @@ const {
 } = require("#upstream");
 const sources = [
   ["src/slider/control/SliderControl.test.tsx", [258, 285, 353, 387, 425, 452, 493, 558, 619]],
-  ["src/slider/root/SliderRoot.test.tsx", [146, 866, 990, 1061]],
+  ["src/slider/root/SliderRoot.test.tsx", [146, 866, 990, 1061, 1765, 1780, 2119, 2181]],
 ];
 
 const args = process.argv.slice(2);
@@ -57,11 +57,19 @@ function pinnedCases() {
       for (const name of table
         ? table.elements.map((row) => title.replace("%s", row.text))
         : [title]) {
-        cases.set(name, { file, line, coverage: line === 452 ? "terminal-phase" : "portable" });
+        cases.set(name, {
+          file,
+          line,
+          coverage: [1765, 1780, 2119, 2181].includes(line)
+            ? "window-focus"
+            : line === 452
+              ? "terminal-phase"
+              : "portable",
+        });
       }
     }
   }
-  assert.equal(cases.size, 20, "The pinned Slider gesture titles or parameter rows changed");
+  assert.equal(cases.size, 25, "The pinned Slider gesture titles or parameter rows changed");
   return cases;
 }
 
@@ -78,6 +86,14 @@ async function main() {
   }).trim();
   assert.equal(upstreamCommit, "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601");
   const originalCases = pinnedCases();
+  const manager = readFileSync(
+    join(
+      run,
+      "node_modules/@rnbase-ui/react/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java",
+    ),
+    "utf8",
+  );
+  const bridge = manager.includes('@ReactProp(name = "sliderContactFocus")') ? "current" : "legacy";
   const config = {
     ...require("#jest-config"),
     testMatch: [join(__dirname, "slider-android-contacts.jest.tsx")],
@@ -97,6 +113,9 @@ async function main() {
         `-PdependencyJars=${dependencyJars}`,
         `-ProbolectricSdk=${robolectricSdk}`,
         `-PreactTouchExchange=${run}`,
+        `-PreactTouchViewFocus=${process.env.RNBASE_SLIDER_VIEW_FOCUS === "1"}`,
+        `-PreactTouchSliderBridge=${bridge}`,
+        `-PrnbaseTarball=${react}`,
       ],
       { cwd: join(__dirname, "android-drawer-text-selection") },
     ),
@@ -116,6 +135,7 @@ async function main() {
         env: {
           ...process.env,
           RNBASE_SLIDER_CONTACT_EXCHANGE: run,
+          RNBASE_SLIDER_CONTACT_BRIDGE: bridge,
           SELECT_PACKAGE_STAGE: run,
           SELECT_PACKAGE_RESOLUTION: resolution,
           SELECT_PEER_ROOT: resolve(__dirname, "../../../../../../npm/@rnbase-ui"),

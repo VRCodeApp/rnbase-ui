@@ -171,6 +171,7 @@ interface ScopeProps extends ViewProps {
   choiceActivation?: boolean | undefined;
   skipKeyboardTab?: boolean | undefined;
   sliderThumb?: boolean | undefined;
+  sliderContactFocus?: boolean | undefined;
   sliderTabOnly?: boolean | undefined;
   sliderAccessibilityRange?: boolean | undefined;
   menuTrigger?: boolean | undefined;
@@ -244,6 +245,11 @@ const controlledPopupTabCommands = scopeProps?.controlledPopupTabBindings != nul
 const hasNativeComboboxTab = scopeProps?.comboboxTabBindings != null;
 const hasNativeNavigationMenuTab = scopeProps?.navigationMenuTabBindings != null;
 const hasNativeSliderThumb = scopeProps?.sliderThumb != null;
+const sliderContactCommands = scopeProps?.sliderContactFocus != null
+  ? codegenNativeCommands<{
+      focusSliderThumb: (ref: React.ComponentRef<NonNullable<typeof HardwareScope>>) => void;
+    }>({ supportedCommands: ["focusSliderThumb"] })
+  : null;
 const hasNativeSliderAccessibilityRange =
   Platform.OS === "android" && Platform.Version >= 29 &&
   scopeProps?.sliderAccessibilityRange != null;
@@ -721,11 +727,21 @@ export function NativeHardwareNavigationMenuTrigger({
   );
 }
 
+const sliderContactScopes = new WeakMap<HTMLElement, React.ComponentRef<NonNullable<typeof HardwareScope>>>();
+
+export function focusNativeSliderThumb(thumb: HTMLElement) {
+  const scope = sliderContactScopes.get(thumb);
+  if (!scope || !sliderContactCommands) return false;
+  sliderContactCommands.focusSliderThumb(scope);
+  return true;
+}
+
 export function useNativeSliderThumbRegistration(
   targetRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
   excludeFromTab: boolean,
 ) {
+  const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [tag, setTag] = React.useState<number | null>(null);
   const keys = hasNativeSliderThumb && enabled;
   const skipKeyboardTab = hasNativeKeyboardTabExclusion && excludeFromTab;
@@ -735,10 +751,21 @@ export function useNativeSliderThumbRegistration(
     const host = targetRef.current as unknown as React.ComponentRef<typeof View> | null;
     setTag(active && typeof host?.setNativeProps === "function" ? findNodeHandle(host) : null);
   });
+  React.useLayoutEffect(() => {
+    const target = targetRef.current;
+    const scope = scopeRef.current;
+    if (!keys || !sliderContactCommands || !target || !scope) return undefined;
+    sliderContactScopes.set(target, scope);
+    return () => {
+      if (sliderContactScopes.get(target) === scope) sliderContactScopes.delete(target);
+    };
+  });
   return active && HardwareScope && tag != null ? (
     <HardwareScope
+      ref={scopeRef}
       inputTag={tag}
       sliderThumb={keys || undefined}
+      sliderContactFocus={keys && sliderContactCommands ? true : undefined}
       sliderTabOnly={tabOnly || undefined}
       sliderAccessibilityRange={hasNativeSliderAccessibilityRange || undefined}
       skipKeyboardTab={(skipKeyboardTab && (keys || tabOnly)) || undefined}

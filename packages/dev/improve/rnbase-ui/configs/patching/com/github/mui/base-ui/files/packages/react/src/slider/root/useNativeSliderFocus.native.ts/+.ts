@@ -8,6 +8,7 @@ import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";
 import { useRefWithInit } from "@base-ui/utils/useRefWithInit";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { useSetFieldFocused } from "../../internals/field-root-context/useSetFieldFocused";
+import { focusNativeSliderThumb } from "../../internals/NativeHardwareKeyScope.native";
 
 export function useNativeSliderFocus(
   disabled: boolean,
@@ -57,7 +58,7 @@ export function useNativeSliderFocus(
   const requestThumbFocus = useStableCallback((index: number) => {
     for (const [thumb, thumbIndex] of thumbs) {
       if (thumbIndex === index) {
-        if (focusedThumb.current !== thumb) thumb.focus?.();
+        if (focusedThumb.current !== thumb && !focusNativeSliderThumb(thumb)) thumb.focus?.();
         return;
       }
     }

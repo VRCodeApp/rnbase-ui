@@ -14,6 +14,51 @@ jest.mock("react-native/Libraries/Utilities/Platform", () =>
 jest.mock("react-native/Libraries/NativeComponent/BaseViewConfig", () =>
   jest.requireActual("react-native/Libraries/NativeComponent/BaseViewConfig.android"),
 );
+jest.mock("react-native", () => {
+  const native = jest.requireActual<typeof import("react-native")>("react-native");
+  const bridge = process.env.RNBASE_SLIDER_CONTACT_BRIDGE;
+  if (!bridge) return native;
+  const scope = "RnbaseHardwareKeyScope";
+  const control = "RnbaseSliderControl";
+  const sliderProps = {
+    inputTag: "number",
+    sliderThumb: "boolean",
+    sliderTabOnly: "boolean",
+    sliderAccessibilityRange: "boolean",
+    skipKeyboardTab: "boolean",
+    ...(bridge === "current" && { sliderContactFocus: "boolean" }),
+  };
+  const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
+  const views = require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry");
+  const Scope = registry.get(scope, () => ({
+    uiViewClassName: scope,
+    validAttributes: Object.fromEntries(Object.keys(sliderProps).map((key) => [key, true])),
+  }));
+  const Control = registry.get(control, () => ({
+    ...views.get("RCTView"),
+    uiViewClassName: control,
+  }));
+  return new Proxy(native, {
+    get(target, name, receiver) {
+      if (name === "UIManager") {
+        return {
+          ...native.UIManager,
+          hasViewManagerConfig: (view: string) =>
+            view === scope || view === control || native.UIManager.hasViewManagerConfig(view),
+          getViewManagerConfig: (view: string) =>
+            view === scope
+              ? { NativeProps: sliderProps }
+              : native.UIManager.getViewManagerConfig(view),
+        };
+      }
+      if (name === "requireNativeComponent") {
+        return (view: string) =>
+          view === scope ? Scope : view === control ? Control : native.requireNativeComponent(view);
+      }
+      return Reflect.get(target, name, receiver);
+    },
+  });
+});
 
 type Rect = [x: number, y: number, width: number, height: number];
 const scene: Rect = [0, 0, 200, 100];
@@ -27,7 +72,8 @@ const rects: Record<string, Rect> = {
   "track-text": [50, 0, 30, 20],
 };
 const surface = 1;
-const fabric = createFabricHarness({ getBoundingClientRect: (node) => rectFor(node) });
+const viewFocus = process.env.RNBASE_SLIDER_VIEW_FOCUS === "1";
+const fabric = createFabricHarness({ viewFocus, getBoundingClientRect: (node) => rectFor(node) });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -38,6 +84,16 @@ type Node = NonNullable<ReturnType<typeof fabric.find>>;
 type Props = NonNullable<Node["props"]> & {
   onPointerMove?: unknown;
   accessibilityValue?: { now?: number };
+  accessibilityRole?: string;
+  accessible?: boolean;
+  focusable?: boolean;
+  width?: number;
+  inputTag?: number;
+  sliderThumb?: boolean;
+  sliderTabOnly?: boolean;
+  sliderContactFocus?: boolean;
+  sliderAccessibilityRange?: boolean;
+  skipKeyboardTab?: boolean;
 };
 const find = (id: string) => fabric.find(surface, id)!;
 let rangeBounds: { min: number; max: number } | undefined;
@@ -48,7 +104,8 @@ function rectFor(node: Node): Rect {
     const center = rangeBounds
       ? ((value - rangeBounds.min) / (rangeBounds.max - rangeBounds.min)) * controlRect[2]
       : value;
-    return [center - 5, 5, 10, 10];
+    const width = (node.props as Props).width ?? 10;
+    return [center - width / 2, 5, width, 10];
   }
   return rects[id] ?? scene;
 }
@@ -77,6 +134,7 @@ const exchange = process.env.RNBASE_SLIDER_CONTACT_EXCHANGE!;
 const realWait = setTimeout;
 let request = 0;
 let pointerEvents: boolean | undefined;
+let observeFocus = false;
 let active: { contacts: Contact[]; device: Device } | undefined;
 const retainedNodes = new Map<number, Node>();
 
@@ -89,16 +147,117 @@ function write(name: string, value: object) {
 function project(node: Node, nodes: Map<number, Node>): object {
   nodes.set(node.tag, node);
   const props = node.props as Props | null;
+  if (node.name === "RnbaseHardwareKeyScope") {
+    const {
+      inputTag,
+      sliderThumb,
+      sliderTabOnly,
+      sliderContactFocus,
+      sliderAccessibilityRange,
+      skipKeyboardTab,
+    } = props!;
+    return {
+      tag: node.tag,
+      name: node.name,
+      rect: [0, 0, 0, 0],
+      move: false,
+      pointerEvents: "none",
+      sliderRegistration: {
+        inputTag,
+        sliderThumb,
+        sliderTabOnly,
+        sliderContactFocus,
+        sliderAccessibilityRange,
+        skipKeyboardTab,
+      },
+      children: [],
+    };
+  }
   return {
     tag: node.tag,
     name: node.name,
     rect: rectFor(node),
     move: Boolean(props?.onPointerMove) || props?.testID === "elsewhere",
+    ...(observeFocus &&
+      node.name === "RCTView" && {
+        focusProps: {
+          accessible: props?.accessible === true,
+          focusable: props?.focusable === true,
+          accessibilityRole: props?.accessibilityRole,
+        },
+      }),
     ...(node.name === "RCTText"
       ? { text: "Track", children: [] }
       : {
           children: node.children.map((child) => project(child, nodes)),
         }),
+  };
+}
+
+type FocusCommand = { tag: number; name: string; args: unknown[] };
+type FocusSnapshot = {
+  before: number;
+  afterCommands: number;
+  actual: number;
+  touchMode: boolean;
+  nodes: Record<
+    number,
+    { identity: number; focused: boolean; focusable: boolean; touchFocusable: boolean }
+  >;
+};
+
+async function exchangeFrame(sample: object, prepare?: number) {
+  const step = request++;
+  const nodes = new Map<number, Node>();
+  const tree = project(find("scene"), nodes);
+  const started = pointerEvents;
+  pointerEvents = undefined;
+  const commands: FocusCommand[] = observeFocus
+    ? fabric.dispatchCommand.mock.calls
+        .filter(([, name]) => name === "focus" || name === "blur" || name === "focusSliderThumb")
+        .map(([node, name, args]) => ({ tag: node.tag, name, args }))
+    : [];
+  fabric.dispatchCommand.mockClear();
+  write("request-" + step, {
+    ...sample,
+    tree,
+    pointerEvents: started,
+    ...(observeFocus && {
+      fabricTransport: true,
+      focus: {
+        prepare,
+        commands,
+        probes: [...nodes.values()]
+          .filter((node) => /^thumb-\d+$|^elsewhere$/.test(node.props?.testID ?? ""))
+          .map(({ tag }) => tag),
+      },
+    }),
+  });
+  const path = join(exchange, `response-${step}.json`);
+  const deadline = Date.now() + (step === 0 ? 300_000 : 30_000);
+  while (!existsSync(path)) {
+    if (Date.now() > deadline) throw new Error(`No Android result at step ${step}`);
+    await new Promise<void>((resolve) => realWait(resolve, 10));
+  }
+  const { hit, events, focus } = JSON.parse(readFileSync(path, "utf8")) as {
+    hit?: number;
+    events: AndroidEvent[];
+    focus?: FocusSnapshot;
+  };
+  const frames = events.map(({ type, payload }) => {
+    const node = nodes.get(payload.target) ?? retainedNodes.get(payload.target);
+    if (!node) throw new Error(`No Fabric host for ${type} tag ${payload.target}`);
+    return { node, type, payload };
+  });
+  for (const [tag, node] of nodes) retainedNodes.set(tag, node);
+  await fabric.dispatchBatch(frames);
+  return {
+    request: step,
+    hit: hit == null ? undefined : nodes.get(hit)?.props?.testID,
+    hitTag: hit,
+    events,
+    commands,
+    focus,
   };
 }
 
@@ -115,15 +274,11 @@ async function motion(
     canceled?: boolean;
   } = {},
 ) {
-  const step = request++;
-  const nodes = new Map<number, Node>();
-  const tree = project(find("scene"), nodes);
-  const started = pointerEvents;
-  pointerEvents = undefined;
   const buttons = device === "mouse" && phase !== "up" && phase !== "cancel" ? 1 : 0;
-  write("request-" + step, {
-    tree,
-    pointerEvents: started,
+  const stillDown = phase === "lift" ? contacts.filter((_, i) => i !== index) : contacts;
+  if (phase === "cancel" || phase === "up") active = undefined;
+  else if (phase === "down" || active) active = { contacts: stillDown, device };
+  const frame = await exchangeFrame({
     contacts,
     index,
     canceled,
@@ -131,27 +286,8 @@ async function motion(
     tool: tool[device],
     action: action[phase],
   });
-  const path = join(exchange, `response-${step}.json`);
-  const deadline = Date.now() + (step === 0 ? 300_000 : 30_000);
-  while (!existsSync(path)) {
-    if (Date.now() > deadline) throw new Error(`No Android result for ${phase} at step ${step}`);
-    await new Promise<void>((resolve) => realWait(resolve, 10));
-  }
-  const { hit, events } = JSON.parse(readFileSync(path, "utf8")) as {
-    hit: number;
-    events: AndroidEvent[];
-  };
-  const frames = events.map(({ type, payload }) => {
-    const node = nodes.get(payload.target) ?? retainedNodes.get(payload.target);
-    if (!node) throw new Error(`No Fabric host for ${type} tag ${payload.target}`);
-    return { node, type, payload };
-  });
-  for (const [tag, node] of nodes) retainedNodes.set(tag, node);
-  const stillDown = phase === "lift" ? contacts.filter((_, i) => i !== index) : contacts;
-  if (phase === "cancel" || phase === "up") active = undefined;
-  else if (phase === "down" || active) active = { contacts: stillDown, device };
-  await fabric.dispatchBatch(frames);
-  return { request: step, hit: nodes.get(hit)?.props?.testID, hitTag: hit, events };
+  if (frame.hitTag == null) throw new Error("Android motion frames supply a measured hit tag");
+  return { ...frame, hitTag: frame.hitTag };
 }
 
 async function layout(id: string) {
@@ -171,6 +307,7 @@ async function mount(
     controlled = false,
     step,
     onPointerDown,
+    focusTest,
   }: {
     resize?: "shrink" | "grow";
     child?: boolean;
@@ -180,10 +317,12 @@ async function mount(
     controlled?: boolean;
     step?: number;
     onPointerDown?: React.ComponentProps<typeof Slider.Control>["onPointerDown"];
+    focusTest?: { range?: number[]; thumbWidth?: number; cancelSwap?: boolean };
   } = {},
 ) {
   const change = jest.fn();
   const commit = jest.fn();
+  const focusEvents: [kind: "focus" | "blur", tag: number][] = [];
   const start = outOfRange ? [19, 41] : resize === "shrink" ? [10, 20, 30] : [10, 20];
   const end = resize === "shrink" ? [10, 20] : [10, 20, 30];
   function Fixture({ disabled }: { disabled: boolean }) {
@@ -194,13 +333,17 @@ async function mount(
         <Slider.Root<number | number[]>
           testID="slider"
           disabled={disabled}
-          defaultValue={resize || outOfRange || controlled ? undefined : initialValue}
+          defaultValue={
+            resize || outOfRange || controlled ? undefined : (focusTest?.range ?? initialValue)
+          }
           value={resize || outOfRange ? range : controlled ? single : undefined}
           step={step}
+          thumbCollisionBehavior={focusTest?.range ? "swap" : undefined}
           min={rangeBounds?.min}
           max={rangeBounds?.max}
           onValueChange={(value, details) => {
             change(value, details);
+            if (focusTest?.cancelSwap && Array.isArray(value) && value[1] === 70) details.cancel();
             if (resize === "grow") setRange(value as number[]);
             if (controlled) setSingle(value as number);
           }}
@@ -213,17 +356,35 @@ async function mount(
           >
             {child && <Text testID="track-text">Track</Text>}
             {!noThumb &&
-              (resize || outOfRange ? range : [20]).map((_, index) => (
+              (resize || outOfRange ? range : (focusTest?.range ?? [20])).map((_, index) => (
                 <Slider.Thumb
                   key={index}
                   index={index}
                   testID={`thumb-${index}`}
-                  style={{ width: 10, height: 10 }}
+                  style={
+                    focusTest
+                      ? ({ dragging }) => ({
+                          width: focusTest.thumbWidth ?? 10,
+                          height: 10,
+                          opacity: dragging ? 0.5 : 1,
+                        })
+                      : { width: 10, height: 10 }
+                  }
+                  onFocus={
+                    focusTest
+                      ? (event) => focusEvents.push(["focus", event.nativeEvent.target])
+                      : undefined
+                  }
+                  onBlur={
+                    focusTest
+                      ? (event) => focusEvents.push(["blur", event.nativeEvent.target])
+                      : undefined
+                  }
                 />
               ))}
           </Slider.Control>
         </Slider.Root>
-        <View testID="elsewhere">
+        <View testID="elsewhere" focusable={focusTest ? true : undefined}>
           {resize && (
             <Pressable
               testID="resize"
@@ -237,6 +398,7 @@ async function mount(
     );
   }
   rangeBounds = outOfRange ? { min: 20, max: 40 } : undefined;
+  observeFocus = Boolean(focusTest);
   pointerEvents = enabled;
   const render = (disabled: boolean) =>
     React.act(async () =>
@@ -253,9 +415,11 @@ async function mount(
   return {
     change,
     commit,
+    focusEvents,
     dragging: () => find("control").props?.opacity === 0.5,
     values: () => thumbs().map((node) => (node.props as Props).accessibilityValue?.now),
     tags: () => thumbs().map((node) => node.tag),
+    thumbDragging: () => thumbs().map(({ props }) => props?.opacity === 0.5),
     disable: render,
     resize: async () => {
       // The source clicks programmatically to avoid ending the held drag.
@@ -332,12 +496,191 @@ async function clearSurface() {
   fabric.reset();
   retainedNodes.clear();
   rangeBounds = undefined;
+  observeFocus = false;
 }
 
 afterEach(clearSurface);
 afterAll(() => write("request-" + request, { done: true }));
 
+const focusPointerEvents = process.env.RNBASE_SLIDER_FOCUS_POINTERS !== "0";
+async function focusContactCase(
+  id: string,
+  options: {
+    initialValue?: number;
+    step?: number;
+    range?: number[];
+    thumbWidth?: number;
+    cancelSwap?: boolean;
+  },
+) {
+  const slider = await mount(focusPointerEvents, {
+    initialValue: options.initialValue,
+    step: options.step,
+    focusTest: options,
+  });
+  const trace: object[] = [];
+  const tags = slider.tags();
+  const snapshot = (phase: string, frame: Awaited<ReturnType<typeof exchangeFrame>>) => {
+    const checkpoint = {
+      phase,
+      ...frame,
+      values: slider.values(),
+      thumbDragging: slider.thumbDragging(),
+      focusEvents: slider.focusEvents.slice(),
+      changes: slider.change.mock.calls.map(
+        ([value, { reason, activeThumbIndex, isCanceled }]) => ({
+          value,
+          reason,
+          activeThumbIndex,
+          isCanceled,
+        }),
+      ),
+      commits: slider.commit.mock.calls.map(([value, { reason }]) => ({ value, reason })),
+    };
+    trace.push(checkpoint);
+    write(`focus-${id}`, { viewFocus, pointerEvents: focusPointerEvents, tags, trace });
+    return checkpoint;
+  };
+  return {
+    tags,
+    outside: find("elsewhere").tag,
+    async prepare(focus: number) {
+      return snapshot("prepare", await exchangeFrame({}, focus));
+    },
+    async contact(phase: Motion, sample: Contact, device: Device) {
+      const input = snapshot(phase, await motion(phase, [sample], { device }));
+      return { input, settled: snapshot(`${phase}-settled`, await exchangeFrame({})) };
+    },
+  };
+}
+
+function checkWindowFocus(frame: { focus?: FocusSnapshot }, target: number, from: FocusSnapshot) {
+  expect(frame.focus?.actual).toBe(target);
+  expect(frame.focus?.nodes[target]).toMatchObject({
+    identity: from.nodes[target].identity,
+    focused: true,
+    focusable: true,
+    touchFocusable: false,
+  });
+}
+
 describe("<Slider.Root />", () => {
+  describe("events", () => {
+    it("should focus the slider when touching", async () => {
+      const f = await focusContactCase("1765", { initialValue: 30 });
+      const before = await f.prepare(f.outside);
+      const negative = await f.contact("down", contact(0, 1, 45), "touch");
+      await f.contact("up", contact(0, 1, 45), "touch");
+      const down = await f.contact("down", contact(0, 1, 0), "touch");
+      const up = await f.contact("up", contact(0, 1, 0), "touch");
+      const [thumb] = f.tags;
+      checkWindowFocus(before, f.outside, before.focus!);
+      expect(negative.input.hit).toBe("elsewhere");
+      expect(negative.settled.focus?.actual).not.toBe(thumb);
+      expect(negative.settled.commands).toEqual([]);
+      expect(negative.settled.values).toEqual([30]);
+      expect(down.input.hit).toBe("control");
+      touches(down.input.events, "Start", [1], [1]);
+      expect(down.settled.values).toEqual([0]);
+      checkWindowFocus(down.settled, thumb, before.focus!);
+      expect(down.settled.focusEvents).toEqual([["focus", thumb]]);
+      expect(down.settled.thumbDragging).toEqual([false]);
+      checkWindowFocus(up.settled, thumb, before.focus!);
+    });
+
+    it("should focus the slider when dragging", async () => {
+      // Keep the original x=1 and make it hit the real thumb rather than dispatching
+      // a synthetic thumb event at a coordinate outside its Android bounds.
+      const f = await focusContactCase("1780", { initialValue: 30, step: 10, thumbWidth: 60 });
+      const [thumb] = f.tags;
+      const before = await f.prepare(f.outside);
+      const down = await f.contact("down", contact(1, 1), "mouse");
+      const moved = await f.contact("move", contact(21, 1), "mouse");
+      const up = await f.contact("up", contact(21, 1), "mouse");
+      checkWindowFocus(before, f.outside, before.focus!);
+      expect(down.input.hitTag).toBe(thumb);
+      if (focusPointerEvents)
+        expect(pointer(down.input.events, "Down", "mouse", 1).buttons).toBe(1);
+      expect(down.settled.values).toEqual([30]);
+      expect(down.settled.changes).toEqual([]);
+      checkWindowFocus(down.settled, thumb, before.focus!);
+      expect(down.settled.focusEvents).toEqual([["focus", thumb]]);
+      checkWindowFocus(moved.settled, thumb, before.focus!);
+      expect(moved.settled.values).toEqual([50]);
+      expect(up.settled.commits).toEqual([{ value: 50, reason: "drag" }]);
+      checkWindowFocus(up.settled, thumb, before.focus!);
+    });
+  });
+
+  describe("prop: onValueChange", () => {
+    it.each(["thumb drag", "track press"] as const)(
+      "keeps focus and the active index on the logical thumb after a swap from a %s",
+      async (interaction) => {
+        const f = await focusContactCase(`2119-${interaction.replace(" ", "-")}`, {
+          range: [20, 40],
+        });
+        const [first, second] = f.tags;
+        const before = await f.prepare(f.outside);
+        const down = await f.contact(
+          "down",
+          contact(20, 1, interaction === "thumb drag" ? 10 : 2),
+          "mouse",
+        );
+        const moved = await f.contact("move", contact(70, 1), "mouse");
+        const up = await f.contact("up", contact(70, 1), "mouse");
+        expect(down.input.hit).toBe(interaction === "thumb drag" ? "thumb-0" : "control");
+        expect(down.settled.values).toEqual([20, 40]);
+        expect(moved.settled.values).toEqual([40, 70]);
+        expect(moved.settled.changes.at(-1)).toMatchObject({
+          value: [40, 70],
+          activeThumbIndex: 1,
+          reason: "drag",
+        });
+        expect(up.settled.commits).toEqual([{ value: [40, 70], reason: "drag" }]);
+        checkWindowFocus(before, f.outside, before.focus!);
+        checkWindowFocus(down.settled, first, before.focus!);
+        checkWindowFocus(moved.settled, second, before.focus!);
+        expect(moved.settled.thumbDragging).toEqual([false, true]);
+        expect(moved.settled.focusEvents.slice(-2)).toEqual([
+          ["blur", first],
+          ["focus", second],
+        ]);
+        checkWindowFocus(up.settled, second, before.focus!);
+      },
+    );
+
+    it("keeps the original pressed thumb after a canceled swap and commits the next accepted move", async () => {
+      const f = await focusContactCase("2181", { range: [20, 40], cancelSwap: true });
+      const [first, second] = f.tags;
+      const before = await f.prepare(first);
+      const down = await f.contact("down", contact(20, 1), "mouse");
+      const vetoed = await f.contact("move", contact(70, 1), "mouse");
+      const accepted = await f.contact("move", contact(30, 1), "mouse");
+      const up = await f.contact("up", contact(30, 1), "mouse");
+      expect(down.input.hitTag).toBe(first);
+      expect(vetoed.settled.values).toEqual([20, 40]);
+      expect(vetoed.settled.changes.at(-1)).toMatchObject({
+        value: [40, 70],
+        activeThumbIndex: 1,
+        isCanceled: true,
+      });
+      expect(accepted.settled.values).toEqual([30, 40]);
+      expect(accepted.settled.changes.at(-1)).toMatchObject({
+        value: [30, 40],
+        activeThumbIndex: 0,
+        isCanceled: false,
+      });
+      expect(up.settled.commits).toEqual([{ value: [30, 40], reason: "drag" }]);
+      checkWindowFocus(before, first, before.focus!);
+      checkWindowFocus(vetoed.settled, first, before.focus!);
+      expect(vetoed.settled.commands).toEqual([]);
+      expect(vetoed.settled.focusEvents).not.toContainEqual(["focus", second]);
+      expect(vetoed.settled.thumbDragging).toEqual([true, false]);
+      checkWindowFocus(accepted.settled, first, before.focus!);
+      checkWindowFocus(up.settled, first, before.focus!);
+    });
+  });
+
   it("should not break when initial value is out of range", async () => {
     const slider = await mount(false, { outOfRange: true });
     expect(slider.values()).toEqual([20, 40]);

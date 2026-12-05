@@ -9,10 +9,12 @@ import android.view.InputEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.ChoreographerProvider;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.core.ReactChoreographer;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
@@ -20,6 +22,8 @@ import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.uimanager.ReactStylesDiffMap;
+import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.text.ReactTextView;
@@ -52,6 +56,8 @@ public class ReactTouchStreamTest {
   private final Map<Integer, View> views = new HashMap<>();
   private ThemedReactContext context;
   private ReactViewManager manager;
+  private ReactViewManager sliderScopeManager;
+  private ReactViewManager sliderControlManager;
   private ReactTextViewManager textManager;
   private ReactTextInputManager inputManager;
   private ReactScrollViewManager scrollManager;
@@ -62,6 +68,11 @@ public class ReactTouchStreamTest {
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
+    if (Boolean.getBoolean("react.touch.viewFocus")) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableImperativeFocus() { return true; }
+      });
+    }
     var directory = Path.of(System.getProperty("react.touch.exchange"));
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
@@ -72,22 +83,31 @@ public class ReactTouchStreamTest {
       var application = new ReactInputTestRoot.Context(activity);
       context = new ThemedReactContext(application, activity, "TouchStream", 1);
       manager = new ReactViewManager();
+      if (System.getProperty("react.touch.sliderBridge") != null) {
+        sliderScopeManager = sliderManager("RnbaseHardwareKeyScopeManager");
+        sliderControlManager = sliderManager("RnbaseSliderControlManager");
+        assertEquals("Packed Slider focus capability",
+            "current".equals(System.getProperty("react.touch.sliderBridge")),
+            sliderScopeManager.getNativeProps().containsKey("sliderContactFocus"));
+      }
       textManager = new ReactTextViewManager();
       inputManager = new ReactTextInputManager();
       scrollManager = new ReactScrollViewManager();
       ReactInputTestRoot root = null;
+      boolean choreographerInitialized = false;
       for (int step = 0; ; step++) {
         var request = read(directory.resolve("request-" + step + ".json"), step == 0 ? 300 : 45);
         if (request.optBoolean("done")) break;
         if (request.has("pointerEvents")) {
           ReactFeatureFlags.dispatchPointerEvents = false;
           boolean fabricTransport = request.optBoolean("fabricTransport");
-          if (step == 0 && fabricTransport) {
+          if (!choreographerInitialized && fabricTransport) {
             // Discrete dispatch is synchronous. Keep the JVM from scheduling frames for a JS batch consumer.
             ReactChoreographer.initialize(() -> new ChoreographerProvider.Choreographer() {
               @Override public void postFrameCallback(FrameCallback callback) {}
               @Override public void removeFrameCallback(FrameCallback callback) {}
             });
+            choreographerInitialized = true;
           }
           root = new ReactInputTestRoot(context, 1, fabricTransport ? application : null);
           responder.clearJSResponder();
@@ -103,7 +123,9 @@ public class ReactTouchStreamTest {
         mount(root, request.getJSONObject("tree"), 0, 0, 0);
         root.takeEvents();
         var capture = request.optJSONObject("capture");
-        var response = capture != null ? captureFrame(root, capture)
+        var focus = request.optJSONObject("focus");
+        var response = focus != null ? focusFrame(activity.getWindow(), root, request, focus)
+            : capture != null ? captureFrame(root, capture)
             : request.has("scrollTag") ? scrollFrame(root, request) : dispatch(root, request);
         var name = "response-" + step;
         var temporary = directory.resolve(name + ".tmp");
@@ -113,6 +135,63 @@ public class ReactTouchStreamTest {
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
+  }
+
+  private static ReactViewManager sliderManager(String name) throws Exception {
+    return (ReactViewManager) Class.forName("com.rnbaseui.keyboard." + name)
+        .getConstructor().newInstance();
+  }
+
+  private JSONObject focusFrame(Window window, ReactInputTestRoot root, JSONObject sample,
+      JSONObject focus) throws Exception {
+    var decor = window.getDecorView();
+    var viewRoot = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+    if (focus.has("prepare")) {
+      ReflectionHelpers.callInstanceMethod(viewRoot, "ensureTouchModeLocally",
+          ClassParameter.from(boolean.class, false));
+      View target = root.findViewById(focus.getInt("prepare"));
+      assertTrue("Missing precondition focus host", target != null && target.isAttachedToWindow());
+      assertTrue("Precondition host must take keyboard focus", target.requestFocus());
+    }
+    int before = focusedTag(window);
+    var commands = focus.getJSONArray("commands");
+    for (int i = 0; i < commands.length(); i++) {
+      var command = commands.getJSONObject(i);
+      var target = (ReactViewGroup) root.findViewById(command.getInt("tag"));
+      assertTrue("Focus command target is attached", target != null && target.isAttachedToWindow());
+      String name = command.getString("name");
+      if (name.equals("focusSliderThumb")) {
+        assertTrue("Focus command belongs to a packed scope",
+            target.getClass().getSimpleName().equals("RnbaseHardwareKeyScope"));
+        sliderScopeManager.receiveCommand(target, name, null);
+      } else {
+        manager.receiveCommand(target, name, null);
+      }
+    }
+    int afterCommands = focusedTag(window);
+    var result = sample.has("action") ? dispatch(root, sample, viewRoot)
+        : new JSONObject().put("events", root.takeEvents());
+    assertTrue("The mounted root has Window focus", root.hasWindowFocus());
+    assertEquals(focusedTag(window), decor.findFocus() == null ? View.NO_ID : decor.findFocus().getId());
+    var nodes = new JSONObject();
+    var probes = focus.getJSONArray("probes");
+    for (int i = 0; i < probes.length(); i++) {
+      int tag = probes.getInt(i);
+      View node = root.findViewById(tag);
+      assertTrue("Inspected focus host is attached", node != null && node.isAttachedToWindow());
+      assertEquals(ReactViewGroup.class, node.getClass());
+      nodes.put(String.valueOf(tag), new JSONObject()
+          .put("identity", System.identityHashCode(node)).put("focused", node.isFocused())
+          .put("focusable", node.isFocusable()).put("touchFocusable", node.isFocusableInTouchMode()));
+    }
+    return result.put("focus", new JSONObject().put("before", before)
+        .put("afterCommands", afterCommands).put("actual", focusedTag(window))
+        .put("touchMode", root.isInTouchMode()).put("nodes", nodes));
+  }
+
+  private static int focusedTag(Window window) {
+    View focus = window.getCurrentFocus();
+    return focus == null ? View.NO_ID : focus.getId();
   }
 
   private JSONObject captureFrame(ReactInputTestRoot root, JSONObject probe) throws Exception {
@@ -215,6 +294,8 @@ public class ReactTouchStreamTest {
     String name = node.getString("name");
     var view = views.computeIfAbsent(tag, key -> switch (name) {
       case "RCTView", "RCTScrollContentView" -> manager.createView(key, context, null, null, responder);
+      case "RnbaseHardwareKeyScope" -> sliderScopeManager.createView(key, context, null, null, responder);
+      case "RnbaseSliderControl" -> sliderControlManager.createView(key, context, null, null, responder);
       case "RCTText" -> textManager.createView(key, context, null, null, responder);
       case "AndroidTextInput" -> inputManager.createView(key, context, null, null, responder);
       case "RCTScrollView" -> scrollManager.createView(key, context, null, null, responder);
@@ -228,6 +309,27 @@ public class ReactTouchStreamTest {
     if (view instanceof ReactViewGroup group) {
       manager.setPointerMove(group, node.getBoolean("move"));
       manager.setPointerEvents(group, node.optString("pointerEvents", "auto"));
+      var registration = node.optJSONObject("sliderRegistration");
+      if (registration != null) {
+        var props = new JavaOnlyMap();
+        props.putInt("inputTag", registration.getInt("inputTag"));
+        for (String property : List.of("sliderThumb", "sliderTabOnly", "sliderContactFocus",
+            "sliderAccessibilityRange", "skipKeyboardTab")) {
+          if (registration.has(property)) props.putBoolean(property, registration.getBoolean(property));
+        }
+        sliderScopeManager.updateProperties(group, new ReactStylesDiffMap(props));
+      }
+      var focusProps = node.optJSONObject("focusProps");
+      if (focusProps != null) {
+        var props = new JavaOnlyMap();
+        for (String property : List.of("accessible", "focusable")) {
+          if (focusProps.has(property)) props.putBoolean(property, focusProps.getBoolean(property));
+        }
+        if (focusProps.has("accessibilityRole")) {
+          props.putString("accessibilityRole", focusProps.getString("accessibilityRole"));
+        }
+        manager.updateProperties(group, new ReactStylesDiffMap(props));
+      }
     } else if (view instanceof ReactTextView text) {
       text.setText(node.getString("text"));
     }
@@ -294,6 +396,11 @@ public class ReactTouchStreamTest {
   }
 
   private JSONObject dispatch(ReactInputTestRoot root, JSONObject sample) throws Exception {
+    return dispatch(root, sample, null);
+  }
+
+  private JSONObject dispatch(ReactInputTestRoot root, JSONObject sample, Object viewRoot)
+      throws Exception {
     var contacts = sample.getJSONArray("contacts");
     int actionIndex = sample.optInt("index");
     int action = sample.getInt("action") | (actionIndex << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
@@ -317,6 +424,14 @@ public class ReactTouchStreamTest {
     }
     var hit = coordinates[actionIndex];
     int hitTag = TouchTargetHelper.findTargetTagForTouch(hit.x, hit.y, root);
+    if (viewRoot != null) {
+      int[] origin = new int[2];
+      root.getLocationInWindow(origin);
+      for (var point : coordinates) {
+        point.x += origin[0];
+        point.y += origin[1];
+      }
+    }
     long now = sample.optLong("eventTime", SystemClock.uptimeMillis());
     if (action == MotionEvent.ACTION_DOWN) downTime = now;
     int flags = sample.optBoolean("canceled") ? MotionEvent.FLAG_CANCELED : 0;
@@ -328,12 +443,15 @@ public class ReactTouchStreamTest {
       }
       assertEquals(now, motion.getEventTime());
       assertEquals(downTime, motion.getDownTime());
-      if (motion.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE) root.dispatchGenericMotionEvent(motion);
+      if (viewRoot != null) {
+        ReflectionHelpers.callInstanceMethod(viewRoot, "dispatchInputEvent",
+            ClassParameter.from(InputEvent.class, motion));
+      } else if (motion.getActionMasked() == MotionEvent.ACTION_HOVER_MOVE) root.dispatchGenericMotionEvent(motion);
       else root.dispatchTouchEvent(motion);
+      DrawerSelectionTest.idle(16);
     } finally {
-      motion.recycle();
+      if (viewRoot == null) motion.recycle();
     }
-    DrawerSelectionTest.idle(16);
     return new JSONObject().put("hit", hitTag).put("eventTime", now).put("events", root.takeEvents());
   }
 

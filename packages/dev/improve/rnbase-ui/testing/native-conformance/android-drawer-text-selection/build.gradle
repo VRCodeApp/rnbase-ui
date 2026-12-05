@@ -4,7 +4,7 @@ plugins {
 
 layout.buildDirectory = file(providers.gradleProperty('buildDirectory').get())
 
-if (project.hasProperty('choiceModifierEvents')) {
+if (project.hasProperty('choiceModifierEvents') || project.hasProperty('reactTouchSliderBridge')) {
     def nativeSources = layout.buildDirectory.dir('packed-android')
     tasks.register('unpackChoiceModifiers', Sync) {
         from(tarTree(resources.gzip(providers.gradleProperty('rnbaseTarball').get()))) {
@@ -12,7 +12,8 @@ if (project.hasProperty('choiceModifierEvents')) {
         }
         into nativeSources
     }
-    sourceSets.test.java.srcDirs 'src/choiceModifiers/java', nativeSources.map { it.dir('package/android/src/main/java') }
+    if (project.hasProperty('choiceModifierEvents')) sourceSets.test.java.srcDir 'src/choiceModifiers/java'
+    sourceSets.test.java.srcDir nativeSources.map { it.dir('package/android/src/main/java') }
     tasks.named('compileTestJava') { dependsOn 'unpackChoiceModifiers' }
 }
 
@@ -41,6 +42,10 @@ test {
     if (project.hasProperty('reactTouchExchange')) {
         include '**/ReactTouchStreamTest.class'
         systemProperty 'react.touch.exchange', file(providers.gradleProperty('reactTouchExchange').get()).absolutePath
+        systemProperty 'react.touch.viewFocus', providers.gradleProperty('reactTouchViewFocus').getOrElse('false')
+        if (project.hasProperty('reactTouchSliderBridge')) {
+            systemProperty 'react.touch.sliderBridge', project.property('reactTouchSliderBridge')
+        }
         outputs.upToDateWhen { false }
     } else if (project.hasProperty('mountedHoverExchange')) {
         include '**/MountedHoverTest.class'
