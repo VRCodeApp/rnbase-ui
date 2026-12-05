@@ -1,0 +1,791 @@
+{
+  "basis": "d16c43a77a6c10679d47c8b799c61cf30f12d586",
+  "pinned": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blob": "79136fec86342fcb3c001828479fdc8e6051bd30",
+    "file": "packages/react/src/combobox/trigger/ComboboxTrigger.test.tsx",
+    "declarations": {
+      "1058": ["1058-false", "1058-true"],
+      "1100": ["1100"]
+    }
+  },
+  "profile": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "runtime": "Stock Android JVM Window with a projected ReactFabric tree",
+    "imperativeFocus": true,
+    "imperativeEvents": true,
+    "genericKeyEvents": [true, false]
+  },
+  "archiveSHA256": {
+    "parent": {
+      "react": "3138bc68b212367e4c98e67fee4fd10da589b892435fd248a0eff2c2038381eb",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "react": "6c950560789d294c05be2e6406d209f9aabea0dea22b848a86d3cd93d68659af",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "oneMemberFaults": {
+    "missingAnchor": {
+      "reactMutated": "af0c7142ca219fb85f0d3b3e45e08606ed37216ba009bed5581fbea33af7e57e",
+      "utilsShared": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "changedArchiveMembers": ["package/dist/native/combobox/trigger/ComboboxTrigger.native.js"]
+    },
+    "staleRegistryOrder": {
+      "reactMutated": "88aad43c7ac2241ea689cf9e4a08a657774a6c5bcfcc7bba45f1b7d40eb1a948",
+      "utilsShared": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "changedArchiveMembers": [
+        "package/dist/native/internals/composite/list/CompositeListModel.native.js"
+      ]
+    }
+  },
+  "hardwareEvents": {
+    "source": "SOURCE_KEYBOARD (257)",
+    "a": {
+      "code": 29,
+      "unicode": 97
+    },
+    "Escape": {
+      "code": 111
+    }
+  },
+  "genericKeyEventsOn": {
+    "parent": {
+      "passed": 6,
+      "failed": 0,
+      "failures": [],
+      "printable": {
+        "1058-false": {
+          "beforeInput": 6,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 6,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 6,
+              "key": "a"
+            }
+          ],
+          "display": "apricot"
+        },
+        "1058-true": {
+          "beforeInput": 54,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 54,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 54,
+              "key": "a"
+            }
+          ],
+          "display": "apricot"
+        },
+        "1100": {
+          "beforeInput": 102,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 102,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 102,
+              "key": "a"
+            }
+          ],
+          "display": "apricot"
+        },
+        "reorder-three-matches": {
+          "beforeInput": 156,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 156,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 156,
+              "key": "a"
+            }
+          ],
+          "display": "avocado"
+        },
+        "read-only": {
+          "beforeInput": 210,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 210,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 210,
+              "key": "a"
+            }
+          ],
+          "display": "apple"
+        },
+        "outside": {
+          "beforeInput": 258,
+          "androidKeyCode": 29,
+          "deliveredEvents": [
+            {
+              "type": "topKeyDown",
+              "tag": 258,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 258,
+              "key": "a"
+            }
+          ],
+          "display": "apple"
+        }
+      }
+    },
+    "candidate": {
+      "passed": 6,
+      "failed": 0,
+      "failures": [],
+      "scenes": {
+        "1058-false": {
+          "initialListMounted": false,
+          "mouseHit": [6, 6],
+          "focusOpenedClosedFinal": [38, 6, 6],
+          "focusIdentityClosedFinal": [1523250762, 1523250762],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 44,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 6,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 6,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 6,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 1,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "1058-true": {
+          "initialListMounted": true,
+          "mouseHit": [54, 54],
+          "focusOpenedClosedFinal": [86, 54, 54],
+          "focusIdentityClosedFinal": [532195843, 532195843],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 92,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 54,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 54,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 54,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 1,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "1100": {
+          "initialListMounted": false,
+          "mouseHit": [102, 102],
+          "focusOpenedClosedFinal": [140, 102, 102],
+          "focusIdentityClosedFinal": [1125723590, 1125723590],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 146,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "reordered": {
+            "order": ["apricot", "apple", "banana"],
+            "selectedIndex": 1,
+            "focus": 102,
+            "activateCount": 1
+          },
+          "printableBeforeInput": 102,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 102,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 102,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "reorder-three-matches": {
+          "initialListMounted": false,
+          "mouseHit": [156, 156],
+          "focusOpenedClosedFinal": [194, 156, 156],
+          "focusIdentityClosedFinal": [81357435, 81357435],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 200,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "reordered": {
+            "order": ["apricot", "apple", "avocado"],
+            "selectedIndex": 1,
+            "focus": 156,
+            "activateCount": 1
+          },
+          "printableBeforeInput": 156,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 156,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 156,
+              "key": "a"
+            }
+          ],
+          "display": "avocado",
+          "selectedIndexFinal": 2,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["avocado", "none"]]
+        },
+        "read-only": {
+          "initialListMounted": false,
+          "mouseHit": [210, 210],
+          "focusOpenedClosedFinal": [242, 210, 210],
+          "focusIdentityClosedFinal": [834824146, 834824146],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 248,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 210,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 210,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 210,
+              "key": "a"
+            }
+          ],
+          "display": "apple",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": []
+        },
+        "outside": {
+          "initialListMounted": false,
+          "mouseHit": [256, 256],
+          "focusOpenedClosedFinal": [290, 256, 258],
+          "focusIdentityClosedFinal": [998652261, 1865719781],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 296,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 258,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 258,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 258,
+              "key": "a"
+            }
+          ],
+          "display": "apple",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": []
+        }
+      }
+    },
+    "missingAnchor": {
+      "passed": 3,
+      "failed": 3,
+      "failures": ["1058-false", "1058-true", "reorder-three-matches"],
+      "observedFailures": {
+        "1058-false": {
+          "display": "apple",
+          "finalSelectedIndex": 0
+        },
+        "1058-true": {
+          "display": "apple",
+          "finalSelectedIndex": 0
+        },
+        "reorder-three-matches": {
+          "display": "apricot",
+          "finalSelectedIndex": 0,
+          "reorderedSelectedIndex": 1
+        }
+      }
+    },
+    "staleRegistryOrder": {
+      "passed": 4,
+      "failed": 2,
+      "failures": ["1100", "reorder-three-matches"],
+      "observedFailures": {
+        "1100": {
+          "display": "apricot",
+          "finalSelectedIndex": 1,
+          "reorderedSelectedIndex": 0
+        },
+        "reorder-three-matches": {
+          "display": "apricot",
+          "finalSelectedIndex": 1,
+          "reorderedSelectedIndex": 0
+        }
+      }
+    }
+  },
+  "genericKeyEventsOff": {
+    "parent": {
+      "passed": 2,
+      "failed": 4,
+      "failures": ["1058-false", "1058-true", "1100", "reorder-three-matches"],
+      "printable": {
+        "1058-false": {
+          "beforeInput": 6,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        },
+        "1058-true": {
+          "beforeInput": 52,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        },
+        "1100": {
+          "beforeInput": 98,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        },
+        "reorder-three-matches": {
+          "beforeInput": 150,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        },
+        "read-only": {
+          "beforeInput": 202,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        },
+        "outside": {
+          "beforeInput": 250,
+          "androidKeyCode": 29,
+          "deliveredEvents": [],
+          "display": "apple"
+        }
+      }
+    },
+    "candidate": {
+      "passed": 6,
+      "failed": 0,
+      "failures": [],
+      "scenes": {
+        "1058-false": {
+          "initialListMounted": false,
+          "mouseHit": [6, 6],
+          "focusOpenedClosedFinal": [38, 6, 6],
+          "focusIdentityClosedFinal": [1671448420, 1671448420],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 44,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 6,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 6,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 6,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 1,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "1058-true": {
+          "initialListMounted": true,
+          "mouseHit": [54, 54],
+          "focusOpenedClosedFinal": [86, 54, 54],
+          "focusIdentityClosedFinal": [1763033543, 1763033543],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 92,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 54,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 54,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 54,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 1,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "1100": {
+          "initialListMounted": false,
+          "mouseHit": [102, 102],
+          "focusOpenedClosedFinal": [140, 102, 102],
+          "focusIdentityClosedFinal": [284889987, 284889987],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 146,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "reordered": {
+            "order": ["apricot", "apple", "banana"],
+            "selectedIndex": 1,
+            "focus": 102,
+            "activateCount": 1
+          },
+          "printableBeforeInput": 102,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 102,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 102,
+              "key": "a"
+            }
+          ],
+          "display": "apricot",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["apricot", "none"]]
+        },
+        "reorder-three-matches": {
+          "initialListMounted": false,
+          "mouseHit": [156, 156],
+          "focusOpenedClosedFinal": [194, 156, 156],
+          "focusIdentityClosedFinal": [815314805, 815314805],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 200,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "reordered": {
+            "order": ["apricot", "apple", "avocado"],
+            "selectedIndex": 1,
+            "focus": 156,
+            "activateCount": 1
+          },
+          "printableBeforeInput": 156,
+          "printableKeyPhases": [
+            {
+              "type": "topKeyDown",
+              "tag": 156,
+              "key": "a"
+            },
+            {
+              "type": "topKeyUp",
+              "tag": 156,
+              "key": "a"
+            }
+          ],
+          "display": "avocado",
+          "selectedIndexFinal": 2,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": [["avocado", "none"]]
+        },
+        "read-only": {
+          "initialListMounted": false,
+          "mouseHit": [210, 210],
+          "focusOpenedClosedFinal": [242, 210, 210],
+          "focusIdentityClosedFinal": [644386051, 644386051],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 248,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 210,
+          "printableKeyPhases": [],
+          "display": "apple",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": []
+        },
+        "outside": {
+          "initialListMounted": false,
+          "mouseHit": [256, 256],
+          "focusOpenedClosedFinal": [290, 256, 258],
+          "focusIdentityClosedFinal": [1886560301, 1964009155],
+          "listAndPopupVisibilityOpenedClosed": [
+            [true, true],
+            [false, false]
+          ],
+          "escapeRelease": [
+            {
+              "type": "topHardwareKey",
+              "tag": 296,
+              "key": "Escape"
+            }
+          ],
+          "selectedIndexClosed": 0,
+          "printableBeforeInput": 258,
+          "printableKeyPhases": [],
+          "display": "apple",
+          "selectedIndexFinal": 0,
+          "openCallbacks": [
+            [true, "trigger-press"],
+            [false, "escape-key"]
+          ],
+          "selectionCallbacks": []
+        }
+      }
+    },
+    "missingAnchor": {
+      "passed": 3,
+      "failed": 3,
+      "failures": ["1058-false", "1058-true", "reorder-three-matches"],
+      "observedFailures": {
+        "1058-false": {
+          "display": "apple",
+          "finalSelectedIndex": 0
+        },
+        "1058-true": {
+          "display": "apple",
+          "finalSelectedIndex": 0
+        },
+        "reorder-three-matches": {
+          "display": "apricot",
+          "finalSelectedIndex": 0,
+          "reorderedSelectedIndex": 1
+        }
+      }
+    },
+    "staleRegistryOrder": {
+      "passed": 4,
+      "failed": 2,
+      "failures": ["1100", "reorder-three-matches"],
+      "observedFailures": {
+        "1100": {
+          "display": "apricot",
+          "finalSelectedIndex": 1,
+          "reorderedSelectedIndex": 0
+        },
+        "reorder-three-matches": {
+          "display": "apricot",
+          "finalSelectedIndex": 1,
+          "reorderedSelectedIndex": 0
+        }
+      }
+    }
+  },
+  "checks": {
+    "mountedNeighborPasses": {
+      "combobox-on": 6,
+      "combobox-off": 6,
+      "otp-on": 9,
+      "otp-off": 9,
+      "select-typeahead-off": 4,
+      "popup-composition": 14,
+      "chips-on": 9,
+      "chips-off": 8,
+      "otp-clipboard-on": 20,
+      "otp-clipboard-off": 20,
+      "private-typeahead-on": 8,
+      "private-typeahead-off": 9
+    },
+    "ordinaryRendererPasses": 97,
+    "registrationOriginals": [
+      [
+        1058,
+        2,
+        "<Combobox.Trigger /> \u203a typeahead \u203a cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)",
+        "1058-false and 1058-true"
+      ],
+      [
+        1100,
+        1,
+        "<Combobox.Trigger /> \u203a typeahead \u203a cycles from the selected item after reordering items while closed (no items prop)",
+        "1100"
+      ]
+    ],
+    "ordinarySuiteDiscovery": 811,
+    "optInSuiteDiscovery": 812,
+    "exactStandardTypes": true,
+    "packedTypeScriptModes": ["nodenext", "bundler"]
+  }
+}

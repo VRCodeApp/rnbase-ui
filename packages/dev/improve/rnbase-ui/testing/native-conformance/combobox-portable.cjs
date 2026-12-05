@@ -308,14 +308,6 @@ comboboxEditorResiduals.push(
       "combobox/chip-remove/ComboboxChipRemove.test.tsx",
       "<Combobox.ChipRemove /> › interaction behavior › keeps a popup input focused when removing a chip rendered outside the popup",
     ],
-    [
-      "combobox/trigger/ComboboxTrigger.test.tsx",
-      "<Combobox.Trigger /> › typeahead › cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)",
-    ],
-    [
-      "combobox/trigger/ComboboxTrigger.test.tsx",
-      "<Combobox.Trigger /> › typeahead › cycles from the selected item after reordering items while closed (no items prop)",
-    ],
   ].map(([file, title]) => ({
     file: `src/${file}`,
     title,
@@ -329,6 +321,39 @@ comboboxEditorResiduals.push(
     remaining:
       "The renderer starts by focusing the native trigger ref and sends ArrowDown. Physical Tab traversal and keyboard delivery still need device verification.",
   },
+);
+
+comboboxEditorResiduals.push(
+  ...[
+    {
+      line: 1058,
+      title:
+        "<Combobox.Trigger /> › typeahead › cycles to the next matching item when typing after open/close (no items prop, keepMounted %s)",
+      scene: "1058-false and 1058-true",
+      observation:
+        "Stock Android API 35 mouse and keyboard packets open the list, close it with Escape and return native focus to the same trigger. In both portal mount modes and RN key profiles, a selects and displays apricot once.",
+    },
+    {
+      line: 1100,
+      title:
+        "<Combobox.Trigger /> › typeahead › cycles from the selected item after reordering items while closed (no items prop)",
+      scene: "1100",
+      observation:
+        "A scripted reorder preserves the mounted trigger's focus after stock Android API 35 opening and Escape. The selected index moves from 0 to 1 and a wraps to apricot in both RN key profiles.",
+    },
+  ].map(({ line, title, scene, observation }) => ({
+    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+    line,
+    title,
+    remaining: `${observation} Installed Fabric, physical input and iOS remain unverified.`,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "combobox-closed-trigger-window.native.test.tsx",
+      receipt: "android-focus-scope/combobox-closed-trigger-observations.json",
+      scene,
+    },
+  })),
 );
 
 module.exports = { comboboxPortableCases, comboboxBrowserGaps, comboboxEditorResiduals };

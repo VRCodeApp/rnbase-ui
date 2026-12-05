@@ -1074,7 +1074,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean handleTypeaheadKey(KeyEvent event, View focused) {
     if (!focused.hasWindowFocus()) return false;
     Set<String> keys = menuBindings.get(focused.getId());
-    boolean registered = keys != null && keys.contains("Typeahead");
+    boolean registered = (focused == input && menuTrigger && bindings.contains("Typeahead"))
+        || (keys != null && keys.contains("Typeahead"));
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
@@ -1112,7 +1113,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     String key = sliderThumb ? sliderKeyName(event) : keyName(event);
     if (key == null) {
-      return false;
+      // Closed Combobox triggers are registered siblings, rather than menu descendants.
+      // Publish stock key phases only when ReactRootView does not already deliver them.
+      return !preIme && focused == input && menuTrigger && bindings.contains("Typeahead")
+          && !ReactNativeFeatureFlags.enableKeyEvents()
+          && (event.getAction() == KeyEvent.ACTION_UP || RnbaseFilterKeyboard.key(event) != null)
+          && handleTypeaheadKey(event, focused);
     }
     if (focusNonTabStop && focused == input) return handleTargetNavigation(event, focused, key, true);
     if (navigationMenuTrigger && focused == input) {

@@ -2667,6 +2667,15 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_EXCHANGE && {
+    "combobox-closed-trigger-window.native.test.tsx": Object.fromEntries(
+      ["1058-false", "1058-true", "1100", "reorder-three-matches", "read-only", "outside"]
+        .filter((id) =>
+          new RegExp(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_FILTER ?? ".").test(id),
+        )
+        .map((id) => [id, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_READ_ONLY_EXCHANGE && {
     "combobox-read-only-window.native.test.tsx": Object.fromEntries(
       (process.env.RNBASE_COMBOBOX_READ_ONLY_LEGACY === "1"

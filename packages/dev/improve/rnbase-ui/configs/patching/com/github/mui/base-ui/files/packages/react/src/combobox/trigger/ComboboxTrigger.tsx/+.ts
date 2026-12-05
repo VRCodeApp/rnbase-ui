@@ -15,7 +15,7 @@ export default definePatch({
       `
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
-import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { NativeHardwareViewTarget, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
@@ -115,13 +115,19 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     );
     replace(
       "return element;",
-      `// The linked editor consumes Escape before Android can leave touch mode.
+      `const keys: NativeHardwareKey[] = [];
+  if (!disabled && !open) {
+    if (!inputInsidePopup && inputElement != null) keys.push('ArrowUp', 'ArrowDown');
+    if (!readOnly && selectionMode === 'single') keys.push('Typeahead');
+  }
+
+  // The linked editor consumes Escape before Android can leave touch mode.
   // Returning to the trigger in that mode needs the linked native focus command.
   return (
     <NativeHardwareViewTarget
       targetRef={triggerRef}
       menuFocus={inputInsidePopup && !disabled}
-      keys={!disabled && !open && !inputInsidePopup && inputElement != null ? ['ArrowUp', 'ArrowDown'] : []}
+      keys={keys}
       onKeyDown={(element?.props as React.ComponentPropsWithoutRef<'button'> | undefined)?.onKeyDown}
     >
       {element}
