@@ -85,6 +85,10 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.popoverTabExchange", false, true);
   }
 
+  @Test public void dispatchMenubarTabInTheActivity() throws Exception {
+    runExchange("rnbase.menubarTabExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
+  }
+
   @Test public void dispatchSelectFocusCasesInTheActivity() throws Exception {
     runExchange("rnbase.selectFocusExchange", true, Boolean.getBoolean("rnbase.selectFocusDefaultFlags"));
   }

@@ -47,6 +47,9 @@ module.exports = {
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE
       ? []
       : ["/popover-tab-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_MENUBAR_TAB_EXCHANGE
+      ? []
+      : ["/menubar-tab-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_MENU_DIALOG_EXCHANGE
       ? []
       : ["/menu-dialog-window\\.native\\.test\\.tsx$"]),
