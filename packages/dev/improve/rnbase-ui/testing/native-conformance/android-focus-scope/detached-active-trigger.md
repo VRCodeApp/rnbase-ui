@@ -1,0 +1,36 @@
+# Controlled active triggers and stock Window focus
+
+The shared helper at line 366 runs with two contained or two detached triggers. AlertDialog.Root at line 38, Dialog.Root at line 16 and Popover.Root at line 206 configure the same click sequence and a Close part. The two outside buttons set `open` and `triggerId` together. Popup content follows the chosen trigger, then the public Close asks the caller to close the controlled popup. The latest external opener is the browser focus destination. Only Popover supplies a Positioner. [Pinned helper](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/detachedTriggersConformanceTests.tsx#L366-L445)
+
+The packed renderer mounts the actual public parts and bare, focusable React Native Pressables. The Android API 35 Window dispatches a measured primary mouse down and up. Stock React Native 0.88.1 supplies the hit, click and focus events. Every packet checks that Activity and decor focus agree and identifies the original native View. A separate finger route and keyboard route use the same markup. The keyboard route uses Tab to land on the second opener from an unfocused Window and presses Enter to open and to activate its Close. Bare Pressable and public Button controls run without a popup. [Packed fixture](../detached-active-window.native.test.tsx)
+
+The mouse and finger profiles are calibrated separately. A stock Pressable accepts the click without taking input focus in either route. The ordinary public Button has the same focus outcome. After a programmatic mouse open and switch, restored focus can reach the registered active trigger. The keyboard controls establish a real focused external opener and can test input-focus restoration to that same original View. Browser `openTrigger2.toHaveFocus()` after an ordinary mouse click, HTML role queries and the literal active-trigger attributes retain their original meaning. Installed Fabric scheduling and physical input are outside the Window exchange.
+
+In both contained and detached arrangements, mouse Close restores the actual native trigger 2 host. The finger release instead leaves the Window focused without a focused View. The initial open focuses Close in the two modal families. Popover's first pointer open leaves no focused View. The Window anchor rectangles are `[0, 0, 240, 48]` and `[0, 48, 240, 48]`. The projected Positioner top moves from 48 to 96, with zero gap at both anchor bottom edges and the same Positioner identity. The focus harness places both anchors at the Window's left boundary, where the native collision calculation resolves a projected left of 120. The browser's margin-adjusted horizontal edge assertion and physical popup placement remain separate.
+
+The controlled Popover can dismiss on the release that the caller is using to switch triggers. The mounted baseline issues an `outside-press` request for trigger 1 after the second opener activates. The nonmodal controlled Popover now records the active controlled ID at press time and checks it after the caller's update has had a frame to commit. A different active trigger makes the old outside request ineligible. With the ID unchanged, an outside mouse or touch still closes once. The immediate pointer-down route for trap-focus, modal backdrop ownership, and the default uncontrolled outside route use their existing timing.
+
+Stock Android Enter on a Close produces a View click with no pointer fields. The default programmatic return path recognizes that payload and requests Window focus for the observed opener through the existing scoped focus route. The mouse and touch classifiers retain their own payloads. The programmatic modal route also handles the AlertDialog focus scope. A nonmodal Popover can use the observed external opener for the same keyboard return.
+
+The repaired archives pass 28 mounted scenarios in each key profile. They include all six original mouse arrangements, their separate finger and keyboard controls, four unchanged-anchor outside presses, and six bare Pressable or public Button cases. Replacing only the native PortalHost module with its baseline member reintroduces the four Popover switch failures and preserves all four ordinary outside presses in each key profile. Replacing only the native FloatingFocusManager module reintroduces all six stock keyboard return failures and preserves both bare button keyboard controls.
+
+The three original registrations stay partial with two parameters each. The existing packed renderer still executes both titles for each registration. The mounted exchange adds Android evidence without changing their browser assertions or mapping.
+
+To replay, stage React and Utils from the same build and enter the paths for the [API 35 JVM dependencies](README.md). Start the renderer and the Window test in parallel with an empty exchange directory.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+RNBASE_DETACHED_ACTIVE_EXCHANGE="$exchange" RNBASE_DETACHED_ACTIVE_GENERIC_KEYS=0 \
+  SELECT_PACKAGE_STAGE="$app" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
+  node "$fixture/__run.cjs" --testPathPattern='detached-active-window\.native\.test\.tsx$' \
+    --resolver "$fixture/select-aligned-packed-resolver.cjs"
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*PopupFinalFocusTest.dispatchPopupInitialFocusInputInTheActivity' \
+  -PpopupInitialFocusExchange="$exchange" -PpopupFocusDefaultFlags=true \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk"
+```
+
+Set `RNBASE_DETACHED_ACTIVE_GENERIC_KEYS=1` and `-PpopupFocusDefaultFlags=false` for the generic-key and imperative-focus profile. `RNBASE_DETACHED_ACTIVE_FILTER` selects case IDs. Each replay emits exact native tags, Java View identities, measured anchor inputs, projected placement, callbacks, the controlled state and focus commands.

@@ -530,6 +530,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     layer: DismissalLayer;
     store: PopupInteractionStore;
     anchor: Element | null;
+    triggerId?: string | undefined;
     dismissOnDrag: boolean;
     inside: boolean;
     insideStore?: PopupInteractionStore | undefined;
@@ -538,6 +539,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   const pointer = React.useRef<{
     sample: PointerEvent["nativeEvent"];
     layer: DismissalLayer | undefined;
+    triggerId?: string | undefined;
     inside: boolean;
     accepted: boolean;
     capturedDown?: PointerEvent | undefined;
@@ -546,8 +548,29 @@ export const PortalHost = React.forwardRef(function PortalHost(
   const releases = React.useRef(new WeakMap<object, PointerRelease>());
   const clickLayers = React.useRef(new WeakMap<object, {
     layer: NonNullable<DismissalLayer>;
+    triggerId?: string | undefined;
     throughChild: boolean;
   }>());
+
+  function dismissAfterPress(
+    layer: NonNullable<DismissalLayer>,
+    triggerId: string | undefined,
+    event: MouseEvent | TouchEvent,
+    owner: PopupInteractionStore | undefined,
+    enclosingSurface = false,
+  ) {
+    if (triggerId === undefined) {
+      dismissNativeOutside(layer.store, event, undefined, owner, enclosingSurface);
+      return;
+    }
+    // A controlled Popover can be moved by the outside control's own activation.
+    // Let that commit land before dismissing the trigger that was active at press time.
+    requestAnimationFrame(() => {
+      if (layer === getNativeDismissalLayer() && triggerId === layer.outsidePressTriggerId?.()) {
+        dismissNativeOutside(layer.store, event, undefined, owner, enclosingSurface);
+      }
+    });
+  }
 
   function hostedLayer() {
     const hosted = destination.snapshot();
@@ -589,7 +612,10 @@ export const PortalHost = React.forwardRef(function PortalHost(
       return;
     }
     const layer = hostedLayer();
-    pointer.current = { sample: nativeEvent, layer, inside: false, accepted: false, release: "pending" };
+    pointer.current = {
+      sample: nativeEvent, layer, triggerId: layer?.outsidePressTriggerId?.(),
+      inside: false, accepted: false, release: "pending",
+    };
     if (nativeEvent.button === 0 && layer) {
       // A child can stop the down from bubbling while the same native click still completes.
       // Keep its final cancellation state until the host sees the down or the gesture ends.
@@ -672,7 +698,11 @@ export const PortalHost = React.forwardRef(function PortalHost(
     pointer.current = null;
     const direct = hostedLayer();
     const layer = direct ?? getNativeDismissalLayer(destination.containsStore);
-    if (layer) clickLayers.current.set(event.nativeEvent, { layer, throughChild: !direct });
+    if (layer) {
+      clickLayers.current.set(event.nativeEvent, {
+        layer, triggerId: layer.outsidePressTriggerId?.(), throughChild: !direct,
+      });
+    }
   }
 
   function handleClick(event: PortalClick) {
@@ -706,7 +736,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
     // A click on the enclosing surface can dismiss a modal. A control whose
     // click merely bubbles through this surface still needs the owning backdrop.
     const enclosingSurface = !mousePointer && event.target != null && event.target === event.currentTarget;
-    dismissNativeOutside(layer.store, dismissEvent as unknown as MouseEvent, undefined, owner, enclosingSurface);
+    const triggerId = mousePointer && matchesPress ? press.triggerId : activation?.triggerId;
+    dismissAfterPress(layer, triggerId, dismissEvent as unknown as MouseEvent, owner, enclosingSurface);
   }
 
   function handleTouchStart(event: GestureResponderEvent) {
@@ -736,6 +767,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       layer,
       store,
       anchor: store.select("anchorElement"),
+      triggerId: layer.outsidePressTriggerId?.(),
       dismissOnDrag: layer.dismissOnTouchDrag === true,
       inside: insideStore === store,
       insideStore,
@@ -807,7 +839,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
         getNativeDismissalLayer() === start.layer &&
         start.anchor === start.store.select("anchorElement")
       ) {
-        dismissNativeOutside(start.store, nativeEvent as unknown as TouchEvent, undefined, insideStore);
+        dismissAfterPress(start.layer, start.triggerId, nativeEvent as unknown as TouchEvent, insideStore);
       }
     });
   }

@@ -42,6 +42,7 @@ type NativeDismissProps = UseDismissProps & {
   hoverEscape?: boolean | undefined;
   inheritPortalHost?: boolean | undefined;
   dismissOnTouchDrag?: boolean | undefined;
+  getOutsidePressTriggerId?: (() => string | undefined) | undefined;
 };`,
       );
       module.remove(
@@ -79,6 +80,7 @@ type NativeDismissProps = UseDismissProps & {
     hoverEscape,
     inheritPortalHost,
     dismissOnTouchDrag,
+    getOutsidePressTriggerId,
   } = props;`,
         );
         body.replace(
@@ -119,13 +121,14 @@ const outsideMousePhase = useStableCallback((): "click" | "pointerdown" => {
     const mode = typeof outsidePressEvent === "function" ? outsidePressEvent() : outsidePressEvent;
     return (typeof mode === "string" ? mode : mode.mouse) === "intentional" ? "click" : "pointerdown";
   });
+const outsidePressTriggerId = useStableCallback(() => getOutsidePressTriggerId?.());
 
 React.useLayoutEffect(() => {
     if (enabled && open) {
-      return registerNativeOverlay({ store, parent, escape, outside, outsideMousePhase, hoverEscape, inheritPortalHost, dismissOnTouchDrag });
+      return registerNativeOverlay({ store, parent, escape, outside, outsideMousePhase, outsidePressTriggerId, hoverEscape, inheritPortalHost, dismissOnTouchDrag });
     }
     return undefined;
-  }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, hoverEscape, parent, store]);
+  }, [dismissOnTouchDrag, enabled, escape, inheritPortalHost, open, outside, outsideMousePhase, outsidePressTriggerId, hoverEscape, parent, store]);
 React.useLayoutEffect(() => {
     setNativeUnfocusedEscape(store, escapeKey && !hoverEscape);
   });

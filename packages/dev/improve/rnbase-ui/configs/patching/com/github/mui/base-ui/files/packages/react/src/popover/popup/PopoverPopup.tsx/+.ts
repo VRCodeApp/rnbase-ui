@@ -175,7 +175,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     );
     addAfter(
       focusManager.field("name")!,
-      ` restorePreviousTrigger hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}
+      ` restorePreviousTrigger restoreProgrammaticKeyboardClose={modal === false} hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}
       initialFocusViaScope={nativeToolbar ? 'descendant' : undefined}
       retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}`,
     );

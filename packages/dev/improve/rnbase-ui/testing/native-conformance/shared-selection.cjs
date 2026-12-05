@@ -177,7 +177,17 @@ for (const [part, file] of Object.entries(detachedInvocations)) {
   const externalFocusRemaining = ["AlertDialog", "Dialog", "Popover"].includes(part)
     ? {
         remaining:
-          "The original openTrigger2.toHaveFocus() checks DOM input focus. Stock React Native 0.88.1 Pressable touch does not acquire input focus in the plain or popup device probe. The native test observes the original opener activation and absence of input focus.",
+          "In both API 35 key profiles, a primary mouse click switches the controlled active trigger and payload without replacing the popup. Close returns to the active trigger after mouse, while a separately Tab-focused opener receives return focus after Enter. Bare stock Pressables do not acquire input focus on the measured mouse or touch gestures. Browser openTrigger2.toHaveFocus(), HTML trigger attributes and installed input delivery remain separate." +
+          (part === "Popover"
+            ? " The focus exchange measures vertical anchor retargeting and leaves exact browser rectangles open."
+            : ""),
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "detached-active-window.native.test.tsx",
+          receipt: "android-focus-scope/detached-active-trigger.md",
+          scenarios: [`${part}-contained-mouse`, `${part}-detached-mouse`],
+        },
       }
     : {};
   addCases({ ...registration, ...externalFocusRemaining }, multiple, [

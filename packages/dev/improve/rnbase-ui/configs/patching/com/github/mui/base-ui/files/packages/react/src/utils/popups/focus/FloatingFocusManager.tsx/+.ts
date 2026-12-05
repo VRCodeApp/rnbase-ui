@@ -412,6 +412,7 @@ export type FloatingFocusManagerProps = Omit<
   restoreOnUnmount?: boolean | undefined;
   restorePreviousTrigger?: boolean | undefined;
   restoreItemTrigger?: boolean | undefined;
+  restoreProgrammaticKeyboardClose?: boolean | undefined;
   preserveFocusOnFocusOut?: boolean | undefined;
   restoreFocusOnTabClose?: boolean | undefined;
   retainedEscapeStore?: RetainedEscapeStore | undefined;
@@ -640,6 +641,7 @@ function useNativeFocusBoundary(
   restoreOnUnmount = false,
   restorePreviousTrigger = false,
   restoreItemTrigger = false,
+  restoreProgrammaticKeyboardClose = false,
   preserveFocusOnFocusOut = false,
   restoreFocusOnTabClose = false,
   retainedEscapeStore,
@@ -745,7 +747,13 @@ React.useLayoutEffect(() => {
         const closePress = event && (details.reason === REASONS.closePress || details.reason === REASONS.itemPress)
           ? nativePopupClosePressType.get(event)
           : undefined;
-        closeType.current = itemPress ?? triggerPress ?? closePress ?? (keyboard ? "keyboard" : "touch");
+        // Stock Android Enter on Close delivers a View click without pointer metadata.
+        const stockProgrammaticClose = details.reason === REASONS.closePress &&
+          Platform.OS === "android" && preferPreviousFocus.current &&
+          (wasModal.current || restoreProgrammaticKeyboardClose) &&
+          hasAndroidViewClickPayload(event);
+        closeType.current = itemPress ?? triggerPress ??
+          (stockProgrammaticClose ? "keyboard" : closePress) ?? (keyboard ? "keyboard" : "touch");
         mouseClosePress.current = details.reason === REASONS.closePress && closePress === "mouse";
         closingFromEscape.current = details.reason === REASONS.escapeKey &&
           event != null && "key" in event && event.key === "Escape";
@@ -763,7 +771,7 @@ React.useLayoutEffect(() => {
     }
     events.on("openChange", onChange);
     return () => events.off("openChange", onChange);
-  }, [focusScope, restoreFocusOnTabClose, store]);
+  }, [focusScope, restoreFocusOnTabClose, restoreProgrammaticKeyboardClose, store]);
 
 const runInitialFocus = useStableCallback((
     accessibilityActivation: boolean,
@@ -920,12 +928,13 @@ const restore = useStableCallback(
             return;
           }
         }
-        // Stock View focus may be disabled. For a programmatic modal dismissed by
-        // keyboard, restore only an observed opener or the closing item's trigger.
+        // Stock View focus may be disabled. For a programmatic popup dismissed by
+        // keyboard, a scoped return can reach its observed opener or a modal's item trigger.
         const alreadyFocused = target === currentInput || target === focusScope?.current.focused;
-        const programmaticModalReturn = initialFocusViaScope === "descendant" &&
+        const programmaticKeyboardReturn =
           preferPreviousFocus.current && option === undefined && closeType.current === "keyboard" &&
-          (target === previous || target === itemTrigger) &&
+          ((wasModal.current && initialFocusViaScope && (target === previous || target === itemTrigger)) ||
+            (restoreProgrammaticKeyboardClose && target === previous)) &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         let toolbarDialogReturn = false;
         if (defaultDialogPopup && closingFromEscape.current && option === undefined &&
@@ -940,7 +949,7 @@ const restore = useStableCallback(
         // A caller can focus a different editor while accepting the close.
         if (toolbarDialogReturn && currentInput && !returnPopup.current?.contains?.(currentInput)) return;
         const scopeFocused = !alreadyFocused &&
-          (closeType.current === "mouse" || programmaticModalReturn || toolbarDialogReturn) &&
+          (closeType.current === "mouse" || programmaticKeyboardReturn || toolbarDialogReturn) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,

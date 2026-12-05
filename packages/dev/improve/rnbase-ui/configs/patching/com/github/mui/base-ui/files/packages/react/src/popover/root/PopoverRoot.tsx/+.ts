@@ -10,7 +10,13 @@ export default definePatch({
     const options = callOptions("dismiss");
     // A nested native Popover owns its outside press.
     edits.push(
-      options.replace("{\n    bubbles: { outsidePress: false }," + options.text().slice(1)),
+      options.replace(
+        `{
+    bubbles: { outsidePress: false },
+    getOutsidePressTriggerId: () => modal === false && store.state.openProp !== undefined
+      ? store.state.triggerIdProp ?? undefined
+      : undefined,` + options.text().slice(1),
+      ),
     );
     addAfter(
       importFrom("../../utils/popups/popupStoreUtils"),

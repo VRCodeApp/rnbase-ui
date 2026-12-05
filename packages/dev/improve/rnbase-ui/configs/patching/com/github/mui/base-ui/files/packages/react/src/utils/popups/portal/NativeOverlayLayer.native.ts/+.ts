@@ -25,6 +25,7 @@ interface Layer {
   escape: (event?: KeyboardEvent) => "blocked" | "dismissed" | "bubble";
   outside: (event: MouseEvent | TouchEvent, modalBoundary: boolean) => boolean;
   outsideMousePhase?: () => "click" | "pointerdown";
+  outsidePressTriggerId?: () => string | undefined;
   dismissOnTouchDrag?: boolean | undefined;
 }
 
