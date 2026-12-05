@@ -42,6 +42,8 @@ import { isScopedNativeHardwareKey, NativeHardwareViewTarget, NativeToastKeyboar
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
+import { getNativeMouseModifiers, isNativeNonPrimaryMousePress } from "../../internals/nativeMouseModifiers.native";
+
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 
 import { useToastProviderContext } from "../provider/ToastProviderContext";`,
@@ -245,6 +247,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
         onTouchStart(event: GestureResponderEvent) {
           swipe.startTouch(
             (event.nativeEvent.touches?.length ?? 1) > 1 ||
+              isNativeNonPrimaryMousePress(Platform.OS === "android" ? getNativeMouseModifiers() : null, event) ||
               isToastSwipeIgnored(event, focusHost.current),
           );
         },

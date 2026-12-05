@@ -25,6 +25,7 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.events.EventDispatcher;
 import com.facebook.react.uimanager.events.EventDispatcherProvider;
+import java.lang.reflect.Method;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.json.JSONArray;
@@ -54,6 +55,10 @@ public class ContextMenuReleaseTest {
 
   @Test public void dispatchesSliderButtonsThroughTheActivityWindow() throws Exception {
     exchange("rnbase.sliderButtonsExchange", Boolean.getBoolean("rnbase.sliderPointerEvents"), true);
+  }
+
+  @Test public void dispatchesToastSwipeThroughTheActivityWindow() throws Exception {
+    exchange("rnbase.toastSwipeExchange", Boolean.getBoolean("rnbase.toastSwipePointerEvents"), true);
   }
 
   private static void exchange(String property, boolean pointers, boolean observeMouse) throws Exception {
@@ -109,8 +114,8 @@ public class ContextMenuReleaseTest {
   private static void replayPackets(
       Path directory, String id, ThemedReactContext context,
       ViewGroup root, Object window, RnbaseMouseModifiers mouse, boolean slider) throws Exception {
-    java.lang.reflect.Method pressProbe = null;
-    if (slider) {
+    Method pressProbe = null;
+    if (mouse != null) {
       try {
         pressProbe = RnbaseMouseModifiers.class.getMethod("isNonPrimaryPress",
             double.class, double.class, double.class, double.class);
@@ -142,6 +147,13 @@ public class ContextMenuReleaseTest {
       projection.layoutEvents = new JSONArray();
       projection.rejectedCommands = new JSONArray();
       projection.apply(request);
+      if (request.has("translation")) {
+        View view = root.findViewById(request.getInt("observe"));
+        // Fabric's transform helper loads JNI, which is outside this JVM exchange.
+        JSONArray translation = request.getJSONArray("translation");
+        view.setTranslationX((float) translation.getDouble(0));
+        view.setTranslationY((float) translation.getDouble(1));
+      }
       for (var entry : projection.previous.entrySet()) {
         View view = projection.mounted.get(entry.getKey());
         view.setVisibility(entry.getValue().optString("display").equals("none") ? View.GONE : View.VISIBLE);
@@ -217,14 +229,24 @@ public class ContextMenuReleaseTest {
         path.put(view.getId());
       }
       var result = projection.result(hit, false, true).put("input", input).put("hitPath", path);
-      if (mouse != null) recordReleaseOwnership(result, mouse);
-      if (slider && pressProbe != null) recordPressOwnership(result, mouse, pressProbe);
+      if (request.has("observe")) {
+        View view = root.findViewById(request.getInt("observe"));
+        result.put("observed", view == null ? JSONObject.NULL : new JSONObject()
+            .put("tag", view.getId())
+            .put("identity", System.identityHashCode(view))
+            .put("shown", view.isShown())
+            .put("translation", new JSONArray().put(view.getTranslationX()).put(view.getTranslationY())));
+      }
+      if (mouse != null) {
+        recordReleaseOwnership(result, mouse);
+        if (pressProbe != null && (slider || request.has("observe"))) recordPressOwnership(result, mouse, pressProbe);
+      }
       ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
     }
   }
 
   private static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
-      java.lang.reflect.Method probe) throws Exception {
+      Method probe) throws Exception {
     JSONArray events = result.getJSONArray("events");
     for (int i = 0; i < events.length(); i++) {
       var event = events.getJSONObject(i);

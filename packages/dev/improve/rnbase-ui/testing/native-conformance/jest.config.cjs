@@ -53,6 +53,9 @@ module.exports = {
     ...(process.env.RNBASE_TOAST_FOCUS_EXCHANGE
       ? []
       : ["/toast-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_TOAST_SWIPE_EXCHANGE
+      ? []
+      : ["/toast-swipe-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TOAST_WINDOW_TIMER_EXCHANGE
       ? []
       : ["/toast-window-timer\\.native\\.test\\.tsx$"]),

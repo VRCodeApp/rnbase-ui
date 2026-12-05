@@ -1827,9 +1827,17 @@ recordToastLayout(
 );
 behaviorResiduals.push({
   file: `src/${toastRootFile}`,
+  line: 1245,
   title: toastSecondaryPointer,
   remaining:
-    "The renderer delivers a secondary mouse down, 100-point move, and up to the mounted native Toast. It verifies no swipe state, translation, or close. A primary mouse control dismisses and stock PanResponder is exercised with compatibility touches. Browser DOM event delivery and physical native mouse routing and capture remain open.",
+    "The packed API 35 Window delivers secondary mouse down, 100-point movement and release to the same Toast root with RN pointer dispatch off and on. It remains mounted with no swipe, translation or close callback. The first fresh primary or finger contact still translates and closes once. Browser event synthesis, DOM data-swiping and pointer capture, and installed physical input remain outside the exchange.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "toast-swipe-window.native.test.tsx",
+    receipt: "android-focus-scope/toast-secondary-swipe.md",
+    scene: "secondary",
+  },
 });
 nativeContracts["toast-pointer-swipe.native.test.tsx"] = {
   [`${toastPointerSuite} › dismisses on the owning primary mouse release`]: 1,
