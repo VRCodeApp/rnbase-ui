@@ -50,6 +50,24 @@ CONTROLS = {
         r"let visitedPopup = false;\n        \1visitedPopup ||= contains(popup, target);\n"
         r"                if (!visitedPopup || !closeOnFocusOut",
     ),
+    "stale-return-focus": (
+        FOCUS,
+        r"(const wasOpen = React\.useRef\(false\);)([\s\S]*?)"
+        r"const option = hardwareReturnFocus \? hardwareReturnFocus\.value : returnFocus;"
+        r"([\s\S]*?wasOpen\.current = true;)",
+        r"\1\n    const returnFocusAtOpen = React.useRef(returnFocus);\2"
+        r"const option = hardwareReturnFocus ? hardwareReturnFocus.value : returnFocusAtOpen.current;"
+        r"\3\n                returnFocusAtOpen.current = returnFocus;",
+    ),
+    "honor-private-return-policy": (
+        FOCUS,
+        r"contextMenuPopupRef, returnFocus, restoreFocus,([\s\S]*?)"
+        r"(const option = hardwareReturnFocus \? hardwareReturnFocus\.value : returnFocus;)",
+        r"contextMenuPopupRef, explicitReturnFocus, returnFocus, restoreFocus,\1"
+        r"const focusedAtClose = currentInput ?? focusScope?.current.focused;\n"
+        r"        if (explicitReturnFocus === false && focusedAtClose && focusedAtClose !== fallback &&\n"
+        r"            !element?.contains?.(focusedAtClose)) return;\n        \2",
+    ),
 }
 
 

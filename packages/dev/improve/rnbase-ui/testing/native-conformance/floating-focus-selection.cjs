@@ -78,11 +78,25 @@ record(lifecycle, jsdom + "prop: returnFocus › ", [
   ],
 ]);
 
+cases.set(
+  prefix +
+    jsdom +
+    "prop: disabled › uses the latest explicitReturnFocus value without moving focus while open",
+  {
+    nativeFile: lifecycle,
+    remaining:
+      "In the API 35 Window, the same Close child keeps input focus through the private flag rerender and the outside Close remains focused when the conditional manager unmounts. The packed native manager has no explicitReturnFocus policy. A manager that observes the close uses default restoration for both private flag orders, while the latest ordinary returnFocus controls the destination in both directions. Browser click focus, the DOM policy, and installed React Native delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popup-return-policy-window.native.test.tsx",
+      receipt: "android-focus-scope/popup-return-policy.md",
+      scene: "1628",
+    },
+  },
+);
+
 record(lifecycle, jsdom + "prop: disabled › ", [
-  [
-    "uses the latest explicitReturnFocus value without moving focus while open",
-    "Changing native returnFocus from true to false preserves the open host and suppresses close restoration. The separate web explicitReturnFocus flag and DOM focus on the clicked close control remain open.",
-  ],
   [
     "preserves keyboard close modality when reopening before focus restoration",
     "The native owner cancels the stale frame on reopening, keeps the same popup open, and reports keyboard on the next accepted Escape. The original expects an earlier return with HTMLElement.focus({ preventScroll, focusVisible }); native deliberately cancels that return.",

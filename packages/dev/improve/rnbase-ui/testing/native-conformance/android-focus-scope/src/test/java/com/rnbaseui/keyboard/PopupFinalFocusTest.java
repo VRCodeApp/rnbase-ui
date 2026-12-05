@@ -133,6 +133,10 @@ public class PopupFinalFocusTest {
         Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchPopupReturnPolicyInTheActivity() throws Exception {
+    runExchange("rnbase.popupReturnPolicyExchange", true);
+  }
+
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
     runExchange("rnbase.popoverTabExchange", false, true);
   }
