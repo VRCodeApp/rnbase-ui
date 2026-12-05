@@ -258,11 +258,19 @@ const rootHighlight = [
 ].map((title) => `<Select.Root /> › ${title}`);
 const touchHighlight =
   "<Select.Root /> › scroll locking › interaction type tracking (openMethod) › keeps the selected item highlighted when reopening after a touch-driven mouseleave";
-const itemFocus = [
-  "navigating with keyboard should focus item",
-  "should focus disabled items",
-  "should not select disabled item when Enter is pressed",
-].map((title) => `<Select.Item /> › ${title}`);
+const itemFocus = selectFocusEvidence.cases
+  .filter(({ id }) => ["item-152", "item-220", "item-281"].includes(id))
+  .map(({ id, line, title }) => ({
+    line,
+    title,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "select-focus-window.native.test.tsx",
+      scene: id,
+      receipt: "android-focus-scope/select-focus.md",
+    },
+  }));
 
 const rootForm = [
   "prop: disabled › sets the disabled state",
@@ -370,12 +378,14 @@ const labelFocus =
   "Checks the native label association and the trigger focus request. HTML label default activation and physical focus remain unverified.";
 
 const behaviorResiduals = [
-  ...selectFocusEvidence.cases.map(({ id, file, title, remaining, platformEvidence }) => ({
-    file,
-    title,
-    remaining: selectHoverResiduals.get(id) ?? remaining,
-    ...(platformEvidence && { platformEvidence }),
-  })),
+  ...selectFocusEvidence.cases
+    .filter(({ id }) => !itemFocus.some(({ platformEvidence }) => platformEvidence.scene === id))
+    .map(({ id, file, title, remaining, platformEvidence }) => ({
+      file,
+      title,
+      remaining: selectHoverResiduals.get(id) ?? remaining,
+      ...(platformEvidence && { platformEvidence }),
+    })),
   ...residual(
     rootPath,
     touchScrollLock,

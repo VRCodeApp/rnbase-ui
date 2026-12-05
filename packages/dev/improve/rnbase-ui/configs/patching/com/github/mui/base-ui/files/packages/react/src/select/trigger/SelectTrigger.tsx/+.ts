@@ -201,7 +201,9 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
   const filterTrigger = hasNativeFilterTrigger && store.context.filterable;
   if (!tabAnchor && !filterTrigger) return element;
   return <NativeHardwareViewTarget targetRef={triggerRef}
-    keys={(tabAnchor || (filterTrigger && !readOnly)) && !open && !disabled ? ['ArrowUp', 'ArrowDown'] : []} menuFocus={tabAnchor} filterTrigger={filterTrigger && open && !disabled && !readOnly}
+    keys={(tabAnchor || (filterTrigger && !readOnly)) && !open && !disabled ? ['ArrowUp', 'ArrowDown'] : []} menuFocus={tabAnchor}
+    imperativeFocus={nativeButton && !render && !disabled && !componentProps.hidden}
+    filterTrigger={filterTrigger && open && !disabled && !readOnly}
     onKeyDown={(element?.props as React.HTMLAttributes<HTMLElement> | undefined)?.onKeyDown}
   >{element}</NativeHardwareViewTarget>;`),
     );

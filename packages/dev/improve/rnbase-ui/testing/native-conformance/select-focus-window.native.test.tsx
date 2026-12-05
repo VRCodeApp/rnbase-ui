@@ -158,6 +158,7 @@ const cases = [
   ["control-4829-outside-click", "dismisses on a stock outside activation"],
   ["item-152", "<Select.Item /> › navigating with keyboard should focus item"],
   ["item-191", "<Select.Item /> › should select item when Enter key is pressed"],
+  ["control-trigger-public-focus", "focuses the public Select trigger when the bridge supports it"],
   ["item-220", "<Select.Item /> › should focus disabled items"],
   ["item-281", "<Select.Item /> › should not select disabled item when Enter is pressed"],
   [
@@ -275,6 +276,7 @@ const cases = [
   ],
 ] as const;
 const callbacks = () => ({
+  triggerRef: React.createRef<React.ComponentRef<typeof Select.Trigger>>(),
   value: jest.fn(),
   update: jest.fn(),
   controlledCommit: jest.fn(),
@@ -644,6 +646,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       ) : (
         <Select.Trigger
           testID="trigger"
+          ref={calls.triggerRef}
           className={(state) => {
             calls.triggerState = state;
             return undefined;
@@ -736,7 +739,14 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   return (
     <View testID="surface">
       <PortalHost>
-        {["root-3120", "root-3202", "control-inline-toolbar-tab"].includes(id) && (
+        {[
+          "root-3120",
+          "root-3202",
+          "control-inline-toolbar-tab",
+          "control-trigger-public-focus",
+          "item-220",
+          "item-281",
+        ].includes(id) && (
           <Pressable testID="before" onPress={calls.neighbor}>
             <Text>Before</Text>
           </Pressable>
@@ -936,8 +946,20 @@ afterEach(async () => {
   const fieldCase = id.replace(/-form$/, "");
   const tracedField =
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
+  const itemKeyboard = [
+    "item-152",
+    "item-191",
+    "item-220",
+    "item-281",
+    "control-trigger-public-focus",
+  ].includes(id);
   const traceIdentities =
-    multipleAnchor || controlledRemoval || popupInstant || toolbarControl || tracedField;
+    itemKeyboard ||
+    multipleAnchor ||
+    controlledRemoval ||
+    popupInstant ||
+    toolbarControl ||
+    tracedField;
   const traceMouse = multipleAnchor || popupInstant || id.includes("item-956") || tracedField;
   const observedIds = controlledRemoval
     ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
@@ -945,7 +967,9 @@ afterEach(async () => {
       ? ["toolbar", "trigger", "popup", "a", "b", "next"]
       : tracedField
         ? ["trigger", "popup", "1", "2", "outside"]
-        : ["trigger", "popup", "a", "b", "c", "d"];
+        : itemKeyboard
+          ? ["before", "trigger", "popup", "one", "two", "three"]
+          : ["trigger", "popup", "a", "b", "c", "d"];
   let step = 0;
   let nodes = new Map<number, Node>();
   const observedTags = new Set<number>();
@@ -1198,7 +1222,7 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: toolbarControl,
     selectReplay: true,
-    tracePopupFocus: traceMouse || controlledRemoval || toolbarControl,
+    tracePopupFocus: itemKeyboard || traceMouse || controlledRemoval || toolbarControl,
     traceSelectSelection: traceIdentities,
     traceSelectFieldFocus: tracedField,
   });
@@ -1459,10 +1483,23 @@ afterEach(async () => {
           expect(values()).toEqual([]);
         });
       }
+    } else if (id === "control-trigger-public-focus") {
+      expectFocus(await packet("focus", "before"), "before");
+      await React.act(async () => calls.triggerRef.current!.focus());
+      const focused = await packet();
+      const hasManager = process.env.RNBASE_SELECT_INLINE_ESCAPE_MANAGER !== "legacy";
+      expectFocus(focused, hasManager || !defaultFlags ? "trigger" : "before");
+      check(() => expect(opened()).toEqual([]));
+      check(() => expect(values()).toEqual([]));
     } else if (id === "item-152" || id === "item-191") {
-      // fireEvent.click without a pointer sequence represents an activation with keyboard origin.
-      expectFocus(await packet("focus", "trigger"), "trigger");
-      expectFocus((await key("Enter")).after, "one");
+      const activation = await packet("activate", "trigger");
+      check(() =>
+        expect(activation.events).toEqual([
+          expect.objectContaining({ type: "topClick", target: "trigger" }),
+        ]),
+      );
+      expectFocus(await packet(), "one");
+      check(() => expect(find("popup")?.props).toMatchObject({ role: "list" }));
       expectFocus((await key("ArrowDown")).after, "two");
       if (id === "item-152") {
         expectFocus((await key("ArrowDown")).after, "three");
@@ -1470,6 +1507,7 @@ afterEach(async () => {
         await key("ArrowDown");
         await key("Enter");
         check(() => expect(calls.value.mock.calls.map(([value]) => value)).toEqual(["two"]));
+        check(() => expect(hostText(find("value"))).toBe("two"));
       }
     } else if (id.includes("item-956")) {
       expectFocus(await packet("focus", "trigger"), "trigger");
@@ -1545,15 +1583,23 @@ afterEach(async () => {
       check(() => expect(find("three")?.props?.accessibilityState?.selected).toBe(true));
       check(() => expect(values()).toEqual(["three"]));
     } else if (id === "item-220" || id === "item-281") {
-      expectFocus(await packet("focus", "trigger"), "trigger");
-      expectFocus((await key("ArrowDown")).after, "one");
-      expectFocus((await key("ArrowDown")).after, "two");
+      expectFocus(await packet("focus", "before"), "before");
+      await React.act(async () => calls.triggerRef.current!.focus());
+      expectFocus(await packet(), "trigger");
+      check(() => expect(opened()).toEqual([]));
+      for (const option of ["one", "two"]) {
+        const focused = (await key("ArrowDown")).after;
+        expectFocus(focused, option);
+        check(() => expect(focused.focusRole).toBe("OPTION"));
+        check(() => expect(hostText(find(option))).toBe(option));
+      }
       check(() => expect(find("two")?.props?.accessibilityState?.disabled).toBe(true));
       if (id === "item-281") {
         const entered = await key("Enter");
         expectFocus(entered.after, "two");
         check(() => expect(entered.up.events.some(({ type }) => type === "topClick")).toBe(false));
         check(() => expect(calls.value).not.toHaveBeenCalled());
+        check(() => expect(hostText(find("value"))).toBe(""));
         check(() => expect(isOpen()).toBe(true));
         expectFocus((await key("ArrowUp")).after, "one");
         const enabled = await key("Enter");
