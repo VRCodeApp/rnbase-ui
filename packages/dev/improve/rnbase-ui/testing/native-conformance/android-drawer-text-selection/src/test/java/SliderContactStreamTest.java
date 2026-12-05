@@ -1,0 +1,169 @@
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+import android.app.Activity;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import com.facebook.react.config.ReactFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.modules.systeminfo.ReactNativeVersion;
+import com.facebook.react.touch.JSResponderHandler;
+import com.facebook.react.uimanager.DisplayMetricsHolder;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.views.text.ReactTextView;
+import com.facebook.react.views.text.ReactTextViewManager;
+import com.facebook.react.views.view.ReactViewGroup;
+import com.facebook.react.views.view.ReactViewManager;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi",
+    shadows = {ReactInputTestRoot.MapFactory.class, DrawerSelectionTest.MouseCursor.class})
+public class SliderContactStreamTest {
+  private final JSResponderHandler responder = new JSResponderHandler();
+  private final Map<Integer, View> views = new HashMap<>();
+  private ThemedReactContext context;
+  private ReactViewManager manager;
+  private ReactTextViewManager textManager;
+  private long downTime;
+
+  @Test public void exchangeSliderContacts() throws Exception {
+    assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
+    assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
+        ReactNativeFeatureFlagsLocalAccessor::new);
+    var directory = Path.of(System.getProperty("slider.contact.exchange"));
+    try (var controller = Robolectric.buildActivity(Activity.class)) {
+      var activity = controller.get();
+      activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+      controller.setup().visible();
+      DisplayMetricsHolder.initDisplayMetrics(activity);
+      assertEquals(1f, activity.getResources().getDisplayMetrics().density, 0f);
+      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "Slider", 1);
+      manager = new ReactViewManager();
+      textManager = new ReactTextViewManager();
+      ReactInputTestRoot root = null;
+      for (int step = 0; ; step++) {
+        var request = read(directory.resolve("request-" + step + ".json"), step == 0 ? 300 : 45);
+        if (request.optBoolean("done")) break;
+        if (request.has("pointerEvents")) {
+          ReactFeatureFlags.dispatchPointerEvents = false;
+          root = new ReactInputTestRoot(context, 1);
+          views.clear();
+          downTime = 0;
+          if (request.getBoolean("pointerEvents")) root.enablePointerEvents();
+          activity.setContentView(root);
+          controller.windowFocusChanged(true);
+          DrawerSelectionTest.idle(16);
+          assertTrue(root.isAttachedToWindow());
+        }
+        mount(root, request.getJSONObject("tree"), 0, 0, 0);
+        root.takeEvents();
+        var response = dispatch(root, request);
+        var name = "response-" + step;
+        var temporary = directory.resolve(name + ".tmp");
+        Files.writeString(temporary, response.toString());
+        Files.move(temporary, directory.resolve(name + ".json"), StandardCopyOption.ATOMIC_MOVE);
+      }
+    } finally {
+      ReactFeatureFlags.dispatchPointerEvents = false;
+    }
+  }
+
+  private void mount(ViewGroup parent, JSONObject node, int index, int parentX, int parentY)
+      throws Exception {
+    int tag = node.getInt("tag");
+    String name = node.getString("name");
+    var view = views.computeIfAbsent(tag, key -> switch (name) {
+      case "RCTView" -> manager.createView(key, context, null, null, responder);
+      case "RCTText" -> textManager.createView(key, context, null, null, responder);
+      default -> throw new IllegalArgumentException(name);
+    });
+    if (view.getParent() != parent || parent.indexOfChild(view) != index) {
+      if (view.getParent() instanceof ViewGroup oldParent) oldParent.removeView(view);
+      parent.addView(view, index);
+    }
+    view.setClickable(true);
+    if (view instanceof ReactViewGroup group) {
+      manager.setPointerMove(group, node.getBoolean("move"));
+    } else if (view instanceof ReactTextView text) {
+      text.setText(node.getString("text"));
+    }
+    var rect = node.getJSONArray("rect");
+    int x = rect.getInt(0);
+    int y = rect.getInt(1);
+    view.layout(x - parentX, y - parentY, x - parentX + rect.getInt(2), y - parentY + rect.getInt(3));
+    var children = node.getJSONArray("children");
+    if (view instanceof ViewGroup group) {
+      for (int child = 0; child < children.length(); child++) {
+        mount(group, children.getJSONObject(child), child, x, y);
+      }
+      while (group.getChildCount() > children.length()) group.removeViewAt(children.length());
+    } else {
+      assertEquals(0, children.length());
+    }
+  }
+
+  private JSONObject dispatch(ReactInputTestRoot root, JSONObject sample) throws Exception {
+    var contacts = sample.getJSONArray("contacts");
+    int actionIndex = sample.optInt("index");
+    int action = sample.getInt("action") | (actionIndex << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+    int tool = sample.getInt("tool");
+    int source = switch (tool) {
+      case MotionEvent.TOOL_TYPE_MOUSE -> InputDevice.SOURCE_MOUSE;
+      case MotionEvent.TOOL_TYPE_STYLUS -> InputDevice.SOURCE_STYLUS;
+      default -> InputDevice.SOURCE_TOUCHSCREEN;
+    };
+    var properties = new MotionEvent.PointerProperties[contacts.length()];
+    var coordinates = new MotionEvent.PointerCoords[contacts.length()];
+    for (int i = 0; i < contacts.length(); i++) {
+      var contact = contacts.getJSONArray(i);
+      properties[i] = new MotionEvent.PointerProperties();
+      properties[i].id = contact.getInt(0);
+      properties[i].toolType = tool;
+      coordinates[i] = new MotionEvent.PointerCoords();
+      coordinates[i].x = contact.getInt(1);
+      coordinates[i].y = contact.getInt(2);
+      coordinates[i].pressure = 1;
+    }
+    var hit = coordinates[actionIndex];
+    int hitTag = TouchTargetHelper.findTargetTagForTouch(hit.x, hit.y, root);
+    long now = SystemClock.uptimeMillis();
+    if (action == MotionEvent.ACTION_DOWN) downTime = now;
+    int flags = sample.optBoolean("canceled") ? MotionEvent.FLAG_CANCELED : 0;
+    var motion = MotionEvent.obtain(downTime, now, action, contacts.length(), properties, coordinates,
+        0, sample.optInt("buttons"), 1, 1, 0, 0, source, flags);
+    try {
+      if (motion.getActionMasked() == MotionEvent.ACTION_POINTER_UP) {
+        assertEquals(flags, motion.getFlags() & MotionEvent.FLAG_CANCELED);
+      }
+      root.dispatchTouchEvent(motion);
+    } finally {
+      motion.recycle();
+    }
+    DrawerSelectionTest.idle(16);
+    return new JSONObject().put("hit", hitTag).put("events", root.takeEvents());
+  }
+
+  private static JSONObject read(Path file, int timeoutSeconds) throws Exception {
+    long end = System.nanoTime() + timeoutSeconds * 1_000_000_000L;
+    while (!Files.exists(file) && System.nanoTime() < end) Thread.sleep(10);
+    assertTrue("Missing exchange request " + file, Files.exists(file));
+    return new JSONObject(Files.readString(file));
+  }
+}

@@ -18,6 +18,7 @@
     "drawer-android-device-fixture.tsx",
     "drawer-android-keyboard-fixture.tsx",
     "drawer-android-selection.jest.tsx",
+    "slider-android-contacts.jest.tsx",
     "public-types.tsx"
   ]
 }

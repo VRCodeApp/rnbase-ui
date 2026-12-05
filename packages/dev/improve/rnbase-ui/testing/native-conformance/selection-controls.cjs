@@ -2940,41 +2940,48 @@ const behaviorResiduals = [
     file: "src/slider/control/SliderControl.test.tsx",
     title: "<Slider.Control /> › handles touch interactions that originate on a text node",
     remaining:
-      "A native Text host routes the touch to the control with the same track value, reason, and thumb index. The literal DOM text node under a span is browser-specific.",
+      "The mounted Android 35 ReactTextView supplies the original touch target and the packed Slider changes to 60 with track-press and thumb index 0. The literal DOM text node under a span is browser-specific.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title:
       "<Slider.Control /> › cancelled gestures › ignores %s from another finger during a touch drag",
     remaining:
-      "The touchEnd row retains the original assertions. For the touchCancel row React Native terminates its entire responder on any topTouchCancel, even when the changed contact is unrelated. The native row requires one commit of 70 and no subsequent drag. The browser row continues to 80 before committing.",
+      "The mounted Android 35 replay removes only the competing contact with ACTION_POINTER_UP, using FLAG_CANCELED for the cancellation variant. Stock React Native delivers both as touch end for contact 2, and contact 1 continues to 80 before its own cancellation commits once. An injected topTouchCancel terminates the entire React Native responder in the renderer-only fixture. Browser document routing remains browser-specific.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title:
       "<Slider.Control /> › cancelled gestures › ends a cancelled %s drag after disabling and re-enabling during a touch drag",
     remaining:
-      "After a disabled touch is canceled and the Slider re-enabled, the mounted Fabric control commits the next delivered mouse or pen drag once at 70 on pointer cancellation. Browser document routing and platform delivery remain open.",
+      "After the disabled touch is canceled and the Slider re-enabled, mounted Android 35 mouse and pen streams commit 70 once. The default dispatcher commits through the responder. With pointer events enabled, the same streams commit on pointer cancellation. The stale outside move and up leave the Slider unchanged. Browser document routing and installed pointer capture are outside the replay.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title: "<Slider.Control /> › cancelled gestures › commits and ends a %s drag on pointercancel",
     remaining:
-      "The mounted Fabric control commits 70 once and clears dragging on the owning mouse or pen pointer cancellation. The subsequent outside press and move leave the slider untouched. OS capture, hit testing and browser document routing remain open.",
+      "Mounted Android 35 mouse and pen streams commit 70 once and clear dragging on cancellation. With pointer events enabled, the pointer cancellation supplies the commit. The subsequent outside contact starts on the mounted neighboring View and leaves the Slider unchanged. Browser document routing and installed pointer capture are outside the replay.",
+  },
+  {
+    file: "src/slider/control/SliderControl.test.tsx",
+    title:
+      "<Slider.Control /> › cancelled gestures › keeps a touch drag going after pointercancel and commits and ends it on touchcancel",
+    remaining:
+      "Stock Android 35 delivers touch cancellation before pointer cancellation from the same ACTION_CANCEL, and only the touch cancellation commits 70. The renderer-only counterpart exercises the original pointer-cancel, continue dragging, touch-cancel order. The attached Android fixture also verifies that later outside touches emit no Slider callback.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title:
       "<Slider.Control /> › does not resurrect a removed thumb value when the range shrinks mid-drag",
     remaining:
-      "The web test's thumb is positioned relative to the browser viewport while the control rect alone is mocked to 100 pixels. The native measured drag reaches 50 at x=50 and checks that the removed thumb cannot change or commit afterward.",
+      "The mounted Android 35 mouse starts on thumb 2 and drags it to 50 in a measured 100-point control. Shrink preserves the first two tags and values, and the subsequent move and release emit zero callbacks. The original mock changes only the DOM control rect, so the browser reaches 100 at the same x.",
   },
   {
     file: "src/slider/control/SliderControl.test.tsx",
     title:
       "<Slider.Control /> › clears cached interaction state when the controlled range grows mid-drag",
     remaining:
-      "The web test's thumb is positioned relative to the browser viewport while the control rect alone is mocked to 100 pixels. The native measured follow-up drag reaches and commits 80 at x=80.",
+      "The mounted Android 35 mouse release after the range grows emits zero commits. The first two thumb tags survive, and a fresh drag starts on the added thumb and changes and commits [10, 20, 80] once. The original mock changes only the DOM control rect, so the browser reaches 100 at the same x.",
   },
   {
     file: "src/slider/root/SliderRoot.test.tsx",

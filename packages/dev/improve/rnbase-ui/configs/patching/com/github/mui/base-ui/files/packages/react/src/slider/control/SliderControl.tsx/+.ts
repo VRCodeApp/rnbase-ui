@@ -197,6 +197,12 @@ React.useEffect(() => {
     return () => finish();
   }, [root.disabled, finish]);
 
+React.useLayoutEffect(() => {
+    const gesture = gestureRef.current;
+    // A later resize can restore the old length with different thumbs.
+    if (gesture && gesture.previous.length !== root.values.length) finish();
+  }, [root.values.length, finish]);
+
 const updateValue = useStableCallback(
     (gesture: Gesture, pageCoordinate: number, event: Touch | PointerSample, reason: Gesture["reason"]) => {
       if (root.disabled || gesture.index < 0 || gesture.previous.length !== root.values.length) {
