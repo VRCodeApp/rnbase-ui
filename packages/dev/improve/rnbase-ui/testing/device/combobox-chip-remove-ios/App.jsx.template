@@ -1,0 +1,155 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const modes = ["181", "202", "235", "veto", "outside", "disabled", "read-only"];
+const items = ["apple", "banana"];
+const log = (event, data = {}) =>
+  console.log("CHIP_REMOVE_IOS " + JSON.stringify({ event, data: { at: Date.now(), ...data } }));
+
+function Button({ id, onPress, children }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" style={styles.button} onPress={onPress}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Options({ record, dynamic, editor }) {
+  React.useEffect(() => {
+    record("popup-mount");
+    return () => record("popup-unmount");
+  }, [record]);
+  const option = (item) => (
+    <Combobox.Item
+      key={item}
+      value={item}
+      testID={"option-" + item}
+      accessibilityLabel={item}
+      style={styles.option}
+    >
+      {item}
+    </Combobox.Item>
+  );
+  return (
+    <Combobox.Popup testID="popup" style={styles.popup}>
+      {dynamic && editor}
+      <Combobox.List testID="list" accessibilityLabel="Options">
+        {dynamic ? option : items.map(option)}
+      </Combobox.List>
+    </Combobox.Popup>
+  );
+}
+
+function Trial({ mode, trial }) {
+  const dynamic = mode === "235" || mode === "veto" || mode === "outside";
+  const hasPopup = dynamic || mode === "202";
+  const record = React.useCallback((event, data) => log(event, { mode, trial, ...data }), [mode, trial]);
+
+  const editor = (
+    <Combobox.Input
+      testID="editor"
+      accessibilityLabel="Combobox editor"
+      autoCorrect={false}
+      style={styles.editor}
+      onFocus={({ nativeEvent }) => record("editor-focus", { target: nativeEvent.target })}
+      onBlur={({ nativeEvent }) => record("editor-blur", { target: nativeEvent.target })}
+      onChangeText={(text) => record("editor-text", { text })}
+    />
+  );
+  const chip = (item) => (
+    <Combobox.Chip key={item} testID={"chip-" + item} style={styles.chip}>
+      <Text>{item}</Text>
+      <Combobox.ChipRemove
+        testID={"remove-" + item}
+        accessibilityLabel={"Remove " + item}
+        onClick={({ nativeEvent }) => record("remove-click", { item, target: nativeEvent.target })}
+        style={styles.remove}
+      >
+        ×
+      </Combobox.ChipRemove>
+    </Combobox.Chip>
+  );
+  return (
+    <View style={styles.trial}>
+      <Text testID="trial-marker" accessibilityLabel={trial + ":" + mode}>{mode}</Text>
+      <Combobox.Root
+        items={hasPopup ? items : undefined}
+        multiple
+        defaultValue={mode === "read-only" || mode === "disabled" ? items : ["apple"]}
+        readOnly={mode === "read-only"}
+        disabled={mode === "disabled"}
+        onOpenChange={(open, details) => record("open-change", { open, reason: details.reason })}
+        onValueChange={(value, details) => {
+          if (mode === "veto" && details.reason === "chip-remove-press") details.cancel();
+          record("value-change", { value, reason: details.reason, canceled: details.isCanceled });
+        }}
+      >
+        {!dynamic && editor}
+        {mode === "202" && (
+          <Combobox.Trigger testID="trigger" accessibilityLabel="Open" style={styles.button}>Open</Combobox.Trigger>
+        )}
+        <Combobox.Chips testID="chips" style={styles.chips}>
+          {dynamic ? <Combobox.Value>{(value) => value.map(chip)}</Combobox.Value> :
+            mode === "read-only" || mode === "disabled" ? items.map(chip) : chip("apple")}
+        </Combobox.Chips>
+        {dynamic && (
+          <Combobox.Trigger testID="trigger" accessibilityLabel="Open" style={styles.button}>Open</Combobox.Trigger>
+        )}
+        {hasPopup && (
+          <Combobox.Portal>
+            <Combobox.Positioner sideOffset={76} style={styles.positioner}>
+              <Options record={record} dynamic={dynamic} editor={editor} />
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        )}
+        <Combobox.Value>
+          {(value) => <Text testID="selected-values" accessibilityLabel={JSON.stringify(value)}>{JSON.stringify(value)}</Text>}
+        </Combobox.Value>
+      </Combobox.Root>
+      <View style={styles.outside}>
+        <Button id="outside" onPress={() => record("outside")}>Outside</Button>
+      </View>
+    </View>
+  );
+}
+
+export default function App() {
+  const [current, setCurrent] = React.useState({ trial: 0, mode: "181" });
+  React.useEffect(() => log("ready", {
+    fabric: Boolean(globalThis.nativeFabricUIManager),
+    hermes: Boolean(globalThis.HermesInternal),
+    scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+  }), []);
+  return (
+    <View style={styles.app}>
+      <View style={styles.controls}>
+        {modes.map((value) => (
+          <Button key={value} id={"setup-" + value}
+            onPress={() => setCurrent(({ trial }) => ({ trial: trial + 1, mode: value }))}>
+            {value}
+          </Button>
+        ))}
+      </View>
+      <PortalHost style={{ flex: 1 }}>
+        <Trial key={current.trial} {...current} />
+      </PortalHost>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, backgroundColor: "#f5f7fb", paddingTop: 54, paddingHorizontal: 12 },
+  controls: { flexDirection: "row", gap: 4, flexWrap: "wrap" },
+  trial: { paddingTop: 8, gap: 6 },
+  button: { paddingHorizontal: 7, height: 32, justifyContent: "center", backgroundColor: "#dbeafa", alignSelf: "flex-start" },
+  editor: { width: 228, height: 38, paddingHorizontal: 8, backgroundColor: "#faf5ff", borderWidth: 1 },
+  chips: { flexDirection: "row", gap: 6, minHeight: 38 },
+  chip: { flexDirection: "row", gap: 5, alignItems: "center", backgroundColor: "#d1fae5", paddingLeft: 7 },
+  remove: { width: 42, height: 36, justifyContent: "center", alignItems: "center", backgroundColor: "#b9deb9" },
+  positioner: { width: 240, zIndex: 1 },
+  popup: { backgroundColor: "#fef3c7" },
+  option: { height: 38, paddingHorizontal: 8, justifyContent: "center" },
+  outside: { position: "absolute", top: 165, right: 5 },
+});

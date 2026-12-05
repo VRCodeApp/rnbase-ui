@@ -1,3 +1,11 @@
+const iosChipRemove = {
+  platform: "ios-fabric-27.2",
+  status: "passed",
+  nativeFile: "combobox-chip-remove-ios/App.jsx.template",
+  receipt: "../device/combobox-chip-remove-ios/observations.json",
+  sourceCommit: "1b608a0c75914d54ec8e171d3534fb6064fec097",
+};
+
 const comboboxPortableCases = {
   "autocomplete/root/AutocompleteRoot.test.tsx": [
     "<Autocomplete.Root /> › keyboard interactions › fills the input with the highlighted item on Space while the input is empty",
@@ -309,13 +317,14 @@ comboboxEditorResiduals.push(
     title:
       "<Combobox.ChipRemove /> › interaction behavior › should focus input after removing chip",
     remaining:
-      "With no popup mounted, the stock Android removal release focuses the same ReactEditText once. Installed Fabric and iOS focus are unverified.",
+      "A stock remove tap focuses the original UIKit TextInput and requests an empty value once with no popup. The API 35 Window observes the same behavior. The original's DOM focus assertion retains its browser scope.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "combobox-chip-remove-window.native.test.tsx",
       receipt: "android-focus-scope/combobox-chip-remove-observations.json",
       scene: "181-touch",
+      ios: { ...iosChipRemove, scene: "181" },
     },
   },
   {
@@ -324,13 +333,14 @@ comboboxEditorResiduals.push(
     title:
       "<Combobox.ChipRemove /> › interaction behavior › should keep the popup open while removing a chip",
     remaining:
-      "A measured touch or mouse release on the static remove host in a mounted Android API 35 window emits one chip-remove-press. The same external ReactEditText remains focused and the list stays shown. Browser listbox lookup, installed Fabric delivery, and iOS remain unverified.",
+      "Stock iPhone touch and Android API 35 removal each request one empty value. The same external editor remains focused and the same list stays open. The original browser listbox lookup retains its DOM scope.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "combobox-chip-remove-window.native.test.tsx",
       receipt: "android-focus-scope/combobox-chip-remove-observations.json",
       scene: "202-touch",
+      ios: { ...iosChipRemove, scene: "202" },
     },
   },
   {
@@ -339,13 +349,14 @@ comboboxEditorResiduals.push(
     title:
       "<Combobox.ChipRemove /> › interaction behavior › keeps a popup input focused when removing a chip rendered outside the popup",
     remaining:
-      "Stock Android API 35 touch and mouse remove the value-derived external chip once. The same mounted popup and focused ReactEditText persist, the original Apple option becomes deselected, and no outside dismissal is requested. The literal browser aria-selected attribute, installed Fabric delivery, and iOS remain unverified.",
+      "With actual focus established by an independent editor tap after the iPhone touch opener, external removal preserves that UIKit responder and the same popup and list. The value-derived chip unmounts and Apple loses native selection, then a separate option tap reselects it. A stock trigger touch leaves the popup editor unfocused at open and removal subsequently focuses it. The original mouse-open focus chronology and literal aria-selected remain browser assertions.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "combobox-chip-remove-window.native.test.tsx",
       receipt: "android-focus-scope/combobox-chip-remove-observations.json",
       scene: "235-touch",
+      ios: { ...iosChipRemove, scene: "235-focused", controlScene: "235" },
     },
   },
   ...[

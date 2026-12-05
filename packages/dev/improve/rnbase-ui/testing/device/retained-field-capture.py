@@ -44,7 +44,7 @@ def bundle_identity(app, archives, runtime, port, fixture_dir, entries, fixture_
 
 def capture(
     args, fixture_dir, entries, primary_id, prefix, measure,
-    fixture_name="App.jsx.template", open_timeout=90000, open_flags=(), shutdown=None,
+    fixture_name="App.jsx.template", open_timeout=90000, open_flags=(), shutdown=None, runtime_key="value",
 ):
     run, udid, bundle_id = args.run, args.udid, args.app_id
     metro = json.loads((run / "metro.json").read_text())
@@ -102,7 +102,7 @@ def capture(
         device("wait", f"id={primary_id}", 45000)
         report["device"] = {k: opened[k] for k in ("device_udid", "model", "osVersion", "appBundleId")}
         measure(device, lambda: records()[start:], report["trials"])
-        runtime = next(row["value"] for row in records()[start:] if row["event"] == "ready")
+        runtime = next(row[runtime_key] for row in records()[start:] if row["event"] == "ready")
         report["identity"] = bundle_identity(
             app, run / "archives", runtime, metro["port"], fixture_dir, entries, fixture_name
         )
