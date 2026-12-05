@@ -63,7 +63,11 @@ jest.mock("react-native", () => {
   });
 });
 
-const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+const phase = process.env.RNBASE_TABS_ROVING_PHASE;
+const exchange = process.env.RNBASE_TABS_ROVING_EXCHANGE;
+const verifyPublicFocus = !!exchange && (phase === "capture" || phase === "verify");
+const imperative = verifyPublicFocus ? process.env.RNBASE_TABS_ROVING_IMPERATIVE === "1" : true;
+const fabric = createFabricHarness({ viewFocus: imperative, imperativeEvents: imperative });
 const { findNodeHandle } = require("react-native") as typeof import("react-native");
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
@@ -96,6 +100,7 @@ type Scenario = {
   steps: Step[];
   activate?: boolean;
   disabled?: Tab;
+  publicFocus?: boolean;
   loopFocus?: boolean;
   update?: "remove" | "selection" | "async";
   composition?: "nested" | "popover" | "dialog";
@@ -185,9 +190,31 @@ const cases: Scenario[] = axes.flatMap(({ layout, orientation, direction, previo
     id: [row.line, "id" in row ? row.id : "", layout].filter(Boolean).join("-"),
     orientation,
     direction,
+    publicFocus: row.start !== "before",
   })) as Scenario[];
   return rows;
 });
+if (verifyPublicFocus) {
+  for (const [key, start, to, manual, automatic, disabled] of [
+    ["Home", "last", "first", 1798, 1826, 1855],
+    ["End", "first", "last", 1888, 1916, 1945],
+  ] as const) {
+    for (const activate of [false, true]) {
+      for (const isDisabled of [false, true]) {
+        const line = isDisabled ? disabled : activate ? automatic : manual;
+        cases.push({
+          id: isDisabled ? `${line}-${activate ? "automatic" : "manual"}` : String(line),
+          line,
+          start,
+          publicFocus: true,
+          activate,
+          disabled: isDisabled ? to : undefined,
+          steps: [{ key, to }],
+        });
+      }
+    }
+  }
+}
 cases.push(
   {
     id: "1166-removal",
@@ -332,11 +359,9 @@ type StepResult = {
   focus: Record[];
   up: Record[];
 };
-type Result = { setup: Record[]; steps: StepResult[] };
+type Result = { entryOrigin?: number; entryFocus: number; setup: Record[]; steps: StepResult[] };
 type Projection = { before: number; after: number; initial: { tabs: { id: Tab; tag: number }[] } };
 
-const phase = process.env.RNBASE_TABS_ROVING_PHASE;
-const exchange = process.env.RNBASE_TABS_ROVING_EXCHANGE;
 const baseline = phase === "baseline";
 const genericKeys = process.env.RNBASE_TABS_GENERIC_KEYS === "1";
 const node = (id: Host | "list") => fabric.find(surface, id)!;
@@ -358,6 +383,7 @@ test.each(toggleCases)("Android ToggleGroup roving focus: $id", replay);
 
 async function replay(scenario: Scenario) {
   const { toggle } = scenario;
+  const initialTab = React.createRef<React.ComponentRef<typeof Tabs.Tab>>();
   const hasNativeRoving = !baseline && !(toggle && phase === "pristine");
   const initialValue =
     scenario.update === "remove" || scenario.id === "selected-entry"
@@ -407,6 +433,7 @@ async function replay(scenario: Scenario) {
               (keepLast || id !== "last") && (
                 <Tabs.Tab
                   key={id}
+                  ref={scenario.start === id ? initialTab : undefined}
                   id={id}
                   data-testid={id}
                   value={index}
@@ -595,6 +622,24 @@ async function replay(scenario: Scenario) {
       });
     }
   };
+  const publicEntry = verifyPublicFocus && scenario.publicFocus;
+  let entryCommands;
+  if (publicEntry) {
+    fabric.dispatchCommand.mockClear();
+    await React.act(async () => initialTab.current!.focus());
+    entryCommands = fabric.dispatchCommand.mock.calls.map(([host, command, args]) => ({
+      tag: host.tag,
+      command,
+      args,
+    }));
+    if (captured) {
+      expect(captured.entryOrigin).toBe(recordedHosts.get("before"));
+      expect(captured.entryFocus).toBe(recordedHosts.get(source));
+      expect(entryCommands).toEqual([
+        { tag: tag("list"), command: "focusCompositeTab", args: [-1, tag(source)] },
+      ]);
+    }
+  }
   if (captured) await deliver(captured.setup);
   else await fabric.dispatch(surface, source, "topFocus");
   expect(focusCallback.mock.calls.map(([id]) => id)).toEqual([source]);
@@ -691,7 +736,7 @@ async function replay(scenario: Scenario) {
     expect(change).not.toHaveBeenCalled();
     if (result) {
       await deliver(result.focus);
-      await deliver(result.up);
+      if (!publicEntry) await deliver(result.up);
     } else if (source !== to) {
       await fabric.dispatch(surface, source, "topBlur");
       await fabric.dispatch(surface, to, "topFocus");
@@ -723,6 +768,15 @@ async function replay(scenario: Scenario) {
     }
     if (to !== "before" && to !== "after") expectedStop = to;
     checkState();
+    if (publicEntry && result) {
+      const changeCount = change.mock.calls.length;
+      const focusCount = focusCallback.mock.calls.length;
+      await deliver(result.up);
+      expect(change).toHaveBeenCalledTimes(changeCount);
+      expect(focusCallback).toHaveBeenCalledTimes(focusCount);
+      expect(keyCallback).toHaveBeenCalledTimes(1);
+      checkState();
+    }
     steps.push({ ...step, from: tag(source), target: tag(to), commands, list: exportList() });
     source = to;
   }
@@ -740,6 +794,8 @@ async function replay(scenario: Scenario) {
       join(exchange, scenario.id + "-tree.json"),
       JSON.stringify({
         genericKeys,
+        imperativeFocus: verifyPublicFocus && imperative,
+        entryCommands,
         toggle,
         outsideSpatial: scenario.id === "outside-spatial-focus",
         direction: scenario.direction ?? "ltr",

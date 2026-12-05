@@ -36,6 +36,14 @@ All 62 cases passed with RN generic key delivery disabled and with it enabled. T
 
 The pack rebased onto `60f42003` repeated both Android key configurations with React Native's imperative-focus flag at its stock disabled setting. Its React archive SHA-256 was `9cc802e2751f0545c8379b2d2d1bbaf92485804d25d1bba2ca0b54b8e17f3674`.
 
+## Focus through the public tab ref
+
+The twelve upstream arrow declarations at lines 1331–1710 and the six Home and End declarations at lines 1798–1945 start by calling the first, middle or last tab's public `focus()` method. The Android replay starts with the preceding button focused, executes the command issued by that ref, and checks the focused View before sending the first hardware key. All 44 variants reached their original target and matched the upstream callback counts. The list handler saw the original event with `defaultPrevented` set. The fixture checks selection and automatic activation after the keydown focus change and again after release. In the disabled-middle cases, the second arrow reached the third tab. [Pinned TabsRoot declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx#L1331-L1970)
+
+The packed React archive from `cdebdb93` had SHA-256 `494524dccae5b4c5253eff0a786fc1a73e5594fc81a979eaa534035ba304f21d`. Utils had SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. All 76 mounted scenarios passed with each combination of generic key events and imperative focus enabled or disabled. The fixture reads the resulting Window focus at keydown, after the React command and at release. These measurements use the API 35 JVM Window and packed RN Fabric renderer. Installed keyboard delivery and UIKit remain unmeasured for these archives.
+
+Bypassing the ref command left focus on the preceding button for all 44 variants and the six non-looping controls when imperative focus was disabled. For each generic key setting, forcing LTR direction broke the twelve RTL variants, exchanging Home and End broke all eight endpoint variants, and allowing disabled tabs to activate broke the two automatic disabled-endpoint variants. Removing keydown default prevention failed all 44 variants. Each control changed one member of the React archive. The same archives passed 469 ordinary tests across 21 suites.
+
 ## Repeat the exchange
 
 Build and stage matching React and Utils archives as in the [packed useClick staging example](../README.md#native-useclick-phases). The [Android focus fixture setup](README.md) lists the JDK, Gradle, React Android, and instrumented platform jars. Use a fresh directory for each flag setting.
@@ -60,3 +68,5 @@ RNBASE_TABS_ROVING_PHASE=verify run_tabs
 ```
 
 Repeat with `RNBASE_TABS_GENERIC_KEYS=1` to enable the React Native generic key route. `capture` records the mounted Fabric tags and focus commands. `verify` requires the matching Android events and checks that the commands are exactly the ones produced from those events.
+
+Set `RNBASE_TABS_ROVING_IMPERATIVE=1` for both renderer phases to repeat with imperative focus and events enabled. The JVM reads the setting from the captured projection.

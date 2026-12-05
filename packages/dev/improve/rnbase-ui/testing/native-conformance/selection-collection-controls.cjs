@@ -1,6 +1,14 @@
 const ts = require("typescript-js");
 const { join } = require("node:path");
-const { callName, findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
+const {
+  callName,
+  findAll,
+  isTest,
+  lineOf,
+  readSource,
+  testName,
+  upstreamReact,
+} = require("#upstream");
 const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
 const {
@@ -10,6 +18,24 @@ const {
   toolbarSelectedEntry,
 } = require("#toolbar-focus-coverage");
 
+const tabArrowLines = [1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710];
+const tabEndpointScenes = [
+  "1798",
+  "1826",
+  "1855-manual",
+  "1855-automatic",
+  "1888",
+  "1916",
+  "1945-manual",
+  "1945-automatic",
+];
+const tabRovingEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "tabs-roving-window.native.test.tsx",
+  receipt: "android-focus-scope/tabs-roving.md",
+  scene,
+});
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
     importReplacements: {
@@ -103,6 +129,18 @@ const behaviorCases = {
   },
   "tabs/root/TabsRoot.test.tsx": {
     portable: true,
+    platformEvidenceByLine: Object.fromEntries([
+      ...tabArrowLines.map((line) => [
+        line,
+        tabRovingEvidence(["ltr", "rtl", "vertical"].map((axis) => `${line}-${axis}`).join(", ")),
+      ]),
+      ...[1798, 1826, 1855, 1888, 1916, 1945].map((line) => [
+        line,
+        tabRovingEvidence(
+          tabEndpointScenes.filter((id) => Number(id.split("-")[0]) === line).join(", "),
+        ),
+      ]),
+    ]),
     nativeTabStops: true,
     omitSetup: ["beforeEach"],
   },
@@ -134,7 +172,18 @@ const behaviorCases = {
   },
   "tabs/list/TabsList.test.tsx": { portable: true },
   "tabs/panel/TabsPanel.test.tsx": { portable: true },
-  "tabs/tab/TabsTab.test.tsx": { portable: true },
+  "tabs/tab/TabsTab.test.tsx": {
+    portable: true,
+    platformEvidenceByLine: {
+      215: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "tabs-pointer-window.native.test.tsx",
+        receipt: "android-focus-scope/tabs-pointer.md",
+        scene: "key-ref-Enter, key-ref-Space",
+      },
+    },
+  },
 };
 
 const accordionRootFile = "accordion/root/AccordionRoot.test.tsx";
@@ -181,8 +230,6 @@ const compositeWindowResiduals = {
 };
 const tabsRootTitle = "<Tabs.Root />";
 const tabsArrowSuite = `${tabsRootTitle} › keyboard navigation when focus is on a tab › when focus is on a tab element in a $name tablist`;
-const tabsArrowResult =
-  "A mounted Android window dispatches the hardware key through ReactSurfaceView. Packed Fabric verifies focus on the expected tab, selected state, and the original native event in one Tabs.List callback in LTR, RTL and vertical layouts. Installed Fabric transport and iOS hardware delivery remain open.";
 const tabsHighlightSuite = `${tabsRootTitle} › highlight synchronization on external value change relative to focus`;
 Object.assign(compositeWindowResiduals, {
   [`${tabsArrowSuite} › modifier keys › does not move focus when modifier key: $modifierKey is pressed`]:
@@ -202,48 +249,6 @@ Object.assign(compositeWindowResiduals, {
     ]),
   ),
 });
-for (const [direction, item, boundary] of [
-  ["previous", "last", "first"],
-  ["next", "first", "last"],
-]) {
-  const suite = `${tabsArrowSuite} › $${direction}ItemKey`;
-  for (const [activate, activation] of [
-    ["false", "without activating it"],
-    ["true", "while activating it"],
-  ]) {
-    const mode = `${suite} › with \`activateOnFocus = ${activate}\``;
-    compositeWindowResiduals[
-      `${mode} › moves focus to the ${item} tab ${activation} if focus is on the ${boundary} tab`
-    ] = tabsArrowResult;
-    compositeWindowResiduals[`${mode} › moves focus to the ${direction} tab ${activation}`] =
-      tabsArrowResult;
-  }
-  for (const mode of ["", " › with `activateOnFocus = false`"]) {
-    compositeWindowResiduals[
-      `${suite}${mode} › moves focus to a disabled tab without activating it`
-    ] =
-      `The registered stock Android View receives and holds focus while the tab remains disabled and unselected.${direction === "next" ? " A second Android key replay advances from that disabled host to the third tab." : ""} Packed Fabric replays the stock focus events and emits no value change. Installed Fabric transport and iOS hardware delivery remain open.`;
-  }
-}
-for (const [key, endpoint] of [
-  ["Home", "first"],
-  ["End", "last"],
-]) {
-  const suite = `<Tabs.Root /> › keyboard navigation when focus is on a tab › when focus is on a tab regardless of orientation › ${key}`;
-  compositeWindowResiduals[
-    `${suite} › when \`activateOnFocus = false\`, moves focus to the ${endpoint} tab without activating it`
-  ] =
-    `Mounted Android ${key} moves focus to the ${endpoint} tab on keydown and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and zero value changes. Installed Fabric transport remains open.`;
-  compositeWindowResiduals[
-    `${suite} › when \`activateOnFocus = true\`, moves focus to the ${endpoint} tab while activating it`
-  ] =
-    `Mounted Android ${key} moves focus to the ${endpoint} tab on keydown and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and one endpoint value change. Installed Fabric transport remains open.`;
-  compositeWindowResiduals[
-    `${suite} › when \`activateOnFocus = $activateOnFocus\`, moves focus to a disabled tab without activating it`
-  ] =
-    `Mounted Android ${key} focuses the disabled ${endpoint} tab through its registration and keeps it there on release. Packed Fabric verifies one prevented Tabs.List handler call and zero value changes in both activation modes. Installed Fabric transport and mount batching remain open.`;
-}
-
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));
   const tests = findAll(source, isTest);
@@ -285,10 +290,7 @@ function register(path, predicates, options = {}) {
     const remaining = [];
     if (
       options.keyboard &&
-      // Both Tabs.Tab key variants now check focus, native selection and cancellation
-      // on the original public refs in the mounted tabs-pointer-window fixture.
-      title !==
-        "<Tabs.Tab /> › keyboard activation › activates the focused tab with %s when `activateOnFocus` is false" &&
+      !matching.every((test) => prior?.platformEvidenceByLine?.[lineOf(test, source)]) &&
       (matching.some((node) => node.getText(source).includes(".toHaveFocus()")) ||
         title.includes("focusableWhenDisabled") ||
         title.includes("toolbar items can"))
@@ -895,15 +897,17 @@ module.exports = {
       ...Object.fromEntries(
         [
           ...["ltr", "rtl", "vertical"].flatMap((orientation) => [
-            ...[1331, 1365, 1399, 1429, 1464, 1500, 1531, 1565, 1599, 1639, 1674, 1710].map(
-              (line) => `${line}-${orientation}`,
-            ),
+            ...tabArrowLines.map((line) => `${line}-${orientation}`),
             ...["Shift", "Control", "Alt", "Meta"].map(
               (modifier) => `1750-${modifier}-${orientation}`,
             ),
             `no-wrap-first-${orientation}`,
             `no-wrap-last-${orientation}`,
           ]),
+          ...(process.env.RNBASE_TABS_ROVING_EXCHANGE &&
+          ["capture", "verify"].includes(process.env.RNBASE_TABS_ROVING_PHASE)
+            ? tabEndpointScenes
+            : []),
           "1166-removal",
           "2386-nested",
           "2443-popover",

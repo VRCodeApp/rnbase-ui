@@ -126,6 +126,8 @@ public class TabsRovingTest {
         ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
             ReactNativeFeatureFlagsLocalAccessor::new);
         ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+          @Override public boolean enableImperativeFocus() { return projection.optBoolean("imperativeFocus"); }
+          @Override public boolean enableImperativeEvents() { return projection.optBoolean("imperativeFocus"); }
           @Override public boolean enableKeyEvents() {
             return projection.optBoolean("genericKeys");
           }
@@ -209,11 +211,21 @@ public class TabsRovingTest {
         View start = decor.findViewById(tree.getInt("start"));
         assertNotNull(start);
         if (decor.findFocus() == start) start.clearFocus();
-        events.clear();
-        assertTrue(start.requestFocus());
-        assertEquals(start.getId(), focused(decor));
-
-        var result = new JSONObject().put("setup", takeEvents());
+        var result = new JSONObject();
+        if (tree.has("entryCommands")) {
+          assertTrue(before.requestFocus());
+          int origin = focused(decor);
+          assertEquals(before.getId(), origin);
+          result.put("entryOrigin", origin);
+          events.clear();
+          dispatchCommands(decor, tree.getJSONArray("entryCommands"));
+        } else {
+          events.clear();
+          assertTrue(start.requestFocus());
+        }
+        int entryFocus = focused(decor);
+        assertEquals("initial focus before the first hardware key", start.getId(), entryFocus);
+        result.put("entryFocus", entryFocus).put("setup", takeEvents());
         if (tree.has("update")) updateList(tree.getJSONObject("update"));
         var returned = new JSONArray();
         JSONArray steps = tree.getJSONArray("steps");
@@ -242,20 +254,7 @@ public class TabsRovingTest {
       boolean navigation = !stockMovesFocus && (key.startsWith("Arrow")
           || key.equals("Home") || key.equals("End") || KeyEvent.isModifierKey(down.getKeyCode()));
       if (navigation) assertKey(downEvents, "topKeyDown", source, key);
-      JSONArray commands = action.getJSONArray("commands");
-      for (int i = 0; i < commands.length(); i++) {
-        JSONObject command = commands.getJSONObject(i);
-        String name = command.getString("command");
-        var args = new JavaOnlyArray();
-        for (int j = 0; j < command.getJSONArray("args").length(); j++) {
-          args.pushInt(command.getJSONArray("args").getInt(j));
-        }
-        ReactViewGroup view = decor.findViewById(command.getInt("tag"));
-        assertNotNull(view);
-        (view == scope ? scopeManager : name.equals("focusTarget") ? disabledManager : manager)
-            .receiveCommand(view, name, args);
-        shadowOf(Looper.getMainLooper()).idle();
-      }
+      dispatchCommands(decor, action.getJSONArray("commands"));
       JSONArray focusEvents = takeEvents();
       int afterCommands = focused(decor);
       assertEquals("focus after " + key + " command", target, afterCommands);
@@ -270,6 +269,22 @@ public class TabsRovingTest {
       return new JSONObject().put("before", before).put("afterDown", afterDown)
           .put("afterCommands", afterCommands).put("after", after)
           .put("down", downEvents).put("focus", focusEvents).put("up", upEvents);
+    }
+
+    private void dispatchCommands(View decor, JSONArray commands) throws Exception {
+      for (int i = 0; i < commands.length(); i++) {
+        JSONObject command = commands.getJSONObject(i);
+        String name = command.getString("command");
+        var args = new JavaOnlyArray();
+        for (int j = 0; j < command.getJSONArray("args").length(); j++) {
+          args.pushInt(command.getJSONArray("args").getInt(j));
+        }
+        ReactViewGroup view = decor.findViewById(command.getInt("tag"));
+        assertNotNull(view);
+        (view == scope ? scopeManager : name.equals("focusTarget") ? disabledManager : manager)
+            .receiveCommand(view, name, args);
+        shadowOf(Looper.getMainLooper()).idle();
+      }
     }
 
     private void updateList(JSONObject list) throws Exception {

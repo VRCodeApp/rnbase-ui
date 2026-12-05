@@ -228,9 +228,11 @@ function behaviorRows(file, source) {
       const coverageScope = selection.nativeInternalTitles?.includes(title)
         ? "native-internal"
         : selection.coverageScope;
+      const platformEvidence = selection.platformEvidenceByLine?.[row.line];
       return {
         ...row,
         status: "generated-behavior",
+        ...(platformEvidence && { platformEvidence }),
         nativeTitle: title,
         nativeFile: generatedName(path, "behavior"),
         ...(coverageScope ? { coverageScope } : {}),
