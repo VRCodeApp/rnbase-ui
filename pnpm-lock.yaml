@@ -1051,6 +1051,12 @@ importers:
         specifier: workspace:*
         version: link:../../../../../../../_lib/patch
 
+  packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/filter-dropdown/item/nativeFilterItemName.native.ts:
+    dependencies:
+      '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.patch':
+        specifier: workspace:*
+        version: link:../../../../../../../_lib/patch
+
   packages/dev/improve/rnbase-ui/configs/patching/com/github/mui/base-ui/files/packages/react/src/filter-dropdown/item/useFilterDropdownItem.ts:
     dependencies:
       '@-/dev.improve.rnbase-ui.configs.patching.com.github.mui.base-ui._lib.menus':

@@ -35,6 +35,7 @@ export default definePatch({
       "typing",
       "autoComplete",
       "itemToStringValue",
+      "highlightedItem",
     ]) {
       after(
         pair("inputProps", "(state: State) => state.inputProps"),

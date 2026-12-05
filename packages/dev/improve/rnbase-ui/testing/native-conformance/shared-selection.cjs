@@ -774,6 +774,26 @@ for (const part of ["Menu", "Select"]) {
     ] = 1;
   }
 
+  if (process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE) {
+    const filter = new RegExp(process.env.RNBASE_RETAINED_FILTER_EDITOR_FILTER ?? ".");
+    const controls = (nativeContracts["retained-filter-editor-window.native.test.tsx"] ??= {});
+    for (const [name, title] of [
+      ...["ArrowDown", "ArrowUp", "Enter", "End"].map((key) => [
+        key,
+        `retained editor › ${key} (upstream 364)`,
+      ]),
+      ...["empty", "prefilled"].map((query) => [
+        query,
+        `retained editor › ${query} (upstream 385)`,
+      ]),
+      ["controlled-reopen", "controlled filter › controlled-reopen (upstream 146)"],
+      ["controlled-ignored-open", "controlled filter › controlled-ignored-open (upstream 275)"],
+      ["active-option-name", "controlled filter › active option name changes on the same host"],
+    ]) {
+      if (filter.test(`${folder}-${name}`)) controls[`${part} ${title}`] = 1;
+    }
+  }
+
   const retainedEditor = {
     ...registration,
     nativeFile: "filterable-exit-keys.native.test.tsx",
@@ -795,18 +815,33 @@ for (const part of ["Menu", "Select"]) {
     ["ignores text typed in the input with $name"],
     2,
   );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The native editor exposes the active item after keyboard opening and clears it on controlled reopening. Physical key and accessibility delivery remain unverified.",
-    },
-    "filterable popup conformance",
+  for (const [title, scenario] of [
     [
       "does not highlight an item when a controlled open follows a keyboard open",
-      "does not highlight an item when a controlled open follows an ignored keyboard open",
+      "controlled-reopen",
     ],
-  );
+    [
+      "does not highlight an item when a controlled open follows an ignored keyboard open",
+      "controlled-ignored-open",
+    ],
+  ]) {
+    addCases(
+      {
+        ...registration,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "retained-filter-editor-window.native.test.tsx",
+          receipt: "android-focus-scope/controlled-filter-editor.md",
+          scene: `${folder}-${scenario}`,
+        },
+        remaining:
+          "A mounted Android editor exposes the highlighted option after an accepted keyboard open. Both controlled reopening and opening after a refused request yield no active option. Browser IDREF representation, installed accessibility service and hardware input delivery, and UIKit remain open.",
+      },
+      "filterable popup conformance",
+      [title],
+    );
+  }
   addCases(
     {
       ...registration,

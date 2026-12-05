@@ -609,6 +609,12 @@ public class PopupFinalFocusTest {
         if (retainedFilterEditor) {
           var editor = root.findViewById(command.optInt("editor", View.NO_ID));
           if (editor instanceof ReactEditText input) {
+            var node = input.createAccessibilityNodeInfo();
+            CharSequence name = node.getContentDescription();
+            result.put("editorName", name == null ? JSONObject.NULL : name.toString());
+            CharSequence state = node.getStateDescription();
+            result.put("editorStateDescription", state == null ? JSONObject.NULL : state.toString());
+            node.recycle();
             result.put("editorText", input.getText().toString());
             result.put("editorSelection", new JSONArray()
                 .put(input.getSelectionStart()).put(input.getSelectionEnd()));

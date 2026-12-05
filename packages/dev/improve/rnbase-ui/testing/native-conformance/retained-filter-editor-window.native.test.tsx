@@ -19,6 +19,7 @@ const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
 const options = ["Alpha", "Beta", "Gamma"];
+const legacyOption = process.env.RNBASE_FILTER_ACTIVE_OPTION_LEGACY === "1";
 const cases = (["Menu", "Select"] as const).flatMap((family) =>
   [
     ...["ArrowDown", "ArrowUp", "Enter", "End"].map((key) => ({
@@ -30,9 +31,17 @@ const cases = (["Menu", "Select"] as const).flatMap((family) =>
     })),
     { line: 385, name: "empty", key: "m", query: "", matches: 3 },
     { line: 385, name: "prefilled", key: "m", query: "al", matches: 1 },
+    { line: 146, name: "controlled-reopen", key: "ArrowDown", query: "", matches: 3 },
+    { line: undefined, name: "active-option-name", key: "ArrowDown", query: "", matches: 3 },
+    { line: 275, name: "controlled-ignored-open", key: "ArrowDown", query: "", matches: 3 },
   ].map((scenario) => ({
     ...scenario,
     family,
+    group: scenario.line === 364 || scenario.line === 385 ? "retained editor" : "controlled filter",
+    title:
+      scenario.line === undefined
+        ? "active option name changes on the same host"
+        : scenario.name + " (upstream " + scenario.line + ")",
     id: family.toLowerCase() + "-" + scenario.name,
   })),
 );
@@ -42,6 +51,7 @@ type Observation = {
   open: (open: boolean, reason: string) => void;
   query: (value: string, reason: string) => void;
   activate: (value: string) => void;
+  alphaRef: (node: unknown) => void;
   release: React.MutableRefObject<(() => void) | undefined>;
 };
 
@@ -49,14 +59,25 @@ function Fixture({
   family,
   query,
   observe,
-}: Pick<Scenario, "family" | "query"> & { observe: Observation }) {
+  controlled,
+  openOverride,
+  alphaName,
+}: Pick<Scenario, "family" | "query"> & {
+  observe: Observation;
+  controlled: boolean;
+  openOverride?: boolean;
+  alphaName?: string;
+}) {
+  const [requestedOpen, setRequestedOpen] = React.useState(false);
+  const open = controlled ? (openOverride ?? requestedOpen) : undefined;
   const menuActions = React.useRef<MenuParts.Root.Actions>(null);
   const selectActions = React.useRef<SelectParts.Root.Actions>(null);
   observe.release.current = () => {
     (family === "Menu" ? menuActions : selectActions).current?.unmount();
   };
   function onOpenChange(open: boolean, details: CloseDetails) {
-    if (!open) details.preventUnmountOnClose();
+    if (controlled) setRequestedOpen(open);
+    else if (!open) details.preventUnmountOnClose();
     observe.open(open, details.reason);
   }
   const onValueChange = (value: string, details: { reason: string }) =>
@@ -66,7 +87,7 @@ function Fixture({
       <PortalHost>
         {family === "Menu" ? (
           <Menu.FilterProvider defaultValue={query} onValueChange={onValueChange}>
-            <Menu.Root actionsRef={menuActions} onOpenChange={onOpenChange}>
+            <Menu.Root open={open} actionsRef={menuActions} onOpenChange={onOpenChange}>
               <Menu.Trigger testID="trigger">Letters</Menu.Trigger>
               <Menu.Portal>
                 <Menu.Positioner>
@@ -76,6 +97,8 @@ function Fixture({
                       {options.map((label) => (
                         <Menu.Item
                           key={label}
+                          ref={label === "Alpha" ? observe.alphaRef : undefined}
+                          aria-label={label === "Alpha" ? alphaName : undefined}
                           testID={label}
                           onClick={() => observe.activate(label)}
                         >
@@ -91,6 +114,7 @@ function Fixture({
         ) : (
           <Select.FilterProvider defaultValue={query} onValueChange={onValueChange}>
             <Select.Root<string>
+              open={open}
               actionsRef={selectActions}
               onOpenChange={onOpenChange}
               onValueChange={(value) => {
@@ -113,6 +137,8 @@ function Fixture({
                       {options.map((label) => (
                         <Select.Item
                           key={label}
+                          ref={label === "Alpha" ? observe.alphaRef : undefined}
+                          aria-label={label === "Alpha" ? alphaName : undefined}
                           value={label}
                           testID={label}
                           onClick={label === "Alpha" ? () => observe.activate(label) : undefined}
@@ -136,9 +162,12 @@ type Event = { tag: number; type: string; payload: Record<string, unknown> };
 type Frame = {
   focus: number;
   editorText?: string;
+  editorName?: string | null;
+  editorStateDescription?: string | null;
   editorSelection?: [number, number];
   genericKeys: boolean;
   visibleTags: number[];
+  accessibility?: Record<string, { focused: boolean; shown: boolean }>;
   events: Event[];
 };
 const exchange = process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE;
@@ -171,30 +200,45 @@ afterEach(async () => {
 });
 
 (exchange ? test : test.skip).each(selected)(
-  "$family retained editor › $name (upstream $line)",
-  async ({ id, family, query, key, matches }) => {
+  "$family $group › $title",
+  async ({ id, family, query, key, matches, name, group }) => {
     write(id + "-plan", { retainedFilterEditor: true });
     const changes: [string, string][] = [];
     const opens: [boolean, string][] = [];
     const activations: string[] = [];
+    const alphaRefs: unknown[] = [];
+    const alphaRef = (node: unknown) => {
+      alphaRefs.push(node);
+    };
     const release: Observation["release"] = { current: undefined };
-    await React.act(async () =>
-      fabric.renderer.render(
-        <Fixture
-          family={family}
-          query={query}
-          observe={{
-            query: (...change) => changes.push(change),
-            open: (...change) => opens.push(change),
-            activate: (label) => activations.push(label),
-            release,
-          }}
-        />,
-        surface,
-        null,
-        true,
-      ),
-    );
+    const controlled = group === "controlled filter";
+    const ignoredRequest = name === "controlled-ignored-open";
+    const renameOption = name === "active-option-name";
+    const alphaName = renameOption ? "First letter" : undefined;
+    async function render(openOverride?: boolean, alphaName?: string) {
+      await React.act(async () =>
+        fabric.renderer.render(
+          <Fixture
+            family={family}
+            query={query}
+            controlled={controlled}
+            openOverride={openOverride}
+            alphaName={alphaName}
+            observe={{
+              query: (...change) => changes.push(change),
+              open: (...change) => opens.push(change),
+              activate: (label) => activations.push(label),
+              alphaRef,
+              release,
+            }}
+          />,
+          surface,
+          null,
+          true,
+        ),
+      );
+    }
+    await render(ignoredRequest ? false : undefined, alphaName);
     let step = 0;
     let nodes = new Map<number, PopupWindowNode>();
     const trace: { action?: string; key?: string; tag?: number; frame: Frame }[] = [];
@@ -202,9 +246,11 @@ afterEach(async () => {
       const previous = nodes;
       nodes = new Map();
       const tree = projectPopupWindow(find("surface")!, nodes, [
+        "accessibilityLabel",
         "filterTrigger",
         "textInputMode",
         "readOnlyText",
+        "comboboxActiveOption",
       ]);
       const commands = takePopupFocusCommands(fabric, ["setTextAndSelection"]);
       const editor = find("editor")?.tag;
@@ -216,6 +262,7 @@ afterEach(async () => {
         commands,
         editor,
         observeTags,
+        observeAccessibility: controlled && editor != null ? [editor] : undefined,
         action,
         key,
         target: target?.tag,
@@ -249,10 +296,60 @@ afterEach(async () => {
     try {
       expect((await packet("focus", find("trigger"))).focus).toBe(find("trigger")!.tag);
       const opened = (await press("ArrowDown")).settled;
+      if (controlled) {
+        expect(opens).toEqual([[true, "list-navigation"]]);
+        if (!ignoredRequest) {
+          const input = find("editor")!;
+          expect(opened.focus).toBe(input.tag);
+          expect(opened.accessibility?.[input.tag]).toMatchObject({ focused: true, shown: true });
+          const alpha = find("Alpha")!;
+          expect(alpha.props?.nativeID).toEqual(expect.any(String));
+          expect(currentProps(input)["aria-activedescendant"]).toBe(alpha.props?.nativeID);
+          expect(opened.editorName).toBe("Filter");
+          expect(opened.editorStateDescription).toBe(legacyOption ? null : (alphaName ?? "Alpha"));
+          if (renameOption) {
+            const refCount = alphaRefs.length;
+            await render(undefined, "Renamed first letter");
+            const renamed = await packet();
+            expect(find("Alpha")!.tag).toBe(alpha.tag);
+            expect(alphaRefs).toHaveLength(refCount);
+            expect(renamed.focus).toBe(input.tag);
+            expect(renamed.editorName).toBe("Filter");
+            expect(renamed.editorStateDescription).toBe(
+              legacyOption ? null : "Renamed first letter",
+            );
+            const next = (await press("ArrowDown")).settled;
+            expect(next.focus).toBe(input.tag);
+            expect(currentProps(input)["aria-activedescendant"]).toBe(
+              find("Beta")!.props?.nativeID,
+            );
+            expect(next.editorName).toBe("Filter");
+            expect(next.editorStateDescription).toBe(legacyOption ? null : "Beta");
+          }
+          await render(false);
+          await packet();
+        }
+        expect(find("trigger")!.props?.accessibilityState?.expanded).toBe(false);
+        expect((await packet()).visibleTags).toEqual([]);
+        await render(true);
+        await packet();
+        const reopened = await packet();
+        const input = find("editor")!;
+        expect(find("trigger")!.props?.accessibilityState?.expanded).toBe(true);
+        expect(reopened.accessibility?.[input.tag]).toMatchObject({ shown: true });
+        expect(reopened.visibleTags).toEqual(options.map((label) => find(label)!.tag));
+        expect(currentProps(input)["aria-activedescendant"]).toBeUndefined();
+        expect(reopened.editorStateDescription).toBeNull();
+        expect(opens).toEqual([[true, "list-navigation"]]);
+        expect(activations).toEqual([]);
+        expect(changes).toEqual([]);
+        return;
+      }
       const editor = find("editor")!;
       expect(editor.name).toBe("AndroidTextInput");
       expect(opened.focus).toBe(editor.tag);
       expect(opened.editorText).toBe(query);
+      expect(opened.editorStateDescription).toBe(legacyOption ? null : "Alpha");
       expect(opened.visibleTags).toHaveLength(matches);
       const alphaId = find("Alpha")?.props?.nativeID;
       expect(alphaId).toEqual(expect.any(String));
@@ -262,6 +359,7 @@ afterEach(async () => {
       expect(find("popup")).toBeDefined();
       expect(closed.focus).toBe(editor.tag);
       expect(closed.editorText).toBe(query);
+      expect(closed.editorStateDescription).toBeNull();
       expect(closed.visibleTags).toEqual(opened.visibleTags);
       const activeId = currentProps(find("editor")!)["aria-activedescendant"];
       const beforeEdit = [...changes];

@@ -6,12 +6,13 @@ export default definePatch({
     const { edits, replace, from, after } = createSelectsEdits(root, file);
     after(
       from("react"),
-      "\nimport { useNativeSelectFilterItemOrder } from '../utils/nativeSelect.native';",
+      "\nimport { useNativeSelectFilterItemOrder } from '../utils/nativeSelect.native';\nimport { useNativeFilterItemNameRef } from '../../filter-dropdown/item/nativeFilterItemName.native';",
     );
     replace(
       "const ref = useMergedRefs(forwardedRef, filterRef);",
       `const orderRef = useNativeSelectFilterItemOrder();
-  const ref = useMergedRefs(forwardedRef, filterRef, orderRef);`,
+  const nameRef = useNativeFilterItemNameRef(props);
+  const ref = useMergedRefs(forwardedRef, filterRef, orderRef, nameRef);`,
     );
     return root.commitEdits(edits);
   },

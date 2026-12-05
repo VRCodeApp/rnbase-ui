@@ -16,6 +16,7 @@ import { REASONS } from '../../internals/reasons';
 import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
+import { useNativeFilterItemName } from '../../filter-dropdown/item/nativeFilterItemName.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
@@ -64,6 +65,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
   const heldEditor = !open && retainExit;
   const disabled = store.useState('disabled');
   const activeItem = store.useState('highlightedItem');
+  const activeItemName = useNativeFilterItemName(open ? activeItem : undefined);
   const direction = useDirection();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const nativeCompositionRef = React.useRef<((event: NativeOtpCompositionEvent) => void) | null>(null);
@@ -92,6 +94,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
       "<FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps} ref={mergedRefs} />",
       `<NativeHardwareInput
       keys={hardwareKeys}
+      comboboxActiveOption={activeItemName}
       textInput={allowEditing && (open || retainExit)
         ? getNativeHardwareTextInput(value, heldEditor, false, componentProps) : undefined}
       targetRef={inputRef}

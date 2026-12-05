@@ -9,6 +9,7 @@ export default definePatch({
       `
 import type { TextInputKeyPressEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
+import { useNativeFilterItemName } from '../../filter-dropdown/item/nativeFilterItemName.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
@@ -26,6 +27,8 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
   const mergedRef = useMergedRefs(forwardedRef, inputRef);
   const open = store.useState('open');
   const retainExit = store.useState('preventUnmountingOnClose');
+  const activeItem = store.useState('highlightedItem');
+  const activeItemName = useNativeFilterItemName(open ? activeItem : undefined);
   const heldEditor = !open && retainExit;
   const disabled = store.useState('disabled');
   const readOnly = store.useState('readOnly');
@@ -89,6 +92,7 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
       insertedText: `<NativeHardwareInput
       targetRef={inputRef}
       keys={hardwareKeys}
+      comboboxActiveOption={activeItemName}
       onKeyDown={handleNativeKeyDown}
       textInput={allowEditing && (open || retainExit)
         ? getNativeHardwareTextInput(value, heldEditor, false, componentProps) : undefined}
