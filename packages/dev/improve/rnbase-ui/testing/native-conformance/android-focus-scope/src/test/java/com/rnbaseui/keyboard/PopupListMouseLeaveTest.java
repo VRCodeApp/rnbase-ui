@@ -165,7 +165,7 @@ public class PopupListMouseLeaveTest {
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
         PopupListScrollTest.write(directory.resolve(prefix + "-result.json"),
-            projection.result(hit, true).put("input", input).put("hoverIntercept", capturedHover[0])
+            projection.result(hit, true, false).put("input", input).put("hoverIntercept", capturedHover[0])
                 .put("keyFocus", dispatchedKeyFocus[0]));
       }
     }

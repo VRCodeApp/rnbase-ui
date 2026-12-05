@@ -206,7 +206,7 @@ public class PopupListScrollTest {
         // Let Android flush coalesced accessibility content changes after each committed frame.
         long idleMillis = request.optBoolean("observeActiveOption") && name.equals("settle") ? 150 : 17;
         shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(idleMillis));
-        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus)
+        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus, true)
             .put("accessibilityEvents", new JSONArray(accessibilityEvents)));
       }
     }
@@ -410,7 +410,7 @@ public class PopupListScrollTest {
       layoutEvents.put(event(view.getId(), "topLayout", new JSONObject().put("layout", layout)));
     }
 
-    JSONObject result(int hit, boolean observeFocus) throws Exception {
+    JSONObject result(int hit, boolean observeFocus, boolean fabricTimestamp) throws Exception {
       var bounds = new JSONObject();
       var identities = new JSONObject();
       int[] origin = new int[2];
@@ -440,7 +440,7 @@ public class PopupListScrollTest {
           node.recycle();
         }
       }
-      var events = PopupFinalFocusTest.collectEvents(true);
+      var events = PopupFinalFocusTest.collectEvents(fabricTimestamp);
       for (int i = 0; i < events.length(); i++) layoutEvents.put(events.get(i));
       View focus = root.findFocus();
       return new JSONObject().put("bounds", bounds).put("identities", identities).put("offset", scroll == null ? 0 : scroll.getScrollY())

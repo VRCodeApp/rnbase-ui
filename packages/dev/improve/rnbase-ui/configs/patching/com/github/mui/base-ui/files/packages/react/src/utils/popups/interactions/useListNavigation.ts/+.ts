@@ -532,7 +532,13 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
         );
         body.replace(
           "return",
-          `return React.useMemo(() => {
+          `const item = React.useMemo(() => ({
+    onFocus: onItemFocus,
+    onPointerEnter: resetOnPointerLeave ? onPointerEnter : undefined,
+    onPointerMove: focusItemOnHover ? onPointerMove : undefined,
+    onPointerLeave: resetOnPointerLeave ? onPointerLeave : undefined,
+  }), [focusItemOnHover, onItemFocus, onPointerEnter, onPointerLeave, onPointerMove, resetOnPointerLeave]);
+  return React.useMemo(() => {
     if (!enabled) {
       return {};
     }
@@ -550,30 +556,19 @@ const onPointerLeave = useStableCallback((event: React.PointerEvent) => {
       "aria-activedescendant": ariaActiveDescendant,
     };
     const floating = { onKeyDown: onListKeyDown, onPointerMove: onFloatingPointerMove };
-    const item = {
-      onFocus: onItemFocus,
-      onPointerEnter: resetOnPointerLeave ? onPointerEnter : undefined,
-      onPointerMove: focusItemOnHover ? onPointerMove : undefined,
-      onPointerLeave: resetOnPointerLeave ? onPointerLeave : undefined,
-    };
     return { reference, trigger, floating, item };
   }, [
     activeIndex,
     enabled,
-    focusItemOnHover,
     id,
+    item,
     listRef,
-    onItemFocus,
     onFloatingPointerMove,
     recordMousePosition,
     onListKeyDown,
-    onPointerEnter,
-    onPointerLeave,
-    onPointerMove,
     onReferenceFocus,
     onTriggerKeyDown,
     open,
-    resetOnPointerLeave,
     virtual,
   ]);`,
         );
