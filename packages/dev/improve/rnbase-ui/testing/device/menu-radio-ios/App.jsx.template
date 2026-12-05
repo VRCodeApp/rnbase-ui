@@ -1,0 +1,174 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+
+const modes = ["flat", "two-popups", "outer-only", "inner-only", "grouped", "submenu", "siblings", "modal", "standalone"];
+const row = { height: 44, paddingHorizontal: 8, justifyContent: "center" };
+const pane = { width: 160, backgroundColor: "#dbeafe" };
+const choice = (checked) => [row, { backgroundColor: checked ? "#93c5fd" : "#eff6ff" }];
+const values = ["a", "b"];
+
+function Action({ children, ...props }) {
+  return <Pressable accessibilityRole="button" style={[row, { backgroundColor: "#e5e7eb" }]} {...props}>
+    <Text>{children}</Text>
+  </Pressable>;
+}
+
+function MenuChoices({ name, label, register, record, disabled }) {
+  const [value, setValue] = React.useState("a");
+  return <Menu.RadioGroup value={value} onValueChange={(next) => {
+    setValue(next);
+    record(`${name}:${next}`);
+  }}>
+    {values.map((key) => <Menu.RadioItem key={key} value={key} style={choice(value === key)}
+      testID={`${name}-${key}`} ref={register(`${name}-${key}`)} disabled={key === disabled}
+      onClick={() => record(`${name}:press:${key}`)}>
+      <Menu.RadioItemIndicator keepMounted />
+      <Text>{`${label} ${key.toUpperCase()}`}</Text>
+    </Menu.RadioItem>)}
+  </Menu.RadioGroup>;
+}
+
+function Standalone({ register, record }) {
+  const [publicValue, setPublicValue] = React.useState("a");
+  const [stockValue, setStockValue] = React.useState("a");
+  return <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+    <RadioGroup value={publicValue} onValueChange={(next) => {
+      setPublicValue(next);
+      record(`public:${next}`);
+    }} style={pane}>
+      {values.map((key) => <Radio.Root ref={register(`public-${key}`)} key={key} value={key}
+        testID={`public-${key}`} style={choice(publicValue === key)}>
+        <Radio.Indicator keepMounted /><Text>{`Public ${key.toUpperCase()}`}</Text>
+      </Radio.Root>)}
+    </RadioGroup>
+    <View style={pane}>
+      {values.map((key) => <Pressable ref={register(`stock-${key}`)} key={key} role="radio"
+        testID={`stock-${key}`} style={choice(stockValue === key)}
+        accessibilityState={{ checked: stockValue === key }} onPress={() => {
+          setStockValue(key);
+          record(`stock:${key}`);
+        }}><Text>{`Stock ${key.toUpperCase()}`}</Text></Pressable>)}
+      <Pressable testID="selected-button" accessibilityRole="button" accessibilityState={{ selected: true }}
+        style={row} onPress={() => record("selected-button")}><Text>Selected button</Text></Pressable>
+    </View>
+  </View>;
+}
+
+function Scenario({ mode }) {
+  const [front, setFront] = React.useState(false);
+  const [submenu, setSubmenu] = React.useState(false);
+  const [receipt, setReceipt] = React.useState(null);
+  const elements = React.useRef({});
+  const refs = React.useRef({});
+  const events = React.useRef([]);
+  const register = (name) => refs.current[name] ??= (node) => { elements.current[name] = node; };
+  const record = (event) => {
+    events.current.push(event);
+    console.log("MENU_RADIO_IOS " + JSON.stringify({ mode, events: events.current }));
+  };
+  const read = () => {
+    const geometry = {};
+    for (const [name, node] of Object.entries(elements.current)) {
+      if (node?.isConnected) {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        geometry[name] = { x, y, width, height };
+      }
+    }
+    setReceipt(JSON.stringify({ mode, geometry, events: events.current,
+      renderer: globalThis.nativeFabricUIManager ? "Fabric" : "other",
+      hermes: Boolean(globalThis.HermesInternal), bundle: NativeModules.SourceCode.getConstants().scriptURL }));
+  };
+  const nestedPopup = ["two-popups", "outer-only", "inner-only"].includes(mode);
+  const siblings = mode === "siblings";
+  const choices = (name, label, disabled) => <MenuChoices {...{ name, label, register, record, disabled }} />;
+  return <>
+    <View style={{ flexDirection: "row", gap: 5 }}>
+      <Action testID="read" onPress={read}>Read geometry</Action>
+      <Action testID="outside" onPress={() => record("outside")}>Outside control</Action>
+    </View>
+    <Text testID="receipt" accessibilityLabel={receipt ?? "No trace"}>Trace</Text>
+    {mode === "standalone" ? <Standalone {...{ register, record }} /> :
+      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+        <Menu.Root open modal={false}>
+          <Menu.Trigger testID="parent-trigger" style={[row, pane]}>Main menu</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner align="start" sideOffset={4}>
+              <Menu.Popup ref={register("outer")} testID="outer" style={pane}
+                accessible={mode === "grouped" ? true : mode === "outer-only" ? false : undefined}>
+                <Menu.CheckboxItem testID="checkbox" defaultChecked style={row}>Menu checkbox</Menu.CheckboxItem>
+                {nestedPopup ? <Menu.Popup ref={register("inner")} testID="inner"
+                  accessible={mode === "inner-only" ? false : undefined}>
+                  {choices("main", "Radio")}
+                </Menu.Popup> : choices("main", "Radio")}
+                {mode === "submenu" && <Menu.SubmenuRoot open={submenu} onOpenChange={setSubmenu}>
+                  <Menu.SubmenuTrigger testID="submenu-trigger" style={row}>More choices</Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner side="right" sideOffset={8} align="start">
+                      <Menu.Popup testID="submenu-popup" ref={register("submenu-popup")} style={pane}>
+                        {choices("sub", "Submenu")}
+                        <Menu.Item testID="close-submenu" closeOnClick={false} style={row} onClick={() => setSubmenu(false)}>
+                          Close submenu
+                        </Menu.Item>
+                      </Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        {siblings && <Menu.Root open={front} modal={false} onOpenChange={setFront}>
+          <Menu.Trigger testID="front-trigger" style={[row, pane]}>Second menu</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner align="end" sideOffset={4}>
+              <Menu.Popup testID="front-popup" ref={register("front-popup")} style={pane}>
+                {choices("front", "Second")}
+                <Menu.Item testID="close-front" closeOnClick={false} style={row} onClick={() => setFront(false)}>
+                  Close second menu
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>}
+        {mode === "modal" && <Dialog.Root>
+          <Dialog.Trigger testID="front-trigger" style={[row, pane]}>Open modal dialog</Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Popup style={{ position: "absolute", top: 376, right: 18, backgroundColor: "white", padding: 8 }}>
+              <Dialog.Title>Front dialog</Dialog.Title>
+              <Dialog.Close testID="close-front" style={row}>Close dialog</Dialog.Close>
+              <Menu.Root defaultOpen modal={false}>
+                <Menu.Trigger style={[row, pane]}>Choices in dialog</Menu.Trigger>
+                <Menu.Portal>
+                  <Menu.Positioner align="end" sideOffset={4}>
+                    <Menu.Popup testID="front-popup" ref={register("front-popup")} style={pane}>
+                      {choices("front", "Second", "b")}
+                    </Menu.Popup>
+                  </Menu.Positioner>
+                </Menu.Portal>
+              </Menu.Root>
+            </Dialog.Popup>
+          </Dialog.Portal>
+        </Dialog.Root>}
+      </View>}
+  </>;
+}
+
+export default function App() {
+  const [trial, setTrial] = React.useState({ mode: "flat", run: 0 });
+  globalThis.BASE_UI_ANIMATIONS_DISABLED = true;
+  return <PortalHost>
+    <View style={{ flex: 1, paddingHorizontal: 18, paddingTop: 78, gap: 8, backgroundColor: "white" }}>
+      <Text>Menu radio accessibility</Text>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+        {modes.map((mode) => <Action key={mode} testID={`mode-${mode}`}
+          onPress={() => setTrial(({ run }) => ({ mode, run: run + 1 }))}>{mode}</Action>)}
+      </View>
+      <Scenario key={trial.run} mode={trial.mode} />
+    </View>
+  </PortalHost>;
+}
