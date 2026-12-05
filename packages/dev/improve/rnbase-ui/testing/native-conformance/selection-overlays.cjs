@@ -2974,8 +2974,6 @@ const toastFocusCoverage = {
       "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
-    "<Toast.Viewport /> › focus management › leaves focus alone when it is outside the viewport":
-      "A delivered native blur relinquishes stack focus ownership and dismissing a toast does not request focus. Actual external OS focus retention is unverified.",
     "<Toast.Viewport /> › real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus":
       "A mouse hover and native touch release without initial focus keep the timer paused through two timeout intervals. The renderer does not establish touch-to-focus transfer or browser focus-visible.",
     "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":
@@ -3036,8 +3034,6 @@ const scopedToastCases = {
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
   "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
     "The renderer verifies the exact timer remainder after modeled unscoped Tab and the outside focus notification. The actual destination and timer after Android Tab with a disabled origin remain unobserved. The browser trailing focus guard has no native host.",
-  "focus management › returns focus to the trigger when every toast is closed":
-    "Closing all toasts requests native restoration while the focused toast is still mounted. The renderer checks the command before onClose and verifies that outside focus and a surviving sibling suppress the request. Actual restoration following manager.close() remains unobserved.",
   "focus management › returns focus when no toast can receive focus":
     "Android F6 focuses the viewport with a limit-zero stack and Tab restores the TextInput. The renderer verifies that there is no eligible first tag. The original browser focus guard has no Android host.",
 };
@@ -3056,6 +3052,42 @@ behaviorResiduals.push(
     remaining,
   })),
 );
+for (const { line, title, renderer, remaining } of [
+  {
+    line: 1705,
+    title: "returns focus to the trigger when every toast is closed",
+    renderer: "toast-scoped-keyboard.native.test.tsx",
+    remaining:
+      "Closing the entire stack while its toast has Android Window focus restores the same Add button. Android Tab supplies the entry that the pinned browser test simulates by focusing its DOM guard.",
+  },
+  {
+    line: 1780,
+    title: "leaves focus alone when it is outside the viewport",
+    renderer: "toast-focus-ownership.native.test.tsx",
+  },
+]) {
+  const fullTitle = scopedToastViewport + "focus management › " + title;
+  dedicatedCases[scopedToastViewportFile][renderer].push({
+    line,
+    title: fullTitle,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/toast-close-all.md",
+      scene: `viewport-${line}`,
+    },
+  });
+  if (remaining) {
+    behaviorResiduals.push({
+      file: `src/${scopedToastViewportFile}`,
+      line,
+      title: fullTitle,
+      remaining,
+    });
+  }
+}
+
 nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "native Toast viewport keyboard scope › keeps eligibility in activation order and publishes the first committed toast host": 1,
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,

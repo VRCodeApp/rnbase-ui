@@ -62,6 +62,8 @@ type Case =
   | "viewport-1643"
   | "viewport-1643-tail"
   | "viewport-1643-between"
+  | "viewport-1705"
+  | "viewport-1780"
   | "viewport-1813"
   | "viewport-199"
   | "viewport-219"
@@ -360,6 +362,12 @@ async function mount(id: Case) {
         if (node) observedTags.add(node.tag);
       }
     }
+    if (id === "viewport-1705" || id === "viewport-1780") {
+      for (const name of ["origin", "root-0", "root-1"]) {
+        const node = fabric.find(surface, name);
+        if (node) observedTags.add(node.tag);
+      }
+    }
     if (id === "close-control") {
       const close = fabric.find(surface, "dismiss-middle");
       if (close) observedTags.add(close.tag);
@@ -498,6 +506,17 @@ async function mount(id: Case) {
         });
       }
       await settle();
+    },
+    async clickAdd() {
+      const origin = tag("origin");
+      const click = await packet("click", { target: origin });
+      const clicks = click.events.filter(({ type }) => type === "topClick");
+      expect(clicks.map(({ tag }) => tag)).toEqual([origin]);
+      expect(click.focus).toBe(origin);
+    },
+    async closeAll() {
+      await React.act(async () => primary.close());
+      return settle();
     },
     async closeRetainedPair() {
       await React.act(async () => {
@@ -882,6 +901,49 @@ describe("<Toast.Viewport />", () => {
       "viewport-1643",
       "skips toasts animating out when tabbing into the viewport",
       (scene) => checkHeldTraversal(scene),
+    );
+    windowCase(
+      "viewport-1705",
+      "returns focus to the trigger when every toast is closed",
+      async (scene) => {
+        const origin = scene.tag("origin");
+        const initial = await scene.focus("origin");
+        const originalHost = initial.hosts?.[origin];
+        expect(originalHost).toMatchObject({ shown: true, focusable: true });
+        await scene.clickAdd();
+        await scene.enter();
+        const root = scene.tag("root-0");
+        const entered = await scene.settle();
+        expect(entered.focus).toBe(root);
+        const ended = await scene.closeAll();
+        expect(ended.focus).toBe(origin);
+        expect(ended.hosts?.[origin]).toEqual(originalHost);
+        expect(scene.closed).toEqual([1]);
+        expect(ended.hosts?.[root]).toBeNull();
+      },
+    );
+    windowCase(
+      "viewport-1780",
+      "leaves focus alone when it is outside the viewport",
+      async (scene) => {
+        const origin = scene.tag("origin");
+        const initial = await scene.focus("origin");
+        const originalHost = initial.hosts?.[origin];
+        expect(originalHost).toMatchObject({ shown: true, focusable: true });
+        const changes = scene.focusChanges.length;
+        await scene.clickAdd();
+        await scene.clickAdd();
+        const roots = [scene.tag("root-0"), scene.tag("root-1")];
+        const added = await scene.settle();
+        expect(added.focus).toBe(origin);
+        for (const root of roots) expect(added.hosts?.[root]?.shown).toBe(true);
+        const ended = await scene.closeAll();
+        expect(ended.focus).toBe(origin);
+        expect(ended.hosts?.[origin]).toEqual(originalHost);
+        expect(scene.focusChanges.slice(changes)).toEqual([]);
+        expect([...scene.closed].sort()).toEqual([1, 2]);
+        for (const root of roots) expect(ended.hosts?.[root]).toBeNull();
+      },
     );
     windowCase(
       "viewport-1734",
