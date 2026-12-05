@@ -103,6 +103,10 @@ import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, useNativeSelectBlurTarget, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
     );
+    after(
+      pair("native", "nativeButton"),
+      ", androidStockSpaceClick: nativeButton && !render ? 'non-composite' : undefined",
+    );
     replace("const SELECTED_DELAY = 400;");
     replace(
       "const listElement = store.useState('listElement');",
@@ -196,7 +200,8 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
   const tabAnchor = hasNativeMenuTab && !store.context.filterable;
   const filterTrigger = hasNativeFilterTrigger && store.context.filterable;
   if (!tabAnchor && !filterTrigger) return element;
-  return <NativeHardwareViewTarget targetRef={triggerRef} keys={[]} menuFocus={tabAnchor} filterTrigger={filterTrigger && open && !disabled && !readOnly}
+  return <NativeHardwareViewTarget targetRef={triggerRef}
+    keys={tabAnchor && !open && !disabled ? ['ArrowUp', 'ArrowDown'] : []} menuFocus={tabAnchor} filterTrigger={filterTrigger && open && !disabled && !readOnly}
     onKeyDown={(element?.props as React.HTMLAttributes<HTMLElement> | undefined)?.onKeyDown}
   >{element}</NativeHardwareViewTarget>;`),
     );

@@ -105,6 +105,8 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { View, Text, Pressable } = require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
 const { Combobox } =
@@ -125,12 +127,16 @@ function Fixture({
   onActivate,
   onSelect,
   onArrowVeto,
+  onSubmit,
+  onOpenAttempt,
 }: {
   family: Family;
   scenario: string;
   onActivate: (target: string) => void;
   onSelect: (value: string | null) => void;
   onArrowVeto: () => void;
+  onSubmit: () => void;
+  onOpenAttempt: () => void;
 }) {
   function vetoArrow(event: { preventDefault(): void }) {
     if ("key" in event && event.key === "ArrowDown") {
@@ -148,10 +154,9 @@ function Fixture({
     if (scenario === "keys-disabled") return index === 2;
     return scenario === "disabled-first" && index === 0;
   }
+  const hasOutsideButtons = scenario.startsWith("boundary-") || scenario.startsWith("commit-");
   const trackActivation =
-    scenario === "hover-enter" ||
-    scenario === "disabled-end-activation" ||
-    scenario.startsWith("boundary-");
+    scenario === "hover-enter" || scenario === "disabled-end-activation" || hasOutsideButtons;
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -194,8 +199,23 @@ function Fixture({
         </Menu.Portal>
       </Menu.Root>
     ) : family === "select" ? (
-      <Select.Root<string> onValueChange={trackActivation ? onSelect : undefined}>
-        <Select.Trigger testID="trigger">
+      <Select.Root<string>
+        onValueChange={trackActivation ? onSelect : undefined}
+        onOpenChange={
+          scenario === "commit-veto"
+            ? (next, details) => {
+                if (next) {
+                  onOpenAttempt();
+                  details.cancel();
+                }
+              }
+            : undefined
+        }
+      >
+        <Select.Trigger
+          testID="trigger"
+          onKeyDown={scenario === "commit-arrow-veto" ? vetoArrow : undefined}
+        >
           <Select.Value />
         </Select.Trigger>
         <Select.Portal>
@@ -252,19 +272,33 @@ function Fixture({
         </Combobox.Portal>
       </Combobox.Root>
     );
+  const withNeighbors = (
+    <>
+      {hasOutsideButtons && (
+        <Pressable testID="before" role="button" onPress={() => onActivate("before")}>
+          <Text>Before</Text>
+        </Pressable>
+      )}
+      {content}
+      {hasOutsideButtons && (
+        <Pressable testID="after" role="button" onPress={() => onActivate("after")}>
+          <Text>After</Text>
+        </Pressable>
+      )}
+    </>
+  );
   return (
     <View testID="surface">
       <PortalHost>
-        {scenario.startsWith("boundary-") && (
-          <Pressable testID="before" role="button" onPress={() => onActivate("before")}>
-            <Text>Before</Text>
-          </Pressable>
-        )}
-        {content}
-        {scenario.startsWith("boundary-") && (
-          <Pressable testID="after" role="button" onPress={() => onActivate("after")}>
-            <Text>After</Text>
-          </Pressable>
+        {scenario === "commit-form" ? (
+          <Form onSubmit={onSubmit}>
+            {withNeighbors}
+            <Button testID="submit" type="submit">
+              Submit
+            </Button>
+          </Form>
+        ) : (
+          withNeighbors
         )}
       </PortalHost>
     </View>
@@ -354,6 +388,10 @@ const menuSpaceScenarios = [
 const scenarios = families
   .flatMap<Scenario>((family) => {
     const cases: [name: string, line: number][] = [
+      ["commit-enter", 629],
+      ["commit-space", 629],
+      ["commit-escape", 958],
+      ["commit-form", 649],
       ["boundary-first", 841],
       ["boundary-last", 859],
       ["boundary-single", 901],
@@ -376,6 +414,8 @@ const scenarios = families
     ];
     if (family !== "combobox") {
       cases.push(
+        ["commit-open-enter", 536],
+        ["commit-open-space", 536],
         ["keys-ends", 702],
         ["keys-disabled-ends", 735],
         ["end-home", 718],
@@ -390,6 +430,14 @@ const scenarios = families
       family: "select",
       name: `veto-${part}`,
       id: `select-veto-${part}`,
+      line: "native",
+    })),
+  )
+  .concat(
+    ["commit-veto", "commit-arrow-veto", "commit-pointer-reopen"].map<Scenario>((name) => ({
+      family: "select",
+      name,
+      id: "select-" + name,
       line: "native",
     })),
   )
@@ -461,6 +509,8 @@ type Action = {
     const activations: string[] = [];
     const selections: (string | null)[] = [];
     const arrowVeto = jest.fn();
+    const submit = jest.fn();
+    const openAttempt = jest.fn();
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     const observeFocus =
@@ -468,6 +518,7 @@ type Action = {
       name === "disabled-first" ||
       name === "disabled-end-activation" ||
       name === "reopening" ||
+      name.startsWith("commit-") ||
       name.startsWith("boundary-") ||
       name.startsWith("veto-") ||
       name.startsWith("hover-") ||
@@ -481,6 +532,8 @@ type Action = {
           onActivate={(item) => activations.push(item)}
           onSelect={(value) => selections.push(value)}
           onArrowVeto={arrowVeto}
+          onSubmit={submit}
+          onOpenAttempt={openAttempt}
         />,
         surface,
         null,
@@ -664,8 +717,89 @@ type Action = {
       return result;
     }
 
+    async function sendKey(key: string) {
+      await request({ name: "down", key });
+      await request({ name: "up", key });
+      await settle();
+    }
+
+    async function verifyCommit() {
+      const trigger = find("trigger")!;
+      if (name === "commit-arrow-veto") {
+        await request({ name: "focus", tag: trigger.tag });
+        await sendKey("ArrowDown");
+        expect(arrowVeto).toHaveBeenCalledTimes(1);
+        expect(isOpen()).toBe(false);
+        expect(current.focus).toBe(trigger.tag);
+        return;
+      }
+      if (name === "commit-veto") {
+        await request({ name: "focus", tag: trigger.tag });
+        await sendKey(" ");
+        expect(openAttempt).toHaveBeenCalledTimes(1);
+        expect(isOpen()).toBe(false);
+        expect(current.focus).toBe(trigger.tag);
+        expect(activations).toEqual([]);
+        return;
+      }
+      if (name === "commit-pointer-reopen") {
+        await request({ name: "focus", tag: trigger.tag });
+        await sendKey("Enter");
+        focusOnItem(0);
+        await sendKey("Escape");
+        expect(isOpen()).toBe(false);
+        await open();
+        noHighlight();
+        expect(current.focus).toBe(find("scroller")!.tag);
+        expect(activations).toEqual([]);
+        return;
+      }
+      const isForm = name === "commit-form";
+      if (isForm) {
+        await open();
+        await sendKey("Escape");
+        expect(isOpen()).toBe(false);
+      }
+      if (name.startsWith("commit-open-") || (isForm && family !== "combobox")) {
+        await request({ name: "focus", tag: trigger.tag });
+        await sendKey(name === "commit-open-space" ? " " : "Enter");
+        expect(isOpen()).toBe(true);
+        expect(activations).toEqual([]);
+        expect(selections).toEqual([]);
+        if (!isForm) {
+          focusOnItem(0);
+          return;
+        }
+        await sendKey("Escape");
+        expect(isOpen()).toBe(false);
+      }
+      await open("ArrowDown");
+      await press("ArrowDown");
+      focusOnItem(1);
+      const cancel = name === "commit-escape";
+      await sendKey(cancel ? "Escape" : name === "commit-space" ? " " : "Enter");
+      expect(isOpen()).toBe(false);
+      expect(activations).toEqual(cancel ? [] : [items[1]]);
+      expect(selections).toEqual(cancel || family === "menu" ? [] : [items[1]]);
+      if (isForm) {
+        expect(submit).toHaveBeenCalledTimes(0);
+        await request({ name: "focus", tag: find("submit")!.tag });
+        await sendKey("Enter");
+        expect(submit).toHaveBeenCalledTimes(1);
+      } else {
+        expect(current.focus).toBe(trigger.tag);
+        expect(nativeIdentity(trigger).focused).toBe(true);
+        if (cancel) expect(activeDescendant()).toBeUndefined();
+      }
+    }
+
     try {
-      if (name.startsWith("veto-")) {
+      if (name.startsWith("commit-")) {
+        await verifyCommit();
+        expect(trace.flatMap(({ reading }) => reading.rejectedCommands)).not.toContainEqual(
+          expect.objectContaining({ missingDestination: true }),
+        );
+      } else if (name.startsWith("veto-")) {
         await open("ArrowDown");
         focusOnItem(0);
         expect(arrowVeto).toHaveBeenCalledTimes(0);
@@ -908,7 +1042,7 @@ type Action = {
         if (unrelated) {
           expect(release).toEqual([
             { tag: target, type: "topKeyUp", payload: expect.objectContaining({ key: " " }) },
-            { tag: target, type: "topClick", payload: {} },
+            { tag: target, type: "topClick", payload: { timeStamp: expect.any(Number) } },
           ]);
           expect(activationCount).toBe(0);
           expect(activations).toEqual(["unrelated"]);

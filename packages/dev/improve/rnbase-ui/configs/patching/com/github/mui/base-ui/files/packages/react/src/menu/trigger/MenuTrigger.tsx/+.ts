@@ -99,6 +99,10 @@ import { useNativeMenuHoverRelease, useNativeMenuPressCancellation } from '../ut
 const inactiveTouchStore = createNullMenuStore();`,
     );
     replace(
+      "useButton({ disabled, native: nativeButton })",
+      "useButton({ disabled, native: nativeButton, androidStockSpaceClick: nativeButton && !render ? 'non-composite' : undefined })",
+    );
+    replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
       `return <NativeHardwareMenuTrigger
     key={thisTriggerId}

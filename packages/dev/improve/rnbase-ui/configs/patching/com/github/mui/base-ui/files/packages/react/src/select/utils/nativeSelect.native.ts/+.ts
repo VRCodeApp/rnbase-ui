@@ -17,6 +17,7 @@ import type { NativePortalMenuHardware } from "../../utils/popups/portal/Floatin
 import { hasAndroidViewClickPayload, isNativeKeyboardActivation, nativeKeyboardEvent } from "../../internals/nativeKeyboardEvent.native";
 import { REASONS } from "../../internals/reasons";
 import type { HTMLProps } from "../../internals/types";
+import { nativePopupTriggerPressType } from "../../utils/popups/interactions/useClick.native";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
 import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
@@ -618,7 +619,9 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
     const native = event.nativeEvent as PointerEvent;
     const pointer = native.pointerType || recorded;
     const type = "key" in native || isNativeKeyboardActivation(native) || (Platform.OS === "android" && hasAndroidViewClickPayload(native)) ? "keyboard" : pointer;
-    setOpenMethod(type === "mouse" || type === "pen" || type === "keyboard" ? type : "touch");
+    const method = type === "mouse" || type === "pen" || type === "keyboard" ? type : "touch";
+    nativePopupTriggerPressType.set(native, method);
+    setOpenMethod(method);
   });
   return React.useMemo(() => ({ openMethod, triggerProps: { onClick, onPointerDown } }), [onClick, onPointerDown, openMethod]);
 }

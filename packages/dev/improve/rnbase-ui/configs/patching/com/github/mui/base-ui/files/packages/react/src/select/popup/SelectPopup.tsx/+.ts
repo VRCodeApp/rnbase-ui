@@ -166,6 +166,8 @@ React.useLayoutEffect(() => {
   return () => { events.off("openChange", onChange); };
 }, [store]);
 
+const focusEmptyKeyboardList = (method: typeof openMethod) =>
+  method === "keyboard" && !store.context.listRef.current.some(Boolean);
 const focusList = () => {
   const method = store.select("openMethod");
   if (method === "touch") return true;
@@ -173,7 +175,7 @@ const focusList = () => {
   const androidMouse = Platform.OS === "android" && method === "mouse" && !store.context.filterable;
   if (index === null) {
     // With Select.List mounted, Android makes the outer non-scrolling host unfocusable.
-    const androidViewport = androidMouse || (Platform.OS === "android" && method === null && !store.context.filterable);
+    const androidViewport = androidMouse || (Platform.OS === "android" && (method === null || focusEmptyKeyboardList(method)) && !store.context.filterable);
     return (androidViewport ? store.select("listElement") : null) ?? store.context.popupRef.current;
   }
   if (androidMouse) {
@@ -295,7 +297,7 @@ const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
       disabled={!mounted}
       openInteractionType={openMethod}
       initialFocus={initialFocus ?? focusList}
-      initialFocusViaScope={Platform.OS === "android" && initialFocus === undefined && openMethod === null && !store.context.filterable}
+      initialFocusViaScope={Platform.OS === "android" && initialFocus === undefined && (openMethod === null || focusEmptyKeyboardList(openMethod)) && !store.context.filterable}
       returnFocus={finalFocus ?? (focusLeftPopup.current ? false : undefined)}
       restoreFocus
     >

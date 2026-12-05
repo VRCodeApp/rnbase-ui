@@ -39,11 +39,13 @@ export default definePatch({
     }
     after(
       from("../utils/isKeyboardOpen"),
-      "\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';\nimport { REASONS } from '../internals/reasons';",
+      "\nimport { nativePopupTriggerPressType } from '../utils/popups/interactions/useClick.native';\nimport { isNativeKeyboardActivation } from '../internals/nativeKeyboardEvent.native';\nimport { REASONS } from '../internals/reasons';",
     );
     edits.push(
       method("prepareOpenChange").field("body").replace(`{
-    const keyboardActivation = isNativeKeyboardActivation(eventDetails.event);
+    const keyboardActivation = isNativeKeyboardActivation(eventDetails.event) ||
+      (eventDetails.reason === REASONS.triggerPress &&
+        nativePopupTriggerPressType.get(eventDetails.event) === 'keyboard');
     const accessibilityActivation = eventDetails.reason === REASONS.triggerPress &&
       (eventDetails.event as (Event & { actionName?: string }) | undefined)?.actionName === 'activate';
     const keyboardPress = keyboardActivation &&

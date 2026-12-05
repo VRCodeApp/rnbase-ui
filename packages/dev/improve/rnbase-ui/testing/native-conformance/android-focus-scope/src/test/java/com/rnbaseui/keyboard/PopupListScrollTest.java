@@ -19,8 +19,6 @@ import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.NativeModule;
-import com.facebook.react.bridge.ReadableArray;
-import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -34,14 +32,12 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.ViewManager;
 import com.facebook.react.uimanager.events.EventDispatcher;
-import com.facebook.react.uimanager.events.RCTModernEventEmitter;
 import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.scroll.ReactScrollView;
 import com.facebook.react.views.scroll.ReactScrollViewManager;
 import com.facebook.react.views.textinput.ReactEditText;
 import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewManager;
-import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -90,7 +86,8 @@ public class PopupListScrollTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
-    boolean enableGenericKeys = !id.equals("menu-space-no-generic");
+    boolean enableGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.popupScrollGenericKeys", "true"))
+        && !id.equals("menu-space-no-generic");
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return enableGenericKeys; }
@@ -128,7 +125,7 @@ public class PopupListScrollTest {
           // paths would queue competing focus commands and clear the stock View's press.
           boolean genericMenuKeys = (id.startsWith("menu-space-") || id.equals("menu-typeahead"))
               && event.getKeyCode() != KeyEvent.KEYCODE_DPAD_DOWN;
-          boolean genericKeys = enableGenericKeys && (id.startsWith("select-") || genericMenuKeys);
+          boolean genericKeys = enableGenericKeys && (id.contains("-commit-") || id.startsWith("select-") || genericMenuKeys);
           if (genericKeys) {
             View focused = findFocus();
             keys.setFocusedView(focused == null ? View.NO_ID : focused.getId());
@@ -144,7 +141,7 @@ public class PopupListScrollTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       root.setId(1);
       var pointer = new JSPointerDispatcher(root);
-      var projection = new Projection(context, root, id.contains("-boundary-"));
+      var projection = new Projection(context, root, id.contains("-boundary-") || id.contains("-commit-"));
       KeyEvent held = null;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
@@ -266,9 +263,13 @@ public class PopupListScrollTest {
         var command = commands.getJSONObject(i);
         int tag = command.getInt("tag");
         View target = mounted.get(tag);
+        String name = command.getString("name");
+        if (target == null && (name.equals("focus") || name.equals("focusMenuTarget") || name.equals("blur"))) {
+          rejectedCommands.put(command.put("missingDestination", true));
+          continue;
+        }
         assertNotNull("Missing command destination " + command, target);
         ViewManager manager = managers.get(tag);
-        String name = command.getString("name");
         try {
           manager.receiveCommand(target, name, (JavaOnlyArray) nativeValue(command.getJSONArray("args")));
         } catch (IllegalArgumentException error) {
@@ -340,8 +341,8 @@ public class PopupListScrollTest {
         top = 4;
         width = 64;
         height = 28;
-      } else if (id.equals("after")) {
-        top = 300;
+      } else if (id.equals("after") || id.equals("submit")) {
+        top = id.equals("submit") ? 350 : 300;
         height = 40;
       } else if (id.equals("trigger")) {
         if (hasOutsideButtons) {
@@ -414,20 +415,8 @@ public class PopupListScrollTest {
           node.recycle();
         }
       }
-      var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(RCTModernEventEmitter.class.getClassLoader(),
-          new Class<?>[]{RCTModernEventEmitter.class}, (proxy, method, args) -> {
-            if (method.getName().equals("receiveEvent")) {
-              ReadableMap data = (ReadableMap) args[5];
-              layoutEvents.put(event((int) args[1], (String) args[2], data == null ? new JSONObject() : (JSONObject) jsonValue(data)));
-            }
-            return null;
-          });
-      var events = AndroidMenuTabBridgeTest.EventBridge.events;
-      for (var event : events) {
-        event.dispatchModern(emitter);
-        event.dispose();
-      }
-      events.clear();
+      var events = PopupFinalFocusTest.collectEvents(true);
+      for (int i = 0; i < events.length(); i++) layoutEvents.put(events.get(i));
       View focus = root.findFocus();
       return new JSONObject().put("bounds", bounds).put("identities", identities).put("offset", scroll == null ? 0 : scroll.getScrollY())
           .put("events", layoutEvents).put("rejectedCommands", rejectedCommands)
@@ -437,22 +426,6 @@ public class PopupListScrollTest {
 
   private static JSONObject event(int tag, String type, JSONObject payload) throws Exception {
     return new JSONObject().put("tag", tag).put("type", type).put("payload", payload);
-  }
-
-  private static Object jsonValue(Object value) throws Exception {
-    if (value instanceof ReadableMap map) return jsonValue(map.toHashMap());
-    if (value instanceof ReadableArray array) return jsonValue(array.toArrayList());
-    if (value instanceof Map<?, ?> map) {
-      var result = new JSONObject();
-      for (var entry : map.entrySet()) result.put((String) entry.getKey(), jsonValue(entry.getValue()));
-      return result;
-    }
-    if (value instanceof Iterable<?> array) {
-      var result = new JSONArray();
-      for (Object item : array) result.put(jsonValue(item));
-      return result;
-    }
-    return value == null ? JSONObject.NULL : value;
   }
 
   private static String read(Path file) throws Exception {

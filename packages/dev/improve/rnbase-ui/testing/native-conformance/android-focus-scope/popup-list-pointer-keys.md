@@ -50,3 +50,30 @@ Turning off Combobox’s `allowEscape` failed its two endpoint cases and singlet
 | Parent React at `2221bbf5`      | `21d5644d0132603542825fb1951f67d2b1b00fd930fb240373825e0420a6a172` |
 | React with option arrow routing | `549b9dd16763c725c9d4356da92cf31f9b89f968983b36512fa83b28947d37a7` |
 | Shared Utils                    | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+## Enter, Space, Escape and Form submission
+
+The pinned popup-list helper registers eleven declarations across Menu, Select and Combobox at lines 536, 629, 649 and 958. Enter and Space expand these to sixteen cases. The Activity contains the Before and After buttons. The Form cases also mount a public Form and Submit button. Each scenario runs with React Native’s generic key events enabled and disabled. The enabled run passes the keys that reach the root through the stock Android JSKeyDispatcher. Clicks include the original Android event time in the Fabric payload. [Pinned helper](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/popupListConformanceTests.tsx#L536)
+
+| Line | Stock Android window and packed public components                                                                                                                                                                                                                                                                      |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 536  | The focused Menu or Select trigger opens on Enter or Space. Item 0 receives focus and highlight. Neither an item click nor a value change fires.                                                                                                                                                                       |
+| 629  | After ArrowDown opens the list and a second ArrowDown highlights Item 1, Enter and Space each activate it once. Select and Combobox report its value once. The list closes and the original trigger has focus. Combobox holds focus on the editor during navigation and exposes the highlighted option’s ID to Fabric. |
+| 649  | Mouse opening and Escape, Enter opening and Escape where supported, and arrow opening followed by Enter on Item 1 produce zero Form submissions. Focusing the separate Submit button and pressing Enter submits the same Form once.                                                                                    |
+| 958  | Escape from Item 1 closes the popup, leaves the trigger focused, clears the active descendant and produces zero activations or value changes.                                                                                                                                                                          |
+
+At `cd24d3af`, generic key capture passed 13 of 16. Menu and Select each processed Space release twice on the stock trigger. Select’s Enter click opened the popup without highlighting Item 0. With generic capture disabled, 10 of 16 passed. The stock click still opened Select without an item highlight, and the closed trigger delegated its opening arrow to Android focus search. The repair lets the stock trigger own Space release, carries the input method of the particular Select trigger click into its open change, and registers up and down on the closed Select trigger.
+
+On a keyboard opening with zero items, Select now focuses its stock Android list. ArrowDown, ArrowUp and Enter leave focus there while the list is empty. Three controls exercise caller cancellation and input-method changes. Vetoing Space or the closed trigger’s ArrowDown calls the handler once and leaves the trigger focused. Opening with the mouse after Enter and Escape keeps focus on the list and leaves all options unhighlighted.
+
+| Packed dependency                                           | SHA-256                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| React at `cd24d3af`                                         | `ed1c5fe566798da1814230416f5997d3d2235ef836e48438196169e01107c457` |
+| React with the trigger and empty-list repairs on `11ce1170` | `15fa9fd8c0c122e0dac31858afe992a6290c164597fb32bb533520d723d63286` |
+| Shared Utils                                                | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+The combined archive passed all 96 mounted popup-list cases with generic Android key capture enabled. With capture disabled, it passed the same 16 activation cases, three controls and empty-list navigation. All 28 neighboring Select focus cases, 40 final-focus cases and 346 ordinary renderer tests passed.
+
+Removing Menu’s stock Space handling fails its Space opener and preserves its Enter opener. Dropping the keyboard method on the Select trigger click fails Enter and Space opening and preserves Escape dismissal. Removing arrow registration from the closed Select trigger fails the default-mode arrow opening and preserves both click-based openers. The original HTML implicit Form submission and accessibility-service observation of the Combobox active option remain open. The exchange measures Android framework dispatch and packed Fabric handling. Installed Fabric delivery and iOS hardware behavior are separate.
+
+Set `RNBASE_POPUP_SCROLL_FILTER='-commit-'` for the paired commands in the [scrolling fixture](popup-list-scroll.md#repeat-the-exchange). Repeat in a fresh directory with `-PpopupScrollGenericKeys=false` for Gradle.

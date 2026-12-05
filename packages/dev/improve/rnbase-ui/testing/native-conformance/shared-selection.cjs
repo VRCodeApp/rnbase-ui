@@ -520,9 +520,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     remaining: `${observed} ${open} See android-focus-scope/popup-list-scroll.md.`,
   });
   const keyDelivery =
-    (part === "Select"
-      ? "Select's opening and arrow navigation use RN's opt-in generic key capture. "
-      : "") +
+    (part === "Select" ? "The Select scrolling replay enables RN's generic key capture. " : "") +
     "Installed hardware delivery and the browser's keyboard and DOM geometry remain open.";
   addCases(
     measuredScroll(
@@ -776,11 +774,6 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › pointer",
     ["ignores right clicks on the trigger and on items"],
   );
-  const activation = {
-    ...registration,
-    remaining:
-      "The renderer delivers native press or editor events, then observes popup visibility, selection and focus requests. Physical keyboard delivery remains unverified.",
-  };
   if (part !== "Combobox") {
     addCases(
       {
@@ -792,7 +785,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       ["starts a new typeahead search after a pause"],
     );
     addCases(
-      activation,
+      registration,
       "Popup list conformance › opening",
       ["opens with %s without activating an item"],
       2,
@@ -801,28 +794,36 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(
     part === "Combobox"
       ? {
-          ...activation,
+          ...registration,
           nativeFile: "floating-focus-combobox.native.test.tsx",
           remaining:
-            "Enter uses submitEditing and Space uses the Android focused-editor binding. Stock soft-keyboard Space, installed bridge delivery and iOS keyboard Space remain unverified.",
+            "Android hardware Enter and Space each activate Item 1 once while the stock editor keeps focus. Fabric points at that option before activation. Accessibility-service delivery of the active descendant remains open. See android-focus-scope/popup-list-pointer-keys.md.",
         }
-      : activation,
+      : registration,
     "Popup list conformance › keyboard",
     ["activates the highlighted item once with %s"],
     2,
   );
   addCases(
     {
-      ...activation,
+      ...registration,
       remaining:
-        "The public native Form and Button verify submission on the same mounted form. DOM implicit submission and OS key delivery remain unverified.",
+        "The public Form receives zero submissions through mouse opening, Escape, keyboard opening and item activation in a mounted Android window. Enter on the adjacent Submit button submits the same Form once. Browser implicit submission remains open. See android-focus-scope/popup-list-pointer-keys.md.",
     },
     "Popup list conformance › keyboard",
     ["does not submit a surrounding form"],
   );
-  addCases(activation, "Popup list conformance › dismissal", [
-    "closes on Escape without committing, and keeps focus on the trigger",
-  ]);
+  addCases(
+    part === "Combobox"
+      ? {
+          ...registration,
+          remaining:
+            "Android Escape closes the popup and returns to the stock editor with no committed value. Fabric clears the active descendant. Screen-reader delivery of that change remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+        }
+      : registration,
+    "Popup list conformance › dismissal",
+    ["closes on Escape without committing, and keeps focus on the trigger"],
+  );
   addCases(
     {
       ...registration,
