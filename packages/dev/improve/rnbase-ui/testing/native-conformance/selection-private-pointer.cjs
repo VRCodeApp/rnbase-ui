@@ -68,8 +68,12 @@ const nativeContracts = {
   [portalCheckpointSuite]: Object.fromEntries(
     portalNames.flatMap((name) => [
       [checkpointTitle(name, "pending", false), 1],
+      [checkpointTitle(name, "pending", true), 1],
       [checkpointTitle(name, "mounted", false), 1],
       [checkpointTitle(name, "mounted", true), 1],
+      [checkpointTitle(name, "retiring", false), 1],
+      [checkpointTitle(name, "retained", false), 1],
+      [checkpointTitle(name, "late", false), 1],
       ...[false, true].map((strict) => [
         `${name} indicator exit checkpoint › waits, replaces, and falls back only when requested inside nested hosts (strict=${strict})`,
         1,
@@ -146,7 +150,7 @@ const dedicatedCases = {
         title: portalCheckpointTitle,
         line: 448,
         nativeTitle: checkpointTitle("$name", "$target", "$fallback"),
-        parameterTitles: () => portalNames.map((name) => checkpointTitle(name, "pending", true)),
+        parameterTitles: () => portalNames.map((name) => checkpointTitle(name, "transient", false)),
       },
     ],
   },
@@ -163,7 +167,7 @@ const behaviorResiduals = [
   ],
   [
     containerSuite + queuedTitle,
-    "Checks both replacement and detachment with real PortalHost handles. The native clear row uses an unresolved explicit ref to hold mounting, since undefined selects the nearest destination. This exercises native layout and ref subscriptions without the browser's queued DOM check.",
+    "Checks replacement and explicit null with real PortalHost handles and an enclosing fallback. The native clear row holds mounting even though the fallback is available. This exercises native layout and ref subscriptions. The queued DOM check remains browser-specific.",
   ],
 ].map(([title, remaining]) => ({ file: `src/${portalPath}`, title, remaining }));
 behaviorResiduals.push(
@@ -172,7 +176,7 @@ behaviorResiduals.push(
     line: 448,
     title: portalCheckpointTitle,
     remaining:
-      "The actual Checkbox.Indicator exit and React Native Animated completion precede the portal request in a shared promise checkpoint. Fabric confirms the indicator disconnects and the requested content connects to the nearest PortalHost when the caller omits the container. The original keeps passing the explicit ref. In the native control with that ref, no target ever attaches and the portal waits. CSS Animation.finished, ReactDOM.flushSync, automatic DOM fallback and browser or OS paint remain outside this replay.",
+      "The native replay keeps the explicit ref. A real PortalHost attaches in the first request and disconnects during the initial resolution. The Checkbox indicator disconnects and the content connects to the nearest PortalHost. An empty ref that never attaches continues waiting. The replay uses Fabric layout commits and Animated completion. CSS Animation.finished, ReactDOM.flushSync, document fallback and browser or OS paint are separate observations.",
   },
   ...clickPhaseResiduals.map(([line, title, remaining]) => ({
     file: `src/${clickPath}`,

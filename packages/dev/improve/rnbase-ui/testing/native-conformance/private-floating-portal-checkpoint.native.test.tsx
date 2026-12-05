@@ -64,6 +64,10 @@ describe.each([
     { target: "pending", fallback: true },
     { target: "mounted", fallback: false },
     { target: "mounted", fallback: true },
+    { target: "transient", fallback: false },
+    { target: "retiring", fallback: false },
+    { target: "retained", fallback: false },
+    { target: "late", fallback: false },
   ] as const)(
     "resolves a $target explicit ref with deliberate fallback=$fallback",
     async ({ target, fallback }) => {
@@ -72,11 +76,14 @@ describe.each([
       const content = React.createRef<FabricView>();
       const indicator = React.createRef<FabricView>();
       const destinations: HostHandle[] = [];
+      const explicitHosts: { node: FabricView | null; connected: boolean }[] = [];
       const mounts: { node: FabricView; connected: boolean }[] = [];
       const opacity = new Animated.Value(1);
       const order: string[] = [];
       let ending = false;
       let show = () => {};
+      let showLaterHost = () => {};
+      let finishAfterAttachment: (() => void) | undefined;
       let finish!: () => void;
       const finished = new Promise<void>((resolve) => {
         finish = resolve;
@@ -89,7 +96,12 @@ describe.each([
       const onExit = jest.fn((complete: () => void) => {
         void completionCheckpoint().then(() => {
           order.push("indicator completion");
-          complete();
+          if (target === "transient") {
+            // Model the browser's synchronous show commit before the queued removal commit.
+            finishAfterAttachment = complete;
+          } else {
+            complete();
+          }
         });
         const timing = Animated.timing(opacity, {
           toValue: 0,
@@ -111,7 +123,15 @@ describe.each([
 
       function attachDestination(handle: HostHandle | null) {
         destination.current = handle;
-        if (handle) destinations.push(handle);
+        if (handle) {
+          destinations.push(handle);
+          const node: FabricView | null = renderer
+            .getPublicInstanceFromRootTag(surface)
+            .getElementById("explicit");
+          explicitHosts.push({ node, connected: node?.isConnected ?? false });
+          finishAfterAttachment?.();
+          finishAfterAttachment = undefined;
+        }
       }
 
       function attachContent(node: FabricView | null) {
@@ -121,8 +141,14 @@ describe.each([
 
       function Test() {
         const [visible, setVisible] = React.useState(false);
+        const [laterHost, setLaterHost] = React.useState(false);
         show = () => setVisible(true);
+        showLaterHost = () => setLaterHost((mounted) => !mounted);
         const requestPortal = target === "mounted" || visible;
+        const renderIndicatorHost =
+          target === "mounted" ||
+          target === "retiring" ||
+          ((target === "pending" || target === "transient") && visible);
         return (
           <PortalHost ref={outer} nativeID="outer">
             {requestPortal && (
@@ -137,11 +163,14 @@ describe.each([
                 render={renderIndicator}
                 testID="indicator"
               >
-                {requestPortal && (
+                {renderIndicatorHost && (
                   <PortalHost nativeID="explicit" testID="explicit" ref={attachDestination} />
                 )}
               </Checkbox.Indicator>
             </Checkbox.Root>
+            {(target === "retained" || laterHost) && (
+              <PortalHost nativeID="explicit" testID="explicit" ref={attachDestination} />
+            )}
           </PortalHost>
         );
       }
@@ -155,7 +184,12 @@ describe.each([
         expect(originalDestination!.destination.snapshot()).toHaveLength(1);
       } else {
         expect(original).toBeNull();
-        expect(originalDestination).toBeNull();
+        if (target === "retiring" || target === "retained") {
+          expect(originalDestination).not.toBeNull();
+          expect(originalDestination!.destination.snapshot()).toHaveLength(0);
+        } else {
+          expect(originalDestination).toBeNull();
+        }
       }
       await fabric.dispatch(surface, "checkbox", "topClick");
       await React.act(async () => jest.advanceTimersByTimeAsync(32));
@@ -178,26 +212,75 @@ describe.each([
       expect(order).toEqual(["Animated finished", "indicator completion", "show portal"]);
       expect(indicator.current).toBeNull();
       expect(originalIndicator.isConnected).toBe(false);
-      expect(destination.current).toBeNull();
-      expect(find("explicit")).toBeUndefined();
+      if (target === "retained") {
+        expect(destination.current).toBe(originalDestination);
+        expect(find("explicit")).toBeDefined();
+      } else {
+        expect(destination.current).toBeNull();
+        expect(find("explicit")).toBeUndefined();
+      }
       if (target === "pending") expect(destinations).toEqual([]);
+      if (target === "transient") {
+        expect(destinations).toHaveLength(1);
+        expect(explicitHosts).toHaveLength(1);
+        expect(explicitHosts[0]!.connected).toBe(true);
+        expect(explicitHosts[0]!.node?.isConnected).toBe(false);
+        expect(destinations[0]!.destination.snapshot()).toHaveLength(0);
+      }
       if (original) expect(original.isConnected).toBe(false);
-      if (originalDestination) expect(originalDestination.destination.snapshot()).toHaveLength(0);
+      if (originalDestination && target !== "retained") {
+        expect(originalDestination.destination.snapshot()).toHaveLength(0);
+      }
 
       const fallbackEntries = outer.current!.destination.snapshot();
-      if (fallback) {
+      if (fallback || target === "transient") {
+        expect(content.current).not.toBeNull();
         expectDestination(content.current!, "outer");
         expect(content.current).not.toBe(original);
         expect(fallbackEntries).toHaveLength(1);
+      } else if (target === "retained") {
+        expectDestination(content.current!, "explicit");
+        expect(originalDestination!.destination.snapshot()).toHaveLength(1);
+        expect(fallbackEntries).toHaveLength(0);
       } else {
         expect(content.current?.isConnected ?? false).toBe(false);
         expect(content.current).toBeNull();
         expect(find("content")).toBeUndefined();
         expect(fallbackEntries).toHaveLength(0);
       }
+      if (target === "late") {
+        expect(destinations).toEqual([]);
+        await React.act(async () => jest.advanceTimersByTimeAsync(160));
+        expect(content.current).toBeNull();
+        expect(mounts).toEqual([]);
+        await React.act(showLaterHost);
+        expectDestination(content.current!, "explicit");
+        expect(destination.current!.destination.snapshot()).toHaveLength(1);
+        expect(outer.current!.destination.snapshot()).toHaveLength(0);
+      }
+      if (target === "transient") {
+        const fallbackContent = content.current!;
+        await React.act(showLaterHost);
+        const laterDestination = destination.current!;
+        const laterContent = content.current!;
+        expectDestination(laterContent, "explicit");
+        expect(fallbackContent.isConnected).toBe(false);
+        expect(outer.current!.destination.snapshot()).toHaveLength(0);
+
+        await React.act(showLaterHost);
+        expect(content.current).toBeNull();
+        expect(laterContent.isConnected).toBe(false);
+        expect(laterDestination.destination.snapshot()).toHaveLength(0);
+        expect(outer.current!.destination.snapshot()).toHaveLength(0);
+      }
       expect(mounts.every((mount) => mount.connected)).toBe(true);
       expect(new Set(mounts.map((mount) => mount.node)).size).toBe(
-        Number(target === "mounted") + Number(fallback),
+        Number(
+          target === "mounted" ||
+            target === "retained" ||
+            target === "late" ||
+            target === "transient",
+        ) + Number(fallback || target === "transient"),
       );
     },
   );
@@ -217,11 +300,12 @@ describe.each([
           mounts.push({ node, connected: node.isConnected, destination: destination.current });
       }
 
-      function tree(host?: string, fallback = false) {
+      function tree(host?: string, selection: "ref" | "clear" | "fallback" = "ref") {
+        const container = { ref: destination, clear: null, fallback: undefined }[selection];
         const contentTree = (
           <PortalHost ref={outer} nativeID="outer">
             <PortalHost ref={nearest} nativeID="nearest">
-              <Portal container={fallback ? undefined : destination}>
+              <Portal container={container}>
                 <View collapsable={false} testID="content" ref={attach} />
               </Portal>
               {host && <PortalHost key={host} ref={destination} nativeID={host} />}
@@ -264,12 +348,21 @@ describe.each([
       );
       expect(new Set(mounts.map((mount) => mount.destination))).toEqual(new Set([first, second]));
 
-      await commit(tree(undefined, true));
-      expectDestination(content.current!, "nearest");
+      await commit(tree(undefined, "fallback"));
+      const fallbackContent = content.current!;
+      expectDestination(fallbackContent, "nearest");
       const nearestDestination = nearest.current!.destination;
       expect(nearestDestination.snapshot()).toHaveLength(1);
       expect(outer.current!.destination.snapshot()).toHaveLength(0);
 
+      await commit(tree(undefined, "clear"));
+      expect(content.current).toBeNull();
+      expect(fallbackContent.isConnected).toBe(false);
+      expect(nearestDestination.snapshot()).toHaveLength(0);
+      expect(outer.current!.destination.snapshot()).toHaveLength(0);
+
+      await commit(tree(undefined, "fallback"));
+      expectDestination(content.current!, "nearest");
       await commit(null);
       expect(content.current).toBeNull();
       expect(nearestDestination.snapshot()).toHaveLength(0);

@@ -71,16 +71,18 @@ describe("FloatingPortal", () => {
     function Test() {
       const [handle, setHandle] = React.useState<HostHandle | null>(null);
       const [renderContainer, setRenderContainer] = React.useState(false);
-      React.useEffect(() => setRenderContainer(true), []);
       return (
         <PortalHost testID="host-default">
+          <Pressable testID="mount-container" onPress={() => setRenderContainer(true)} />
           {renderContainer && <PortalHost ref={setHandle} testID="host-custom" />}
-          <App container={handle ?? undefined} />
+          <App container={handle} />
         </PortalHost>
       );
     }
     await render(<Test />);
     await show();
+    expect(screen.queryByTestId("floating")).toBeNull();
+    await fireEvent.press(screen.getByTestId("mount-container"));
     expectDestination(screen.getByTestId("floating").parent!, "host-custom");
   });
 
@@ -295,20 +297,19 @@ describe.each([
       function Test() {
         const first = React.useRef<HostHandle>(null);
         const second = React.useRef<HostHandle>(null);
-        const empty = React.useRef<HostHandle>(null);
         const [step, setStep] = React.useState(0);
         React.useLayoutEffect(() => {
           if (step < 2) setStep(step + 1);
         }, [step]);
-        const destination = clear ? empty : (second.current ?? undefined);
+        const destination = clear ? null : second.current;
         return (
-          <>
+          <PortalHost testID="host-default">
             <Portal container={step < 2 ? first : destination} testID="portal">
               <View testID="content" />
             </Portal>
             <PortalHost ref={first} testID="host-first" />
             <PortalHost ref={second} testID="host-second" />
-          </>
+          </PortalHost>
         );
       }
       await render(<Test />);

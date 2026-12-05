@@ -132,6 +132,12 @@ const contextProviders = useNativePortalBridge();
 const key = React.useId();
 
 const targetRef = container && "current" in container ? container : null;
+const initialRefCheck = React.useRef<{
+  ref: NonNullable<typeof targetRef>;
+  pending: boolean;
+  observedTarget: boolean;
+  fallback: boolean;
+} | null>(null);
 
 const [, rerender] = React.useReducer((value: number) => value + 1, 0);
 
@@ -141,19 +147,53 @@ if (target && !("destination" in target)) {
     throw new TypeError("Base UI: A native portal container must be a mounted PortalHost handle.");
   }
 
-const destination = container == null ? nearest : (target?.destination ?? null);
+const fallbackToDefault = !target && initialRefCheck.current?.ref === targetRef &&
+  initialRefCheck.current.fallback;
+const destination = container === undefined || fallbackToDefault ? nearest : (target?.destination ?? null);
 
-const nativeModal = modal && !retainContent && !destination && !targetRef && !parent.insideModal;
+// An explicit null suspends the portal just like an unresolved PortalHost ref.
+const waitingForContainer = container === null || (targetRef !== null && !destination && !fallbackToDefault);
+
+const nativeModal = modal && !retainContent && !destination && !waitingForContainer && !parent.insideModal;
+
+React.useLayoutEffect(() => () => { initialRefCheck.current = null; }, [targetRef]);
 
 React.useLayoutEffect(() => {
     if (!targetRef) {
       return undefined;
     }
+    if (initialRefCheck.current?.ref !== targetRef) {
+      const initial = {
+        ref: targetRef,
+        pending: !target,
+        observedTarget: false,
+        fallback: false,
+      };
+      initialRefCheck.current = initial;
+      if (initial.pending) {
+        // Give refs and cascading layout work a chance to settle before publishing content.
+        void Promise.resolve().then(() => {
+          initial.pending = false;
+          if (initialRefCheck.current === initial && initial.observedTarget) rerender();
+        });
+      }
+    }
+    const initial = initialRefCheck.current;
     let lastTarget = target;
     function check() {
       const nextTarget = targetRef?.current;
       if (nextTarget !== lastTarget) {
         lastTarget = nextTarget;
+        if (nextTarget) {
+          initial.fallback = false;
+          if (initial.pending) {
+            initial.observedTarget = true;
+            return;
+          }
+        } else if (initial.observedTarget) {
+          initial.observedTarget = false;
+          initial.fallback = true;
+        }
         rerender();
       }
     }
@@ -230,7 +270,9 @@ const scoped = (
   );
 
 React.useLayoutEffect(() => {
-    if (destination) {
+    const initial = initialRefCheck.current;
+    if (destination && (!targetRef || (targetRef.current === target && !initial?.pending))) {
+      if (initial) initial.observedTarget = false;
       const node = contextProviders(bridge ? bridge(scoped) : scoped);
       destination.set({
         key,
@@ -246,7 +288,7 @@ React.useLayoutEffect(() => {
     return () => destination?.remove(key);
   }, [destination, key]);
 
-if (destination || targetRef) {
+if (destination || waitingForContainer) {
     return null;
   }`,
         );
