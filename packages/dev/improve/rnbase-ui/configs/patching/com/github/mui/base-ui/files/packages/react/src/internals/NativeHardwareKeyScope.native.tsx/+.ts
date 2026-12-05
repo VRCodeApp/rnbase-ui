@@ -76,9 +76,11 @@ interface ToastViewportBinding {
   tag: number;
   active: boolean;
   firstTag: number;
+  endingTags?: readonly number[] | undefined;
 }
 
 interface ToastViewportRegistration extends ToastViewportBinding {
+  endingTags: readonly number[];
   onFocusChange: (focusedTag: number) => void;
 }
 
@@ -947,7 +949,8 @@ export function NativeToastKeyboardHost({
       setEntries((current) => {
         const old = current.get(entry.tag);
         if (old?.active === entry.active && old.firstTag === entry.firstTag &&
-            old.onFocusChange === entry.onFocusChange) {
+            old.onFocusChange === entry.onFocusChange && old.endingTags.length === entry.endingTags.length &&
+            old.endingTags.every((tag, index) => tag === entry.endingTags[index])) {
           return current;
         }
         const next = new Map(current);
@@ -971,7 +974,9 @@ export function NativeToastKeyboardHost({
   }), []);
   const toastViewports = React.useMemo(
     () => toastShortcutsEnabled
-      ? [...entries.values()].map(({ tag, active, firstTag }) => ({ tag, active, firstTag }))
+      ? [...entries.values()].map(({ tag, active, firstTag, endingTags }) => ({
+          tag, active, firstTag, ...(endingTags.length && { endingTags }),
+        }))
       : [],
     [entries, toastShortcutsEnabled],
   );

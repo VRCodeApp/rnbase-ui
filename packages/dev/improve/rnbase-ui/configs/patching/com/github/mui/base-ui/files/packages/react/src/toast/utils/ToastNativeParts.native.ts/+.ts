@@ -139,6 +139,16 @@ export function firstToastKeyboardTag(store: ToastStore) {
   return 0;
 }
 
+export function endingToastKeyboardTags(store: ToastStore) {
+  const roots = focusScopes.get(store)?.roots;
+  return store.state.toasts.flatMap((toast) => {
+    const tag = toast.transitionStatus === "ending"
+      ? nativeHardwareMenuTag(roots?.get(toast.id)?.ref.current ?? null)
+      : null;
+    return tag == null ? [] : [tag];
+  });
+}
+
 export function setToastKeyboardFocus(store: ToastStore, tag: number) {
   const scope = focusScopes.get(store);
   if (scope) {

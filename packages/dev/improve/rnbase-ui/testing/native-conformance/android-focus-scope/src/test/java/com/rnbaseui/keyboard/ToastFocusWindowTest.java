@@ -144,6 +144,12 @@ public class ToastFocusWindowTest {
             assertTrue(packet, target.requestFocus());
             assertSame(packet, target, decor.findFocus());
           }
+          case "click" -> {
+            View target = root.findViewById(request.getInt("target"));
+            assertNotNull(packet, target);
+            assertTrue(packet, target.isEnabled());
+            assertTrue(packet, target.performClick());
+          }
           case "down" -> {
             long now = SystemClock.uptimeMillis();
             String key = request.getString("key");

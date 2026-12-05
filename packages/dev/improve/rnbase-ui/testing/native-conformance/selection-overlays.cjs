@@ -47,6 +47,10 @@ const toastFocusRecordings = [
     receipt: "android-focus-scope/toast-close-transaction-observations.json",
     recording: require("#toast-close-transaction-observations"),
   },
+  {
+    receipt: "android-focus-scope/toast-viewport-exit-focus-observations.json",
+    recording: require("#toast-viewport-exit-focus-observations"),
+  },
 ];
 const { arrayLiteralOf, callName } = require("#upstream");
 const ts = require("typescript-js");
@@ -2771,12 +2775,8 @@ const toastFocusCoverage = {
       "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
-    "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport":
-      "The retained exiting root and its close control become ineligible for focus while the surviving root remains eligible. Actual Tab traversal into the viewport is unverified.",
     "<Toast.Viewport /> › focus management › leaves focus alone when it is outside the viewport":
       "A delivered native blur relinquishes stack focus ownership and dismissing a toast does not request focus. Actual external OS focus retention is unverified.",
-    "<Toast.Viewport /> › real browser input › returns focus to the origin when onClose adds an unmounted replacement toast":
-      "The new toast mounts without receiving a focus request and the viewport relinquishes focus ownership. Native has no F6 origin-restoration path.",
     "<Toast.Viewport /> › real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus":
       "A mouse hover and native touch release without initial focus keep the timer paused through two timeout intervals. The renderer does not establish touch-to-focus transfer or browser focus-visible.",
     "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":

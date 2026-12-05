@@ -7,7 +7,7 @@ export default definePatch({
         "import from @base-ui/utils/addEventListener",
         `import { useRenderElement } from "../../internals/useRenderElement";
 import { nativeHardwareMenuTag, NativeToastKeyboardContext } from "../../internals/NativeHardwareKeyScope.native";
-import { clearToastHostFocus, firstToastKeyboardTag, registerToastKeyboardRestore, setToastKeyboardFocus } from "../utils/ToastNativeParts.native";
+import { clearToastHostFocus, endingToastKeyboardTags, firstToastKeyboardTag, registerToastKeyboardRestore, setToastKeyboardFocus } from "../utils/ToastNativeParts.native";
 import { NativePortalDestinationContext } from "../../utils/popups/portal/NativePortalHost.native";`,
       );
       module.remove(
@@ -144,6 +144,7 @@ React.useLayoutEffect(() => {
         tag: keyboardTag,
         active: hasActiveToasts,
         firstTag: firstToastKeyboardTag(store),
+        endingTags: endingToastKeyboardTags(store),
         onFocusChange: onKeyboardFocus,
       });
     }

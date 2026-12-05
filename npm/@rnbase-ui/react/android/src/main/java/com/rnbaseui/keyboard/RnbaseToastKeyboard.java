@@ -11,21 +11,30 @@ import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.views.textinput.ReactEditText;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /** Keyboard visits to Toast viewports registered within a single mounted host. */
 final class RnbaseToastKeyboard {
   static final String FOCUS_EVENT = "topToastScopeFocus";
+  private static final long CLOSE_HANDOFF_TIMEOUT_MS = 1000;
 
   private final RnbaseHardwareKeyScope host;
   private final ViewTreeObserver.OnGlobalFocusChangeListener focusListener = this::onFocusChanged;
+  private final ViewTreeObserver.OnWindowFocusChangeListener windowFocusListener = focused -> {
+    if (!focused) clearCloseHandoff();
+  };
+  private final Runnable expireCloseHandoff = this::clearCloseHandoff;
   private final Map<Integer, Viewport> viewports = new LinkedHashMap<>();
   private ViewTreeObserver observer;
   private View entryView;
   private boolean entryFocusable;
   private boolean entryFocusableInTouchMode;
   private View origin;
+  private View visitFocus;
+  private CloseHandoff closeHandoff;
   private boolean enteredWithoutFocus;
   private long pressedAt;
   private int pressedCode;
@@ -43,7 +52,10 @@ final class RnbaseToastKeyboard {
       for (int i = 0; i < specs.size(); i++) {
         ReadableMap spec = specs.getMap(i);
         if (spec != null) {
-          viewports.put(spec.getInt("tag"), new Viewport(spec.getBoolean("active"), spec.getInt("firstTag")));
+          Set<Integer> ending = new HashSet<>();
+          ReadableArray endingTags = spec.hasKey("endingTags") ? spec.getArray("endingTags") : null;
+          for (int j = 0; endingTags != null && j < endingTags.size(); j++) ending.add(endingTags.getInt(j));
+          viewports.put(spec.getInt("tag"), new Viewport(spec.getBoolean("active"), spec.getInt("firstTag"), ending));
         }
       }
     }
@@ -60,6 +72,7 @@ final class RnbaseToastKeyboard {
     if (!viewports.isEmpty() && host.isAttachedToWindow() && observer == null) {
       observer = host.getViewTreeObserver();
       observer.addOnGlobalFocusChangeListener(focusListener);
+      observer.addOnWindowFocusChangeListener(windowFocusListener);
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.attach(host);
       onFocusChanged(null, host.findFocus());
     } else if (viewports.isEmpty()) {
@@ -74,8 +87,12 @@ final class RnbaseToastKeyboard {
   }
 
   private void stopObserving() {
+    clearCloseHandoff();
     if (observer != null) {
-      if (observer.isAlive()) observer.removeOnGlobalFocusChangeListener(focusListener);
+      if (observer.isAlive()) {
+        observer.removeOnGlobalFocusChangeListener(focusListener);
+        observer.removeOnWindowFocusChangeListener(windowFocusListener);
+      }
       observer = null;
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) NoFocusKeys.detach(host);
     }
@@ -136,13 +153,30 @@ final class RnbaseToastKeyboard {
 
   private boolean shouldRouteTab(View focused, boolean backward) {
     if (entryView == null || viewportOf(focused) != entryView) return false;
+    Viewport active = viewports.get(entryView.getId());
     if (focused == entryView) {
-      Viewport active = viewports.get(entryView.getId());
       return canFocus(origin) || (!backward && active != null && active.firstTag > 0);
     }
-    if (!canFocus(origin)) return false;
     View next = focused.focusSearch(backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD);
-    return next == entryView || viewportOf(next) != entryView;
+    return isEnding(next, active) || (canFocus(origin) && (next == entryView || viewportOf(next) != entryView));
+  }
+
+  private boolean isEnding(View view, Viewport viewport) {
+    if (viewport == null || viewport.endingTags.isEmpty()) return false;
+    for (View current = view; current != null && current != entryView;
+        current = current.getParent() instanceof View parent ? parent : null) {
+      if (viewport.endingTags.contains(current.getId())) return true;
+    }
+    return false;
+  }
+
+  private View skipEnding(View next, Viewport viewport, int direction) {
+    Set<View> visited = new HashSet<>();
+    while (isEnding(next, viewport)) {
+      if (!visited.add(next)) return null;
+      next = next.focusSearch(direction);
+    }
+    return next;
   }
 
   void apply(int tag, String key, boolean backward) {
@@ -156,10 +190,12 @@ final class RnbaseToastKeyboard {
       return;
     }
     View focused = host.findFocus();
-    if (focused == null || tag != focused.getId()) return;
     if ("RestoreBeforeClose".equals(key)) {
-      if (entryView != null && viewportOf(focused) == entryView) restore();
-    } else if ("F6".equals(key)) {
+      restoreBeforeClose(tag, focused);
+      return;
+    }
+    if (focused == null || tag != focused.getId()) return;
+    if ("F6".equals(key)) {
       View viewport = viewportOf(focused);
       if (viewport == null) {
         View active = firstActive();
@@ -168,10 +204,19 @@ final class RnbaseToastKeyboard {
         restore();
       }
     } else if ("Tab".equals(key) && shouldRouteTab(focused, backward)) {
+      Viewport active = viewports.get(entryView.getId());
       if (!backward && focused == entryView) {
-        Viewport active = viewports.get(entryView.getId());
         View first = active == null ? null : host.findViewById(active.firstTag);
         if (canFocus(first) && viewportOf(first) == entryView && requestFocus(first)) return;
+      } else if (focused != entryView) {
+        int direction = backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD;
+        View next = focused.focusSearch(direction);
+        if (isEnding(next, active)) {
+          View target = skipEnding(next, active, direction);
+          if (target != entryView && (viewportOf(target) == entryView || !canFocus(origin))
+              && canFocus(target) && requestFocus(target)) return;
+          if (!canFocus(origin)) return;
+        }
       }
       restore();
     }
@@ -188,6 +233,7 @@ final class RnbaseToastKeyboard {
   }
 
   private void enter(View target, View from) {
+    clearCloseHandoff();
     endVisit();
     entryView = target;
     origin = from;
@@ -224,10 +270,28 @@ final class RnbaseToastKeyboard {
     origin = null;
   }
 
+  private void restoreBeforeClose(int tag, View focused) {
+    if (focused != null && focused.getId() == tag && entryView != null && viewportOf(focused) == entryView) {
+      restore();
+    } else if (closeHandoff != null && closeHandoff.source.getId() == tag) {
+      CloseHandoff handoff = closeHandoff;
+      clearCloseHandoff();
+      if (focused == handoff.fallback && !canFocus(handoff.source) && canFocus(handoff.origin)) {
+        requestFocus(handoff.origin);
+      }
+    }
+  }
+
+  private void clearCloseHandoff() {
+    closeHandoff = null;
+    host.removeCallbacks(expireCloseHandoff);
+  }
+
   private void endVisit() {
     View previous = entryView;
     entryView = null;
     origin = null;
+    visitFocus = null;
     enteredWithoutFocus = false;
     if (previous != null) {
       previous.setFocusableInTouchMode(entryFocusableInTouchMode);
@@ -262,7 +326,21 @@ final class RnbaseToastKeyboard {
   private void onFocusChanged(View from, View to) {
     View fromViewport = viewportOf(from);
     View toViewport = viewportOf(to);
-    if (entryView != null && toViewport != entryView) endVisit();
+    if (closeHandoff != null && to != closeHandoff.fallback) clearCloseHandoff();
+    if (entryView != null) {
+      if (toViewport == entryView) {
+        visitFocus = to;
+      } else {
+        // The closing commit can remove the focused toast before its return command reaches the window.
+        // Remember a native fallback after removal, while focus chosen from a live host ends the visit.
+        if (visitFocus != null && canFocus(origin) &&
+            (from == null || (from == visitFocus && !canFocus(visitFocus)))) {
+          closeHandoff = new CloseHandoff(visitFocus, origin, to);
+          host.postDelayed(expireCloseHandoff, CLOSE_HANDOFF_TIMEOUT_MS);
+        }
+        endVisit();
+      }
+    }
     if (fromViewport == null && toViewport == null) return;
 
     WritableMap state = Arguments.createMap();
@@ -272,6 +350,8 @@ final class RnbaseToastKeyboard {
     host.emitOnView(host, FOCUS_EVENT, state);
 
   }
+
+  private record CloseHandoff(View source, View origin, View fallback) {}
 
   private boolean contains(View view) {
     for (ViewParent parent = view.getParent(); parent instanceof View; parent = parent.getParent()) {
@@ -310,10 +390,12 @@ final class RnbaseToastKeyboard {
   private static final class Viewport {
     final boolean active;
     final int firstTag;
+    final Set<Integer> endingTags;
 
-    Viewport(boolean active, int firstTag) {
+    Viewport(boolean active, int firstTag, Set<Integer> endingTags) {
       this.active = active;
       this.firstTag = firstTag;
+      this.endingTags = endingTags;
     }
   }
 }

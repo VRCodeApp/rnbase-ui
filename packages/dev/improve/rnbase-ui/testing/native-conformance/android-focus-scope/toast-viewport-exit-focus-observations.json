@@ -1,0 +1,605 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blobs": {
+      "src/toast/viewport/ToastViewport.test.tsx": "0d86248c30fd7dc186bdc832f91e6b9dfbc2291f"
+    }
+  },
+  "source": "df5566ac8dc91b1a0f4d105ef3270132a008189f",
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "trunk": {
+      "react": "07c8f4a36fb0033d7c9fb63416668554e8658278a8805270d85bf2d2660bad22",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "repair": {
+      "react": "b55039910894a5d9f555e842324748cf2b95f64df00564a56f0d293273896950",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "declarations": [
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 1643,
+      "title": "<Toast.Viewport /> › focus management › skips toasts animating out when tabbing into the viewport",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-1643",
+      "remaining": "Stock Android F6 and Tab focus the existing visible root while the newer toast is retained. Forward and reverse tabs bypass retained hosts and still visit the ordinary controls. The browser focus guard and CSS exit, installed Fabric, and iOS delivery remain unverified."
+    },
+    {
+      "file": "src/toast/viewport/ToastViewport.test.tsx",
+      "line": 1813,
+      "title": "<Toast.Viewport /> › real browser input › returns focus to the origin when onClose adds an unmounted replacement toast",
+      "rendererFile": "toast-focus-ownership.native.test.tsx",
+      "scene": "viewport-1813",
+      "remaining": "Stock Android F6, Tab and Escape restore the exact F6 origin after onClose adds a replacement that has no committed host yet. The old native View unmounts and the replacement receives focus only on a later explicit visit. Installed Fabric, real-browser and iOS key delivery remain unverified."
+    }
+  ],
+  "countColumns": ["passed", "failed"],
+  "keyPhaseColumns": [
+    "key",
+    "from",
+    "expected",
+    "beforeDown",
+    "afterDown",
+    "afterUp",
+    "settled",
+    "shortcutCommands"
+  ],
+  "viewIdentityColumns": ["tag", "initialNativeViewIdentity", "finalNativeViewIdentity"],
+  "heldHostColumns": ["tag", "nativeViewIdentity", "shown", "androidFocusable", "fabricFocusable"],
+  "closeCommitColumns": ["beforeReturnCommand", "afterReturnCommand"],
+  "baselineGenericKeysDisabled": {
+    "counts": [0, 3],
+    "scenes": {
+      "viewport-1643": {
+        "lastKey": ["Shift+Tab", "oldest", "origin", 52, 72, 72, 72, []],
+        "viewIdentity": {
+          "origin": [6, 965111317, 965111317],
+          "before": [12, 1394119893, 1394119893],
+          "viewport": [14, 250034208, 250034208],
+          "after": [20, 2035336583, 2035336583],
+          "add": [26, 1144561899, 1144561899],
+          "oldest": [52, 1841355980, 1841355980],
+          "newest": [72, 2097636901, 2097636901]
+        }
+      },
+      "viewport-1643-tail": {
+        "lastKey": ["Tab", "action-newest", "origin", 188, 170, 170, 170, []],
+        "viewIdentity": {
+          "origin": [124, 610500940, 610500940],
+          "before": [130, 469547945, 469547945],
+          "viewport": [132, 701818695, 701818695],
+          "after": [138, 2047259735, 2047259735],
+          "add": [144, 1244584676, 1244584676],
+          "oldest": [170, 606438569, 606438569],
+          "dismiss-newest": [182, 128940965, 128940965],
+          "action-newest": [188, 1262651765, 1262651765],
+          "newest": [190, 2058530702, 2058530702]
+        }
+      },
+      "viewport-1813": {
+        "lastKey": ["Escape", "first", "origin", 108, 108, 108, 80, ["RestoreBeforeClose"]],
+        "viewIdentity": {
+          "before": [80, 1687945067, 1687945067],
+          "origin": [86, 121063987, 121063987],
+          "viewport": [88, 1750829201, 1750829201],
+          "after": [94, 527292456, 527292456],
+          "first": [108, 528930156, null],
+          "replacement": [116, 1152753018, 1152753018]
+        },
+        "closeCommit": [80, 80]
+      }
+    }
+  },
+  "baselineGenericKeysEnabled": {
+    "counts": [0, 3],
+    "scenes": {
+      "viewport-1643": {
+        "lastKey": ["Shift+Tab", "oldest", "origin", 52, 72, 72, 72, []],
+        "viewIdentity": {
+          "origin": [6, 1261126699, 1261126699],
+          "before": [12, 2116965662, 2116965662],
+          "viewport": [14, 987843688, 987843688],
+          "after": [20, 535350947, 535350947],
+          "add": [26, 552840922, 552840922],
+          "oldest": [52, 752737036, 752737036],
+          "newest": [72, 1460127875, 1460127875]
+        }
+      },
+      "viewport-1643-tail": {
+        "lastKey": ["Tab", "action-newest", "origin", 188, 170, 170, 170, []],
+        "viewIdentity": {
+          "origin": [124, 32050527, 32050527],
+          "before": [130, 737049007, 737049007],
+          "viewport": [132, 745130019, 745130019],
+          "after": [138, 975154070, 975154070],
+          "add": [144, 2035753811, 2035753811],
+          "oldest": [170, 1931168378, 1931168378],
+          "dismiss-newest": [182, 657906677, 657906677],
+          "action-newest": [188, 912977457, 912977457],
+          "newest": [190, 1773912562, 1773912562]
+        }
+      },
+      "viewport-1813": {
+        "lastKey": ["Escape", "first", "origin", 108, 108, 108, 80, ["RestoreBeforeClose"]],
+        "viewIdentity": {
+          "before": [80, 835908975, 835908975],
+          "origin": [86, 831643063, 831643063],
+          "viewport": [88, 1916470837, 1916470837],
+          "after": [94, 130705630, 130705630],
+          "first": [108, 1073735135, null],
+          "replacement": [116, 360633307, 360633307]
+        },
+        "closeCommit": [80, 80]
+      }
+    }
+  },
+  "candidateCounts": {
+    "mountedGenericKeysDisabled": [19, 0],
+    "mountedGenericKeysEnabled": [19, 0],
+    "nearbyPackedRenderer": [419, 0]
+  },
+  "observations": {
+    "viewport-1643": {
+      "keyPhases": [
+        ["Enter", "add", "add", 26, 26, 26, 26, []],
+        ["Enter", "add", "add", 26, 26, 26, 26, []],
+        ["F6", "origin", "viewport", 6, 6, 6, 14, ["F6"]],
+        ["Tab", "viewport", "oldest", 14, 14, 14, 52, ["Tab"]],
+        ["Shift+Tab", "oldest", "origin", 52, 52, 52, 6, ["Tab"]],
+        ["F6", "origin", "viewport", 6, 6, 6, 14, ["F6"]],
+        ["Tab", "viewport", "oldest", 14, 14, 14, 52, ["Tab"]],
+        ["Tab", "oldest", "dismiss-oldest", 52, 44, 44, 44, []],
+        ["Tab", "dismiss-oldest", "action-oldest", 44, 50, 50, 50, []],
+        ["Shift+Tab", "action-oldest", "dismiss-oldest", 50, 44, 44, 44, []],
+        ["Tab", "dismiss-oldest", "action-oldest", 44, 50, 50, 50, []],
+        ["Tab", "action-oldest", "origin", 50, 50, 50, 6, ["Tab"]],
+        ["Tab", "origin", "before", 6, 12, 12, 12, []],
+        ["Shift+Tab", "before", "origin", 12, 6, 6, 6, []]
+      ],
+      "viewIdentity": {
+        "origin": [6, 861518203, 861518203],
+        "before": [12, 977651563, 977651563],
+        "viewport": [14, 477242587, 477242587],
+        "after": [20, 1609002299, 1609002299],
+        "add": [26, 121429024, 121429024],
+        "dismiss-oldest": [44, 232521994, 232521994],
+        "action-oldest": [50, 1083627525, 1083627525],
+        "oldest": [52, 767301499, 767301499],
+        "newest": [72, 1853875456, null]
+      },
+      "click": {
+        "target": 64,
+        "focusBefore": 6,
+        "focusAfter": 6
+      },
+      "heldDuringExit": {
+        "newest": [72, 1853875456, true, true, false]
+      },
+      "focusAtFrames": [52],
+      "nativeFocusChanges": [
+        [-1, 26],
+        [26, 6],
+        [6, 14],
+        [14, 52],
+        [52, 6],
+        [6, 14],
+        [14, 52],
+        [52, 44],
+        [44, 50],
+        [50, 44],
+        [44, 50],
+        [50, 6],
+        [6, 12],
+        [12, 6]
+      ]
+    },
+    "viewport-1643-tail": {
+      "keyPhases": [
+        ["Enter", "add", "add", 600, 600, 600, 600, []],
+        ["Enter", "add", "add", 600, 600, 600, 600, []],
+        ["F6", "origin", "viewport", 580, 580, 580, 588, ["F6"]],
+        ["Tab", "viewport", "newest", 588, 588, 588, 646, ["Tab"]],
+        ["Shift+Tab", "newest", "origin", 646, 646, 646, 580, ["Tab"]],
+        ["F6", "origin", "viewport", 580, 580, 580, 588, ["F6"]],
+        ["Tab", "viewport", "newest", 588, 588, 588, 646, ["Tab"]],
+        ["Tab", "newest", "dismiss-newest", 646, 638, 638, 638, []],
+        ["Tab", "dismiss-newest", "action-newest", 638, 644, 644, 644, []],
+        ["Shift+Tab", "action-newest", "dismiss-newest", 644, 638, 638, 638, []],
+        ["Tab", "dismiss-newest", "action-newest", 638, 644, 644, 644, []],
+        ["Tab", "action-newest", "origin", 644, 644, 644, 580, ["Tab"]],
+        ["Tab", "origin", "before", 580, 586, 586, 586, []],
+        ["Shift+Tab", "before", "origin", 586, 580, 580, 580, []]
+      ],
+      "viewIdentity": {
+        "origin": [580, 1298235061, 1298235061],
+        "before": [586, 1230298370, 1230298370],
+        "viewport": [588, 10990622, 10990622],
+        "after": [594, 1721795708, 1721795708],
+        "add": [600, 34332851, 34332851],
+        "oldest": [626, 1567933121, null],
+        "dismiss-newest": [638, 2070109738, 2070109738],
+        "action-newest": [644, 1981270024, 1981270024],
+        "newest": [646, 375764250, 375764250]
+      },
+      "click": {
+        "target": 618,
+        "focusBefore": 580,
+        "focusAfter": 580
+      },
+      "heldDuringExit": {
+        "oldest": [626, 1567933121, true, true, false]
+      },
+      "focusAtFrames": [646],
+      "nativeFocusChanges": [
+        [-1, 600],
+        [600, 580],
+        [580, 588],
+        [588, 646],
+        [646, 580],
+        [580, 588],
+        [588, 646],
+        [646, 638],
+        [638, 644],
+        [644, 638],
+        [638, 644],
+        [644, 580],
+        [580, 586],
+        [586, 580]
+      ]
+    },
+    "viewport-1643-between": {
+      "keyPhases": [
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["F6", "origin", "viewport", 654, 654, 654, 662, ["F6"]],
+        ["Tab", "viewport", "newest", 662, 662, 662, 740, ["Tab"]],
+        ["Tab", "newest", "dismiss-newest", 740, 732, 732, 732, []],
+        ["Tab", "dismiss-newest", "action-newest", 732, 738, 738, 738, []],
+        ["Tab", "action-newest", "oldest", 738, 738, 738, 700, ["Tab"]],
+        ["Shift+Tab", "oldest", "action-newest", 700, 700, 700, 738, ["Tab"]],
+        ["F6", "action-newest", "origin", 738, 738, 738, 654, ["F6"]]
+      ],
+      "viewIdentity": {
+        "origin": [654, 129540793, 129540793],
+        "before": [660, 1828247930, 1828247930],
+        "viewport": [662, 1912568963, 1912568963],
+        "after": [668, 86803011, 86803011],
+        "add": [674, 1692828555, 1692828555],
+        "oldest": [700, 567624684, 567624684],
+        "middle": [720, 1807961967, null],
+        "dismiss-newest": [732, 976509775, 976509775],
+        "action-newest": [738, 1139959187, 1139959187],
+        "newest": [740, 1942415637, 1942415637]
+      },
+      "click": {
+        "target": 712,
+        "focusBefore": 654,
+        "focusAfter": 654
+      },
+      "heldDuringExit": {
+        "middle": [720, 1807961967, true, true, false]
+      },
+      "focusAtFrames": [],
+      "nativeFocusChanges": [
+        [-1, 674],
+        [674, 654],
+        [654, 662],
+        [662, 740],
+        [740, 732],
+        [732, 738],
+        [738, 700],
+        [700, 738],
+        [738, 654]
+      ]
+    },
+    "viewport-1813": {
+      "keyPhases": [
+        ["F6", "origin", "viewport", 144, 144, 144, 146, ["F6"]],
+        ["Tab", "viewport", "first", 146, 146, 146, 166, ["Tab"]],
+        ["Escape", "first", "origin", 166, 166, 166, 144, ["RestoreBeforeClose"]],
+        ["Shift+Tab", "origin", "before", 144, 138, 138, 138, []],
+        ["Tab", "before", "origin", 138, 144, 144, 144, []],
+        ["F6", "origin", "viewport", 144, 144, 144, 146, ["F6"]],
+        ["Tab", "viewport", "replacement", 146, 146, 146, 174, ["Tab"]],
+        ["F6", "replacement", "origin", 174, 174, 174, 144, ["F6"]]
+      ],
+      "viewIdentity": {
+        "before": [138, 9908029, 9908029],
+        "origin": [144, 2143824867, 2143824867],
+        "viewport": [146, 1264986776, 1264986776],
+        "after": [152, 642739138, 642739138],
+        "first": [166, 1968150308, null],
+        "replacement": [174, 1802590918, 1802590918]
+      },
+      "replacementOrdering": [
+        ["onClose", false],
+        ["after add", false]
+      ],
+      "closeCommit": [138, 144],
+      "focusAtFrames": [144, 144, 144, 144],
+      "nativeFocusChanges": [
+        [-1, 144],
+        [144, 146],
+        [146, 166],
+        [-1, 138],
+        [138, 144],
+        [144, 138],
+        [138, 144],
+        [144, 146],
+        [146, 174],
+        [174, 144]
+      ]
+    }
+  },
+  "genericKeysEnabled": {
+    "viewport-1643": {
+      "keyPhases": [
+        ["Enter", "add", "add", 26, 26, 26, 26, []],
+        ["Enter", "add", "add", 26, 26, 26, 26, []],
+        ["F6", "origin", "viewport", 6, 6, 6, 14, ["F6"]],
+        ["Tab", "viewport", "oldest", 14, 14, 14, 52, ["Tab"]],
+        ["Shift+Tab", "oldest", "origin", 52, 52, 52, 6, ["Tab"]],
+        ["F6", "origin", "viewport", 6, 6, 6, 14, ["F6"]],
+        ["Tab", "viewport", "oldest", 14, 14, 14, 52, ["Tab"]],
+        ["Tab", "oldest", "dismiss-oldest", 52, 44, 44, 44, []],
+        ["Tab", "dismiss-oldest", "action-oldest", 44, 50, 50, 50, []],
+        ["Shift+Tab", "action-oldest", "dismiss-oldest", 50, 44, 44, 44, []],
+        ["Tab", "dismiss-oldest", "action-oldest", 44, 50, 50, 50, []],
+        ["Tab", "action-oldest", "origin", 50, 50, 50, 6, ["Tab"]],
+        ["Tab", "origin", "before", 6, 12, 12, 12, []],
+        ["Shift+Tab", "before", "origin", 12, 6, 6, 6, []]
+      ],
+      "viewIdentity": {
+        "origin": [6, 596523547, 596523547],
+        "before": [12, 673557073, 673557073],
+        "viewport": [14, 1249903647, 1249903647],
+        "after": [20, 1167538075, 1167538075],
+        "add": [26, 114066327, 114066327],
+        "dismiss-oldest": [44, 620794295, 620794295],
+        "action-oldest": [50, 1090412480, 1090412480],
+        "oldest": [52, 1511518614, 1511518614],
+        "newest": [72, 626327487, null]
+      },
+      "click": {
+        "target": 64,
+        "focusBefore": 6,
+        "focusAfter": 6
+      },
+      "heldDuringExit": {
+        "newest": [72, 626327487, true, true, false]
+      },
+      "focusAtFrames": [52],
+      "nativeFocusChanges": [
+        [-1, 26],
+        [26, 6],
+        [6, 14],
+        [14, 52],
+        [52, 6],
+        [6, 14],
+        [14, 52],
+        [52, 44],
+        [44, 50],
+        [50, 44],
+        [44, 50],
+        [50, 6],
+        [6, 12],
+        [12, 6]
+      ]
+    },
+    "viewport-1643-tail": {
+      "keyPhases": [
+        ["Enter", "add", "add", 600, 600, 600, 600, []],
+        ["Enter", "add", "add", 600, 600, 600, 600, []],
+        ["F6", "origin", "viewport", 580, 580, 580, 588, ["F6"]],
+        ["Tab", "viewport", "newest", 588, 588, 588, 646, ["Tab"]],
+        ["Shift+Tab", "newest", "origin", 646, 646, 646, 580, ["Tab"]],
+        ["F6", "origin", "viewport", 580, 580, 580, 588, ["F6"]],
+        ["Tab", "viewport", "newest", 588, 588, 588, 646, ["Tab"]],
+        ["Tab", "newest", "dismiss-newest", 646, 638, 638, 638, []],
+        ["Tab", "dismiss-newest", "action-newest", 638, 644, 644, 644, []],
+        ["Shift+Tab", "action-newest", "dismiss-newest", 644, 638, 638, 638, []],
+        ["Tab", "dismiss-newest", "action-newest", 638, 644, 644, 644, []],
+        ["Tab", "action-newest", "origin", 644, 644, 644, 580, ["Tab"]],
+        ["Tab", "origin", "before", 580, 586, 586, 586, []],
+        ["Shift+Tab", "before", "origin", 586, 580, 580, 580, []]
+      ],
+      "viewIdentity": {
+        "origin": [580, 345433534, 345433534],
+        "before": [586, 454889611, 454889611],
+        "viewport": [588, 1268832400, 1268832400],
+        "after": [594, 857088824, 857088824],
+        "add": [600, 897137216, 897137216],
+        "oldest": [626, 938950814, null],
+        "dismiss-newest": [638, 1795529685, 1795529685],
+        "action-newest": [644, 717414299, 717414299],
+        "newest": [646, 113706424, 113706424]
+      },
+      "click": {
+        "target": 618,
+        "focusBefore": 580,
+        "focusAfter": 580
+      },
+      "heldDuringExit": {
+        "oldest": [626, 938950814, true, true, false]
+      },
+      "focusAtFrames": [646],
+      "nativeFocusChanges": [
+        [-1, 600],
+        [600, 580],
+        [580, 588],
+        [588, 646],
+        [646, 580],
+        [580, 588],
+        [588, 646],
+        [646, 638],
+        [638, 644],
+        [644, 638],
+        [638, 644],
+        [644, 580],
+        [580, 586],
+        [586, 580]
+      ]
+    },
+    "viewport-1643-between": {
+      "keyPhases": [
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["Enter", "add", "add", 674, 674, 674, 674, []],
+        ["F6", "origin", "viewport", 654, 654, 654, 662, ["F6"]],
+        ["Tab", "viewport", "newest", 662, 662, 662, 740, ["Tab"]],
+        ["Tab", "newest", "dismiss-newest", 740, 732, 732, 732, []],
+        ["Tab", "dismiss-newest", "action-newest", 732, 738, 738, 738, []],
+        ["Tab", "action-newest", "oldest", 738, 738, 738, 700, ["Tab"]],
+        ["Shift+Tab", "oldest", "action-newest", 700, 700, 700, 738, ["Tab"]],
+        ["F6", "action-newest", "origin", 738, 738, 738, 654, ["F6"]]
+      ],
+      "viewIdentity": {
+        "origin": [654, 921156424, 921156424],
+        "before": [660, 1170423434, 1170423434],
+        "viewport": [662, 1356505589, 1356505589],
+        "after": [668, 1649611941, 1649611941],
+        "add": [674, 324781127, 324781127],
+        "oldest": [700, 493760085, 493760085],
+        "middle": [720, 1378476064, null],
+        "dismiss-newest": [732, 85744203, 85744203],
+        "action-newest": [738, 1909545304, 1909545304],
+        "newest": [740, 643573175, 643573175]
+      },
+      "click": {
+        "target": 712,
+        "focusBefore": 654,
+        "focusAfter": 654
+      },
+      "heldDuringExit": {
+        "middle": [720, 1378476064, true, true, false]
+      },
+      "focusAtFrames": [],
+      "nativeFocusChanges": [
+        [-1, 674],
+        [674, 654],
+        [654, 662],
+        [662, 740],
+        [740, 732],
+        [732, 738],
+        [738, 700],
+        [700, 738],
+        [738, 654]
+      ]
+    },
+    "viewport-1813": {
+      "keyPhases": [
+        ["F6", "origin", "viewport", 144, 144, 144, 146, ["F6"]],
+        ["Tab", "viewport", "first", 146, 146, 146, 166, ["Tab"]],
+        ["Escape", "first", "origin", 166, 166, 166, 144, ["RestoreBeforeClose"]],
+        ["Shift+Tab", "origin", "before", 144, 138, 138, 138, []],
+        ["Tab", "before", "origin", 138, 144, 144, 144, []],
+        ["F6", "origin", "viewport", 144, 144, 144, 146, ["F6"]],
+        ["Tab", "viewport", "replacement", 146, 146, 146, 174, ["Tab"]],
+        ["F6", "replacement", "origin", 174, 174, 174, 144, ["F6"]]
+      ],
+      "viewIdentity": {
+        "before": [138, 617280686, 617280686],
+        "origin": [144, 1619995454, 1619995454],
+        "viewport": [146, 610683808, 610683808],
+        "after": [152, 1503906753, 1503906753],
+        "first": [166, 1026114249, null],
+        "replacement": [174, 198089386, 198089386]
+      },
+      "replacementOrdering": [
+        ["onClose", false],
+        ["after add", false]
+      ],
+      "closeCommit": [138, 144],
+      "focusAtFrames": [144, 144, 144, 144],
+      "nativeFocusChanges": [
+        [-1, 144],
+        [144, 146],
+        [146, 166],
+        [-1, 138],
+        [138, 144],
+        [144, 138],
+        [138, 144],
+        [144, 146],
+        [146, 174],
+        [174, 144]
+      ]
+    }
+  },
+  "singleModuleControls": {
+    "no-exit-skip": {
+      "archive": "cd6c26b95a00d543ee2e64b1232e6ef76af764db1711d7124caaea2b7b719d7d",
+      "module": "dist/native/toast/viewport/ToastViewport.native.js",
+      "change": "Publish an empty endingTags array.",
+      "counts": [1, 3],
+      "failures": {
+        "viewport-1643": {
+          "lastKey": ["Shift+Tab", "oldest", "origin", 52, 72, 72, 72, []],
+          "viewIdentity": {
+            "origin": [6, 1076203353, 1076203353],
+            "before": [12, 1461197156, 1461197156],
+            "viewport": [14, 2085352309, 2085352309],
+            "after": [20, 1001415176, 1001415176],
+            "add": [26, 1360485917, 1360485917],
+            "oldest": [52, 1266657669, 1266657669],
+            "newest": [72, 1636974980, 1636974980]
+          }
+        },
+        "viewport-1643-tail": {
+          "lastKey": ["Tab", "action-newest", "origin", 188, 170, 170, 170, []],
+          "viewIdentity": {
+            "origin": [124, 513926290, 513926290],
+            "before": [130, 563486331, 563486331],
+            "viewport": [132, 239912383, 239912383],
+            "after": [138, 1775414565, 1775414565],
+            "add": [144, 28631061, 28631061],
+            "oldest": [170, 1164814088, 1164814088],
+            "dismiss-newest": [182, 1536646297, 1536646297],
+            "action-newest": [188, 1265364099, 1265364099],
+            "newest": [190, 837590642, 837590642]
+          }
+        },
+        "viewport-1643-between": {
+          "lastKey": ["Tab", "action-newest", "oldest", 282, 264, 264, 264, []],
+          "viewIdentity": {
+            "origin": [198, 2136892133, 2136892133],
+            "before": [204, 779217095, 779217095],
+            "viewport": [206, 1076918326, 1076918326],
+            "after": [212, 1380867706, 1380867706],
+            "add": [218, 1728643452, 1728643452],
+            "oldest": [244, 1872597933, 1872597933],
+            "middle": [264, 774347170, 774347170],
+            "dismiss-newest": [276, 780628855, 780628855],
+            "action-newest": [282, 1388971931, 1388971931],
+            "newest": [284, 2076892785, 2076892785]
+          }
+        }
+      }
+    },
+    "no-origin-restore": {
+      "archive": "9d668e7c76b3e2d0c58bf6d98dc9e96ee386ea40279ac207e4a6c0c051118d7a",
+      "module": "dist/native/toast/utils/ToastNativeParts.native.js",
+      "change": "Omit the restoreBeforeClose command.",
+      "counts": [3, 1],
+      "failures": {
+        "viewport-1813": {
+          "lastKey": ["Escape", "first", "origin", 108, 108, 108, 80, []],
+          "viewIdentity": {
+            "before": [80, 812362513, 812362513],
+            "origin": [86, 973429848, 973429848],
+            "viewport": [88, 1097257704, 1097257704],
+            "after": [94, 1595311064, 1595311064],
+            "first": [108, 1470949138, null],
+            "replacement": [116, 2033671173, 2033671173]
+          }
+        }
+      }
+    }
+  }
+}

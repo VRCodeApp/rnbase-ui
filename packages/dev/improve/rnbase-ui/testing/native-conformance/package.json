@@ -131,6 +131,7 @@
     "#text-popup-field-observations": "./android-focus-scope/text-popup-field-observations.json",
     "#toolbar-focus-coverage": "./toolbar-focus-coverage.cjs",
     "#toast-close-transaction-observations": "./android-focus-scope/toast-close-transaction-observations.json",
+    "#toast-viewport-exit-focus-observations": "./android-focus-scope/toast-viewport-exit-focus-observations.json",
     "#toast-focus-followup-observations": "./android-focus-scope/toast-focus-followup-observations.json",
     "#toast-focus-observations": "./android-focus-scope/toast-focus-observations.json",
     "#toast-window-timer-observations": "./android-focus-scope/toast-window-timer-observations.json",

@@ -44,7 +44,7 @@ type Android = {
   focusChanges?: [from: number, to: number][];
 };
 const route = ["root-0", "close-0", "action-0", "root-1", "close-1", "action-1"];
-const transactionIds = ["oldest", "middle", "newest", "added"] as const;
+const transactionIds = ["oldest", "middle", "newest", "added", "first", "replacement"] as const;
 type ToastId = (typeof transactionIds)[number];
 type TransactionCase =
   | "viewport-1734"
@@ -54,6 +54,10 @@ type TransactionCase =
   | "close-control";
 type Case =
   | TransactionCase
+  | "viewport-1643"
+  | "viewport-1643-tail"
+  | "viewport-1643-between"
+  | "viewport-1813"
   | "viewport-199"
   | "viewport-219"
   | "reverse"
@@ -94,6 +98,11 @@ function windowCase(
   title: string,
   check: (scene: Awaited<ReturnType<typeof mount>>) => Promise<void>,
 ) {
+  if (
+    process.env.RNBASE_TOAST_FOCUS_FILTER &&
+    !new RegExp(process.env.RNBASE_TOAST_FOCUS_FILTER).test(id)
+  )
+    return;
   cases.push(id);
   it(title, async () => {
     const scene = await mount(id);
@@ -111,6 +120,11 @@ async function mount(id: Case) {
   const multipleProviders = id.startsWith("viewport-461-");
   const remount = id === "root-326";
   const transaction = /^(viewport-(1734|1975|2017|2063)|close-control)$/.test(id);
+  const heldTraversal = id.startsWith("viewport-1643");
+  const heldToastIds =
+    id === "viewport-1643-between" ? ["oldest", "middle", "newest"] : ["oldest", "newest"];
+  const replacement = id === "viewport-1813";
+  const namedToasts = transaction || heldTraversal || replacement;
   const primary = Toast.createToastManager();
   const secondary = Toast.createToastManager();
   const portalKeys: [string, string][] = [];
@@ -118,6 +132,7 @@ async function mount(id: Case) {
   const closed: number[] = [];
   const vetoes: number[] = [];
   const closedToasts: ToastId[] = [];
+  const replacementOrder: [string, boolean][] = [];
   const exits = new Map<string, () => void>();
   const observedTags = new Set<number>();
   let vetoAction = false;
@@ -130,11 +145,11 @@ async function mount(id: Case) {
     const visibleToasts = root === "hidden" ? [] : toasts;
     const origin = (
       <Button
-        testID="origin"
+        testID={heldTraversal ? "add" : "origin"}
         onClick={() => {
           const number = ++additions;
           add({
-            id: String(number),
+            id: (heldTraversal ? heldToastIds[number - 1] : undefined) ?? String(number),
             title: `Saved ${number}`,
             description: "description",
             actionProps: { children: "Action" },
@@ -147,8 +162,10 @@ async function mount(id: Case) {
     );
     return (
       <>
+        {heldTraversal && <Button testID="origin">Origin</Button>}
         {(indexKeys || multipleProviders) && origin}
         <Button testID="before">Before</Button>
+        {replacement && <Button testID="origin">Origin</Button>}
         <Toast.Viewport
           testID="viewport"
           render={id === "viewport-461-direct" ? <View focusable /> : undefined}
@@ -168,11 +185,11 @@ async function mount(id: Case) {
           {visibleToasts.map((toast, index) => (
             <Toast.Root
               key={indexKeys ? index : toast.id}
-              testID={transaction ? toast.id : `root-${index}`}
+              testID={namedToasts ? toast.id : `root-${index}`}
               nativeID={`toast-${toast.id}`}
               toast={toast}
               onExit={
-                transaction
+                transaction || heldTraversal
                   ? (complete) => {
                       exits.set(toast.id, complete);
                     }
@@ -210,11 +227,18 @@ async function mount(id: Case) {
                     </Button>
                   </Toast.Portal>
                 </>
+              ) : heldTraversal ? (
+                <>
+                  <Toast.Description />
+                  <Toast.Close testID={`dismiss-${toast.id}`} accessibilityLabel="Close" />
+                  <Toast.Action testID={`action-${toast.id}`} />
+                </>
               ) : transaction ? (
                 (id === "viewport-1734" || id === "close-control") && (
                   <Toast.Close testID={`dismiss-${toast.id}`} accessibilityLabel="Close" />
                 )
               ) : (
+                !replacement &&
                 !indexKeys &&
                 !remount && (
                   <>
@@ -228,7 +252,7 @@ async function mount(id: Case) {
           ))}
         </Toast.Viewport>
         <Button testID="after">After</Button>
-        {!indexKeys && !multipleProviders && origin}
+        {!indexKeys && !multipleProviders && !replacement && origin}
       </>
     );
   }
@@ -281,7 +305,7 @@ async function mount(id: Case) {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
     const tree = projectPopupWindow(find("surface"), nodes);
-    const toasts = transaction
+    const toasts = namedToasts
       ? transactionIds.flatMap((toast) => {
           const node = fabric.find(surface, toast);
           if (!node) return [];
@@ -300,7 +324,24 @@ async function mount(id: Case) {
           ];
         })
       : undefined;
-    if (transaction && extra.target) observedTags.add(extra.target);
+    if (namedToasts && extra.target) observedTags.add(extra.target);
+    if (heldTraversal || replacement) {
+      for (const name of [
+        "before",
+        "after",
+        "add",
+        "viewport",
+        "dismiss-oldest",
+        "dismiss-middle",
+        "dismiss-newest",
+        "action-oldest",
+        "action-middle",
+        "action-newest",
+      ]) {
+        const node = fabric.find(surface, name);
+        if (node) observedTags.add(node.tag);
+      }
+    }
     if (id === "close-control") {
       const close = fabric.find(surface, "dismiss-middle");
       if (close) observedTags.add(close.tag);
@@ -376,6 +417,7 @@ async function mount(id: Case) {
     portalKeys,
     actionEscapes,
     closedToasts,
+    replacementOrder,
     focusChanges,
     setActionVeto(value: boolean) {
       vetoAction = value;
@@ -383,6 +425,21 @@ async function mount(id: Case) {
     expanded,
     focus,
     packet,
+    settle,
+    async addReplacingToast() {
+      await React.act(async () => {
+        primary.add({
+          id: "first",
+          title: "first",
+          onClose() {
+            replacementOrder.push(["onClose", Boolean(fabric.find(surface, "replacement"))]);
+            primary.add({ id: "replacement", title: "replacement" });
+            replacementOrder.push(["after add", Boolean(fabric.find(surface, "replacement"))]);
+          },
+        });
+      });
+      return settle();
+    },
     async seedToasts() {
       for (const toast of transactionIds.slice(0, 3)) {
         await React.act(async () => {
@@ -426,10 +483,11 @@ async function mount(id: Case) {
     },
     async add() {
       if (!additions) {
-        await focus("origin");
+        await focus(heldTraversal ? "add" : "origin");
       }
       const count = additions;
-      await press("Enter", "origin", "origin");
+      const addButton = heldTraversal ? "add" : "origin";
+      await press("Enter", addButton, addButton);
       expect(additions).toBe(count + 1);
     },
     enter: async () => {
@@ -444,6 +502,7 @@ async function mount(id: Case) {
         evidence,
         closed,
         closedToasts,
+        replacementOrder,
         vetoes,
         portalKeys,
         actionEscapes,
@@ -557,8 +616,88 @@ async function checkCloseTransaction(
   expect(scene.closedToasts).toEqual(closing);
 }
 
+async function checkHeldTraversal(scene: Awaited<ReturnType<typeof mount>>, holdOldest = false) {
+  await scene.add();
+  await scene.add();
+  const exiting = holdOldest ? "oldest" : "newest";
+  const survivor = holdOldest ? "newest" : "oldest";
+  const origin = scene.tag("origin");
+  const survivorTag = scene.tag(survivor);
+  const exitingTag = scene.tag(exiting);
+  const beforeClose = await scene.focus("origin");
+  const originIdentity = beforeClose.hosts?.[origin]?.identity;
+  const survivorIdentity = beforeClose.hosts?.[survivorTag]?.identity;
+  const exitingIdentity = beforeClose.hosts?.[exitingTag]?.identity;
+  expect([originIdentity, survivorIdentity, exitingIdentity]).toEqual([
+    expect.any(Number),
+    expect.any(Number),
+    expect.any(Number),
+  ]);
+  expect(new Set([originIdentity, survivorIdentity, exitingIdentity]).size).toBe(3);
+  const closeButton = scene.tag(`dismiss-${exiting}`);
+  const click = await scene.packet("click", { target: closeButton });
+  expect(click.focus).toBe(origin);
+  expect(click.events.filter(({ type }) => type === "topClick")).toEqual([
+    expect.objectContaining({ tag: closeButton }),
+  ]);
+
+  function expectHeld(reading: Android, focused: string) {
+    const current = scene.tag(focused);
+    expect(reading.focus).toBe(current);
+    expect(scene.tag(exiting)).toBe(exitingTag);
+    expect(reading.hosts?.[exitingTag]).toEqual(
+      expect.objectContaining({ identity: exitingIdentity, shown: true }),
+    );
+    expect(reading.hosts?.[survivorTag]).toEqual({
+      identity: survivorIdentity,
+      shown: true,
+      focusable: true,
+    });
+    expect(reading.hosts?.[origin]?.identity).toBe(originIdentity);
+  }
+
+  expectHeld(await scene.settle(), "origin");
+  expect(toastProps(find(exiting))).toEqual(
+    expect.objectContaining({ borderLeftWidth: 2, focusable: false, pointerEvents: "none" }),
+  );
+  expect(scene.closed).toEqual([holdOldest ? 1 : 2]);
+
+  await scene.press("F6", "origin", "viewport", true);
+  const first = await scene.press("Tab", "viewport", survivor, true);
+  expectHeld(first.settled, survivor);
+  expectHeld(await scene.packet("frame"), survivor);
+  await scene.press("Shift+Tab", survivor, "origin", true);
+
+  await scene.press("F6", "origin", "viewport", true);
+  await scene.press("Tab", "viewport", survivor, true);
+  const close = `dismiss-${survivor}`;
+  const action = `action-${survivor}`;
+  await scene.press("Tab", survivor, close);
+  const last = await scene.press("Tab", close, action);
+  expectHeld(last.settled, action);
+  await scene.press("Shift+Tab", action, close);
+  await scene.press("Tab", close, action);
+  expectHeld((await scene.press("Tab", action, "origin", true)).settled, "origin");
+
+  const final = await scene.completeExit(exiting);
+  expect(fabric.find(surface, exiting)).toBeUndefined();
+  expect(final.hosts?.[exitingTag]).toBeNull();
+  expect(final.hosts?.[survivorTag]?.identity).toBe(survivorIdentity);
+  expect(final.hosts?.[origin]?.identity).toBe(originIdentity);
+  expect(final.focus).toBe(origin);
+  await scene.press("Tab", "origin", "before");
+  expect(
+    (await scene.press("Shift+Tab", "before", "origin")).settled.hosts?.[origin]?.identity,
+  ).toBe(originIdentity);
+}
+
 describe("<Toast.Viewport />", () => {
   describe("focus management", () => {
+    windowCase(
+      "viewport-1643",
+      "skips toasts animating out when tabbing into the viewport",
+      (scene) => checkHeldTraversal(scene),
+    );
     windowCase(
       "viewport-1734",
       "moves focus past toasts animating out when one is closed",
@@ -567,6 +706,53 @@ describe("<Toast.Viewport />", () => {
   });
 
   describe("real browser input", () => {
+    windowCase(
+      "viewport-1813",
+      "returns focus to the origin when onClose adds an unmounted replacement toast",
+      async (scene) => {
+        const origin = scene.tag("origin");
+        const start = await scene.focus("origin");
+        const originIdentity = start.hosts?.[origin]?.identity;
+        const added = await scene.addReplacingToast();
+        const first = scene.tag("first");
+        const firstIdentity = added.hosts?.[first]?.identity;
+        expect(originIdentity).toBeDefined();
+        expect(firstIdentity).toBeDefined();
+        expect(fabric.find(surface, "replacement")).toBeUndefined();
+        await scene.press("F6", "origin", "viewport", true);
+        const visited = await scene.press("Tab", "viewport", "first", true);
+        expect(visited.settled.hosts?.[first]?.identity).toBe(firstIdentity);
+
+        const startClose = scene.focusChanges.length;
+        const escape = await scene.press("Escape", "first", "origin");
+        expect([escape.down.focus, escape.up.focus]).toEqual([first, first]);
+        expect(scene.replacementOrder).toEqual([
+          ["onClose", false],
+          ["after add", false],
+        ]);
+        const replacement = scene.tag("replacement");
+        expect(replacement).not.toBe(first);
+        const replacementIdentity = escape.settled.hosts?.[replacement]?.identity;
+        expect(replacementIdentity).toBeDefined();
+        expect(replacementIdentity).not.toBe(firstIdentity);
+        for (let frame = 0; frame < 4; frame++) {
+          const reading = await scene.packet("frame");
+          expect(reading.focus).toBe(origin);
+          expect(reading.hosts?.[origin]?.identity).toBe(originIdentity);
+          expect(reading.hosts?.[replacement]?.identity).toBe(replacementIdentity);
+        }
+        const final = await scene.settle();
+        expect(fabric.find(surface, "first")).toBeUndefined();
+        expect(final.hosts?.[first]).toBeNull();
+        expect(scene.focusChanges.slice(startClose).map(([, to]) => to)).not.toContain(replacement);
+        await scene.press("Shift+Tab", "origin", "before");
+        await scene.press("Tab", "before", "origin");
+        await scene.press("F6", "origin", "viewport", true);
+        const requested = await scene.press("Tab", "viewport", "replacement", true);
+        expect(requested.settled.hosts?.[replacement]?.identity).toBe(replacementIdentity);
+        await scene.press("F6", "replacement", "origin", true);
+      },
+    );
     windowCase(
       "viewport-1975",
       "moves focus to a visible toast when the next one was limited",
@@ -656,6 +842,56 @@ describe("<Toast.Viewport />", () => {
 });
 
 describe("native Toast window focus", () => {
+  windowCase(
+    "viewport-1643-tail",
+    "skips the held oldest toast after the last visible action",
+    (scene) => checkHeldTraversal(scene, true),
+  );
+
+  windowCase(
+    "viewport-1643-between",
+    "skips a held toast between two visible roots in both directions",
+    async (scene) => {
+      await scene.add();
+      await scene.add();
+      await scene.add();
+      const origin = scene.tag("origin");
+      const middle = scene.tag("middle");
+      const first = scene.tag("newest");
+      const last = scene.tag("oldest");
+      const initial = await scene.focus("origin");
+      for (const tag of [middle, first, last]) {
+        expect(initial.hosts?.[tag]).toEqual({
+          identity: expect.any(Number),
+          shown: true,
+          focusable: true,
+        });
+      }
+      const clicked = await scene.packet("click", { target: scene.tag("dismiss-middle") });
+      expect(clicked.focus).toBe(origin);
+      await scene.settle();
+      expect(scene.closed).toEqual([2]);
+      expect(toastProps(find("middle"))?.borderLeftWidth).toBe(2);
+      await scene.press("F6", "origin", "viewport", true);
+      await scene.press("Tab", "viewport", "newest", true);
+      await scene.press("Tab", "newest", "dismiss-newest");
+      await scene.press("Tab", "dismiss-newest", "action-newest");
+      const forward = await scene.press("Tab", "action-newest", "oldest", true);
+      const backward = await scene.press("Shift+Tab", "oldest", "action-newest", true);
+      for (const reading of [forward.settled, backward.settled]) {
+        expect(reading.hosts?.[middle]).toMatchObject({
+          identity: initial.hosts?.[middle]?.identity,
+          shown: true,
+        });
+        expect(reading.hosts?.[first]).toEqual(initial.hosts?.[first]);
+        expect(reading.hosts?.[last]).toEqual(initial.hosts?.[last]);
+      }
+      const final = await scene.completeExit("middle");
+      expect(final.hosts?.[middle]).toBeNull();
+      expect(final.focus).toBe(scene.tag("action-newest"));
+      await scene.press("F6", "action-newest", "origin", true);
+    },
+  );
   windowCase(
     "close-control",
     "hands focus to the next toast after stock Enter activates Close",
