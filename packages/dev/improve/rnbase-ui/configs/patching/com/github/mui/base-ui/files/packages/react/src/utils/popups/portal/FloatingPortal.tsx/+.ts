@@ -326,7 +326,9 @@ if (destination || waitingForContainer) {
       }
       module.before(
         "export interface FloatingPortalState",
-        `function HardwarePortalBoundary({
+        `const subscribeToNoPopoverTrigger = () => () => {};
+
+function HardwarePortalBoundary({
   store,
   portaled,
   hidden,
@@ -342,7 +344,17 @@ if (destination || waitingForContainer) {
   children: React.ReactNode;
 }) {
   const open = store.useState("open");
-  const activeTrigger = store.useState("activeTriggerElement");
+  // Only portaled Popovers need to relay this trigger to the originating Toolbar.
+  const popoverStore = portaled && store instanceof PopoverStore ? store : null;
+  const getActiveTrigger = React.useCallback(
+    () => popoverStore?.select("activeTriggerElement") ?? null,
+    [popoverStore],
+  );
+  const activeTrigger = React.useSyncExternalStore(
+    popoverStore?.subscribe ?? subscribeToNoPopoverTrigger,
+    getActiveTrigger,
+    getActiveTrigger,
+  );
   return (
     <NativeHardwarePopup
       open={open && !hidden}
@@ -350,7 +362,7 @@ if (destination || waitingForContainer) {
       menuTabAnchor={hardwareMenu?.tabAnchor}
       dialogKeyboardMode={dialogKeyboardMode}
       dialogFocusStore={store}
-      popoverTriggerTag={portaled && store instanceof PopoverStore ? nativeHardwareMenuTag(activeTrigger) ?? undefined : undefined}
+      popoverTriggerTag={nativeHardwareMenuTag(activeTrigger) ?? undefined}
       onKeyDown={(event, focusedTag) => {
         const popupEvent = hardwareMenu ? hardwareMenu.onKeyDown(event, focusedTag) : event;
         if (popupEvent) {
