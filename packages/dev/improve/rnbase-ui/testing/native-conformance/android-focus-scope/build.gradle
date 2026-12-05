@@ -309,6 +309,11 @@ test {
         systemProperty 'robolectric.useRealAni', 'true'
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('modalInsideExchange').isPresent()) {
+        systemProperty 'rnbase.modalInsideExchange', file(providers.gradleProperty('modalInsideExchange').get()).absolutePath
+        systemProperty 'robolectric.useRealAni', 'true'
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'

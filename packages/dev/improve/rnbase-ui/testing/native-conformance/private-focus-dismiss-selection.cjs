@@ -227,15 +227,28 @@ const focusHostCases = new Map(
     ],
     [
       "true - applies aria-hidden to outside nodes",
-      "The native modal hides the reference and both outside controls through PortalHost accessibility, then exposes them after Escape. Per-element DOM marking and the browser live-region exception remain separate.",
+      "The packed renderer hides the reference and both outside controls through PortalHost accessibility, then restores them after Escape. Stock API 35 traversal excludes the reference, both outside actions and the live-region View in the hidden underlay and restores their original nodes on close. The browser uses per-element attributes and keeps its outside live region exposed.",
+      "portal",
     ],
     [
       "false - does not apply inert to outside nodes",
-      "The public nonmodal Dialog leaves outside controls exposed and they receive presses. The outside press also dismisses the popup. Browser inert marker placement remains separate.",
+      "The public nonmodal Dialog keeps both inside and outside controls reachable in stock API 35 traversal. The packed renderer also verifies that an outside press reaches its handler and dismisses the popup. Browser inert markers remain separate.",
+      "nonmodal",
     ],
-  ].map(([title, remaining]) => [
+  ].map(([title, remaining, scene]) => [
     "FloatingFocusManager › JSDOM-only coverage › prop: modal › " + title,
-    remaining,
+    {
+      remaining,
+      ...(scene && {
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "floating-focus-modal-android.native.test.tsx",
+          receipt: "android-focus-scope/modal-inside-traversal.json",
+          scene,
+        },
+      }),
+    },
   ]),
 );
 
@@ -395,10 +408,15 @@ const dedicatedCases = {
 
 const behaviorResiduals = [
   ...focusReplay.behaviorResiduals,
-  ...[...focusCases, ...focusHostCases].map(([title, remaining]) => ({
+  ...[...focusCases].map(([title, remaining]) => ({
     file: "src/" + focusPath,
     title,
     remaining,
+  })),
+  ...[...focusHostCases].map(([title, evidence]) => ({
+    file: "src/" + focusPath,
+    title,
+    ...evidence,
   })),
   ...[
     ...dismissCases,

@@ -150,11 +150,25 @@ record(modalOwnership, jsdom + "prop: modal › ", [
     "wraps focus within the same frame as the Tab",
     "The renderer registers three mounted controls in the Android trap-focus scope. The packed Java scope uses Android FocusFinder to wrap both ways in a paused JVM main loop without scheduling a frame. Ordinary modal mode delegates Tab. Browser focus guards and physical keyboard traversal remain separate.",
   ],
-  [
-    "true - keeps supplied inside elements outside the floating node exposed to assistive tech",
-    "The public Dialog portal owns both the popup and its sibling Close control, while the unrelated wrapper is hidden and restored on close. Arbitrary elements supplied by the browser-only getInsideElements callback and spoken assistive technology output remain separate.",
-  ],
 ]);
+
+cases.set(
+  prefix +
+    jsdom +
+    "prop: modal › true - keeps supplied inside elements outside the floating node exposed to assistive tech",
+  {
+    nativeFile: modalOwnership,
+    remaining:
+      "Stock Android API 35 traversal reaches the modal popup and the external subtree when it shares the owning portal, and hides the underlay. An independently mounted sibling outside that PortalHost also remains reachable when the application masks the unrelated branches. A ref inside the hidden underlay cannot override its ancestor. The native focus manager has no getInsideElements exception list. Literal HTML attributes and installed service delivery and speech remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "floating-focus-modal-android.native.test.tsx",
+      receipt: "android-focus-scope/modal-inside-traversal.json",
+      scene: "portal, underlay, manual, manual-unmasked",
+    },
+  },
+);
 
 record(boundaries, jsdom + "prop: disabled › ", [
   [
@@ -337,6 +351,11 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
+    "floating-focus-modal-android.native.test.tsx": {
+      "Android modal accessibility traverses the %s topology": 5,
+    },
+  }),
   [combobox]: {
     "keeps Android Space in an empty open Combobox from changing text without a highlight": 1,
     "native Combobox focus transitions › reports a single canceled focus-out and leaves the accepted outside control focused": 1,

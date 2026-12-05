@@ -1,0 +1,735 @@
+{
+  "base": "57c9080b147d83aa9c36354deaf47ed3278d1edf",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamBlob": "29751f44935adfa1a64721c1ac9ac78f6cacbed6",
+  "originals": [
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1259, 1305],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › true - applies aria-hidden to outside nodes"
+    },
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1307, 1349],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › true - keeps supplied inside elements outside the floating node exposed to assistive tech"
+    },
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1351, 1399],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › false - does not apply inert to outside nodes"
+    }
+  ],
+  "archiveSHA256": {
+    "react": "3f6303a7cab27624db0b10d2429340f9b7f2575ab64a7c1ef90fb60fdb9e4d9f",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "privateRuntime": {
+    "member": "package/dist/native/utils/popups/focus/FloatingFocusManager.native.js",
+    "memberSHA256": "cdef8dc91d668c6d11941ed6c9425ee85f9699ede32f0e6c36bc3cdab00be376",
+    "nativeConsumesGetInsideElements": false,
+    "browserMemberUsesGetInsideElements": true
+  },
+  "platform": {
+    "androidApi": 35,
+    "nodeFetchFlags": ["REPORT_VIEW_IDS"],
+    "diagnosticFetchFlags": ["REPORT_VIEW_IDS", "INCLUDE_NOT_IMPORTANT_VIEWS"],
+    "speech": "outside scoped service-shaped View node graph"
+  },
+  "results": {
+    "portal": {
+      "frames": {
+        "closed": {
+          "serviceTree": {
+            "surface": "-4294967288",
+            "host": "-4294967287",
+            "reference": "-4294967285",
+            "outside-wrapper": "-4294967284",
+            "outside-button": "-4294967283",
+            "outside-second": "-4294967282",
+            "outside-live": "-4294967281"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "open": {
+          "serviceTree": {
+            "surface": "-4294967288",
+            "host": "-4294967287",
+            "portal": "-4294967276",
+            "floating": "-4294967274",
+            "popup-action": "-4294967273",
+            "registered-a": "-4294967272",
+            "dismiss-a": "-4294967271",
+            "detail-a": "-4294967270"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967285",
+            "outside-wrapper": "-4294967284",
+            "outside-button": "-4294967283",
+            "outside-second": "-4294967282",
+            "outside-live": "-4294967281"
+          }
+        },
+        "removed": {
+          "serviceTree": {
+            "surface": "-4294967288",
+            "host": "-4294967287",
+            "portal": "-4294967276",
+            "floating": "-4294967274",
+            "popup-action": "-4294967273"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967285",
+            "outside-wrapper": "-4294967284",
+            "outside-button": "-4294967283",
+            "outside-second": "-4294967282",
+            "outside-live": "-4294967281"
+          }
+        },
+        "replaced": {
+          "serviceTree": {
+            "surface": "-4294967288",
+            "host": "-4294967287",
+            "portal": "-4294967276",
+            "floating": "-4294967274",
+            "popup-action": "-4294967273",
+            "registered-b": "-4294967269",
+            "dismiss-b": "-4294967268",
+            "detail-b": "-4294967267"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967285",
+            "outside-wrapper": "-4294967284",
+            "outside-button": "-4294967283",
+            "outside-second": "-4294967282",
+            "outside-live": "-4294967281"
+          }
+        },
+        "restored": {
+          "serviceTree": {
+            "surface": "-4294967288",
+            "host": "-4294967287",
+            "reference": "-4294967285",
+            "outside-wrapper": "-4294967284",
+            "outside-button": "-4294967283",
+            "outside-second": "-4294967282",
+            "outside-live": "-4294967281"
+          },
+          "diagnosticOnlyNodes": {}
+        }
+      },
+      "openControls": {
+        "outside-wrapper": {
+          "tag": 22,
+          "nodeId": "-4294967284",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": [24]
+        },
+        "outside-button": {
+          "tag": 12,
+          "nodeId": "-4294967283",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [24]
+        },
+        "outside-second": {
+          "tag": 18,
+          "nodeId": "-4294967282",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Another outside action",
+          "hiddenAncestorTags": [24]
+        },
+        "outside-live": {
+          "tag": 20,
+          "nodeId": "-4294967281",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Outside status",
+          "hiddenAncestorTags": [24]
+        },
+        "floating": {
+          "tag": 40,
+          "nodeId": "-4294967274",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "registered-a": {
+          "tag": 54,
+          "nodeId": "-4294967272",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "dismiss-a": {
+          "tag": 46,
+          "nodeId": "-4294967271",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": []
+        },
+        "detail-a": {
+          "tag": 52,
+          "nodeId": "-4294967270",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Extra inside action",
+          "hiddenAncestorTags": []
+        }
+      }
+    },
+    "underlay": {
+      "frames": {
+        "closed": {
+          "serviceTree": {
+            "surface": "-4294967258",
+            "host": "-4294967257",
+            "reference": "-4294967255",
+            "outside-wrapper": "-4294967254",
+            "outside-button": "-4294967253",
+            "outside-second": "-4294967252",
+            "outside-live": "-4294967251",
+            "registered-a": "-4294967250",
+            "dismiss-a": "-4294967249",
+            "detail-a": "-4294967248"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "open": {
+          "serviceTree": {
+            "surface": "-4294967258",
+            "host": "-4294967257",
+            "portal": "-4294967243",
+            "floating": "-4294967241",
+            "popup-action": "-4294967240"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967255",
+            "outside-wrapper": "-4294967254",
+            "outside-button": "-4294967253",
+            "outside-second": "-4294967252",
+            "outside-live": "-4294967251",
+            "registered-a": "-4294967250",
+            "dismiss-a": "-4294967249",
+            "detail-a": "-4294967248"
+          }
+        },
+        "restored": {
+          "serviceTree": {
+            "surface": "-4294967258",
+            "host": "-4294967257",
+            "reference": "-4294967255",
+            "outside-wrapper": "-4294967254",
+            "outside-button": "-4294967253",
+            "outside-second": "-4294967252",
+            "outside-live": "-4294967251",
+            "registered-a": "-4294967250",
+            "dismiss-a": "-4294967249",
+            "detail-a": "-4294967248"
+          },
+          "diagnosticOnlyNodes": {}
+        }
+      },
+      "openControls": {
+        "outside-wrapper": {
+          "tag": 98,
+          "nodeId": "-4294967254",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": [114]
+        },
+        "outside-button": {
+          "tag": 88,
+          "nodeId": "-4294967253",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [114]
+        },
+        "outside-second": {
+          "tag": 94,
+          "nodeId": "-4294967252",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Another outside action",
+          "hiddenAncestorTags": [114]
+        },
+        "outside-live": {
+          "tag": 96,
+          "nodeId": "-4294967251",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Outside status",
+          "hiddenAncestorTags": [114]
+        },
+        "registered-a": {
+          "tag": 112,
+          "nodeId": "-4294967250",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": [114]
+        },
+        "dismiss-a": {
+          "tag": 104,
+          "nodeId": "-4294967249",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [114]
+        },
+        "detail-a": {
+          "tag": 110,
+          "nodeId": "-4294967248",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Extra inside action",
+          "hiddenAncestorTags": [114]
+        },
+        "floating": {
+          "tag": 130,
+          "nodeId": "-4294967241",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        }
+      }
+    },
+    "manual": {
+      "frames": {
+        "closed": {
+          "serviceTree": {
+            "surface": "-4294967231",
+            "host": "-4294967230",
+            "reference": "-4294967228",
+            "outside-wrapper": "-4294967227",
+            "outside-button": "-4294967226",
+            "outside-second": "-4294967225",
+            "outside-live": "-4294967224",
+            "separate-branch": "-4294967222",
+            "registered-a": "-4294967221",
+            "dismiss-a": "-4294967220",
+            "detail-a": "-4294967219",
+            "separate-outside": "-4294967218",
+            "separate-twin": "-4294967217"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "open": {
+          "serviceTree": {
+            "surface": "-4294967231",
+            "host": "-4294967230",
+            "portal": "-4294967213",
+            "floating": "-4294967211",
+            "popup-action": "-4294967210",
+            "separate-branch": "-4294967222",
+            "registered-a": "-4294967221",
+            "dismiss-a": "-4294967220",
+            "detail-a": "-4294967219"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967228",
+            "outside-wrapper": "-4294967227",
+            "outside-button": "-4294967226",
+            "outside-second": "-4294967225",
+            "outside-live": "-4294967224",
+            "separate-outside": "-4294967218",
+            "separate-twin": "-4294967217"
+          }
+        },
+        "removed": {
+          "serviceTree": {
+            "surface": "-4294967231",
+            "host": "-4294967230",
+            "portal": "-4294967213",
+            "floating": "-4294967211",
+            "popup-action": "-4294967210",
+            "separate-branch": "-4294967222"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967228",
+            "outside-wrapper": "-4294967227",
+            "outside-button": "-4294967226",
+            "outside-second": "-4294967225",
+            "outside-live": "-4294967224",
+            "separate-outside": "-4294967218",
+            "separate-twin": "-4294967217"
+          }
+        },
+        "replaced": {
+          "serviceTree": {
+            "surface": "-4294967231",
+            "host": "-4294967230",
+            "portal": "-4294967213",
+            "floating": "-4294967211",
+            "popup-action": "-4294967210",
+            "separate-branch": "-4294967222",
+            "registered-b": "-4294967209",
+            "dismiss-b": "-4294967208",
+            "detail-b": "-4294967207"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967228",
+            "outside-wrapper": "-4294967227",
+            "outside-button": "-4294967226",
+            "outside-second": "-4294967225",
+            "outside-live": "-4294967224",
+            "separate-outside": "-4294967218",
+            "separate-twin": "-4294967217"
+          }
+        },
+        "restored": {
+          "serviceTree": {
+            "surface": "-4294967231",
+            "host": "-4294967230",
+            "reference": "-4294967228",
+            "outside-wrapper": "-4294967227",
+            "outside-button": "-4294967226",
+            "outside-second": "-4294967225",
+            "outside-live": "-4294967224",
+            "separate-branch": "-4294967222",
+            "registered-b": "-4294967209",
+            "dismiss-b": "-4294967208",
+            "detail-b": "-4294967207",
+            "separate-outside": "-4294967218",
+            "separate-twin": "-4294967217"
+          },
+          "diagnosticOnlyNodes": {}
+        }
+      },
+      "openControls": {
+        "outside-wrapper": {
+          "tag": 160,
+          "nodeId": "-4294967227",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": [162]
+        },
+        "outside-button": {
+          "tag": 150,
+          "nodeId": "-4294967226",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [162]
+        },
+        "outside-second": {
+          "tag": 156,
+          "nodeId": "-4294967225",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Another outside action",
+          "hiddenAncestorTags": [162]
+        },
+        "outside-live": {
+          "tag": 158,
+          "nodeId": "-4294967224",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Outside status",
+          "hiddenAncestorTags": [162]
+        },
+        "floating": {
+          "tag": 202,
+          "nodeId": "-4294967211",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "registered-a": {
+          "tag": 180,
+          "nodeId": "-4294967221",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "dismiss-a": {
+          "tag": 172,
+          "nodeId": "-4294967220",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": []
+        },
+        "detail-a": {
+          "tag": 178,
+          "nodeId": "-4294967219",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Extra inside action",
+          "hiddenAncestorTags": []
+        },
+        "separate-twin": {
+          "tag": 186,
+          "nodeId": "-4294967217",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [188]
+        }
+      }
+    },
+    "manual-unmasked": {
+      "frames": {
+        "closed": {
+          "serviceTree": {
+            "surface": "-4294967198",
+            "host": "-4294967197",
+            "reference": "-4294967195",
+            "outside-wrapper": "-4294967194",
+            "outside-button": "-4294967193",
+            "outside-second": "-4294967192",
+            "outside-live": "-4294967191",
+            "separate-branch": "-4294967189",
+            "registered-a": "-4294967188",
+            "dismiss-a": "-4294967187",
+            "detail-a": "-4294967186",
+            "separate-outside": "-4294967185",
+            "separate-twin": "-4294967184"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "open": {
+          "serviceTree": {
+            "surface": "-4294967198",
+            "host": "-4294967197",
+            "portal": "-4294967180",
+            "floating": "-4294967178",
+            "popup-action": "-4294967177",
+            "separate-branch": "-4294967189",
+            "registered-a": "-4294967188",
+            "dismiss-a": "-4294967187",
+            "detail-a": "-4294967186",
+            "separate-outside": "-4294967185",
+            "separate-twin": "-4294967184"
+          },
+          "diagnosticOnlyNodes": {
+            "reference": "-4294967195",
+            "outside-wrapper": "-4294967194",
+            "outside-button": "-4294967193",
+            "outside-second": "-4294967192",
+            "outside-live": "-4294967191"
+          }
+        },
+        "restored": {
+          "serviceTree": {
+            "surface": "-4294967198",
+            "host": "-4294967197",
+            "reference": "-4294967195",
+            "outside-wrapper": "-4294967194",
+            "outside-button": "-4294967193",
+            "outside-second": "-4294967192",
+            "outside-live": "-4294967191",
+            "separate-branch": "-4294967189",
+            "registered-a": "-4294967188",
+            "dismiss-a": "-4294967187",
+            "detail-a": "-4294967186",
+            "separate-outside": "-4294967185",
+            "separate-twin": "-4294967184"
+          },
+          "diagnosticOnlyNodes": {}
+        }
+      },
+      "openControls": {
+        "outside-wrapper": {
+          "tag": 246,
+          "nodeId": "-4294967194",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": [248]
+        },
+        "outside-button": {
+          "tag": 236,
+          "nodeId": "-4294967193",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": [248]
+        },
+        "outside-second": {
+          "tag": 242,
+          "nodeId": "-4294967192",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Another outside action",
+          "hiddenAncestorTags": [248]
+        },
+        "outside-live": {
+          "tag": 244,
+          "nodeId": "-4294967191",
+          "reachable": false,
+          "importantForService": false,
+          "inDiagnosticGraph": true,
+          "description": "Outside status",
+          "hiddenAncestorTags": [248]
+        },
+        "floating": {
+          "tag": 288,
+          "nodeId": "-4294967178",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "registered-a": {
+          "tag": 266,
+          "nodeId": "-4294967188",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "dismiss-a": {
+          "tag": 258,
+          "nodeId": "-4294967187",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": []
+        },
+        "detail-a": {
+          "tag": 264,
+          "nodeId": "-4294967186",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Extra inside action",
+          "hiddenAncestorTags": []
+        },
+        "separate-twin": {
+          "tag": 272,
+          "nodeId": "-4294967184",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Dismiss",
+          "hiddenAncestorTags": []
+        }
+      }
+    },
+    "nonmodal": {
+      "frames": {
+        "closed": {
+          "serviceTree": {
+            "surface": "-4294967168",
+            "host": "-4294967167",
+            "reference": "-4294967165",
+            "outside-wrapper": "-4294967164",
+            "outside-button": "-4294967163",
+            "outside-second": "-4294967162",
+            "outside-live": "-4294967161"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "open": {
+          "serviceTree": {
+            "surface": "-4294967168",
+            "host": "-4294967167",
+            "reference": "-4294967165",
+            "outside-wrapper": "-4294967164",
+            "outside-button": "-4294967163",
+            "outside-second": "-4294967162",
+            "outside-live": "-4294967161",
+            "portal": "-4294967156",
+            "floating": "-4294967155",
+            "popup-action": "-4294967154"
+          },
+          "diagnosticOnlyNodes": {}
+        },
+        "restored": {
+          "serviceTree": {
+            "surface": "-4294967168",
+            "host": "-4294967167",
+            "reference": "-4294967165",
+            "outside-wrapper": "-4294967164",
+            "outside-button": "-4294967163",
+            "outside-second": "-4294967162",
+            "outside-live": "-4294967161"
+          },
+          "diagnosticOnlyNodes": {}
+        }
+      },
+      "openControls": {
+        "outside-wrapper": {
+          "tag": 318,
+          "nodeId": "-4294967164",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        },
+        "outside-second": {
+          "tag": 314,
+          "nodeId": "-4294967162",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Another outside action",
+          "hiddenAncestorTags": []
+        },
+        "outside-live": {
+          "tag": 316,
+          "nodeId": "-4294967161",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": "Outside status",
+          "hiddenAncestorTags": []
+        },
+        "floating": {
+          "tag": 334,
+          "nodeId": "-4294967155",
+          "reachable": true,
+          "importantForService": true,
+          "inDiagnosticGraph": true,
+          "description": null,
+          "hiddenAncestorTags": []
+        }
+      }
+    }
+  }
+}

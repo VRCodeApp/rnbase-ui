@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.Assume;
@@ -53,13 +54,21 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi")
 public class ChoiceLabelWindowTest {
   @Test public void readsMountedChoiceLabelNodes() throws Exception {
-    String path = System.getProperty("rnbase.choiceLabelExchange");
+    replay("rnbase.choiceLabelExchange", "choice-label-cases.json", false);
+  }
+
+  @Test public void readsMountedModalAccessibilityTraversal() throws Exception {
+    replay("rnbase.modalInsideExchange", "modal-inside-cases.json", true);
+  }
+
+  private static void replay(String property, String casesFile, boolean traversal) throws Exception {
+    String path = System.getProperty(property);
     Assume.assumeNotNull(path);
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     Path directory = Path.of(path);
-    JSONArray cases = new JSONArray(read(directory.resolve("choice-label-cases.json")));
+    JSONArray cases = new JSONArray(read(directory.resolve(casesFile)));
     for (int index = 0; index < cases.length(); index++) {
       String id = cases.getString(index);
       JSONArray frames = new JSONArray(read(directory.resolve(id + "-tree.json")));
@@ -92,7 +101,7 @@ public class ChoiceLabelWindowTest {
           Object attachInfo = ReflectionHelpers.getField(window, "mAttachInfo");
           ReflectionHelpers.setField(attachInfo, "mWindowVisibility", View.VISIBLE);
           layout(root, 0);
-          output.put(frame.getString("name"), projection.read());
+          output.put(frame.getString("name"), traversal ? projection.readTraversal(root) : projection.read());
         }
       }
       Path result = directory.resolve(id + "-nodes.json");
@@ -168,6 +177,47 @@ public class ChoiceLabelWindowTest {
         .put("description", stringOrNull(node.getContentDescription()));
   }
 
+  private static void snapshotNodes(View view, Map<String, AccessibilityNodeInfo> nodes) {
+    var node = view.createAccessibilityNodeInfo();
+    nodes.put(nodeId(node), node);
+    if (view instanceof ViewGroup group) {
+      for (int index = 0; index < group.getChildCount(); index++) snapshotNodes(group.getChildAt(index), nodes);
+    }
+  }
+
+  private static void collectChildren(AccessibilityNodeInfo node,
+      Map<String, AccessibilityNodeInfo> snapshots, JSONArray result, Set<String> seen) throws Exception {
+    String id = nodeId(node);
+    assertTrue("accessibility node is only reached once: " + id, seen.add(id));
+    if (node.getViewIdResourceName() != null) result.put(identity(node));
+    for (int index = 0; index < node.getChildCount(); index++) {
+      long childId = ReflectionHelpers.callInstanceMethod(node, "getChildId",
+          ReflectionHelpers.ClassParameter.from(int.class, index));
+      AccessibilityNodeInfo child = snapshots.get(Long.toString(childId));
+      assertTrue("stock child " + childId + " is mounted and can be traversed from " + id, child != null);
+      collectChildren(child, snapshots, result, seen);
+    }
+  }
+
+  private static JSONArray nativeTree(View root, int flags, Set<String> reached) throws Exception {
+    Object attachInfo = ReflectionHelpers.getField(root, "mAttachInfo");
+    int previousFlags = ReflectionHelpers.getField(attachInfo, "mAccessibilityFetchFlags");
+    var tree = new JSONArray();
+    try {
+      // Use the same fetch flags as Android's accessibility interaction controller. The app-process
+      // getChild connection forcibly includes unimportant views, so join the framework child IDs
+      // to attached node snapshots built with the selected flags in effect.
+      ReflectionHelpers.setField(attachInfo, "mAccessibilityFetchFlags", flags);
+      var snapshots = new HashMap<String, AccessibilityNodeInfo>();
+      snapshotNodes(root, snapshots);
+      var rootNode = root.createAccessibilityNodeInfo();
+      collectChildren(rootNode, snapshots, tree, reached);
+    } finally {
+      ReflectionHelpers.setField(attachInfo, "mAccessibilityFetchFlags", previousFlags);
+    }
+    return tree;
+  }
+
   private static final class Projection {
     final ThemedReactContext context;
     final ReactViewManager views = new ReactViewManager();
@@ -241,6 +291,34 @@ public class ChoiceLabelWindowTest {
             .put("label", label == null ? JSONObject.NULL : identity(label)));
       }
       return result;
+    }
+
+    JSONObject readTraversal(View root) throws Exception {
+      var reached = new HashSet<String>();
+      int reportIds = ReflectionHelpers.getStaticField(AccessibilityNodeInfo.class,
+          "FLAG_SERVICE_REQUESTS_REPORT_VIEW_IDS");
+      int includeUnimportant = ReflectionHelpers.getStaticField(AccessibilityNodeInfo.class,
+          "FLAG_SERVICE_REQUESTS_INCLUDE_NOT_IMPORTANT_VIEWS");
+      var tree = nativeTree(root, reportIds, reached);
+      var inspection = nativeTree(root, reportIds | includeUnimportant, new HashSet<>());
+
+      var views = new JSONObject();
+      for (var entry : named.entrySet()) {
+        View view = entry.getValue();
+        assertTrue(view.isAttachedToWindow());
+        var actual = view.createAccessibilityNodeInfo();
+        var ancestors = new JSONArray();
+        for (var ancestor = view.getParent(); ancestor instanceof View parent;
+            ancestor = ancestor.getParent()) {
+          ancestors.put(new JSONObject().put("tag", parent.getId())
+              .put("importance", parent.getImportantForAccessibility()));
+        }
+        views.put(entry.getKey(), identity(actual).put("tag", view.getId())
+            .put("reachable", reached.contains(nodeId(actual)))
+            .put("importantForService", actual.isImportantForAccessibility())
+            .put("importance", view.getImportantForAccessibility()).put("ancestors", ancestors));
+      }
+      return new JSONObject().put("traversal", tree).put("inspection", inspection).put("views", views);
     }
   }
 }
