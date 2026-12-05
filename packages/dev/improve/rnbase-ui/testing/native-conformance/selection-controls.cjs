@@ -1829,6 +1829,30 @@ const dedicatedCases = {
 };
 
 const nativeContracts = {
+  ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
+    "otp-editor-window.native.test.tsx": Object.fromEntries(
+      [
+        [
+          "root-769",
+          "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+        ],
+        [
+          "root-769-readonly-editing",
+          "A filled read-only OTP slot accepts accessibility input focus and rejects editing",
+        ],
+        [
+          "root-769-enabled",
+          "An enabled OTP editor accepts the same accessibility focus and edit actions",
+        ],
+        [
+          "root-769-disabled",
+          "A disabled OTP editor rejects accessibility input focus and leaves focus outside",
+        ],
+      ]
+        .filter(([id]) => new RegExp(process.env.RNBASE_OTP_EDITOR_FILTER ?? ".").test(id))
+        .map(([, title]) => [title, 1]),
+    ),
+  }),
   "form-invalid-selection.native.test.tsx": {
     "<Form /> › selects the current single-line text on each failed submission and leaves multiline selection alone": 1,
     "<Form /> › selects the displayed number editor text when validation fails": 1,
@@ -2063,6 +2087,21 @@ function otpLabelEvidence(scene) {
 }
 
 const behaviorResiduals = [
+  {
+    file: "src/otp-field/root/OTPFieldRoot.test.tsx",
+    line: 769,
+    title:
+      "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+    remaining:
+      "In both Android API 35 key profiles the public read-only ref focuses the first stock editor and sets OTP and Field focused state. Tab moves to the outside button and clears both states. Accessibility focus alone stays independent of input focus, and the filled read-only editor rejects edit actions. The literal DOM data-focused attribute and installed input and assistive delivery remain outside the mounted exchange.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "otp-editor-window.native.test.tsx",
+      receipt: "android-focus-scope/otp-readonly-focus-observations.json",
+      scenes: ["root-769", "root-769-readonly-editing", "root-769-enabled", "root-769-disabled"],
+    },
+  },
   {
     file: "src/fieldset/root/FieldsetRoot.test.tsx",
     title: "<Fieldset.Root /> › sets the native disabled attribute",
@@ -2345,10 +2384,6 @@ const behaviorResiduals = [
       "Field › associates Field.Label with the first slot",
       "The first stock Android editor points to the exact Field.Label node. The ordinary renderer also checks the first-slot label focus command. The HTML for attribute and installed focus delivery remain separate.",
       "field-label",
-    ],
-    [
-      "prop: readOnly › tracks focus state when a readonly slot receives focus",
-      "Checks internal state from delivered focus and blur on a non-editable native host. RNTL filters those events, so device delivery remains unverified.",
     ],
     [
       "interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",

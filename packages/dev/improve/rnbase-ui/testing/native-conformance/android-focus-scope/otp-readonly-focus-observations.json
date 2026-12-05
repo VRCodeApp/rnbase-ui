@@ -1,0 +1,416 @@
+{
+  "base": "3d398b15625f27595fa977427f2c436be8bcb3b0",
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "androidApi": 35,
+  "reactNative": "0.88.1",
+  "original": {
+    "family": "otp-field",
+    "file": "src/otp-field/root/OTPFieldRoot.test.tsx",
+    "line": 769,
+    "nativeFile": "otp-input.native.test.tsx",
+    "nativeTitle": "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+    "parameterRows": 1,
+    "platformEvidence": {
+      "nativeFile": "otp-editor-window.native.test.tsx",
+      "platform": "android-jvm-api-35",
+      "receipt": "android-focus-scope/otp-readonly-focus-observations.json",
+      "scenes": ["root-769", "root-769-readonly-editing", "root-769-enabled", "root-769-disabled"],
+      "status": "passed"
+    },
+    "remaining": "In both Android API 35 key profiles the public read-only ref focuses the first stock editor and sets OTP and Field focused state. Tab moves to the outside button and clears both states. Accessibility focus alone stays independent of input focus, and the filled read-only editor rejects edit actions. The literal DOM data-focused attribute and installed input and assistive delivery remain outside the mounted exchange.",
+    "status": "dedicated-partial",
+    "title": "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+    "ordinaryResults": [
+      {
+        "fullName": "<OTPField.Root /> prop: readOnly tracks focus state when a readonly slot receives focus",
+        "status": "passed"
+      }
+    ]
+  },
+  "archives": {
+    "react": {
+      "sha256": "0416bc80f74a67bb5efaece92c4ab8b342511163b13cbb151e29e6b02783874f",
+      "verifiedMembers": 7600
+    },
+    "utils": {
+      "sha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "verifiedMembers": 478
+    }
+  },
+  "replays": {
+    "genericKeysOff": {
+      "root-769": {
+        "id": "root-769",
+        "title": "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+        "traceSha256": "0373c240e3d706cbd28cb4dd07f6000216358b28ed1afe72cf74b7d09a344aa4",
+        "firstTag": 8,
+        "nativeViewIdentity": 686308242,
+        "initialOutsideFocus": 6,
+        "finalOutsideFocus": 28,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "actions": [4, 8, 1, 64, 16908342]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "actions": [4, 8, 1, 64, 16908342]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 8],
+          ["blur", 0, 8]
+        ],
+        "changes": [],
+        "inputFocusAfterRef": 8,
+        "afterRefPublicState": {
+          "otpFocused": true,
+          "fieldFocused": true,
+          "readOnly": true,
+          "disabled": false
+        },
+        "accessibilityFocus": {
+          "accepted": true,
+          "focusedNode": 8,
+          "inputFocus": 28,
+          "cleared": true
+        }
+      },
+      "root-769-readonly-editing": {
+        "id": "root-769-readonly-editing",
+        "title": "A filled read-only OTP slot accepts accessibility input focus and rejects editing",
+        "traceSha256": "39d28b5e8d64bb81ccc5de7e962e32f014329ee7ae75d14a7a0136ae6fca9939",
+        "firstTag": 50,
+        "nativeViewIdentity": 672957804,
+        "initialOutsideFocus": 48,
+        "finalOutsideFocus": 70,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 50],
+          ["blur", 0, 50]
+        ],
+        "changes": [],
+        "actionsAccepted": {
+          "1": true,
+          "2097152": false,
+          "32768": false
+        },
+        "inputConnection": false
+      },
+      "root-769-enabled": {
+        "id": "root-769-enabled",
+        "title": "An enabled OTP editor accepts the same accessibility focus and edit actions",
+        "traceSha256": "44c2eb5ccd9ea79392f3e601c74bada023b8b5757a3e136a58c496f532f71890",
+        "firstTag": 92,
+        "nativeViewIdentity": 354402734,
+        "initialOutsideFocus": 90,
+        "finalOutsideFocus": 112,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16, 32, 16908342, 2097152, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "9",
+          "actions": [4, 8, 1, 64, 16, 32, 16908342, 2097152, 256, 512, 131072]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 92],
+          ["change"],
+          ["blur", 0, 92],
+          ["focus", 1, 94],
+          ["blur", 1, 94]
+        ],
+        "changes": [["9", "input-change"]],
+        "actionsAccepted": {
+          "1": true,
+          "2097152": true
+        }
+      },
+      "root-769-disabled": {
+        "id": "root-769-disabled",
+        "title": "A disabled OTP editor rejects accessibility input focus and leaves focus outside",
+        "traceSha256": "eb1a1428d65231579ec709f3fa27dd802b27022d6b568400182cc4d465dce0b6",
+        "firstTag": 134,
+        "nativeViewIdentity": 826823484,
+        "initialOutsideFocus": 132,
+        "finalOutsideFocus": 154,
+        "nativeNodeBefore": {
+          "enabled": false,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": false,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "publicCallbacks": [],
+        "changes": [],
+        "actionsAccepted": {
+          "1": false,
+          "2097152": false
+        }
+      }
+    },
+    "genericKeysOn": {
+      "root-769": {
+        "id": "root-769",
+        "title": "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+        "traceSha256": "62dae20ba3f44ed9d9f52831101f861d8ed4d503955e3e62365d3681e7be2cc9",
+        "firstTag": 8,
+        "nativeViewIdentity": 88233881,
+        "initialOutsideFocus": 6,
+        "finalOutsideFocus": 28,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "actions": [4, 8, 1, 64, 16908342]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "actions": [4, 8, 1, 64, 16908342]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 8],
+          ["blur", 0, 8]
+        ],
+        "changes": [],
+        "inputFocusAfterRef": 8,
+        "afterRefPublicState": {
+          "otpFocused": true,
+          "fieldFocused": true,
+          "readOnly": true,
+          "disabled": false
+        },
+        "accessibilityFocus": {
+          "accepted": true,
+          "focusedNode": 8,
+          "inputFocus": 28,
+          "cleared": true
+        }
+      },
+      "root-769-readonly-editing": {
+        "id": "root-769-readonly-editing",
+        "title": "A filled read-only OTP slot accepts accessibility input focus and rejects editing",
+        "traceSha256": "4b7bcd09b3793ecc29551557695564080fea97801b298b60c4dab230e29a7182",
+        "firstTag": 50,
+        "nativeViewIdentity": 1942779607,
+        "initialOutsideFocus": 48,
+        "finalOutsideFocus": 70,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": false,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 50],
+          ["blur", 0, 50]
+        ],
+        "changes": [],
+        "actionsAccepted": {
+          "1": true,
+          "2097152": false,
+          "32768": false
+        },
+        "inputConnection": false
+      },
+      "root-769-enabled": {
+        "id": "root-769-enabled",
+        "title": "An enabled OTP editor accepts the same accessibility focus and edit actions",
+        "traceSha256": "4325af21e5128173efa053ef87e1f9d44fe5c2623711280d4cce79206335895e",
+        "firstTag": 92,
+        "nativeViewIdentity": 1859481794,
+        "initialOutsideFocus": 90,
+        "finalOutsideFocus": 112,
+        "nativeNodeBefore": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16, 32, 16908342, 2097152, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": true,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "9",
+          "actions": [4, 8, 1, 64, 16, 32, 16908342, 2097152, 256, 512, 131072]
+        },
+        "publicCallbacks": [
+          ["focus", 0, 92],
+          ["change"],
+          ["blur", 0, 92],
+          ["focus", 1, 94],
+          ["blur", 1, 94]
+        ],
+        "changes": [["9", "input-change"]],
+        "actionsAccepted": {
+          "1": true,
+          "2097152": true
+        }
+      },
+      "root-769-disabled": {
+        "id": "root-769-disabled",
+        "title": "A disabled OTP editor rejects accessibility input focus and leaves focus outside",
+        "traceSha256": "736117eee2ba6dfeaf9006fd585236000adfb6b520b7ae0bfdab36ce27ce3c27",
+        "firstTag": 134,
+        "nativeViewIdentity": 309986549,
+        "initialOutsideFocus": 132,
+        "finalOutsideFocus": 154,
+        "nativeNodeBefore": {
+          "enabled": false,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "nativeNodeAfter": {
+          "enabled": false,
+          "focusable": true,
+          "focused": false,
+          "accessibilityFocused": false,
+          "editable": true,
+          "name": "Digit 1",
+          "text": "1",
+          "actions": [4, 8, 1, 64, 16908342, 256, 512, 131072]
+        },
+        "publicCallbacks": [],
+        "changes": [],
+        "actionsAccepted": {
+          "1": false,
+          "2097152": false
+        }
+      }
+    }
+  },
+  "memberFault": {
+    "member": "node_modules/@rnbase-ui/react/dist/native/otp-field/input/OTPFieldInput.native.js",
+    "beforeSha256": "169931bb87f82892b45b802c8aaef4f8c0f9ea1520edec059bea333d0a2e4543",
+    "afterSha256": "f0a8c39921b661344ed44279ea3ad54856f71855c66e843b8df653338a79fd32",
+    "original": "textInput: hardwareInput",
+    "changed": "textInput: readOnly && !disabled ? undefined : hardwareInput",
+    "replays": {
+      "genericKeysOff": {
+        "passed": 2,
+        "failed": 2,
+        "failedTitles": [
+          "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+          "A filled read-only OTP slot accepts accessibility input focus and rejects editing"
+        ],
+        "firstSlotFocusStayedOutside": true
+      },
+      "genericKeysOn": {
+        "passed": 2,
+        "failed": 2,
+        "failedTitles": [
+          "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
+          "A filled read-only OTP slot accepts accessibility input focus and rejects editing"
+        ],
+        "firstSlotFocusStayedOutside": true
+      }
+    }
+  },
+  "scopedInventory": {
+    "passed": 91,
+    "failed": 0,
+    "pending": 0,
+    "mappedRuns": 79,
+    "nativeContractRuns": 12,
+    "testInfrastructureRuns": 0,
+    "mappingMismatches": 0,
+    "duplicateMappings": 0,
+    "unmatchedTests": []
+  },
+  "neighbors": {
+    "ordinary": 87,
+    "fullOtpEachProfile": 62,
+    "mountedNameCases": 3,
+    "comboboxReadOnly": {
+      "stock": 6,
+      "generic-fallback": 6
+    }
+  },
+  "fullFixtureTypes": "passed",
+  "packedStrictTypes": ["nodenext", "bundler"],
+  "runtimeFilesChanged": [],
+  "remaining": "The literal DOM data-focused attribute, installed input and assistive speech remain outside the stock window exchange.",
+  "rootUnitTests": 2
+}

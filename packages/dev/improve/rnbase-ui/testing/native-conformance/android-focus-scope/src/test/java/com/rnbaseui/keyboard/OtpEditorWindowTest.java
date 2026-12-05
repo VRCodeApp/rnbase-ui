@@ -20,6 +20,7 @@ import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.BaseInputConnection;
@@ -91,6 +92,10 @@ public class OtpEditorWindowTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       var projection = new ToolbarFocusTest.Projection(context, root, true, true);
       ClipboardManager clipboard = activity.getSystemService(ClipboardManager.class);
+      AccessibilityManager accessibility = activity.getSystemService(AccessibilityManager.class);
+      boolean accessibilityEnabled = accessibility.isEnabled();
+      boolean touchExploration = accessibility.isTouchExplorationEnabled();
+      boolean accessibilityChanged = false;
       PopupFinalFocusTest.collectEvents(true);
       KeyEvent pressed = null;
       InputConnection imeConnection = null;
@@ -100,7 +105,13 @@ public class OtpEditorWindowTest {
         String packet = id + "-" + step;
         var request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), step == 0 ? 150 : 45);
         String action = request.getString("action");
-        if (action.equals("done")) return;
+        if (action.equals("done")) {
+          if (accessibilityChanged) {
+            shadowOf(accessibility).setTouchExplorationEnabled(touchExploration);
+            shadowOf(accessibility).setEnabled(accessibilityEnabled);
+          }
+          return;
+        }
 
         JSONArray tags = request.getJSONArray("editors");
         projection.mount(request.getJSONObject("tree"));
@@ -133,6 +144,29 @@ public class OtpEditorWindowTest {
             assertNotNull(packet, editor);
             int caret = request.getInt("caret");
             editor.setSelection(caret);
+          }
+          case "probe-accessibility" -> {
+            var editor = (ReactEditText) root.findViewById(request.getInt("target"));
+            assertNotNull(packet, editor);
+            int operation = request.getInt("operation");
+            if (operation == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
+              shadowOf(accessibility).setEnabled(true);
+              shadowOf(accessibility).setTouchExplorationEnabled(true);
+              accessibilityChanged = true;
+            }
+            var arguments = new Bundle();
+            if (operation == AccessibilityNodeInfo.ACTION_SET_TEXT) {
+              arguments.putCharSequence(
+                  AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, request.getString("text"));
+            }
+            result.put("accepted", editor.performAccessibilityAction(operation, arguments));
+          }
+          case "probe-input-connection" -> {
+            assertTrue(packet + " has a focused stock editor", decor.findFocus() instanceof ReactEditText);
+            var editor = (ReactEditText) decor.findFocus();
+            var connection = editor.onCreateInputConnection(new EditorInfo());
+            result.put("connection", connection != null).put("accepted",
+                connection != null && connection.commitText(request.getString("text"), 1));
           }
           case "clipboard" -> {
             clipboard.setPrimaryClip(ClipData.newPlainText("OTP window fixture", request.getString("text")));
@@ -234,14 +268,25 @@ public class OtpEditorWindowTest {
           var editor = (ReactEditText) root.findViewById(tag);
           if (editor == null) continue;
           assertSame(ReactEditText.class, editor.getClass());
-          editors.put(String.valueOf(tag), new JSONObject().put("text", editor.getText().toString())
+          var state = new JSONObject().put("text", editor.getText().toString())
               .put("identity", System.identityHashCode(editor))
               .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()))
               .put("composingSpan", new JSONArray()
                   .put(BaseInputConnection.getComposingSpanStart(editor.getText()))
                   .put(BaseInputConnection.getComposingSpanEnd(editor.getText())))
               .put("enabled", editor.isEnabled()).put("hasKeyListener", editor.getKeyListener() != null)
-              .put("receivesContent", editor.getReceiveContentMimeTypes() != null));
+              .put("receivesContent", editor.getReceiveContentMimeTypes() != null);
+          if (request.optBoolean("observeAccessibility")) {
+            var node = editor.createAccessibilityNodeInfo();
+            var actions = new JSONArray();
+            for (var operation : node.getActionList()) actions.put(operation.getId());
+            state.put("accessibility", new JSONObject()
+                .put("enabled", node.isEnabled()).put("focusable", node.isFocusable())
+                .put("focused", node.isFocused()).put("accessibilityFocused", node.isAccessibilityFocused())
+                .put("editable", node.isEditable()).put("name", node.getContentDescription())
+                .put("text", node.getText()).put("actions", actions));
+          }
+          editors.put(String.valueOf(tag), state);
         }
         var forward = new JSONArray();
         for (View item : root.getFocusables(View.FOCUS_FORWARD)) forward.put(item.getId());

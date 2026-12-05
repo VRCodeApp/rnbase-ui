@@ -39,6 +39,13 @@ const editorProps = [
 const allSlots = [0, 1, 2, 3, 4, 5];
 const slot = (index: number) => `slot-${index}`;
 const shiftLeft = 0x41; // Android META_SHIFT_ON | META_SHIFT_LEFT_ON.
+const accessibilityAction = {
+  focus: 1,
+  accessibilityFocus: 64,
+  clearAccessibilityFocus: 128,
+  paste: 32768,
+  setText: 2097152,
+} as const;
 const keyCodes = {
   ArrowRight: 22,
   ArrowUp: 19,
@@ -63,6 +70,16 @@ type EditorState = {
   hasKeyListener: boolean;
   receivesContent: boolean;
   composingSpan: [number, number];
+  accessibility?: {
+    enabled: boolean;
+    focusable: boolean;
+    focused: boolean;
+    accessibilityFocused: boolean;
+    editable: boolean;
+    name?: string;
+    text?: string;
+    actions: number[];
+  };
 };
 type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
 type Android = {
@@ -73,6 +90,8 @@ type Android = {
   events: NativeEvent[];
   key?: { action: number; code: number; source: number; target: number };
   contentSource?: number;
+  accepted?: boolean;
+  connection?: boolean;
 };
 type Settings = {
   ids?: number[];
@@ -86,6 +105,7 @@ type Settings = {
   validationType?: "numeric" | "alphanumeric";
   normalizeValue?: (value: string) => string;
   coldPaste?: boolean;
+  observeAccessibility?: boolean;
 };
 
 function mount(settings: Settings) {
@@ -99,6 +119,7 @@ function mount(settings: Settings) {
   const callbackOrder: string[] = [];
   const vetoes: string[] = [];
   const presses: { slot: number; canceled: boolean }[] = [];
+  const lifecycle: [phase: string, slot?: number, target?: number][] = [];
   let clicks = 0;
 
   function Fixture() {
@@ -120,19 +141,28 @@ function mount(settings: Settings) {
             readOnly={settings.readOnly}
             disabled={settings.disabled}
             {...(settings.controlled ? { value } : { defaultValue: settings.initial })}
-            style={({ focused }) => ({ borderTopWidth: focused ? 2 : 0 })}
+            style={({ focused, readOnly, disabled }) => ({
+              borderTopWidth: focused ? 2 : 0,
+              ...(settings.observeAccessibility && {
+                borderBottomWidth: readOnly ? 3 : 0,
+                opacity: disabled ? 0.5 : 1,
+              }),
+            })}
             onValueChange={(next, details) => {
+              if (settings.observeAccessibility) lifecycle.push(["change"]);
               callbackOrder.push("change");
               changes.push([next, details.reason]);
               if (settings.veto === "value") details.cancel();
               else if (settings.controlled) updateValue(next);
             }}
             onValueComplete={(next, details) => {
+              if (settings.observeAccessibility) lifecycle.push(["complete"]);
               callbackOrder.push("complete");
               completes.push([next, details.reason]);
               if (settings.autoClear) setTimeout(() => updateValue(""), 300);
             }}
             onValueInvalid={(next, details) => {
+              if (settings.observeAccessibility) lifecycle.push(["invalid"]);
               callbackOrder.push("invalid");
               invalids.push([next, details.reason]);
             }}
@@ -150,13 +180,22 @@ function mount(settings: Settings) {
                   ref={ref}
                   testID={slot(id)}
                   showSoftInputOnFocus={false}
+                  accessibilityLabel={
+                    settings.observeAccessibility && settings.initial
+                      ? `Digit ${id + 1}`
+                      : undefined
+                  }
                   onFocus={(event) => {
+                    if (settings.observeAccessibility)
+                      lifecycle.push(["focus", id, event.nativeEvent.target]);
                     if (settings.veto === "focus") {
                       vetoes.push("focus");
                       event.preventDefault();
                     }
                   }}
                   onBlur={(event) => {
+                    if (settings.observeAccessibility)
+                      lifecycle.push(["blur", id, event.nativeEvent.target]);
                     if (settings.veto === "blur") {
                       vetoes.push("blur");
                       event.preventDefault();
@@ -211,6 +250,7 @@ function mount(settings: Settings) {
     callbackOrder,
     vetoes,
     presses,
+    lifecycle,
     clicks: () => clicks,
     async setValue(value: string, ids?: number[]) {
       const warn = console.warn;
@@ -269,15 +309,15 @@ async function start(id: string, settings: Settings) {
       text?: string;
       caret?: number;
       observeContent?: boolean;
+      operation?: number;
     } = {},
   ): Promise<Android> {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
-    const tree = projectPopupWindow(
-      find("surface"),
-      nodes,
-      settings.coldPaste ? editorProps.filter((prop) => prop !== "otpPaste") : editorProps,
-    );
+    const tree = projectPopupWindow(find("surface"), nodes, [
+      ...(settings.coldPaste ? editorProps.filter((prop) => prop !== "otpPaste") : editorProps),
+      ...(settings.observeAccessibility ? ["accessibilityLabel"] : []),
+    ]);
     for (const { name, tag } of nodes.values()) {
       if (name === "AndroidTextInput") observedEditors.add(tag);
     }
@@ -287,7 +327,14 @@ async function start(id: string, settings: Settings) {
       )
       .map(([node, name, args]) => ({ tag: node.tag, name, args }));
     fabric.dispatchCommand.mockClear();
-    write(prefix + "-send", { action, ...extras, commands, tree, editors: [...observedEditors] });
+    write(prefix + "-send", {
+      action,
+      ...extras,
+      commands,
+      tree,
+      editors: [...observedEditors],
+      observeAccessibility: settings.observeAccessibility,
+    });
     const file = join(exchange!, prefix + "-receive.json");
     const deadline = Date.now() + (step === 1 ? 300_000 : 45_000);
     while (!existsSync(file) && Date.now() < deadline) await wait(10);
@@ -311,6 +358,10 @@ async function start(id: string, settings: Settings) {
       vetoes: vetoes.slice(),
       presses: mountData.presses.slice(),
       ...focusedState(),
+      ...(settings.observeAccessibility && {
+        publicState: publicState(),
+        lifecycle: mountData.lifecycle.slice(),
+      }),
     });
     return reply;
   }
@@ -319,6 +370,11 @@ async function start(id: string, settings: Settings) {
   const focusedState = () => ({
     otpFocused: find("otp").props?.borderTopWidth === 2,
     fieldFocused: find("field").props?.borderTopWidth === 2,
+  });
+  const publicState = () => ({
+    ...focusedState(),
+    readOnly: find("otp").props?.borderBottomWidth === 3,
+    disabled: find("otp").props?.opacity === 0.5,
   });
   const settle = async () => {
     await packet("settle");
@@ -329,7 +385,15 @@ async function start(id: string, settings: Settings) {
     tag,
     packet,
     focusedState,
+    publicState,
     settle,
+    accessibility(operation: keyof typeof accessibilityAction, id = 0, text?: string) {
+      return packet("probe-accessibility", {
+        target: tag(id),
+        operation: accessibilityAction[operation],
+        text,
+      });
+    },
     async mouse(phase: "down" | "up", id: number) {
       const reply = await packet(`mouse-${phase}`, { target: tag(id) });
       expect(reply.events).toContainEqual(
@@ -385,6 +449,200 @@ const composingTitle = `${input} › ignores keyboard commands while a compositi
 type WindowCase = [string, string, Settings, Parameters<typeof run>[3]];
 type OtpWindow = Awaited<ReturnType<typeof start>>;
 const androidCompositionSlots: Settings = { ids: [0, 1, 2], validationType: "alphanumeric" };
+
+const readOnlyFocusCases: WindowCase[] = [
+  [
+    "root-769",
+    `${root} › prop: readOnly › tracks focus state when a readonly slot receives focus`,
+    { readOnly: true, observeAccessibility: true },
+    async (f) => {
+      const outside = await f.focus("before");
+      const first = f.tag(0);
+      const callbacksBefore = f.lifecycle.length;
+      f.expectFocus(outside, "before");
+      expect(f.publicState()).toEqual({
+        otpFocused: false,
+        fieldFocused: false,
+        readOnly: true,
+        disabled: false,
+      });
+
+      const entered = await f.focus(0, true);
+      f.expectFocus(entered, 0, [0, 0]);
+      f.expectValues(entered, "");
+      expect(entered.editors[first]).toMatchObject({
+        identity: outside.editors[first]!.identity,
+        enabled: true,
+        hasKeyListener: false,
+        accessibility: { enabled: true, focusable: true, focused: true, editable: false },
+      });
+      expect(f.publicState()).toMatchObject({
+        otpFocused: true,
+        fieldFocused: true,
+        readOnly: true,
+      });
+      expect(f.lifecycle.slice(callbacksBefore)).toEqual([["focus", 0, first]]);
+
+      const exited = (await f.key("Tab", 0)).settled;
+      f.expectFocus(exited, "next");
+      f.expectValues(exited, "");
+      expect(exited.editors[first]!.accessibility?.focused).toBe(false);
+      expect(f.publicState()).toEqual({
+        otpFocused: false,
+        fieldFocused: false,
+        readOnly: true,
+        disabled: false,
+      });
+      expect(f.lifecycle.slice(callbacksBefore)).toEqual([
+        ["focus", 0, first],
+        ["blur", 0, first],
+      ]);
+
+      const announced = await f.accessibility("accessibilityFocus");
+      expect(announced.accepted).toBe(true);
+      expect(announced.editors[first]!.accessibility?.accessibilityFocused).toBe(true);
+      f.expectFocus(announced, "next");
+      expect(f.publicState()).toMatchObject({ otpFocused: false, fieldFocused: false });
+      expect(f.lifecycle.slice(callbacksBefore)).toEqual([
+        ["focus", 0, first],
+        ["blur", 0, first],
+      ]);
+      const cleared = await f.accessibility("clearAccessibilityFocus");
+      expect(cleared.accepted).toBe(true);
+      expect(cleared.editors[first]!.accessibility?.accessibilityFocused).toBe(false);
+    },
+  ],
+  [
+    "root-769-readonly-editing",
+    "A filled read-only OTP slot accepts accessibility input focus and rejects editing",
+    { initial: "123456", readOnly: true, observeAccessibility: true },
+    async (f) => {
+      const start = await f.focus("before");
+      const first = f.tag(0);
+      const callbacksBefore = f.lifecycle.length;
+      expect(start.editors[first]!.accessibility).toMatchObject({
+        name: "Digit 1",
+        text: "1",
+        enabled: true,
+        focused: false,
+        editable: false,
+      });
+      expect(start.editors[first]!.accessibility?.actions).toContain(accessibilityAction.focus);
+      expect(start.editors[first]!.accessibility?.actions).not.toContain(
+        accessibilityAction.setText,
+      );
+      expect(start.editors[first]!.accessibility?.actions).not.toContain(accessibilityAction.paste);
+      expect((await f.accessibility("focus")).accepted).toBe(true);
+      f.expectFocus(await f.settle(), 0, [0, 1]);
+      expect(f.publicState()).toMatchObject({
+        otpFocused: true,
+        fieldFocused: true,
+        readOnly: true,
+      });
+      const setText = await f.accessibility("setText", 0, "9");
+      const paste = await f.accessibility("paste");
+      const ime = await f.packet("probe-input-connection", { text: "9" });
+      expect(setText.accepted).toBe(false);
+      expect(paste.accepted).toBe(false);
+      expect(ime).toMatchObject({ connection: false, accepted: false });
+      for (const probe of [setText, paste, ime, (await f.key("9", 0)).down]) {
+        f.expectFocus(probe, 0);
+        f.expectValues(probe, "123456");
+        expect(probe.events.some(({ type }) => type === "topChange")).toBe(false);
+      }
+      const exited = (await f.key("Tab", 0)).settled;
+      f.expectFocus(exited, "next");
+      f.expectValues(exited, "123456");
+      expect(exited.editors[first]).toMatchObject({
+        identity: start.editors[first]!.identity,
+        accessibility: { name: "Digit 1", focused: false, editable: false },
+      });
+      expect(f.publicState()).toMatchObject({ otpFocused: false, fieldFocused: false });
+      expect(f.lifecycle.slice(callbacksBefore)).toEqual([
+        ["focus", 0, first],
+        ["blur", 0, first],
+      ]);
+    },
+  ],
+  [
+    "root-769-enabled",
+    "An enabled OTP editor accepts the same accessibility focus and edit actions",
+    { initial: "1", observeAccessibility: true },
+    async (f) => {
+      const start = await f.focus("before");
+      const first = f.tag(0);
+      expect(start.editors[first]!.accessibility).toMatchObject({
+        name: "Digit 1",
+        text: "1",
+        enabled: true,
+        focusable: true,
+        editable: true,
+      });
+      expect(start.editors[first]!.accessibility?.actions).toContain(accessibilityAction.setText);
+      expect((await f.accessibility("focus")).accepted).toBe(true);
+      f.expectFocus(await f.settle(), 0, [0, 1]);
+      expect(f.publicState()).toEqual({
+        otpFocused: true,
+        fieldFocused: true,
+        readOnly: false,
+        disabled: false,
+      });
+      const edit = await f.accessibility("setText", 0, "9");
+      expect(edit.accepted).toBe(true);
+      expect(edit.events).toContainEqual(
+        expect.objectContaining({
+          type: "topChange",
+          tag: first,
+          payload: expect.objectContaining({ text: "9" }),
+        }),
+      );
+      const settled = await f.settle();
+      f.expectValues(settled, "9");
+      f.expectFocus(settled, 1, [0, 0]);
+      expect(f.changes).toEqual([["9", "input-change"]]);
+      expect(f.lifecycle).toEqual([
+        ["focus", 0, first],
+        ["change"],
+        ["blur", 0, first],
+        ["focus", 1, f.tag(1)],
+      ]);
+      f.expectFocus((await f.key("Tab", 1)).settled, "next");
+      expect(f.lifecycle.at(-1)).toEqual(["blur", 1, f.tag(1)]);
+      expect(f.publicState()).toMatchObject({ otpFocused: false, fieldFocused: false });
+    },
+  ],
+  [
+    "root-769-disabled",
+    "A disabled OTP editor rejects accessibility input focus and leaves focus outside",
+    { initial: "123456", disabled: true, observeAccessibility: true },
+    async (f) => {
+      const start = await f.focus("before");
+      const first = f.tag(0);
+      expect(start.editors[first]).toMatchObject({
+        enabled: false,
+        accessibility: { name: "Digit 1", enabled: false, focused: false },
+      });
+      f.expectFocus(await f.focus(0, true), "before");
+      const refused = await f.accessibility("focus");
+      expect(refused.accepted).toBe(false);
+      f.expectFocus(refused, "before");
+      const edited = await f.accessibility("setText", 0, "9");
+      expect(edited.accepted).toBe(false);
+      f.expectValues(edited, "123456");
+      expect(edited.events.some(({ type }) => type === "topChange")).toBe(false);
+      const exited = (await f.key("Tab", "before")).settled;
+      f.expectFocus(exited, "next");
+      f.expectValues(exited, "123456");
+      expect(f.publicState()).toEqual({
+        otpFocused: false,
+        fieldFocused: false,
+        readOnly: false,
+        disabled: true,
+      });
+      expect(f.lifecycle).toEqual([]);
+    },
+  ],
+];
 
 async function assertFirstMarkedChange(f: OtpWindow) {
   const before = await f.focus(0);
@@ -1350,7 +1608,9 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
   ],
 ];
 
-const selected = [...cases, ...pasteCases, ...androidMarkedCases].filter(([id]) => filter.test(id));
+const selected = [...cases, ...pasteCases, ...androidMarkedCases, ...readOnlyFocusCases].filter(
+  ([id]) => filter.test(id),
+);
 beforeAll(() => {
   if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
 });
