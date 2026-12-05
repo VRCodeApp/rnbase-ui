@@ -2782,6 +2782,10 @@ const nativeContracts = {
   ...(process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_EXCHANGE && {
     "autocomplete-highlight-window.native.test.tsx": Object.fromEntries(
       [
+        ["596", "opens the read-only list from the clicked editor and rejects a stock item press"],
+        ["596-editable", "commits a stock item press from the editable list"],
+        ["792", "preserves mounted hover and leave event identity in pointer highlights"],
+        ["1124", "keeps the latest hovered inline item through a stock outside focus transfer"],
         ["626", "keeps a keyboard highlight out of the read-only editor"],
         ["626-editable", "fills the editable editor using the same two ArrowDown presses"],
         ["910", "highlights only after the focused editor receives an arrow"],
@@ -3830,20 +3834,8 @@ behaviorResiduals.push(
       "The packed public Autocomplete and a mounted Android API 35 Activity confirm mouse focus, stock editor entry, Enter selecting alpha, clearing and retyping, and Tab closing the reopened list while focusing the next stock host with both Android key settings. Installed Fabric transport, a physical keyboard and IME, and iOS remain unverified.",
     ],
     [
-      "opens the list with the arrow keys but does not commit on item press when readOnly",
-      "The renderer delivers a keyboard event to the non-editable input. The native list has no aria-readonly equivalent, and hardware delivery to a read-only editor remains unverified.",
-    ],
-    [
       "should pass autoComplete to the visible input",
       "The native tree has one named TextInput with the requested native email autoComplete setting. The browser checks its generic on setting and a separate hidden input.",
-    ],
-    [
-      "prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights",
-      "The native pointer move and leave handlers pass their original nativeEvent objects. Physical mouse delivery remains unverified.",
-    ],
-    [
-      'prop: autoHighlight › keeps the latest pointer highlight on outside blur when behavior is "always"',
-      "The renderer dispatches pointer movement and transfers focus between mounted native refs. Platform pointer and focus delivery remain unverified.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
@@ -3853,6 +3845,29 @@ behaviorResiduals.push(
 );
 behaviorResiduals.push(
   ...[
+    {
+      line: 596,
+      title: "opens the list with the arrow keys but does not commit on item press when readOnly",
+      remaining:
+        "A stock API 35 mouse press focuses the noneditable editor, one Down opens the list, and a measured beta activation leaves the editor empty without a value request in both profiles. Literal listbox aria-readonly, installed Fabric delivery, physical input and iOS remain separate.",
+      scene: "596",
+    },
+    {
+      line: 792,
+      title:
+        "prop: onItemHighlighted › passes native mouse and pointer events for pointer highlights",
+      remaining:
+        "Stock API 35 mouse hover and leave emit on the same Apple View. The public highlight callback retains the exact ReactFabric nativeEvent from each corresponding pointer handler. The pointer-disabled profile emits neither callback. The original DOM MouseEvent and PointerEvent instances, installed event delivery and iOS remain separate.",
+      scene: "792",
+    },
+    {
+      line: 1124,
+      title:
+        'prop: autoHighlight › keeps the latest pointer highlight on outside blur when behavior is "always"',
+      remaining:
+        "Stock API 35 hover activates banana. A measured outside press and accepted stock sibling focus deliver actual editor blur, retaining banana in the inline list and editor state description. The browser relatedTarget and DOM active-descendant relationship, installed event transport and physical input remain separate.",
+      scene: "1124",
+    },
     {
       line: 910,
       title:

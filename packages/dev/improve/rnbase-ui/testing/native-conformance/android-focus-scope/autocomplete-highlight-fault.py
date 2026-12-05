@@ -12,6 +12,22 @@ from pathlib import Path
 AUTOCOMPLETE = "package/dist/native/autocomplete/root/AutocompleteRoot.native.js"
 COMBOBOX = "package/dist/native/combobox/root/AriaCombobox.native.js"
 FAULTS = {
+    "item-lock": (
+        "package/dist/native/combobox/item/ComboboxItem.native.js",
+        "if (disabled || readOnly || navigable) {",
+        "if (disabled || navigable) {",
+    ),
+    "pointer-identity": (
+        COMBOBOX,
+        "onItemHighlighted(value, createGenericEventDetails(type, event, { index }));",
+        "onItemHighlighted(value, createGenericEventDetails(type, type === REASONS.pointer && event "
+        "? { ...event } : event, { index }));",
+    ),
+    "blur-reset": (
+        "package/dist/native/combobox/input/ComboboxInput.native.js",
+        "if (inline && activeIndex !== null && autoHighlightMode !== 'always') {",
+        "if (inline && activeIndex !== null) {",
+    ),
     "focus": (
         "package/dist/native/rn-host.native.js",
         'Platform.OS === "android" && isTextInput && inputEditable === false && !__nativeReadOnlyFocusable',

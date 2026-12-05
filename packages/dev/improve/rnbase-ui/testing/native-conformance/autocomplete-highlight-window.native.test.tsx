@@ -19,7 +19,18 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 
 const exchange = process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_EXCHANGE!;
 const generic = process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_GENERIC_KEYS !== "false";
+const pointerEvents = process.env.RNBASE_AUTOCOMPLETE_HIGHLIGHT_POINTER_EVENTS !== "false";
 const scenarios = [
+  {
+    id: "596",
+    title: "opens the read-only list from the clicked editor and rejects a stock item press",
+  },
+  { id: "596-editable", title: "commits a stock item press from the editable list" },
+  { id: "792", title: "preserves mounted hover and leave event identity in pointer highlights" },
+  {
+    id: "1124",
+    title: "keeps the latest hovered inline item through a stock outside focus transfer",
+  },
   { id: "626", title: "keeps a keyboard highlight out of the read-only editor" },
   { id: "626-editable", title: "fills the editable editor using the same two ArrowDown presses" },
   { id: "910", title: "highlights only after the focused editor receives an arrow" },
@@ -41,6 +52,7 @@ type Frame = {
   focusIdentity?: number;
   genericKeys: boolean;
   hit: number;
+  bounds?: Record<number, [number, number, number, number]>;
   text: string;
   listVisible: boolean;
   selection: [number, number];
@@ -56,7 +68,13 @@ type Frame = {
   events: {
     tag: number;
     type: string;
-    payload: { key?: string; text?: string; target?: number; focusedTag?: number };
+    payload: {
+      key?: string;
+      text?: string;
+      target?: number;
+      focusedTag?: number;
+      pointerType?: string;
+    };
     projectedInitialText?: boolean;
   }[];
 };
@@ -76,7 +94,7 @@ async function read(name: string, timeout: number): Promise<Frame> {
 }
 
 jest.setTimeout(300_000);
-beforeAll(() => write("scenarios", { ids: selected.map(({ id }) => id) }));
+beforeAll(() => write("scenarios", { ids: selected.map(({ id }) => id), pointerEvents }));
 beforeEach(() =>
   jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] }),
 );
@@ -87,12 +105,25 @@ afterEach(async () => {
 });
 
 it.each(selected)("$id $title", async ({ id }) => {
+  const itemPress = id === "596" || id === "596-editable";
+  const provenance = id === "792";
+  const retained = id === "1124";
   const early = id === "910" || id === "910-mouse";
   const asyncItems = id.startsWith("1244") || id === "1218-focused";
-  const readOnly = id === "626";
-  const itemIDs = asyncItems ? ["32"] : early ? ["apple", "banana"] : ["alpha", "beta"];
+  const readOnly = id === "626" || id === "596";
+  const itemIDs = asyncItems
+    ? ["32"]
+    : provenance
+      ? ["apple"]
+      : retained
+        ? ["apple", "banana", "cherry"]
+        : early
+          ? ["apple", "banana"]
+          : ["alpha", "beta"];
   const input = React.createRef<React.ComponentRef<typeof Autocomplete.Input>>();
   const calls: { name: string; value?: unknown; reason?: string; target?: number }[] = [];
+  const pointerCallbacks: { value: string | undefined; reason: string; event: object }[] = [];
+  const deliveredPointers: { phase: "move" | "leave"; event: object }[] = [];
   const trace: unknown[] = [];
   let index = 0;
   let editorProps: TextInputProps | undefined;
@@ -103,13 +134,22 @@ it.each(selected)("$id $title", async ({ id }) => {
       value={item}
       testID={item}
       style={({ highlighted }) => ({ borderBottomWidth: highlighted ? 2 : 0 })}
+      {...(provenance && {
+        onPointerMove: ({ nativeEvent }) =>
+          deliveredPointers.push({ phase: "move", event: nativeEvent }),
+        onPointerLeave: ({ nativeEvent }) =>
+          deliveredPointers.push({ phase: "leave", event: nativeEvent }),
+      })}
+      {...(itemPress && {
+        onClick: () => calls.push({ name: "item-click", value: item }),
+      })}
     >
-      <Text>{item}</Text>
+      <Text>{provenance ? "Apple" : item}</Text>
     </Autocomplete.Item>
   );
   const list = (
     <Autocomplete.List testID="list">
-      {asyncItems || early ? renderItem : itemIDs.map(renderItem)}
+      {asyncItems || early || retained ? renderItem : itemIDs.map(renderItem)}
     </Autocomplete.List>
   );
 
@@ -120,18 +160,21 @@ it.each(selected)("$id $title", async ({ id }) => {
           <PortalHost>
             <Autocomplete.Root
               defaultValue=""
-              mode={early || asyncItems ? "list" : "both"}
+              mode={early || asyncItems || itemPress || provenance || retained ? "list" : "both"}
               readOnly={readOnly}
-              inline={asyncItems}
+              inline={asyncItems || retained}
+              open={provenance || retained ? true : undefined}
               defaultOpen={asyncItems}
-              autoHighlight={id === "1244-always" ? "always" : early || asyncItems}
+              autoHighlight={id === "1244-always" || retained ? "always" : early || asyncItems}
+              keepHighlight={retained}
               openOnInputClick={early}
-              items={asyncItems ? items : early ? itemIDs : undefined}
+              items={asyncItems ? items : early || retained ? itemIDs : undefined}
               onOpenChange={(value, { reason }) => calls.push({ name: "open", value, reason })}
               onValueChange={(value, { reason }) => calls.push({ name: "value", value, reason })}
-              onItemHighlighted={(value, { reason }) =>
-                calls.push({ name: "highlight", value: value ?? null, reason })
-              }
+              onItemHighlighted={(value, { reason, event }) => {
+                calls.push({ name: "highlight", value: value ?? null, reason });
+                if (provenance) pointerCallbacks.push({ value, reason, event });
+              }}
             >
               <Autocomplete.Input
                 ref={input}
@@ -153,7 +196,7 @@ it.each(selected)("$id $title", async ({ id }) => {
                     : undefined
                 }
               />
-              {asyncItems ? (
+              {asyncItems || retained ? (
                 list
               ) : (
                 <Autocomplete.Portal>
@@ -208,6 +251,7 @@ it.each(selected)("$id $title", async ({ id }) => {
       observe: editor,
       observeVisible: visible,
       traceInputKey: true,
+      traceMouse: itemPress || provenance || retained,
       coalesceTextChanges: true,
       absoluteDismissControls: [...nodes].flatMap(([tag, node]) => {
         const props = node.props as Record<string, unknown> | undefined;
@@ -245,6 +289,13 @@ it.each(selected)("$id $title", async ({ id }) => {
         ];
       }),
       calls: calls.slice(),
+      ...(provenance && {
+        pointerIdentity: pointerCallbacks.map(({ value, reason, event }) => ({
+          value,
+          reason,
+          matches: deliveredPointers.find(({ event: observed }) => observed === event)?.phase,
+        })),
+      }),
     };
     trace.push({ label, action, request: options, ...frame });
     return frame;
@@ -304,7 +355,11 @@ it.each(selected)("$id $title", async ({ id }) => {
     };
   }
 
-  function highlighted(frame: Awaited<ReturnType<typeof packet>>, expected: string | null) {
+  function highlighted(
+    frame: Awaited<ReturnType<typeof packet>>,
+    expected: string | null,
+    label = expected,
+  ) {
     const option = frame.options.find(({ item }) => item === expected);
     if (expected) {
       expect(option?.id).toEqual(expect.any(String));
@@ -313,10 +368,10 @@ it.each(selected)("$id $title", async ({ id }) => {
     expect(frame.options.filter((item) => item.highlighted).map(({ item }) => item)).toEqual(
       expected === null ? [] : [expected],
     );
-    expect(frame.active).toBe(expected);
+    expect(frame.active).toBe(label);
     expect(
       frame.native.nodes.find(({ tag }) => tag === frame.editor)?.stateDescription ?? null,
-    ).toBe(expected);
+    ).toBe(label);
   }
 
   try {
@@ -326,6 +381,123 @@ it.each(selected)("$id $title", async ({ id }) => {
     const initial = await settle("initial");
     expect(initial.native.genericKeys).toBe(generic);
     expect(initial.native.observed).toMatchObject({ tag: editor, className: "ReactEditText" });
+
+    if (itemPress) {
+      const focused = await click(editor);
+      expect(focused.native.focus).toBe(editor);
+      expect(focused.native.nodes).toContainEqual(
+        expect.objectContaining({ tag: editor, focused: true, editable: !readOnly }),
+      );
+      expect(focused.native.listVisible).toBe(false);
+      const opened = await key("ArrowDown", editor);
+      expect(opened.native.focusIdentity).toBe(focused.native.focusIdentity);
+      expect(opened.native.listVisible).toBe(true);
+      const beta = tag("beta")!;
+      expect(opened.native.visible).toContain(beta);
+      expect(opened.native.bounds?.[beta]?.slice(2)).toEqual([240, 48]);
+      const pressed = await click(beta);
+      for (const type of ["topTouchStart", "topTouchEnd"]) {
+        expect(pressed.clickEvents).toContainEqual(expect.objectContaining({ tag: beta, type }));
+      }
+      if (pointerEvents) {
+        expect(pressed.clickEvents).toContainEqual(
+          expect.objectContaining({ tag: beta, type: "topClick" }),
+        );
+      }
+      expect(pressed.calls.filter(({ name }) => name === "item-click")).toEqual([
+        { name: "item-click", value: "beta" },
+      ]);
+      expect(pressed.calls.filter(({ name }) => name === "value")).toEqual(
+        readOnly ? [] : [{ name: "value", reason: "item-press", value: "beta" }],
+      );
+      expect(pressed.value).toBe(readOnly ? "" : "beta");
+      expect(pressed.native.text).toBe(readOnly ? "" : "beta");
+      return;
+    }
+
+    if (provenance) {
+      const apple = tag("apple")!;
+      expect(initial.native.visible).toContain(apple);
+      const hovered = await packet("move stock mouse over Apple", "mouse-hover", { target: apple });
+      const highlightedStep = await settle("after hover");
+      const outside = await packet("move stock mouse from Apple to sibling", "mouse-hover", {
+        target: sibling,
+      });
+      const cleared = await settle("after leave");
+      expect(hovered.native.hit).toBe(apple);
+      expect(outside.native.hit).toBe(sibling);
+      if (!pointerEvents) {
+        expect(deliveredPointers).toEqual([]);
+        expect(pointerCallbacks).toEqual([]);
+        highlighted(highlightedStep, null);
+        highlighted(cleared, null);
+        return;
+      }
+      expect(hovered.native.events).toContainEqual(
+        expect.objectContaining({
+          tag: apple,
+          type: "topPointerMove",
+          payload: expect.objectContaining({ pointerType: "mouse" }),
+        }),
+      );
+      expect(outside.native.events).toContainEqual(
+        expect.objectContaining({
+          tag: apple,
+          type: "topPointerLeave",
+          payload: expect.objectContaining({ pointerType: "mouse" }),
+        }),
+      );
+      highlighted(highlightedStep, "apple", "Apple");
+      highlighted(cleared, null);
+      expect(cleared.pointerIdentity).toEqual([
+        { value: "apple", reason: "pointer", matches: "move" },
+        { value: undefined, reason: "pointer", matches: "leave" },
+      ]);
+      return;
+    }
+
+    if (retained) {
+      highlighted(initial, "apple");
+      await React.act(async () => input.current!.focus());
+      const focused = await packet("focus through the public editor ref");
+      expect(focused.native.focus).toBe(editor);
+      const banana = tag("banana")!;
+      const hover = await packet("hover banana", "mouse-hover", { target: banana });
+      expect(hover.native.hit).toBe(banana);
+      const hovered = await settle("after hover");
+      highlighted(hovered, pointerEvents ? "banana" : "apple");
+      if (pointerEvents) {
+        expect(hovered.calls.at(-1)).toEqual({
+          name: "highlight",
+          value: "banana",
+          reason: "pointer",
+        });
+      }
+      const down = await packet("original outside mouse down", "mouse-down", { target: sibling });
+      expect(down.native.hit).toBe(sibling);
+      const transfer = await packet(
+        "transfer native focus to the outside sibling",
+        "focus-from-touch",
+        {
+          target: sibling,
+        },
+      );
+      const blurred = await settle("after real outside focus transfer before release");
+      expect(blurred.native.focus).toBe(sibling);
+      const events = [...down.native.events, ...transfer.native.events];
+      expect(events).toContainEqual(expect.objectContaining({ tag: editor, type: "topBlur" }));
+      expect(events).toContainEqual(expect.objectContaining({ tag: sibling, type: "topFocus" }));
+      expect(blurred.calls.filter(({ name }) => name === "blur")).toEqual([
+        { name: "blur", target: editor },
+      ]);
+      expect(blurred.native.listVisible).toBe(true);
+      highlighted(blurred, pointerEvents ? "banana" : "apple");
+      expect(blurred.calls.filter(({ name }) => name === "highlight")).toEqual(
+        hovered.calls.filter(({ name }) => name === "highlight"),
+      );
+      await packet("release the outside mouse button", "mouse-up", { target: sibling });
+      return;
+    }
 
     if (early) {
       const start = await packet("focus the sibling", "focus-from-touch", { target: sibling });
