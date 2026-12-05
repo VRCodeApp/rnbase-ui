@@ -55,6 +55,10 @@ test {
         systemProperty 'rnbase.comboboxDialogGenericKeys', providers.gradleProperty('comboboxDialogGenericKeys').getOrElse('false')
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('toastWindowTimerExchange').isPresent()) {
+        systemProperty 'rnbase.toastWindowTimerExchange', file(providers.gradleProperty('toastWindowTimerExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('toastFocusExchange').isPresent()) {
         systemProperty 'rnbase.toastFocusExchange', file(providers.gradleProperty('toastFocusExchange').get()).absolutePath
         systemProperty 'rnbase.toastFocusGenericKeys', providers.gradleProperty('toastFocusGenericKeys').getOrElse('false')

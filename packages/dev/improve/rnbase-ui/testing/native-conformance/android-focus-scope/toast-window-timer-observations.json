@@ -1,0 +1,522 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "src/toast/viewport/ToastViewport.test.tsx",
+    "blob": "0d86248c30fd7dc186bdc832f91e6b9dfbc2291f"
+  },
+  "source": "41a9e0856e97d783e12ceacc10f47343d69fbf3e",
+  "platform": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "enableKeyEvents": false,
+    "enableImperativeFocus": false,
+    "enableImperativeEvents": false,
+    "w3cPointerDispatch": true
+  },
+  "declarations": [
+    {
+      "line": 1262,
+      "title": "<Toast.Viewport /> › timers › runs the timer of a toast added by a window focus listener after the window blurred while empty",
+      "remaining": "A stock window blurs while the provider is empty. The subsequent public AppState focus listener adds one Toast and it closes exactly 5000 ms later. Browser listener scheduling and installed notification-shade delivery remain open."
+    },
+    {
+      "line": 1390,
+      "title": "<Toast.Viewport /> › timers › resumes timers when the window regains focus",
+      "remaining": "The stock window loses focus after 1000 ms of a 5000 ms timer, with AppState still active. After focus returns, the Toast closes once on the last millisecond of the preserved 4000 ms. Browser capture events and installed delivery remain open."
+    },
+    {
+      "line": 1456,
+      "title": "<Toast.Viewport /> › timers › keeps timers paused on mouseleave while the window is blurred",
+      "remaining": "Stock mouse enters the Toast and leaves for the measured outside button while the window is unfocused. The Toast stays mounted for 10000 ms after leave, then consumes the full remaining interval once focus returns. Browser document dispatch and installed mouse and window delivery remain open."
+    },
+    {
+      "line": 1505,
+      "title": "<Toast.Viewport /> › timers › keeps timers paused on viewport blur while the window is blurred",
+      "remaining": "Stock F6 focuses the viewport. With the window unfocused, stock View focus moves from that viewport to the outside button. The Toast survives 10000 ms after its viewport blur and resumes on window focus. The DOM focus assertions and installed runtime delivery remain open."
+    },
+    {
+      "line": 1923,
+      "title": "<Toast.Viewport /> › real browser input › keeps timers paused when the window regains focus while a toast is hovered",
+      "remaining": "Stock mouse hover stays on the Toast through Android window blur and regain. The 300 ms timer survives another 650 ms after regain, then expires after mouse leave. Parent-frame browser focus, installed mouse and window delivery remain open."
+    }
+  ],
+  "activityColumns": [
+    "action",
+    "jsTimeMs",
+    "hasWindowFocus",
+    "appState",
+    "focusBefore",
+    "focusAfter",
+    "emission"
+  ],
+  "clockColumns": ["jsTimeMs", "present", "expanded", "closeCallbackTimes"],
+  "runs": {
+    "baseline": {
+      "react": "a72c58cee50c433b0647585a81ac19e28223352f439ab194fc4bbefff8a1f115",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "1262": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [4999, true, false, []],
+            [5000, false, false, [5000]]
+          ],
+          "activity": [
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 0, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1390": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, true, false, []],
+            [9999, true, false, []],
+            [10000, false, false, [10000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 6000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1456": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, true, false, []],
+            [15999, true, false, []],
+            [16000, false, false, [16000]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["hover", 1000, false, "active", -1, -1, []],
+            ["window-focus", 11000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ],
+          "nativeInteractions": [
+            {
+              "action": "hover",
+              "hit": 70,
+              "point": [120, 72],
+              "windowFocused": true,
+              "events": [
+                ["topPointerEnter", 56],
+                ["topPointerMove", 70]
+              ]
+            },
+            {
+              "action": "hover",
+              "hit": 54,
+              "point": [120, 24],
+              "windowFocused": false,
+              "events": [
+                ["topPointerLeave", 70],
+                ["topPointerLeave", 56],
+                ["topPointerMove", 54]
+              ]
+            }
+          ]
+        },
+        "1505": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, true, false, []],
+            [15999, true, false, []],
+            [16000, false, false, [16000]]
+          ],
+          "activity": [
+            ["focus", 0, true, "active", -1, 78, []],
+            ["f6-down", 0, true, "active", 78, 78, []],
+            ["f6-up", 0, true, "active", 78, 78, []],
+            ["settle", 0, true, "active", 80, 80, []],
+            ["window-blur", 1000, false, "active", 80, 80, [["appStateFocusChange", false]]],
+            ["focus", 1000, false, "active", 80, 78, []],
+            ["window-focus", 11000, true, "active", 78, 78, [["appStateFocusChange", true]]]
+          ],
+          "nativeInteractions": [
+            {
+              "action": "focus",
+              "keyPhase": null,
+              "events": [["topFocus", 78]]
+            },
+            {
+              "action": "f6-down",
+              "keyPhase": 0,
+              "events": []
+            },
+            {
+              "action": "f6-up",
+              "keyPhase": 1,
+              "events": [["topKeyDown", 78]]
+            },
+            {
+              "action": "settle",
+              "keyPhase": null,
+              "events": [
+                ["topBlur", 78],
+                ["topToastScopeFocus", 86],
+                ["topFocus", 80]
+              ]
+            },
+            {
+              "action": "focus",
+              "keyPhase": null,
+              "events": [
+                ["topBlur", 80],
+                ["topToastScopeFocus", 86],
+                ["topFocus", 78]
+              ]
+            }
+          ]
+        },
+        "1923": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [50, true, true, []],
+            [700, true, true, []],
+            [999, true, false, []],
+            [1000, false, false, [1000]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 50, true, "active", -1, -1, [["appStateFocusChange", true]]],
+            ["hover", 700, true, "active", -1, -1, []]
+          ],
+          "nativeInteractions": [
+            {
+              "action": "hover",
+              "hit": 118,
+              "point": [120, 72],
+              "windowFocused": true,
+              "events": [
+                ["topPointerEnter", 104],
+                ["topPointerMove", 118]
+              ]
+            },
+            {
+              "action": "hover",
+              "hit": 102,
+              "point": [120, 24],
+              "windowFocused": true,
+              "events": [
+                ["topPointerLeave", 118],
+                ["topPointerLeave", 104],
+                ["topPointerMove", 102]
+              ]
+            }
+          ]
+        },
+        "activity-overlap": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, true, false, []],
+            [11000, true, false, []],
+            [14999, true, false, []],
+            [15000, false, false, [15000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            [
+              "activity-pause",
+              1000,
+              false,
+              "background",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              6000,
+              false,
+              "active",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ],
+            ["window-focus", 11000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        }
+      }
+    },
+    "ignoreWindow": {
+      "react": "a8f757645ef97ada40fae71fae555abe2e38b6e2e515a1f5b3343f90e805d6dd",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "1262": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [4999, true, false, []],
+            [5000, false, false, [5000]]
+          ],
+          "activity": [
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 0, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1390": {
+          "passed": false,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, false, false, [5000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]]
+          ]
+        },
+        "1456": {
+          "passed": false,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, false, false, [6000]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["hover", 1000, false, "active", -1, -1, []]
+          ]
+        },
+        "1505": {
+          "passed": false,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, false, false, [6000]]
+          ],
+          "activity": [
+            ["focus", 0, true, "active", -1, 78, []],
+            ["f6-down", 0, true, "active", 78, 78, []],
+            ["f6-up", 0, true, "active", 78, 78, []],
+            ["settle", 0, true, "active", 80, 80, []],
+            ["window-blur", 1000, false, "active", 80, 80, [["appStateFocusChange", false]]],
+            ["focus", 1000, false, "active", 80, 78, []]
+          ]
+        },
+        "1923": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [50, true, true, []],
+            [700, true, true, []],
+            [999, true, false, []],
+            [1000, false, false, [1000]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 50, true, "active", -1, -1, [["appStateFocusChange", true]]],
+            ["hover", 700, true, "active", -1, -1, []]
+          ]
+        },
+        "activity-overlap": {
+          "passed": false,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, true, false, []],
+            [11000, false, false, [10000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            [
+              "activity-pause",
+              1000,
+              false,
+              "background",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              6000,
+              false,
+              "active",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ]
+          ]
+        }
+      },
+      "mutation": {
+        "file": "package/dist/native/toast/provider/ToastNativeLifecycle.native.js",
+        "baseMemberSha256": "be6428e1ee02381bc029d6cc36e2843f98ab55f2b93050b4eea799fb5e10be32",
+        "changedMemberSha256": "72ae5a4d9ea62e3d8772fbb8201961e2e3e3d33cab6a336fa128764d359d7dbb"
+      }
+    },
+    "ignoreHover": {
+      "react": "b83da74a1490f8a01d4554f0dd7b313d619142aee7bc9de8c3afad489bdbf2bf",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "scenes": {
+        "1262": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [4999, true, false, []],
+            [5000, false, false, [5000]]
+          ],
+          "activity": [
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 0, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1390": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, true, false, []],
+            [9999, true, false, []],
+            [10000, false, false, [10000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 6000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1456": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, true, false, []],
+            [15999, true, false, []],
+            [16000, false, false, [16000]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["hover", 1000, false, "active", -1, -1, []],
+            ["window-focus", 11000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1505": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, true, []],
+            [11000, true, false, []],
+            [15999, true, false, []],
+            [16000, false, false, [16000]]
+          ],
+          "activity": [
+            ["focus", 0, true, "active", -1, 78, []],
+            ["f6-down", 0, true, "active", 78, 78, []],
+            ["f6-up", 0, true, "active", 78, 78, []],
+            ["settle", 0, true, "active", 80, 80, []],
+            ["window-blur", 1000, false, "active", 80, 80, [["appStateFocusChange", false]]],
+            ["focus", 1000, false, "active", 80, 78, []],
+            ["window-focus", 11000, true, "active", 78, 78, [["appStateFocusChange", true]]]
+          ]
+        },
+        "1923": {
+          "passed": false,
+          "addedAt": [0],
+          "clock": [
+            [50, true, true, []],
+            [700, false, false, [350]]
+          ],
+          "activity": [
+            ["hover", 0, true, "active", -1, -1, []],
+            ["window-blur", 0, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            ["window-focus", 50, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        },
+        "activity-overlap": {
+          "passed": true,
+          "addedAt": [0],
+          "clock": [
+            [1000, true, false, []],
+            [6000, true, false, []],
+            [11000, true, false, []],
+            [14999, true, false, []],
+            [15000, false, false, [15000]]
+          ],
+          "activity": [
+            ["window-blur", 1000, false, "active", -1, -1, [["appStateFocusChange", false]]],
+            [
+              "activity-pause",
+              1000,
+              false,
+              "background",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "background"
+                  }
+                ]
+              ]
+            ],
+            [
+              "activity-resume",
+              6000,
+              false,
+              "active",
+              -1,
+              -1,
+              [
+                [
+                  "appStateDidChange",
+                  {
+                    "app_state": "active"
+                  }
+                ]
+              ]
+            ],
+            ["window-focus", 11000, true, "active", -1, -1, [["appStateFocusChange", true]]]
+          ]
+        }
+      },
+      "mutation": {
+        "file": "package/dist/native/toast/provider/ToastNativeLifecycle.native.js",
+        "baseMemberSha256": "be6428e1ee02381bc029d6cc36e2843f98ab55f2b93050b4eea799fb5e10be32",
+        "changedMemberSha256": "6a0b913bc332cadaf75a3997bad501665611de70b51d48e8d5dba18fdc5fe64f"
+      }
+    }
+  }
+}

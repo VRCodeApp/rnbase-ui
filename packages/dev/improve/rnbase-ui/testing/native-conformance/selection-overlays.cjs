@@ -31,6 +31,7 @@ const { behaviorGaps } = require("#overlay-gaps");
 const anchoredTouchScroll = require("#anchored-touch-scroll-catalog");
 const { drawerPlatformGaps } = require("#drawer-platform-gaps");
 const navigationFocusObservations = require("#navigation-focus-observations");
+const toastWindowTimer = require("#toast-window-timer-observations");
 const toastFocusRecordings = [
   {
     receipt: "android-focus-scope/toast-focus-observations.json",
@@ -2287,19 +2288,6 @@ behaviorResiduals.push(
     remaining:
       "Both native overlap combinations are exercised through public host focus and pointer events. Physical keyboard F6, focus transfer and platform delivery remain unverified.",
   },
-  {
-    file: "src/toast/viewport/ToastViewport.test.tsx",
-    title: "<Toast.Viewport /> › timers › resumes timers when the window regains focus",
-    remaining:
-      "Native dispatches foreground and background AppState through the provider's registered listener and verifies the remaining timeout. OS lifecycle delivery and window-only focus changes remain unverified.",
-  },
-  {
-    file: "src/toast/viewport/ToastViewport.test.tsx",
-    title:
-      "<Toast.Viewport /> › timers › keeps timers paused on mouseleave while the window is blurred",
-    remaining:
-      "Native dispatches AppState while the viewport is hovered and verifies timers stay paused after pointer leave. OS lifecycle delivery and window-only focus changes remain unverified.",
-  },
 );
 
 for (const [suite, entries] of Object.entries({
@@ -2320,16 +2308,8 @@ for (const [suite, entries] of Object.entries({
       "The actual viewport focus and blur callbacks preserve the remaining timeout. F6 entry and physical transfer to the external control still need verification.",
     "runs new toast timers after onFocus closes the last toast":
       "A consumer focus callback closes the last toast and the next toast's hover pause and expiry are checked. F6 origin restoration requires native keyboard navigation support.",
-    "runs the timer of a toast added by a window focus listener after the window blurred while empty":
-      "Delivers the registered Android AppState blur/focus callbacks in order and asserts exact expiry. On Android, open and close the notification shade while active to verify real window focus delivery.",
-    "keeps timers paused on viewport blur while the window is blurred":
-      "Dispatches both Android AppState window focus events and native viewport focus callbacks. Verify this with a focused viewport on an Android emulator while opening the notification shade and moving focus outside.",
     "collapses a deferred mouseleave after a closing toast is removed while blurred":
       "The renderer holds the exiting toast through onExit, retains expansion on pointer leave until exit completes, and keeps the other timer paused while backgrounded. Verify animated exit completion and actual AppState delivery on device.",
-  },
-  "<Toast.Viewport /> › real browser input": {
-    "keeps timers paused when the window regains focus while a toast is hovered":
-      "Android window blur/focus callbacks preserve hover pause through a 300 ms timeout. Verify mouse hover and window focus delivery with an Android emulator and a connected pointer.",
   },
 })) {
   behaviorResiduals.push(
@@ -2883,6 +2863,26 @@ nativeContracts["toast-scoped-keyboard.native.test.tsx"] = {
   "native Toast viewport keyboard scope › keeps eligibility in activation order and publishes the first committed toast host": 1,
   "<Toast.Viewport /> › focus management › keeps the current focus when a sibling survives or focus has already left": 1,
 };
+
+for (const { line, title, remaining } of toastWindowTimer.declarations) {
+  const scene = String(line);
+  if (!toastWindowTimer.runs.baseline.scenes[scene]?.passed) {
+    throw new Error(`Missing passing Android Toast window timer observations at line ${line}`);
+  }
+  behaviorResiduals.push({
+    file: toastWindowTimer.upstream.file,
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-window-timer.native.test.tsx",
+      receipt: "android-focus-scope/toast-window-timer-observations.json",
+      scene,
+    },
+  });
+}
 
 for (const { receipt, recording } of toastFocusRecordings) {
   for (const {
