@@ -16,7 +16,6 @@ export default definePatch({
 import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
 import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
-import { useNativeForm } from '../../internals/form-context/NativeFormContext.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
@@ -34,7 +33,6 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
   const nativeDestination = React.useContext(NativePortalDestinationContext);
   const focusScope = React.useContext(NativeOverlayFocusContext);
   const blurFrame = useAnimationFrame();
-  const form = useNativeForm(store.useState('form'), triggerRef);
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
   const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'trigger');
@@ -117,8 +115,10 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     );
     replace(
       "return element;",
-      `return (
-    <NativeHardwareViewTarget targetRef={triggerRef} menuFocus={inputInsidePopup && !disabled && form != null} keys={[]}>
+      `// The linked editor consumes Escape before Android can leave touch mode.
+  // Returning to the trigger in that mode needs the linked native focus command.
+  return (
+    <NativeHardwareViewTarget targetRef={triggerRef} menuFocus={inputInsidePopup && !disabled} keys={[]}>
       {element}
     </NativeHardwareViewTarget>
   );`,

@@ -274,15 +274,28 @@ comboboxEditorResiduals.push(
   },
 );
 comboboxEditorResiduals.push(
-  ...[
-    [
-      "autocomplete/root/AutocompleteRoot.test.tsx",
+  {
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title:
       "<Autocomplete.Root /> › input inside popup composition › commits a keyboard selection, restores trigger focus, and preserves it on reopen",
-    ],
-    [
-      "autocomplete/root/AutocompleteRoot.test.tsx",
+    remaining:
+      "The packed public control and mounted Android API 35 window verify typed al, the highlighted alpha option, one Enter selection, actual trigger focus, and reopening the focused editor with alpha. The retained and remounted portals pass with either key setting. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified.",
+  },
+  {
+    file: "src/autocomplete/root/AutocompleteRoot.test.tsx",
+    title:
       "<Autocomplete.Root /> › input inside popup composition › preserves the typed value when the popup is dismissed with Escape",
-    ],
+    remaining:
+      "The mounted Android editor keeps the typed al through Escape, moves actual focus to the trigger, and reopens with al and only alpha and alpine visible. Both portal mount modes and Android key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified.",
+  },
+  {
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    title:
+      "<Combobox.Root /> › input inside popup composition › discards an uncommitted query on Escape and preserves the selection",
+    remaining:
+      "The mounted stock Android editor accepts ban and Escape returns focus to the same trigger with Apple still selected and no change callback. The reopened editor is blank and restores the full list in both key settings. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified.",
+  },
+  ...[
     [
       "combobox/root/ComboboxRoot.test.tsx",
       "<Combobox.Root /> › selection behavior › multiple › continues arrow navigation from the anchor rather than the top of the list",

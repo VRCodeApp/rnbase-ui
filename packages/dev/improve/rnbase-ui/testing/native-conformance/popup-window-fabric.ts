@@ -25,6 +25,7 @@ jest.mock("react-native", () => {
       textInputMode: "String",
       readOnlyText: "String",
     }),
+    ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE && { textInputMode: "String" }),
     ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",

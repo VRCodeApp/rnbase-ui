@@ -95,6 +95,9 @@ module.exports = {
     ...(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE
       ? []
       : ["/invalid-submit-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE
+      ? []
+      : ["/popup-editor-composition-window\\.native\\.test\\.tsx$"]),
   ],
   testMatch: [
     "<rootDir>/*.native.test.tsx",

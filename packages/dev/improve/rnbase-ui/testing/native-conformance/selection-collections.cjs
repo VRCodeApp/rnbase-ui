@@ -3303,7 +3303,7 @@ behaviorResiduals.push(
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
     remaining: title.includes("restores focus")
-      ? "The renderer observes mounted native focus commands, keyboard selection, and the reset editor. Physical focus and keyboard delivery remain unverified."
+      ? "The mounted Android window delivers typed ban, ArrowDown and Enter, restores focus to the trigger labeled Banana, and reopens with the focused blank editor and Banana selected and highlighted. Both key settings pass. Installed Fabric, physical keyboard and IME delivery, and iOS remain unverified."
       : title.includes("restores the selection")
         ? "Native close retention and the emitted highlight index verify the reopened selection. The browser stylesheet duration and private selectedIndex probe remain outside the renderer assertion."
         : "The public preventUnmountOnClose event detail retains the native ending phase. Browser animation timing and physical gesture delivery remain unverified.",

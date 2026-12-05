@@ -49,17 +49,23 @@ public class TextPopupFieldWindowTest {
     String directory = System.getProperty("rnbase.textPopupFieldExchange");
     Assume.assumeNotNull(directory);
     Path exchange = Path.of(directory);
-    boolean genericKeys = Boolean.parseBoolean(System.getProperty("rnbase.textPopupFieldGenericKeys", "true"));
-    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return genericKeys; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
-    });
-    JSONArray scenarios = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150).getJSONArray("ids");
+    boolean defaultGenericKeys = Boolean.parseBoolean(System.getProperty("rnbase.textPopupFieldGenericKeys", "true"));
+    var manifest = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150);
+    JSONArray scenarios = manifest.getJSONArray("ids");
+    var keyProfiles = manifest.optJSONObject("genericKeys");
     ReactFeatureFlags.dispatchPointerEvents = true;
     try {
-      for (int index = 0; index < scenarios.length(); index++) replay(exchange, scenarios.getString(index), genericKeys);
+      for (int index = 0; index < scenarios.length(); index++) {
+        String id = scenarios.getString(index);
+        boolean genericKeys = keyProfiles == null ? defaultGenericKeys : keyProfiles.optBoolean(id, defaultGenericKeys);
+        ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+        ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+          @Override public boolean enableKeyEvents() { return genericKeys; }
+          @Override public boolean enableImperativeFocus() { return true; }
+          @Override public boolean enableImperativeEvents() { return true; }
+        });
+        replay(exchange, id, genericKeys);
+      }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
@@ -158,8 +164,9 @@ public class TextPopupFieldWindowTest {
           if (event.getString("type").equals("topChange")) event.put("projectedInitialText", true);
           events.put(event);
         }
-        // Keep the newest coalescible edit per input transaction, as Fabric's queue does.
-        var delivered = PopupFinalFocusTest.collectEvents(true, id.startsWith("autocomplete-348"));
+        // Keep the newest coalescible edit per input transaction, as Fabric does.
+        var delivered = PopupFinalFocusTest.collectEvents(true,
+            id.startsWith("autocomplete-348") || request.optBoolean("coalesceTextChanges"));
         for (int eventIndex = 0; eventIndex < delivered.length(); eventIndex++) {
           events.put(delivered.getJSONObject(eventIndex));
         }
@@ -184,6 +191,9 @@ public class TextPopupFieldWindowTest {
               .put("focused", observed.isFocused()).put("focusable", observed.isFocusable()).put("nativeID", nativeID)
               .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents()));
         }
+        View popup = root.findViewById(request.optInt("popup", View.NO_ID));
+        result.put("popupVisible", popup != null && popup.isAttachedToWindow() && popup.isShown());
+        result.put("touchMode", decor.isInTouchMode());
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
     }
