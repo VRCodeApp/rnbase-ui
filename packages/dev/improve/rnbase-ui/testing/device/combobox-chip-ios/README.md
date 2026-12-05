@@ -1,0 +1,48 @@
+# Combobox chip focus on iPhone Fabric
+
+The retained iPhone 17e ran iOS 27.2 with React Native 0.88.1 Fabric. Stim served the exact public React and Utils archives built from `33efef6f032d63f4bdfd75a51a2964e3f909f372`. The source map verifies the fixture and 202 React and 39 Utils native modules against the archives. The fixture follows the pinned chip and list arrangements, including the selected-value render for removal. The stock chip uses the default public host and its default tab index. The generic control overrides the render with a focusable, accessible View. The editor control overrides it with a stock TextInput. [Fixture](App.jsx.template) · [Measured identities and hashes](observations.json)
+
+Agent-device delivers actual screen presses and captures the accessibility tree. The simulator HID companion sends keyboard usages with a 95 ms press. The test-only UIKit observer samples the current first-responder view, the scene's focus system and focused item, hit testing, accessibility eligibility and the focused element reported for VoiceOver. The JavaScript fixture separately records imperative ref requests, native focus and key callbacks, list mounting, and public state changes. [Observer](probe.m) · [Capture](capture.py)
+
+## Pinned assertions
+
+| Original registration                                                                                                                                                                                                            | Retained iOS result                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [215](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L215) “does not dismiss the popup when clicking a chip (outsidePress is blocked)”      | A touch at the stock Apple chip's measured centre hits the chip. The same editor keeps first responder and the list stays mounted without a close. The unrelated Pressable receives its own press and produces one `outside-press` close. This covers iPhone touch. The API 35 replay covers a mouse.                                                                                                                                                               |
+| [243](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L243) “closes the popup when a chip receives focus”                                    | The public ref request for the stock chip and generic View leaves the editor as first responder and the list mounted. Only the TextInput-backed Apple takes first responder, blurs the editor, and closes the list once with `focus-out`. The close and Apple's native focus callback share the same event identity and target. Two fresh focus transfers under veto each produce a distinct canceled close, with Apple still first responder and the list mounted. |
+| [276](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L276) “should handle keyboard navigation when enabled”                                 | The stock and generic Views cannot become the initial first responder. The editor-backed Apple takes first responder and retains it on all three HID Right presses and the HID Left press. Banana, Cherry and the Combobox editor never receive focus during those transitions.                                                                                                                                                                                     |
+| [318](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L318) “returns focus to the input for activation, vertical navigation, and text entry” | The stock chip cannot establish the initial responder. Enter resigns the editor-backed chip without focusing the Combobox editor. Space and the printable HID key edit the chip itself. Neither vertical arrow transfers focus or opens the list.                                                                                                                                                                                                                   |
+| [450](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chip/ComboboxChip.test.tsx#L450) “focuses the next chip after removing a chip rendered from the value”            | Forward Delete leaves Banana mounted and produces no selection change or focus on Cherry. The editor-backed Banana is a real first responder before the key, while the stock Banana cannot become first responder.                                                                                                                                                                                                                                                  |
+
+The API 35 stock Window replay separately covers lines 215, 243, 276, 318 and 450. [Android mapping](../../native-conformance/android-focus-scope/combobox-chip-focus.md)
+
+The original settings replay recorded 62 UIKit checkpoints. The Full Keyboard Access replay added 15. Five adjacent packed renderer suites passed all 27 tests.
+
+## Focus distinctions
+
+The stock Apple View reports `canBecomeFocused=false` and `canBecomeFirstResponder=false` on the original settings. The generic View reports `canBecomeFocused=true`, appears as a Button in the accessibility tree, and reports `canBecomeFirstResponder=false`. With VoiceOver off, its focused-element query returns no element. The reported accessibility element and a ref request do not establish any transfer. The scene has no active UIKit focus system under the original settings. Actual Tab moves from the editor to the outside TextInput and skips each generic row. Ordinary HID `a` after either failed chip request edits the Combobox input.
+
+Full Keyboard Access activates the scene's focus system. In the stock row, the editor stays first responder and the engine's focused item stays on the host selector after both the chip ref request and the direct UIKit focus update. Tab moves the engine item to the editor while first responder stays there. The stock Apple chip remains ineligible. The generic Apple reports engine eligibility. Both requests leave first responder and the engine's focused item on the editor in this fixture. The editor-backed Apple takes both identities and closes once with its native focus event.
+
+The native iOS View command calls `becomeFirstResponder`. UIKit provides that capability to the TextInput-backed control. The two generic hosts lack it, and the default stock chip also lacks focus-engine eligibility. A package callback could report a different target, but that would leave the measured UIKit focus unchanged. The package behavior stays unchanged. VoiceOver navigation and physical iPhone keyboard hardware are separate scopes.
+
+## Reproduce
+
+Use the assigned retained simulator in Shutdown, the two archives, a staged RN 0.88.1 consumer, and a simulator observer compiled with UIKit and Foundation. [Staging and restoration pattern](../trigger-disabled-ios/README.md#reproduce)
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/device/combobox-chip-ios"
+python3 "$fixture/../select-ios-page-scroll/stage.py" \
+  "$consumer_modules" "$run/archives" "$run/app" "$fixture/App.jsx.template"
+xcrun --sdk iphonesimulator clang -arch arm64 -mios-simulator-version-min=15.1 \
+  -fobjc-arc -dynamiclib -framework UIKit -framework Foundation -framework CoreGraphics \
+  "$fixture/probe.m" -o "$run/focus-probe.dylib"
+codesign -s - "$run/focus-probe.dylib"
+(cd "$run/app" && stim start --wait 40 --json > "$run/metro.json")
+python3 "$fixture/capture.py" "$run" --udid "$retained_udid"
+python3 "$fixture/summarize.py" "$run" > "$run/observations.json"
+```
+
+The Python interpreter needs the existing IDB client. The capture checks the installed app executable, debug dylib, Info.plist and original preferences byte-for-byte and compares the eight saved simulator preference domains after Shutdown. The observer is loaded into the simulator process for evidence. The installed app remains in place.
+
+For the Full Keyboard Access profile, use a second run directory and start the same capture with `RNBASE_CHIP_FOCUS_ENGINE=1`. It verifies the switch in Settings and exercises the UIKit focus system separately from the component's ref request. Pass the two run directories to `summarize.py` in default-settings and Full Keyboard Access order.

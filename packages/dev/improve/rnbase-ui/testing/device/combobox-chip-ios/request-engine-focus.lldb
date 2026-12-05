@@ -1,0 +1,8 @@
+thread select 1
+expression -l objc++ -- @import UIKit;
+expression -l objc++ -- UIWindowScene *$scene = nil; for (UIScene *scene in UIApplication.sharedApplication.connectedScenes) { if ([scene isKindOfClass:UIWindowScene.class] && [(UIWindowScene *)scene keyWindow]) { $scene=(UIWindowScene *)scene; break; } }
+expression -l objc++ -- UIView *$chip = nil; NSMutableArray *$queue = [NSMutableArray arrayWithObject:$scene.keyWindow]; while ($queue.count) { UIView *view=$queue.lastObject; [$queue removeLastObject]; if ([view.accessibilityIdentifier isEqualToString:@"chip-apple"]) { $chip=view; break; } [$queue addObjectsFromArray:view.subviews]; }
+expression -l objc++ -- UIFocusSystem *$system=$scene.focusSystem; UIView *$before=(UIView *)$system.focusedItem;
+expression -l objc++ -- if ($chip && $system) { [$system requestFocusUpdateToEnvironment:$chip]; [$system updateFocusIfNeeded]; }
+expression -l objc++ -O -- [NSString stringWithFormat:@"CHIP_SEED|%d|%@|%@|%@", (int)($system != nil), $chip ? NSStringFromClass($chip.class) : @"none", $before.accessibilityIdentifier ?: @"none", ((UIView *)$system.focusedItem).accessibilityIdentifier ?: @"none"]
+process detach

@@ -1,0 +1,170 @@
+import React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, TextInput, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const ids = new WeakMap();
+let nextId = 0;
+function eventId(event) {
+  if (!event) return null;
+  if (!ids.has(event)) ids.set(event, ++nextId);
+  return ids.get(event);
+}
+
+const log = (event, value) => console.log("CHIP_IOS " + JSON.stringify({ event, value }));
+const colors = { button: "#dbeafa", chip: "#d1fae5", input: "#faf5ff", popup: "#fef3c7" };
+
+function Button({ id, onPress, children }) {
+  return (
+    <Pressable testID={id} accessibilityRole="button" onPress={onPress}
+      style={{ backgroundColor: colors.button, padding: 6 }}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function Options({ values, record }) {
+  React.useEffect(() => {
+    record("listMount");
+    return () => record("listUnmount");
+  }, [record]);
+  return (
+    <Combobox.List testID="chip-list" accessibilityLabel="Options">
+      {values.map((value) => (
+        <Combobox.Item key={value} value={value} testID={"option-" + value} style={{ padding: 5 }}>
+          {value}
+        </Combobox.Item>
+      ))}
+    </Combobox.List>
+  );
+}
+
+function Scenario({ host, trial, revision }) {
+  const editor = React.useRef(null);
+  const chips = React.useRef({});
+  const record = React.useCallback(
+    (type, value) => log(type, { host, trial, revision, ...value }),
+    [host, trial, revision],
+  );
+  const originallyOpen = ["press", "close", "veto"].includes(trial);
+  const values = trial === "keys" ? ["apple"] :
+    originallyOpen ? ["apple", "banana"] : ["apple", "banana", "cherry"];
+  const editorEvents = (name) => ({
+    onFocus: (event) => record("focus", { name, target: event.nativeEvent.target, id: eventId(event.nativeEvent) }),
+    onBlur: (event) => record("blur", { name, target: event.nativeEvent.target, id: eventId(event.nativeEvent) }),
+    onKeyDown: (event) => record("keyDown", { name, key: event.key ?? event.nativeEvent.key, target: event.nativeEvent.target }),
+    onKeyPress: (event) => record("keyPress", { name, key: event.nativeEvent.key, target: event.nativeEvent.target }),
+  });
+  const focusChip = (name) => {
+    const ref = chips.current[name];
+    record("focusRequest", { name, target: findNodeHandle(ref), editorFocused: editor.current.isFocused() });
+    ref.focus();
+  };
+  const input = (
+    <Combobox.Input ref={editor} testID="editor" accessibilityLabel="Search"
+      style={{ backgroundColor: colors.input, width: 248, minHeight: 38, paddingHorizontal: 8 }}
+      {...editorEvents("editor")}
+      onChangeText={(text) => record("text", { name: "editor", text })}
+    />
+  );
+
+  function renderChips(items) {
+    return items.map((name) => {
+      const nameId = "chip-" + name;
+      const customEditor = host === "editor";
+      return (
+        <Combobox.Chip key={name} ref={(node) => { chips.current[name] = node; }}
+          testID={nameId} style={{ backgroundColor: colors.chip, minWidth: 65, minHeight: 32, padding: 6 }}
+          render={customEditor ? <TextInput defaultValue={name} /> :
+            host === "generic" ? <View focusable accessible accessibilityRole="button" /> : undefined}
+          {...editorEvents(nameId)}
+          onFocus={(event) => {
+            record("focus", { name: nameId, target: event.nativeEvent.target, id: eventId(event.nativeEvent),
+              sameTarget: event.target === event.currentTarget });
+          }}
+        >
+          {customEditor ? undefined : name}
+        </Combobox.Chip>
+      );
+    });
+  }
+
+  const chipRow = (children) => (
+    <Combobox.Chips testID="chips" onTouchEnd={(event) => record("chipTouch", { target: event.nativeEvent.target })}
+      style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+      {children}
+    </Combobox.Chips>
+  );
+
+  return (
+    <>
+      <Text testID="mode">{host + "-" + trial}</Text>
+      <View style={{ flexDirection: "row", gap: 6, marginBottom: 8 }}>
+        <Button id="focus-apple" onPress={() => focusChip("apple")}>Focus Apple</Button>
+        <Button id="focus-banana" onPress={() => focusChip("banana")}>Focus Banana</Button>
+      </View>
+      <PortalHost style={{ minHeight: 285 }}>
+        <Combobox.Root multiple defaultOpen={originallyOpen} defaultValue={values}
+          onOpenChange={(open, details) => {
+            if (!open && trial === "veto" && details.reason === "focus-out") details.cancel();
+            record("openChange", { open, reason: details.reason, id: eventId(details.event),
+              target: details.event?.target, canceled: details.isCanceled });
+          }}
+          onValueChange={(selected, details) => record("valueChange", { selected, reason: details.reason,
+            id: eventId(details.event), target: details.event?.target })}>
+          {trial === "remove" ? (
+            chipRow(
+              <Combobox.Value>
+                {(selected) => <>{renderChips(selected)}{input}</>}
+              </Combobox.Value>
+            )
+          ) : (
+            <>
+              {input}
+              {chipRow(renderChips(values))}
+            </>
+          )}
+          {trial !== "nav" && trial !== "remove" ? (
+            <Combobox.Portal>
+              <Combobox.Positioner style={{ width: 240, zIndex: 1 }} sideOffset={38}>
+                <Combobox.Popup testID="chip-popup" style={{ backgroundColor: colors.popup }}>
+                  <Options values={trial === "keys" ? ["banana"] : ["a", "b"]} record={record} />
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          ) : null}
+        </Combobox.Root>
+        <View style={{ position: "absolute", top: 220, left: 20 }}>
+          <Button id="outside-press" onPress={() => record("outsidePress")}>Outside press</Button>
+          <TextInput testID="outside-editor" style={{ backgroundColor: colors.input, width: 160, height: 38 }}
+            placeholder="Outside editor" {...editorEvents("outside-editor")} />
+        </View>
+      </PortalHost>
+    </>
+  );
+}
+
+export default function App() {
+  const [selection, setSelection] = React.useState({ host: "stock", trial: "close", revision: 0 });
+  const pick = (field, value) =>
+    setSelection((current) => ({ ...current, [field]: value, revision: current.revision + 1 }));
+  React.useEffect(() => {
+    log("ready", { fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={{ flex: 1, backgroundColor: "white", paddingTop: 55, paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: "row", gap: 6, marginBottom: 6 }}>
+        {["stock", "generic", "editor"].map((host) => (
+          <Button key={host} id={"host-" + host} onPress={() => pick("host", host)}>{host}</Button>
+        ))}
+      </View>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 6 }}>
+        {["close", "veto", "press", "nav", "keys", "remove"].map((trial) => (
+          <Button key={trial} id={"trial-" + trial} onPress={() => pick("trial", trial)}>{trial}</Button>
+        ))}
+      </View>
+      <Scenario key={selection.revision} {...selection} />
+    </View>
+  );
+}

@@ -1,0 +1,4473 @@
+{
+  "sourceCommit": "33efef6f032d63f4bdfd75a51a2964e3f909f372",
+  "upstreamRevision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/combobox/chip/ComboboxChip.test.tsx",
+  "upstreamFileSha256": "ac167721b0344fa35fe291df6b831e3a3d54931bb82d2d6be6a5b9cca65ecc1a",
+  "titles": {
+    "215": "<Combobox.Chip /> \u203a interaction behavior \u203a does not dismiss the popup when clicking a chip (outsidePress is blocked)",
+    "243": "<Combobox.Chip /> \u203a interaction behavior \u203a closes the popup when a chip receives focus",
+    "276": "<Combobox.Chip /> \u203a interaction behavior \u203a should handle keyboard navigation when enabled",
+    "318": "<Combobox.Chip /> \u203a interaction behavior \u203a returns focus to the input for activation, vertical navigation, and text entry",
+    "450": "<Combobox.Chip /> \u203a interaction behavior \u203a focuses the next chip after removing a chip rendered from the value"
+  },
+  "defaultProfile": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "3813b6fbbc08543ea615b8d07020c5be50598d329f6a8970553c6612b7fe8a51",
+      "mapSha256": "f78d76b47bbbad00314ad2078e1fd30e5c8372f8e05b4a37074ba90358e5b4d1",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "b537af0ffa9e8587bc9011f5230e42f1eeebee7553ef368a6328d1c5f8cf296c",
+          "verifiedRegularFiles": 7596,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    },
+    "trials": {
+      "stock-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 248,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 246],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 248,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 246],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 248
+            }
+          ]
+        },
+        "printable-after-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "editorText": {
+            "chip-apple": null,
+            "chip-banana": null,
+            "chip-list": null,
+            "chip-popup": null,
+            "editor": "a"
+          },
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "a"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "a"
+            }
+          ]
+        },
+        "physical-tab": {
+          "firstResponder": "outside-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 242,
+              "id": 2
+            },
+            {
+              "event": "focus",
+              "name": "outside-editor",
+              "target": 264,
+              "id": 3
+            }
+          ]
+        }
+      },
+      "generic-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 400,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 398],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Button"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 400,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 398],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Button"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 400
+            }
+          ]
+        },
+        "printable-after-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "editorText": {
+            "chip-apple": null,
+            "chip-banana": null,
+            "chip-list": null,
+            "chip-popup": null,
+            "editor": "a"
+          },
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "a"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "a"
+            }
+          ]
+        },
+        "physical-tab": {
+          "firstResponder": "outside-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 394,
+              "id": 5
+            },
+            {
+              "event": "focus",
+              "name": "outside-editor",
+              "target": 416,
+              "id": 6
+            }
+          ]
+        }
+      },
+      "editor-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": false,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": false,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 540
+            },
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 538,
+              "id": 8
+            },
+            {
+              "event": "focus",
+              "name": "chip-apple",
+              "target": 540,
+              "sameTarget": true,
+              "id": 9
+            },
+            {
+              "event": "openChange",
+              "target": 540,
+              "open": false,
+              "reason": "focus-out",
+              "id": 9,
+              "canceled": false
+            },
+            {
+              "event": "listUnmount"
+            }
+          ]
+        }
+      },
+      "editor-veto": {
+        "focus-editor-1": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true
+        },
+        "veto-1": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 676
+            },
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 674,
+              "id": 11
+            },
+            {
+              "event": "focus",
+              "name": "chip-apple",
+              "target": 676,
+              "sameTarget": true,
+              "id": 12
+            },
+            {
+              "event": "openChange",
+              "target": 676,
+              "open": false,
+              "reason": "focus-out",
+              "id": 12,
+              "canceled": true
+            }
+          ]
+        },
+        "focus-editor-2": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "blur",
+              "name": "chip-apple",
+              "target": 676,
+              "id": 13
+            },
+            {
+              "event": "focus",
+              "name": "editor",
+              "target": 674,
+              "id": 14
+            }
+          ]
+        },
+        "veto-2": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 676
+            },
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 674,
+              "id": 15
+            },
+            {
+              "event": "focus",
+              "name": "chip-apple",
+              "target": 676,
+              "sameTarget": true,
+              "id": 16
+            },
+            {
+              "event": "openChange",
+              "target": 676,
+              "open": false,
+              "reason": "focus-out",
+              "id": 16,
+              "canceled": true
+            }
+          ]
+        },
+        "outside-editor-focus": {
+          "firstResponder": "outside-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "blur",
+              "name": "chip-apple",
+              "target": 676,
+              "id": 17
+            },
+            {
+              "event": "focus",
+              "name": "outside-editor",
+              "target": 688,
+              "id": 18
+            },
+            {
+              "event": "openChange",
+              "target": 688,
+              "open": false,
+              "reason": "outside-press",
+              "id": 19,
+              "canceled": false
+            },
+            {
+              "event": "listUnmount"
+            }
+          ]
+        }
+      },
+      "stock-press": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 824,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 822],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "chip-touch": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 824,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 822],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "chipTouch",
+              "target": 822
+            }
+          ],
+          "coordinates": [48, 233]
+        },
+        "unrelated-press": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ],
+          "events": [
+            {
+              "event": "outsidePress"
+            },
+            {
+              "event": "openChange",
+              "target": 836,
+              "open": false,
+              "reason": "outside-press",
+              "id": 21,
+              "canceled": false
+            },
+            {
+              "event": "listUnmount"
+            }
+          ]
+        }
+      },
+      "stock-nav": {
+        "apple-ref": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 974,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 972]
+        },
+        "right-1": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-2": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-3": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "apple-ref-again": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 974
+            }
+          ]
+        },
+        "left": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        }
+      },
+      "generic-nav": {
+        "apple-ref": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 1086,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 1084]
+        },
+        "right-1": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-2": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-3": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "apple-ref-again": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1086
+            }
+          ]
+        },
+        "left": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        }
+      },
+      "editor-nav": {
+        "apple-ref": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": false,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0]
+        },
+        "right-1": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-2": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "right-3": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "apple-ref-again": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1182
+            }
+          ]
+        },
+        "left": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        }
+      },
+      "stock-keys": {
+        "before-Enter": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "Enter": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": null,
+            "editor": ""
+          }
+        },
+        "before-Space": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1286
+            }
+          ]
+        },
+        "Space": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": null,
+            "editor": ""
+          }
+        },
+        "before-ArrowDown": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1286
+            }
+          ]
+        },
+        "ArrowDown": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chips",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ]
+        },
+        "before-ArrowUp": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1286
+            }
+          ]
+        },
+        "ArrowUp": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chips",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ]
+        },
+        "before-a": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1286
+            }
+          ]
+        },
+        "a": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": null,
+            "editor": ""
+          }
+        }
+      },
+      "editor-keys": {
+        "before-Enter": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false
+        },
+        "Enter": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": "apple",
+            "editor": ""
+          },
+          "events": [
+            {
+              "event": "blur",
+              "name": "chip-apple",
+              "target": 1366,
+              "id": 24
+            }
+          ]
+        },
+        "before-Space": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1366
+            },
+            {
+              "event": "focus",
+              "name": "chip-apple",
+              "target": 1366,
+              "sameTarget": true,
+              "id": 25
+            }
+          ]
+        },
+        "Space": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": "apple ",
+            "editor": ""
+          },
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 1366,
+              "key": " "
+            }
+          ]
+        },
+        "before-ArrowDown": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1366
+            }
+          ]
+        },
+        "ArrowDown": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ]
+        },
+        "before-ArrowUp": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1366
+            }
+          ]
+        },
+        "ArrowUp": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ]
+        },
+        "before-a": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 1366
+            }
+          ]
+        },
+        "a": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": "Aapple ",
+            "editor": ""
+          },
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 1366,
+              "key": "A"
+            }
+          ]
+        }
+      },
+      "stock-remove": {
+        "original-mount": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": null,
+            "chip-banana": null,
+            "chip-cherry": null,
+            "editor": ""
+          }
+        },
+        "banana-ref": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "banana",
+              "target": 1458
+            }
+          ]
+        },
+        "forward-delete": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-cherry",
+              "label": "cherry",
+              "type": "Other"
+            },
+            {
+              "label": "cherry",
+              "type": "StaticText"
+            },
+            {
+              "label": "cherry",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ],
+          "editorText": {
+            "chip-apple": null,
+            "chip-banana": null,
+            "chip-cherry": null,
+            "editor": ""
+          }
+        }
+      },
+      "editor-remove": {
+        "original-mount": {
+          "firstResponder": null,
+          "firstResponderClass": null,
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "editorText": {
+            "chip-apple": "apple",
+            "chip-banana": "banana",
+            "chip-cherry": "cherry",
+            "editor": ""
+          }
+        },
+        "banana-ref": {
+          "firstResponder": "chip-banana",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "banana",
+              "target": 1550
+            },
+            {
+              "event": "focus",
+              "name": "chip-banana",
+              "target": 1550,
+              "sameTarget": true,
+              "id": 26
+            }
+          ]
+        },
+        "forward-delete": {
+          "firstResponder": "chip-banana",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "ax": [
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ],
+          "editorText": {
+            "chip-apple": "apple",
+            "chip-banana": "banana",
+            "chip-cherry": "cherry",
+            "editor": ""
+          }
+        }
+      }
+    },
+    "observerSha256": "41f4af50d1527e3c956c0d340dd1e93988ebeb1887e08341a4e6d9bb3524c31a"
+  },
+  "fullKeyboardAccess": {
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "3813b6fbbc08543ea615b8d07020c5be50598d329f6a8970553c6612b7fe8a51",
+      "mapSha256": "f78d76b47bbbad00314ad2078e1fd30e5c8372f8e05b4a37074ba90358e5b4d1",
+      "runtime": {
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "b537af0ffa9e8587bc9011f5230e42f1eeebee7553ef368a6328d1c5f8cf296c",
+          "verifiedRegularFiles": 7596,
+          "metroMatchedNativeModules": 202
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 39
+        }
+      }
+    },
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": ["com.apple.Accessibility.plist", "com.apple.Preferences.plist"]
+    },
+    "trials": {
+      "stock-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "host-stock",
+          "focusedItemClass": "RCTViewComponentView",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 248,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 246],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "host-stock",
+          "focusedItemClass": "RCTViewComponentView",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 248,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 246],
+          "events": [
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 248
+            }
+          ]
+        },
+        "engine-request": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "host-stock",
+          "focusedItemClass": "RCTViewComponentView",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": false,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": false,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 248,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 246],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Other"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "label": "apple",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Other"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "label": "banana",
+              "type": "StaticText"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "requestResult": {
+            "targetClass": "RCTViewComponentView",
+            "before": "host-stock",
+            "immediatelyAfter": "host-stock"
+          }
+        },
+        "Tab": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t"
+            }
+          ]
+        },
+        "ArrowRight": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 242,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            }
+          ]
+        }
+      },
+      "generic-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 400,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 398],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Button"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 400,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 398],
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 400
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            }
+          ]
+        },
+        "engine-request": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 1,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": null,
+            "canBecomeFirstResponder": false,
+            "canBecomeFocused": true,
+            "class": "RCTViewComponentView",
+            "controlEnabled": null,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 400,
+            "text": null,
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 398],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "chip-apple",
+              "label": "apple",
+              "type": "Button"
+            },
+            {
+              "identifier": "chip-banana",
+              "label": "banana",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ],
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            }
+          ],
+          "requestResult": {
+            "targetClass": "RCTViewComponentView",
+            "before": "editor",
+            "immediatelyAfter": "editor"
+          }
+        },
+        "Tab": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            }
+          ]
+        },
+        "ArrowRight": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 394,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            }
+          ]
+        }
+      },
+      "editor-close": {
+        "focus-editor": {
+          "firstResponder": "editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "editor",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": true,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": true,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 65, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField",
+              "focused": true
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            },
+            {
+              "identifier": "chip-popup",
+              "type": "Other"
+            },
+            {
+              "identifier": "chip-list",
+              "label": "Options",
+              "type": "Other"
+            },
+            {
+              "identifier": "option-a",
+              "label": "a",
+              "type": "Other"
+            }
+          ]
+        },
+        "apple-ref": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "chip-apple",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple\t\t\t\t\t\t",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": true,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 180.3333282470703, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple\t\t\t\t\t\t",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0],
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "keyPress",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "keyDown",
+              "name": "editor",
+              "target": 538,
+              "key": "Tab"
+            },
+            {
+              "event": "text",
+              "name": "editor",
+              "text": "\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t"
+            },
+            {
+              "event": "focusRequest",
+              "name": "apple",
+              "target": 540
+            },
+            {
+              "event": "blur",
+              "name": "editor",
+              "target": 538,
+              "id": 4
+            },
+            {
+              "event": "focus",
+              "name": "chip-apple",
+              "target": 540,
+              "sameTarget": true,
+              "id": 5
+            },
+            {
+              "event": "openChange",
+              "target": 540,
+              "open": false,
+              "reason": "focus-out",
+              "id": 5,
+              "canceled": false
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "listUnmount"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            }
+          ]
+        },
+        "engine-request": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "chip-apple",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "apple": {
+            "accessibilityButton": 0,
+            "accessibilityElement": true,
+            "accessibilityNotEnabled": 0,
+            "accessibilityValue": "apple\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t",
+            "canBecomeFirstResponder": true,
+            "canBecomeFocused": true,
+            "class": "RCTUITextField",
+            "controlEnabled": true,
+            "frame": [16, 217, 348.3333435058594, 32],
+            "hidden": false,
+            "tag": 0,
+            "text": "apple\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t",
+            "userInteractionEnabled": true
+          },
+          "hitAtAppleCenter": ["chip-apple", 0],
+          "ax": [
+            {
+              "identifier": "editor",
+              "label": "Search",
+              "type": "TextField"
+            },
+            {
+              "identifier": "outside-press",
+              "label": "Outside press",
+              "type": "Button"
+            },
+            {
+              "identifier": "outside-editor",
+              "type": "TextField"
+            }
+          ],
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            }
+          ],
+          "requestResult": {
+            "targetClass": "RCTUITextField",
+            "before": "chip-apple",
+            "immediatelyAfter": "chip-apple"
+          }
+        },
+        "Tab": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "chip-apple",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            }
+          ]
+        },
+        "ArrowRight": {
+          "firstResponder": "chip-apple",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": "chip-apple",
+          "focusedItemClass": "RCTUITextField",
+          "focusSystem": 1,
+          "voiceOver": [false, null],
+          "listMounted": false,
+          "events": [
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            },
+            {
+              "event": "keyPress",
+              "name": "chip-apple",
+              "target": 540,
+              "key": "Tab"
+            }
+          ]
+        }
+      }
+    },
+    "observerSha256": "41f4af50d1527e3c956c0d340dd1e93988ebeb1887e08341a4e6d9bb3524c31a",
+    "settingsFullKeyboardAccess": true
+  }
+}

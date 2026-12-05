@@ -3414,9 +3414,10 @@ behaviorResiduals.push(
   },
   {
     file: "src/combobox/chip/ComboboxChip.test.tsx",
+    line: 450,
     title: valueDerivedChipFocusTitle,
     remaining:
-      "The packed API 35 window replay dispatches Forward Delete to the focused Banana chip, verifies the removal callback, and observes the surviving Cherry host take native focus. Installed hardware delivery and focus remain unverified.",
+      "The packed API 35 Window replay dispatches Forward Delete to the focused Banana chip, verifies the removal callback, and observes the surviving Cherry host take native focus. On retained iOS 27.2 Fabric, the stock Banana chip cannot take first responder. An editor-backed Banana can take first responder, but physical-style Forward Delete leaves the selection and Cherry's focus unchanged.",
   },
 );
 behaviorResiduals.push({
@@ -3759,10 +3760,29 @@ behaviorResiduals.push(
 );
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
+  line: 243,
   title: "<Combobox.Chip /> › interaction behavior › closes the popup when a chip receives focus",
   remaining:
-    "The packed API 35 window replay verifies that a default stock chip receives imperative focus from the editor and closes the popup once with focus-out, with no public tab stop. The earlier Android collection replay used a stock chip with an explicit tab stop. Installed delivery of the default-chip route remains open. The earlier iOS replay verifies native focus and dismissal with a TextInput-rendered chip. On iOS 27.2 with React Native 0.88.1 Fabric, a stock chip View focus request leaves the editor focused and the popup open.",
+    "The packed API 35 Window replay verifies default-chip focus and one focus-out close without a public tab stop. Installed Android delivery of that setup remains open. On retained iOS 27.2 Fabric, stock and generic View ref requests leave the editor as UIKit first responder and keep the popup open. An editor-backed chip becomes first responder and closes once with its own focus event. The canceled variant keeps that chip focused with the list open.",
 });
+behaviorResiduals.push(
+  {
+    file: "src/combobox/chip/ComboboxChip.test.tsx",
+    line: 276,
+    title:
+      "<Combobox.Chip /> › interaction behavior › should handle keyboard navigation when enabled",
+    remaining:
+      "Android Window navigation moves through the stock chips and returns to the editor. On retained iOS 27.2 Fabric, stock and generic Views cannot take first responder. HID Left and Right on the first-responder editor-backed chip do not traverse the chips or return to the Combobox editor.",
+  },
+  {
+    file: "src/combobox/chip/ComboboxChip.test.tsx",
+    line: 318,
+    title:
+      "<Combobox.Chip /> › interaction behavior › returns focus to the input for activation, vertical navigation, and text entry",
+    remaining:
+      "The Android Window replay observes all five transfers to the editor and the two arrow-triggered list opens. On retained iOS 27.2 Fabric, the stock chip cannot become the initial responder. HID Enter, Space, vertical arrows and printable input on an editor-backed chip do not return focus to the Combobox editor or open the list from the vertical arrows.",
+  },
+);
 const [typingScrollCase, inlineScrollCase] =
   dedicatedCases["autocomplete/root/AutocompleteRoot.test.tsx"][
     "autocomplete-viewport.native.test.tsx"
