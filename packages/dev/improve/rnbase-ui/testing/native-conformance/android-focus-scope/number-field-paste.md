@@ -34,6 +34,22 @@ Three additional NumberFieldRoot declarations ran on the package pair built from
 
 Each control changed only `dist/native/number-field/root/NumberFieldRoot.native.js` in the React archive. Each failed its targeted row and passed the other two. The React archive SHA-256 was `1ca76384b3b12eaf2d5fc67911c2836632f97d5124432754dbba45fae1b51c4a`. Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Physical mouse delivery through an installed app and system clipboard-menu presentation remain unmeasured. The existing ScrollView tests cover ancestor routing independently.
 
+### Wheel values, modifiers and eligibility
+
+The same stock editor exchange covers eight more pinned NumberFieldRoot declarations. A mouse `ACTION_SCROLL` goes to the mounted `ReactEditText`. Each accepted event identifies that editor, and the fixture reads the text back from the same editor after the public callbacks run. [Source declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/number-field/root/NumberFieldRoot.test.tsx#L1412)
+
+| Source line | Input and observation                                                                                                                                      |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 307         | With value 4, a wheel event with `deltaY = -100` produced exactly one change to 5 with reason `wheel`.                                                     |
+| 1412, 1421  | A disabled field and a separately focused read-only editor stayed at 5. Neither registered a wheel handler or emitted a change.                            |
+| 1435, 1445  | Down and up changed the editable field from 5 to 4 and back to 5. With wheel scrubbing disabled, both motions left it at 5.                                |
+| 1455, 1465  | The registered field ignored a Control-wheel over the focused editor and an ordinary wheel while another view held focus. Both motions remained unhandled. |
+| 1541        | An upward Shift-wheel changed 0 to 10 once with the configured large step.                                                                                 |
+
+Five single-member archive controls separated the failures. Changing the public wheel reason failed line 307. Registering an opted-out field failed 1445. Accepting Control-wheel or ignoring editor focus failed 1455 or 1465 respectively. Dropping the modifier when choosing the step failed 1541 even though Android still reported Shift. The other cases selected alongside each control passed.
+
+All 30 clipboard and wheel scenarios passed under each Android key profile on the archives from `c3cf1e15`. For the wheel cases alone, set `RNBASE_NUMBER_FIELD_PASTE_FILTER=wheel` in the command below. The separate ScrollView exchange checks parent scrolling and mixed-axis events. The retained Android binary used in the earlier device replay lacked the wheel manager. Installed delivery of the current package remains unmeasured. [Prior device and ScrollView results](../android-number-field-wheel/README.md)
+
 ## Reproduce
 
 [Stage the matching React and Utils archives](../composite-form-space.md#reproduce-with-isolated-package-archives) using the [API 35 dependency paths](README.md). Run the Fabric and Android commands in separate terminals with a fresh exchange directory.

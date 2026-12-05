@@ -33,25 +33,25 @@ const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
 const nativeControlModule = (path) =>
   `../../../../../../../npm/@rnbase-ui/react/dist/native/${path}`;
 
-const numberFieldParentWheelCases = [
-  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when disabled",
-  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when readOnly",
-  "<NumberField /> › prop: allowWheelScrub › should not allow the user to scrub the input value with the mouse wheel if `allowWheelScrub` is `false`",
-  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel while pinch-zooming (ctrlKey)",
-  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when the input is not focused",
-  "<NumberField /> › prop: allowWheelScrub › does not scrub on a horizontal wheel event, and lets it scroll the page",
-];
+const numberFieldHorizontalWheel =
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on a horizontal wheel event, and lets it scroll the page";
 
 const numberFieldWheelCases = [
-  "<NumberField /> › prop: allowWheelScrub › should allow the user to scrub the input value with the mouse wheel",
   "<NumberField /> › prop: allowWheelScrub › scrubs on a vertical wheel event that carries horizontal noise",
   "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held and the browser swaps the wheel axis",
-  "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held during wheel",
 ];
 
 // The mounted editor supplies the wheel, clipboard and blur events for these callback
 // and visible-value assertions. See android-focus-scope/number-field-paste.md.
 const numberFieldEditorWheelCases = [
+  "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when disabled",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when readOnly",
+  "<NumberField /> › prop: allowWheelScrub › should allow the user to scrub the input value with the mouse wheel",
+  "<NumberField /> › prop: allowWheelScrub › should not allow the user to scrub the input value with the mouse wheel if `allowWheelScrub` is `false`",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel while pinch-zooming (ctrlKey)",
+  "<NumberField /> › prop: allowWheelScrub › does not scrub on wheel when the input is not focused",
+  "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held during wheel",
   "<NumberField /> › prop: allowWheelScrub › calls onValueChange and onValueCommitted on wheel",
   "<NumberField /> › prop: allowWheelScrub › does not commit when a wheel step is a no-op at the boundary",
   "<NumberField /> › prop: allowWheelScrub › syncs the visible input value when using the mouse wheel after pasting",
@@ -1691,10 +1691,9 @@ const dedicatedCases = {
       "<NumberField /> › pasting at the caret › keeps the caret just after the pasted text",
     ],
     "number-field-wheel.native.test.tsx": [
-      ...numberFieldParentWheelCases,
+      numberFieldHorizontalWheel,
       ...numberFieldWheelCases,
       ...numberFieldEditorWheelCases,
-      "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     ],
     "number-field-autofill.native.test.tsx": [
       "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
@@ -2089,12 +2088,12 @@ const behaviorResiduals = [
     remaining:
       "The native error keeps its ending marker and mounted host until its animation completes. Browser keyframe discovery and physical paint remain open.",
   },
-  ...numberFieldParentWheelCases.map((title) => ({
+  {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    title,
+    title: numberFieldHorizontalWheel,
     remaining:
       "The packed input registration matches its public props. On the Android JVM each excluded motion reaches the actual ScrollView parent without a bridge event. Physical gestures, browser zoom and document scrolling remain unverified.",
-  })),
+  },
   ...numberFieldWheelCases.map((title) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title,
@@ -2107,20 +2106,6 @@ const behaviorResiduals = [
       "<NumberField /> › hidden input › validates the autofilled value even when the change is canceled",
     remaining:
       "Android API 35 View.autofill on a mounted stock ReactEditText supplies the source-tagged text before insertion. The opted-in packed NumberField cancels 7, keeps the editor empty, and validates 7 exactly once. A real Android autofill provider, an installed Fabric replay, and the browser hidden input remain outside this verification.",
-  },
-  {
-    file: "src/number-field/root/NumberFieldRoot.test.tsx",
-    line: 307,
-    title: "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
-    remaining:
-      "A JVM Android mouse MotionEvent reaches the mounted stock ReactEditText, prevents ScrollView motion and emits the direct payload. The packed NumberField uses it for one wheel change from 4 to 5 and one wheel commit. Physical delivery through a rebuilt Fabric app remains unverified. The retained binary still scrolls the ancestor.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "number-field-wheel.native.test.tsx",
-      receipt: "android-number-field-wheel/wheel-events.json",
-      scene: "0",
-    },
   },
   {
     file: "src/fieldset/legend/FieldsetLegend.test.tsx",

@@ -161,7 +161,7 @@ public class NumberFieldCaretWindowTest {
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
             pressed = null;
           }
-          case "wheel" -> handled = wheel(editor, request.getInt("verticalAxis"));
+          case "wheel" -> handled = wheel(editor, request.getInt("verticalAxis"), request.optString("modifier"));
           case "select-all" -> handled = editor.onTextContextMenuItem(android.R.id.selectAll);
           case "select" -> {
             JSONArray selection = request.getJSONArray("selection");
@@ -213,7 +213,7 @@ public class NumberFieldCaretWindowTest {
     }
   }
 
-  private static boolean wheel(ReactEditText editor, int verticalAxis) {
+  private static boolean wheel(ReactEditText editor, int verticalAxis, String modifier) {
     var pointer = new MotionEvent.PointerProperties();
     pointer.id = 0;
     pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
@@ -221,10 +221,16 @@ public class NumberFieldCaretWindowTest {
     point.x = 12;
     point.y = 12;
     point.setAxisValue(MotionEvent.AXIS_VSCROLL, verticalAxis);
+    int metaState = switch (modifier) {
+      case "" -> 0;
+      case "Shift" -> KeyEvent.META_SHIFT_ON;
+      case "Control" -> KeyEvent.META_CTRL_ON;
+      default -> throw new IllegalArgumentException(modifier);
+    };
     long now = SystemClock.uptimeMillis();
     MotionEvent event = MotionEvent.obtain(now, now, MotionEvent.ACTION_SCROLL, 1,
         new MotionEvent.PointerProperties[] {pointer}, new MotionEvent.PointerCoords[] {point},
-        0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+        metaState, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
     try {
       return editor.dispatchGenericMotionEvent(event);
     } finally {

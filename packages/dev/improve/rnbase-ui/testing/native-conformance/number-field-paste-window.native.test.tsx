@@ -22,8 +22,42 @@ const scripts = [
   ["2686-fullwidth", "１２３"],
   ["2686-Han", "一二三"],
 ] as const;
+type WheelTrial = {
+  initial: number;
+  // Android's vertical axis is positive for an upward notch. Null means no change.
+  motions: [verticalAxis: number, nextValue: number | null][];
+  disabled?: boolean;
+  readOnly?: boolean;
+  optOut?: boolean;
+  unfocused?: boolean;
+  modifier?: "Shift" | "Control";
+};
+const wheelTrials: Record<string, WheelTrial | undefined> = {
+  "307-wheel-reason": { initial: 4, motions: [[100, 5]] },
+  "1412-wheel-disabled": { initial: 5, disabled: true, motions: [[-1, null]] },
+  "1421-wheel-read-only": { initial: 5, readOnly: true, motions: [[-1, null]] },
+  "1435-wheel-both-directions": {
+    initial: 5,
+    motions: [
+      [-1, 4],
+      [1, 5],
+    ],
+  },
+  "1445-wheel-opt-out": {
+    initial: 5,
+    optOut: true,
+    motions: [
+      [-1, null],
+      [5, null],
+    ],
+  },
+  "1455-wheel-control": { initial: 5, modifier: "Control", motions: [[-1, null]] },
+  "1465-wheel-unfocused": { initial: 5, unfocused: true, motions: [[-1, null]] },
+  "1541-wheel-large-step": { initial: 0, modifier: "Shift", motions: [[1, 10]] },
+};
 const scenarios = [
   ...scripts.map(([id]) => id),
+  ...Object.keys(wheelTrials),
   "1558-wheel-commit",
   "1590-wheel-maximum",
   "1612-wheel-after-paste",
@@ -74,6 +108,7 @@ type Options = {
   code?: number;
   target?: string;
   verticalAxis?: number;
+  modifier?: WheelTrial["modifier"];
 };
 
 function write(name: string, value: unknown) {
@@ -108,9 +143,11 @@ afterEach(async () => {
   const script = scripts.find(([scenario]) => id === scenario)?.[1];
   const outside = id === "stock-outside";
   const editorRef = React.createRef<React.ComponentRef<typeof TextInput>>();
-  const readOnly = id === "2965-read-only";
+  const wheelTrial = wheelTrials[id];
+  const readOnly = id === "2965-read-only" || Boolean(wheelTrial?.readOnly);
   const wheelCase = id.includes("-wheel-");
-  const initial = id === "352-composition" ? null : (startingValues[id] ?? 0);
+  const initial =
+    id === "352-composition" ? null : (wheelTrial?.initial ?? startingValues[id] ?? 0);
   const initialText = initial === null ? "" : String(initial);
   const changes: [number | null, string][] = [];
   const commits: [number | null, string][] = [];
@@ -216,7 +253,9 @@ afterEach(async () => {
           <TextInput testID="stock" defaultValue="0" />
           <NumberField.Root
             defaultValue={initial ?? undefined}
-            allowWheelScrub={wheelCase}
+            allowWheelScrub={wheelCase && !wheelTrial?.optOut}
+            disabled={wheelTrial?.disabled}
+            largeStep={wheelTrial?.modifier === "Shift" ? 10 : undefined}
             max={id === "1590-wheel-maximum" ? 5 : undefined}
             readOnly={readOnly}
             render={(props, state) => {
@@ -247,13 +286,51 @@ afterEach(async () => {
 
     const editor = outside ? "stock" : "input";
     if (readOnly) await React.act(async () => editorRef.current!.focus());
-    const focused = await packet(readOnly ? "" : "focus", { target: editor });
+    const focusTarget = wheelTrial?.disabled || wheelTrial?.unfocused ? "outside" : editor;
+    const focused = await packet(readOnly ? "" : "focus", { target: focusTarget });
     expect(focused).toMatchObject({
-      focus: editorTag!,
+      focus: find(focusTarget).tag,
       editorClass: "ReactEditText",
       text: initialText,
     });
 
+    if (wheelTrial) {
+      const expectedChanges: [number, string][] = [];
+      let display = initialText;
+      for (const [verticalAxis, nextValue] of wheelTrial.motions) {
+        const motion = await packet("wheel", { verticalAxis, modifier: wheelTrial.modifier });
+        const registrations = [...nodes.values()].filter(
+          (node) => node.name === "RnbaseNumberFieldWheel",
+        );
+        expect(registrations.map((node) => node.props)).toEqual(
+          wheelTrial.disabled || wheelTrial.readOnly || wheelTrial.optOut
+            ? []
+            : [expect.objectContaining({ inputTag: editorTag! })],
+        );
+        const events = motion.events.filter(({ type }) => type === "topNumberFieldWheel");
+        if (nextValue === null) {
+          expect(motion.handled).toBe(false);
+          expect(events).toEqual([]);
+        } else {
+          expect(motion.handled).toBe(true);
+          expect(events.map(({ payload }) => payload)).toEqual([
+            expect.objectContaining({
+              inputTag: editorTag!,
+              deltaY: -verticalAxis,
+              direction: Math.sign(verticalAxis),
+              shiftKey: wheelTrial.modifier === "Shift",
+              defaultPrevented: true,
+            }),
+          ]);
+          expectedChanges.push([nextValue, "wheel"]);
+          display = String(nextValue);
+        }
+        expect(await packet("")).toMatchObject({ text: display, focus: find(focusTarget).tag });
+        expect(changes).toEqual(expectedChanges);
+        expect(commits).toEqual(expectedChanges);
+      }
+      return;
+    }
     if (wheelCase) {
       const turnWheel = async (verticalAxis: number) => {
         const result = await packet("wheel", { verticalAxis });
