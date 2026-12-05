@@ -6,7 +6,7 @@ export default definePatch({
       module.before(
         "import from @base-ui/utils/empty",
         `import { findNodeHandle } from "react-native";
-import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs } from "../../../rn-host";`,
+import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs, hasNativeCompositeTabOnly } from "../../../rn-host";`,
       );
       // The native option is private to the composites opting into Android endpoint keys.
       module.before(
@@ -27,10 +27,12 @@ import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs } from "../../..
         "const direction",
         `const nativeEndpoints = enableHomeAndEndKeys && nativeEndpointKeys && hasNativeCompositeEndpointKeys;
 const nativeTabs = nativeEndpoints && nativeRovingTabs && hasNativeCompositeTabs;
+const nativeTabOnly = nativeRovingTabs && !nativeEndpointKeys && hasNativeCompositeTabOnly;
+const registersItems = nativeEndpoints || nativeTabOnly;
 const [endpointTags, setEndpointTags] = React.useState<number[]>([]);
 
 function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
-  if (!nativeEndpoints) return;
+  if (!registersItems) return;
   const tags = Array.from(map.keys(), (node) =>
     findNodeHandle(node as unknown as React.Component),
   ).filter((tag) => tag != null);
@@ -72,11 +74,12 @@ function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
       );
       body.replace(
         "const element",
-        `const highlightedTab = nativeTabs ? elementsRef.current[highlightedIndex] : null;
-const nativeProps = nativeEndpoints ? {
+        `const highlightedTab = nativeTabs || nativeTabOnly ? elementsRef.current[highlightedIndex] : null;
+const nativeProps = registersItems ? {
   compositeEndpointTags: endpointTags,
-  ...(nativeTabs && {
-    compositeTabOrientation: orientation,
+  ...((nativeTabs || nativeTabOnly) && {
+    compositeTabOrientation: nativeTabs ? orientation : undefined,
+    compositeTabOnly: nativeTabOnly || undefined,
     compositeTabStop: highlightedTab
       ? findNodeHandle(highlightedTab as unknown as React.Component) ?? 0
       : 0,

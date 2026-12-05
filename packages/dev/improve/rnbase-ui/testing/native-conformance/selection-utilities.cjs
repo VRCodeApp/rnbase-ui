@@ -2034,9 +2034,17 @@ const behaviorResiduals = [
   })),
   {
     file: `src/${compositeRoot}`,
+    line: 260,
     title: "Composite › list › updates the order of items when their containers are reordered",
     remaining:
-      "The renderer supplies the Fabric document-order comparison from the committed host tree and observes focus requests. The actual Fabric ordering and system focus need a device run.",
+      "An API 35 Window receives the packed Fabric keyed-group order and retains each projected native group and item View. B is the only Tab stop, and real ArrowDown from B ends on A through the packed focus command. Browser MutationObserver timing, the literal tabindex attribute, and installed Fabric event delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "composite-mount-window.native.test.tsx",
+      receipt: "android-focus-scope/composite-mount-focus.md",
+      scene: "260",
+    },
   },
   {
     file: `src/${compositeRoot}`,
@@ -2045,15 +2053,34 @@ const behaviorResiduals = [
     remaining:
       "Both Strict Mode variants observe the outer registration's eligibility and focus requests. Initial OS Tab traversal and native focus delivery require a device.",
   },
-  ...[
-    "Composite › tab stop › keeps the tab stop on an item focused $name",
-    "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
-  ].map((title) => ({
+  {
     file: `src/${compositeRoot}`,
-    title,
+    line: 1079,
+    title: "Composite › tab stop › keeps the tab stop on an item focused $name",
     remaining:
-      "The native TextInput fixture delivers mount-time focus before registration and checks the surviving tab stop. Native autoFocus and then Tab re-entry require system focus delivery on a device.",
-  })),
+      "The API 35 Window focuses the same Second host through a mount-effect command on a stock View or the stock ReactEditText autoFocus attachment. Both retain their sole forward and reverse Tab stop across actual Window traversal. HTML button autoFocus, the literal tabindex attribute, and installed Fabric event delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "composite-mount-window.native.test.tsx",
+      receipt: "android-focus-scope/composite-mount-focus.md",
+      scenes: ["1079-effect", "1079-auto"],
+    },
+  },
+  {
+    file: `src/${compositeRoot}`,
+    line: 1105,
+    title: "Composite › tab stop › moves the tab stop to an item that mounts later with autoFocus",
+    remaining:
+      "A later stock ReactEditText attachment focuses Second in the API 35 Window and replaces the surviving First View as the sole forward and reverse Tab stop. Hardware Tab exits and re-enters that same host. HTML button autoFocus, the literal tabindex attributes, and installed Fabric event delivery remain separate.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "composite-mount-window.native.test.tsx",
+      receipt: "android-focus-scope/composite-mount-focus.md",
+      scene: "1105",
+    },
+  },
 ];
 
 behaviorResiduals.push(

@@ -45,6 +45,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setCompositeTabOrientation(orientation);
   }
 
+  @ReactProp(name = "compositeTabOnly")
+  public void setCompositeTabOnly(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setCompositeTabOnly(enabled);
+  }
+
   @ReactProp(name = "compositeTabStop")
   public void setCompositeTabStop(ReactViewGroup view, int tag) {
     ((RnbaseHardwareKeyScope) view).setCompositeTabStop(tag);

@@ -8,6 +8,9 @@ module.exports = {
   rootDir: __dirname,
   testPathIgnorePatterns: [
     "/node_modules/",
+    ...(process.env.RNBASE_COMPOSITE_MOUNT_EXCHANGE
+      ? []
+      : ["/composite-mount-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SELECT_ARROW_GEOMETRY_EXCHANGE
       ? []
       : ["/select-(arrow-geometry|aligned-growth)-window\\.native\\.test\\.tsx$"]),

@@ -485,6 +485,7 @@ export const nativeHardwareScopeProps = NativeHardwareScopeView
 export const hasNativeCompositeEndpointKeys =
   nativeHardwareScopeProps?.compositeEndpointTags != null;
 export const hasNativeCompositeTabs = nativeHardwareScopeProps?.compositeTabOrientation != null;
+export const hasNativeCompositeTabOnly = nativeHardwareScopeProps?.compositeTabOnly != null;
 
 const compositeCommands = codegenNativeCommands<{
   focusCompositeTab: (ref: React.ComponentRef<typeof View>, source: number, target: number) => void;
@@ -694,6 +695,7 @@ function renderNativeHost(
     } else {
       delete nativeProps.compositeEndpointTags;
       delete nativeProps.compositeTabOrientation;
+      delete nativeProps.compositeTabOnly;
       delete nativeProps.compositeTabStop;
     }
   }

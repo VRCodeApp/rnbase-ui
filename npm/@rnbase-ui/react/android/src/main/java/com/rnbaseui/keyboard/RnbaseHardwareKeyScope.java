@@ -60,6 +60,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private final Set<Integer> compositeEndpointTags = new HashSet<>();
   private String compositeTabOrientation;
+  private boolean compositeTabOnly;
   private int compositeTabStop;
   int retainedExitTabAnchor;
   private final SparseLongArray composingEscapes = new SparseLongArray();
@@ -141,12 +142,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     compositeTabOrientation = orientation;
   }
 
+  void setCompositeTabOnly(boolean enabled) {
+    compositeTabOnly = enabled;
+  }
+
   void setCompositeTabStop(int tag) {
     compositeTabStop = tag;
   }
 
   private boolean managesTabs() {
-    return "horizontal".equals(compositeTabOrientation) || "vertical".equals(compositeTabOrientation);
+    return compositeTabOnly || "horizontal".equals(compositeTabOrientation)
+        || "vertical".equals(compositeTabOrientation);
   }
 
   @Override
@@ -752,7 +758,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean dispatchCompositeKey(KeyEvent event) {
     int code = event.getKeyCode();
-    if (compositeEndpointTags.isEmpty() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+    if (compositeTabOnly || compositeEndpointTags.isEmpty() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
       return false;
     }

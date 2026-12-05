@@ -141,6 +141,10 @@ test {
         inputs.files(fileTree(exchange) { include '*-tree.json' })
         systemProperty 'rnbase.compositeFocusExchange', exchange.absolutePath
     }
+    if (providers.gradleProperty('compositeMountExchange').isPresent()) {
+        systemProperty 'rnbase.compositeMountExchange', file(providers.gradleProperty('compositeMountExchange').get()).absolutePath
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('tabsRovingExchange').isPresent()) {
         def exchange = file(providers.gradleProperty('tabsRovingExchange').get())
         inputs.files(fileTree(exchange) { include '*-tree.json' })
