@@ -149,7 +149,7 @@ The original 125-case exchange used 124 upstream Slider rows and one disabled-si
 
 The replay covers the pinned arrow, Shift, Home, End and Page key rows, including the two-thumb bounds, repeated limits, fractional steps, change reason and commit counts. It also verifies focus and blur identity, range validation when Tab leaves the Slider, and the measured Indicator styles. In the vertical RTL control, Tab skips a disabled first thumb. Left and Shift+Down change only the second thumb, from 50 to 51 to 41. PageUp after Tab leaves both values unchanged.
 
-The Slider's linked Android registration preserves the fractional range on the stock adjustable node. The packed replay follows the original delegate's integer truncation and the repaired range in both keyboard modes. CSS custom properties, the inner HTML range-input attributes, installed Fabric transport and device-level layout remain open. [Mounted decimal ranges](slider-decimal-range.md) · [Mounted Enter deliveries](slider-enter.md)
+The Slider's linked Android registration preserves the fractional range on the stock adjustable node. The packed replay follows the original delegate's integer truncation and the repaired range in both keyboard modes. CSS custom properties, the inner HTML range-input attributes, installed Fabric transport and device-level layout remain open. [Mounted decimal ranges](slider-decimal-range.md) · [Mounted Enter deliveries](slider-enter.md) · [Mounted generic adjustment keys](slider-generic-keys.md)
 
 ### Sequential focus with an explicit negative tab index
 

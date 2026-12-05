@@ -4,6 +4,7 @@ import type { FabricHost } from "@-/dev.improve.rnbase-ui.testing.native";
 import type { ViewProps } from "react-native";
 import { fabric, sliderTabExclusion } from "#slider-keyboard-fabric";
 import {
+  adjustmentPhase,
   adjustThumb,
   enterPhase,
   expectValue,
@@ -11,6 +12,7 @@ import {
   genericSliderKeys,
   inspectThumb,
   keyDown,
+  legacySliderKeys,
   mount,
   receivesSliderEnter,
   tabTo,
@@ -816,8 +818,17 @@ describe("<Slider.Thumb />", () => {
           thumbs: [thumb],
         } = await renderSlider({ defaultValue: 50 }, "ltr", { onKeyDown });
         await focusThumb(thumb);
-        await keyDown(thumb, key);
-        expect(onKeyDown).toHaveBeenCalledTimes(1);
+        await keyDown(thumb, key, false, legacySliderKeys ? "stock" : "adjustment");
+        const stockUnidentified = legacySliderKeys && genericSliderKeys && key === "PageUp";
+        const hasEvent = !legacySliderKeys || genericSliderKeys;
+        expect(onKeyDown).toHaveBeenCalledTimes(hasEvent ? 1 : 0);
+        if (hasEvent) {
+          expect(onKeyDown.mock.lastCall?.[0].nativeEvent.key).toBe(
+            stockUnidentified ? "Unidentified" : key,
+          );
+        }
+        const adjusted = hasEvent && !stockUnidentified;
+        expectValue(thumb, adjusted ? (key === "PageUp" ? 60 : 51) : 50);
       },
     );
 
@@ -836,6 +847,7 @@ describe("<Slider.Thumb />", () => {
     it("does not commit NaN when more thumbs are rendered than values", async () => {
       const onValueChange = jest.fn();
       const onValueCommitted = jest.fn();
+      const onKeyDown = jest.fn();
       await mount(
         <Slider.Root
           defaultValue={[10, 20]}
@@ -845,13 +857,19 @@ describe("<Slider.Thumb />", () => {
           <Slider.Control>
             <Slider.Thumb testID="first" />
             <Slider.Thumb testID="second" />
-            <Slider.Thumb testID="extra" />
+            <Slider.Thumb testID="extra" onKeyDown={onKeyDown} />
           </Slider.Control>
         </Slider.Root>,
       );
       const extraThumb = "extra";
       await focusThumb(extraThumb);
       await keyDown(extraThumb, "ArrowRight", false, "unregistered");
+      expect(onKeyDown).toHaveBeenCalledTimes(1);
+      expect(onKeyDown).toHaveBeenCalledWith(
+        expect.objectContaining({ nativeEvent: expect.objectContaining({ key: "ArrowRight" }) }),
+      );
+      expectValue("first", 10);
+      expectValue("second", 20);
       expect(onValueChange).not.toHaveBeenCalled();
       expect(onValueCommitted).not.toHaveBeenCalled();
     });
@@ -859,6 +877,50 @@ describe("<Slider.Thumb />", () => {
 });
 
 describe("Android Slider keyboard ownership", () => {
+  it("adjusts once per physical press, keeps focus during holds and drops a canceled release", async () => {
+    const onKeyDown = jest.fn();
+    const onKeyUp = jest.fn();
+    const onValueChange = jest.fn();
+    const onValueCommitted = jest.fn();
+    await renderSlider({ defaultValue: 40, onValueChange, onValueCommitted }, "ltr", {
+      onKeyDown,
+      onKeyUp,
+    });
+    await tabTo("first");
+    onKeyUp.mockClear();
+    await adjustmentPhase("first", "PageUp", "repeat");
+    await adjustmentPhase("first", "PageUp", "cancelDown");
+    expectValue("first", 40);
+    await adjustmentPhase("first", "PageUp", "down");
+    expectValue("first", 50);
+    await adjustmentPhase("first", "PageUp", "repeat");
+    expectValue("first", 50);
+    await adjustmentPhase("first", "PageUp", "up");
+    await adjustmentPhase("first", "PageUp", "down");
+    await adjustmentPhase("first", "PageUp", "cancel");
+    expectValue("first", 60);
+    expect(onKeyDown).toHaveBeenCalledTimes(2);
+    expect(onKeyUp).toHaveBeenCalledTimes(1);
+    expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([50, 60]);
+    expect(onValueCommitted.mock.calls.map(([value]) => value)).toEqual([50, 60]);
+  });
+
+  it("leaves modified arrows to stock dispatch without changing the value", async () => {
+    const onKeyDown = jest.fn();
+    const onValueChange = jest.fn();
+    await renderSlider({ defaultValue: 40, onValueChange }, "ltr", { onKeyDown });
+    await tabTo("first");
+    for (const modifiers of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+      await keyDown("first", "ArrowRight", false, "modified", modifiers);
+      if (genericSliderKeys) {
+        expect(onKeyDown.mock.lastCall?.[0].nativeEvent).toMatchObject(modifiers);
+      }
+    }
+    expect(onKeyDown).toHaveBeenCalledTimes(genericSliderKeys ? 3 : 0);
+    expectValue("first", 40);
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("forwards repeated Enter on the thumb and keeps the stock release click", async () => {
     type KeyEvent = Parameters<NonNullable<SliderTypes.Thumb.Props["onKeyDown"]>>[0];
     const calls: unknown[] = [];
@@ -932,6 +994,15 @@ describe("Android Slider keyboard ownership", () => {
     expect(onKeyDown).not.toHaveBeenCalled();
     expect(outsideKeyDown).toHaveBeenCalledTimes(genericSliderKeys ? 1 : 0);
     expect(outsideClick).toHaveBeenCalledTimes(1);
+    await keyDown("outside", "PageUp", false, "outside");
+    expect(outsideKeyDown).toHaveBeenCalledTimes(genericSliderKeys ? 2 : 0);
+    if (genericSliderKeys) {
+      expect(outsideKeyDown.mock.lastCall?.[0].nativeEvent).toMatchObject({
+        key: "Unidentified",
+        code: "Unidentified",
+      });
+    }
+    expect(onKeyDown).not.toHaveBeenCalled();
     expectValue("thumb", 50);
   });
 

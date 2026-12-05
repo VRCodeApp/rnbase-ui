@@ -47,6 +47,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private static final OnKeyListener inputKeys = (view, code, event) -> {
     if (dispatchPopupTriggerEscape(event, view)) return true;
     RnbaseHardwareKeyScope owner = registeredInput(view);
+    // Generic capture happens before the React root dispatches to its children.
+    if (owner != null && owner.sliderThumb && ReactNativeFeatureFlags.enableKeyEvents()) return false;
     if (owner != null && owner.sliderThumb && code == KeyEvent.KEYCODE_ENTER) {
       owner.forwardSliderEnter(event, view);
       // Keep the stock View's press and release behavior. Only the focused listener
@@ -581,7 +583,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
-      if ((buttonActivation || choiceActivation) && ReactNativeFeatureFlags.enableKeyEvents()) {
+      if ((buttonActivation || choiceActivation || sliderThumb)
+          && ReactNativeFeatureFlags.enableKeyEvents()) {
         viewKeyCapture = RnbaseViewKeyCapture.attach(view, reactContext.getCurrentActivity());
       }
       updateInputMode();
@@ -589,11 +592,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean tracksInput() {
-    if (sliderThumb || popupTrigger) {
+    if (popupTrigger) {
       // ReactRootView dispatches its generic events before calling the focused child.
       return !ReactNativeFeatureFlags.enableKeyEvents();
     }
-    return menuTrigger || textInputMode != null || comboboxActiveOption != null || !bindings.isEmpty();
+    return sliderThumb || menuTrigger || textInputMode != null
+        || comboboxActiveOption != null || !bindings.isEmpty();
   }
 
   void attachInput() {
@@ -736,6 +740,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
     if (owner == null) return false;
+    if (owner.sliderThumb) {
+      // Capture adjustment keys before RN emits an unidentified key or Android
+      // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
+      return event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+          && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0
+          && owner.handle(event, focused, false);
+    }
     String key = keyName(event);
     // With an ancestor scope, pre-IME dispatch can handle the choice before the window callback.
     // Otherwise publish the linked phase here, before the root can publish a stock copy.
@@ -1133,17 +1144,21 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       }
       return true;
     }
-    if (event.getAction() != KeyEvent.ACTION_DOWN || !eligible || event.isCanceled()) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !eligible) {
       return false;
     }
-    if (tracked) {
+    if (tracked && !event.isCanceled()) {
       return true;
     }
-    if (event.getRepeatCount() != 0
-        || !(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))
-        || !emitViewKey(event, focused, key, "topKeyDown")) {
+    if (!(event.hasNoModifiers() || event.hasModifiers(KeyEvent.META_SHIFT_ON))) {
       return false;
     }
+    if (event.isCanceled() || event.getRepeatCount() != 0) {
+      // Generic delivery would publish an ordinary keydown to the new thumb
+      // when focus changes during a hold. RN omits repeat and cancellation metadata.
+      return ReactNativeFeatureFlags.enableKeyEvents();
+    }
+    if (!emitViewKey(event, focused, key, "topKeyDown")) return false;
     pressed.put(id, event.getDownTime());
     return true;
   }

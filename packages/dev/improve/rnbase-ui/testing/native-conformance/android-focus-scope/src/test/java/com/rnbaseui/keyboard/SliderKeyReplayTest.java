@@ -163,7 +163,7 @@ public class SliderKeyReplayTest {
             named.get(fixture.getString("initialFocus")).requestFocusFromTouch());
       }
       var actions = fixture.getJSONArray("actions");
-      long enterDownTime = 0;
+      long heldKeyDownTime = 0;
       for (int i = 0; i < actions.length(); i++) {
         var action = actions.getJSONObject(i);
         String before = focused(decor);
@@ -179,22 +179,25 @@ public class SliderKeyReplayTest {
             views.receiveCommand((ReactViewGroup) named.get(target), "focus", null);
             break;
           case "tab":
-            press(window, "Tab", action.optBoolean("shiftKey"));
+            press(window, "Tab", modifiers(action));
             break;
           case "key":
             assertEquals(fixture.getString("title"), target, before);
-            press(window, action.getString("key"), action.optBoolean("shiftKey"));
+            press(window, action.getString("key"), modifiers(action));
             break;
           case "enter":
+          case "adjustment-phase":
             assertEquals(fixture.getString("title"), target, before);
             String phase = action.getString("phase");
-            if (phase.equals("down")) enterDownTime = SystemClock.uptimeMillis();
+            boolean newPress = phase.equals("down") || phase.equals("cancelDown");
+            if (newPress) heldKeyDownTime = SystemClock.uptimeMillis();
             int repeat = phase.equals("repeat") ? 1 : 0;
-            int keyAction = phase.equals("down") || repeat != 0
+            int keyAction = newPress || repeat != 0
                 ? KeyEvent.ACTION_DOWN : KeyEvent.ACTION_UP;
-            int flags = phase.equals("cancel") ? KeyEvent.FLAG_CANCELED : 0;
-            dispatch(window, new KeyEvent(enterDownTime, SystemClock.uptimeMillis(), keyAction,
-                KeyEvent.KEYCODE_ENTER, repeat, 0, 1, 0, flags, InputDevice.SOURCE_KEYBOARD));
+            int flags = phase.equals("cancel") || phase.equals("cancelDown") ? KeyEvent.FLAG_CANCELED : 0;
+            int code = kind.equals("enter") ? KeyEvent.KEYCODE_ENTER : KEYS.get(action.getString("key"));
+            dispatch(window, new KeyEvent(heldKeyDownTime, SystemClock.uptimeMillis(), keyAction,
+                code, repeat, 0, 1, 0, flags, InputDevice.SOURCE_KEYBOARD));
             break;
           case "adjust":
             var thumb = named.get(target);
@@ -427,10 +430,18 @@ public class SliderKeyReplayTest {
     return height;
   }
 
-  private static void press(Object window, String key, boolean shift) {
+  private static int modifiers(JSONObject action) {
+    int state = 0;
+    if (action.optBoolean("shiftKey")) state |= KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+    if (action.optBoolean("ctrlKey")) state |= KeyEvent.META_CTRL_ON;
+    if (action.optBoolean("altKey")) state |= KeyEvent.META_ALT_ON;
+    if (action.optBoolean("metaKey")) state |= KeyEvent.META_META_ON;
+    return state;
+  }
+
+  private static void press(Object window, String key, int modifiers) {
     long time = SystemClock.uptimeMillis();
-    var down = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KEYS.get(key), 0,
-        shift ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0,
+    var down = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, KEYS.get(key), 0, modifiers,
         1, 0, 0, InputDevice.SOURCE_KEYBOARD);
     for (KeyEvent phase : List.of(down, KeyEvent.changeAction(down, KeyEvent.ACTION_UP))) {
       dispatch(window, phase);

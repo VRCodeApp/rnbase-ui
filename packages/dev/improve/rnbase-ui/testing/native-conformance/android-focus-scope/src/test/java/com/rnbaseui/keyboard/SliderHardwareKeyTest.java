@@ -341,7 +341,7 @@ public class SliderHardwareKeyTest {
     assertTrue(EventBridge.events.isEmpty());
   }
 
-  @Test public void genericReactNativeKeyDeliveryRemainsTheSoleRouteWhenEnabled() {
+  @Test public void theGenericSliderListenerDefersWhenThereIsNoReactRootToCapture() {
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return true; }
     });

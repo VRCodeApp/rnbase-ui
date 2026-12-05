@@ -307,7 +307,8 @@ const props: ViewProps & {
     },
     onKeyDown(event) {
       if (disabled || isNativeEventPrevented(event) || value == null) return;
-      const { key, shiftKey } = event.nativeEvent;
+      const { key, shiftKey, altKey, ctrlKey, metaKey } = event.nativeEvent;
+      if (altKey || ctrlKey || metaKey) return;
       const rtlSign = direction === "rtl" ? -1 : 1;
       const amount = shiftKey ? largeStep : step;
       let next: number;

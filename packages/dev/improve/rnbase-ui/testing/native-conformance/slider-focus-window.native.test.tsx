@@ -264,13 +264,15 @@ describe("Android Slider window focus", () => {
   it("skips a rendered thumb with a removed range entry and restores its stop when the entry returns", async () => {
     const { tree, expectFocused, change, commit } = scene();
     const value = [20, 40, 70];
-    await mount(tree({ value, third: true }), nativeFocusEvents);
+    const onKeyDown = jest.fn();
+    const thirdProps = { onKeyDown };
+    await mount(tree({ value, third: true, thirdProps }), nativeFocusEvents);
     const third = find("third");
     await tabTo("first");
     await tabTo("second");
     await tabTo("third");
     expectFocused(true);
-    await updateSlider(tree({ value: [20, 40], third: true }), {
+    await updateSlider(tree({ value: [20, 40], third: true, thirdProps }), {
       target: "before",
       afterProps: "third",
       blur: "third",
@@ -282,7 +284,7 @@ describe("Android Slider window focus", () => {
     await tabTo("first");
     await tabTo("second");
     await tabTo("after");
-    await updateSlider(tree({ value, third: true }), { target: "after", events: [] });
+    await updateSlider(tree({ value, third: true, thirdProps }), { target: "after", events: [] });
     expect(find("third").tag).toBe(third.tag);
     expectFocused(false);
     await tabTo("third", true);
@@ -290,5 +292,20 @@ describe("Android Slider window focus", () => {
     expectValue("third", 70);
     expect(change).not.toHaveBeenCalled();
     expect(commit).not.toHaveBeenCalled();
+    onKeyDown.mockClear();
+    await keyDown("third", "PageDown");
+    expectFocused(true);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onKeyDown.mock.lastCall?.[0].nativeEvent.key).toBe("PageDown");
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change).toHaveBeenCalledWith(
+      [20, 40, 60],
+      expect.objectContaining({ activeThumbIndex: 2, reason: "keyboard" }),
+    );
+    expect(commit).toHaveBeenCalledTimes(1);
+    expect(commit).toHaveBeenCalledWith(
+      [20, 40, 60],
+      expect.objectContaining({ reason: "keyboard" }),
+    );
   });
 });
