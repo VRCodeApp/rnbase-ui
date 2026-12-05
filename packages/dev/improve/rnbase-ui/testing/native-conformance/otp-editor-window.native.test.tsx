@@ -384,6 +384,144 @@ const focusState = `${root} › [data-focused] without a blur event`;
 const composingTitle = `${input} › ignores keyboard commands while a composition is buffered`;
 type WindowCase = [string, string, Settings, Parameters<typeof run>[3]];
 type OtpWindow = Awaited<ReturnType<typeof start>>;
+const androidCompositionSlots: Settings = { ids: [0, 1, 2], validationType: "alphanumeric" };
+
+async function assertFirstMarkedChange(f: OtpWindow) {
+  const before = await f.focus(0);
+  const editor = f.tag(0);
+  const marked = await f.packet("ime-compose", { text: "a" });
+  const settled = await f.settle();
+  f.expectValues(marked, "a");
+  f.expectFocus(marked, 0, [1, 1]);
+  expect(marked.editors[editor]!.identity).toBe(before.editors[editor]!.identity);
+  expect(marked.editors[editor]!.composingSpan).toEqual([0, 1]);
+  const phaseIndex = marked.events.findIndex(({ type }) => type === "topOtpComposition");
+  const changeIndex = marked.events.findIndex(({ type }) => type === "topChange");
+  expect(phaseIndex).toBeGreaterThanOrEqual(0);
+  expect(changeIndex).toBeGreaterThan(phaseIndex);
+  expect(marked.events[phaseIndex]!.payload).toMatchObject({ phase: "start", focusedTag: editor });
+  expect(marked.events[changeIndex]).toMatchObject({
+    tag: editor,
+    payload: { text: "a", selection: { start: 1, end: 1 } },
+  });
+  expect(marked.events[changeIndex]!.payload).not.toHaveProperty("isComposing");
+  expect(f.changes).toEqual([]);
+  f.expectValues(settled, "a");
+  f.expectFocus(settled, 0, [1, 1]);
+  expect(settled.editors[editor]!.composingSpan).toEqual([0, 1]);
+  return editor;
+}
+
+const androidMarkedCases: WindowCase[] = [
+  ...(["finish", "replace", "cancel"] as const).map((outcome): WindowCase => [
+    `input-android-23-${outcome}`,
+    `The first stock Android mark has the same public draft before ${outcome}`,
+    androidCompositionSlots,
+    async (f) => {
+      const editor = await assertFirstMarkedChange(f);
+      if (outcome === "cancel") {
+        const canceled = await f.packet("focus", { target: f.tag("next") });
+        expect(canceled.events).toContainEqual(
+          expect.objectContaining({
+            type: "topOtpComposition",
+            payload: expect.objectContaining({ phase: "cancel", focusedTag: editor }),
+          }),
+        );
+        const settled = await f.settle();
+        f.expectValues(settled, "");
+        f.expectFocus(settled, "next");
+        expect(f.changes).toEqual([]);
+        return;
+      }
+      const text = outcome === "replace" ? "b" : "a";
+      if (outcome === "replace") {
+        const revised = await f.packet("ime-compose", { text });
+        f.expectValues(revised, "b");
+        f.expectFocus(revised, 0, [1, 1]);
+        expect(revised.editors[editor]!.composingSpan).toEqual([0, 1]);
+        expect(f.changes).toEqual([]);
+      }
+      const finished = await f.packet("ime-finish");
+      expect(finished.editors[editor]!.composingSpan).toEqual([-1, -1]);
+      expect(finished.events).toContainEqual(
+        expect.objectContaining({
+          type: "topOtpComposition",
+          payload: expect.objectContaining({ phase: "finish", text, focusedTag: editor }),
+        }),
+      );
+      expect(finished.events.some(({ type }) => type === "topChange")).toBe(false);
+      const settled = await f.settle();
+      f.expectValues(settled, text);
+      f.expectFocus(settled, 1, [0, 0]);
+      expect(f.changes).toEqual([[text, "input-change"]]);
+      const repeated = await f.packet("ime-finish");
+      expect(
+        repeated.events.some(({ type }) => type === "topOtpComposition" || type === "topChange"),
+      ).toBe(false);
+      expect(f.changes).toEqual([[text, "input-change"]]);
+    },
+  ]),
+  [
+    "input-android-23-ordinary",
+    "An unmarked Android IME commit of the same character advances immediately",
+    androidCompositionSlots,
+    async (f) => {
+      await f.focus(0);
+      const edit = await f.packet("text", { text: "a" });
+      expect(edit.editors[f.tag(0)]!.composingSpan).toEqual([-1, -1]);
+      expect(edit.events).toContainEqual(
+        expect.objectContaining({
+          tag: f.tag(0),
+          type: "topChange",
+          payload: expect.objectContaining({ text: "a", selection: { start: 1, end: 1 } }),
+        }),
+      );
+      expect(edit.events.some(({ type }) => type === "topOtpComposition")).toBe(false);
+      expect(f.changes).toEqual([["a", "input-change"]]);
+      const settled = await f.settle();
+      f.expectValues(settled, "a");
+      f.expectFocus(settled, 1, [0, 0]);
+    },
+  ],
+  [
+    "input-android-23-paste",
+    "The stock clipboard action for the same character advances with input-paste",
+    androidCompositionSlots,
+    async (f) => {
+      await f.focus(0);
+      const settled = await paste(f, "a");
+      f.expectValues(settled, "a");
+      f.expectFocus(settled, 1, [0, 0]);
+      expect(f.changes).toEqual([["a", pasteReason]]);
+    },
+  ],
+  [
+    "input-174",
+    `${input} › commits an IME composition once on compositionend instead of per intermediate change`,
+    { validationType: "alphanumeric" },
+    async (f) => {
+      await f.focus(0);
+      const editor = f.tag(0);
+      for (const text of ["d", "dd", "ddd"]) {
+        const draft = await f.packet("ime-compose", { text });
+        const settled = await f.settle();
+        expect(draft.editors[editor]!.composingSpan).toEqual([0, text.length]);
+        expect(settled.editors[editor]!.text).toBe(text);
+        expect(
+          Object.values(settled.editors).filter(({ text: value }) => value !== ""),
+        ).toHaveLength(1);
+        f.expectFocus(settled, 0);
+        expect(f.changes).toEqual([]);
+      }
+      const finished = await f.packet("ime-finish");
+      expect(finished.editors[editor]!.composingSpan).toEqual([-1, -1]);
+      const settled = await f.settle();
+      f.expectValues(settled, "ddd");
+      f.expectFocus(settled, 3, [0, 0]);
+      expect(f.changes).toEqual([["ddd", "input-change"]]);
+    },
+  ],
+];
 const rootValue = `${root} › value handling`;
 const pasteReason = pasteFallback ? "input-change" : "input-paste";
 
@@ -1212,7 +1350,7 @@ const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
   ],
 ];
 
-const selected = [...cases, ...pasteCases].filter(([id]) => filter.test(id));
+const selected = [...cases, ...pasteCases, ...androidMarkedCases].filter(([id]) => filter.test(id));
 beforeAll(() => {
   if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
 });

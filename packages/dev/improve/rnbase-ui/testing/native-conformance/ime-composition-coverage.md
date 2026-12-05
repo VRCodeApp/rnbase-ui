@@ -2,7 +2,7 @@
 
 The native OTP input and popup dismissal handlers honor `isComposing` on a delivered React Native `KeyDownEvent`. OTP ignores a composing Backspace and keeps the committed value and host focus. The popup leaves composing Escape available to the editor, including after a close and reopen. A later ordinary Escape still dismisses. OTP also reads an ordinary direct native key from `nativeEvent`, as required by the React Native event shape.
 
-The comparison uses Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and baseline rnbase-ui `d046f53b`. The packed baseline threw when the direct OTP key had no top-level `key`, and dismissed on all three delivered composing Escape samples. The packed candidate passes the four tests below and preserves ordinary Backspace, Escape, and the existing Android immediate-edit policy.
+The comparison uses Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and baseline rnbase-ui `d046f53b`. The packed baseline threw when the direct OTP key had no top-level `key`, and dismissed on all three delivered composing Escape samples. The packed candidate passes the four tests below and preserves ordinary Backspace, Escape, and the Android renderer's unmarked edit path.
 
 The later mounted Combobox replay retains a reference editor across close and reopen and varies the stock input connection finish relative to Escape down and up. It also traces the unchanged browser assertions and the detached editor control. [Reopen timing and receipts](android-focus-scope/popup-ime-reopen.md)
 
@@ -28,6 +28,8 @@ For `ComboboxInput.android.test.tsx:23`, a focused stock Android editor received
 The archived native modules are exercised by `otp-input.native.test.tsx` and `utility-use-dismiss.native.test.tsx`. Use the existing packed resolver documented in [the Select replay](../device/select-aligned/README.md) with `--testPathPattern '(otp-input|utility-use-dismiss)\.native\.test\.tsx$'`. Its resolution log includes the public OTP export and the private native dismiss and overlay modules from the same installed archive.
 
 ## Android OTP composition
+
+The Android-specific original at `OTPFieldInput.android.test.tsx:23` forces the web platform flag and commits its first changed character before composition ends. Pinned upstream and packed web both pass that forced guard in Camoufox. In a stock mounted Android editor the first marked `a` has the same payload whether it will finish, change to `b`, or be canceled. The linked native bridge buffers that mark in both key profiles. An unmarked commit and a clipboard paste advance immediately through their separate paths. [Platform policy replay](android-focus-scope/otp-android-marked-policy.md)
 
 The optional `otpComposition` capability registers only editable OTP inputs on the existing hardware scope. A passive filter observes composing spans before the stock editor publishes text changes. A span watcher detects an unchanged `finishComposingText`, and a text watcher detects a final `commitText` replacement. Intermediate edits still arrive through the existing `TextInput.onChange`; consumer prevention can veto those edits or the final OTP change. The native observer releases its filter and watchers on detachment, and the renderer clears the pending buffer on blur or when the field becomes disabled or read-only.
 

@@ -2230,11 +2230,22 @@ const behaviorResiduals = [
       scene: part === "root" ? `paste-${line}` : `paste-input-${line}`,
     },
   })),
+  {
+    file: "src/otp-field/input/OTPFieldInput.test.tsx",
+    line: 174,
+    title:
+      "<OTPField.Input /> › commits an IME composition once on compositionend instead of per intermediate change",
+    remaining:
+      "In both mounted Android key profiles the first stock editor holds d, dd and ddd with zero callbacks. Finishing the unchanged mark commits ddd once, fills the first three slots and focuses slot four. The retained UIKit receipt matches that sequence. Camoufox verifies the dispatched non-Android DOM events. Installed Fabric and OS keyboard delivery remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "otp-editor-window.native.test.tsx",
+      receipt: "android-focus-scope/otp-android-marked-policy.ndjson",
+      scene: "input-174",
+    },
+  },
   ...[
-    [
-      "commits an IME composition once on compositionend instead of per intermediate change",
-      "Android's stock InputConnection and the packed renderer verify the composing marks and unchanged finish. On iOS Fabric the same first editor held d, dd and ddd with zero value callbacks. UIKit unmark committed ddd once and focused slot four. Physical keyboard, installed IME and browser composition event delivery remain open.",
-    ],
     [
       "reports characters rejected from a committed IME composition",
       "The packed Android OTP and iOS Fabric OTP buffer 1a without callbacks. Finishing the composition reports 1a as invalid once, commits 1 once and focuses slot two. The iPhone simulator used UIKit marked text. Installed IME delivery and Safari composition events remain open.",
@@ -2295,16 +2306,20 @@ const behaviorResiduals = [
     remaining,
     ...(scene && { platformEvidence: otpLabelEvidence(scene) }),
   })),
-  ...[
-    [
-      "commits each change during an IME composition",
-      "Checks the original edit and focus transfer in the Android-configured React Native renderer. TextInput does not expose composition-start or composition-end, and no Android IME delivered this event.",
-    ],
-  ].map(([title, remaining]) => ({
+  {
     file: "src/otp-field/input/OTPFieldInput.android.test.tsx",
-    title: "<OTPField.Input /> Android › " + title,
-    remaining,
-  })),
+    line: 23,
+    title: "<OTPField.Input /> Android › commits each change during an IME composition",
+    remaining:
+      "The renderer mapping checks a delivered unmarked change. The forced Android web guard commits a and focuses slot two before compositionend. A mounted stock Android marked a instead stays on slot one until finish with zero callbacks in both key profiles. The same first native events precede later replacement or cancellation, so eagerly committing that prefix would also break buffered edits. Ordinary unmarked input and clipboard paste still advance immediately.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "failed",
+      nativeFile: "otp-editor-window.native.test.tsx",
+      receipt: "android-focus-scope/otp-android-marked-policy.ndjson",
+      scenes: ["input-android-23-finish", "input-android-23-replace", "input-android-23-cancel"],
+    },
+  },
   ...[
     [
       "Field › associates Field.Label with the first slot",
