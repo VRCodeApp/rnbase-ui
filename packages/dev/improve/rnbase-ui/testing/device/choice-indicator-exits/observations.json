@@ -1,0 +1,1719 @@
+{
+  "sourceCommit": "d47a0424f74bb0574290d73e31ab5e858123ba37",
+  "packages": {
+    "react": "07592838f3f0b62253bd78567142747130e4e847f216faea5c75aaad327bd583",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "cases": {
+    "menu-none": {
+      "initial": {
+        "attached": [168, 178],
+        "connected": [true, true],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "menu-popup": {
+          "label": "Menu checkbox, Radio A, Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "menu-checkbox": {
+          "label": "Menu checkbox",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        }
+      },
+      "final": {
+        "attached": [null, null],
+        "connected": [false, false],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 55, 0, 128],
+        ["attach", 56, 1, 138],
+        ["detach", 77, 0, 128],
+        ["detach", 77, 1, 138],
+        ["attach", 79, 0, 168],
+        ["attach", 79, 1, 178],
+        ["tap", 3312, null, "menu-none"],
+        [
+          "commit",
+          3322,
+          "update",
+          {
+            "commitTime": 4983177.644083,
+            "attached": [168, 178],
+            "connected": [true, true]
+          }
+        ],
+        ["detach", 3326, 0, 168],
+        ["detach", 3326, 1, 178],
+        [
+          "commit",
+          3326,
+          "update",
+          {
+            "commitTime": 4983181.815875,
+            "attached": [null, null],
+            "connected": [false, false]
+          }
+        ],
+        [
+          "commit",
+          3328,
+          "update",
+          {
+            "commitTime": 4983183.5575,
+            "attached": [null, null],
+            "connected": [false, false]
+          }
+        ]
+      ],
+      "connectedCounts": [2, 0, 0],
+      "video": {
+        "videoSha256": "80f59ecfba79371db0e1f0eaee29831743dc6efa46ccbe39fac96b32893b8da8",
+        "samples": 1,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "first": {
+          "ms": 728.33,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "last": {
+          "ms": 728.33,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "middle": null,
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 728.33,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "lastBeforeClear": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "maximumActiveGapMs": 0
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "menu-flat-none": {
+      "initial": {
+        "attached": [266, 276],
+        "connected": [true, true],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "menu-popup": {
+          "label": "Menu checkbox, Radio A, Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "menu-checkbox": {
+          "label": "Menu checkbox",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "radio-a": {
+          "label": "Radio A",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, unchecked"
+        },
+        "radio-b": {
+          "label": "Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, checked"
+        }
+      },
+      "final": {
+        "attached": [null, null],
+        "connected": [false, false],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 12, 0, 228],
+        ["attach", 12, 1, 238],
+        ["detach", 24, 0, 228],
+        ["detach", 24, 1, 238],
+        ["attach", 25, 0, 266],
+        ["attach", 25, 1, 276],
+        ["tap", 2764, null, "menu-flat-none"],
+        [
+          "commit",
+          2773,
+          "update",
+          {
+            "commitTime": 4988542.746416,
+            "attached": [266, 276],
+            "connected": [true, true]
+          }
+        ],
+        ["detach", 2776, 0, 266],
+        ["detach", 2776, 1, 276],
+        [
+          "commit",
+          2777,
+          "update",
+          {
+            "commitTime": 4988547.074416,
+            "attached": [null, null],
+            "connected": [false, false]
+          }
+        ],
+        [
+          "commit",
+          2778,
+          "update",
+          {
+            "commitTime": 4988548.466125,
+            "attached": [null, null],
+            "connected": [false, false]
+          }
+        ]
+      ],
+      "connectedCounts": [2, 0, 0],
+      "video": {
+        "videoSha256": "c08b2fd6a2140e5552420a2d33af25b98868328ffb3f16b9e61ba2ef47735935",
+        "samples": 1,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "first": {
+          "ms": 631.67,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "last": {
+          "ms": 631.67,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "middle": null,
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 631.67,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "lastBeforeClear": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "maximumActiveGapMs": 0
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "menu-keep": {
+      "initial": {
+        "attached": [362, 372],
+        "connected": [true, true],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "menu-popup": {
+          "label": "Menu checkbox, Radio A, Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "menu-checkbox": {
+          "label": "Menu checkbox",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "radio-a": {
+          "label": "Radio A",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, unchecked"
+        },
+        "radio-b": {
+          "label": "Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, checked"
+        }
+      },
+      "final": {
+        "attached": [362, 372],
+        "connected": [true, true],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 16, 0, 324],
+        ["attach", 16, 1, 334],
+        ["detach", 29, 0, 324],
+        ["detach", 29, 1, 334],
+        ["attach", 31, 0, 362],
+        ["attach", 31, 1, 372],
+        ["tap", 3664, null, "menu-keep"],
+        ["ending", 3673, 0, null],
+        ["start", 3673, 0, 1250],
+        ["ending", 3676, 1, null],
+        ["start", 3676, 1, 1250],
+        [
+          "commit",
+          3676,
+          "update",
+          {
+            "commitTime": 4995026.714416,
+            "attached": [362, 372],
+            "connected": [true, true]
+          }
+        ],
+        [
+          "commit",
+          3680,
+          "update",
+          {
+            "commitTime": 4995033.977958,
+            "attached": [362, 372],
+            "connected": [true, true]
+          }
+        ],
+        ["finish", 4931, 0, true],
+        ["finish", 4932, 1, true],
+        [
+          "commit",
+          4934,
+          "update",
+          {
+            "commitTime": 4996287.881958,
+            "attached": [362, 372],
+            "connected": [true, true]
+          }
+        ]
+      ],
+      "connectedCounts": [2, 2, 2],
+      "video": {
+        "videoSha256": "70b792dec20f3819e59379dbcadfd8b81ce486e32057d49fa359247e3d265624",
+        "samples": 77,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "first": {
+          "ms": 825,
+          "marker": 0,
+          "tiles": [2, 2]
+        },
+        "last": {
+          "ms": 2073.33,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "middle": {
+          "ms": 1173.33,
+          "marker": 0,
+          "tiles": [73, 73]
+        },
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 2056.67,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "lastBeforeClear": {
+          "ms": 2040,
+          "marker": 0,
+          "tiles": [250, 250]
+        },
+        "maximumActiveGapMs": 18.33
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "menu-exit": {
+      "initial": {
+        "attached": [458, 468],
+        "connected": [true, true],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "menu-popup": {
+          "label": "Menu checkbox, Radio A, Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "menu-checkbox": {
+          "label": "Menu checkbox",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "radio-a": {
+          "label": "Radio A",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, unchecked"
+        },
+        "radio-b": {
+          "label": "Radio B",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "radio button, checked"
+        }
+      },
+      "final": {
+        "attached": [null, null],
+        "connected": [false, false],
+        "accessibility": {
+          "menu-popup": {
+            "label": "Menu checkbox, Radio A, Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "menu-checkbox": {
+            "label": "Menu checkbox",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "radio-a": {
+            "label": "Radio A",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, unchecked"
+          },
+          "radio-b": {
+            "label": "Radio B",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "radio button, checked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 11, 0, 420],
+        ["attach", 11, 1, 430],
+        ["detach", 23, 0, 420],
+        ["detach", 23, 1, 430],
+        ["attach", 24, 0, 458],
+        ["attach", 24, 1, 468],
+        ["tap", 3263, null, "menu-exit"],
+        ["ending", 3273, 0, null],
+        ["start", 3273, 0, 1250],
+        ["ending", 3273, 1, null],
+        ["start", 3273, 1, 1250],
+        [
+          "commit",
+          3273,
+          "update",
+          {
+            "commitTime": 5003443.664083,
+            "attached": [458, 468],
+            "connected": [true, true]
+          }
+        ],
+        [
+          "commit",
+          3276,
+          "update",
+          {
+            "commitTime": 5003447.765916,
+            "attached": [458, 468],
+            "connected": [true, true]
+          }
+        ],
+        ["finish", 4546, 1, true],
+        ["finish", 4546, 0, true],
+        ["detach", 4549, 0, 458],
+        ["detach", 4549, 1, 468],
+        [
+          "commit",
+          4550,
+          "update",
+          {
+            "commitTime": 5004720.768833,
+            "attached": [null, null],
+            "connected": [false, false]
+          }
+        ]
+      ],
+      "connectedCounts": [2, 2, 0],
+      "video": {
+        "videoSha256": "3b423df48004cb4e3621eb04f3e63f63d3ffd35921db59e3dd2beb935d17e155",
+        "samples": 77,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0]
+        },
+        "first": {
+          "ms": 721.67,
+          "marker": 0,
+          "tiles": [0, 0]
+        },
+        "last": {
+          "ms": 1993.33,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "middle": {
+          "ms": 1093.33,
+          "marker": 0,
+          "tiles": [73, 73]
+        },
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 1976.67,
+          "marker": 0,
+          "tiles": [253, 253]
+        },
+        "lastBeforeClear": {
+          "ms": 1960,
+          "marker": 0,
+          "tiles": [250, 250]
+        },
+        "maximumActiveGapMs": 21.66
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "group": {
+      "initial": {
+        "attached": [510, 516, 522, 528, 534, 540, 546, 552, 558, 564],
+        "connected": [true, true, true, true, true, true, true, true, true, true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-1": {
+            "label": "Checkbox 2",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-2": {
+            "label": "Checkbox 3",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-3": {
+            "label": "Checkbox 4",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-4": {
+            "label": "Checkbox 5",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-5": {
+            "label": "Checkbox 6",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-6": {
+            "label": "Checkbox 7",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-7": {
+            "label": "Checkbox 8",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-8": {
+            "label": "Checkbox 9",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-9": {
+            "label": "Checkbox 10",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-9": {
+            "label": "Indicator 10",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "checkbox-0": {
+          "label": "Checkbox 1",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-1": {
+          "label": "Checkbox 2",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-2": {
+          "label": "Checkbox 3",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-3": {
+          "label": "Checkbox 4",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-4": {
+          "label": "Checkbox 5",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-5": {
+          "label": "Checkbox 6",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-6": {
+          "label": "Checkbox 7",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-7": {
+          "label": "Checkbox 8",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-8": {
+          "label": "Checkbox 9",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-9": {
+          "label": "Checkbox 10",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-9": {
+          "label": "Indicator 10",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        }
+      },
+      "final": {
+        "attached": [null, null, null, null, null, null, null, null, null, null],
+        "connected": [false, false, false, false, false, false, false, false, false, false],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-1": {
+            "label": "Checkbox 2",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-2": {
+            "label": "Checkbox 3",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-3": {
+            "label": "Checkbox 4",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-4": {
+            "label": "Checkbox 5",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-5": {
+            "label": "Checkbox 6",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-6": {
+            "label": "Checkbox 7",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-7": {
+            "label": "Checkbox 8",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-8": {
+            "label": "Checkbox 9",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-9": {
+            "label": "Checkbox 10",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 22, 0, 510],
+        ["attach", 22, 1, 516],
+        ["attach", 22, 2, 522],
+        ["attach", 22, 3, 528],
+        ["attach", 22, 4, 534],
+        ["attach", 23, 5, 540],
+        ["attach", 23, 6, 546],
+        ["attach", 23, 7, 552],
+        ["attach", 23, 8, 558],
+        ["attach", 23, 9, 564],
+        ["tap", 2981, null, "group"],
+        ["ending", 3000, 0, null],
+        ["start", 3000, 0, 1250],
+        ["ending", 3002, 1, null],
+        ["start", 3002, 1, 1250],
+        ["ending", 3002, 2, null],
+        ["start", 3002, 2, 1250],
+        ["ending", 3002, 3, null],
+        ["start", 3002, 3, 1250],
+        ["ending", 3002, 4, null],
+        ["start", 3002, 4, 1250],
+        ["ending", 3002, 5, null],
+        ["start", 3002, 5, 1250],
+        ["ending", 3003, 6, null],
+        ["start", 3003, 6, 1250],
+        ["ending", 3003, 7, null],
+        ["start", 3003, 7, 1250],
+        ["ending", 3003, 8, null],
+        ["start", 3003, 8, 1250],
+        ["ending", 3003, 9, null],
+        ["start", 3003, 9, 1250],
+        [
+          "commit",
+          3003,
+          "update",
+          {
+            "commitTime": 5010753.406,
+            "attached": [510, 516, 522, 528, 534, 540, 546, 552, 558, 564],
+            "connected": [true, true, true, true, true, true, true, true, true, true]
+          }
+        ],
+        [
+          "commit",
+          3021,
+          "nested-update",
+          {
+            "commitTime": 5010773.551541,
+            "attached": [510, 516, 522, 528, 534, 540, 546, 552, 558, 564],
+            "connected": [true, true, true, true, true, true, true, true, true, true]
+          }
+        ],
+        ["finish", 4281, 2, true],
+        ["finish", 4282, 7, true],
+        ["finish", 4282, 5, true],
+        ["finish", 4282, 8, true],
+        ["finish", 4282, 6, true],
+        ["finish", 4282, 9, true],
+        ["finish", 4282, 0, true],
+        ["finish", 4282, 1, true],
+        ["finish", 4282, 4, true],
+        ["finish", 4282, 3, true],
+        ["detach", 4292, 0, 510],
+        ["detach", 4292, 1, 516],
+        ["detach", 4292, 2, 522],
+        ["detach", 4292, 3, 528],
+        ["detach", 4292, 4, 534],
+        ["detach", 4292, 5, 540],
+        ["detach", 4292, 6, 546],
+        ["detach", 4292, 7, 552],
+        ["detach", 4292, 8, 558],
+        ["detach", 4292, 9, 564],
+        [
+          "commit",
+          4293,
+          "update",
+          {
+            "commitTime": 5012046.082833,
+            "attached": [null, null, null, null, null, null, null, null, null, null],
+            "connected": [false, false, false, false, false, false, false, false, false, false]
+          }
+        ]
+      ],
+      "connectedCounts": [10, 10, 0],
+      "video": {
+        "videoSha256": "867a80dc7ca48880178ff0fad41f0b0545e15e26d3643068b0500ec72f43e056",
+        "samples": 77,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "first": {
+          "ms": 681.67,
+          "marker": 0,
+          "tiles": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "last": {
+          "ms": 1933.33,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 253]
+        },
+        "middle": {
+          "ms": 1033.33,
+          "marker": 0,
+          "tiles": [73, 73, 73, 73, 73, 73, 73, 73, 73, 73]
+        },
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 1916.67,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 253]
+        },
+        "lastBeforeClear": {
+          "ms": 1900,
+          "marker": 0,
+          "tiles": [250, 250, 250, 250, 250, 250, 250, 250, 250, 250]
+        },
+        "maximumActiveGapMs": 21.67
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "late-control": {
+      "initial": {
+        "attached": [594, 600, 606, 612, 618, 624, 630, 636, 642, 648],
+        "connected": [true, true, true, true, true, true, true, true, true, true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-0": {
+            "label": "Indicator 1",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "checkbox-1": {
+            "label": "Checkbox 2",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-1": {
+            "label": "Indicator 2",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "checkbox-2": {
+            "label": "Checkbox 3",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-2": {
+            "label": "Indicator 3",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "checkbox-3": {
+            "label": "Checkbox 4",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-3": {
+            "label": "Indicator 4",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "checkbox-4": {
+            "label": "Checkbox 5",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-4": {
+            "label": "Indicator 5",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          },
+          "checkbox-5": {
+            "label": "Checkbox 6",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-6": {
+            "label": "Checkbox 7",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-7": {
+            "label": "Checkbox 8",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-8": {
+            "label": "Checkbox 9",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "checkbox-9": {
+            "label": "Checkbox 10",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "checkbox-0": {
+          "label": "Checkbox 1",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-0": {
+          "label": "Indicator 1",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "checkbox-1": {
+          "label": "Checkbox 2",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-1": {
+          "label": "Indicator 2",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "checkbox-2": {
+          "label": "Checkbox 3",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-2": {
+          "label": "Indicator 3",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "checkbox-3": {
+          "label": "Checkbox 4",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-3": {
+          "label": "Indicator 4",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "checkbox-4": {
+          "label": "Checkbox 5",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-4": {
+          "label": "Indicator 5",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        },
+        "checkbox-5": {
+          "label": "Checkbox 6",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-6": {
+          "label": "Checkbox 7",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-7": {
+          "label": "Checkbox 8",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-8": {
+          "label": "Checkbox 9",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "checkbox-9": {
+          "label": "Checkbox 10",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        }
+      },
+      "final": {
+        "attached": [null, null, null, null, null, null, null, null, null, null],
+        "connected": [false, false, false, false, false, false, false, false, false, false],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-1": {
+            "label": "Checkbox 2",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-2": {
+            "label": "Checkbox 3",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-3": {
+            "label": "Checkbox 4",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-4": {
+            "label": "Checkbox 5",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-5": {
+            "label": "Checkbox 6",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-6": {
+            "label": "Checkbox 7",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-7": {
+            "label": "Checkbox 8",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-8": {
+            "label": "Checkbox 9",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          },
+          "checkbox-9": {
+            "label": "Checkbox 10",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 21, 0, 594],
+        ["attach", 21, 1, 600],
+        ["attach", 21, 2, 606],
+        ["attach", 21, 3, 612],
+        ["attach", 21, 4, 618],
+        ["attach", 21, 5, 624],
+        ["attach", 22, 6, 630],
+        ["attach", 22, 7, 636],
+        ["attach", 22, 8, 642],
+        ["attach", 22, 9, 648],
+        ["tap", 3197, null, "late-control"],
+        ["ending", 3216, 0, null],
+        ["start", 3216, 0, 1250],
+        ["ending", 3216, 1, null],
+        ["start", 3216, 1, 1250],
+        ["ending", 3216, 2, null],
+        ["start", 3216, 2, 1250],
+        ["ending", 3216, 3, null],
+        ["start", 3216, 3, 1250],
+        ["ending", 3216, 4, null],
+        ["start", 3216, 4, 1250],
+        ["ending", 3216, 5, null],
+        ["start", 3216, 5, 1250],
+        ["ending", 3217, 6, null],
+        ["start", 3217, 6, 1250],
+        ["ending", 3217, 7, null],
+        ["start", 3217, 7, 1250],
+        ["ending", 3217, 8, null],
+        ["start", 3217, 8, 1250],
+        ["ending", 3217, 9, null],
+        ["start", 3217, 9, 2200],
+        [
+          "commit",
+          3217,
+          "update",
+          {
+            "commitTime": 5018801.987416,
+            "attached": [594, 600, 606, 612, 618, 624, 630, 636, 642, 648],
+            "connected": [true, true, true, true, true, true, true, true, true, true]
+          }
+        ],
+        [
+          "commit",
+          3235,
+          "nested-update",
+          {
+            "commitTime": 5018821.714375,
+            "attached": [594, 600, 606, 612, 618, 624, 630, 636, 642, 648],
+            "connected": [true, true, true, true, true, true, true, true, true, true]
+          }
+        ],
+        ["finish", 4498, 1, true],
+        ["finish", 4498, 0, true],
+        ["finish", 4498, 2, true],
+        ["finish", 4498, 8, true],
+        ["finish", 4498, 7, true],
+        ["finish", 4498, 3, true],
+        ["finish", 4498, 4, true],
+        ["finish", 4499, 6, true],
+        ["finish", 4499, 5, true],
+        ["detach", 4508, 0, 594],
+        ["detach", 4508, 1, 600],
+        ["detach", 4508, 2, 606],
+        ["detach", 4508, 3, 612],
+        ["detach", 4508, 4, 618],
+        ["detach", 4508, 5, 624],
+        ["detach", 4508, 6, 630],
+        ["detach", 4509, 7, 636],
+        ["detach", 4509, 8, 642],
+        [
+          "commit",
+          4509,
+          "update",
+          {
+            "commitTime": 5020095.413916,
+            "attached": [null, null, null, null, null, null, null, null, null, 648],
+            "connected": [false, false, false, false, false, false, false, false, false, true]
+          }
+        ],
+        ["finish", 5464, 9, true],
+        ["detach", 5466, 9, 648],
+        [
+          "commit",
+          5466,
+          "update",
+          {
+            "commitTime": 5021053.541041,
+            "attached": [null, null, null, null, null, null, null, null, null, null],
+            "connected": [false, false, false, false, false, false, false, false, false, false]
+          }
+        ]
+      ],
+      "connectedCounts": [10, 10, 1, 0],
+      "video": {
+        "videoSha256": "e33748a6eb8d83c1aeef3dae877ecf1e641d64c817aedbab317a960b0828a2c4",
+        "samples": 135,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "first": {
+          "ms": 735,
+          "marker": 0,
+          "tiles": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        },
+        "last": {
+          "ms": 2955,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 253]
+        },
+        "middle": {
+          "ms": 1086.67,
+          "marker": 0,
+          "tiles": [73, 73, 73, 73, 73, 73, 73, 73, 73, 40]
+        },
+        "lastOnly": {
+          "ms": 1971.67,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 144]
+        },
+        "firstClear": {
+          "ms": 2905,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 251]
+        },
+        "lastBeforeClear": {
+          "ms": 2888.33,
+          "marker": 0,
+          "tiles": [253, 253, 253, 253, 253, 253, 253, 253, 253, 250]
+        },
+        "maximumActiveGapMs": 18.34
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "checkbox-none": {
+      "initial": {
+        "attached": [678],
+        "connected": [true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-0": {
+            "label": "Indicator 1",
+            "type": "StaticText",
+            "role": "RCTParagraphComponentView"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "checkbox-0": {
+          "label": "Checkbox 1",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        }
+      },
+      "final": {
+        "attached": [null],
+        "connected": [false],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 5, 0, 678],
+        ["tap", 2681, null, "checkbox-none"],
+        [
+          "commit",
+          2684,
+          "update",
+          {
+            "commitTime": 5026671.171458,
+            "attached": [678],
+            "connected": [true]
+          }
+        ],
+        ["detach", 2688, 0, 678],
+        [
+          "commit",
+          2688,
+          "nested-update",
+          {
+            "commitTime": 5026675.484708,
+            "attached": [null],
+            "connected": [false]
+          }
+        ]
+      ],
+      "connectedCounts": [1, 0],
+      "video": {
+        "videoSha256": "b57616b3421822551d6c385a5b28d7c526f0d82dc23009ca4d46badfc33e6437",
+        "samples": 1,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0]
+        },
+        "first": {
+          "ms": 603.33,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "last": {
+          "ms": 603.33,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "middle": null,
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 603.33,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "lastBeforeClear": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0]
+        },
+        "maximumActiveGapMs": 0
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "checkbox-keep": {
+      "initial": {
+        "attached": [708],
+        "connected": [true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-0": {
+            "label": "Indicator 1",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "checkbox-0": {
+          "label": "Checkbox 1",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-0": {
+          "label": "Indicator 1",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        }
+      },
+      "final": {
+        "attached": [708],
+        "connected": [true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 4, 0, 708],
+        ["tap", 2664, null, "checkbox-keep"],
+        ["ending", 2668, 0, null],
+        ["start", 2668, 0, 1250],
+        [
+          "commit",
+          2668,
+          "update",
+          {
+            "commitTime": 5031788.029125,
+            "attached": [708],
+            "connected": [true]
+          }
+        ],
+        [
+          "commit",
+          2670,
+          "nested-update",
+          {
+            "commitTime": 5031790.742041,
+            "attached": [708],
+            "connected": [true]
+          }
+        ],
+        ["finish", 3947, 0, true],
+        [
+          "commit",
+          3950,
+          "update",
+          {
+            "commitTime": 5033070.285625,
+            "attached": [708],
+            "connected": [true]
+          }
+        ]
+      ],
+      "connectedCounts": [1, 1, 1],
+      "video": {
+        "videoSha256": "b770510f683eba62809b6686454d5dcc08ad26acf306ad68b64cb1e5480984f3",
+        "samples": 76,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0]
+        },
+        "first": {
+          "ms": 593.33,
+          "marker": 0,
+          "tiles": [0]
+        },
+        "last": {
+          "ms": 1846.67,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "middle": {
+          "ms": 963.33,
+          "marker": 0,
+          "tiles": [73]
+        },
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 1846.67,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "lastBeforeClear": {
+          "ms": 1830,
+          "marker": 0,
+          "tiles": [250]
+        },
+        "maximumActiveGapMs": 23.33
+      },
+      "recordingBackend": "simctl recordVideo"
+    },
+    "checkbox-exit": {
+      "initial": {
+        "attached": [738],
+        "connected": [true],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, checked"
+          },
+          "indicator-0": {
+            "label": "Indicator 1",
+            "type": "Other",
+            "role": "RCTViewComponentView"
+          }
+        }
+      },
+      "afterPressAccessibility": {
+        "checkbox-0": {
+          "label": "Checkbox 1",
+          "type": "Other",
+          "role": "RCTViewComponentView",
+          "value": "checkbox, unchecked"
+        },
+        "indicator-0": {
+          "label": "Indicator 1",
+          "type": "Other",
+          "role": "RCTViewComponentView"
+        }
+      },
+      "final": {
+        "attached": [null],
+        "connected": [false],
+        "accessibility": {
+          "checkbox-0": {
+            "label": "Checkbox 1",
+            "type": "Other",
+            "role": "RCTViewComponentView",
+            "value": "checkbox, unchecked"
+          }
+        }
+      },
+      "events": [
+        ["attach", 4, 0, 738],
+        ["tap", 2730, null, "checkbox-exit"],
+        ["ending", 2734, 0, null],
+        ["start", 2734, 0, 1250],
+        [
+          "commit",
+          2734,
+          "update",
+          {
+            "commitTime": 5038354.739375,
+            "attached": [738],
+            "connected": [true]
+          }
+        ],
+        [
+          "commit",
+          2737,
+          "nested-update",
+          {
+            "commitTime": 5038357.462583,
+            "attached": [738],
+            "connected": [true]
+          }
+        ],
+        ["finish", 4014, 0, true],
+        ["detach", 4016, 0, 738],
+        [
+          "commit",
+          4017,
+          "update",
+          {
+            "commitTime": 5039636.779375,
+            "attached": [null],
+            "connected": [false]
+          }
+        ]
+      ],
+      "connectedCounts": [1, 1, 0],
+      "video": {
+        "videoSha256": "8bf0004eb66f8596230abeecb174306c03a2f443e67035a2a24798059310d08e",
+        "samples": 77,
+        "previous": {
+          "ms": 0,
+          "marker": 253,
+          "tiles": [0]
+        },
+        "first": {
+          "ms": 596.67,
+          "marker": 0,
+          "tiles": [0]
+        },
+        "last": {
+          "ms": 1866.67,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "middle": {
+          "ms": 966.67,
+          "marker": 0,
+          "tiles": [73]
+        },
+        "lastOnly": null,
+        "firstClear": {
+          "ms": 1850,
+          "marker": 0,
+          "tiles": [253]
+        },
+        "lastBeforeClear": {
+          "ms": 1833.33,
+          "marker": 0,
+          "tiles": [250]
+        },
+        "maximumActiveGapMs": 21.67
+      },
+      "recordingBackend": "simctl recordVideo"
+    }
+  },
+  "device": {
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "reactNative": "0.88.1",
+  "metro": {
+    "bundle": "http://127.0.0.1:8087/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "sourceMap": "http://127.0.0.1:8087/index.map?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9",
+    "modules": {
+      "@exports/checkbox/index.js": "1d0950cbce7065496ea04cbb77dc0307813eae270f766b6a1d7f708c19519e3b",
+      "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+      "checkbox/indicator/CheckboxIndicator.native.js": "4e057deece976dd2c731c495505acd82aacc2889db2c62404a70d6879405ac21",
+      "menu/checkbox-item-indicator/MenuCheckboxItemIndicator.native.js": "8ffa2cd0c8e94101b7c7db5c94657885087f0d1204b86b4bba39279c3cea4ba1",
+      "menu/radio-item-indicator/MenuRadioItemIndicator.native.js": "2041010d637182653b5ca44aa6985f3ecbd0b6f51059e4ea16272ae6f0725d9e",
+      "internals/useNativeAnimation.native.js": "025aa4f25adff64c6b7d3a5e27a2ac999a670cfd7ec9c9694c2b68c06fb8e644",
+      "rn-host.native.js": "276c2875a36cab1bd02319d46f1b11d0e3059d8457885c51ac795fc24c3e0b46",
+      "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+    },
+    "fixtureSha256": "ba6eb4ac13ce8ea2bf362cefa76806f1d04bc9d87cf4d144acbcbc2a2e9239ae"
+  },
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "files": {
+      "src/checkbox/indicator/CheckboxIndicator.test.tsx": {
+        "lines": [101, 131, 255, 302],
+        "sha256": "38abb8a9ddea643b50e160d274f0aa459e565f0e2d828e33a69b38a15384d5d4"
+      },
+      "src/menu/checkbox-item-indicator/MenuCheckboxItemIndicator.test.tsx": {
+        "lines": [43, 96, 155],
+        "sha256": "817eef5128995e95e35884ba497a03d8fe6a056fb5bcf9110ff1420e719fb515"
+      },
+      "src/menu/radio-item-indicator/MenuRadioItemIndicator.test.tsx": {
+        "lines": [41, 101, 165],
+        "sha256": "c2201f2b7debc774d440cd0c43f6f8e0fae3dc9048b97d2c8872a44e3f287bf5"
+      }
+    }
+  },
+  "retention": {
+    "simulator": "Shutdown",
+    "preferencesRestored": true,
+    "metroPortFreed": true
+  }
+}

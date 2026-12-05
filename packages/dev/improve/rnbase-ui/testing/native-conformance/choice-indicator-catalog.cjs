@@ -16,21 +16,25 @@ const originals = {
     [
       131,
       withPart("Checkbox", "should remove the indicator when the animation finishes"),
-      keepMountedResidual,
+      "The original asserts the CSS animationend event with keepMounted. The packed iPhone trial samples the fade, observes native Animated completion, and checks the original connected host afterward. Browser CSS and DOM event delivery remain outside the replay.",
     ],
     [
       191,
       animation("Checkbox", "triggers enter animation via data-starting-style when mounting"),
       `${entryResidual} The original assertion that opening never calls element.getAnimations is also browser-specific.`,
     ],
-    [255, animation("Checkbox", "applies data-ending-style before unmount"), exitResidual],
+    [
+      255,
+      animation("Checkbox", "applies data-ending-style before unmount"),
+      "The renderer checks the native ending attribute. The iPhone replay observes the retained tag, a fading frame and the later Fabric removal. The immediate DOM attribute query following fireEvent.click and CSS keyframe discovery remain browser coverage.",
+    ],
     [
       302,
       animation(
         "Checkbox",
         "removes all indicators in a single commit when multiple checkboxes are unchecked",
       ),
-      "Ten real native Animated completions detach all ten hosts in one renderer commit. Browser CSS keyframes, the DOM host-count probe, and OS paint remain separate.",
+      "The installed Fabric replay reads connectivity for all ten original hosts in each React Profiler commit and calibrates partial removal with one delayed animation. The browser CSS keyframes and DOM query inside the original Profiler remain browser coverage.",
     ],
   ],
   [radio]: [
@@ -52,7 +56,7 @@ module.exports = {
   dedicatedCases: Object.fromEntries(
     Object.entries(originals).map(([file, rows]) => [
       file,
-      { [fixture]: rows.map(([, title]) => title) },
+      { [fixture]: rows.map(([line, title]) => (file === checkbox ? { line, title } : title)) },
     ]),
   ),
   behaviorResiduals: Object.entries(originals).flatMap(([file, rows]) =>

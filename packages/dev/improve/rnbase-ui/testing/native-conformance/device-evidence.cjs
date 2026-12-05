@@ -6,6 +6,7 @@ const drawerManifest = `${drawer}/cases.json`;
 const iosDrawerKeyboard = "../device/drawer-ios-keyboard";
 const androidDrawerKeyboard = "../device/drawer-android-keyboard";
 const avatar = "../device/avatar-presentation";
+const choiceIndicators = "../device/choice-indicator-exits";
 
 function read(path) {
   return JSON.parse(readFileSync(join(__dirname, path), "utf8"));
@@ -13,6 +14,179 @@ function read(path) {
 
 function isUnportedPublic(row) {
   return row.status === "unported-behavior" && (row.coverageScope ?? "public") === "public";
+}
+
+function choiceIndicatorEvidence(upstreamCommit) {
+  const identity = `${choiceIndicators}/observations.json`;
+  const { upstream, sourceCommit, reactNative, packages, metro, cases } = read(identity);
+  const checkbox = "src/checkbox/indicator/CheckboxIndicator.test.tsx";
+  const prefix = "<Checkbox.Indicator />";
+  const animations = "choice-indicator-animation.native.test.tsx";
+  const noExit = "should remove the indicator when there is no exit animation defined";
+  const finish = "should remove the indicator when the animation finishes";
+  const registeredExit =
+    "keeps the indicator mounted to play its exit animation when unchecked without keepMounted";
+  /** @type {Array<[file: string, line: number, title: string, nativeFile: string, deviceSteps: string[]]>} */
+  const declarations = [
+    [
+      checkbox,
+      101,
+      `${prefix} › ${noExit}`,
+      "choice-interactions.native.test.tsx",
+      ["checkbox-none"],
+    ],
+    [checkbox, 131, `${prefix} › ${finish}`, animations, ["checkbox-keep"]],
+    [
+      checkbox,
+      255,
+      `${prefix} › animations › applies data-ending-style before unmount`,
+      animations,
+      ["checkbox-exit"],
+    ],
+    [
+      checkbox,
+      302,
+      `${prefix} › animations › removes all indicators in a single commit when multiple checkboxes are unchecked`,
+      animations,
+      ["group", "late-control"],
+    ],
+  ];
+  for (const [kind, lines] of Object.entries({ Checkbox: [43, 96, 155], Radio: [41, 101, 165] })) {
+    const file = `src/menu/${kind.toLowerCase()}-item-indicator/Menu${kind}ItemIndicator.test.tsx`;
+    const labels = [noExit, finish, registeredExit];
+    const modes = [["menu-none", "menu-flat-none"], ["menu-keep"], ["menu-exit"]];
+    for (const [index, line] of lines.entries()) {
+      declarations.push([
+        file,
+        line,
+        `<Menu.${kind}ItemIndicator /> › ${labels[index]}`,
+        "menu-indicator-exit.native.test.tsx",
+        modes[index],
+      ]);
+    }
+  }
+  const sha256 = (value) => /^[0-9a-f]{64}$/.test(value);
+  const browserChecks = {
+    "checkbox-none": "The original queries DOM host absence after a click.",
+    "checkbox-keep": "The original waits for CSS animationend with keepMounted.",
+    "checkbox-exit":
+      "The original synchronously queries data-ending-style after fireEvent.click and waits for DOM removal.",
+    group: "The original counts DOM nodes in its browser Profiler during ten 1 ms CSS keyframes.",
+    "menu-none":
+      "The original drains the intercepted window requestAnimationFrame queue and then queries DOM host absence.",
+    "menu-keep": "The original waits for CSS animationend on the keepMounted indicator.",
+    "menu-exit":
+      "The original queries data-ending-style immediately after the browser click and then waits for DOM removal.",
+  };
+  if (
+    upstream.commit !== upstreamCommit ||
+    reactNative !== "0.88.1" ||
+    !/^[0-9a-f]{40}$/.test(sourceCommit) ||
+    ![packages.react, packages.utils, metro.fixtureSha256].every(sha256) ||
+    !declarations.every(([file, line]) => upstream.files[file].lines.includes(line)) ||
+    ![
+      "@exports/checkbox/index.js",
+      "@exports/menu/index.js",
+      "checkbox/indicator/CheckboxIndicator.native.js",
+      "menu/checkbox-item-indicator/MenuCheckboxItemIndicator.native.js",
+      "menu/radio-item-indicator/MenuRadioItemIndicator.native.js",
+      "internals/useNativeAnimation.native.js",
+      "rn-host.native.js",
+      "utils/useStableCallback.js",
+    ].every((name) => sha256(metro.modules[name])) ||
+    !Object.values(cases).every(
+      ({ initial, final, video }) =>
+        initial.connected.every(Boolean) &&
+        final.attached.length === initial.attached.length &&
+        sha256(video.videoSha256) &&
+        video.previous.tiles.every((value) => value < 40) &&
+        video.last.tiles.every((value) => value > 220),
+    ) ||
+    !["checkbox-keep", "menu-keep"].every((mode) => {
+      const { initial, final, video } = cases[mode];
+      return (
+        final.connected.every(Boolean) &&
+        final.attached.every((tag, index) => tag === initial.attached[index]) &&
+        video.middle
+      );
+    }) ||
+    !cases["checkbox-keep"].afterPressAccessibility["indicator-0"] ||
+    Object.hasOwn(cases["checkbox-keep"].final.accessibility, "indicator-0") ||
+    ![
+      "checkbox-none",
+      "checkbox-exit",
+      "menu-none",
+      "menu-flat-none",
+      "menu-exit",
+      "group",
+      "late-control",
+    ].every((mode) => cases[mode].final.connected.every((connected) => connected === false)) ||
+    !["checkbox-none", "menu-none", "menu-flat-none"].every((mode) =>
+      cases[mode].events.every(([event]) => event !== "start"),
+    ) ||
+    !["menu-flat-none", "menu-keep", "menu-exit"].every((mode) => {
+      const { initial, final } = cases[mode];
+      return (
+        initial.accessibility["radio-a"]?.value === "radio button, checked" &&
+        final.accessibility["radio-a"]?.value === "radio button, unchecked" &&
+        final.accessibility["radio-b"]?.value === "radio button, checked"
+      );
+    }) ||
+    !["menu-none", "menu-flat-none", "menu-keep", "menu-exit"].every((mode) => {
+      const { initial, final } = cases[mode];
+      return [initial, final].every(
+        ({ accessibility }) =>
+          accessibility["menu-popup"] &&
+          !Object.keys(accessibility).some((id) => id.startsWith("indicator-")),
+      );
+    }) ||
+    !["checkbox-keep", "checkbox-exit", "menu-keep", "menu-exit", "group", "late-control"].every(
+      (mode) => {
+        const { events, initial, video } = cases[mode];
+        return (
+          video.middle &&
+          events.filter(([event, , , finished]) => event === "finish" && finished === true)
+            .length === initial.attached.length
+        );
+      },
+    ) ||
+    !["checkbox-exit", "menu-exit", "group", "late-control"].every((mode) => {
+      const { events } = cases[mode];
+      return events
+        .filter(([event]) => event === "finish")
+        .every(([, finishedAt, index]) =>
+          events.some(
+            ([event, at, , state]) =>
+              event === "commit" && at >= finishedAt && state.connected[index] === false,
+          ),
+        );
+    }) ||
+    !cases.group.connectedCounts.includes(0) ||
+    !cases.group.connectedCounts.every((count) => count === 10 || count === 0) ||
+    !cases["late-control"].connectedCounts.includes(1) ||
+    !cases["late-control"].video.lastOnly
+  ) {
+    throw new Error(`Invalid packed iPhone indicator exit evidence in ${identity}`);
+  }
+  return declarations.map(([file, line, title, nativeFile, deviceSteps]) => ({
+    file,
+    line,
+    title,
+    rendererStatus: "dedicated-partial",
+    nativeFile,
+    fixture: {
+      id: `ios-choice-indicator-${file.split("/").at(-1).split(".")[0]}-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit,
+      identity,
+      deviceSteps,
+      remaining: [
+        browserChecks[deviceSteps[0]],
+        "Other native configurations, UIKit mounting transactions between sampled frames and external accessibility-service delivery remain open.",
+      ],
+    },
+  }));
 }
 
 function avatarEvidence(upstreamCommit) {
@@ -499,6 +673,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
   deviceCases.push(
     avatarEvidence(upstreamCommit),
     ...avatarTransitionEvidence(upstreamCommit),
+    ...choiceIndicatorEvidence(upstreamCommit),
     ...comboboxCaretEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );

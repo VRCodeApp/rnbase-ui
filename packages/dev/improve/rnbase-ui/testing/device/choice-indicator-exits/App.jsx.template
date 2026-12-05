@@ -1,0 +1,199 @@
+import * as React from "react";
+import { Animated, Easing, NativeModules, Pressable, Text, View, findNodeHandle, useWindowDimensions } from "react-native";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Menu } from "@rnbase-ui/react/menu";
+
+const cases = {
+  "checkbox-none": { size: 1 },
+  "checkbox-keep": { size: 1, animate: true, keepMounted: true },
+  "checkbox-exit": { size: 1, animate: true },
+  group: { size: 10, animate: true },
+  "late-control": { size: 10, animate: true, late: true },
+  "menu-none": { size: 2, menu: true },
+  "menu-flat-none": { size: 2, menu: true },
+  "menu-keep": { size: 2, menu: true, animate: true, keepMounted: true },
+  "menu-exit": { size: 2, menu: true, animate: true },
+};
+const duration = 1250;
+const box = { width: 38, height: 32, backgroundColor: "white" };
+const ink = { position: "absolute", left: 4, top: 4, width: 26, height: 24, backgroundColor: "black" };
+const button = { backgroundColor: "#dbeafe", paddingHorizontal: 9, paddingVertical: 8 };
+const row = { flexDirection: "row", flexWrap: "wrap", gap: 5 };
+
+function Action({ children, ...props }) {
+  return (
+    <Pressable accessibilityRole="button" style={button} {...props}>
+      <Text>{children}</Text>
+    </Pressable>
+  );
+}
+
+function rect(node) {
+  if (!node?.isConnected) return null;
+  const { x, y, width, height } = node.getBoundingClientRect();
+  return { x, y, width, height };
+}
+
+function Ink({ hostProps, ending, probe }) {
+  React.useLayoutEffect(() => {
+    if (ending) probe.log("ending");
+  }, [ending, probe]);
+  return <Animated.View {...hostProps} collapsable={false} style={[hostProps.style, { opacity: probe.opacity }]} />;
+}
+
+function makeProbe(index, policy, write) {
+  const opacity = new Animated.Value(1);
+  const probe = { opacity, baseline: null, node: null, layout: null, log: (event, value) => write(event, index, value) };
+  probe.ref = (node) => {
+    if (probe.node === node) return;
+    probe.log(node ? "attach" : "detach", findNodeHandle(node ?? probe.node));
+    probe.node = node;
+  };
+  probe.slot = (node) => { probe.layout = node; };
+  probe.exit = (complete) => {
+    const delay = policy.late && index === policy.size - 1 ? 950 : 0;
+    probe.log("start", duration + delay);
+    const motion = Animated.timing(opacity, {
+      toValue: 0, duration: duration + delay, easing: (value) => Easing.linear(value),
+      useNativeDriver: true, isInteraction: false,
+    });
+    motion.start(({ finished }) => {
+      probe.log("finish", finished);
+      if (finished) complete();
+    });
+    return () => motion.stop();
+  };
+  probe.render = (hostProps, state) => <Ink hostProps={hostProps} ending={state.transitionStatus === "ending"} probe={probe} />;
+  return probe;
+}
+
+function Indicator({ Component, index, policy, probe }) {
+  return (
+    <View ref={probe.slot} collapsable={false} style={box}>
+      <Component
+        testID={`indicator-${index}`}
+        accessibilityLabel={`Indicator ${index + 1}`}
+        accessible={policy.menu ? undefined : true}
+        ref={probe.ref}
+        keepMounted={policy.keepMounted}
+        onExit={policy.animate ? probe.exit : undefined}
+        render={policy.animate ? probe.render : undefined}
+        style={ink}
+      />
+    </View>
+  );
+}
+
+function Scenario({ mode }) {
+  const policy = cases[mode];
+  const [checked, setChecked] = React.useState(true);
+  const [report, setReport] = React.useState(null);
+  const layoutMarker = React.useRef(null);
+  const start = React.useRef(performance.now());
+  const events = React.useRef([]);
+  const write = React.useCallback((event, index, value) => {
+    events.current.push([event, Math.round(performance.now() - start.current), index, value]);
+  }, []);
+  const probes = React.useMemo(() => Array.from(
+    { length: policy.size }, (_, index) => makeProbe(index, policy, write),
+  ), [policy, write]);
+  const window = useWindowDimensions();
+  const connections = () => probes.map((probe) => (probe.baseline ?? probe.node)?.isConnected ?? null);
+  const commit = (_id, phase, _actual, _base, _start, commitTime) => {
+    write("commit", phase, {
+      commitTime,
+      attached: probes.map((probe) => findNodeHandle(probe.node)),
+      connected: connections(),
+    });
+  };
+  const capture = () => {
+    // Initial portal positioning can remount the indicators. Follow the hosts
+    // present after that setup and immediately before the controlled update.
+    if (checked) {
+      for (const probe of probes) probe.baseline = probe.node;
+    }
+    setReport(JSON.stringify({
+      mode, checked, renderer: globalThis.nativeFabricUIManager ? "Fabric" : "other",
+      hermes: Boolean(globalThis.HermesInternal),
+      bundle: NativeModules.SourceCode?.getConstants?.().scriptURL,
+      window: { width: window.width, height: window.height },
+      marker: rect(layoutMarker.current), slots: probes.map((probe) => rect(probe.layout)),
+      attached: probes.map((probe) => findNodeHandle(probe.node)), connected: connections(),
+      events: events.current,
+    }));
+  };
+  const clear = () => {
+    write("tap", null, mode);
+    setChecked(false);
+  };
+
+  const checkbox = (Component, index) => <Indicator Component={Component} index={index} policy={policy} probe={probes[index]} />;
+  const radioGroup = (
+    <Menu.RadioGroup value={checked ? "a" : "b"}>
+      <Menu.RadioItem value="a" testID="radio-a" style={row}>
+        {policy.menu && checkbox(Menu.RadioItemIndicator, 1)}
+        <Text>Radio A</Text>
+      </Menu.RadioItem>
+      <Menu.RadioItem value="b" testID="radio-b" style={{ height: 32 }}>
+        <Menu.RadioItemIndicator keepMounted />
+        <Text>Radio B</Text>
+      </Menu.RadioItem>
+    </Menu.RadioGroup>
+  );
+  return (
+    <View style={{ gap: 12 }}>
+      <View style={row}>
+        <Action testID="clear" onPress={clear} disabled={!checked}>Uncheck</Action>
+        <Action testID="report" onPress={capture}>Read hosts</Action>
+        <View ref={layoutMarker} collapsable={false} style={{ width: 26, height: 26, backgroundColor: checked ? "white" : "black" }} />
+      </View>
+      <Text testID="receipt" accessibilityLabel={report ?? "No recording"}>Recorded</Text>
+      {policy.menu ? (
+        <Menu.Root open modal={false}>
+          <Menu.Trigger style={button}>Choices</Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner sideOffset={4}>
+              <Menu.Popup testID="menu-popup" style={{ backgroundColor: "white", width: 224 }}>
+                <React.Profiler id="menu-indicators" onRender={commit}>
+                  <Menu.CheckboxItem checked={checked} testID="menu-checkbox" style={row}>
+                    {checkbox(Menu.CheckboxItemIndicator, 0)}
+                    <Text>Menu checkbox</Text>
+                  </Menu.CheckboxItem>
+                  {mode === "menu-none" ? <Menu.Popup>{radioGroup}</Menu.Popup> : radioGroup}
+                </React.Profiler>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      ) : (
+        <React.Profiler id="checkbox-indicators" onRender={commit}>
+          <View style={[row, { maxWidth: 232 }]}>
+            {probes.map((_, index) => (
+              <Checkbox.Root key={index} checked={checked} testID={`checkbox-${index}`} aria-label={`Checkbox ${index + 1}`}>
+                {checkbox(Checkbox.Indicator, index)}
+              </Checkbox.Root>
+            ))}
+          </View>
+        </React.Profiler>
+      )}
+    </View>
+  );
+}
+
+export default function App() {
+  const [trial, select] = React.useState({ mode: "checkbox-none", count: 0 });
+  globalThis.BASE_UI_ANIMATIONS_DISABLED = !cases[trial.mode].animate;
+  return (
+    <View style={{ flex: 1, backgroundColor: "white", paddingTop: 76, paddingHorizontal: 24, gap: 12 }}>
+      <Text>Choice indicator exits</Text>
+      <View style={row}>
+        {Object.keys(cases).map((mode) => (
+          <Action key={mode} testID={`case-${mode}`} onPress={() => select((old) => ({ mode, count: old.count + 1 }))}>
+            {mode}
+          </Action>
+        ))}
+      </View>
+      <Scenario key={trial.count} mode={trial.mode} />
+    </View>
+  );
+}

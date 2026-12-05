@@ -16,7 +16,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 25, knownRows: 32, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 35, knownRows: 42, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -31,6 +31,23 @@ void test("accounts for renderer partials and both unported Drawer declarations"
       .map(({ line }) => line)
       .sort((a, b) => a - b),
     [204, 244, 797],
+  );
+  assert.deepEqual(
+    rendererPartials
+      .filter(({ deviceFixture }) => deviceFixture.id.startsWith("ios-choice-indicator-"))
+      .map(({ file, line }) => [file.split("/").at(-1), line]),
+    [
+      ["CheckboxIndicator.test.tsx", 101],
+      ["CheckboxIndicator.test.tsx", 131],
+      ["CheckboxIndicator.test.tsx", 255],
+      ["CheckboxIndicator.test.tsx", 302],
+      ["MenuCheckboxItemIndicator.test.tsx", 43],
+      ["MenuCheckboxItemIndicator.test.tsx", 96],
+      ["MenuCheckboxItemIndicator.test.tsx", 155],
+      ["MenuRadioItemIndicator.test.tsx", 41],
+      ["MenuRadioItemIndicator.test.tsx", 101],
+      ["MenuRadioItemIndicator.test.tsx", 165],
+    ],
   );
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",

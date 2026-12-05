@@ -1558,9 +1558,10 @@ const menuPopupEntryCases = [
   "does not mark a closed submenu as instant when it is later opened programmatically",
 ].map((title) => "Menu enter transition › " + title);
 
-const menuIndicatorEntries = ["Checkbox", "Radio"].map((kind) => ({
+const menuIndicatorEntries = ["Checkbox", "Radio"].map((kind, index) => ({
   file: `menu/${kind.toLowerCase()}-item-indicator/Menu${kind}ItemIndicator.test.tsx`,
   suite: `<Menu.${kind}ItemIndicator />`,
+  lines: index === 0 ? [43, 96, 155] : [41, 101, 165],
 }));
 const menuIndicatorExitCases = [
   "should remove the indicator when there is no exit animation defined",
@@ -2204,12 +2205,13 @@ const dedicatedCases = {
   },
   [menuPopupEntryFile]: { "menu-popup-entry.native.test.tsx": menuPopupEntryCases },
   ...Object.fromEntries(
-    menuIndicatorEntries.map(({ file, suite }) => [
+    menuIndicatorEntries.map(({ file, suite, lines }) => [
       file,
       {
-        "menu-indicator-exit.native.test.tsx": menuIndicatorExitCases.map(
-          (title) => `${suite} › ${title}`,
-        ),
+        "menu-indicator-exit.native.test.tsx": menuIndicatorExitCases.map((title, index) => ({
+          line: lines[index],
+          title: `${suite} › ${title}`,
+        })),
       },
     ]),
   ),
@@ -3691,15 +3693,18 @@ for (const title of menuPopupEntryCases) {
         : "The renderer checks committed starting state and whether the registered RN Animated entry runs. Browser selector polling, CSS styling and device paint frames are outside the renderer.";
   behaviorResiduals.push({ file: `src/${menuPopupEntryFile}`, title, remaining });
 }
-for (const { file, suite } of menuIndicatorEntries) {
+for (const { file, suite, lines } of menuIndicatorEntries) {
   for (const [index, title] of menuIndicatorExitCases.entries()) {
     behaviorResiduals.push({
       file: `src/${file}`,
+      line: lines[index],
       title: `${suite} › ${title}`,
       remaining:
         index === 0
-          ? "The renderer flushes scheduled frames and checks host removal with no native exit registration. The browser's mocked window frame queue is specific to the DOM."
-          : "The renderer supplies a 1 ms RN Animated opacity exit via onExit and observes its completion. CSS keyframe discovery, the DOM animationend event and device paint frames are outside the renderer.",
+          ? "The packed iPhone trace checks removal of the original host from Fabric with no native exit registration. The browser's intercepted initial window frame queue and subsequent DOM absence assertion remain browser coverage."
+          : index === 1
+            ? "The packed iPhone trace sees native Animated completion and a faded keepMounted host that remains connected. The browser test waits for the CSS animationend event."
+            : "The packed iPhone trace observes the ending state, a fading sample and Fabric removal. The synchronous DOM ending attribute check and CSS keyframe discovery remain browser coverage.",
     });
   }
 }

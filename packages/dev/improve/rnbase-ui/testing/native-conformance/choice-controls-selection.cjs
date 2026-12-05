@@ -355,7 +355,12 @@ const originalCases = [
     indicator,
     "<Checkbox.Indicator />",
     interactions,
-    ["should remove the indicator when there is no exit animation defined"],
+    [
+      [
+        "should remove the indicator when there is no exit animation defined",
+        "The renderer and packed iPhone trace observe host removal after a controlled uncheck. The original click and waitFor DOM query remain browser coverage.",
+      ],
+    ],
   ],
   [
     switchRoot,
