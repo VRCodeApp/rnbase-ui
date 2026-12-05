@@ -343,6 +343,7 @@ export function NativePopupEditorEscapeScope({
   const active = React.useSyncExternalStore(
     native && enabled ? subscribeToNativeDismissalLayer : subscribeToNothing,
     () => enabled && getNativeDismissalStore() === store,
+    () => false,
   );
   React.useLayoutEffect(() => {
     if (!native || !active || !editor || typeof native.bridge.bindEditor !== "function") return;

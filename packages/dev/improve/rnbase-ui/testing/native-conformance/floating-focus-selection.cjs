@@ -365,6 +365,12 @@ function disposition(title) {
 }
 
 const nativeContracts = {
+  "popup-editor-escape-ios.native.test.tsx": {
+    "routes from the original editor through popup veto and separate close attempts": 1,
+    "arms an external Combobox editor and calls its own handler before dismissal": 1,
+    "arms only the innermost open popup and rearms the parent after a separate close": 1,
+    "keeps the stock tree on a binary without the escape view": 1,
+  },
   ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
     "floating-focus-modal-android.native.test.tsx": {
       "Android modal accessibility traverses the %s topology": 5,
