@@ -1855,7 +1855,7 @@ const comboboxSelectionOwnershipCases = {
   "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
     "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
   "<Combobox.Root /> › prop: multiple › keeps the filter text when a drag-select release commits the selection":
-    "An actual native held-trigger drag, instead of a bare browser mouseup on a default-open list, verifies the highlighted option, one release-owned selection and the canceled clear that preserves the query. Physical mouse delivery and the browser-only release route remain unverified.",
+    "The renderer delivers a held trigger gesture. A mounted Android API 35 Window also hits the trigger and releases on the highlighted Apple host, commits one item-press, and leaves app in the same focused editor when its item-owned input clear is canceled. The default-open DOM mouseup, literal DOM attributes, and installed mouse delivery remain outside this replay.",
   "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting":
     "The renderer delivers the key and native text change, verifying the highlighted cell and trailing space without a selection. Physical keyboard editing remains unverified.",
   "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item":

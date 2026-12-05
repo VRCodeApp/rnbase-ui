@@ -13,6 +13,7 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.config.ReactFeatureFlags;
@@ -23,6 +24,7 @@ import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.scroll.ReactScrollView;
+import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
 import java.time.Duration;
 import org.json.JSONArray;
@@ -66,6 +68,7 @@ public class PopupListOutsideMouseTest {
 
   private static void replay(Path directory, String id) throws Exception {
     boolean pageScroll = id.startsWith("menu-page-scroll-");
+    boolean comboboxRelease = id.startsWith("combobox-7793-");
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
@@ -122,6 +125,7 @@ public class PopupListOutsideMouseTest {
             height = Math.max(0, props.optInt("height", height - top - bottom));
           }
           if (props.optString("testID").equals("popup")) height = 160;
+          if (comboboxRelease && testID.equals("editor")) height = 40;
           if (props.optString("testID").equals("outside-surface")) {
             top = 400;
             height = 40;
@@ -165,6 +169,12 @@ public class PopupListOutsideMouseTest {
         }
         if (name.equals("reset-scroll")) {
           page.scrollTo(0, 0);
+        } else if (comboboxRelease && name.equals("commit-text")) {
+          View target = root.findViewById(action.getInt("editor"));
+          assertTrue("the committed editor holds Window focus", target instanceof ReactEditText
+              && target == root.findFocus());
+          var connection = ((ReactEditText) target).onCreateInputConnection(new EditorInfo());
+          assertTrue("stock InputConnection accepts text", connection.commitText(action.getString("text"), 1));
         } else if (!name.equals("settle")) {
           JSONArray point = action.getJSONArray("point");
           float x = (float) point.getDouble(0);
@@ -178,21 +188,27 @@ public class PopupListOutsideMouseTest {
           int phase = switch (name) {
             case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
             case "down" -> MotionEvent.ACTION_DOWN;
+            case "move" -> MotionEvent.ACTION_MOVE;
             case "up" -> MotionEvent.ACTION_UP;
             case "pan" -> MotionEvent.ACTION_DOWN;
             case "wheel" -> MotionEvent.ACTION_SCROLL;
             default -> throw new AssertionError(name);
           };
+          boolean heldBefore = downTime != 0;
+          if (name.equals("move")) assertTrue("a held press precedes mouse movement", heldBefore);
           if (phase == MotionEvent.ACTION_DOWN) downTime = time;
           int[] origin = new int[2];
           root.getLocationInWindow(origin);
           boolean touch = name.equals("pan") || action.optBoolean("touch");
-          int buttons = phase == MotionEvent.ACTION_DOWN && !touch ? MotionEvent.BUTTON_PRIMARY : 0;
+          int buttons = !touch && (phase == MotionEvent.ACTION_DOWN || phase == MotionEvent.ACTION_MOVE)
+              ? MotionEvent.BUTTON_PRIMARY : 0;
           var motion = contact(x + origin[0], y + origin[1], phase, buttons,
-              phase == MotionEvent.ACTION_HOVER_MOVE || name.equals("wheel") ? time : downTime, time, touch);
+              phase == MotionEvent.ACTION_HOVER_MOVE || name.equals("wheel") || downTime == 0
+                  ? time : downTime, time, touch);
           input = new JSONObject().put("point", point).put("action", motion.getActionMasked())
               .put("buttons", motion.getButtonState()).put("source", motion.getSource())
               .put("tool", motion.getToolType(0)).put("downTime", motion.getDownTime());
+          if (comboboxRelease) input.put("heldBefore", heldBefore);
           if (name.equals("wheel")) input.put("verticalWheel", motion.getAxisValue(MotionEvent.AXIS_VSCROLL));
           ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, motion));
           if (name.equals("pan")) {
@@ -208,11 +224,17 @@ public class PopupListOutsideMouseTest {
                 0, downTime, SystemClock.uptimeMillis(), true);
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, up));
           }
+          if (phase == MotionEvent.ACTION_UP || name.equals("pan")) downTime = 0;
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
         assertTrue(id, decor.hasWindowFocus());
         assertSame(id, activity.getWindow().getCurrentFocus(), root.findFocus());
-        var result = projection.result(hit, false, true).put("input", input).put("hitAncestors", ancestors);
+        var result = projection.result(hit, comboboxRelease, true).put("input", input).put("hitAncestors", ancestors);
+        if (comboboxRelease && root.findFocus() instanceof ReactEditText editor) {
+          assertSame("focus resolves to the projected editor", projection.mounted.get(editor.getId()), editor);
+          result.put("editorText", editor.getText().toString())
+              .put("editorIdentity", System.identityHashCode(editor));
+        }
         if (pageScroll) {
           assertTrue("Mounted stock page ScrollView", page.isAttachedToWindow());
           result.put("pageOffsetBefore", pageOffsetBefore).put("pageOffset", page.getScrollY())
