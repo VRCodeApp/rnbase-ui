@@ -171,6 +171,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     }
   }
 
+  @ReactProp(name = "navigationMenuTrigger")
+  public void setNavigationMenuTrigger(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).setNavigationMenuTrigger(enabled);
+  }
+
   @ReactProp(name = "dialogKeyboardMode")
   public void setDialogKeyboardMode(ReactViewGroup view, String mode) {
     ((RnbaseHardwareKeyScope) view).dialogKeyboard.setMode(mode);

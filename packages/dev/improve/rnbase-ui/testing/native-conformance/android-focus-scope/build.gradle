@@ -294,6 +294,7 @@ test {
     }
     if (providers.gradleProperty('navigationFocusExchange').isPresent()) {
         systemProperty 'rnbase.navigationFocusExchange', file(providers.gradleProperty('navigationFocusExchange').get()).absolutePath
+        systemProperty 'rnbase.navigationStockKeyEvents', providers.gradleProperty('navigationStockKeyEvents').getOrElse('false')
     }
     if (providers.gradleProperty('menuSubmenuTabExchange').isPresent()) {
         systemProperty 'rnbase.menuSubmenuTabExchange', file(providers.gradleProperty('menuSubmenuTabExchange').get()).absolutePath

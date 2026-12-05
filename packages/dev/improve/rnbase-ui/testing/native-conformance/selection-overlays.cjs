@@ -1263,6 +1263,9 @@ const navigationHoverHitTests = [
   },
 ];
 
+const navigationKeyboardSwitch =
+  "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard";
+
 const dedicatedCases = {
   [navigationHoverHitFile]: {
     "navigation-menu-hover-hit.native.test.tsx": navigationHoverHitTests,
@@ -1317,7 +1320,7 @@ const dedicatedCases = {
         "restores hover open after a touch click closes outside",
         "restores hover open after touching a nested submenu trigger and closing outside",
       ),
-      "<NavigationMenu.Root /> › prop: onValueChange › does not emit a duplicate onValueChange when switching items via keyboard",
+      navigationKeyboardSwitch,
       "<NavigationMenu.Root /> › prop: disabled › does not open via keyboard when the trigger is disabled",
       "<NavigationMenu.Root /> › prop: actionsRef › keeps the opt-out when focus leaves the trigger during a manual exit",
       "<NavigationMenu.Root /> › tabbing › closes after tabbing out of arbitrary tabbable content",
@@ -1574,7 +1577,24 @@ behaviorResiduals.push(
 );
 
 for (const { file, line, title, remaining } of navigationFocusObservations.declarations) {
-  behaviorResiduals.push({ file, line, title, remaining });
+  behaviorResiduals.push({
+    file,
+    line,
+    title,
+    remaining,
+    ...(line === 1725 &&
+      title === navigationKeyboardSwitch && {
+        remaining:
+          "A mounted API 35 window delivers a same-pointer primary mouse click and the two physical key presses. Right focuses the second native trigger without another request. Down switches once, keeps that host focused, and changes its Android node action from Expand to Collapse. Literal aria-expanded, installed Fabric and device input remain unverified.",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "navigation-menu-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/navigation-keyboard-switch-observations.json",
+          scene: "root-1725",
+        },
+      }),
+  });
 }
 for (const { file, titles, remaining } of [
   {

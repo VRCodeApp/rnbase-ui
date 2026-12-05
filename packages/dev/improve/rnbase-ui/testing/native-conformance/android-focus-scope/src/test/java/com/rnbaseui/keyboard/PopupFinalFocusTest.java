@@ -170,7 +170,8 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
-    runExchange("rnbase.navigationFocusExchange", true);
+    runExchange("rnbase.navigationFocusExchange", true, false,
+        !Boolean.getBoolean("rnbase.navigationStockKeyEvents"));
   }
 
   @Test public void dispatchNestedMenuTabInTheActivity() throws Exception {
@@ -527,6 +528,30 @@ public class PopupFinalFocusTest {
             }
           }
           result.put("observedHosts", hosts).put("uptimeMs", SystemClock.uptimeMillis());
+        }
+        JSONArray accessibility = command.optJSONArray("observeAccessibility");
+        if (accessibility != null) {
+          var nodes = new JSONObject();
+          for (int index = 0; index < accessibility.length(); index++) {
+            int tag = accessibility.getInt(index);
+            View host = projection.mounted.get(tag);
+            assertNotNull(id + " accessibility host is mounted", host);
+            assertSame(id + " accessibility host owns its tag", host, root.findViewById(tag));
+            var info = host.createAccessibilityNodeInfo();
+            var actions = info.getActionList();
+            int[] point = new int[2];
+            host.getLocationInWindow(point);
+            nodes.put(String.valueOf(tag), new JSONObject()
+                .put("identity", System.identityHashCode(host))
+                .put("bounds", new JSONArray().put(point[0]).put(point[1])
+                    .put(host.getWidth()).put(host.getHeight()))
+                .put("focused", info.isFocused()).put("enabled", info.isEnabled())
+                .put("shown", host.isShown()).put("visibleToUser", info.isVisibleToUser())
+                .put("expand", actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND))
+                .put("collapse", actions.contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE)));
+            info.recycle();
+          }
+          result.put("accessibility", nodes);
         }
         if (projection.reconcileChildOrder) {
           ViewGroup orderHost = root.findViewById(command.getInt("orderHost"));

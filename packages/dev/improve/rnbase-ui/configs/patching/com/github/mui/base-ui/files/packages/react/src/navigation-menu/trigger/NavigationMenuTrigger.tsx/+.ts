@@ -42,7 +42,7 @@ import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateM
         "import from ../root/NavigationMenuRootContext",
         `import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
 
-import { NativePopupViewFocusContext } from "../../internals/NativeHardwareKeyScope.native";
+import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext } from "../../internals/NativeHardwareKeyScope.native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
@@ -112,6 +112,8 @@ export type {
 const open = value === itemValue;
 
 const direction = useDirection();
+
+const openKey = orientation === "horizontal" ? "ArrowDown" : direction === "rtl" ? "ArrowLeft" : "ArrowRight";
 
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
 
@@ -209,7 +211,7 @@ const openContent = open
         );
         body.replace(
           "return",
-          `return useRenderElement("button", componentProps, {
+          `const trigger = useRenderElement("button", componentProps, {
     state: { open, disabled },
     ref: [forwardedRef, buttonRef, compositeRef, register],
     props: [
@@ -222,8 +224,6 @@ const openContent = open
             return;
           }
           const key = event.nativeEvent.key ?? event.key;
-          const openKey =
-            orientation === "horizontal" ? "ArrowDown" : direction === "rtl" ? "ArrowLeft" : "ArrowRight";
           if (key === openKey) {
             event.preventDefault();
             event.stopPropagation();
@@ -291,7 +291,15 @@ const openContent = open
       getButtonProps,
     ],
     stateAttributesMapping: pressableTriggerOpenStateMapping,
-  });`,
+  });
+  return (
+    <NativeHardwareNavigationMenuTrigger
+      targetRef={buttonRef}
+      openKey={!nested && !disabled && nativeButton && !render ? openKey : null}
+    >
+      {trigger}
+    </NativeHardwareNavigationMenuTrigger>
+  );`,
         );
       }
       module.remove(

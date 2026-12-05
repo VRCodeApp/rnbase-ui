@@ -161,6 +161,7 @@ interface ScopeProps extends ViewProps {
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
   comboboxActiveOption?: string | undefined;
   navigationMenuTabBindings?: readonly NavigationMenuTabBinding[] | undefined;
+  navigationMenuTrigger?: boolean | undefined;
   inputTag?: number | undefined;
   buttonActivation?: boolean | undefined;
   choiceActivation?: boolean | undefined;
@@ -609,6 +610,34 @@ export function NativeHardwarePopupTrigger({
           inputTag={tag}
           popupTrigger
           keyBindings={none}
+          style={styles.registration}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+    </>
+  );
+}
+
+export function NativeHardwareNavigationMenuTrigger({
+  children,
+  targetRef,
+  openKey,
+}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & {
+  openKey: NativeHardwareKey | null;
+}) {
+  const [tag, setTag] = React.useState<number | null>(null);
+  React.useLayoutEffect(() => {
+    setTag(openKey && scopeProps?.navigationMenuTrigger != null ? nativeHardwareMenuTag(targetRef.current) : null);
+  });
+  return (
+    <>
+      {children}
+      {HardwareScope && openKey && tag != null && (
+        <HardwareScope
+          inputTag={tag}
+          navigationMenuTrigger
+          keyBindings={[openKey]}
           style={styles.registration}
           pointerEvents="none"
           importantForAccessibility="no-hide-descendants"

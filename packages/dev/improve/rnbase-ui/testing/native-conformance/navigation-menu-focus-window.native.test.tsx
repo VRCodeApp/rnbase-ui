@@ -2,6 +2,7 @@ import * as React from "react";
 import type { NavigationMenu as NavigationMenuTypes } from "@rnbase-ui/react/navigation-menu";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 
 jest.setTimeout(180_000);
@@ -28,6 +29,7 @@ jest.mock("react-native", () => {
       menuBindings: "Array",
       menuTrigger: "boolean",
       navigationMenuTabBindings: "Array",
+      navigationMenuTrigger: "boolean",
       popupViewFocus: "boolean",
     },
   };
@@ -87,6 +89,7 @@ const cases = [
   "root-1545",
   "root-1567",
   "root-1725",
+  "control-switch-real-leave",
   "root-2031",
   "root-2184",
   "root-2367",
@@ -114,6 +117,7 @@ const cases = [
 ];
 type Id = (typeof cases)[number];
 type PublicHost = React.ComponentRef<typeof View>;
+const isMouseSwitch = (id: Id) => id === "root-1725" || id === "control-switch-real-leave";
 
 function observations() {
   return {
@@ -219,6 +223,7 @@ function InlineTabs({ calls, boundary }: { calls: Observations; boundary: boolea
 }
 
 function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFirst: boolean }) {
+  const mouseSwitch = isMouseSwitch(id);
   const removal = id === "list-77" || id === "control-geometric";
   const vertical = id === "list-29" || id === "trigger-167" || id === "control-ltr";
   const arbitraryAction = id === "root-2436" || id === "control-tab-veto";
@@ -239,9 +244,10 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
     (outsideBefore && id !== "root-2367" && id !== "root-2534") ||
     holdExit ||
     arbitraryAction ||
-    id === "control-no-outside-dismiss";
+    id === "control-no-outside-dismiss" ||
+    id === "control-switch-real-leave";
   // Keep the hover-open timer from racing the mounted mouse-down/up exchange.
-  const hoverDelay = id === "root-1545" ? undefined : 5000;
+  const hoverDelay = id === "root-1545" || mouseSwitch ? undefined : 5000;
   return (
     <PortalHost testID="surface">
       <DirectionProvider direction={id === "trigger-167" ? "rtl" : "ltr"}>
@@ -263,13 +269,13 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
           >
             <NavigationMenu.List
               testID={
-                removal || id === "root-1725" || id === "control-keyboard-switch"
+                removal || mouseSwitch || id === "control-keyboard-switch"
                   ? "horizontal-list"
                   : "list"
               }
             >
               {items.map((value) => (
-                <NavigationMenu.Item key={value} value={value}>
+                <NavigationMenu.Item key={value} value={mouseSwitch ? "item-" + value : value}>
                   <NavigationMenu.Trigger
                     {...hostProps(calls, "trigger-" + value)}
                     disabled={id === "root-2031"}
@@ -288,7 +294,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
                       ) : (
                         <>
                           <NavigationMenu.Link
-                            href="#one"
+                            href={mouseSwitch ? "#link-" + (2 * Number(value) - 1) : "#one"}
                             {...hostProps(calls, "link-" + value + "-1")}
                           >
                             Link one
@@ -297,7 +303,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
                             <Inline calls={calls} level={2} deep={id === "root-3329"} />
                           ) : (
                             <NavigationMenu.Link
-                              href="#two"
+                              href={mouseSwitch ? "#link-" + 2 * Number(value) : "#two"}
                               {...hostProps(calls, "link-" + value + "-2")}
                             >
                               Link two
@@ -333,6 +339,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
 
 const exchange = process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE!;
 const mutation = process.env.RNBASE_NAVIGATION_FOCUS_MUTATION;
+const stockKeys = process.env.RNBASE_NAVIGATION_STOCK_KEYS === "1";
 const selected = cases.filter((id) =>
   new RegExp(process.env.RNBASE_NAVIGATION_FOCUS_FILTER ?? ".").test(id),
 );
@@ -346,6 +353,16 @@ type ProjectedNode = {
   children: ProjectedNode[];
 };
 type NativeEvent = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
+type AccessibilityReading = {
+  identity: number;
+  bounds: [number, number, number, number];
+  focused: boolean;
+  enabled: boolean;
+  shown: boolean;
+  visibleToUser: boolean;
+  expand: boolean;
+  collapse: boolean;
+};
 type Frame = {
   focus: number;
   before: number;
@@ -358,6 +375,9 @@ type Frame = {
   visibleTags: number[];
   focusAncestors: number[];
   events: NativeEvent[];
+  accessibility?: Record<number, AccessibilityReading>;
+  hit: number;
+  keyInput?: { action: number; keyCode: number; source: number; downTime: number };
   mouseInput: {
     action: string;
     x: number;
@@ -390,6 +410,7 @@ const properties = new Set([
   "menuBindings",
   "menuTrigger",
   "navigationMenuTabBindings",
+  "navigationMenuTrigger",
   "popupViewFocus",
   "onClick",
   "onPointerDown",
@@ -416,10 +437,14 @@ function write(name: string, value: unknown) {
 async function settle(ms = 20) {
   await React.act(async () => new Promise((resolve) => setTimeout(resolve, ms)));
 }
-async function read(name: string, timeout: number): Promise<Frame> {
+const wallClock = Date.now;
+async function read(name: string, timeout: number, manualClock: boolean): Promise<Frame> {
   const file = join(exchange, name + ".json");
-  const deadline = Date.now() + timeout;
-  while (!existsSync(file) && Date.now() < deadline) await settle(10);
+  const deadline = wallClock() + timeout;
+  while (!existsSync(file) && wallClock() < deadline) {
+    if (manualClock) await wait(10);
+    else await settle(10);
+  }
   if (!existsSync(file)) throw new Error("Android did not respond to " + name);
   return JSON.parse(readFileSync(file, "utf8"));
 }
@@ -433,8 +458,10 @@ afterEach(async () => {
 
 test.each(selected)("%s", async (id) => {
   const calls = observations();
+  const mouseSwitch = isMouseSwitch(id);
+  const triggers = ["trigger-1", "trigger-2"] as const;
   const panelTriggers: [content: string, trigger: string][] =
-    topLevelTabs.has(id) || inlineTabs.has(id)
+    mouseSwitch || topLevelTabs.has(id) || inlineTabs.has(id)
       ? [
           ["content-1", "trigger-1"],
           ["content-2", "trigger-2"],
@@ -516,8 +543,9 @@ test.each(selected)("%s", async (id) => {
       trigger: find("trigger-1")?.tag,
       closeTag: find("content-1")?.tag,
       observeTags: panels.flatMap(({ tag }) => (tag == null ? [] : [tag])),
+      observeAccessibility: mouseSwitch ? triggers.map((trigger) => find(trigger)!.tag) : undefined,
     });
-    const frame = await read(prefix + "-receive", timeout);
+    const frame = await read(prefix + "-receive", timeout, mouseSwitch);
     anchor = frame.triggerBounds ?? anchor;
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload }) => {
@@ -525,7 +553,8 @@ test.each(selected)("%s", async (id) => {
         return node ? [{ node, type, payload }] : [];
       }),
     );
-    await settle();
+    if (mouseSwitch) await React.act(async () => {});
+    else await settle();
     const name = (tag: number) =>
       nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
     const result = {
@@ -547,6 +576,14 @@ test.each(selected)("%s", async (id) => {
       })),
       focusAncestors: frame.focusAncestors.map(name),
       mouseInput: frame.mouseInput,
+      ...(mouseSwitch && {
+        hit: name(frame.hit),
+        keyInput: frame.keyInput,
+        accessibility: Object.fromEntries(
+          triggers.map((trigger) => [trigger, frame.accessibility?.[find(trigger)!.tag]]),
+        ),
+        jsTime: Date.now(),
+      }),
       events: frame.events.map(({ tag, type, payload }) => ({ target: name(tag), type, payload })),
       commands: commands.map(({ tag, name: command, args }) => ({
         target: name(tag),
@@ -626,6 +663,25 @@ test.each(selected)("%s", async (id) => {
     return { down, up, after: await packet() };
   }
   const expanded = (item = "1") => find("trigger-" + item)?.props?.accessibilityState?.expanded;
+  function expectTriggerStates(
+    label: string,
+    frame: Awaited<ReturnType<typeof packet>>,
+    opened: (typeof triggers)[number] | null,
+  ) {
+    check(label, () => {
+      for (const [index, trigger] of triggers.entries()) {
+        expect(frame.accessibility?.[trigger]).toMatchObject({
+          identity: initial.accessibility?.[trigger]?.identity,
+          focused: frame.focus === trigger,
+          enabled: true,
+          shown: true,
+          expand: opened !== trigger,
+          collapse: opened === trigger,
+        });
+        expect(expanded(String(index + 1))).toBe(opened === trigger);
+      }
+    });
+  }
   const open = (label: string, visible: boolean) =>
     check(label, () => {
       expect(expanded()).toBe(visible);
@@ -671,13 +727,17 @@ test.each(selected)("%s", async (id) => {
 
   write(id + "-plan", {
     navigationReplay: true,
+    tracePopupFocus: mouseSwitch,
     reverseNavigationList: id === "control-geometric",
     omitMouseHover: mutation === "omit-hover",
     hoverPointerId: mutation === "other-hover-pointer" ? 1 : 0,
   });
+  let initial: Awaited<ReturnType<typeof packet>>;
   try {
+    if (mouseSwitch)
+      jest.useFakeTimers({ now: 0, doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
     await render();
-    await packet();
+    initial = await packet();
 
     if (topLevelTabs.has(id)) {
       const panel = ["content-1"];
@@ -897,6 +957,104 @@ test.each(selected)("%s", async (id) => {
           ["1", "trigger-press"],
         ]),
       );
+    } else if (mouseSwitch) {
+      expectTriggerStates("closed-native-accessibility", initial, null);
+      const firstRef = calls.refs.get("trigger-1");
+      const secondRef = calls.refs.get("trigger-2");
+      const clicked = await click("trigger-1");
+      check("stock-primary-click-hits-first-trigger", () => {
+        expect(clicked.down.hit).toBe("trigger-1");
+        expect(clicked.up.hit).toBe("trigger-1");
+        expect(clicked.up.events).toContainEqual(
+          expect.objectContaining({
+            target: "trigger-1",
+            type: "topClick",
+            payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+          }),
+        );
+        const first = clicked.after.accessibility!["trigger-1"]!.bounds;
+        const second = clicked.after.accessibility!["trigger-2"]!.bounds;
+        expect(first[0] + first[2]).toBeLessThanOrEqual(second[0]);
+        expect(clicked.up.mouseInput[0]).toMatchObject({
+          x: first[0] + first[2] / 2,
+          y: first[1] + first[3] / 2,
+        });
+      });
+      check("mouse-opens-first-once", () =>
+        expect(clicked.after.values).toEqual([["item-1", "trigger-press"]]),
+      );
+      expectTriggerStates("first-open-native-accessibility", clicked.after, "trigger-1");
+      check("first-panel-is-shown", () => {
+        expect(clicked.after.panels).toContainEqual(
+          expect.objectContaining({ content: "content-1", shown: true }),
+        );
+      });
+      if (id === "control-switch-real-leave") {
+        const departed = await packet("hover", "outside");
+        check("distinct-real-departure", () => {
+          expect(departed.hit).toBe("outside");
+          expect(departed.mouseInput[0].y).not.toBe(clicked.up.mouseInput[0].y);
+          expect(departed.events).toContainEqual(
+            expect.objectContaining({ type: "topPointerLeave", target: "trigger-1" }),
+          );
+        });
+        await React.act(async () => jest.advanceTimersByTimeAsync(49));
+        expectTriggerStates("leave-before-close-deadline", await packet(), "trigger-1");
+        await React.act(async () => jest.advanceTimersByTimeAsync(1));
+        const closed = await packet();
+        expectTriggerStates("leave-at-close-deadline", closed, null);
+        check("real-leave-closes-once", () => {
+          expect(closed.values).toEqual([
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"],
+          ]);
+        });
+      } else {
+        if (mutation === "omit-hover" || mutation === "other-hover-pointer") {
+          await React.act(async () => jest.advanceTimersByTimeAsync(50));
+          await packet();
+        }
+        expectFocus("explicit-first-trigger-focus", await focus("trigger-1"), "trigger-1");
+        const right = await key("ArrowRight");
+        expectFocus("right-focuses-second-trigger", right.after, "trigger-2");
+        expectTriggerStates("right-preserves-first-expanded", right.after, "trigger-1");
+        check("right-does-not-change-value", () => {
+          expect(right.down.keyInput).toMatchObject({ action: 0, keyCode: 22, source: 257 });
+          expect(right.up.keyInput).toMatchObject({ action: 1, keyCode: 22, source: 257 });
+          if (!stockKeys) {
+            expect(right.down.events).toContainEqual(
+              expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
+            );
+          }
+          expect(right.after.values).toEqual([["item-1", "trigger-press"]]);
+        });
+        const down = await key("ArrowDown");
+        expectFocus("down-press-keeps-second-trigger-focus", down.down, "trigger-2");
+        expectFocus("down-release-keeps-second-trigger-focus", down.up, "trigger-2");
+        expectFocus("down-keeps-second-trigger-focus", down.after, "trigger-2");
+        expectTriggerStates("down-expands-only-second", down.after, "trigger-2");
+        check("down-dispatches-one-key-pair-to-second-trigger", () => {
+          expect(down.down.keyInput).toMatchObject({ action: 0, keyCode: 20, source: 257 });
+          expect(down.up.keyInput).toMatchObject({ action: 1, keyCode: 20, source: 257 });
+          expect(down.down.events.filter(({ type }) => type === "topKeyDown")).toEqual([
+            expect.objectContaining({ target: "trigger-2" }),
+          ]);
+          expect(down.up.events.filter(({ type }) => type === "topKeyUp")).toEqual([
+            expect.objectContaining({ target: "trigger-2" }),
+          ]);
+        });
+        check("down-switches-once", () => {
+          expect(down.after.values).toEqual([
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"],
+          ]);
+          expect(down.after.panels).toContainEqual(
+            expect.objectContaining({ content: "content-2", shown: true }),
+          );
+          expect(calls.refs.get("trigger-1")).toBe(firstRef);
+          expect(calls.refs.get("trigger-2")).toBe(secondRef);
+        });
+      }
     } else {
       const keyboardOpening = [
         "root-2436",
@@ -968,7 +1126,7 @@ test.each(selected)("%s", async (id) => {
             [null, "focus-out"],
           ]),
         );
-      } else if (id === "root-1725" || id === "control-keyboard-switch") {
+      } else if (id === "control-keyboard-switch") {
         check("first-opens-once", () =>
           expect(calls.values.mock.calls.map(([value]) => value)).toEqual(["1"]),
         );
@@ -1005,6 +1163,7 @@ test.each(selected)("%s", async (id) => {
       }
     }
   } finally {
+    if (mouseSwitch) jest.useRealTimers();
     write(id + "-" + step + "-send", { action: "done" });
     write(id + "-result", { results, trace });
   }

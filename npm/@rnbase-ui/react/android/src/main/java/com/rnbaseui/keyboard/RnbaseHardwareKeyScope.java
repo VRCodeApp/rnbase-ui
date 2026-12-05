@@ -90,6 +90,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private RnbaseContextMenuFocus contextMenuFocus;
   private int inputTag;
   private boolean menuTrigger;
+  private boolean navigationMenuTrigger;
   boolean popupTrigger;
   boolean filterTrigger;
   boolean popupViewFocus;
@@ -652,7 +653,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     stopLookingForInput();
     // Android has one OnKeyListener slot. Register stock RN hosts, which leave it free.
-    Class<?> host = menuTrigger || buttonActivation || sliderThumb || popupTrigger
+    Class<?> host = menuTrigger || buttonActivation || sliderThumb || popupTrigger || navigationMenuTrigger
         ? ReactViewGroup.class : ReactEditText.class;
     if (view.getClass() == host) {
       input = view;
@@ -661,7 +662,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
       }
-      if (focusNonTabStop || ((buttonActivation || choiceActivation || sliderThumb)
+      if (focusNonTabStop || navigationMenuTrigger || ((buttonActivation || choiceActivation || sliderThumb)
           && ReactNativeFeatureFlags.enableKeyEvents())) {
         viewKeyCapture = RnbaseViewKeyCapture.attach(view, reactContext.getCurrentActivity());
       }
@@ -674,8 +675,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       // ReactRootView dispatches its generic events before calling the focused child.
       return !ReactNativeFeatureFlags.enableKeyEvents();
     }
-    return sliderThumb || menuTrigger || textInputMode != null
+    return sliderThumb || menuTrigger || navigationMenuTrigger || textInputMode != null
         || comboboxActiveOption != null || !bindings.isEmpty();
+  }
+
+  void setNavigationMenuTrigger(boolean enabled) {
+    navigationMenuTrigger = enabled;
+    attachInput();
   }
 
   void attachInput() {
@@ -838,7 +844,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
     if (owner == null) return false;
-    if (owner.focusNonTabStop) return owner.handleTargetNavigation(event, focused, keyName(event));
+    if (owner.focusNonTabStop || owner.navigationMenuTrigger) {
+      return owner.handleTargetNavigation(event, focused, keyName(event), true);
+    }
     if (owner.sliderThumb) {
       // Capture adjustment keys before RN emits an unidentified key or Android
       // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
@@ -1106,7 +1114,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (key == null) {
       return false;
     }
-    if (focusNonTabStop && focused == input) return handleTargetNavigation(event, focused, key);
+    if (focusNonTabStop && focused == input) return handleTargetNavigation(event, focused, key, true);
+    if (navigationMenuTrigger && focused == input) {
+      // Without a Window callback, the generic root already published the host event.
+      boolean dispatch = !ReactNativeFeatureFlags.enableKeyEvents() || !RnbaseViewKeyCapture.hasReactRoot(focused);
+      return !preIme && handleTargetNavigation(event, focused, key, dispatch);
+    }
     if (choiceActivation && focused == input && isChoiceKey(key)) {
       return handleChoiceKey(event, focused, key);
     }
@@ -1250,22 +1263,21 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return emitOnView(focused, name, data);
   }
 
-  private boolean handleTargetNavigation(KeyEvent event, View focused, String key) {
+  private boolean handleTargetNavigation(KeyEvent event, View focused, String key, boolean dispatch) {
     if (key == null || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
       pressed.remove(id);
-      if (!event.isCanceled()) emitViewKey(event, focused, key, "topKeyUp");
+      if (dispatch && !event.isCanceled()) emitViewKey(event, focused, key, "topKeyUp");
       return true;
     }
     if (event.getAction() != KeyEvent.ACTION_DOWN || !bindings.contains(key) || !focused.isFocused()
         || !focused.isEnabled() || !focused.isShown() || event.isCanceled()
         || (event.getRepeatCount() > 0 && !tracked)) return false;
-    // Dispatch from the stock chip before Android searches for a different focus owner.
-    // RN's generic capture also leaves Forward Delete unidentified.
-    if (!emitViewKey(event, focused, key, "topKeyDown")) return false;
+    // Keep the actual host as the event target and stop Android's directional focus search.
+    if (dispatch && !emitViewKey(event, focused, key, "topKeyDown")) return false;
     pressed.put(id, event.getDownTime());
     return true;
   }

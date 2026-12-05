@@ -1,0 +1,1268 @@
+{
+  "base": "d16c43a77a6c10679d47c8b799c61cf30f12d586",
+  "upstream": {
+    "pin": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/navigation-menu/root/NavigationMenuRoot.test.tsx",
+    "blob": "ac9d785476bac24c567ccadf452963bf3a1a2c9b",
+    "line": 1725,
+    "title": "does not emit a duplicate onValueChange when switching items via keyboard"
+  },
+  "platform": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "scope": "Mounted JVM Window with projected packed ReactFabric hosts"
+  },
+  "archives": {
+    "base-pack": {
+      "react": "3138bc68b212367e4c98e67fee4fd10da589b892435fd248a0eff2c2038381eb",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate-pack": {
+      "react": "d728e0a826163bab964607752e36ea4a0eee51f7b3a279f8248c2b68fd971a68",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "focus-rollback-pack": {
+      "react": "76165bb63a88ee02debf23949b01ebe809260eb9606f5f9ccc6fdd781fb44f61",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "changedArchiveMembers": [
+    "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java",
+    "package/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScopeManager.java",
+    "package/dist/internals/NativeHardwareKeyScope.native.tsx",
+    "package/dist/native/internals/NativeHardwareKeyScope.native.js",
+    "package/dist/native/navigation-menu/trigger/NavigationMenuTrigger.native.js",
+    "package/dist/navigation-menu/trigger/NavigationMenuTrigger.native.tsx",
+    "package/dist/types/native/internals/NativeHardwareKeyScope.native.d.ts"
+  ],
+  "rollbackMember": "package/dist/native/navigation-menu/trigger/NavigationMenuTrigger.native.js",
+  "cases": {
+    "base": {
+      "failedAssertions": [
+        "down-press-keeps-second-trigger-focus",
+        "down-release-keeps-second-trigger-focus",
+        "down-keeps-second-trigger-focus",
+        "down-dispatches-one-key-pair-to-second-trigger"
+      ],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_HOVER_MOVE",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topKeyDown", "trigger-1", 6],
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["link-1-1", 60],
+          "events": [
+            ["topKeyDown", "trigger-2", 14],
+            ["topBlur", "trigger-2", 14],
+            ["topFocus", "link-1-1", 60]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-1", 6],
+          "events": [
+            ["topBlur", "link-1-1", 60],
+            ["topFocus", "trigger-1", 6],
+            ["topKeyUp", "trigger-1", 6]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 338979926,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 1382524169,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 338979926,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          },
+          "trigger-2": {
+            "identity": 1382524169,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 338979926,
+            "bounds": [0, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 1382524169,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    },
+    "candidate": {
+      "failedAssertions": [],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_HOVER_MOVE",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topKeyDown", "trigger-1", 6],
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyDown", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 296158442,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 528626492,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 296158442,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          },
+          "trigger-2": {
+            "identity": 528626492,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 296158442,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 528626492,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    },
+    "candidate-stock": {
+      "failedAssertions": [],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_HOVER_MOVE",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyDown", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 1283800409,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 931653774,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 1283800409,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          },
+          "trigger-2": {
+            "identity": 931653774,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 1283800409,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 931653774,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    },
+    "focus-rollback": {
+      "failedAssertions": [
+        "down-press-keeps-second-trigger-focus",
+        "down-release-keeps-second-trigger-focus",
+        "down-keeps-second-trigger-focus",
+        "down-dispatches-one-key-pair-to-second-trigger"
+      ],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_HOVER_MOVE",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topKeyDown", "trigger-1", 6],
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [["item-1", "trigger-press"]],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 111,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["link-1-1", 60],
+          "events": [
+            ["topKeyDown", "trigger-2", 14],
+            ["topBlur", "trigger-2", 14],
+            ["topFocus", "link-1-1", 60]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-1", 6],
+          "events": [
+            ["topBlur", "link-1-1", 60],
+            ["topFocus", "trigger-1", 6],
+            ["topKeyUp", "trigger-1", 6]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 115,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 725548701,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 613783,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 725548701,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          },
+          "trigger-2": {
+            "identity": 613783,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 725548701,
+            "bounds": [0, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 613783,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    },
+    "candidate-omit-hover": {
+      "failedAssertions": [
+        "mouse-identity-and-position-trigger-1",
+        "right-preserves-first-expanded",
+        "right-does-not-change-value",
+        "down-switches-once"
+      ],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topPointerLeave", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topKeyDown", "trigger-1", 6],
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 112,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 112,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyDown", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 116,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 116,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 1728580091,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 1891473292,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 1728580091,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 1891473292,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 1728580091,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 1891473292,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    },
+    "candidate-other-hover-pointer": {
+      "failedAssertions": [
+        "mouse-identity-and-position-trigger-1",
+        "right-preserves-first-expanded",
+        "right-does-not-change-value",
+        "down-switches-once"
+      ],
+      "mouse": {
+        "hits": ["trigger-1", "trigger-1"],
+        "input": [
+          {
+            "action": "ACTION_HOVER_MOVE",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 1,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_DOWN",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 1,
+            "source": 8194,
+            "downTime": 107
+          },
+          {
+            "action": "ACTION_UP",
+            "x": 60,
+            "y": 24,
+            "deviceId": 0,
+            "pointerId": 0,
+            "buttons": 0,
+            "source": 8194,
+            "downTime": 107
+          }
+        ],
+        "release": {
+          "focus": [-1, -1],
+          "events": [
+            ["topTouchEnd", "trigger-1", 6],
+            ["topPointerUp", "trigger-1", 6],
+            ["topPointerLeave", "trigger-1", 6],
+            ["topClick", "trigger-1", 6]
+          ],
+          "values": [["item-1", "trigger-press"]]
+        }
+      },
+      "right": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [
+            ["topKeyDown", "trigger-1", 6],
+            ["topBlur", "trigger-1", 6],
+            ["topFocus", "trigger-2", 14]
+          ],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 112,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 22,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 112,
+            "canceled": false
+          }
+        }
+      ],
+      "down": [
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyDown", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 0,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 116,
+            "canceled": false
+          }
+        },
+        {
+          "focus": ["trigger-2", 14],
+          "events": [["topKeyUp", "trigger-2", 14]],
+          "values": [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"],
+            ["item-2", "list-navigation"]
+          ],
+          "key": {
+            "action": 1,
+            "keyCode": 20,
+            "source": 257,
+            "metaState": 0,
+            "downTime": 116,
+            "canceled": false
+          }
+        }
+      ],
+      "triggerNodes": {
+        "initial": {
+          "trigger-1": {
+            "identity": 1612918889,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 369057667,
+            "bounds": [120, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterRight": {
+          "trigger-1": {
+            "identity": 1612918889,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 369057667,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          }
+        },
+        "afterDown": {
+          "trigger-1": {
+            "identity": 1612918889,
+            "bounds": [0, 0, 120, 48],
+            "focused": false,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": true,
+            "collapse": false
+          },
+          "trigger-2": {
+            "identity": 369057667,
+            "bounds": [120, 0, 120, 48],
+            "focused": true,
+            "enabled": true,
+            "shown": true,
+            "visibleToUser": false,
+            "expand": false,
+            "collapse": true
+          }
+        }
+      }
+    }
+  },
+  "realDeparture": {
+    "base": {
+      "hit": "outside",
+      "input": [
+        {
+          "action": "ACTION_HOVER_MOVE",
+          "x": 120,
+          "y": 120,
+          "deviceId": 0,
+          "pointerId": 0,
+          "buttons": 0,
+          "source": 8194,
+          "downTime": 130
+        }
+      ],
+      "events": [
+        ["topPointerLeave", "trigger-1", 88],
+        ["topPointerMove", "outside", 108]
+      ],
+      "deadlines": [
+        [49, [["item-1", "trigger-press"]]],
+        [
+          50,
+          [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ]
+        ]
+      ]
+    },
+    "candidate": {
+      "hit": "outside",
+      "input": [
+        {
+          "action": "ACTION_HOVER_MOVE",
+          "x": 120,
+          "y": 120,
+          "deviceId": 0,
+          "pointerId": 0,
+          "buttons": 0,
+          "source": 8194,
+          "downTime": 128
+        }
+      ],
+      "events": [
+        ["topPointerLeave", "trigger-1", 92],
+        ["topPointerMove", "outside", 112]
+      ],
+      "deadlines": [
+        [49, [["item-1", "trigger-press"]]],
+        [
+          50,
+          [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ]
+        ]
+      ]
+    },
+    "candidate-stock": {
+      "hit": "outside",
+      "input": [
+        {
+          "action": "ACTION_HOVER_MOVE",
+          "x": 120,
+          "y": 120,
+          "deviceId": 0,
+          "pointerId": 0,
+          "buttons": 0,
+          "source": 8194,
+          "downTime": 128
+        }
+      ],
+      "events": [
+        ["topPointerLeave", "trigger-1", 92],
+        ["topPointerMove", "outside", 112]
+      ],
+      "deadlines": [
+        [49, [["item-1", "trigger-press"]]],
+        [
+          50,
+          [
+            ["item-1", "trigger-press"],
+            [null, "trigger-hover"]
+          ]
+        ]
+      ]
+    }
+  },
+  "neighbors": {
+    "navigation": 30,
+    "geometry": 8,
+    "menu3423": 4,
+    "comboboxChip": 9,
+    "comboboxChipStock": 8,
+    "renderer": 121,
+    "rendererSuites": 10
+  }
+}
