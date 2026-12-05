@@ -20,6 +20,7 @@ import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.text.ReactTextViewManager;
+import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewGroup;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
@@ -43,6 +44,7 @@ public class ReactTouchStreamTest {
   private ThemedReactContext context;
   private ReactViewManager manager;
   private ReactTextViewManager textManager;
+  private ReactTextInputManager inputManager;
   private long downTime;
 
   @Test public void exchangeContacts() throws Exception {
@@ -61,6 +63,7 @@ public class ReactTouchStreamTest {
       context = new ThemedReactContext(application, activity, "TouchStream", 1);
       manager = new ReactViewManager();
       textManager = new ReactTextViewManager();
+      inputManager = new ReactTextInputManager();
       ReactInputTestRoot root = null;
       for (int step = 0; ; step++) {
         var request = read(directory.resolve("request-" + step + ".json"), step == 0 ? 300 : 45);
@@ -104,6 +107,7 @@ public class ReactTouchStreamTest {
     var view = views.computeIfAbsent(tag, key -> switch (name) {
       case "RCTView" -> manager.createView(key, context, null, null, responder);
       case "RCTText" -> textManager.createView(key, context, null, null, responder);
+      case "AndroidTextInput" -> inputManager.createView(key, context, null, null, responder);
       default -> throw new IllegalArgumentException(name);
     });
     if (view.getParent() != parent || parent.indexOfChild(view) != index) {
@@ -113,6 +117,7 @@ public class ReactTouchStreamTest {
     view.setClickable(true);
     if (view instanceof ReactViewGroup group) {
       manager.setPointerMove(group, node.getBoolean("move"));
+      manager.setPointerEvents(group, node.optString("pointerEvents", "auto"));
     } else if (view instanceof ReactTextView text) {
       text.setText(node.getString("text"));
     }

@@ -54,7 +54,7 @@ const behaviorGaps = [
   ...gaps(
     "number-field/scrub-area/NumberFieldScrubArea.gecko.test.tsx",
     /delays releasing the pointer lock/,
-    "Requires Gecko pointer-lock release timing and browser mouse clicks.",
+    "Requires Gecko pointer-lock timing, retained scrubbing immediately after pointer-up, then one commit and cleanup after 20 ms. The separate packed Android mouse replay checks contact and drag release ownership and callbacks in android-drawer-text-selection/number-field-scrub-window.md.",
   ),
   ...gaps(
     "number-field/scrub-area/NumberFieldScrubArea.test.tsx",
