@@ -921,6 +921,19 @@ describe("Android Slider keyboard ownership", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
+  it("forwards Enter once after Tab focuses the thumb", async () => {
+    const onKeyDown = jest.fn();
+    const {
+      thumbs: [thumb],
+    } = await renderSlider({ defaultValue: 50 }, "ltr", { onKeyDown });
+    await tabTo(thumb);
+    await enterPhase(thumb, "down");
+    expect(onKeyDown).toHaveBeenCalledTimes(receivesSliderEnter ? 1 : 0);
+    await enterPhase(thumb, "up");
+    expect(onKeyDown).toHaveBeenCalledTimes(receivesSliderEnter ? 1 : 0);
+    expectValue(thumb, 50);
+  });
+
   it("forwards repeated Enter on the thumb and keeps the stock release click", async () => {
     type KeyEvent = Parameters<NonNullable<SliderTypes.Thumb.Props["onKeyDown"]>>[0];
     const calls: unknown[] = [];

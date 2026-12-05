@@ -105,7 +105,9 @@ public class SliderKeyReplayTest {
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableImperativeFocus() {
+        return Boolean.parseBoolean(System.getProperty("rnbase.sliderImperativeFocus", "true"));
+      }
       @Override public boolean enableKeyEvents() {
         return Boolean.getBoolean("rnbase.sliderGenericKeys");
       }
@@ -184,7 +186,7 @@ public class SliderKeyReplayTest {
       for (int i = 0; i < actions.length(); i++) {
         var action = actions.getJSONObject(i);
         String before = focused(decor);
-        var checkpoint = new JSONObject();
+        var checkpoint = new JSONObject().put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus());
         if (recordFocus) checkpoint.put("beforeTag", focusTag(decor));
         var events = SliderHardwareKeyTest.EventBridge.events;
         events.clear();

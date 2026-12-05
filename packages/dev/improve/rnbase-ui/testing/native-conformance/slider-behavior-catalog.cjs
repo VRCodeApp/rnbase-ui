@@ -259,6 +259,8 @@ const unhandledKey = path(
   "prop: onKeyDown",
   "forwards key events that the slider does not handle",
 );
+const tabEnter =
+  "Android Slider keyboard ownership › forwards Enter once after Tab focuses the thumb";
 const keyCorrection = fixedKeyTitles[0];
 const fractionalIncrement = path(
   directionSuite,
@@ -632,11 +634,20 @@ const behaviorResiduals = [
     [skipsTab],
     "The packed Android 35 default Slider.Control leaves input focus empty after Tab in the original sole-thumb fixture. The public adjustable View still reports focusable=false in Fabric and accepts explicit focus on Android. The older stock bridge focuses the same thumb on Tab. The HTML range input, custom Control hosts, installed Android transport, and iOS traversal remain outside this replay.",
   ),
-  ...residual(
-    thumbPath,
-    [unhandledKey],
-    "The mounted Android window delivers one Enter keydown through the packed Slider.Thumb public callback with both keyboard modes. The stock View still clicks on release. Installed Fabric transport and physical keyboard delivery remain open. See android-focus-scope/slider-enter.md.",
-  ),
+  {
+    file: `src/${thumbPath}`,
+    line: 135,
+    title: unhandledKey,
+    remaining:
+      "With imperative focus disabled, Android Tab focuses the thumb and Enter reaches its public handler once. The original direct focus request leaves focus on the preceding View in both keyboard modes. With imperative focus enabled the original sequence passes. Installed keyboard delivery remains unverified.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: keyboardFixture,
+      receipt: "android-focus-scope/slider-enter.md",
+      scenes: [unhandledKey, tabEnter],
+    },
+  },
   ...residual(
     thumbPath,
     [inputRef],
@@ -779,6 +790,7 @@ const nativeContracts = {
     "Android Slider accessibility range › keeps disabled thumbs and integer ranges on their original node": 1,
     "Android Slider keyboard ownership › adjusts once per physical press, keeps focus during holds and drops a canceled release": 1,
     "Android Slider keyboard ownership › leaves modified arrows to stock dispatch without changing the value": 1,
+    [tabEnter]: 1,
     "Android Slider keyboard ownership › forwards repeated Enter on the thumb and keeps the stock release click": 1,
     "Android Slider keyboard ownership › keeps a canceled Enter release from clicking the Slider thumb": 1,
     "Android Slider keyboard ownership › keeps Enter on a separately focused View outside the Slider": 1,

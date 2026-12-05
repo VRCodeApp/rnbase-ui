@@ -38,6 +38,14 @@ The `consume` archive still delivers the public keydown. It loses the stock clic
 
 The older bridge with the thumb registration and before the control manager passed the six default-mode cases. The bridge predating thumb registration passed all four compatibility checks in each keyboard mode. With generic capture disabled it emitted no Enter key events and still emitted the stock release click. With generic capture enabled it forwarded each ordinary key phase through React Native.
 
+## Stock Tab focus
+
+With React Native's imperative focus feature disabled, Android Tab moved focus from the preceding View to the sole thumb at value 50. Enter down called the public handler once. Release left the callback count at one and the value at 50. This passed with generic key dispatch both off and on. Removing the public handler from the packed thumb made both Tab cases fail on the callback count.
+
+The original direct focus step passed with imperative focus enabled. With it disabled, the stock View focus command left focus on the preceding View in both key modes, before the Enter assertion. Line 135 retains partial coverage for that setup. The React archive for this comparison at `df5e6a6b` was `e5ac248ae5b2ac4da8aed52e3f39531f9fd3db367a57a108f47925bd6ac89db9` and the Utils digest matches the table above.
+
+For the stock Tab replay, use the Jest filter `forwards Enter once after Tab focuses the thumb` in both passes and add `-PsliderImperativeFocus=false` to Gradle. Repeat with generic capture enabled. To measure the direct focus setup under the same flags, select `forwards key events that the slider does not handle`.
+
 ## Reproduction
 
 Use the packed resolver and Gradle arguments from the [Slider window exchange](README.md#slider-values-after-android-window-dispatch). For the focused six-case run, add the following Jest filter in both passes.

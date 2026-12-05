@@ -234,6 +234,7 @@ test {
         outputs.files(plans.files.collect { new File(exchange, it.name.replace('-tree.json', '-events.json')) })
         systemProperty 'rnbase.sliderKeyExchange', exchange.absolutePath
         systemProperty 'robolectric.useRealAni', 'true'
+        systemProperty 'rnbase.sliderImperativeFocus', providers.gradleProperty('sliderImperativeFocus').getOrElse('true')
         systemProperty 'rnbase.sliderGenericKeys', providers.gradleProperty('sliderGenericKeys').getOrElse('false')
     }
     if (providers.gradleProperty('toolbarFocusExchange').isPresent()) {
