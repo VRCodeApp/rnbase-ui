@@ -25,6 +25,22 @@ The fix keeps Toolbar's registered focus stop and directional handling in its ow
 
 The final archives passed all 30 mounted Toolbar scenarios and 241 neighboring Fabric checks. The Activity and Fabric run leaves installed Android event transport and mount batching, iOS hardware focus, HTML attributes, and browser-specific selection behavior open. [Tabs and ToggleGroup endpoint coverage](composite-focus.md) · [Radio focus replay](README.md#radio-hardware-arrows) · [Toolbar default Space behavior](../composite-form-space.md)
 
+## Toggle selection and checked state
+
+Five Toolbar.Button declarations compare the pressed state exposed by the public components with the checked state of the mounted Android accessibility nodes. The exchange reads each node before the key and after the resulting React update. Each button keeps its native identity and exposes the Android button role. The fixture also checks the focused host and the public callback values on every key. [Pinned Toggle and ToggleGroup cases](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/toolbar/button/ToolbarButton.test.tsx#L881)
+
+| Toolbar.Button line | Mounted scenario          | Observed result                                                                                                                                                                           |
+| ------------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 881                 | `toggle-rendered`         | All three buttons start unchecked. Enter checks the standalone button. Space selects the first grouped button, then Enter selects the second. Each activation emits one pressed callback. |
+| 986                 | `toggle-exclusive`        | Starting with the first button checked, two Right presses reach the third. Enter replaces the selection with the third value.                                                             |
+| 1057                | `toggle-multiple`         | Right and Enter add the second value. Both buttons report checked and the callback contains both values in order.                                                                         |
+| 1087                | `toggle-controlled`       | Tab and Enter select the first button through the controlled value callback. It reports checked after the update.                                                                         |
+| 1151                | `toggle-runtime-disabled` | Disabling the middle button after Tab updates its accessibility node. The next Right press reaches the third button and leaves all three unchecked.                                       |
+
+All five passed with stock flags, with imperative View focus enabled, and with both imperative focus and generic keys enabled. Three independent archive changes tested the assertions in both key profiles. Forcing every button to report unchecked broke the four selection cases. Forcing exclusive selection broke the multiple case. Ignoring a child's disabled prop broke the runtime-disable case.
+
+The evidence-only change reproduced the public archives from `e82fa40c` byte for byte. React SHA-256 was `0830a5223324c10bd2759f462282a2fb0f4696fe4c5300c1b693d63b19fb4c75` and Utils SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. These results cover the mounted API 35 Window. Installed keyboard delivery, assistive speech, and UIKit remain unmeasured for these five cases.
+
 ## Standalone Button
 
 Nine additional scenarios use the public Button and the same API 35 Activity. With generic React Native key events enabled and disabled, Tab skipped a disabled stock or custom Button and reached either Button when `focusableWhenDisabled` was set. The focused disabled accessibility node stayed disabled through Space and Enter. Each key activated an enabled stock Button once.

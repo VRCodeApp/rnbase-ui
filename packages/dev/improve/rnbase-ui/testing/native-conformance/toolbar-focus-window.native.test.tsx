@@ -142,7 +142,7 @@ type Step = (
     }
   | { multiple: boolean; key?: never; pointer?: never }
 ) & {
-  pressed?: readonly [boolean, boolean];
+  pressed?: readonly boolean[];
   from?: string;
   focus?: string | null;
   beforeDisabled?: boolean;
@@ -181,6 +181,7 @@ type Scenario = {
     | "trigger"
     | "activation";
   steps: Step[];
+  initialPressed?: readonly boolean[];
   disabled?: boolean;
   excluded?: boolean;
   rtl?: boolean;
@@ -707,13 +708,13 @@ const cases: Scenario[] = [
     "toggle",
     [
       ...steps([tab, "one"]),
-      { key: enter, focus: "one", changes: [true] },
+      { key: enter, focus: "one", changes: [true], pressed: [true, false, false] },
       ...steps([right, "two"]),
-      { key: space, focus: "two", changes: [true] },
+      { key: space, focus: "two", changes: [true], pressed: [true, true, false] },
       ...steps([right, "three"]),
-      { key: enter, focus: "three", changes: [true] },
+      { key: enter, focus: "three", changes: [true], pressed: [true, false, true] },
     ],
-    { mode: "rendered" },
+    { mode: "rendered", initialPressed: [false, false, false] },
   ),
   route(
     "toggle-rendered-disabled",
@@ -731,10 +732,15 @@ const cases: Scenario[] = [
     ),
     { mode: "rendered", disabled: true },
   ),
-  route("toggle-exclusive", "toggle", [
-    ...steps([tab, "one"], [right, "two"], [right, "three"]),
-    { key: enter, focus: "three", changes: [["three"]] },
-  ]),
+  route(
+    "toggle-exclusive",
+    "toggle",
+    [
+      ...steps([tab, "one"], [right, "two"], [right, "three"]),
+      { key: enter, focus: "three", changes: [["three"]], pressed: [false, false, true] },
+    ],
+    { initialPressed: [true, false, false] },
+  ),
   route("toggle-disabled-child", "toggle", steps([tab, "one"], [right, "three"]), {
     mode: "disabled-child",
   }),
@@ -743,23 +749,28 @@ const cases: Scenario[] = [
     "toggle",
     [
       ...steps([tab, "one"], [right, "two"]),
-      { key: enter, focus: "two", changes: [["one", "two"]] },
+      { key: enter, focus: "two", changes: [["one", "two"]], pressed: [true, true] },
     ],
-    { mode: "multiple" },
+    { mode: "multiple", initialPressed: [true, false] },
   ),
   route(
     "toggle-controlled",
     "toggle",
-    [...steps([tab, "one"]), { key: enter, focus: "one", changes: [["one"]] }],
-    { mode: "controlled" },
+    [
+      ...steps([tab, "one"]),
+      { key: enter, focus: "one", changes: [["one"]], pressed: [true, false] },
+    ],
+    { mode: "controlled", initialPressed: [false, false] },
   ),
   route("toggle-disabled-group", "toggle", steps([tab, "one"], [right, "three"]), {
     mode: "disabled-group",
   }),
-  route("toggle-runtime-disabled", "toggle", [
-    ...steps([tab, "one"]),
-    { key: right, focus: "three", disabledMiddle: true },
-  ]),
+  route(
+    "toggle-runtime-disabled",
+    "toggle",
+    [...steps([tab, "one"]), { key: right, focus: "three", disabledMiddle: true }],
+    { mode: "runtime-disabled", initialPressed: [false, false, false] },
+  ),
   ...["standalone", "toolbar-group"].map((mode) =>
     route(
       `toggle-311-${mode}`,
@@ -853,6 +864,7 @@ type TrackedHost = {
   enabled?: boolean;
   viewEnabled?: boolean;
   checkable?: boolean;
+  accessibilityClass?: string;
   focusable?: boolean;
   touchFocusable?: boolean;
   className?: string;
@@ -1206,20 +1218,20 @@ function Fixture({
     );
   } else if (family === "toggle") {
     if (mode === "rendered") {
-      const button = (id: string) => (
+      const button = (id: string, value: string) => (
         <Toolbar.Button
           testID={id}
-          value={id}
+          value={value}
           disabled={disabled}
           render={<Toggle onPressedChange={changed} />}
         />
       );
       content = (
         <>
-          {button("one")}
+          {button("one", "apple")}
           <ToggleGroup>
-            {button("two")}
-            {button("three")}
+            {button("two", "one")}
+            {button("three", "two")}
           </ToggleGroup>
         </>
       );
@@ -1239,7 +1251,7 @@ function Fixture({
     } else {
       content = (
         <ToggleGroup
-          defaultValue={mode === "controlled" ? undefined : ["one"]}
+          defaultValue={mode === "controlled" || mode === "runtime-disabled" ? undefined : ["one"]}
           value={mode === "controlled" ? controlled : undefined}
           multiple={mode === "multiple"}
           onValueChange={(value) => {
@@ -1249,7 +1261,7 @@ function Fixture({
         >
           <Toggle value="one" testID="one" />
           <Toggle value="two" testID="two" disabled={disabledMiddle || mode === "disabled-child"} />
-          {mode !== "controlled" && <Toggle value="three" testID="three" />}
+          {mode !== "controlled" && mode !== "multiple" && <Toggle value="three" testID="three" />}
         </ToggleGroup>
       );
     }
@@ -1483,18 +1495,24 @@ afterEach(async () => {
       ),
     );
   await render();
+  if (scenario.initialPressed) expect(changed).not.toHaveBeenCalled();
   const initialRefs = new Map(refs);
   const toggleTags = toggleTransitions
     ? Object.fromEntries(toggleHosts.map((id) => [id, find(id)!.tag]))
     : undefined;
-  const trackedHosts = tracePointer
-    ? Object.fromEntries(
-        ["one", "two", "editor", "outside"].flatMap((id) => {
-          const node = find(id);
-          return node ? [[id, node.tag]] : [];
-        }),
-      )
-    : toggleTags;
+  const stateHosts = scenario.initialPressed
+    ? ["one", "two", "three"].slice(0, scenario.initialPressed.length)
+    : [];
+  const trackedHosts = stateHosts.length
+    ? Object.fromEntries(stateHosts.map((id) => [id, find(id)!.tag]))
+    : tracePointer
+      ? Object.fromEntries(
+          ["one", "two", "editor", "outside"].flatMap((id) => {
+            const node = find(id);
+            return node ? [[id, node.tag]] : [];
+          }),
+        )
+      : toggleTags;
   const checked = () => ["one", "two"].map((id) => find(id)?.props?.accessibilityState?.checked);
   if (toggleTransitions) {
     expect(initialRefs.size).toBe(toggleHosts.length);
@@ -1512,6 +1530,7 @@ afterEach(async () => {
     pointerInput,
     vertical: scenario.vertical,
     traceEditor: compositeEditor,
+    traceToggleState: stateHosts.length > 0,
     tracePointer,
     trackedHosts,
     steps: scenario.steps,
@@ -1529,7 +1548,7 @@ afterEach(async () => {
   };
   const name = (node?: Node) => node?.props?.testID;
   let nativeIdentities: Record<string, number> | undefined;
-  let previousPressed: readonly [boolean, boolean] = [true, false];
+  let previousPressed: readonly boolean[] = scenario.initialPressed ?? [true, false];
   for (const [index, step] of scenario.steps.entries()) {
     const prefix = scenario.id + "-" + index;
     const targetTag = step.pointer && step.target ? trackedHosts?.[step.target] : standaloneTag;
@@ -1544,7 +1563,13 @@ afterEach(async () => {
     const frames: Android[] = [];
     const stepCommands = [];
     let expectedEnabled = true;
-    const phases = ["before", "down", "settled", "up", ...(tracePointer ? ["after"] : [])];
+    const phases = [
+      "before",
+      "down",
+      "settled",
+      "up",
+      ...(tracePointer || stateHosts.length ? ["after"] : []),
+    ];
     for (const phase of phases) {
       const frame = await read(
         prefix + "-" + phase,
@@ -1624,7 +1649,7 @@ afterEach(async () => {
       ) {
         await render(step.disabledMiddle, step.value);
       }
-      if (tracePointer) {
+      if (tracePointer || stateHosts.length) {
         const identities = Object.fromEntries(
           Object.entries(frame.trackedHosts!).map(([id, host]) => [id, host.identity]),
         );
@@ -1634,6 +1659,26 @@ afterEach(async () => {
           Object.entries(trackedHosts!).some(([id, tag]) => find(id)?.tag !== tag)
         ) {
           issues.push({ step, phase, identities, nativeIdentities, trackedHosts });
+        }
+      }
+      if (stateHosts.length) {
+        const hosts = frame.trackedHosts!;
+        const pressed = stateHosts.map((id) => hosts[id]!.checked);
+        const expected =
+          phase === "before"
+            ? previousPressed
+            : phase === "after"
+              ? (step.pressed ?? previousPressed)
+              : undefined;
+        if (
+          stateHosts.some(
+            (id) =>
+              !hosts[id]!.checkable || hosts[id]!.accessibilityClass !== "android.widget.Button",
+          ) ||
+          (expected && JSON.stringify(pressed) !== JSON.stringify(expected)) ||
+          (step.disabledMiddle && phase === "after" && hosts.two?.enabled !== false)
+        ) {
+          issues.push({ step, phase, hosts, pressed, expected });
         }
       }
       if (toggleTransitions) {

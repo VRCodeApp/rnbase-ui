@@ -13,6 +13,7 @@ const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
 const {
   toolbarFocusResiduals,
+  toggleStateCases,
   toolbarOverlayKeyboard,
   toolbarPointerCases,
   toolbarSelectedEntry,
@@ -51,6 +52,18 @@ const behaviorCases = {
   },
   "toolbar/button/ToolbarButton.test.tsx": {
     portable: true,
+    platformEvidenceByLine: Object.fromEntries(
+      toggleStateCases.map(([line, , scene]) => [
+        line,
+        {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toolbar-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/toolbar-focus.md",
+          scene,
+        },
+      ]),
+    ),
     omitDeclarations: ["testCompositeContext", "testToolbarContext"],
     except: [
       "<Toolbar.Button /> › prop: disabled › uses the disabled attribute when focusableWhenDisabled is false",
@@ -896,6 +909,13 @@ module.exports = {
   behaviorCases,
   dedicatedCases,
   nativeContracts: {
+    ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE && {
+      "toolbar-focus-window.native.test.tsx": Object.fromEntries(
+        toggleStateCases
+          .filter(([, , id]) => new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".").test(id))
+          .map(([, , id]) => [`mounted Android Toolbar: ${id}`, 1]),
+      ),
+    }),
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE && {
       "tabs-pointer-window.native.test.tsx": Object.fromEntries(
         [

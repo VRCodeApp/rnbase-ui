@@ -159,6 +159,7 @@ public class ToolbarFocusTest {
       int button = plan.optInt("button", View.NO_ID);
       boolean traceEditor = plan.optBoolean("traceEditor");
       boolean tracePointer = plan.optBoolean("tracePointer");
+      boolean traceHostDetails = tracePointer || plan.optBoolean("traceToggleState");
       var trackedHosts = plan.optJSONObject("trackedHosts");
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
@@ -168,7 +169,7 @@ public class ToolbarFocusTest {
           editor.setSelection(selection.getInt(0), selection.getInt(1));
         }
         String prefix = id + "-" + index;
-        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts));
+        write(directory.resolve(prefix + "-before.json"), frame(view, button, pointerInput, traceEditor, traceHostDetails, projection, activity, trackedHosts));
         var commit = read(directory.resolve(prefix + "-start.json"));
         projection.apply(commit);
         String pointer = step.optString("pointer");
@@ -187,11 +188,11 @@ public class ToolbarFocusTest {
         } else if (down != null) {
           dispatch(window, down);
         }
-        var downFrame = frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts);
+        var downFrame = frame(view, button, pointerInput, traceEditor, traceHostDetails, projection, activity, trackedHosts);
         if (downContact != null) downFrame.put("contact", downContact);
         write(directory.resolve(prefix + "-down.json"), downFrame);
         projection.apply(read(directory.resolve(prefix + "-down-commit.json")));
-        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts));
+        write(directory.resolve(prefix + "-settled.json"), frame(view, button, pointerInput, traceEditor, traceHostDetails, projection, activity, trackedHosts));
         projection.apply(read(directory.resolve(prefix + "-settled-commit.json")));
         var upContact = tracePointer && click && !hover ? contact(pointerTarget) : null;
         if (click && !hover) {
@@ -199,11 +200,11 @@ public class ToolbarFocusTest {
         } else if (down != null) {
           dispatch(window, KeyEvent.changeAction(down, KeyEvent.ACTION_UP));
         }
-        var upFrame = frame(view, button, pointerInput, traceEditor, tracePointer, projection, activity, trackedHosts);
+        var upFrame = frame(view, button, pointerInput, traceEditor, traceHostDetails, projection, activity, trackedHosts);
         if (upContact != null) upFrame.put("contact", upContact);
         write(directory.resolve(prefix + "-up.json"), upFrame);
         projection.apply(read(directory.resolve(prefix + "-up-commit.json")));
-        if (tracePointer) {
+        if (traceHostDetails) {
           write(directory.resolve(prefix + "-after.json"), frame(view, button, pointerInput, traceEditor, true, projection, activity, trackedHosts));
           projection.apply(read(directory.resolve(prefix + "-after-commit.json")));
         }
@@ -249,7 +250,8 @@ public class ToolbarFocusTest {
             .put("checked", info.isChecked());
         if (tracePointer) {
           state.put("enabled", info.isEnabled()).put("viewEnabled", view.isEnabled())
-              .put("checkable", info.isCheckable()).put("focusable", view.isFocusable())
+              .put("accessibilityClass", info.getClassName()).put("checkable", info.isCheckable())
+              .put("focusable", view.isFocusable())
               .put("touchFocusable", view.isFocusableInTouchMode())
               .put("className", view.getClass().getSimpleName());
           if (view instanceof ReactEditText editor) {

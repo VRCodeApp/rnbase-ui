@@ -239,8 +239,13 @@ const toolbarFocus = [
   ],
 ];
 
+const toggleStateCases = toolbarFocus.filter(
+  ([line, title]) => title.startsWith(group) && [881, 986, 1057, 1087, 1151].includes(line),
+);
+
 module.exports = {
   toolbarFocus,
+  toggleStateCases,
   toolbarOverlayKeyboard,
   toolbarPointerCases,
   toolbarSelectedEntry,
