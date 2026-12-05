@@ -590,7 +590,7 @@ const disclosureCases = {
       null,
     "<Accordion.Root /> › prop: onValueChange › default item value": null,
     "<Accordion.Root /> › allows onMouseUp to call preventBaseUIHandler on the trigger":
-      "The renderer delivers the equivalent React Native mouse pointer-up event and checks the original payload. Physical mouse routing through the native host remains unverified.",
+      "A mounted Android Activity hit-tests the packed trigger and delivers stock primary mouse input to Fabric. With pointer events enabled the caller can veto onPointerUp without throwing. The press and public click run once on the responder release, and the later compatibility click reaches stock capture without a second activation. The default Android pointer flag emits only the responder contact. The original onMouseUp and standalone DOM MouseEvent, installed Android transport, and iOS mouse input remain outside the replay in android-drawer-text-selection/accordion-mouse-release.md.",
   },
   "accordion/trigger/AccordionTrigger.test.tsx": {
     "<Accordion.Trigger /> › renders the disabled attribute when disabled": null,

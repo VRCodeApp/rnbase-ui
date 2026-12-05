@@ -3,13 +3,16 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.os.SystemClock;
+import android.view.Choreographer.FrameCallback;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import com.facebook.react.config.ReactFeatureFlags;
+import com.facebook.react.internal.ChoreographerProvider;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.modules.core.ReactChoreographer;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.touch.JSResponderHandler;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
@@ -54,7 +57,8 @@ public class ReactTouchStreamTest {
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
       assertEquals(1f, activity.getResources().getDisplayMetrics().density, 0f);
-      context = new ThemedReactContext(new ReactInputTestRoot.Context(activity), activity, "TouchStream", 1);
+      var application = new ReactInputTestRoot.Context(activity);
+      context = new ThemedReactContext(application, activity, "TouchStream", 1);
       manager = new ReactViewManager();
       textManager = new ReactTextViewManager();
       ReactInputTestRoot root = null;
@@ -63,7 +67,15 @@ public class ReactTouchStreamTest {
         if (request.optBoolean("done")) break;
         if (request.has("pointerEvents")) {
           ReactFeatureFlags.dispatchPointerEvents = false;
-          root = new ReactInputTestRoot(context, 1);
+          boolean fabricTransport = request.optBoolean("fabricTransport");
+          if (step == 0 && fabricTransport) {
+            // Discrete dispatch is synchronous. Keep the JVM from scheduling frames for a JS batch consumer.
+            ReactChoreographer.initialize(() -> new ChoreographerProvider.Choreographer() {
+              @Override public void postFrameCallback(FrameCallback callback) {}
+              @Override public void removeFrameCallback(FrameCallback callback) {}
+            });
+          }
+          root = new ReactInputTestRoot(context, 1, fabricTransport ? application : null);
           views.clear();
           downTime = 0;
           if (request.getBoolean("pointerEvents")) root.enablePointerEvents();
