@@ -24,6 +24,22 @@ The linked scope consumes Android's stock activation and delivers the key phases
 
 The exchange uses real Android focus and key dispatch in Robolectric and real ReactFabric event dispatch in Jest. Fixture layout frames, JNI transport and the installed app are outside the exchange. iOS hardware keys, intrinsic HTML button identity, browser DOM form association, and unchecked HTML `FormData` omission remain open. Native `onFormSubmit` includes the registered unchecked boolean. The neighboring hidden input click and cancellation originals still require the browser's separate HTML input and its checked and validity state. The packed choice cancellation, radio arrow and mouse modifier suites cover their existing native counterparts.
 
+## Checked state on the focused Android control
+
+At `14729117`, the exchange applies each accessibility state update from packed Fabric to the focused View through React Native's View manager. It reads `AccessibilityNodeInfo` before Tab and after each key phase and checks the View identity, accessibility class, checked and checkable state, and input focus. The public value and Form callbacks are checked independently.
+
+| Upstream line                   | Observed on the same native View                                                                                                                                                                            |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CheckboxRoot 333 and 346        | Tab focuses the unchecked CheckBox. Space checks it once on release. Enter leaves it unchecked throughout.                                                                                                  |
+| SwitchRoot 116, Enter and Space | Tab focuses the unchecked Switch. Enter checks it on the initial down. Space checks it on release. Holding either key produces one change.                                                                  |
+| CheckboxRoot 804 and 832        | A veto from the Checkbox or its owning Form suppresses submission. The Form sees the child's cancellation and sees an unprevented event before applying its own veto. The focused CheckBox stays unchecked. |
+| CheckboxRoot 866                | Enter on the read-only CheckBox submits once through the first button. The submitter matches the button ref. The same CheckBox stays focused and unchecked.                                                 |
+| CheckboxRoot 931 and 958        | With the submitter missing or the first submitter disabled, Enter leaves the Form and the second button untouched. The CheckBox stays focused and unchecked.                                                |
+
+The nine original variants passed with generic key events on and off, each with imperative events and focus on and off. The packed pair passed 68 Checkbox and Switch scenarios with the imperative flags off and all 92 choice scenarios with them on. The shared Window harness also passed 76 private button scenarios. Holding back the committed native update left the Fabric value and callbacks correct while the native node stayed unchecked. That control failed Checkbox Space and both Switch keys under each key profile. Independent package mutations detected Checkbox Enter activation, stale Checkbox or Switch state, ignored consumer or ancestor cancellation, skipped read-only submission and incorrect submitter selection.
+
+These eight upstream declarations now have dedicated native equivalents. The FormData omission at 766, HTML button arrangement at 895 and external DOM form association at 1010 retain partial coverage. The Window exchange uses Robolectric and packed React Fabric. Physical keyboard delivery, installed JNI transport and assistive speech were outside this run. The React and Utils archive SHA-256 digests were `c726426ff3f61b8599e7546b5434440f18856f97f38e128139c1c949f13e0330` and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
 ## Wrapping View capture
 
 On `e821290c`, the generic React Native root dispatches a stock phase before a standalone choice's registered View listener emits the linked phase. The choice's own capture filter stops the stock event after the wrapping View has received it. A wrapping View that vetoes the first notification therefore prevents the stock phase while the linked phase still submits Checkbox's Form, toggles Switch, or selects Radio. A native ancestor scope can already dispatch the linked phase during pre-IME processing and observes a single event on this baseline.
@@ -34,7 +50,7 @@ The pinned originals assert activation, selection, submission, and the consumer 
 
 ## Archive checks
 
-The repaired archive passed all 76 window cases. They include 16 original variants and 22 controls under each configuration. The neighboring packed renderer run passed 388 tests in 23 suites, including choice activation and cancellation, mouse modifiers, Radio navigation and arrows, Form and submitters, and Button. The exact inventory retains the 15 source declarations as partial with their platform residuals.
+The repaired archive passed all 76 window cases. They include 16 original variants and 22 controls under each configuration. The neighboring packed renderer run passed 388 tests in 23 suites, including choice activation and cancellation, mouse modifiers, Radio navigation and arrows, Form and submitters, and Button. The inventory at that revision recorded 15 partial declarations.
 
 | Archive or isolated change                  | Mounted replay result                                                                                                                                                      | React SHA-256                                                      |
 | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -62,7 +78,7 @@ The checks use the same Utils archive above. The neighboring packed runs passed 
 
 ## Replay
 
-Stage fresh React and Utils tarballs under `$stage/node_modules/@rnbase-ui`, using the [isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Supply the Android dependency paths described in the [Gradle setup](README.md). Start Jest and Gradle in separate terminals with the same fresh exchange directory. `RNBASE_CHOICE_KEY_FILTER` selects case IDs and configurations.
+Stage fresh React and Utils tarballs under `$stage/node_modules/@rnbase-ui`, using the [isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Supply the Android dependency paths described in the [Gradle setup](README.md). Start Jest and Gradle in separate terminals with the same fresh exchange directory. `RNBASE_CHOICE_KEY_FILTER` selects case IDs and configurations. Set `RNBASE_CHOICE_KEY_IMPERATIVE=0` to exercise hardware Tab with both imperative flags off. The Radio focus controls use the imperative profile.
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"

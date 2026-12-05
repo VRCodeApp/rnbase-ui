@@ -74,7 +74,8 @@ jest.mock("react-native", () => {
   });
 });
 
-const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+const imperative = process.env.RNBASE_CHOICE_KEY_IMPERATIVE !== "0";
+const fabric = createFabricHarness({ viewFocus: imperative, imperativeEvents: imperative });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -113,6 +114,14 @@ type Frame = {
   focused: number;
   events: { tag: number; type: string; nativeClass?: string; payload: Record<string, unknown> }[];
   accessibilityDisabled: boolean;
+};
+type ChoiceNode = {
+  tag: number;
+  identity: number;
+  className: string;
+  checkable: boolean;
+  checked: boolean;
+  focused: boolean;
 };
 type Choice = "checkbox" | "switch" | "radio";
 type Phase = "down" | "repeat" | "up";
@@ -301,6 +310,7 @@ const projectedProps = [
   "focusable",
   "accessible",
   "role",
+  "accessibilityRole",
   "accessibilityState",
   "inputTag",
   "buttonActivation",
@@ -329,7 +339,7 @@ function write(name: string, value: unknown) {
   renameSync(file + ".tmp", file);
 }
 
-async function read(name: string): Promise<Frame> {
+async function read<T = Frame>(name: string): Promise<T> {
   const file = join(exchange!, name + ".json");
   const limit = Date.now() + 150_000;
   while (!existsSync(file) && Date.now() < limit) {
@@ -589,9 +599,17 @@ afterEach(async () => {
     }
   }
   if (scenario.tap) steps.push({ phase: "tap" });
-  write(`${id}-plan`, { tree: project(find("tree")), steps, genericKeys });
+  write(`${id}-plan`, {
+    tree: project(find("tree")),
+    steps,
+    genericKeys,
+    imperative,
+    choiceNodes: true,
+  });
+  const initialNode = await read<ChoiceNode>(`${id}-initial-node`);
 
   const probe = find("probe");
+  let previousState = (probe.props as ViewProps).accessibilityState;
   const observations = [];
   for (const [index, step] of steps.entries()) {
     const prefix = `${id}-${index}`;
@@ -607,13 +625,21 @@ afterEach(async () => {
     write(`${prefix}-react`, { commands });
     const settled = await read(`${prefix}-settled`);
     await deliver(settled);
+    const current = find("probe");
+    const state = (current.props as ViewProps).accessibilityState;
+    write(`${prefix}-committed`, {
+      tag: current.tag,
+      ...(state !== previousState && { accessibilityState: state ?? null }),
+    });
+    previousState = state;
+    const node = await read<ChoiceNode>(`${prefix}-node`);
     observations.push({
+      node,
       step,
       received,
       settled,
       commands,
-      checked: (find("probe").props as { accessibilityState?: { checked?: boolean } })
-        .accessibilityState?.checked,
+      checked: state?.checked,
       changed: change.mock.calls.length,
       ...(choice === "radio" && {
         radioChanges: change.mock.calls.map(([value, { event, reason, isCanceled }]) => ({
@@ -637,6 +663,15 @@ afterEach(async () => {
   write(`${id}-observations`, observations);
 
   expect(probe.name).toBe("RCTView");
+  expect(initialNode).toMatchObject({ tag: probe.tag, checked: false, focused: false });
+  if (!scenario.role) {
+    const classes = {
+      checkbox: "android.widget.CheckBox",
+      switch: "android.widget.Switch",
+      radio: "android.widget.RadioButton",
+    };
+    expect(initialNode).toMatchObject({ className: classes[choice], checkable: true });
+  }
   expect(focus).toHaveBeenCalledTimes(disabled ? 0 : 1);
   if (choice === "radio" && !disabled) expect(focus.mock.results[0]?.value).toBe(true);
   let checked = false;
@@ -753,6 +788,14 @@ afterEach(async () => {
       }
       if (scenario.submit || veto === "submitter") ++submitClicks;
     }
+    expect(observation.node).toMatchObject({
+      identity: initialNode.identity,
+      className: initialNode.className,
+      checkable: initialNode.checkable,
+      tag: probe.tag,
+      checked,
+      focused: settled.focused === probe.tag,
+    });
     expect({
       checked: observation.checked,
       changed: observation.changed,

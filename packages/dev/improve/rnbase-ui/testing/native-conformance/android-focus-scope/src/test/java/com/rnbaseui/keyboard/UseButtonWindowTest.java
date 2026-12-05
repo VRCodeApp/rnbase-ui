@@ -115,8 +115,8 @@ public class UseButtonWindowTest {
           ReactNativeFeatureFlagsLocalAccessor::new);
       ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
         @Override public boolean enableKeyEvents() { return plan.optBoolean("genericKeys"); }
-        @Override public boolean enableImperativeFocus() { return true; }
-        @Override public boolean enableImperativeEvents() { return true; }
+        @Override public boolean enableImperativeFocus() { return plan.optBoolean("imperative", true); }
+        @Override public boolean enableImperativeEvents() { return plan.optBoolean("imperative", true); }
       });
       replay(exchange, id, plan);
     }
@@ -144,6 +144,8 @@ public class UseButtonWindowTest {
       var mounted = new Mount(context, container);
       mounted.update(plan.getJSONObject("tree"));
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
+      boolean choiceNodes = plan.optBoolean("choiceNodes");
+      if (choiceNodes) write(exchange.resolve(id + "-initial-node.json"), mounted.probeNode());
       JSONArray steps = plan.getJSONArray("steps");
       long start = 0;
       for (int index = 0; index < steps.length(); index++) {
@@ -178,6 +180,10 @@ public class UseButtonWindowTest {
         write(exchange.resolve(prefix + "-events.json"), mounted.frame(decor));
         mounted.commands(read(exchange.resolve(prefix + "-react.json")).getJSONArray("commands"));
         write(exchange.resolve(prefix + "-settled.json"), mounted.frame(decor));
+        if (choiceNodes) {
+          mounted.commitProbeState(read(exchange.resolve(prefix + "-committed.json")));
+          write(exchange.resolve(prefix + "-node.json"), mounted.probeNode());
+        }
       }
     } finally {
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
@@ -253,12 +259,8 @@ public class UseButtonWindowTest {
         if (props.has(name)) update.putInt(name, props.getInt(name));
       }
       if (props.has("role")) update.putString("role", props.getString("role"));
-      if (props.has("accessibilityState")) {
-        var state = props.getJSONObject("accessibilityState");
-        if (state.has("disabled")) {
-          update.putMap("accessibilityState", JavaOnlyMap.of("disabled", state.getBoolean("disabled")));
-        }
-      }
+      if (props.has("accessibilityRole")) update.putString("accessibilityRole", props.getString("accessibilityRole"));
+      if (props.has("accessibilityState")) update.putMap("accessibilityState", accessibilityState(props));
       if (props.has("keyBindings")) {
         var values = new JavaOnlyArray();
         JSONArray names = props.getJSONArray("keyBindings");
@@ -271,6 +273,37 @@ public class UseButtonWindowTest {
       JSONArray children = node.getJSONArray("children");
       for (int i = 0; i < children.length(); i++) view.addView(mount(children.getJSONObject(i)));
       return view;
+    }
+
+    private static JavaOnlyMap accessibilityState(JSONObject props) throws Exception {
+      var fields = props.getJSONObject("accessibilityState");
+      var result = new JavaOnlyMap();
+      for (var names = fields.keys(); names.hasNext();) {
+        String name = names.next();
+        Object value = fields.get(name);
+        if (value instanceof Boolean flag) result.putBoolean(name, flag);
+        else if (value instanceof String string) result.putString(name, string);
+        else if (value == JSONObject.NULL) result.putNull(name);
+        else throw new AssertionError("Unsupported accessibility state: " + name);
+      }
+      return result;
+    }
+
+    void commitProbeState(JSONObject commit) throws Exception {
+      var probe = named.get("probe");
+      assertEquals(probe.getId(), commit.getInt("tag"));
+      if (commit.has("accessibilityState")) {
+        manager.updateProperties(probe, new ReactStylesDiffMap(JavaOnlyMap.of("accessibilityState",
+            commit.isNull("accessibilityState") ? null : accessibilityState(commit))));
+      }
+    }
+
+    JSONObject probeNode() throws Exception {
+      var probe = named.get("probe");
+      var info = probe.createAccessibilityNodeInfo();
+      return new JSONObject().put("tag", probe.getId()).put("identity", System.identityHashCode(probe))
+          .put("className", info.getClassName()).put("checkable", info.isCheckable())
+          .put("checked", info.isChecked()).put("focused", info.isFocused());
     }
 
     // Fabric normally supplies these layout frames. Registrations have no hit area.

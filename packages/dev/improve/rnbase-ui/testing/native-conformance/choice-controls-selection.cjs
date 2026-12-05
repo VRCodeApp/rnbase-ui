@@ -43,6 +43,17 @@ const namePriority =
   "The native fixture verifies explicit-name precedence over the actual Field.Label association, including render element labels. The paired wrapping HTML label row uses the browser's implicit label association.";
 const changingName =
   "The same committed iPhone Checkbox reflects each name transition through Field.Label. Packed renderer cases exercise both default and custom-rendered labels. Automatic association with an arbitrary HTML label remains browser coverage.";
+const choiceKeyNode = (title, line, scene) => ({
+  title,
+  line,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "choice-key-window.native.test.tsx",
+    receipt: "android-focus-scope/choice-form-keys.md",
+    scene,
+  },
+});
 const radioTabReceipt = (scene) => ({
   platform: "android-jvm-api-35",
   status: "passed",
@@ -107,6 +118,7 @@ const fieldChoiceActivation =
 const groupIds =
   "Mounted iPhone Fabric controls and the label have distinct, nonempty IDs in both render variants. The allValues parent points to the committed children. Document-wide ID counts including hidden HTML inputs remain browser assertions.";
 
+/** @type {Array<[string, string, string, Array<string | string[] | ReturnType<typeof choiceKeyNode>>]>} */
 const originalCases = [
   [
     radio,
@@ -306,16 +318,8 @@ const originalCases = [
       "interactions › should call onCheckedChange when clicked",
       ["interactions › should update its state if the underlying input is toggled", hidden],
       ["should update its state if the underlying input is toggled", hidden],
-      [
-        "interactions › can be activated with Space key",
-        "Android Tab focuses the stock Checkbox host. Space down and repeat leave it unchecked, and release checks it with one Fabric click and change." +
-          keyDelivery,
-      ],
-      [
-        "interactions › does not activate with Enter key",
-        "Android Tab focuses the stock Checkbox host. Enter down, repeat and release leave it unchecked and emit no click or change." +
-          keyDelivery,
-      ],
+      choiceKeyNode("interactions › can be activated with Space key", 333, "checkbox-333-space"),
+      choiceKeyNode("interactions › does not activate with Enter key", 346, "checkbox-346-enter"),
       "prop: disabled › should not change its state when clicked",
       "prop: readOnly › should not change its state when clicked",
       "prop: indeterminate › should not change its state when clicked",
@@ -358,11 +362,11 @@ const originalCases = [
         "Android Tab focuses the supplied stock Pressable. Enter, Space and a subsequent touch alternate the checked state with one change each. The browser asserts intrinsic HTML button identity." +
           keyDelivery,
       ],
-      [
+      choiceKeyNode(
         "interactions › can be activated with $key key",
-        "Android Tab focuses the stock Switch host for both variants. Enter checks it on down and Space checks it on release, with one Fabric click and change per press including held repeats." +
-          keyDelivery,
-      ],
+        116,
+        "switch-116-enter, switch-116-space",
+      ),
       ["interactions › ignores a hidden input click canceled before React handles it", hidden],
     ],
   ],
@@ -497,36 +501,36 @@ const originalCases = [
         "After Android Tab focuses Checkbox, Enter invokes the owning native Form once with the exact committed first submitter and one button callback. The unchanged unchecked field submits false to onFormSubmit. The original HTML FormData omits that field." +
           keyDelivery,
       ],
-      [
+      choiceKeyNode(
         "Form › does not submit the form with Enter when the consumer prevents default",
-        "The focused Checkbox consumer prevents the Android Enter down. The owning Form receives the same canceled key event and emits no submission. Checkbox stays unchecked." +
-          keyDelivery,
-      ],
-      [
+        804,
+        "checkbox-804-child-veto",
+      ),
+      choiceKeyNode(
         "Form › does not submit the form with Enter when an ancestor prevents default",
-        "The owning native Form receives the same Enter payload and sees defaultPrevented false before its veto. It receives no submission and Checkbox stays unchecked. A stock intermediate View also vetoes through Fabric bubbling." +
-          keyDelivery,
-      ],
-      [
+        832,
+        "checkbox-832-form-veto",
+      ),
+      choiceKeyNode(
         "Form › submits the form with Enter when readOnly",
-        "The read-only stock Checkbox receives Tab and submits its owning Form once with the first committed button on initial Enter down. It stays unchecked through release." +
-          keyDelivery,
-      ],
+        866,
+        "checkbox-866-readonly",
+      ),
       [
         "Form › submits the form once with Enter when rendered as a native button",
         "The custom stock Pressable holds Android focus. Enter calls the first submitter once, reports the correct Form and submitter, and emits no change. The original uses an intrinsic HTML button." +
           keyDelivery,
       ],
-      [
+      choiceKeyNode(
         "Form › does not submit the form with Enter when there is no submit button",
-        "The focused stock Checkbox stays unchecked and the native Form without a submitter receives no submission across down, repeat and release." +
-          keyDelivery,
-      ],
-      [
+        931,
+        "checkbox-931-no-submitter",
+      ),
+      choiceKeyNode(
         "Form › does not submit the form with Enter when the default button is disabled",
-        "Android Enter on Checkbox leaves it unchecked. The first native submitter is disabled, the second is never invoked, and the Form sees no submission." +
-          keyDelivery,
-      ],
+        958,
+        "checkbox-958-disabled-submitter",
+      ),
       [
         "Form › submits to an external form with Enter when `form` is provided",
         "Android Enter on the focused Checkbox submits the externally associated native Form once with its committed first button. The owning Form wins even under an unrelated enclosing native Form. The original uses a bare HTML form and DOM form association." +
@@ -611,6 +615,10 @@ const behaviorResiduals = [];
 for (const [file, suite, testFile, rows] of originalCases) {
   const titles = ((dedicatedCases[file] ??= {})[testFile] ??= []);
   for (const row of rows) {
+    if (typeof row === "object" && !Array.isArray(row)) {
+      titles.push({ ...row, title: suite + " › " + row.title });
+      continue;
+    }
     const [suffix, remaining, radioTabScene] = typeof row === "string" ? [row] : row;
     const title = suite + " › " + suffix;
     titles.push(title);
