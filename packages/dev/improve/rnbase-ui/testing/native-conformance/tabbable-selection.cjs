@@ -12,11 +12,11 @@ const native = {
   "keeps descendants of display: contents ancestors in the tab order":
     "A native display:contents wrapper contains an eligible Button through its nested dialog view. The browser checkVisibility value and physical native traversal remain separate.",
   "excludes descendants of display: none ancestors from the tab order":
-    "The packed registry excludes a still-mounted control under a hidden native adapter host and registers it again when the ancestor is shown. Stock React Native View refs expose ancestry without the ancestor's display style. Arbitrary unadapted View ancestors and hardware traversal remain open.",
+    "The packed registry excludes the still-mounted Button under a hidden adapter ancestor. On iPhone Fabric both hidden Buttons had zero bounds and left the UIKit window and interactive accessibility snapshot. UIKit moved focus to the visible sibling and the Buttons returned on different UIViews with the same Fabric refs. The registry still included the hidden child of a stock View. The browser's DOM tab query and hardware traversal remain separate.",
   "keeps zero-size elements in the tab order":
-    "The stock native Button passes zero dimensions and remains eligible for popup focus. Actual Yoga layout and system keyboard traversal remain device behavior.",
+    "On iPhone Fabric the stock Button measured 0 × 0 in Yoga and UIKit and stayed registered. UIKit still reported canBecomeFocused, while the accessibility snapshot omitted it. The browser's focusable zero-size div and a system Tab move to the Button remain unverified by this replay.",
   "keeps visuallyHidden elements in the tab order":
-    "The one-point button styled with the packed native visuallyHidden export remains the first registered focus target ahead of the next button. Browser CSS clipping and system keyboard traversal remain separate.",
+    "The packed native visuallyHidden Button remained the first registry candidate on iPhone Fabric. It measured 1 × 1 in Yoga and UIKit and reported canBecomeFocused. The raw and interactive accessibility snapshots omitted it. Browser CSS clipping and a system Tab move to the Button remain unverified.",
   "keeps visuallyHiddenInput elements in the tab order":
     "The stock Checkbox styled with the packed native visuallyHiddenInput export remains the first registered target ahead of the next button. Browser checkbox input semantics and system keyboard traversal remain separate.",
   "keeps only the checked radio in a named group":

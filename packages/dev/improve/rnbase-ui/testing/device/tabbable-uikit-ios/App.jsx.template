@@ -1,0 +1,189 @@
+import * as React from "react";
+import {
+  findNodeHandle,
+  NativeModules,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { host, PortalHost } from "@rnbase-ui/react/host";
+import { visuallyHidden } from "@rnbase-ui/utils/visuallyHidden";
+import {
+  getNativeTabbableChildren,
+  NativeOverlayFocusContext,
+} from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js";
+
+const Adapted = host("div");
+const phases = ["visible", "hidden", "shown", "zero", "clipped", "editor-control"];
+const names = [
+  "adapted",
+  "raw",
+  "candidate",
+  "raw-candidate",
+  "sibling",
+  "hidden-control",
+  "phase-control",
+];
+
+function log(event, value) {
+  console.log("TABBABLE_IOS " + JSON.stringify({ event, value }));
+}
+
+function Fixture() {
+  const [index, setIndex] = React.useState(0);
+  const phase = phases[index];
+  const root = React.useRef(null);
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const [observed] = React.useState(() => {
+    const nodes = {};
+    const identities = new WeakMap();
+    let identity = 0;
+    const refs = Object.fromEntries(
+      names.map((name) => [
+        name,
+        (node) => {
+          nodes[name] = node;
+          if (node && !identities.has(node)) identities.set(node, ++identity);
+        },
+      ]),
+    );
+    return { nodes, refs, identities };
+  });
+  const candidateStyle =
+    phase === "zero" ? styles.zero : phase === "clipped" ? visuallyHidden : null;
+  const hidden = phase === "hidden";
+  const rawHidden = hidden || phase === "zero" || phase === "clipped";
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const { nodes, identities } = observed;
+      const geometry = Object.fromEntries(
+        names.map((name) => {
+          const node = nodes[name];
+          const rect = node?.getBoundingClientRect();
+          return [
+            name,
+            node
+              ? {
+                  identity: identities.get(node),
+                  tag: findNodeHandle(node),
+                  connected: node.isConnected,
+                  bounds: rect && [rect.x, rect.y, rect.width, rect.height],
+                  parent:
+                    names.find(
+                      (candidate) => nodes[candidate] && nodes[candidate] === node.parentElement,
+                    ) ?? null,
+                }
+              : null,
+          ];
+        }),
+      );
+      const registry = root.current
+        ? getNativeTabbableChildren(scope.current, root.current).map(
+            (node) => names.find((name) => nodes[name] === node) ?? "unknown",
+          )
+        : [];
+      log("phase", { phase, geometry, registry });
+    }, 125);
+    return () => clearTimeout(timer);
+  }, [phase, observed, scope]);
+
+  function button(name, text, style) {
+    return (
+      <Button
+        ref={observed.refs[name]}
+        testID={name}
+        accessibilityLabel={text}
+        style={[styles.button, style]}
+        onFocus={() => log("focus", { name, phase })}
+        onBlur={() => log("blur", { name, phase })}
+      >
+        {text}
+      </Button>
+    );
+  }
+
+  return (
+    <>
+      <Text testID="phase-heading" style={styles.heading}>{`Phase ${phase}`}</Text>
+      {phase === "editor-control" ? (
+        <TextInput
+          testID="keyboard-editor"
+          accessibilityLabel="Keyboard editor"
+          style={[styles.group, styles.button]}
+          onChangeText={(text) => log("editor", text)}
+        />
+      ) : (
+        <View ref={root} collapsable={false} style={styles.group}>
+          <Adapted
+            ref={observed.refs.adapted}
+            testID="adapted"
+            collapsable={false}
+            style={hidden && styles.hidden}
+          >
+            {button("candidate", "Candidate", candidateStyle)}
+          </Adapted>
+          <View
+            ref={observed.refs.raw}
+            testID="raw"
+            collapsable={false}
+            style={rawHidden && styles.hidden}
+          >
+            {button("raw-candidate", "Stock wrapper candidate", null)}
+          </View>
+          {button("sibling", "Visible sibling", null)}
+          <Adapted style={styles.hidden}>
+            {button("hidden-control", "Hidden control", null)}
+          </Adapted>
+        </View>
+      )}
+      <Pressable
+        ref={observed.refs["phase-control"]}
+        accessible={false}
+        focusable={false}
+        style={styles.control}
+        onPress={() => setIndex((value) => Math.min(value + 1, phases.length - 1))}
+      >
+        <Text accessible={false}>Next state</Text>
+      </Pressable>
+    </>
+  );
+}
+
+export default function App() {
+  React.useEffect(
+    () =>
+      log("ready", {
+        fabric: Boolean(global.nativeFabricUIManager),
+        hermes: Boolean(global.HermesInternal),
+        scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+      }),
+    [],
+  );
+  return (
+    <PortalHost style={styles.screen}>
+      <Fixture />
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  heading: { position: "absolute", left: 40, top: 90 },
+  group: { position: "absolute", left: 40, top: 176, width: 220 },
+  button: { width: 180, height: 48, marginBottom: 16, backgroundColor: "#eeeeee" },
+  hidden: { display: "none" },
+  zero: { width: 0, height: 0, padding: 0, borderWidth: 0, marginBottom: 0, overflow: "hidden" },
+  control: {
+    position: "absolute",
+    left: 40,
+    top: 610,
+    width: 140,
+    height: 45,
+    padding: 12,
+    backgroundColor: "#dedede",
+  },
+});

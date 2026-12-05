@@ -1,0 +1,891 @@
+{
+  "sourceCommit": "df5566ac8dc91b1a0f4d105ef3270132a008189f",
+  "upstream": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/utils/popups/focus/tabbable.test.ts",
+    "fileSha256": "5268e89b9108d1a07d1239bacc07340a58ab2e919c44276651903ff7e750ab43",
+    "declarations": {
+      "224": "excludes descendants of display: none ancestors from the tab order",
+      "293": "keeps zero-size elements in the tab order",
+      "307": "keeps visuallyHidden elements in the tab order"
+    }
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "356195df5be456409d3566d20ac12faeec0680b5c0c48ed02df69aa2d6a815b1",
+    "mapSha256": "c6dd16e0617f3ef0eb9a719742d35488dc35c7351ba078176e0ca783fc969fbf",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "f77a301fee8d2ba4086baf175de777c831fbea713beeaef549d0b46d83d03c14",
+        "verifiedRegularFiles": 7587,
+        "metroMatchedNativeModules": 34
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 14
+      }
+    }
+  },
+  "fullKeyboardAccess": {
+    "switch": {
+      "before": "0",
+      "after": "1"
+    },
+    "commands": ["To move backward: ⇧ ⇥", "To move forward: ⇥"],
+    "hidHoldMs": 140,
+    "hidCommandsCompleted": 11
+  },
+  "rendererPassed": [
+    "excludes descendants of display: none ancestors from the tab order",
+    "keeps zero-size elements in the tab order",
+    "keeps visuallyHidden elements in the tab order"
+  ],
+  "trials": [
+    {
+      "phase": "visible",
+      "fabric": {
+        "phase": "visible",
+        "geometry": {
+          "adapted": {
+            "identity": 2,
+            "tag": 12,
+            "connected": true,
+            "bounds": [40, 176, 220, 64],
+            "parent": null
+          },
+          "raw": {
+            "identity": 4,
+            "tag": 20,
+            "connected": true,
+            "bounds": [40, 240, 220, 64],
+            "parent": null
+          },
+          "candidate": {
+            "identity": 1,
+            "tag": 10,
+            "connected": true,
+            "bounds": [40, 176, 180, 48],
+            "parent": "adapted"
+          },
+          "raw-candidate": {
+            "identity": 3,
+            "tag": 18,
+            "connected": true,
+            "bounds": [40, 240, 180, 48],
+            "parent": "raw"
+          },
+          "sibling": {
+            "identity": 5,
+            "tag": 26,
+            "connected": true,
+            "bounds": [40, 304, 180, 48],
+            "parent": null
+          },
+          "hidden-control": {
+            "identity": 6,
+            "tag": 32,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "phase-control": {
+            "identity": 7,
+            "tag": 42,
+            "connected": true,
+            "bounds": [40, 610, 140, 45],
+            "parent": null
+          }
+        },
+        "registry": ["candidate", "raw-candidate", "sibling"]
+      },
+      "axIdentifiers": ["candidate", "raw-candidate", "sibling"],
+      "uiKitViewsOnEntry": {
+        "hidden-control": null,
+        "raw": {
+          "address": "0x102be2d80",
+          "hiddenInHierarchy": false,
+          "frame": [40, 240, 220, 64],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "raw-candidate": {
+          "address": "0x102be3800",
+          "hiddenInHierarchy": false,
+          "frame": [40, 240, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "candidate": {
+          "address": "0x102be3480",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "adapted": {
+          "address": "0x102be2a00",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 220, 64],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "sibling": {
+          "address": "0x102be3100",
+          "hiddenInHierarchy": false,
+          "frame": [40, 304, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        }
+      },
+      "focus": {
+        "entered": {
+          "before": "none",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "none",
+          "focused": "none"
+        },
+        "request-candidate": {
+          "before": "none",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "candidate"
+        },
+        "Tab": {
+          "before": "candidate",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "candidate"
+        },
+        "request-sibling": {
+          "before": "candidate",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "candidate"
+        },
+        "Shift-Tab": {
+          "before": "candidate",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "candidate"
+        },
+        "before-hide": {
+          "before": "candidate",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "candidate"
+        }
+      }
+    },
+    {
+      "phase": "hidden",
+      "fabric": {
+        "phase": "hidden",
+        "geometry": {
+          "adapted": {
+            "identity": 2,
+            "tag": 12,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "raw": {
+            "identity": 4,
+            "tag": 20,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "candidate": {
+            "identity": 1,
+            "tag": 10,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": "adapted"
+          },
+          "raw-candidate": {
+            "identity": 3,
+            "tag": 18,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": "raw"
+          },
+          "sibling": {
+            "identity": 5,
+            "tag": 26,
+            "connected": true,
+            "bounds": [40, 176, 180, 48],
+            "parent": null
+          },
+          "hidden-control": {
+            "identity": 6,
+            "tag": 32,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "phase-control": {
+            "identity": 7,
+            "tag": 42,
+            "connected": true,
+            "bounds": [40, 610, 140, 45],
+            "parent": null
+          }
+        },
+        "registry": ["raw-candidate", "sibling"]
+      },
+      "axIdentifiers": ["sibling"],
+      "uiKitViewsOnEntry": {
+        "hidden-control": null,
+        "raw": null,
+        "raw-candidate": null,
+        "candidate": null,
+        "adapted": null,
+        "sibling": {
+          "address": "0x102be3100",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        }
+      },
+      "focus": {
+        "entered": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-candidate": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-sibling": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Shift-Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        }
+      }
+    },
+    {
+      "phase": "shown",
+      "fabric": {
+        "phase": "shown",
+        "geometry": {
+          "adapted": {
+            "identity": 2,
+            "tag": 12,
+            "connected": true,
+            "bounds": [40, 176, 220, 64],
+            "parent": null
+          },
+          "raw": {
+            "identity": 4,
+            "tag": 20,
+            "connected": true,
+            "bounds": [40, 240, 220, 64],
+            "parent": null
+          },
+          "candidate": {
+            "identity": 1,
+            "tag": 10,
+            "connected": true,
+            "bounds": [40, 176, 180, 48],
+            "parent": "adapted"
+          },
+          "raw-candidate": {
+            "identity": 3,
+            "tag": 18,
+            "connected": true,
+            "bounds": [40, 240, 180, 48],
+            "parent": "raw"
+          },
+          "sibling": {
+            "identity": 5,
+            "tag": 26,
+            "connected": true,
+            "bounds": [40, 304, 180, 48],
+            "parent": null
+          },
+          "hidden-control": {
+            "identity": 6,
+            "tag": 32,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "phase-control": {
+            "identity": 7,
+            "tag": 42,
+            "connected": true,
+            "bounds": [40, 610, 140, 45],
+            "parent": null
+          }
+        },
+        "registry": ["candidate", "raw-candidate", "sibling"]
+      },
+      "axIdentifiers": ["candidate", "raw-candidate", "sibling"],
+      "uiKitViewsOnEntry": {
+        "hidden-control": null,
+        "raw": {
+          "address": "0x102be2a00",
+          "hiddenInHierarchy": false,
+          "frame": [40, 240, 220, 64],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "raw-candidate": {
+          "address": "0x102be3480",
+          "hiddenInHierarchy": false,
+          "frame": [40, 240, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "candidate": {
+          "address": "0x102be3800",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "adapted": {
+          "address": "0x102be2d80",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 220, 64],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "sibling": {
+          "address": "0x102be3100",
+          "hiddenInHierarchy": false,
+          "frame": [40, 304, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        }
+      },
+      "focus": {
+        "entered": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-candidate": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-sibling": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Shift-Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        }
+      }
+    },
+    {
+      "phase": "zero",
+      "fabric": {
+        "phase": "zero",
+        "geometry": {
+          "adapted": {
+            "identity": 2,
+            "tag": 12,
+            "connected": true,
+            "bounds": [40, 176, 220, 0],
+            "parent": null
+          },
+          "raw": {
+            "identity": 4,
+            "tag": 20,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "candidate": {
+            "identity": 1,
+            "tag": 10,
+            "connected": true,
+            "bounds": [40, 176, 0, 0],
+            "parent": "adapted"
+          },
+          "raw-candidate": {
+            "identity": 3,
+            "tag": 18,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": "raw"
+          },
+          "sibling": {
+            "identity": 5,
+            "tag": 26,
+            "connected": true,
+            "bounds": [40, 176, 180, 48],
+            "parent": null
+          },
+          "hidden-control": {
+            "identity": 6,
+            "tag": 32,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "phase-control": {
+            "identity": 7,
+            "tag": 42,
+            "connected": true,
+            "bounds": [40, 610, 140, 45],
+            "parent": null
+          }
+        },
+        "registry": ["candidate", "raw-candidate", "sibling"]
+      },
+      "axIdentifiers": ["sibling"],
+      "uiKitViewsOnEntry": {
+        "hidden-control": null,
+        "raw": null,
+        "raw-candidate": null,
+        "candidate": {
+          "address": "0x102be3800",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 0, 0],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "adapted": {
+          "address": "0x102be2d80",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 220, 0],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "sibling": {
+          "address": "0x102be3100",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        }
+      },
+      "focus": {
+        "entered": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-candidate": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-sibling": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Shift-Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        }
+      }
+    },
+    {
+      "phase": "clipped",
+      "fabric": {
+        "phase": "clipped",
+        "geometry": {
+          "adapted": {
+            "identity": 2,
+            "tag": 12,
+            "connected": true,
+            "bounds": [40, 176, 220, 0],
+            "parent": null
+          },
+          "raw": {
+            "identity": 4,
+            "tag": 20,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "candidate": {
+            "identity": 1,
+            "tag": 10,
+            "connected": true,
+            "bounds": [40, 175, 1, 1],
+            "parent": "adapted"
+          },
+          "raw-candidate": {
+            "identity": 3,
+            "tag": 18,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": "raw"
+          },
+          "sibling": {
+            "identity": 5,
+            "tag": 26,
+            "connected": true,
+            "bounds": [40, 176, 180, 48],
+            "parent": null
+          },
+          "hidden-control": {
+            "identity": 6,
+            "tag": 32,
+            "connected": true,
+            "bounds": [0, 0, 0, 0],
+            "parent": null
+          },
+          "phase-control": {
+            "identity": 7,
+            "tag": 42,
+            "connected": true,
+            "bounds": [40, 610, 140, 45],
+            "parent": null
+          }
+        },
+        "registry": ["candidate", "raw-candidate", "sibling"]
+      },
+      "axIdentifiers": ["sibling"],
+      "uiKitViewsOnEntry": {
+        "hidden-control": null,
+        "raw": null,
+        "raw-candidate": null,
+        "candidate": {
+          "address": "0x102be3800",
+          "hiddenInHierarchy": false,
+          "frame": [40, 175, 1, 1],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        },
+        "adapted": {
+          "address": "0x102be2d80",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 220, 0],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": false,
+          "canBecomeFocused": false,
+          "inWindow": true
+        },
+        "sibling": {
+          "address": "0x102be3100",
+          "hiddenInHierarchy": false,
+          "frame": [40, 176, 180, 48],
+          "canBecomeFirstResponder": false,
+          "class": "RCTViewComponentView",
+          "accessibilityElement": true,
+          "canBecomeFocused": true,
+          "inWindow": true
+        }
+      },
+      "focus": {
+        "entered": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-candidate": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "request-sibling": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": true,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        },
+        "Shift-Tab": {
+          "before": "sibling",
+          "scene": true,
+          "firstResponderClass": "none",
+          "firstResponder": "none",
+          "requestedViewFound": false,
+          "focusSystem": true,
+          "focusedClass": "RCTViewComponentView",
+          "focused": "sibling"
+        }
+      }
+    },
+    {
+      "phase": "editor-control",
+      "focus": {
+        "before": "keyboard-editor",
+        "scene": true,
+        "firstResponderClass": "UIFieldEditor",
+        "firstResponder": "keyboard-editor",
+        "requestedViewFound": false,
+        "focusSystem": true,
+        "focusedClass": "RCTUITextField",
+        "views": {
+          "hidden-control": null,
+          "raw": null,
+          "raw-candidate": null,
+          "candidate": null,
+          "adapted": null,
+          "sibling": null
+        },
+        "focused": "keyboard-editor"
+      },
+      "text": ["A"]
+    }
+  ],
+  "rawAccessibilityControls": {
+    "zero": [
+      {
+        "identifier": "sibling",
+        "label": "Visible sibling",
+        "rect": {
+          "height": 48,
+          "width": 180,
+          "y": 176,
+          "x": 40
+        }
+      }
+    ],
+    "clipped": [
+      {
+        "identifier": "sibling",
+        "label": "Visible sibling",
+        "rect": {
+          "y": 176,
+          "x": 40,
+          "width": 180,
+          "height": 48
+        }
+      }
+    ]
+  },
+  "publicFocusCallbacks": [],
+  "restoration": {
+    "app": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "settings": {
+      "power": "Shutdown",
+      "preferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      }
+    },
+    "retainedAppFileSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    }
+  }
+}
