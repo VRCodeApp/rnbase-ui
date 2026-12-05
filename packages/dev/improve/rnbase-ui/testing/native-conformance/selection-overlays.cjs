@@ -2971,11 +2971,11 @@ const tooltipRemainingCoverage = {
     "<Tooltip.Root /> › when using $name › animations › unmounts an exiting tooltip when another tooltip opens":
       "Across the three trigger arrangements the native popup unmounts, the adjacent popup opens, and the first reports only its original open and hover close. Native has no browser CSS transition to interrupt.",
     "<Tooltip.Root /> › cursor anchor after a close › keeps following the cursor while a kept-mounted tooltip is closed":
-      "A pointer move delivered on the native trigger while closed updates the same retained positioner on reopen. The browser's document-wide pointer movement is not forwarded by the native trigger.",
+      "A stock Android mouse move over a sibling in the owning PortalHost updates the same hidden positioner on reopen. Android delivers the move outside the trigger at the pinned X coordinate. DOM document-wide routing and installed device delivery remain outside this replay.",
     "<Tooltip.Root /> › keeps the tooltip open when moving across spaced triggers without a closeDelay":
       "Native pointer movements within the measured popup gap preserve the same mounted tooltip and update each detached trigger's payload without a close. A body-level browser move and OS pointer routing remain distinct.",
     "<Tooltip.Root /> › hover changes › commits a hover open while the hover event is dispatched":
-      "The native zero-delay pointer enter reports the open request within the handler, and the popup is open after the React renderer commits. Browser synchronous DOM commit visibility inside a later native listener is not exercised.",
+      "A stock Android hover enter requests open during the same Fabric event dispatch. The public popup commits after the batch and becomes visible after mounted geometry returns, without advancing the hover clock. Browser flushSync and same-stack DOM presence remain browser-specific.",
     "<Tooltip.Root /> › hover changes › reopens immediately when re-hovering the trigger during its close transition":
       "The public close-retention callback holds the native exit, and the same trigger reopens it before its original delay without remounting. The renderer observes subscription state and native host identity in place of CSS keyframe execution.",
   },
@@ -2991,6 +2991,8 @@ const tooltipRemainingCoverage = {
 for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
   const cursorTitle =
     "<Tooltip.Root /> › cursor anchor after a close › keeps following the cursor while a kept-mounted tooltip is closed";
+  const immediateHoverTitle =
+    "<Tooltip.Root /> › hover changes › commits a hover open while the hover event is dispatched";
   const titles = Object.keys(mappings);
   dedicatedCases[path] = {
     ...dedicatedCases[path],
@@ -3012,6 +3014,16 @@ for (const [path, mappings] of Object.entries(tooltipRemainingCoverage)) {
       ...(title === tooltipWindowReturn.title && {
         line: tooltipWindowReturn.line,
         platformEvidence: tooltipWindowReturn.platformEvidence,
+      }),
+      ...((title === cursorTitle || title === immediateHoverTitle) && {
+        line: title === cursorTitle ? 1481 : 1713,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "tooltip-retained-hover-window.native.test.tsx",
+          receipt: "android-focus-scope/tooltip-retained-hover-observations.json",
+          scene: title === cursorTitle ? "retained" : "immediate",
+        },
       }),
     })),
   );

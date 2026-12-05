@@ -1,0 +1,1813 @@
+{
+  "sourceBasis": "de4615c41b9eba684374c7a1abc0bb0549f6d43a",
+  "baseUiPin": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "pinnedFile": "packages/react/src/tooltip/root/TooltipRoot.test.tsx",
+  "pinnedFileBlob": "d61f90ca57babb25b0d3ac618e025b74a827d9f1",
+  "scenesByLine": {
+    "1481": {
+      "scene": "retained",
+      "title": "keeps following the cursor while a kept-mounted tooltip is closed"
+    },
+    "1713": {
+      "scene": "immediate",
+      "title": "commits a hover open while the hover event is dispatched"
+    }
+  },
+  "profile": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "density": 1,
+    "frameDp": [400, 720],
+    "pointerEvents": true,
+    "genericKeys": false,
+    "imperativeFocus": false,
+    "imperativeEvents": false,
+    "runtime": "Robolectric 4.14.1 with Fabric event exchange"
+  },
+  "utilsSHA256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+  "baseline": {
+    "reactSHA256": "08694224f9e8d0bc9aa8086317d19d16fa3e0957eac56357cfa147d5607307eb",
+    "results": {
+      "passed": 4,
+      "failed": 5,
+      "suites": 1,
+      "tests": {
+        "retained": "failed",
+        "still": "failed",
+        "foreign": "failed",
+        "prevented": "failed",
+        "transient": "failed",
+        "axis-none": "passed",
+        "immediate": "passed",
+        "delayed": "passed",
+        "canceled": "passed"
+      }
+    },
+    "publicResolutions": {
+      "@rnbase-ui/react/host": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js",
+      "@rnbase-ui/utils/useStableCallback": "node_modules/@rnbase-ui/utils/dist/native/useStableCallback.js",
+      "@rnbase-ui/react/tooltip": "node_modules/@rnbase-ui/react/dist/native/@exports/tooltip/index.js"
+    },
+    "controls": {
+      "still": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "foreign": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 265],
+        "moveHit": 80,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "prevented": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 195],
+        "moveHit": 98,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "transient": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": false,
+        "movePoint": [100, 195],
+        "moveHit": 130,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": false,
+        "samePopup": false
+      },
+      "axis-none": {
+        "initialBounds": [170, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 195],
+        "moveHit": 176,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "delayed": {
+        "openAt99Ms": false,
+        "lastClockMs": 100,
+        "openAtLastCheckpoint": true,
+        "visibleAtLastCheckpoint": [170, 140, 40, 20],
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 246,
+            "triggerMatches": true,
+            "at": 100,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": false
+          }
+        ]
+      },
+      "canceled": {
+        "openAt99Ms": false,
+        "lastClockMs": 200,
+        "openAtLastCheckpoint": false,
+        "visibleAtLastCheckpoint": null,
+        "requests": []
+      }
+    },
+    "retained": [
+      {
+        "checkpoint": "open at first point",
+        "clockMs": 64,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "controlled close",
+        "clockMs": 64,
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "move while closed",
+        "clockMs": 64,
+        "point": [100, 195],
+        "hit": 2,
+        "motion": [7, 8194, 3, 0],
+        "pointerEvents": [
+          ["topPointerLeave", 8, "mouse", 100, 195],
+          ["topPointerOver", 2, "mouse", 100, 195],
+          ["topPointerMove", 2, "mouse", 100, 195]
+        ],
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "after closed movement",
+        "clockMs": 128,
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "reopen commit",
+        "clockMs": 128,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "controlled reopen",
+        "clockMs": 192,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1523035171
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 326805035
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 4376518
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      }
+    ],
+    "immediate": [
+      {
+        "checkpoint": "pointer enter",
+        "clockMs": 0,
+        "point": [280, 120],
+        "hit": 214,
+        "motion": [7, 8194, 3, 0],
+        "pointerEvents": [
+          ["topPointerOver", 214, "mouse", 280, 120],
+          ["topPointerEnter", 214, "mouse", 280, 120],
+          ["topPointerMove", 214, "mouse", 280, 120]
+        ],
+        "stateBeforeDispatch": {
+          "open": false
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1259562531
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      },
+      {
+        "checkpoint": "first post-dispatch mount, no clock",
+        "clockMs": 0,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1259562531
+          },
+          "popup": {
+            "tag": 230,
+            "bounds": [190, 140, 40, 20],
+            "visible": [190, 140, 40, 20],
+            "identity": 821817839
+          },
+          "positioner": {
+            "tag": 232,
+            "bounds": [190, 140, 40, 20],
+            "visible": [190, 140, 40, 20],
+            "identity": 642390256
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      },
+      {
+        "checkpoint": "positioned and visible, no clock",
+        "clockMs": 0,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1259562531
+          },
+          "popup": {
+            "tag": 230,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 821817839
+          },
+          "positioner": {
+            "tag": 232,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 642390256
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      }
+    ]
+  },
+  "candidate": {
+    "reactSHA256": "56695ad4a7ffc32150582e06fa584d8d7d8a124ec0383247e5f39a62b7a41d83",
+    "results": {
+      "passed": 9,
+      "failed": 0,
+      "suites": 1,
+      "tests": {
+        "retained": "passed",
+        "still": "passed",
+        "foreign": "passed",
+        "prevented": "passed",
+        "transient": "passed",
+        "axis-none": "passed",
+        "immediate": "passed",
+        "delayed": "passed",
+        "canceled": "passed"
+      }
+    },
+    "publicResolutions": {
+      "@rnbase-ui/react/host": "node_modules/@rnbase-ui/react/dist/native/@exports/host/index.js",
+      "@rnbase-ui/utils/useStableCallback": "node_modules/@rnbase-ui/utils/dist/native/useStableCallback.js",
+      "@rnbase-ui/react/tooltip": "node_modules/@rnbase-ui/react/dist/native/@exports/tooltip/index.js"
+    },
+    "controls": {
+      "still": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "reopenedVisibleBounds": [260, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "foreign": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 265],
+        "moveHit": 80,
+        "reopenedVisibleBounds": [260, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "prevented": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 195],
+        "moveHit": 98,
+        "reopenedVisibleBounds": [260, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "transient": {
+        "initialBounds": [260, 140, 40, 20],
+        "retainedWhileClosed": false,
+        "movePoint": [100, 195],
+        "moveHit": 130,
+        "reopenedVisibleBounds": [260, 140, 40, 20],
+        "samePositioner": false,
+        "samePopup": false
+      },
+      "axis-none": {
+        "initialBounds": [170, 140, 40, 20],
+        "retainedWhileClosed": true,
+        "movePoint": [100, 195],
+        "moveHit": 176,
+        "reopenedVisibleBounds": [170, 140, 40, 20],
+        "samePositioner": true,
+        "samePopup": true
+      },
+      "delayed": {
+        "openAt99Ms": false,
+        "lastClockMs": 100,
+        "openAtLastCheckpoint": true,
+        "visibleAtLastCheckpoint": [170, 140, 40, 20],
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 246,
+            "triggerMatches": true,
+            "at": 100,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": false
+          }
+        ]
+      },
+      "canceled": {
+        "openAt99Ms": false,
+        "lastClockMs": 200,
+        "openAtLastCheckpoint": false,
+        "visibleAtLastCheckpoint": null,
+        "requests": []
+      }
+    },
+    "retained": [
+      {
+        "checkpoint": "open at first point",
+        "clockMs": 64,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "controlled close",
+        "clockMs": 64,
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "move while closed",
+        "clockMs": 64,
+        "point": [100, 195],
+        "hit": 2,
+        "motion": [7, 8194, 3, 0],
+        "pointerEvents": [
+          ["topPointerLeave", 8, "mouse", 100, 195],
+          ["topPointerOver", 2, "mouse", 100, 195],
+          ["topPointerMove", 2, "mouse", 100, 195]
+        ],
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "after closed movement",
+        "clockMs": 128,
+        "stateBeforeDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": false,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [0, 0, 40, 20],
+            "visible": null,
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "reopen commit",
+        "clockMs": 128,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [80, 140, 40, 20],
+            "visible": [80, 140, 40, 20],
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [80, 140, 40, 20],
+            "visible": [80, 140, 40, 20],
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      },
+      {
+        "checkpoint": "controlled reopen",
+        "clockMs": 192,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 999109053
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [80, 140, 40, 20],
+            "visible": [80, 140, 40, 20],
+            "identity": 1245615493
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [80, 140, 40, 20],
+            "visible": [80, 140, 40, 20],
+            "identity": 285516202
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      }
+    ],
+    "immediate": [
+      {
+        "checkpoint": "pointer enter",
+        "clockMs": 0,
+        "point": [280, 120],
+        "hit": 214,
+        "motion": [7, 8194, 3, 0],
+        "pointerEvents": [
+          ["topPointerOver", 214, "mouse", 280, 120],
+          ["topPointerEnter", 214, "mouse", 280, 120],
+          ["topPointerMove", 214, "mouse", 280, 120]
+        ],
+        "stateBeforeDispatch": {
+          "open": false
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 589617765
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      },
+      {
+        "checkpoint": "first post-dispatch mount, no clock",
+        "clockMs": 0,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 589617765
+          },
+          "popup": {
+            "tag": 230,
+            "bounds": [190, 140, 40, 20],
+            "visible": [190, 140, 40, 20],
+            "identity": 1111151248
+          },
+          "positioner": {
+            "tag": 232,
+            "bounds": [190, 140, 40, 20],
+            "visible": [190, 140, 40, 20],
+            "identity": 2109432557
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      },
+      {
+        "checkpoint": "positioned and visible, no clock",
+        "clockMs": 0,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 230
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 214,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 589617765
+          },
+          "popup": {
+            "tag": 230,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 1111151248
+          },
+          "positioner": {
+            "tag": 232,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 2109432557
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 214,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      }
+    ]
+  },
+  "candidateChangedArchiveMembers": [
+    "dist/native/utils/popups/interactions/useClientPoint.native.js",
+    "dist/utils/popups/interactions/useClientPoint.native.ts"
+  ],
+  "independentFaults": {
+    "discard-retained-host": {
+      "member": "dist/native/tooltip/portal/TooltipPortal.native.js",
+      "reactSHA256": "3da21400a7cf8ce58af28e0b7660c4f498df3a08ff04178523a5c56602d5ee8e",
+      "results": {
+        "passed": 2,
+        "failed": 1,
+        "suites": 1,
+        "tests": {
+          "retained": "failed",
+          "transient": "passed",
+          "immediate": "passed"
+        }
+      },
+      "primaryFailure": {
+        "checkpoint": "controlled close",
+        "clockMs": 64,
+        "stateBeforeDispatch": {
+          "open": false
+        },
+        "stateAfterDispatch": {
+          "open": false
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 933265643
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      }
+    },
+    "omit-closed-sample": {
+      "member": "dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "reactSHA256": "d0c3614c6fd855d1f64f22961e52c1a1639d785f05fe7f58f30f00aebb633fcc",
+      "results": {
+        "passed": 3,
+        "failed": 1,
+        "suites": 1,
+        "tests": {
+          "retained": "failed",
+          "still": "passed",
+          "foreign": "passed",
+          "immediate": "passed"
+        }
+      },
+      "primaryFailure": {
+        "checkpoint": "controlled reopen",
+        "clockMs": 192,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1251085722
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 650143401
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [260, 140, 40, 20],
+            "visible": [260, 140, 40, 20],
+            "identity": 2041560497
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      }
+    },
+    "omit-reopen-anchor": {
+      "member": "dist/native/utils/popups/interactions/useClientPoint.native.js",
+      "reactSHA256": "70eb1d34c6bac03e5d0415076ff083c06016b47f3e37701e76ab34dd5a89c893",
+      "results": {
+        "passed": 1,
+        "failed": 3,
+        "suites": 1,
+        "tests": {
+          "retained": "failed",
+          "still": "failed",
+          "foreign": "failed",
+          "immediate": "passed"
+        }
+      },
+      "primaryFailure": {
+        "checkpoint": "controlled reopen",
+        "clockMs": 192,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1932026118
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 1178731551
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [170, 140, 40, 20],
+            "visible": [170, 140, 40, 20],
+            "identity": 1963707890
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": true,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": true
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": true,
+            "hasPopup": true
+          }
+        ]
+      }
+    },
+    "defer-zero": {
+      "member": "dist/native/utils/popups/interactions/useHoverTriggerInteraction.native.js",
+      "reactSHA256": "f6d032218c1b9bb49a3588b93f01abb7fd1813386060715824b2b050da0f503f",
+      "results": {
+        "passed": 2,
+        "failed": 1,
+        "suites": 1,
+        "tests": {
+          "immediate": "failed",
+          "delayed": "passed",
+          "canceled": "passed"
+        }
+      },
+      "primaryFailure": {
+        "checkpoint": "pointer enter",
+        "clockMs": 0,
+        "point": [280, 120],
+        "hit": 8,
+        "motion": [7, 8194, 3, 0],
+        "pointerEvents": [
+          ["topPointerOver", 8, "mouse", 280, 120],
+          ["topPointerEnter", 8, "mouse", 280, 120],
+          ["topPointerMove", 8, "mouse", 280, 120]
+        ],
+        "stateBeforeDispatch": {
+          "open": false
+        },
+        "stateAfterDispatch": {
+          "open": false
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1530979886
+          }
+        },
+        "requests": [],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      }
+    },
+    "hide-open-host": {
+      "member": "dist/native/utils/popups/popupPositioner.native.js",
+      "reactSHA256": "e61e10adbe1a127660417f88be59f925aaa081aaa3e201351a92ca1b49fb398f",
+      "results": {
+        "passed": 1,
+        "failed": 2,
+        "suites": 1,
+        "tests": {
+          "immediate": "failed",
+          "delayed": "failed",
+          "canceled": "passed"
+        }
+      },
+      "primaryFailure": {
+        "checkpoint": "positioned and visible, no clock",
+        "clockMs": 0,
+        "stateBeforeDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "stateAfterDispatch": {
+          "open": true,
+          "popup": 24
+        },
+        "mounted": {
+          "trigger": {
+            "tag": 8,
+            "bounds": [40, 100, 300, 40],
+            "visible": [40, 100, 300, 40],
+            "identity": 1298743281
+          },
+          "popup": {
+            "tag": 24,
+            "bounds": [170, 140, 40, 20],
+            "visible": null,
+            "identity": 807899537
+          },
+          "positioner": {
+            "tag": 26,
+            "bounds": [170, 140, 40, 20],
+            "visible": null,
+            "identity": 1925346839
+          }
+        },
+        "requests": [
+          {
+            "open": true,
+            "reason": "trigger-hover",
+            "target": 8,
+            "triggerMatches": true,
+            "at": 0,
+            "committed": false,
+            "hasPopup": false,
+            "inPointer": true
+          }
+        ],
+        "consumerPointer": [
+          {
+            "type": "enter",
+            "at": 0,
+            "requests": 0,
+            "committed": false,
+            "hasPopup": false
+          },
+          {
+            "type": "move",
+            "at": 0,
+            "requests": 1,
+            "committed": false,
+            "hasPopup": false
+          }
+        ]
+      }
+    }
+  },
+  "adjacent": {
+    "mountedWrapperOwnership": {
+      "passed": 11,
+      "failed": 0,
+      "suites": 1,
+      "tests": {
+        "disabled keeps exact Tooltip hover ownership": "passed",
+        "reverse keeps exact Tooltip hover ownership": "passed",
+        "enabled keeps exact Tooltip hover ownership": "passed",
+        "nested keeps exact Tooltip hover ownership": "passed",
+        "leave keeps exact Tooltip hover ownership": "passed",
+        "cancel-disabled keeps exact Tooltip hover ownership": "passed",
+        "aborted-handoff keeps exact Tooltip hover ownership": "passed",
+        "late-handoff keeps exact Tooltip hover ownership": "passed",
+        "late-aborted-handoff keeps exact Tooltip hover ownership": "passed",
+        "vetoed-handoff keeps exact Tooltip hover ownership": "passed",
+        "return-handoff keeps exact Tooltip hover ownership": "passed"
+      }
+    },
+    "mountedWindowReturnDefault": {
+      "passed": 6,
+      "failed": 0,
+      "suites": 1,
+      "tests": {
+        "tooltip-window stays dismissed across stock focus delivery": "passed",
+        "tooltip-restore stays dismissed across stock focus delivery": "passed",
+        "tooltip-activity stays dismissed across stock focus delivery": "passed",
+        "preview-window stays dismissed across stock focus delivery": "passed",
+        "preview-restore stays dismissed across stock focus delivery": "passed",
+        "preview-activity stays dismissed across stock focus delivery": "passed"
+      }
+    },
+    "mountedWindowReturnGeneric": {
+      "passed": 6,
+      "failed": 0,
+      "suites": 1,
+      "tests": {
+        "tooltip-window stays dismissed across stock focus delivery": "passed",
+        "tooltip-restore stays dismissed across stock focus delivery": "passed",
+        "tooltip-activity stays dismissed across stock focus delivery": "passed",
+        "preview-window stays dismissed across stock focus delivery": "passed",
+        "preview-restore stays dismissed across stock focus delivery": "passed",
+        "preview-activity stays dismissed across stock focus delivery": "passed"
+      }
+    },
+    "packedRenderer": {
+      "passed": 50,
+      "failed": 0,
+      "suites": 6
+    }
+  }
+}

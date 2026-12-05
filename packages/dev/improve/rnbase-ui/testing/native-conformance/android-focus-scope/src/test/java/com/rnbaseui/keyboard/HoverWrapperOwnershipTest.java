@@ -7,6 +7,7 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
@@ -110,6 +111,31 @@ public class HoverWrapperOwnershipTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertTrue(decor.hasWindowFocus());
         assertSame(root.findFocus(), activity.getWindow().getCurrentFocus());
+        JSONArray measure = request.optJSONArray("measure");
+        if (measure != null) {
+          var bounds = new JSONObject();
+          for (int index = 0; index < measure.length(); index++) {
+            int tag = measure.getInt(index);
+            View view = root.findViewById(tag);
+            if (view == null) continue;
+            int[] location = new int[2];
+            view.getLocationInWindow(location);
+            var clip = new Rect();
+            float opacity = 1;
+            for (View ancestor = view; ancestor != null;
+                ancestor = ancestor.getParent() instanceof View parent ? parent : null) {
+              opacity *= ancestor.getAlpha();
+            }
+            boolean visible = opacity > 0 && view.isShown() && view.getGlobalVisibleRect(clip);
+            bounds.put(String.valueOf(tag), new JSONObject()
+                .put("bounds", new JSONArray().put(location[0]).put(location[1])
+                    .put(view.getWidth()).put(view.getHeight()))
+                .put("visible", visible ? new JSONArray().put(clip.left).put(clip.top)
+                    .put(clip.width()).put(clip.height()) : JSONObject.NULL)
+                .put("identity", System.identityHashCode(view)));
+          }
+          result.put("bounds", bounds).put("density", activity.getResources().getDisplayMetrics().density);
+        }
         ToolbarFocusTest.write(directory.resolve(name + "-receive.json"),
             result.put("events", PopupFinalFocusTest.collectEvents(true)));
       }

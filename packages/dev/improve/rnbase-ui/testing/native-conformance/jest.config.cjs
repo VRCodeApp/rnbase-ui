@@ -56,6 +56,9 @@ module.exports = {
     ...(process.env.RNBASE_HOVER_WRAPPER_OWNERSHIP_EXCHANGE
       ? []
       : ["/hover-wrapper-ownership\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_TOOLTIP_RETAINED_HOVER_EXCHANGE
+      ? []
+      : ["/tooltip-retained-hover-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_POPUP_MOUSE_LEAVE_EXCHANGE
       ? []
       : ["/popup-list-mouse-leave-window\\.native\\.test\\.tsx$"]),

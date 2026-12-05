@@ -9,7 +9,8 @@ export default definePatch({
       );
       module.replace(
         "import from @base-ui/utils/shadowDom",
-        'import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";',
+        `import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
+import { NativePortalDestinationContext } from "../portal/NativePortalHost.native";`,
       );
       module.remove("import from @floating-ui/utils/dom");
       module.replace(
@@ -38,7 +39,9 @@ export type { UseClientPointProps } from "./useClientPoint.ts";`,
         const body = module.body("export function useClientPoint");
         body.replace(
           "const { enabled",
-          `const point = React.useRef<{
+          `const destination = React.useContext(NativePortalDestinationContext);
+const open = store.useState("open");
+const point = React.useRef<{
     x: number;
     y: number;
     origin?: { x: number; y: number };
@@ -142,7 +145,32 @@ const onPointerMove = useStableCallback((event: PointerEvent) => {
         store.set("anchorOverride", reference as unknown as ReferenceType);
       }
     }
-  });`,
+  });
+
+// Unpositioning a closed popup clears the store's anchor. Restore the last
+// cursor sample when an open prop reopens it without a new trigger event.
+React.useLayoutEffect(() => {
+    if (enabled && open && point.current && allowsPoint()) {
+      store.set("anchorOverride", reference as unknown as ReferenceType);
+    }
+  }, [allowsPoint, enabled, open, reference, store]);
+
+React.useEffect(() => {
+    if (!enabled || open || !destination) return undefined;
+    return destination.subscribePointerMove(({ pageX, pageY, pointerType }) => {
+      if (
+        point.current &&
+        !store.select("open") &&
+        store.select("positionerElement") &&
+        allowsPoint() &&
+        (pointerType === "mouse" || pointerType === "pen") &&
+        Number.isFinite(pageX) &&
+        Number.isFinite(pageY)
+      ) {
+        point.current = { x: pageX, y: pageY };
+      }
+    });
+  }, [allowsPoint, destination, enabled, open, store]);`,
         );
         body.replace(
           "return",
