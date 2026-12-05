@@ -662,49 +662,11 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "opens on the first item with ArrowDown",
     "opens on the last item with ArrowUp",
   ]);
-  const openingObservation = (observation) => ({
-    ...registration,
-    remaining: `${observation} Installed input delivery and the original browser assertions remain open. See android-focus-scope/popup-list-opening.md.`,
-  });
-  addCases(
-    openingObservation(
-      {
-        Menu: "The mounted Android mouse opens Menu without a highlight and focuses its stock list viewport. Scoped ArrowDown highlights and focuses Item 0.",
-        Select:
-          "The mounted Android mouse opens Select without a highlight and focuses its stock list viewport. RN's opt-in generic key capture sends ArrowDown, which highlights and focuses Item 0.",
-        Combobox:
-          "The mounted Android editor opens with an empty state description. ArrowDown highlights Item 0 and its label appears in the same focused editor’s accessibility node. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
-      }[part],
-    ),
-    "Popup list conformance › opening",
-    ["starts without a highlight after a pointer opening"],
-  );
-  addCases(
-    openingObservation(
-      {
-        Menu: "The mounted Android accessibility node reports Item 0 disabled. Scoped ArrowDown highlights Item 1 and its stock View receives focus through release.",
-        Select:
-          "The mounted Android accessibility node reports Item 0 disabled. ArrowDown highlights Item 1 and its stock View takes input focus through key release.",
-        Combobox:
-          "The mounted Android accessibility node reports Item 0 disabled. First ArrowDown highlights Item 1 and exposes its label in the same focused editor’s accessibility node. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
-      }[part],
-    ),
-    "Popup list conformance › opening",
-    ["opens past a disabled first item"],
-  );
-  addCases(
-    openingObservation(
-      {
-        Menu: "Android Escape release closes the packed Menu from focused Item 7. The mouse reopens Menu without a highlight and its stock list viewport takes focus.",
-        Select:
-          "Android Escape release closes the packed Select from focused Item 7. The mouse reopens Select without a highlight and its stock list viewport takes focus.",
-        Combobox:
-          "The mounted editor exposes Item 7 before Escape. The editor keeps input focus, its accessibility state description clears, and it stays empty at pointer reopening. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
-      }[part],
-    ),
-    "Popup list conformance › opening",
-    ["starts fresh when reopened after Escape"],
-  );
+  addCases(measuredItemFocus, "Popup list conformance › opening", [
+    "starts without a highlight after a pointer opening",
+    "starts fresh when reopened after Escape",
+  ]);
+  addCases(registration, "Popup list conformance › opening", ["opens past a disabled first item"]);
   addCases(measuredItemFocus, "Popup list conformance › keyboard", [
     "moves focus along with the highlight",
   ]);

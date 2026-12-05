@@ -1154,10 +1154,9 @@ type Action = {
           expect(current.focus).toBe(find("trigger")!.tag);
           expect(nativeIdentity(find("trigger")!).focused).toBe(true);
         } else {
-          const popupHosts = new Map<number, Node>();
-          project(find("popup")!, popupHosts);
-          expect(popupHosts.has(current.focus)).toBe(true);
-          expect(items.some((_, index) => find(`row-${index}`)?.tag === current.focus)).toBe(false);
+          const viewport = find("scroller")!;
+          expect(current.focus).toBe(viewport.tag);
+          expect(nativeIdentity(viewport).focused).toBe(true);
         }
         await press("ArrowDown");
         focusOnItem(0);
@@ -1175,6 +1174,9 @@ type Action = {
         if (family === "combobox") noHighlight();
         await open();
         noHighlight();
+        const reopenedFocus = find(family === "combobox" ? "trigger" : "scroller")!;
+        expect(current.focus).toBe(reopenedFocus.tag);
+        expect(nativeIdentity(reopenedFocus).focused).toBe(true);
       } else if (name === "opening" || name === "wrap") {
         await open("ArrowUp");
         expect(highlight()).toEqual([11]);

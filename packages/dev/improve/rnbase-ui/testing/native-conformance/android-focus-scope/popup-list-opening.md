@@ -40,6 +40,12 @@ The repaired archives passed all nine opening cases, all 24 scrolling and Menu S
 | React with the opening repairs | `0663091ca1446a906dd06492d59a8798fe8d3dab352a87cfcfbedd7ef9c0b319` |
 | Utils                          | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
 
+## Assertions covered by the window replay
+
+The original pointer-opening test at line 475 first checks that the popup owns focus without a highlighted item, then presses ArrowDown. For Menu and Select the Android mouse hits the trigger, the stock ScrollView takes focus, and ArrowDown moves both the highlight and native input focus to Item 0. At line 554, Escape closes from Item 7. A fresh mouse press opens the popup with an empty highlight. For Combobox these two originals also inspect the browser's active-descendant relationship. Android exposes the active option on its focused editor, and those two mappings retain the browser relationship as an outstanding assertion.
+
+Line 527 only asks which item is highlighted on keyboard opening when Item 0 is disabled. Menu, Select and Combobox all highlight Item 1. The window checks the disabled state on Item 0's Android accessibility node and the identity of the focused host after key release. These three registrations and the four Menu and Select registrations above have complete native equivalents.
+
 ## Opening with an existing selection
 
 The pinned registrations at lines 567, 579 and 587 start Select and Combobox with Item 8 selected among twelve 30-point rows. Both ArrowDown and ArrowUp opened each popup with Item 8 highlighted. After a stock Android mouse press and release on the trigger, only Item 8’s accessibility node was selected. The 100-point viewport scrolled to 170, placing the whole highlighted row between 70 and 100. With Item 2 selected instead, the viewport stayed at zero and only Item 2 was selected. All ten scenarios passed with React Native’s generic key capture both enabled and disabled. An earlier iPhone Fabric replay measured the same Item 8 bounds and checked its painted highlight after a finger tap. [Pinned assertions](../../../../../../../repos/com/github/mui/base-ui/packages/react/test/popupListConformanceTests.tsx#L567) · [iPhone measurements](../../device/popup-list-reveal-ios/README.md)
