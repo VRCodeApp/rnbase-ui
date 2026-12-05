@@ -56,7 +56,7 @@ type SwipeIgnoreProps = {
 };
 
 export function isToastMouseFocusTarget(
-  event: PointerEvent, root: HTMLDivElement | null, titleId?: string, descriptionId?: string,
+  event: SwipeStartEvent, root: HTMLDivElement | null, titleId?: string, descriptionId?: string,
 ) {
   const target = event.target as unknown as HTMLElement | null;
   if (!target || !root) return false;

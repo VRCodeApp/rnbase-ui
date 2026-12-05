@@ -30,6 +30,8 @@ import com.facebook.react.uimanager.JSPointerDispatcher;
 import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcherProvider;
 import java.nio.file.Path;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -67,6 +69,13 @@ public class ToastWindowTimerTest {
     }
   }
 
+  private abstract static class TimerContext extends BridgeReactContext implements EventDispatcherProvider {
+    TimerContext(Activity activity) { super(activity); }
+    @Override public EventDispatcher getEventDispatcher() {
+      return ToolbarFocusTest.EventBoundary.getEventDispatcher(this);
+    }
+  }
+
   @Test public void exchangesStockWindowFocusAndAppState() throws Exception {
     String path = System.getProperty("rnbase.toastWindowTimerExchange");
     Assume.assumeNotNull(path);
@@ -78,9 +87,10 @@ public class ToastWindowTimerTest {
     assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     Path directory = Path.of(path);
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
-    JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 240).getJSONArray("ids");
+    var manifest = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 240);
+    JSONArray ids = manifest.getJSONArray("ids");
     boolean dispatchPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    ReactFeatureFlags.dispatchPointerEvents = manifest.optBoolean("pointerEvents", true);
     try {
       for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i));
     } finally {
@@ -89,11 +99,12 @@ public class ToastWindowTimerTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    RnbaseMouseModifiers mouse = null;
     try (var controller = Robolectric.buildActivity(ToastActivity.class)) {
       var activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       var emissions = new JSONArray[]{new JSONArray()};
-      activity.react = new BridgeReactContext(activity) {
+      activity.react = new TimerContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
 
@@ -111,12 +122,17 @@ public class ToastWindowTimerTest {
       DisplayMetricsHolder.initDisplayMetrics(activity);
       var context = new ThemedReactContext(activity.react, activity, "Toast timer", 1);
       var dispatcher = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
+      mouse = new RnbaseMouseModifiers(activity.react);
+      mouse.initialize();
+      var primaryPress = ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute");
+      var nonPrimaryPress = ContextMenuReleaseTest.mousePressProbe("isNonPrimaryPress");
+      var primaryClick = ContextMenuReleaseTest.mousePressProbe("isPrimaryResponderClick");
       var root = new ReactRootView(context) {
         private final JSPointerDispatcher pointers = new JSPointerDispatcher(this);
         private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
 
         @Override protected void dispatchJSPointerEvent(MotionEvent event, boolean capture) {
-          pointers.handleMotionEvent(event, dispatcher, capture);
+          if (ReactFeatureFlags.dispatchPointerEvents) pointers.handleMotionEvent(event, dispatcher, capture);
         }
 
         @Override protected void dispatchJSTouchEvent(MotionEvent event) {
@@ -180,8 +196,14 @@ public class ToastWindowTimerTest {
             target.getLocationInWindow(location);
             float x = location[0] + target.getWidth() / 2f - origin[0];
             float y = location[1] + target.getHeight() / 2f - origin[1];
-            if (action.equals("drag")) x += 20;
-            result.put("hit", TouchTargetHelper.findTargetTagForTouch(x, y, root))
+            if (action.equals("drag")) x += id.equals("1889-swipe") ? 65 : 20;
+            int hit = TouchTargetHelper.findTargetTagForTouch(x, y, root);
+            var hitPath = new JSONArray();
+            for (View view = root.findViewById(hit); view != null && view != root;
+                view = view.getParent() instanceof View parent ? parent : null) {
+              hitPath.put(view.getId());
+            }
+            result.put("hit", hit).put("hitPath", hitPath)
                 .put("point", new JSONArray().put(x).put(y));
             int phase = switch (action) {
               case "press" -> MotionEvent.ACTION_DOWN;
@@ -195,9 +217,14 @@ public class ToastWindowTimerTest {
             boolean finger = id.equals("1889-finger") && phase != MotionEvent.ACTION_HOVER_MOVE;
             int tool = finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
             int button = id.equals("1889-secondary") ? MotionEvent.BUTTON_SECONDARY : MotionEvent.BUTTON_PRIMARY;
+            if (id.equals("1889-chord")) button |= MotionEvent.BUTTON_SECONDARY;
             var point = new PointF(x + origin[0], y + origin[1]);
             MotionEvent event = PopupFinalFocusTest.pointerEvent(point, phase,
                 phase == MotionEvent.ACTION_HOVER_MOVE ? now : contactTime, tool, 0, button);
+            result.put("input", new JSONObject().put("action", event.getActionMasked())
+                .put("source", event.getSource()).put("tool", event.getToolType(0))
+                .put("buttons", event.getButtonState()).put("downTime", event.getDownTime())
+                .put("eventTime", event.getEventTime()));
             PopupFinalFocusTest.dispatch(window, event);
           }
           case "f6-down", "f6-up" -> {
@@ -218,14 +245,34 @@ public class ToastWindowTimerTest {
         assertSame(packet, focused, root.findFocus());
         assertSame(packet, focused, activity.getWindow().getCurrentFocus());
         if (focused != null) assertSame(packet, projection.mounted.get(focused.getId()), focused);
-        ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result
+        result
             .put("focus", tag(focused))
             .put("windowFocused", decor.hasWindowFocus())
             .put("appState", module.getTypedExportedConstants().get("initialAppState"))
             .put("deviceEvents", emissions[0])
-            .put("events", PopupFinalFocusTest.collectEvents(true)));
+            .put("events", PopupFinalFocusTest.collectEvents(true));
+        ContextMenuReleaseTest.recordPressOwnership(result, mouse, primaryPress, "primaryPressRoute", 0.0);
+        ContextMenuReleaseTest.recordPressOwnership(result, mouse, nonPrimaryPress, "nonPrimaryPress", false);
+        if (primaryClick != null) {
+          var events = result.getJSONArray("events");
+          for (int i = 0; i < events.length(); i++) {
+            var event = events.getJSONObject(i);
+            if (!event.getString("type").equals("topTouchEnd")) continue;
+            var payload = event.getJSONObject("payload");
+            double surface = payload.getInt("targetSurface"), targetTag = payload.getInt("target");
+            double pointer = payload.getInt("identifier"), time = payload.getLong("timestamp");
+            event.put("primaryResponderClick", primaryClick.invoke(mouse, surface, targetTag, pointer, time));
+            assertEquals(false, primaryClick.invoke(mouse, surface + 1, targetTag, pointer, time));
+            assertEquals(false, primaryClick.invoke(mouse, surface, targetTag + 1, pointer, time));
+            assertEquals(false, primaryClick.invoke(mouse, surface, targetTag, pointer + 1, time));
+            assertEquals(false, primaryClick.invoke(mouse, surface, targetTag, pointer, time + 1));
+          }
+        }
+        ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
         emissions[0] = new JSONArray();
       }
+    } finally {
+      if (mouse != null) mouse.invalidate();
     }
   }
 

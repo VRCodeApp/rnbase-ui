@@ -42,7 +42,12 @@ import { focusNativeHardwareMenuTarget, isScopedNativeHardwareKey, NativeHardwar
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
-import { getNativeMouseModifiers, isNativeNonPrimaryMousePress } from "../../internals/nativeMouseModifiers.native";
+import {
+  getNativeMouseModifiers,
+  getNativePrimaryPressRoute,
+  isNativeNonPrimaryMousePress,
+  isNativePrimaryResponderClick,
+} from "../../internals/nativeMouseModifiers.native";
 
 import { getNativeLabelText } from "../../internals/labelable-provider/NativeLabelContext.native";
 
@@ -145,6 +150,7 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
   const inactive = hidden || ending;
   const keyboard = React.useContext(NativeToastKeyboardContext);
   const focusHost = useToastFocusHost(store, toast.id, !inactive);
+  const responderPress = React.useRef<{ toastId: string; target: unknown } | null>(null);
   const measuredHeight = React.useRef<number | undefined>(undefined);
   useToastExit(store, toast.id, ending, onExit);
   const allowed = swipeDirection
@@ -246,15 +252,35 @@ export const ToastRoot = React.forwardRef(function ToastRoot(
           updateToastHostFocus(store, focusHost.current, false);
         },
         onTouchStart(event: GestureResponderEvent) {
-          swipe.startTouch(
-            (event.nativeEvent.touches?.length ?? 1) > 1 ||
-              isNativeNonPrimaryMousePress(Platform.OS === "android" ? getNativeMouseModifiers() : null, event) ||
-              isToastSwipeIgnored(event, focusHost.current),
-          );
+          const mouse = Platform.OS === "android" ? getNativeMouseModifiers() : null;
+          const skip = (event.nativeEvent.touches?.length ?? 1) > 1 ||
+            isNativeNonPrimaryMousePress(mouse, event) || isToastSwipeIgnored(event, focusHost.current);
+          swipe.startTouch(skip);
+          responderPress.current = mouse?.isPrimaryResponderClick && !inactive && !skip &&
+            !isNativeEventPrevented(event) &&
+            isToastMouseFocusTarget(event, focusHost.current, titleId, descriptionId) &&
+            getNativePrimaryPressRoute(mouse, event) === "responder"
+            ? { toastId: toast.id, target: event.target } : null;
         },
-        onTouchMove(event: GestureResponderEvent) { swipe.outsideTouch(event, "move"); },
-        onTouchEnd(event: GestureResponderEvent) { swipe.outsideTouch(event, "end"); },
-        onTouchCancel(event: GestureResponderEvent) { swipe.outsideTouch(event, "cancel"); },
+        onTouchMove(event: GestureResponderEvent) {
+          if (isNativeEventPrevented(event)) responderPress.current = null;
+          swipe.outsideTouch(event, "move");
+        },
+        onTouchEnd(event: GestureResponderEvent) {
+          swipe.outsideTouch(event, "end");
+          const press = responderPress.current;
+          responderPress.current = null;
+          if (press && press.toastId === toast.id && press.target === event.target && !inactive &&
+            !isNativeEventPrevented(event) &&
+            isToastMouseFocusTarget(event, focusHost.current, titleId, descriptionId) &&
+            isNativePrimaryResponderClick(getNativeMouseModifiers(), event)) {
+            focusNativeHardwareMenuTarget(focusHost.current);
+          }
+        },
+        onTouchCancel(event: GestureResponderEvent) {
+          responderPress.current = null;
+          swipe.outsideTouch(event, "cancel");
+        },
         onPointerDown(event: PointerEvent) {
           swipe.startPointer(
             event,

@@ -9,6 +9,7 @@ interface MouseModifiers extends TurboModule {
   consumeReleaseModifiers(surface: number, target: number, pointer: number, time: number): number;
   isNonPrimaryPress?(surface: number, target: number, pointer: number, time: number): boolean;
   getPrimaryPressRoute?(surface: number, target: number, pointer: number, time: number): number;
+  isPrimaryResponderClick?(surface: number, target: number, pointer: number, time: number): boolean;
   isNonPrimaryRelease?(surface: number, target: number, pointer: number, time: number): boolean;
 }
 
@@ -52,6 +53,12 @@ export function getNativePrimaryPressRoute(mouse: MouseModifiers | null, event: 
   if (route === 1) return "responder";
   if (route === 2) return "pointer";
   return undefined;
+}
+
+export function isNativePrimaryResponderClick(mouse: MouseModifiers | null, event: React.SyntheticEvent) {
+  if (!mouse?.isPrimaryResponderClick) return false;
+  const identity = responderIdentity(event.nativeEvent as MouseEventData);
+  return identity ? mouse.isPrimaryResponderClick(...identity) : false;
 }
 
 // With the pointer dispatcher off, Pressability delivers a mouse click as a responder release.
