@@ -50,6 +50,80 @@
     "callbackArguments": [],
     "result": "failed as expected"
   },
+  "menuFalseCurrentReplay": {
+    "title": "src/menu/popup/MenuPopup.test.tsx › <Menu.Popup /> › prop: finalFocus › does not move focus when `false`",
+    "upstream": {
+      "helper": "test/popupFocusPropsTests.tsx",
+      "line": 283,
+      "invocationLine": 312,
+      "alwaysMounted": false,
+      "afterClose": "one frame, unfocused trigger, document.body active"
+    },
+    "parentRNBaseUI": "1bb52d4dd0c1f3e76407803a78a788d12861e1a6",
+    "archiveSha256": {
+      "reactParent": "3206e2fb4d6f7d1e7f46cb5effe3ce991128d7ec312e7d8ec7bd385f50ea95f9",
+      "reactCandidate": "fe8ee19767a600f79f3cbcd83cc163c11aca93be7538228420666035f8438821",
+      "reactForcedDefault": "b3153c7ad09c37fb1369bbb4fca980f421333f59f4fb7223338bc5889bca5f20",
+      "utilsAllStages": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "parentFocusedHostByPhase": {
+      "configurations": ["default flags", "opt-in generic keys and imperative focus"],
+      "windowFocused": true,
+      "opened": "close",
+      "afterMouseDown": null,
+      "beforeMouseUpCommand": null,
+      "afterFocusMenuTargetAndMouseUp": "close",
+      "afterProjectedItemDetachment": "outside-before",
+      "settled": "outside-before",
+      "returnCommands": []
+    },
+    "singleCommandOmissionReplay": {
+      "configuration": "opt-in generic keys and imperative focus",
+      "omitted": {
+        "packet": "menu-false-5-send.json",
+        "command": "focusMenuTarget"
+      },
+      "source": "same parent React archive and same recorded Fabric trees and stock mouse actions",
+      "windowFocused": true,
+      "afterMouseUp": null,
+      "afterProjectedItemDetachment": null,
+      "settled": null
+    },
+    "candidateFocusedHostByPhase": {
+      "configurations": ["default flags", "opt-in generic keys and imperative focus"],
+      "windowFocused": true,
+      "opened": "close",
+      "afterMouseDown": null,
+      "beforeMouseUpCommand": null,
+      "afterMouseUp": null,
+      "afterProjectedItemDetachment": null,
+      "settled": null,
+      "returnCommands": []
+    },
+    "forcedDefaultNegative": {
+      "configuration": "default flags",
+      "changedArchiveMember": "package/dist/native/menu/popup/MenuPopup.native.js",
+      "afterMouseUp": null,
+      "afterProjectedItemDetachment": null,
+      "returnCommands": [{ "command": "focusPopupView", "destination": "trigger" }],
+      "settled": "trigger",
+      "windowFocused": true
+    },
+    "positiveControls": {
+      "outsidePressWithFalse": "stock mouse-up focuses the preceding ReactEditText before JS commands",
+      "clickAndRootVeto": "closing item stays mounted and receives focus after mouse-up",
+      "closeOnClickFalse": "item focus is restored before mouse-up and the item stays mounted",
+      "hover": "the packed component requests focus on the hovered row; the opt-in View accepts it and the stock default keeps the starting row focused",
+      "nestedFalse": "submenu trigger holds focus when the submenu opens on hover; clicking the nested item closes both Menus and leaves no focused View"
+    },
+    "candidateChecks": {
+      "defaultFlagsScenarios": 17,
+      "optInScenarios": 17,
+      "cyclesPerConfiguration": 18,
+      "ordinaryPackedSuites": 44,
+      "ordinaryPackedTests": 507
+    }
+  },
   "passingScenarios": [
     {
       "title": "src/dialog/popup/DialogPopup.test.tsx › <Dialog.Popup /> › modal › prop: finalFocus › focuses the trigger by default",

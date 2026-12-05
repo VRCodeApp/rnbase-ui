@@ -10,17 +10,26 @@ export default definePatch({
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { focusNativeHardwareMenuTarget } from '../../internals/NativeHardwareKeyScope.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
-import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';`,
+import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
+import { matchesNativeMenuMouseClick } from '../utils/useNativeMenuOpenMethod.native';`,
     );
     replace(
       "const { store } = useMenuRootContext();",
       `const { store, virtualFocus } = useMenuRootContext();
-  const visibilityRef = React.useRef<HTMLElement | null>(null);`,
+  const visibilityRef = React.useRef<HTMLElement | null>(null);
+  const mousePress = React.useRef<PointerEvent | undefined>(undefined);
+
+  function focusItem(target: HTMLElement) {
+    if (!focusNativeHardwareMenuTarget(target)) {
+      target.focus();
+    }
+  }`,
     );
     replace(
       "[itemProps, elementProps, getItemProps]",
       `[itemProps, {
       onPointerDown(event: React.PointerEvent<HTMLElement>) {
+        mousePress.current = undefined;
         if (
           disabled ||
           virtualFocus ||
@@ -31,12 +40,37 @@ import { nativePopupItemMetadata } from '../../utils/popups/interactions/nativeP
         ) {
           return;
         }
-        const target = event.currentTarget;
-        if (!focusNativeHardwareMenuTarget(target)) {
-          target.focus();
+        if (closeOnClick) {
+          mousePress.current = event.nativeEvent;
+        } else {
+          focusItem(event.currentTarget);
         }
       },
-    }, elementProps, getItemProps]`,
+    }, elementProps, closeOnClick ? (externalProps) => {
+      const props = getItemProps(externalProps);
+      return {
+        ...props,
+        onPointerCancel(event) {
+          mousePress.current = undefined;
+          props.onPointerCancel?.(event);
+        },
+        onClick(event) {
+          const press = mousePress.current;
+          mousePress.current = undefined;
+          props.onClick?.(event);
+          if (!matchesNativeMenuMouseClick(event.nativeEvent, press) || !store.select('open')) {
+            return;
+          }
+          const target = event.currentTarget;
+          // Let controlled menus commit the click before focusing a row that might detach.
+          requestAnimationFrame(() => {
+            if (visibilityRef.current === target && store.select('open')) {
+              focusItem(target);
+            }
+          });
+        },
+      };
+    } : getItemProps]`,
     );
     replace(
       "[itemRef, forwardedRef, listItem.ref]",

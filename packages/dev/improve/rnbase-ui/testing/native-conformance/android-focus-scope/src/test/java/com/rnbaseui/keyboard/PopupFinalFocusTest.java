@@ -135,6 +135,7 @@ public class PopupFinalFocusTest {
     var scenario = ToolbarFocusTest.read(directory.resolve(id + "-plan.json"), 60);
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean traceSelectFieldFocus = scenario.optBoolean("traceSelectFieldFocus");
+    boolean tracePopupFocus = scenario.optBoolean("tracePopupFocus");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
@@ -160,7 +161,7 @@ public class PopupFinalFocusTest {
 
       var focusTimeline = new JSONArray[1];
       var focusPhase = new String[1];
-      if (traceSelectFieldFocus) {
+      if (traceSelectFieldFocus || tracePopupFocus) {
         decor.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
           if (focusTimeline[0] != null) {
             focusTimeline[0].put(new JSONArray().put(focusPhase[0])
@@ -182,7 +183,7 @@ public class PopupFinalFocusTest {
         var command = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 40);
         var action = command.optString("action");
         if (action.equals("done")) break;
-        focusTimeline[0] = traceSelectFieldFocus ? new JSONArray() : null;
+        focusTimeline[0] = traceSelectFieldFocus || tracePopupFocus ? new JSONArray() : null;
         focusPhase[0] = "mount";
         projection.mount(command.getJSONObject("tree"));
         shadowOf(Looper.getMainLooper()).idle();
@@ -296,7 +297,8 @@ public class PopupFinalFocusTest {
         assertTrue(id + " window still focused", decor.hasWindowFocus());
         assertSame(id + " window/decor focus", activity.getWindow().getCurrentFocus(), decor.findFocus());
         View focused = decor.findFocus();
-        if ((navigationReplay || initialFocusReplay || traceSelectFieldFocus) && focused != null && projection.mounted.containsKey(focused.getId())) {
+        if ((navigationReplay || initialFocusReplay || traceSelectFieldFocus || tracePopupFocus)
+            && focused != null && projection.mounted.containsKey(focused.getId())) {
           assertSame(id + " projected host holds native focus", projection.mounted.get(focused.getId()), focused);
         }
         var records = collectEvents(recordStockPayloads);
@@ -311,9 +313,13 @@ public class PopupFinalFocusTest {
             .put("beforeCommands", beforeCommands == null ? View.NO_ID : beforeCommands.getId())
             .put("before", before == null ? View.NO_ID : before.getId());
         if (navigationReplay || initialFocusReplay) result.put("mouseInput", mouseInput);
-        if (initialFocusReplay) {
+        if (initialFocusReplay || tracePopupFocus) {
           result.put("focusClass", focused == null ? JSONObject.NULL : focused.getClass().getSimpleName());
           result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+        }
+        if (tracePopupFocus) {
+          result.put("windowFocused", decor.hasWindowFocus())
+              .put("focusTimeline", focusTimeline[0]);
         }
         if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);

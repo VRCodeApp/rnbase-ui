@@ -446,8 +446,9 @@ for (const [file, fixtureTitle] of focusInvocations) {
       ? registration
       : {
           ...registration,
-          remaining:
-            "After the focused close control unmounts, the stock Android window sends no return-focus command and the trigger stays unfocused. The original also asserts focus on document.body. See android-focus-scope/popup-final-focus.md.",
+          remaining: file.includes("/menu/")
+            ? "Pinned helper line 283. The packed stock Android API 35 window stays focused with no focused View after the mouse closes and detaches the Menu item, under default and opt-in keyboard settings. The original also asserts focus on document.body. See android-focus-scope/popup-final-focus.md."
+            : "After the close control unmounts, the stock Android window stays focused with no focused View and the popup sends no return-focus command. The original also asserts focus on document.body. See android-focus-scope/popup-final-focus.md.",
         },
     "prop: finalFocus",
     ["does not move focus when `false`"],

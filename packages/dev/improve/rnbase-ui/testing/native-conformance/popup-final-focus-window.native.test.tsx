@@ -33,6 +33,12 @@ type Option =
   | "outside-ref"
   | "outside-default"
   | "outside-press"
+  | "outside-press-false"
+  | "click-veto"
+  | "close-veto"
+  | "keep-open"
+  | "hover"
+  | "nested-false"
   | "undefined"
   | "callback-false";
 type Scenario = { id: string; family: Family; option: Option; title: string };
@@ -93,7 +99,21 @@ const cases: Scenario[] = [
     option: "outside-press",
     title: "keeps focus on the outside editor used to dismiss the popover",
   },
+  ...(
+    [
+      ["outside-press-false", "keeps focus on the editor that dismisses a non-modal Menu"],
+      ["click-veto", "keeps an item focused when its click vetoes closure"],
+      ["close-veto", "keeps an item focused when the Menu root vetoes closure"],
+      ["keep-open", "keeps an item focused when closeOnClick is false"],
+      ["hover", "focuses an item hovered with no mouse button down"],
+      ["nested-false", "closes both Menus without assigning focus to an outside editor"],
+    ] as const
+  ).map(([option, title]) => ({ id: "menu-" + option, family: "menu" as const, option, title })),
 ];
+
+function staysOpen(option: Option) {
+  return ["click-veto", "close-veto", "keep-open", "hover"].includes(option);
+}
 
 type FinalFocus = React.ComponentProps<typeof Dialog.Popup>["finalFocus"];
 type Interaction = Parameters<Extract<FinalFocus, (...args: never[]) => unknown>>[0];
@@ -111,7 +131,10 @@ function Fixture({
   const finalFocus: FinalFocus =
     option === "ref" || option === "outside-ref"
       ? outside
-      : option === "false"
+      : option === "false" ||
+          option === "outside-press-false" ||
+          option === "nested-false" ||
+          staysOpen(option)
         ? false
         : option === "default" || option === "outside-default" || option === "outside-press"
           ? undefined
@@ -139,13 +162,43 @@ function Fixture({
   const close = <Text>Close</Text>;
   let content: React.ReactNode;
   if (family === "menu") {
+    const item = (
+      <Menu.Item
+        testID="close"
+        closeOnClick={option !== "keep-open"}
+        onClick={(event) => {
+          if (option === "click-veto") event.preventBaseUIHandler();
+        }}
+      >
+        {close}
+      </Menu.Item>
+    );
     content = (
-      <Menu.Root>
+      <Menu.Root
+        modal={option !== "outside-press-false"}
+        onOpenChange={(next, details) => {
+          if (!next && option === "close-veto") details.cancel();
+        }}
+      >
         <Menu.Trigger testID="trigger">{open}</Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner>
             <Menu.Popup testID="popup" finalFocus={finalFocus}>
-              <Menu.Item testID="close">{close}</Menu.Item>
+              {option === "hover" && <Menu.Item testID="start">Start</Menu.Item>}
+              {option === "nested-false" ? (
+                <Menu.SubmenuRoot>
+                  <Menu.SubmenuTrigger testID="submenu-trigger" delay={0} closeDelay={1000}>
+                    Submenu
+                  </Menu.SubmenuTrigger>
+                  <Menu.Portal>
+                    <Menu.Positioner>
+                      <Menu.Popup finalFocus={false}>{item}</Menu.Popup>
+                    </Menu.Positioner>
+                  </Menu.Portal>
+                </Menu.SubmenuRoot>
+              ) : (
+                item
+              )}
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
@@ -217,6 +270,10 @@ type Frame = {
   touchMode: boolean;
   closeAttached: boolean;
   closeShown: boolean;
+  windowFocused: boolean;
+  focusClass: string | null;
+  genericKeys: boolean;
+  focusTimeline: [phase: string, from: number, to: number][];
   events: Record[];
 };
 function contains(node: Node, tag: number | undefined): boolean {
@@ -252,7 +309,8 @@ afterEach(async () => {
   const { id, option, family } = scenario;
   const callback = jest.fn<void, [Interaction]>();
   const rounds = option === "type" ? 2 : 1;
-  write(id + "-plan", { packets: 1 + rounds * 7 });
+  const nested = option === "nested-false";
+  write(id + "-plan", { packets: 1 + rounds * 7 + (nested ? 3 : 0), tracePopupFocus: true });
   fabric.dispatchCommand.mockClear();
   await React.act(async () =>
     fabric.renderer.render(
@@ -291,6 +349,10 @@ afterEach(async () => {
       touchMode: frame.touchMode,
       closeAttached: frame.closeAttached,
       closeShown: frame.closeShown,
+      windowFocused: frame.windowFocused,
+      focusClass: frame.focusClass,
+      genericKeys: frame.genericKeys,
+      focusTimeline: frame.focusTimeline.map(([phase, from, to]) => [phase, name(from), name(to)]),
       commands: commands.map(({ tag, ...command }) => ({
         ...command,
         target: name(tag),
@@ -315,16 +377,31 @@ afterEach(async () => {
   for (let round = 0; round < rounds; round++) {
     await packet("mouse-down", "trigger");
     await packet("mouse-up", "trigger");
+    if (nested) {
+      await packet();
+      await packet("hover", "submenu-trigger");
+      await packet();
+    }
     const opened = await packet();
     const closeTag = find("close")?.tag;
     const wasExpanded = find("trigger")?.props?.accessibilityState?.expanded === true;
+    const wasSubmenuExpanded =
+      find("submenu-trigger")?.props?.accessibilityState?.expanded === true;
     const keyboard = round === 1;
-    const target = option === "outside-press" ? "outside-target" : "close";
+    const target =
+      option === "outside-press"
+        ? "outside-target"
+        : option === "outside-press-false"
+          ? "outside-before"
+          : "close";
     const down = await packet(
-      keyboard ? "escape-down" : "mouse-down",
+      keyboard ? "escape-down" : option === "hover" ? "hover" : "mouse-down",
       keyboard ? undefined : target,
     );
-    const up = await packet(keyboard ? "escape-up" : "mouse-up", keyboard ? undefined : target);
+    const up = await packet(
+      keyboard ? "escape-up" : option === "hover" ? undefined : "mouse-up",
+      keyboard ? undefined : target,
+    );
     const final = await packet();
     const settled = await packet();
     const close = find("close");
@@ -339,14 +416,17 @@ afterEach(async () => {
       }) || close === undefined;
     outcomes.push({
       opened,
+      target,
       closeTag,
       wasExpanded,
+      wasSubmenuExpanded,
       down,
       up,
       final,
       settled,
       inaccessible,
       retained: Boolean(close),
+      menuRetained: Boolean(find("popup")),
     });
   }
   write(id + "-summary", { title: scenario.title, outcomes, calls: callback.mock.calls, trace });
@@ -354,17 +434,56 @@ afterEach(async () => {
   for (const [round, result] of outcomes.entries()) {
     expect(result.closeTag).toBeDefined();
     expect(result.wasExpanded).toBe(true);
-    expect(result.inaccessible).toBe(true);
     expect(result.opened.closeShown).toBe(true);
+    expect(result.settled.windowFocused).toBe(true);
+    if (nested) {
+      expect(result.wasSubmenuExpanded).toBe(true);
+      expect(result.menuRetained).toBe(false);
+    }
+    if (staysOpen(option)) {
+      expect(result.inaccessible).toBe(false);
+      expect(result.settled.closeShown).toBe(true);
+      expect(result.settled.closeAttached).toBe(true);
+      expect(result.settled.focusClass).toBe("ReactViewGroup");
+      if (option === "hover") {
+        expect(result.opened.focus).toBe("start");
+        expect(result.down.events).toContainEqual(
+          expect.objectContaining({
+            target: "close",
+            type: "topPointerEnter",
+            pointerType: "mouse",
+          }),
+        );
+        expect(result.up.commands).toEqual([
+          expect.objectContaining({ name: "focus", destination: "close" }),
+        ]);
+        expect(result.settled.focus).toBe(result.settled.genericKeys ? "close" : "start");
+      } else {
+        expect(result.settled.focus).toBe("close");
+        expect(result.up.events).toContainEqual(
+          expect.objectContaining({ target: "close", type: "topClick", pointerType: "mouse" }),
+        );
+        if (option === "keep-open") {
+          expect(result.up.before).toBe("close");
+        } else {
+          expect(result.up.focus).toBe(-1);
+        }
+      }
+      continue;
+    }
+    expect(result.inaccessible).toBe(true);
     expect(result.settled.closeShown).toBe(false);
     expect(result.settled.closeAttached).toBe(family === "select");
     if (option === "outside-ref" || option === "outside-default") {
       expect(result.opened.focus).toBe("outside-before");
     }
     if (round === 0) {
-      const target = option === "outside-press" ? "outside-target" : "close";
       expect(result.down.events).toContainEqual(
-        expect.objectContaining({ target, type: "topPointerDown", pointerType: "mouse" }),
+        expect.objectContaining({
+          target: result.target,
+          type: "topPointerDown",
+          pointerType: "mouse",
+        }),
       );
     } else {
       expect([...result.down.events, ...result.up.events]).toContainEqual(
@@ -372,13 +491,33 @@ afterEach(async () => {
       );
     }
     const returnCommands = [...result.final.commands, ...result.settled.commands];
-    if (["false", "undefined", "callback-false"].includes(option)) {
-      expect(result.settled.focus).not.toBe("trigger");
-      expect(result.settled.focus).not.toBe("outside-target");
+    if (["false", "undefined", "callback-false", "nested-false"].includes(option)) {
       expect(returnCommands).toEqual([]);
-    } else if (option === "outside-press") {
-      expect(result.settled.focus).toBe("outside-target");
+      if (family === "select") {
+        expect(result.settled.focus).not.toBe("trigger");
+        expect(result.settled.focus).not.toBe("outside-target");
+      } else {
+        expect(result.settled.focus).toBe(-1);
+        expect(result.settled.focusClass).toBeNull();
+      }
+      if (family === "menu" && (option === "false" || nested)) {
+        const openedFocus = nested ? "submenu-trigger" : "close";
+        expect(result.opened.focus).toBe(openedFocus);
+        expect(result.down.focus).toBe(-1);
+        expect(result.down.focusTimeline).toEqual([["action", openedFocus, -1]]);
+        expect(result.up.commands).toEqual([]);
+        expect(result.up.focus).toBe(-1);
+        expect(result.up.focusTimeline).toEqual([]);
+        expect(result.final.focusTimeline).toEqual([]);
+      }
+    } else if (option === "outside-press" || option === "outside-press-false") {
+      expect(result.settled.focus).toBe(result.target);
+      expect(result.settled.focusClass).toBe("ReactEditText");
       expect(returnCommands.map(({ destination }) => destination)).not.toContain("trigger");
+      if (option === "outside-press-false") {
+        expect(result.up.before).toBe(-1);
+        expect(result.up.focusTimeline).toEqual([["action", -1, "outside-before"]]);
+      }
     } else {
       const destination =
         ["ref", "element", "outside-ref"].includes(option) || round === 1
