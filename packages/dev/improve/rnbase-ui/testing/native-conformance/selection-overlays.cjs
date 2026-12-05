@@ -2501,12 +2501,8 @@ for (const [suite, entries] of Object.entries({
       "The native viewport's public render/style state receives the measured height of the frontmost toast and restores the previous toast height when the newest closes. Yoga measurement and CSS variable serialization are outside the renderer assertion.",
   },
   "<Toast.Viewport /> › timers": {
-    "pauses timers when the viewport is focused":
-      "The actual viewport focus callback pauses expiry. Native global F6 entry and OS focus delivery still need verification.",
     "resumes timers when the viewport is blurred":
       "The actual viewport focus and blur callbacks preserve the remaining timeout. F6 entry and physical transfer to the external control still need verification.",
-    "runs new toast timers after onFocus closes the last toast":
-      "A consumer focus callback closes the last toast and the next toast's hover pause and expiry are checked. F6 origin restoration requires native keyboard navigation support.",
     "collapses a deferred mouseleave after a closing toast is removed while blurred":
       "The renderer holds the exiting toast through onExit, retains expansion on pointer leave until exit completes, and keeps the other timer paused while backgrounded. Verify animated exit completion and actual AppState delivery on device.",
   },
@@ -3006,8 +3002,6 @@ const toastFocusCoverage = {
       "The legacy marker follows the same native touch path. The renderer repeats the gesture and unmarked control. The DOM closest lookup across opaque descendants remains browser-specific.",
   },
   "toast/viewport/ToastViewport.test.tsx": {
-    "<Toast.Viewport /> › timers › runs timers when onFocus redirects focus outside the viewport":
-      "The consumer focus callback requests external input focus, and observed viewport blur restores its exact remaining timeout. Browser F6 and physical blur delivery are outside this fixture.",
     "<Toast.Viewport /> › timers › keeps the viewport focused when Tab is pressed without shift":
       "Delivered focus movement from the viewport to its toast keeps the timer paused until a subsequent external blur. Native Tab routing itself remains unverified.",
     "<Toast.Viewport /> › timers › keeps timers paused on F6 after the outer focus guard returned focus to the page":
@@ -3031,6 +3025,7 @@ for (const [path, mappings] of Object.entries(toastFocusCoverage)) {
 
 const scopedToastViewportFile = "toast/viewport/ToastViewport.test.tsx";
 const scopedToastViewport = "<Toast.Viewport /> › ";
+const toastViewportRedirectTimer = "runs timers when onFocus redirects focus outside the viewport";
 const toastMouseFocusRows = [
   [162, "gets focused when F6 is pressed"],
   [180, "focuses first toast upon tab after viewport is focused"],
@@ -3038,19 +3033,53 @@ const toastMouseFocusRows = [
   [219, "returns focus to previous element when pressing shift+Tab on last toast"],
   [246, "returns focus to previous element when F6 is pressed from inside the viewport"],
 ];
-dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"].push({
-  line: 1889,
-  title:
-    scopedToastViewport +
-    "real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus",
-  platformEvidence: {
-    platform: "android-jvm-api-35",
-    status: "passed",
-    nativeFile: "toast-window-timer.native.test.tsx",
-    receipt: "android-focus-scope/toast-window-timer.md",
-    scene: "1889",
+dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"].push(
+  scopedToastViewport + "timers › " + toastViewportRedirectTimer,
+  {
+    line: 1889,
+    title:
+      scopedToastViewport +
+      "real browser input › keeps timers paused when a hovered toast is clicked while nothing had focus",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-window-timer.native.test.tsx",
+      receipt: "android-focus-scope/toast-window-timer.md",
+      scene: "1889",
+    },
   },
-});
+);
+for (const [line, title, remaining] of [
+  [
+    885,
+    "pauses timers when the viewport is focused",
+    "A native mouse click adds the Toast. Stock Android F6 focuses the actual viewport and the Toast survives 5001 ms. The browser active element and installed delivery remain outside this replay.",
+  ],
+  [
+    905,
+    toastViewportRedirectTimer,
+    "The viewport focus callback redirects to the original mounted Button with RN imperative View focus enabled, or to a stock TextInput with default flags. The viewport collapses and the Toast closes at 5000 ms. With the Button and stock flags, the caller's View focus request cannot redirect. Browser synchronous focus and installed delivery remain open.",
+  ],
+  [
+    934,
+    "runs new toast timers after onFocus closes the last toast",
+    "Native F6 enters the viewport, the caller closes the last Toast and focus returns to the same mounted Button. The next Toast mounts collapsed. Real hover and leave with pointer dispatch enabled pause and resume its timer. Default Android has no idle hover delivery and the new Toast expires without a pause. DOM hover and installed delivery remain separate.",
+  ],
+]) {
+  behaviorResiduals.push({
+    file: `src/${scopedToastViewportFile}`,
+    line,
+    title: scopedToastViewport + "timers › " + title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-window-timer.native.test.tsx",
+      receipt: "android-focus-scope/toast-window-timer.md#f6-entry-redirect-and-close",
+      scene: String(line),
+    },
+  });
+}
 const noOriginToastTitle =
   scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
 const disabledToastOriginTimer =

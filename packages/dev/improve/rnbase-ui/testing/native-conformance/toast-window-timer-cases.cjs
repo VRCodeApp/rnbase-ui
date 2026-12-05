@@ -1,4 +1,11 @@
 const scenes = [
+  "885",
+  "885-no-f6",
+  "905",
+  "905-editor",
+  "905-no-redirect",
+  "934",
+  "934-no-close",
   "1262",
   "1355",
   "1355-remainder",

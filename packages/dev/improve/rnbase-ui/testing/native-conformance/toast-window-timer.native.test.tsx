@@ -26,9 +26,10 @@ jest.mock("react-native/Libraries/AppState/NativeAppState", () => ({
 
 jest.setTimeout(300_000);
 
-const fabric = createPopupWindowHarness({});
+const imperativeFocus = process.env.RNBASE_TOAST_TIMER_VIEW_FOCUS === "1";
+const fabric = createPopupWindowHarness({ viewFocus: imperativeFocus });
 const native = require("react-native") as typeof import("react-native");
-const { View, DeviceEventEmitter, NativeModules } = native;
+const { View, TextInput, DeviceEventEmitter, NativeModules } = native;
 const pointerEvents = process.env.RNBASE_TOAST_TIMER_POINTER_EVENTS !== "0";
 const genericKeys = process.env.RNBASE_TOAST_TIMER_GENERIC_KEYS === "1";
 const bridge = process.env.RNBASE_TOAST_TIMER_MOUSE_BRIDGE;
@@ -81,6 +82,7 @@ type Frame = Status & {
   input?: { action: number; buttons: number; tool: number; source: number; downTime: number };
   keyPhase?: number;
   genericKeys: boolean;
+  imperativeFocus: boolean;
   hosts?: Record<number, { identity: number; focusable: boolean; accessibilityDisabled: boolean }>;
   point?: [number, number];
   deviceEvents: DeviceEvent[];
@@ -103,7 +105,7 @@ async function read<T>(name: string) {
 }
 
 beforeAll(async () => {
-  write("scenarios", { ids: cases, pointerEvents, genericKeys });
+  write("scenarios", { ids: cases, pointerEvents, genericKeys, imperativeFocus });
   await read("android-ready");
 });
 beforeEach(() =>
@@ -149,7 +151,11 @@ function List({ scene, contact }: { scene: string; contact: (phase: string) => v
           : undefined
       }
     >
-      <Toast.Title testID={scene.startsWith("1889") ? "toast-title" : undefined} />
+      <Toast.Title
+        testID={
+          scene.startsWith("1889") ? "toast-title" : scene.startsWith("934") ? toast.id : undefined
+        }
+      />
       {scene.startsWith("1355") && (
         <>
           <Toast.Close testID="close" accessibilityLabel="Close" />
@@ -172,43 +178,78 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
   const closes: number[] = [];
   const additions: number[] = [];
   const contacts: string[] = [];
+  const focusCallbacks: { target: number; time: number }[] = [];
+  const closedToasts: string[] = [];
   const vetoes: number[] = [];
   const applied: ReturnType<typeof takePopupFocusCommands> = [];
   let step = 0;
   let addOnFocus: { remove(): void } | undefined;
   const manager = Toast.createToastManager();
   const originTimer = id.startsWith("1355");
-  const mouseOrigin = id.startsWith("1355-mouse");
+  const pauseOnF6 = id.startsWith("885");
+  const redirectOnFocus = id.startsWith("905");
+  const closeOnFocus = id.startsWith("934");
+  const focusTimer = pauseOnF6 || redirectOnFocus || closeOnFocus;
+  const mouseOrigin = id.startsWith("1355-mouse") || pauseOnF6;
   let setOriginDisabled: React.Dispatch<React.SetStateAction<boolean>>;
   let vetoTab = id === "1355-veto";
   const timeout = id.startsWith("1889") || id === "1923" ? 300 : 5000;
   const activeToast = () => Boolean(find("timed-toast"));
   const expanded = () => find("viewport")?.props?.borderTopWidth === 2;
-  const add = () => {
+  const addToast = (toastId: string, title: string) => {
     additions.push(Date.now());
     manager.add({
-      id: "timer",
-      title: "Timed Toast",
+      id: toastId,
+      title,
       ...(originTimer && { actionProps: { children: "Action" } }),
-      onClose: () => closes.push(Date.now()),
+      onClose: () => {
+        closes.push(Date.now());
+        closedToasts.push(toastId);
+      },
     });
   };
+  const add = () =>
+    addToast(closeOnFocus ? "first" : "timer", closeOnFocus ? "first" : "Timed Toast");
   function Content() {
     const [disabled, setDisabled] = React.useState(false);
+    const originRef = React.useRef<React.ComponentRef<typeof Button>>(null);
+    const editorRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
     setOriginDisabled = setDisabled;
     const outside = <Button testID="outside">{originTimer ? "Other" : "Outside"}</Button>;
     return (
       <>
         {id === "1355-mouse-return" && outside}
-        {originTimer && (
-          <Button testID="origin" disabled={disabled} onClick={mouseOrigin ? add : undefined}>
-            {mouseOrigin ? "Add" : "Origin"}
-          </Button>
+        {id === "905-editor" ? (
+          <TextInput ref={editorRef} testID="origin" showSoftInputOnFocus={false} />
+        ) : (
+          (originTimer || focusTimer) && (
+            <Button
+              ref={originRef}
+              testID="origin"
+              disabled={disabled}
+              onClick={mouseOrigin ? add : undefined}
+            >
+              {mouseOrigin ? "Add" : "Origin"}
+            </Button>
+          )
         )}
         {id !== "1355-mouse-return" && outside}
         <Toast.Viewport
           testID="viewport"
           style={({ expanded: open }) => ({ borderTopWidth: open ? 2 : 0 })}
+          onFocus={
+            focusTimer
+              ? (event) => {
+                  focusCallbacks.push({
+                    target: Number(event.nativeEvent.target),
+                    time: Date.now(),
+                  });
+                  if (id === "905") originRef.current?.focus();
+                  if (id === "905-editor") editorRef.current?.focus();
+                  if (id === "934") manager.close();
+                }
+              : undefined
+          }
           onKeyDown={(event) => {
             const key = event.nativeEvent as { key?: string; rnbaseToastKey?: boolean };
             if (vetoTab && key.rnbaseToastKey && key.key === "Tab") {
@@ -234,13 +275,14 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
       id.startsWith("1889") ? ["RCTText", "RCTRawText"] : [],
     );
     const commands = takePopupFocusCommands(fabric);
-    if (originTimer) applied.push(...commands);
-    const observe = originTimer
-      ? ["origin", "outside", "viewport", "timed-toast", "close", "action"].flatMap((name) => {
-          const node = find(name);
-          return node ? [node.tag] : [];
-        })
-      : undefined;
+    if (originTimer || focusTimer) applied.push(...commands);
+    const observe =
+      originTimer || focusTimer
+        ? ["origin", "outside", "viewport", "timed-toast", "close", "action"].flatMap((name) => {
+            const node = find(name);
+            return node ? [node.tag] : [];
+          })
+        : undefined;
     write(prefix + "-send", { action, target, commands, tree, observe });
     const frame = await read<Frame>(prefix + "-receive");
     mouseEvents.clear();
@@ -258,6 +300,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     }
     expect(native.AppState.currentState).toBe(frame.appState);
     expect(frame.genericKeys).toBe(genericKeys);
+    expect(frame.imperativeFocus).toBe(imperativeFocus);
     record(action, frame, commands);
     return frame;
   }
@@ -270,6 +313,11 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
       action,
       frame,
       ...(originTimer && { commands, vetoes: vetoes.slice() }),
+      ...(focusTimer && {
+        commands,
+        focusCallbacks: focusCallbacks.slice(),
+        closedToasts: closedToasts.slice(),
+      }),
       time: Date.now(),
       present: activeToast(),
       expanded: expanded(),
@@ -288,16 +336,25 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     expect(closes).toEqual([]);
   }
   async function expiresAt(remaining: number) {
-    await survives(remaining - 1);
+    const previouslyClosed = closes.slice();
+    await tick(remaining - 1);
+    expect(activeToast()).toBe(true);
+    expect(closes).toEqual(previouslyClosed);
     await tick(1);
-    expect(closes).toEqual([Date.now()]);
+    expect(closes).toEqual([...previouslyClosed, Date.now()]);
     expect(activeToast()).toBe(false);
   }
-  async function press(key: "f6" | "tab", from: number, to: number, scoped: boolean) {
+  async function press(
+    key: "f6" | "tab",
+    from: number,
+    to: number,
+    scoped: boolean,
+    entry?: number,
+  ) {
     const start = applied.length;
     const down = await packet(`${key}-down`);
     const up = await packet(`${key}-up`);
-    await packet("settle");
+    const entered = await packet("settle");
     const settled = await packet("settle");
     expect([down.keyPhase, up.keyPhase]).toEqual([0, 1]);
     expect(down.before).toBe(from);
@@ -315,13 +372,26 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
           payload: expect.objectContaining({ key: key === "f6" ? "F6" : "Tab" }),
         }),
       ]);
-      if (to !== from) {
-        expect(commands).toEqual([
+      if (to !== from || entry !== undefined) {
+        expect(
+          commands.filter(
+            ({ name, args }) =>
+              name === "applyToastShortcut" && args[1] === (key === "f6" ? "F6" : "Tab"),
+          ),
+        ).toEqual([
           expect.objectContaining({
             name: "applyToastShortcut",
             args: [delivered[0].tag, key === "f6" ? "F6" : "Tab", false],
           }),
         ]);
+        if (entry !== undefined) {
+          expect(entered.focus).toBe(entry);
+          expect(entered.events).toContainEqual(
+            expect.objectContaining({ tag: entry, type: "topFocus" }),
+          );
+        } else {
+          expect(commands).toHaveLength(1);
+        }
       } else {
         expect(commands).toEqual([]);
       }
@@ -368,7 +438,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     return frame;
   }
   async function hover(
-    name: "timed-toast" | "toast-title" | "toast-button" | "outside",
+    name: "timed-toast" | "toast-title" | "toast-button" | "outside" | "viewport",
     expectedExpanded = pointerEvents && name !== "outside",
   ) {
     const frame = await packet("hover", tag(name));
@@ -410,7 +480,110 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     await packet("settle");
     await packet("settle");
 
-    if (originTimer) {
+    if (focusTimer) {
+      const origin = tag("origin");
+      const viewport = tag("viewport");
+      let before: Frame;
+      if (mouseOrigin) {
+        const down = await packet("press", origin);
+        expect(additions).toEqual([]);
+        const up = await packet("release", origin);
+        expect([down.hit, up.hit]).toEqual([origin, origin]);
+        expect(up.point).toEqual(down.point);
+        expect([down.input?.buttons, up.input?.buttons]).toEqual([1, 0]);
+        before = await packet("settle");
+        expect(before.focus).toBe(-1);
+      } else {
+        before = await packet("focus", origin);
+        expect(before.focus).toBe(origin);
+      }
+      expect(additions).toEqual([0]);
+      expect(activeToast()).toBe(true);
+      expect(expanded()).toBe(false);
+
+      if (id === "885-no-f6") {
+        await expiresAt(5000);
+        expect(focusCallbacks).toEqual([]);
+      } else {
+        const redirects = id === "905-editor" || (id === "905" && imperativeFocus);
+        const returns = redirects || id === "934";
+        const settled = await press(
+          "f6",
+          before.focus,
+          returns ? origin : viewport,
+          true,
+          viewport,
+        );
+        expect(focusCallbacks).toEqual([{ target: viewport, time: 0 }]);
+        expect(before.hosts?.[origin]?.identity).toEqual(expect.any(Number));
+        expect(settled.hosts?.[origin]?.identity).toBe(before.hosts?.[origin]?.identity);
+        expect(expanded()).toBe(!returns);
+        if (returns) {
+          expect(settled.events).toContainEqual(
+            expect.objectContaining({ tag: viewport, type: "topBlur" }),
+          );
+          expect(settled.events).toContainEqual(
+            expect.objectContaining({ tag: origin, type: "topFocus" }),
+          );
+        }
+
+        if (redirects) {
+          expect(applied.filter(({ name }) => name === "focus")).toEqual([
+            expect.objectContaining({ tag: origin }),
+          ]);
+          await expiresAt(5000);
+          await tick(1);
+        } else if (id === "934") {
+          expect(applied).toContainEqual(
+            expect.objectContaining({
+              name: "applyToastShortcut",
+              args: [viewport, "RestoreBeforeClose", false],
+            }),
+          );
+          await tick(100);
+          expect(closedToasts).toEqual(["first"]);
+          expect(closes).toEqual([0]);
+          expect(activeToast()).toBe(false);
+          expect((await packet("settle")).focus).toBe(origin);
+
+          await React.act(async () => addToast("second", "second"));
+          await packet("settle");
+          expect(additions).toEqual([0, 100]);
+          expect(find("first")).toBeUndefined();
+          expect(find("second")).toBeDefined();
+          expect(expanded()).toBe(false);
+          expect((await hover("viewport")).focus).toBe(origin);
+          if (pointerEvents) {
+            await tick(5001);
+            expect(find("second")).toBeDefined();
+            expect(closedToasts).toEqual(["first"]);
+            const left = await hover("outside");
+            expect(left.focus).toBe(origin);
+            expect(left.events).toContainEqual(
+              expect.objectContaining({ tag: viewport, type: "topPointerLeave" }),
+            );
+          }
+          await expiresAt(5000);
+          await tick(1);
+          expect(closedToasts).toEqual(["first", "second"]);
+          expect(closes).toEqual([0, pointerEvents ? 10101 : 5100]);
+          expect(focusCallbacks).toHaveLength(1);
+        } else {
+          expect(applied.filter(({ name }) => name === "focus")).toEqual([]);
+          if (id === "934-no-close") {
+            await tick(100);
+            expect(find("first")).toBeDefined();
+          }
+          await survives(5001);
+          if (id !== "885") {
+            const focused = await packet("focus", origin);
+            expect([focused.before, focused.focus]).toEqual([viewport, origin]);
+            expect(expanded()).toBe(false);
+            await expiresAt(5000);
+          }
+        }
+      }
+    } else if (originTimer) {
       const origin = tag("origin");
       const outside = tag("outside");
       const viewport = tag("viewport");

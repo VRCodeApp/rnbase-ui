@@ -90,11 +90,13 @@ public class ToastWindowTimerTest {
     var manifest = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 240);
     JSONArray ids = manifest.getJSONArray("ids");
     boolean genericKeys = manifest.optBoolean("genericKeys");
-    if (genericKeys) ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
+    boolean imperativeFocus = manifest.optBoolean("imperativeFocus");
+    if (genericKeys || imperativeFocus) ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return genericKeys; }
+      @Override public boolean enableImperativeFocus() { return imperativeFocus; }
     });
     assertEquals(genericKeys, ReactNativeFeatureFlags.enableKeyEvents());
-    assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
+    assertEquals(imperativeFocus, ReactNativeFeatureFlags.enableImperativeFocus());
     assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     boolean dispatchPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
     ReactFeatureFlags.dispatchPointerEvents = manifest.optBoolean("pointerEvents", true);
@@ -280,6 +282,7 @@ public class ToastWindowTimerTest {
         result
             .put("focus", tag(focused))
             .put("genericKeys", genericKeys)
+            .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
             .put("windowFocused", decor.hasWindowFocus())
             .put("appState", module.getTypedExportedConstants().get("initialAppState"))
             .put("deviceEvents", emissions[0])
