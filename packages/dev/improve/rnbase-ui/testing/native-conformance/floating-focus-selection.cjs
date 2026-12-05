@@ -173,13 +173,13 @@ cases.set(
   {
     nativeFile: modalOwnership,
     remaining:
-      "Stock Android API 35 traversal reaches the modal popup and the external subtree when it shares the owning portal, and hides the underlay. An independently mounted sibling outside that PortalHost also remains reachable when the application masks the unrelated branches. A ref inside the hidden underlay cannot override its ancestor. The native focus manager has no getInsideElements exception list. Literal HTML attributes and installed service delivery and speech remain separate.",
+      "Stock Android API 35 traversal reaches the exact earlier nonmodal portal root supplied by the active modal's private getInsideElements in the same host. Retargeting and stacked modal changes preserve node identity and hide unrelated entries. Public same-portal composition and application-managed masking remain supported. Arbitrary underlay descendants, consumer-hidden ancestors, literal HTML attributes and installed service delivery and speech remain separate.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "floating-focus-modal-android.native.test.tsx",
-      receipt: "android-focus-scope/modal-inside-traversal.json",
-      scene: "portal, underlay, manual, manual-unmasked",
+      receipt: "android-focus-scope/modal-inside-scope.json",
+      scene: "scoped",
     },
   },
 );
@@ -368,6 +368,8 @@ const nativeContracts = {
   ...(process.env.RNBASE_MODAL_INSIDE_EXCHANGE && {
     "floating-focus-modal-android.native.test.tsx": {
       "Android modal accessibility traverses the %s topology": 5,
+      "Android modal verifies exact same-host portal entry registrations and ownership changes": 1,
+      "Android modal preserves both public Combobox dismiss controls in both editor placements": 1,
     },
   }),
   [combobox]: {

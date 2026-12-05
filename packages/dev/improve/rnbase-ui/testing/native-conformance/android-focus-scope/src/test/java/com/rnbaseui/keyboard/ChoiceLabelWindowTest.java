@@ -28,8 +28,12 @@ import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ReactStylesDiffMap;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.ViewManager;
+import com.facebook.react.uimanager.events.BlackHoleEventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcher;
+import com.facebook.react.uimanager.events.EventDispatcherProvider;
 import com.facebook.react.views.text.ReactTextView;
 import com.facebook.react.views.text.ReactTextViewManager;
+import com.facebook.react.views.textinput.ReactTextInputManager;
 import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -77,9 +81,7 @@ public class ChoiceLabelWindowTest {
         Activity activity = controller.get();
         shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
         DisplayMetricsHolder.initDisplayMetrics(activity);
-        var react = new BridgeReactContext(activity) {
-          @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
-        };
+        var react = new ReplayReactContext(activity);
         var root = new LinearLayout(activity);
         root.setOrientation(LinearLayout.VERTICAL);
         activity.setContentView(root);
@@ -88,7 +90,11 @@ public class ChoiceLabelWindowTest {
         for (int step = 0; step < frames.length(); step++) {
           JSONObject frame = frames.getJSONObject(step);
           projection.named.clear();
-          projection.sync(root, frame.getJSONObject("tree"), 0);
+          JSONObject tree = frame.getJSONObject("tree");
+          if (root.getChildCount() > 0 && root.getChildAt(0).getId() != tree.getInt("tag")) {
+            root.removeAllViews();
+          }
+          projection.sync(root, tree, 0);
           shadowOf(Looper.getMainLooper()).idle();
           View decor = activity.getWindow().getDecorView();
           decor.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
@@ -111,6 +117,15 @@ public class ChoiceLabelWindowTest {
     }
   }
 
+  private static final class ReplayReactContext extends BridgeReactContext
+      implements EventDispatcherProvider {
+    ReplayReactContext(Context context) { super(context); }
+
+    @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+
+    @Override public EventDispatcher getEventDispatcher() { return BlackHoleEventDispatcher.INSTANCE; }
+  }
+
   // This JVM harness has the React Android classes and resource IDs without its resource table.
   private static Context withReactStrings(Context base) {
     Resources original = base.getResources();
@@ -118,6 +133,7 @@ public class ChoiceLabelWindowTest {
       @Override public String getString(int id) {
         if (id == R.string.link_description) return "Link";
         if (id == R.string.radiogroup_description) return "Radio Group";
+        if (id == R.string.combobox_description) return "Combo Box";
         return original.getString(id);
       }
     };
@@ -222,6 +238,7 @@ public class ChoiceLabelWindowTest {
     final ThemedReactContext context;
     final ReactViewManager views = new ReactViewManager();
     final ReactTextViewManager texts = new ReactTextViewManager();
+    final ReactTextInputManager inputs = new ReactTextInputManager();
     final JSResponderHandler responder = new JSResponderHandler();
     final Map<Integer, View> mounted = new HashMap<>();
     final Map<Integer, JSONObject> previous = new HashMap<>();
@@ -245,8 +262,10 @@ public class ChoiceLabelWindowTest {
         if (!props.has(key)) differences.put(key, JSONObject.NULL);
       }
       var diff = new ReactStylesDiffMap((JavaOnlyMap) value(differences));
-      boolean isText = node.has("text");
-      ViewManager manager = isText ? texts : views;
+      ViewManager manager = switch (node.optString("name")) {
+        case "AndroidTextInput" -> inputs;
+        default -> node.has("text") ? texts : views;
+      };
       View view = mounted.get(tag);
       if (view == null) {
         view = manager.createView(tag, context, diff, null, responder);

@@ -43,6 +43,7 @@ export const { FloatingFocusManager } = jest.requireActual<{
     modal?: boolean;
     initialFocus?: FocusOption;
     returnFocus?: FocusOption;
+    getInsideElements?: () => Array<Host | null>;
     openInteractionType?: Interaction | null;
     children: React.ReactNode;
   }>;

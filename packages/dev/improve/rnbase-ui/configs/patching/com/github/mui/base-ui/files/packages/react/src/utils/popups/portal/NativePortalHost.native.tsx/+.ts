@@ -166,6 +166,14 @@ type PortalEntry = {
   visible: boolean;
 };
 
+type InsideElements = () => Array<Element | null | undefined>;
+
+export const NativePortalAccessibilityContext = React.createContext<{
+  store: PopupInteractionStore | undefined;
+  registerInside: (get: InsideElements) => () => void;
+  refreshInside: () => void;
+} | null>(null);
+
 type PortalInput =
   | { kind: "touchStart"; event: GestureResponderEvent }
   | { kind: "pointerOver"; event: PointerEvent };
@@ -182,6 +190,8 @@ type AcceptedFocusListener = (
 
 function createDestination() {
   const slots = new Map<string, PortalEntry>();
+  const accessibilityRoots = new Map<string, Element>();
+  const insideElements = new Map<string, InsideElements>();
   const childHosts = new Set<(store: PopupInteractionStore) => boolean>();
   const listeners = new Set<() => void>();
   const inputListeners = new Set<(input: PortalInput) => void>();
@@ -194,14 +204,43 @@ function createDestination() {
   const focusListeners = new Set<(event: PortalFocusEvent) => void>();
   const acceptedFocusListeners = new Set<AcceptedFocusListener>();
   let focusedOwner: PopupInteractionStore | undefined;
-  let entries: PortalEntry[] = [];
+  let entries: Array<PortalEntry & { accessibilityHidden: boolean }> = [];
 
-  function update() {
-    entries = Array.from(slots.values());
+  function update(slotsChanged: boolean) {
+    const ordered = Array.from(slots.values());
+    const modalIndex = ordered.findLastIndex((entry) => entry.modal);
+    const modal = ordered[modalIndex];
+    const inside = modal && insideElements.get(modal.key)?.();
+    const next = ordered.map((entry, index) => {
+      // A descendant ref cannot safely exempt its enclosing entry and other children.
+      const root = accessibilityRoots.get(entry.key);
+      const exempt = entry.visible && !entry.modal && root != null && inside?.includes(root);
+      return { ...entry, accessibilityHidden: index < modalIndex && !exempt };
+    });
+    if (!slotsChanged && !next.some((entry, index) =>
+      entry.accessibilityHidden !== entries[index]?.accessibilityHidden
+    )) return;
+    entries = next;
     listeners.forEach((onChange) => onChange());
   }
 
   return {
+    registerInside(key: string, get: InsideElements) {
+      insideElements.set(key, get);
+      update(false);
+      return () => {
+        if (insideElements.get(key) === get) {
+          insideElements.delete(key);
+          update(false);
+        }
+      };
+    },
+    refreshInside: () => update(false),
+    setAccessibilityRoot(key: string, node: Element | null) {
+      if (node == null) accessibilityRoots.delete(key);
+      else accessibilityRoots.set(key, node);
+      update(false);
+    },
     subscribeToInput(listener: (input: PortalInput) => void) {
       inputListeners.add(listener);
       return () => {
@@ -286,11 +325,11 @@ function createDestination() {
         slots.delete(entry.key);
       }
       slots.set(entry.key, entry);
-      update();
+      update(true);
     },
     remove(key: string) {
       if (slots.delete(key)) {
-        update();
+        update(true);
       }
     },
   };
@@ -809,7 +848,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
           </NativeOverlayFocusContext.Provider>
         </View>
         <View ref={registerSurface} pointerEvents="box-none" style={[StyleSheet.absoluteFill, styles.surface]}>
-          {entries.map(({ key, node, store }, index) => (
+          {entries.map(({ key, node, store, accessibilityHidden }, index) => (
             <View
               key={key}
               {...scrollBoundaryProps}
@@ -817,11 +856,11 @@ export const PortalHost = React.forwardRef(function PortalHost(
               onFocusCapture={(event: PortalFocusEvent) => {
                 destination.notifyAcceptedFocus(event, store);
               }}
-              accessibilityElementsHidden={index < openModal || undefined}
-              importantForAccessibility={index < openModal ? "no-hide-descendants" : undefined}
+              accessibilityElementsHidden={accessibilityHidden || undefined}
+              importantForAccessibility={accessibilityHidden ? "no-hide-descendants" : undefined}
               style={[StyleSheet.absoluteFill, { zIndex: index }]}
             >
-              <NativeAccessibilityBoundary hidden={index < openModal}>{node}</NativeAccessibilityBoundary>
+              <NativeAccessibilityBoundary hidden={accessibilityHidden}>{node}</NativeAccessibilityBoundary>
             </View>
           ))}
         </View>

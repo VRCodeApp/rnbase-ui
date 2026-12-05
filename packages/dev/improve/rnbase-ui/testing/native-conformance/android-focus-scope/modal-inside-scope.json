@@ -1,0 +1,624 @@
+{
+  "base": "43f9f1b5bec3b24e3a0f531053097fd4892b2c13",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamBlob": "29751f44935adfa1a64721c1ac9ac78f6cacbed6",
+  "originals": [
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1259, 1305],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › true - applies aria-hidden to outside nodes"
+    },
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1307, 1349],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › true - keeps supplied inside elements outside the floating node exposed to assistive tech"
+    },
+    {
+      "file": "packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx",
+      "lines": [1351, 1399],
+      "title": "FloatingFocusManager › JSDOM-only coverage › prop: modal › false - does not apply inert to outside nodes"
+    }
+  ],
+  "archivesSHA256": {
+    "baseline": {
+      "react": "3f6303a7cab27624db0b10d2429340f9b7f2575ab64a7c1ef90fb60fdb9e4d9f",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "react": "7a2a7c485afc4ec5d3a29b8aa75d44b97b144b342271171b444bbaae0f36fd12",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "unchangedWebMembers": 876,
+  "nativeManager": {
+    "member": "package/dist/native/utils/popups/focus/FloatingFocusManager.native.js",
+    "baselineSHA256": "cdef8dc91d668c6d11941ed6c9425ee85f9699ede32f0e6c36bc3cdab00be376",
+    "candidateSHA256": "aaa2f77e0a162a8c23af60b566cf1455506550b1510385b69e4605b2c386d02b"
+  },
+  "callers": [
+    {
+      "component": "ComboboxPopup",
+      "upstreamFile": "packages/react/src/combobox/popup/ComboboxPopup.tsx",
+      "upstreamLine": 129,
+      "packedMember": "package/dist/native/combobox/popup/ComboboxPopup.native.js",
+      "memberSHA256": "c9c370987edc450213f43ea97cb75f4e107da6933728b88450ad027450f61f1b",
+      "targets": "Mounted start and end Dismiss controls"
+    },
+    {
+      "component": "MenuPopup",
+      "upstreamFile": "packages/react/src/menu/popup/MenuPopup.tsx",
+      "upstreamLine": 201,
+      "packedMember": "package/dist/native/menu/popup/MenuPopup.native.js",
+      "memberSHA256": "ba1c716d4ee177282b858d34fce5e53597ecaf931e6f03561d80b18a5aeaa469",
+      "targets": "Before-trigger focus guard, unattached in native"
+    },
+    {
+      "component": "PopoverPopup",
+      "upstreamFile": "packages/react/src/popover/popup/PopoverPopup.tsx",
+      "upstreamLine": 127,
+      "packedMember": "package/dist/native/popover/popup/PopoverPopup.native.js",
+      "memberSHA256": "ac4ae7b7add09c653335f36d1ed8cd1dcfecbeee21f376247343352a743d0e2b",
+      "targets": "Before-trigger focus guard, unattached in native"
+    }
+  ],
+  "api": 35,
+  "reactNative": "0.88.1",
+  "casesByArchive": {
+    "baseline": {
+      "portal": 5,
+      "underlay": 3,
+      "manual": 5,
+      "manual-unmasked": 3,
+      "nonmodal": 3,
+      "scoped": 16,
+      "combobox": 6
+    },
+    "candidate": {
+      "portal": 5,
+      "underlay": 3,
+      "manual": 5,
+      "manual-unmasked": 3,
+      "nonmodal": 3,
+      "scoped": 16,
+      "combobox": 6
+    }
+  },
+  "scopeFrames": [
+    {
+      "frame": "closed",
+      "baselineSelectedNodes": {
+        "entry-a": "-4294967132",
+        "action-a": "-4294967131",
+        "status-a": "-4294967130",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967132",
+        "action-a": "-4294967131",
+        "status-a": "-4294967130",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {}
+    },
+    {
+      "frame": "masked",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "add",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967132",
+        "action-a": "-4294967131",
+        "status-a": "-4294967130"
+      },
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "move",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "both",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967132",
+        "action-a": "-4294967131",
+        "status-a": "-4294967130",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "remove",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "descendant",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "foreign",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "disabled",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "stacked",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {
+        "later-owner-action": "-4294967106"
+      }
+    },
+    {
+      "frame": "revealed",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967132",
+        "action-a": "-4294967131",
+        "status-a": "-4294967130"
+      },
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "detached",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967112"
+      }
+    },
+    {
+      "frame": "reinserted",
+      "baselineSelectedNodes": {
+        "entry-a": "-4294967104",
+        "action-a": "-4294967103",
+        "status-a": "-4294967102",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967104",
+        "action-a": "-4294967103",
+        "status-a": "-4294967102",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {}
+    },
+    {
+      "frame": "stale",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {},
+      "candidateModalNodes": {
+        "owner-action": "-4294967095"
+      }
+    },
+    {
+      "frame": "replacement",
+      "baselineSelectedNodes": {},
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967104",
+        "action-a": "-4294967103",
+        "status-a": "-4294967102"
+      },
+      "candidateModalNodes": {
+        "owner-action": "-4294967095"
+      }
+    },
+    {
+      "frame": "restored",
+      "baselineSelectedNodes": {
+        "entry-a": "-4294967104",
+        "action-a": "-4294967103",
+        "status-a": "-4294967102",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateSelectedNodes": {
+        "entry-a": "-4294967104",
+        "action-a": "-4294967103",
+        "status-a": "-4294967102",
+        "entry-b": "-4294967126",
+        "action-b": "-4294967125"
+      },
+      "candidateModalNodes": {}
+    }
+  ],
+  "candidateIdentityControls": {
+    "closed": {
+      "underlay-peer": {
+        "tag": 354,
+        "nodeId": "-4294967141",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "other-host-action": {
+        "tag": 374,
+        "nodeId": "-4294967135",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "custom-peer": {
+        "tag": 432,
+        "nodeId": "-4294967117",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "action-a": {
+        "tag": 384,
+        "nodeId": "-4294967131",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      },
+      "action-b": {
+        "tag": 404,
+        "nodeId": "-4294967125",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      }
+    },
+    "add": {
+      "action-a": {
+        "tag": 384,
+        "nodeId": "-4294967131",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      },
+      "action-b": {
+        "tag": 404,
+        "nodeId": "-4294967125",
+        "reachable": false,
+        "description": "Dismiss",
+        "hiddenAncestorTags": [408]
+      },
+      "underlay-peer": {
+        "tag": 354,
+        "nodeId": "-4294967141",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [364]
+      },
+      "hidden-child": {
+        "tag": 392,
+        "nodeId": "-4294967128",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [394]
+      }
+    },
+    "move": {
+      "action-a": {
+        "tag": 384,
+        "nodeId": "-4294967131",
+        "reachable": false,
+        "description": "Dismiss",
+        "hiddenAncestorTags": [398]
+      },
+      "action-b": {
+        "tag": 404,
+        "nodeId": "-4294967125",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      }
+    },
+    "foreign": {
+      "underlay-target": {
+        "tag": 348,
+        "nodeId": "-4294967142",
+        "reachable": false,
+        "description": "Dismiss",
+        "hiddenAncestorTags": [364]
+      },
+      "other-host-entry": {
+        "tag": 376,
+        "nodeId": "-4294967136",
+        "reachable": false,
+        "description": null,
+        "hiddenAncestorTags": [364]
+      },
+      "other-host-action": {
+        "tag": 374,
+        "nodeId": "-4294967135",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [364]
+      },
+      "custom-action": {
+        "tag": 424,
+        "nodeId": "-4294967118",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [436]
+      },
+      "custom-peer": {
+        "tag": 432,
+        "nodeId": "-4294967117",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [436]
+      },
+      "locked-action": {
+        "tag": 414,
+        "nodeId": "-4294967122",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [416]
+      }
+    },
+    "stacked": {
+      "owner-portal": {
+        "tag": 448,
+        "nodeId": "-4294967114",
+        "reachable": false,
+        "description": null,
+        "hiddenAncestorTags": [452]
+      },
+      "owner-action": {
+        "tag": 444,
+        "nodeId": "-4294967112",
+        "reachable": false,
+        "description": "",
+        "hiddenAncestorTags": [452]
+      },
+      "later-owner-action": {
+        "tag": 460,
+        "nodeId": "-4294967106",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "action-a": {
+        "tag": 384,
+        "nodeId": "-4294967131",
+        "reachable": false,
+        "description": "Dismiss",
+        "hiddenAncestorTags": [398]
+      },
+      "action-b": {
+        "tag": 404,
+        "nodeId": "-4294967125",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      }
+    },
+    "detached": {
+      "entry-a": null,
+      "action-a": null
+    },
+    "stale": {
+      "entry-a": {
+        "tag": 484,
+        "nodeId": "-4294967104",
+        "reachable": false,
+        "description": null,
+        "hiddenAncestorTags": [486]
+      },
+      "action-a": {
+        "tag": 472,
+        "nodeId": "-4294967103",
+        "reachable": false,
+        "description": "Dismiss",
+        "hiddenAncestorTags": [486]
+      }
+    },
+    "replacement": {
+      "entry-a": {
+        "tag": 484,
+        "nodeId": "-4294967104",
+        "reachable": true,
+        "description": null,
+        "hiddenAncestorTags": []
+      },
+      "action-a": {
+        "tag": 472,
+        "nodeId": "-4294967103",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      }
+    },
+    "restored": {
+      "underlay-peer": {
+        "tag": 354,
+        "nodeId": "-4294967141",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "other-host-action": {
+        "tag": 374,
+        "nodeId": "-4294967135",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "custom-peer": {
+        "tag": 432,
+        "nodeId": "-4294967117",
+        "reachable": true,
+        "description": "",
+        "hiddenAncestorTags": []
+      },
+      "action-a": {
+        "tag": 472,
+        "nodeId": "-4294967103",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      },
+      "action-b": {
+        "tag": 404,
+        "nodeId": "-4294967125",
+        "reachable": true,
+        "description": "Dismiss",
+        "hiddenAncestorTags": []
+      }
+    }
+  },
+  "comboboxOpenNodes": {
+    "baseline": {
+      "outside": {
+        "combo-dismiss-start": {
+          "nodeId": "-4294967076",
+          "tag": 526,
+          "reachable": true
+        },
+        "combo-dismiss-end": {
+          "nodeId": "-4294967063",
+          "tag": 540,
+          "reachable": true
+        },
+        "combo-peer": {
+          "nodeId": "-4294967083",
+          "tag": 508,
+          "reachable": true
+        },
+        "combo-trigger": {
+          "nodeId": "-4294967082",
+          "tag": 510,
+          "reachable": false
+        },
+        "combo-input": {
+          "nodeId": "-4294967079",
+          "tag": 512,
+          "reachable": true
+        }
+      },
+      "inside": {
+        "combo-dismiss-start": {
+          "nodeId": "-4294967045",
+          "tag": 580,
+          "reachable": true
+        },
+        "combo-dismiss-end": {
+          "nodeId": "-4294967039",
+          "tag": 596,
+          "reachable": true
+        },
+        "combo-peer": {
+          "nodeId": "-4294967059",
+          "tag": 566,
+          "reachable": false
+        },
+        "combo-trigger": {
+          "nodeId": "-4294967058",
+          "tag": 568,
+          "reachable": false
+        },
+        "combo-input": {
+          "nodeId": "-4294967044",
+          "tag": 582,
+          "reachable": true
+        }
+      }
+    },
+    "candidate": {
+      "outside": {
+        "combo-dismiss-start": {
+          "nodeId": "-4294967076",
+          "tag": 526,
+          "reachable": true
+        },
+        "combo-dismiss-end": {
+          "nodeId": "-4294967063",
+          "tag": 540,
+          "reachable": true
+        },
+        "combo-peer": {
+          "nodeId": "-4294967083",
+          "tag": 508,
+          "reachable": true
+        },
+        "combo-trigger": {
+          "nodeId": "-4294967082",
+          "tag": 510,
+          "reachable": false
+        },
+        "combo-input": {
+          "nodeId": "-4294967079",
+          "tag": 512,
+          "reachable": true
+        }
+      },
+      "inside": {
+        "combo-dismiss-start": {
+          "nodeId": "-4294967045",
+          "tag": 580,
+          "reachable": true
+        },
+        "combo-dismiss-end": {
+          "nodeId": "-4294967039",
+          "tag": 596,
+          "reachable": true
+        },
+        "combo-peer": {
+          "nodeId": "-4294967059",
+          "tag": 566,
+          "reachable": false
+        },
+        "combo-trigger": {
+          "nodeId": "-4294967058",
+          "tag": 568,
+          "reachable": false
+        },
+        "combo-input": {
+          "nodeId": "-4294967044",
+          "tag": 582,
+          "reachable": true
+        }
+      }
+    }
+  },
+  "earlierPublicReceipt": "modal-inside-traversal.json"
+}

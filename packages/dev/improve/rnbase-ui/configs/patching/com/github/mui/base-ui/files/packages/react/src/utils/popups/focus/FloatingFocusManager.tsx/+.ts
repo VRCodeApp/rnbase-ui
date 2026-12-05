@@ -352,6 +352,7 @@ export default definePatch({
 import { isNativeKeyboardActivation, nativeKeyboardEvent } from "../../../internals/nativeKeyboardEvent.native";
 
 import { getNativeDismissalStore, registerNativeHardwareEscape } from "../portal/NativeOverlayLayer.native";
+import { NativePortalAccessibilityContext } from "../portal/NativePortalHost.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { REASONS } from "../../../internals/reasons";
 
@@ -616,6 +617,7 @@ function useNativeFocusBoundary(
   children,
   disabled = false,
   modal = true,
+  getInsideElements,
   closeOnFocusOut,
   initialFocus,
   initialFocusCandidates,
@@ -647,6 +649,15 @@ function useNativeFocusBoundary(
 const element = store.useState("positionerElement");
 
 const focusScope = React.useContext(NativeOverlayFocusContext);
+const accessibilityScope = React.useContext(NativePortalAccessibilityContext);
+const resolveInsideElements = useStableCallback(() => getInsideElements?.() ?? []);
+const registerInside = open && modal && !disabled && getInsideElements &&
+  accessibilityScope?.store === store ? accessibilityScope.registerInside : undefined;
+React.useLayoutEffect(() => registerInside?.(resolveInsideElements), [registerInside, resolveInsideElements]);
+React.useLayoutEffect(() => {
+  if (registerInside) accessibilityScope?.refreshInside();
+});
+
 const setRetainedEscapeTab = React.useContext(NativeRetainedEscapeTabContext);
 const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;

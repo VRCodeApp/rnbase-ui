@@ -40,6 +40,7 @@ import {
 } from "./NativeOverlayLayer.native";
 
 import {
+  NativePortalAccessibilityContext,
   NativePortalDestinationContext,
   PortalHost,
   markNativePortalEvent,
@@ -211,8 +212,23 @@ const context = React.useMemo(
     [modal, parent, store],
   );
 
+const accessibilityScope = React.useMemo(
+    () => destination && {
+      store,
+      registerInside: (get: () => Array<Element | null | undefined>) => destination.registerInside(key, get),
+      refreshInside: destination.refreshInside,
+    },
+    [destination, key, store],
+  );
+const registerAccessibilityRoot = React.useCallback(
+    (node: HTMLDivElement | null) => destination?.setAccessibilityRoot(key, node),
+    [destination, key],
+  );
+// A custom render or bridge can return other native nodes beside this ref.
+const ownsAccessibilityRoot = destination && !render && !contextBridge && !bridge;
+
 const content = useRenderElement("div", componentProps, {
-    ref: forwardedRef,
+    ref: [forwardedRef, ownsAccessibilityRoot ? registerAccessibilityRoot : null],
     props: [
       {
         children,
@@ -252,9 +268,11 @@ const content = useRenderElement("div", componentProps, {
   });
 
 const bridged = (
-  <NativeAccessibilityBoundary hidden={hidden}>
-    {contextBridge ? contextBridge(content) : content}
-  </NativeAccessibilityBoundary>
+  <NativePortalAccessibilityContext.Provider value={accessibilityScope}>
+    <NativeAccessibilityBoundary hidden={hidden}>
+      {contextBridge ? contextBridge(content) : content}
+    </NativeAccessibilityBoundary>
+  </NativePortalAccessibilityContext.Provider>
 );
 
 const scoped = (
