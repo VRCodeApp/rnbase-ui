@@ -20,6 +20,10 @@ const hidden =
   "The native fixture exercises the exposed control and its state. A separate hidden HTML checkbox and its ID, checked state or click target are specific to the browser.";
 const labelFor =
   "The native fixture verifies the label text, host IDs, accessibilityLabelledBy association and applicable activation. The HTML label for attribute and hidden input association remain browser-specific.";
+const mountedLabelFor =
+  "The mounted Android 15 choice node's labeledBy destination matches the sibling Field.Label node with the expected text and distinct native ID. The separate hidden input, literal HTML for and aria-labelledby attributes, and assistive speech remain open. See android-focus-scope/choice-label-nodes.md.";
+const mountedLabelRetarget =
+  "The same mounted Android 15 choice node retargets its labeledBy destination from Label A to Label B when the control ID and registered Field.Label change. The separate hidden input, literal HTML for and aria-labelledby attributes, and assistive speech remain open. See android-focus-scope/choice-label-nodes.md.";
 const required =
   "The native fixture verifies the component's public required state. Browser accessibility tree interpretation of aria-required remains platform-specific.";
 const readOnly =
@@ -77,8 +81,8 @@ const activation = [
   ["prop: readOnly › should not change its state when its label is clicked", wrapped],
 ];
 const associations = [
-  ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
-  ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
+  ["sets `aria-labelledby` from a sibling label associated with the hidden input", mountedLabelFor],
+  ["updates fallback `aria-labelledby` when the hidden input id changes", mountedLabelRetarget],
   ["prefers `aria-label` over an associated label", namePriority],
   ["prefers a render element's `aria-label` over an associated label", namePriority],
 ];
@@ -288,8 +292,11 @@ const originalCases = [
     "radio-registration.native.test.tsx",
     [
       ["associates `id` with the native button when `nativeButton=true`", buttonLabelActivation],
-      ["sets `aria-labelledby` from a sibling label associated with the hidden input", labelFor],
-      ["updates fallback `aria-labelledby` when the hidden input id changes", labelFor],
+      [
+        "sets `aria-labelledby` from a sibling label associated with the hidden input",
+        mountedLabelFor,
+      ],
+      ["updates fallback `aria-labelledby` when the hidden input id changes", mountedLabelRetarget],
       ["prop: disabled › uses aria-disabled instead of HTML disabled", disabled],
     ],
   ],
@@ -459,7 +466,7 @@ const originalCases = [
       ],
       [
         "Field.Label › gives each checkbox in a shared Field.Root its own accessible name",
-        labelFor,
+        "Under one Field.Root, the mounted Android 15 checkbox nodes resolve distinct Field.Label nodes for All, Fuji and Gala. The HTML wrapping-label relation and assistive speech remain open. See android-focus-scope/choice-label-nodes.md.",
       ],
       [
         "Field.Label › associates Field.Label with a grouped Checkbox during SSR (nativeButton=$nativeButton, parent=$parent)",

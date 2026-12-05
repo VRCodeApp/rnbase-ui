@@ -1,0 +1,824 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "environment": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "installedServiceDelivery": "unmeasured",
+    "speech": "unmeasured"
+  },
+  "archives": {
+    "baseline": {
+      "sourceCommit": "36abde7d738557cb747dbe872b388319cced59d2",
+      "reactSha256": "1666ff606108b6e97f018f69ab5d98b3b0100265a24b866866eb5f5fd16d8753",
+      "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "sourceCommit": "04fd1a680a52e95bacf8c647e7107b5273189e60",
+      "reactSha256": "96d24e1b4800550629614954b85e4e46b6087eeb6a10b5729beedfcc2963ebff",
+      "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "cases": {
+    "group-959": {
+      "upstreamFile": "packages/react/src/checkbox-group/CheckboxGroup.test.tsx",
+      "line": 959,
+      "title": "gives each checkbox in a shared Field.Root its own accessible name",
+      "baseline": {
+        "parent": {
+          "choice": {
+            "tag": 10,
+            "nodeId": "-4294967282",
+            "nativeID": "base-ui-_r_5_",
+            "labelTag": "base-ui-_r_6_",
+            "nameTag": "All",
+            "description": "All",
+            "labeledByNodeId": "-4294967283",
+            "label": {
+              "testID": "parent-label",
+              "nodeId": "-4294967283",
+              "text": "All",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 8,
+            "testID": "parent-label",
+            "nodeId": "-4294967283",
+            "nativeID": "base-ui-_r_6_",
+            "text": "All",
+            "visible": true
+          }
+        },
+        "fuji": {
+          "choice": {
+            "tag": 18,
+            "nodeId": "-4294967279",
+            "nativeID": "base-ui-_r_9_",
+            "labelTag": "base-ui-_r_a_",
+            "nameTag": "Fuji",
+            "description": "Fuji",
+            "labeledByNodeId": "-4294967280",
+            "label": {
+              "testID": "fuji-label",
+              "nodeId": "-4294967280",
+              "text": "Fuji",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 16,
+            "testID": "fuji-label",
+            "nodeId": "-4294967280",
+            "nativeID": "base-ui-_r_a_",
+            "text": "Fuji",
+            "visible": true
+          }
+        },
+        "gala": {
+          "choice": {
+            "tag": 26,
+            "nodeId": "-4294967276",
+            "nativeID": "base-ui-_r_d_",
+            "labelTag": "base-ui-_r_e_",
+            "nameTag": "Gala",
+            "description": "Gala",
+            "labeledByNodeId": "-4294967277",
+            "label": {
+              "testID": "gala-label",
+              "nodeId": "-4294967277",
+              "text": "Gala",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 24,
+            "testID": "gala-label",
+            "nodeId": "-4294967277",
+            "nativeID": "base-ui-_r_e_",
+            "text": "Gala",
+            "visible": true
+          }
+        }
+      },
+      "candidate": {
+        "parent": {
+          "choice": {
+            "tag": 10,
+            "nodeId": "-4294967282",
+            "nativeID": "base-ui-_r_5_",
+            "labelTag": "base-ui-_r_6_",
+            "nameTag": "All",
+            "description": "All",
+            "labeledByNodeId": "-4294967283",
+            "label": {
+              "testID": "parent-label",
+              "nodeId": "-4294967283",
+              "text": "All",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 8,
+            "testID": "parent-label",
+            "nodeId": "-4294967283",
+            "nativeID": "base-ui-_r_6_",
+            "text": "All",
+            "visible": true
+          }
+        },
+        "fuji": {
+          "choice": {
+            "tag": 18,
+            "nodeId": "-4294967279",
+            "nativeID": "base-ui-_r_9_",
+            "labelTag": "base-ui-_r_a_",
+            "nameTag": "Fuji",
+            "description": "Fuji",
+            "labeledByNodeId": "-4294967280",
+            "label": {
+              "testID": "fuji-label",
+              "nodeId": "-4294967280",
+              "text": "Fuji",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 16,
+            "testID": "fuji-label",
+            "nodeId": "-4294967280",
+            "nativeID": "base-ui-_r_a_",
+            "text": "Fuji",
+            "visible": true
+          }
+        },
+        "gala": {
+          "choice": {
+            "tag": 26,
+            "nodeId": "-4294967276",
+            "nativeID": "base-ui-_r_d_",
+            "labelTag": "base-ui-_r_e_",
+            "nameTag": "Gala",
+            "description": "Gala",
+            "labeledByNodeId": "-4294967277",
+            "label": {
+              "testID": "gala-label",
+              "nodeId": "-4294967277",
+              "text": "Gala",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 24,
+            "testID": "gala-label",
+            "nodeId": "-4294967277",
+            "nativeID": "base-ui-_r_e_",
+            "text": "Gala",
+            "visible": true
+          }
+        }
+      }
+    },
+    "checkbox-initial": {
+      "upstreamFile": "packages/react/src/checkbox/root/CheckboxRoot.test.tsx",
+      "line": 1750,
+      "title": "sets `aria-labelledby` from a sibling label associated with the hidden input",
+      "baseline": {
+        "choice": {
+          "tag": 44,
+          "nodeId": "-4294967262",
+          "nativeID": "checkbox-input",
+          "labelTag": "base-ui-_r_k_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967263",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967263",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 42,
+          "testID": "field-label-single",
+          "nodeId": "-4294967263",
+          "nativeID": "base-ui-_r_k_",
+          "text": "Label",
+          "visible": true
+        }
+      },
+      "candidate": {
+        "choice": {
+          "tag": 44,
+          "nodeId": "-4294967262",
+          "nativeID": "checkbox-input",
+          "labelTag": "base-ui-_r_k_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967263",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967263",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 42,
+          "testID": "field-label-single",
+          "nodeId": "-4294967263",
+          "nativeID": "base-ui-_r_k_",
+          "text": "Label",
+          "visible": true
+        }
+      }
+    },
+    "checkbox-retarget": {
+      "upstreamFile": "packages/react/src/checkbox/root/CheckboxRoot.test.tsx",
+      "line": 1763,
+      "title": "updates fallback `aria-labelledby` when the hidden input id changes",
+      "baseline": {
+        "before": {
+          "choice": {
+            "tag": 94,
+            "nodeId": "-4294967219",
+            "nativeID": "checkbox-input-a",
+            "labelTag": "base-ui-_r_18_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967220",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967220",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 92,
+            "testID": "field-label-a",
+            "nodeId": "-4294967220",
+            "nativeID": "base-ui-_r_18_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 94,
+            "nodeId": "-4294967219",
+            "nativeID": "checkbox-input-b",
+            "labelTag": "base-ui-_r_1b_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967218",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967218",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 104,
+            "testID": "field-label-b",
+            "nodeId": "-4294967218",
+            "nativeID": "base-ui-_r_1b_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 94,
+          "nodeId": "-4294967219",
+          "nativeID": "checkbox-input-removed",
+          "labelTag": null,
+          "nameTag": null,
+          "description": "Label B",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      },
+      "candidate": {
+        "before": {
+          "choice": {
+            "tag": 94,
+            "nodeId": "-4294967219",
+            "nativeID": "checkbox-input-a",
+            "labelTag": "base-ui-_r_18_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967220",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967220",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 92,
+            "testID": "field-label-a",
+            "nodeId": "-4294967220",
+            "nativeID": "base-ui-_r_18_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 94,
+            "nodeId": "-4294967219",
+            "nativeID": "checkbox-input-b",
+            "labelTag": "base-ui-_r_1b_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967218",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967218",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 104,
+            "testID": "field-label-b",
+            "nodeId": "-4294967218",
+            "nativeID": "base-ui-_r_1b_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 94,
+          "nodeId": "-4294967219",
+          "nativeID": "checkbox-input-removed",
+          "labelTag": null,
+          "nameTag": "",
+          "description": "",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      }
+    },
+    "radio-initial": {
+      "upstreamFile": "packages/react/src/radio/root/RadioRoot.test.tsx",
+      "line": 94,
+      "title": "sets `aria-labelledby` from a sibling label associated with the hidden input",
+      "baseline": {
+        "choice": {
+          "tag": 60,
+          "nodeId": "-4294967247",
+          "nativeID": "radio-input",
+          "labelTag": "base-ui-_r_t_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967248",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967248",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 58,
+          "testID": "field-label-single",
+          "nodeId": "-4294967248",
+          "nativeID": "base-ui-_r_t_",
+          "text": "Label",
+          "visible": true
+        }
+      },
+      "candidate": {
+        "choice": {
+          "tag": 60,
+          "nodeId": "-4294967247",
+          "nativeID": "radio-input",
+          "labelTag": "base-ui-_r_t_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967248",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967248",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 58,
+          "testID": "field-label-single",
+          "nodeId": "-4294967248",
+          "nativeID": "base-ui-_r_t_",
+          "text": "Label",
+          "visible": true
+        }
+      }
+    },
+    "radio-retarget": {
+      "upstreamFile": "packages/react/src/radio/root/RadioRoot.test.tsx",
+      "line": 109,
+      "title": "updates fallback `aria-labelledby` when the hidden input id changes",
+      "baseline": {
+        "before": {
+          "choice": {
+            "tag": 114,
+            "nodeId": "-4294967203",
+            "nativeID": "radio-input-a",
+            "labelTag": "base-ui-_r_1i_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967204",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967204",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 112,
+            "testID": "field-label-a",
+            "nodeId": "-4294967204",
+            "nativeID": "base-ui-_r_1i_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 114,
+            "nodeId": "-4294967203",
+            "nativeID": "radio-input-b",
+            "labelTag": "base-ui-_r_1k_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967202",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967202",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 126,
+            "testID": "field-label-b",
+            "nodeId": "-4294967202",
+            "nativeID": "base-ui-_r_1k_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 114,
+          "nodeId": "-4294967203",
+          "nativeID": "radio-input-removed",
+          "labelTag": null,
+          "nameTag": null,
+          "description": "Label B",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      },
+      "candidate": {
+        "before": {
+          "choice": {
+            "tag": 114,
+            "nodeId": "-4294967203",
+            "nativeID": "radio-input-a",
+            "labelTag": "base-ui-_r_1i_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967204",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967204",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 112,
+            "testID": "field-label-a",
+            "nodeId": "-4294967204",
+            "nativeID": "base-ui-_r_1i_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 114,
+            "nodeId": "-4294967203",
+            "nativeID": "radio-input-b",
+            "labelTag": "base-ui-_r_1k_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967202",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967202",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 126,
+            "testID": "field-label-b",
+            "nodeId": "-4294967202",
+            "nativeID": "base-ui-_r_1k_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 114,
+          "nodeId": "-4294967203",
+          "nativeID": "radio-input-removed",
+          "labelTag": null,
+          "nameTag": "",
+          "description": "",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      }
+    },
+    "switch-initial": {
+      "upstreamFile": "packages/react/src/switch/root/SwitchRoot.test.tsx",
+      "line": 139,
+      "title": "sets `aria-labelledby` from a sibling label associated with the hidden input",
+      "baseline": {
+        "choice": {
+          "tag": 78,
+          "nodeId": "-4294967233",
+          "nativeID": "switch-input",
+          "labelTag": "base-ui-_r_12_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967234",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967234",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 76,
+          "testID": "field-label-single",
+          "nodeId": "-4294967234",
+          "nativeID": "base-ui-_r_12_",
+          "text": "Label",
+          "visible": true
+        }
+      },
+      "candidate": {
+        "choice": {
+          "tag": 78,
+          "nodeId": "-4294967233",
+          "nativeID": "switch-input",
+          "labelTag": "base-ui-_r_12_",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967234",
+          "label": {
+            "testID": "field-label-single",
+            "nodeId": "-4294967234",
+            "text": "Label",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 76,
+          "testID": "field-label-single",
+          "nodeId": "-4294967234",
+          "nativeID": "base-ui-_r_12_",
+          "text": "Label",
+          "visible": true
+        }
+      }
+    },
+    "switch-retarget": {
+      "upstreamFile": "packages/react/src/switch/root/SwitchRoot.test.tsx",
+      "line": 152,
+      "title": "updates fallback `aria-labelledby` when the hidden input id changes",
+      "baseline": {
+        "before": {
+          "choice": {
+            "tag": 136,
+            "nodeId": "-4294967188",
+            "nativeID": "switch-input-a",
+            "labelTag": "base-ui-_r_1o_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967189",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967189",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 134,
+            "testID": "field-label-a",
+            "nodeId": "-4294967189",
+            "nativeID": "base-ui-_r_1o_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 136,
+            "nodeId": "-4294967188",
+            "nativeID": "switch-input-b",
+            "labelTag": "base-ui-_r_1r_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967187",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967187",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 146,
+            "testID": "field-label-b",
+            "nodeId": "-4294967187",
+            "nativeID": "base-ui-_r_1r_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 136,
+          "nodeId": "-4294967188",
+          "nativeID": "switch-input-removed",
+          "labelTag": null,
+          "nameTag": null,
+          "description": "Label B",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      },
+      "candidate": {
+        "before": {
+          "choice": {
+            "tag": 136,
+            "nodeId": "-4294967188",
+            "nativeID": "switch-input-a",
+            "labelTag": "base-ui-_r_1o_",
+            "nameTag": "Label A",
+            "description": "Label A",
+            "labeledByNodeId": "-4294967189",
+            "label": {
+              "testID": "field-label-a",
+              "nodeId": "-4294967189",
+              "text": "Label A",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 134,
+            "testID": "field-label-a",
+            "nodeId": "-4294967189",
+            "nativeID": "base-ui-_r_1o_",
+            "text": "Label A",
+            "visible": true
+          }
+        },
+        "after": {
+          "choice": {
+            "tag": 136,
+            "nodeId": "-4294967188",
+            "nativeID": "switch-input-b",
+            "labelTag": "base-ui-_r_1r_",
+            "nameTag": "Label B",
+            "description": "Label B",
+            "labeledByNodeId": "-4294967187",
+            "label": {
+              "testID": "field-label-b",
+              "nodeId": "-4294967187",
+              "text": "Label B",
+              "description": null
+            }
+          },
+          "labelNode": {
+            "tag": 146,
+            "testID": "field-label-b",
+            "nodeId": "-4294967187",
+            "nativeID": "base-ui-_r_1r_",
+            "text": "Label B",
+            "visible": true
+          }
+        },
+        "removed": {
+          "tag": 136,
+          "nodeId": "-4294967188",
+          "nativeID": "switch-input-removed",
+          "labelTag": null,
+          "nameTag": "",
+          "description": "",
+          "labeledByNodeId": "9223372034707292159",
+          "label": null
+        }
+      }
+    }
+  },
+  "controls": {
+    "declaredOrder": {
+      "labelAFirst": {
+        "choice": {
+          "tag": 156,
+          "nodeId": "-4294967175",
+          "nativeID": "order-control",
+          "labelTag": "label-a",
+          "nameTag": "",
+          "description": "",
+          "labeledByNodeId": "-4294967177",
+          "label": {
+            "testID": "label-a",
+            "nodeId": "-4294967177",
+            "text": "Label A",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 150,
+          "testID": "label-a",
+          "nodeId": "-4294967177",
+          "nativeID": "label-a",
+          "text": "Label A",
+          "visible": true
+        }
+      },
+      "labelBFirst": {
+        "choice": {
+          "tag": 156,
+          "nodeId": "-4294967175",
+          "nativeID": "order-control",
+          "labelTag": "label-b",
+          "nameTag": "",
+          "description": "",
+          "labeledByNodeId": "-4294967176",
+          "label": {
+            "testID": "label-b",
+            "nodeId": "-4294967176",
+            "text": "Label B",
+            "description": null
+          }
+        },
+        "labelNode": {
+          "tag": 154,
+          "testID": "label-b",
+          "nodeId": "-4294967176",
+          "nativeID": "label-b",
+          "text": "Label B",
+          "visible": true
+        }
+      },
+      "unknownIdFirst": {
+        "tag": 156,
+        "nodeId": "-4294967175",
+        "nativeID": "order-control",
+        "labelTag": "missing",
+        "nameTag": "",
+        "description": "",
+        "labeledByNodeId": "9223372034707292159",
+        "label": null
+      }
+    },
+    "sameTextWrongTarget": {
+      "reactSha256": "cd26f933e80057569f514ca9030730ecbbaed559f24dfa68508eb97e150e9714",
+      "result": "failed",
+      "expectedNodeId": "-4294967284",
+      "actual": {
+        "choice": {
+          "tag": 10,
+          "nodeId": "-4294967283",
+          "nativeID": "checkbox-input",
+          "labelTag": "outside-label",
+          "nameTag": "Label",
+          "description": "Label",
+          "labeledByNodeId": "-4294967287",
+          "label": null
+        },
+        "labelNode": {
+          "tag": 4,
+          "testID": "outside",
+          "nodeId": "-4294967287",
+          "nativeID": "outside-label",
+          "text": "Label",
+          "visible": false
+        }
+      }
+    }
+  }
+}

@@ -240,6 +240,11 @@ test {
         systemProperty 'rnbase.popupRetentionExchange', file(providers.gradleProperty('popupRetentionExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('choiceLabelExchange').isPresent()) {
+        systemProperty 'rnbase.choiceLabelExchange', file(providers.gradleProperty('choiceLabelExchange').get()).absolutePath
+        systemProperty 'robolectric.useRealAni', 'true'
+        outputs.upToDateWhen { false }
+    }
     testLogging {
         events 'passed', 'failed'
         exceptionFormat 'full'
