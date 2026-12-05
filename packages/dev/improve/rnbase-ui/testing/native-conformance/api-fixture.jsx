@@ -16,9 +16,26 @@ export function describeConformance(element, getOptions, fixture) {
     };
   }
   if (fixture === "Avatar.Image") {
-    // The web suite primes a cached Image. RN can mount the public image while it loads.
+    // The upstream API fixture starts with a decoded image.
     const testID = "api-avatar-image";
     element = React.cloneElement(element, { keepMounted: true, testID });
+    const render = options.render;
+    options.render = async (node) => {
+      const result = await render(node);
+      if (node.type === element.type && !node.props.render) {
+        const id = node.props.testID;
+        if (native) {
+          await native.fabric.dispatch(native.surface, id, "topLoad", {
+            source: { uri: node.props.src },
+          });
+        } else {
+          const image = screen.getByTestId(id, { includeHiddenElements: true });
+          await fireEvent(image, "load", { nativeEvent: { source: { uri: node.props.src } } });
+        }
+        await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)));
+      }
+      return result;
+    };
     // The RN Jest preset gives Image a component instance without native view methods.
     options.assertDefaultRef = (instance) => {
       expect(instance).toBeInstanceOf(Image);

@@ -466,9 +466,9 @@ function NativeAvatarImageHost({
         elementProps,
         (props) => ({
           ...props,
-          ...(hiddenProbe || ending || (stockKeepMounted && !accessibleImage)
-            ? { "aria-hidden": true, accessible: false }
-            : undefined),
+          ...(hiddenProbe || ending ? { "aria-hidden": true, accessible: false } : undefined),
+          ...(stockKeepMounted && !accessibleImage && props['aria-hidden'] === true &&
+            props.accessible === undefined ? { accessible: false } : undefined),
           onLoad: guardEvent(props.onLoad),
           onError: guardEvent(props.onError),
         }),

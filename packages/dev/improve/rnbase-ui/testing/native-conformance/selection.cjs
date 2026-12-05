@@ -265,6 +265,7 @@ const nativeContracts = mergeCatalog("nativeContracts", {
     "keeps unsupported request and layout shapes on the stock loading path": 4,
   },
   "avatar.native.test.tsx": {
+    "<Avatar.Image /> › prop: keepMounted › allows a stock default source to draw while the request is loading": 1,
     "<Avatar.Image /> › animations › keeps a replacement request alive throughout the old image's exit": 1,
     "<Avatar.Image /> › animations › cleans up interrupted exits and ignores retired requests and completions": 1,
   },
