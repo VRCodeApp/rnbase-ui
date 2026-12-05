@@ -31,11 +31,24 @@ const referenceWindowScenes = new Map([
     line,
   ]),
 ]);
-function mapReferenceWindowCase([title, remaining]) {
-  const line = referenceWindowScenes.get(title);
-  return line && !remaining
-    ? { line, title, platformEvidence: referenceWindowEvidence(line) }
+function mapDismissWindowCase([title, remaining]) {
+  if (remaining) return title;
+  const escape = escapeBubbleScenes.get(title);
+  if (escape) return { line: escape, title, platformEvidence: dismissWindowEvidence(escape) };
+  const reference = referenceWindowScenes.get(title);
+  return reference
+    ? { line: reference, title, platformEvidence: referenceWindowEvidence(reference) }
     : title;
+}
+
+function dismissWindowEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: dismissWindowFile,
+    receipt: "android-focus-scope/private-dismiss-window.md",
+    scene: String(line),
+  };
 }
 
 function referenceWindowEvidence(line) {
@@ -52,6 +65,15 @@ const dismissWindowCases = [
   [98, "calls preventDefault on escape key dismiss"],
   [112, "does not call preventDefault on escape key if close is canceled"],
 ];
+const escapeBubbleCases = [
+  [938, "when true"],
+  [956, "when false"],
+  [979, "mixed"],
+];
+const escapeBubbleSuite = "useDismiss › prop: bubbles › prop: bubbles.escapeKey";
+const escapeBubbleScenes = new Map(
+  escapeBubbleCases.map(([line, title]) => [escapeBubbleSuite + " › " + title, line]),
+);
 const dismissWindowScenes = new Map(
   dismissWindowCases.map(([line, title]) => ["useDismiss › default options › " + title, line]),
 );
@@ -233,18 +255,9 @@ const dismissCases = new Map(
     [bubblePrefix + "outsidePress › when true"],
     [bubblePrefix + "outsidePress › when false"],
     [bubblePrefix + "outsidePress › mixed"],
-    [
-      bubblePrefix + "escapeKey › when true",
-      "Delivered native Escape closes the child and its parent with the original boolean options. Browser key dispatch and physical key delivery remain unverified.",
-    ],
-    [
-      bubblePrefix + "escapeKey › when false",
-      "Delivered native Escape closes the child, then the parent on a separate event. Browser key dispatch and physical key delivery remain unverified.",
-    ],
-    [
-      bubblePrefix + "escapeKey › mixed",
-      "Delivered native Escape stops at the non-bubbling child even though the parent allows bubbling. Browser key dispatch and physical key delivery remain unverified.",
-    ],
+    [bubblePrefix + "escapeKey › when true"],
+    [bubblePrefix + "escapeKey › when false"],
+    [bubblePrefix + "escapeKey › mixed"],
     [
       backPrefix + "closes only the most recently opened layer",
       "The registered Android BackHandler callback exercises the same native layer routing used by delivered Escape. Document focus, body dispatch, and physical Back or key delivery remain unverified.",
@@ -438,11 +451,11 @@ const dedicatedCases = {
     ...focusReplay.dedicatedCases,
   },
   [dismissPath]: {
-    [dismissFile]: [...dismissCases].map(mapReferenceWindowCase),
+    [dismissFile]: [...dismissCases].map(mapDismissWindowCase),
     [hostFile]: [...dismissHostCases.keys()],
     [captureFile]: [...captureCases.keys()],
     [layerFile]: [...dismissLayerCases.keys()],
-    [interactionsFile]: [...dismissInteractionCases].map(mapReferenceWindowCase),
+    [interactionsFile]: [...dismissInteractionCases].map(mapDismissWindowCase),
   },
 };
 
@@ -475,13 +488,7 @@ const behaviorResiduals = [
             remaining,
             ...(dismissWindowScenes.has(title) && {
               line: dismissWindowScenes.get(title),
-              platformEvidence: {
-                platform: "android-jvm-api-35",
-                status: "passed",
-                nativeFile: dismissWindowFile,
-                receipt: "android-focus-scope/private-dismiss-window.md",
-                scene: String(dismissWindowScenes.get(title)),
-              },
+              platformEvidence: dismissWindowEvidence(dismissWindowScenes.get(title)),
             }),
             ...(imeWindowScenes.has(title) && {
               platformEvidence: {
@@ -547,18 +554,26 @@ const nativeContracts = {
     ),
   }),
   ...(process.env.RNBASE_PRIVATE_DISMISS_EXCHANGE && {
-    [dismissWindowFile]: Object.fromEntries(
-      [
-        ...dismissWindowCases,
-        ["sibling", "leaves focused sibling keys with their original owner"],
-        ["ime", "leaves a composing sibling editor and its Escape alone"],
-        ["canceled", "leaves canceled and stale releases alone and accepts a new press"],
-        ["layer", "gives each press to one hosted layer and preserves a canceled close"],
-        ["separate-host", "hands the next press back to an older layer in a separate PortalHost"],
-        ["disabled", "leaves native Escape alone until the mounted layer enables it"],
-        ["inside", "dismisses through a focused private popup's own keyboard scope"],
-      ].map(([scene, title]) => ["useDismiss › default options › " + scene + " › " + title, 1]),
-    ),
+    [dismissWindowFile]: {
+      ...Object.fromEntries(
+        [
+          ...escapeBubbleCases,
+          ["tree-veto", "keeps both inline layers open when the child vetoes Escape"],
+        ].map(([scene, title]) => [escapeBubbleSuite + " › " + scene + " › " + title, 1]),
+      ),
+      ...Object.fromEntries(
+        [
+          ...dismissWindowCases,
+          ["sibling", "leaves focused sibling keys with their original owner"],
+          ["ime", "leaves a composing sibling editor and its Escape alone"],
+          ["canceled", "leaves canceled and stale releases alone and accepts a new press"],
+          ["layer", "gives each press to one hosted layer and preserves a canceled close"],
+          ["separate-host", "hands the next press back to an older layer in a separate PortalHost"],
+          ["disabled", "leaves native Escape alone until the mounted layer enables it"],
+          ["inside", "dismisses through a focused private popup's own keyboard scope"],
+        ].map(([scene, title]) => ["useDismiss › default options › " + scene + " › " + title, 1]),
+      ),
+    },
   }),
   [standaloneMouseFile]: {
     "standalone Fabric mouse events › honors cancellation, secondary buttons and the intentional phase": 1,

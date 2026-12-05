@@ -18,10 +18,25 @@ const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [0, 0, 24
 const { View, TextInput } = require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { FloatingPortal } = require("#private-floating-portal");
-const { useFloatingRootStore, useDismiss } =
-  require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const {
+  useFloatingRootStore,
+  useDismiss,
+  FloatingFocusManager,
+  PopupTree,
+  PopupTreeNode,
+  usePopupNodeId,
+} = require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
 
+const treeCases = [
+  ["938", "when true"],
+  ["956", "when false"],
+  ["979", "mixed"],
+  ["tree-veto", "keeps both inline layers open when the child vetoes Escape"],
+] as const;
+const isTreeCase = (id: string) => treeCases.some(([line]) => line === id);
 const cases = [
+  ...treeCases,
   ["91", "dismisses with escape key"],
   ["98", "calls preventDefault on escape key dismiss"],
   ["112", "does not call preventDefault on escape key if close is canceled"],
@@ -92,12 +107,17 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
-describe("useDismiss › default options", () => {
-  it.each(cases)("%s › %s", async (id) => {
+describe("useDismiss", () => {
+  const scenarios = cases.map(([id, title]) => ({
+    id,
+    title,
+    suite: isTreeCase(id) ? "prop: bubbles › prop: bubbles.escapeKey" : "default options",
+  }));
+  it.each(scenarios)("$suite › $id › $title", async ({ id }) => {
     await read(id + "-ready");
     let step = 0;
     const hasNeighbor = id === "layer" || id === "separate-host";
-    let veto = id === "112" || hasNeighbor;
+    let veto = id === "112" || hasNeighbor || id === "tree-veto";
     let update!: (next: boolean) => void;
     let enableEscape!: () => void;
     const changes: Change[] = [];
@@ -145,6 +165,51 @@ describe("useDismiss › default options", () => {
             </FloatingPortal>
           )}
         </>
+      );
+    }
+
+    function TreeDialog({ name, children }: { name: string; children?: React.ReactNode }) {
+      const nodeId = usePopupNodeId();
+      const [open, setOpen] = React.useState(true);
+      const store = useFloatingRootStore({
+        nodeId,
+        open,
+        onOpenChange(next, details) {
+          if (veto && name === "inner") details.cancel();
+          changes.push({
+            owner: name,
+            reason: details.reason,
+            canceled: details.isCanceled,
+            key: Reflect.get(details.event, "key"),
+          });
+          if (!details.isCanceled) setOpen(next);
+        },
+      });
+      const { reference, floating } = useDismiss(store, {
+        bubbles:
+          id === "938" || id === "tree-veto"
+            ? true
+            : { escapeKey: name === "popup" && id === "979" },
+      });
+      const anchor = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
+        [store],
+      );
+      const positioner = React.useCallback(
+        (node: React.ComponentRef<typeof View> | null) => store.update({ positionerElement: node }),
+        [store],
+      );
+      return (
+        <PopupTreeNode id={nodeId}>
+          <Button {...reference} ref={anchor} style={style} data-testid={name + "-reference"} />
+          {open && (
+            <FloatingFocusManager store={store}>
+              <View {...floating} ref={positioner} testID={name} style={style}>
+                {children}
+              </View>
+            </FloatingFocusManager>
+          )}
+        </PopupTreeNode>
       );
     }
 
@@ -213,6 +278,67 @@ describe("useDismiss › default options", () => {
       expect(changes.at(-1)).toEqual({ owner, reason: "escape-key", canceled, key: "Escape" });
 
     try {
+      if (isTreeCase(id)) {
+        await React.act(async () => {
+          fabric.renderer.render(
+            <View testID="surface">
+              <PortalHost>
+                <PopupTree>
+                  <TreeDialog name="popup">
+                    <TreeDialog name="inner">
+                      <Button data-testid="inside" style={style}>
+                        Test button
+                      </Button>
+                    </TreeDialog>
+                  </TreeDialog>
+                </PopupTree>
+              </PortalHost>
+            </View>,
+            surface,
+            null,
+            true,
+          );
+        });
+        await React.act(async () => {
+          jest.advanceTimersByTime(32);
+        });
+        const outer = tag("popup");
+        const inner = tag("inner");
+        expect(outer).toBeDefined();
+        expect(inner).toBeDefined();
+        expect((await phase("settle")).popupShown).toBe(true);
+        expect((await phase("settle", { popup: inner })).popupShown).toBe(true);
+        const close = (owner: string, canceled = false) => ({
+          owner,
+          reason: "escape-key",
+          canceled,
+          key: "Escape",
+        });
+        if (id === "tree-veto") {
+          expectDownstream(await press());
+          expect(changes).toEqual([close("inner", true)]);
+          expect(tag("inner")).toBe(inner);
+          expect(tag("popup")).toBe(outer);
+          expect((await phase("settle", { popup: inner })).popupShown).toBe(true);
+          veto = false;
+        }
+        expectDownstream(await press());
+        expect(tag("inner")).toBeUndefined();
+        expect((await phase("settle", { popup: inner })).popupShown).toBe(false);
+        if (id === "956" || id === "979") {
+          expect(changes).toEqual([close("inner")]);
+          expect(tag("popup")).toBe(outer);
+          expect((await phase("settle")).popupShown).toBe(true);
+          expectDownstream(await press());
+        }
+        const accepted = [close("inner"), close("popup")];
+        expect(changes).toEqual(
+          id === "tree-veto" ? [close("inner", true), ...accepted] : accepted,
+        );
+        expect(tag("popup")).toBeUndefined();
+        expect((await phase("settle", { popup: outer })).popupShown).toBe(false);
+        return;
+      }
       await React.act(async () =>
         fabric.renderer.render(
           <View

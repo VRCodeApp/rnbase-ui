@@ -62,11 +62,12 @@ public class PopupImeReopenWindowTest {
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     boolean genericKeys = Boolean.getBoolean("rnbase.popupImeReopenGenericKeys");
+    boolean imperative = Boolean.parseBoolean(System.getProperty("rnbase.popupImeReopenImperative", "true"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
     ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
       @Override public boolean enableKeyEvents() { return genericKeys; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
+      @Override public boolean enableImperativeFocus() { return imperative; }
+      @Override public boolean enableImperativeEvents() { return imperative; }
     });
     Path directory = Path.of(exchange);
     var plan = ToolbarFocusTest.read(directory.resolve("ime-scenarios.json"), 150);
@@ -216,6 +217,8 @@ public class PopupImeReopenWindowTest {
             .put("popupAttached", popup != null && popup.isAttachedToWindow())
             .put("popupShown", popup != null && popup.isAttachedToWindow() && popup.isShown())
             .put("genericKeys", genericKeys)
+            .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
+            .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents())
             .put("inputAction", inputAction)
             .put("windowStages", windowStages[0])
             .put("events", PopupFinalFocusTest.collectEvents(false));

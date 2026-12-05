@@ -23,7 +23,7 @@ import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../../in
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
-import { NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
+import { hasNativeUnfocusedEscape, NativeToastKeyboardHost } from "../../../internals/NativeHardwareKeyScope.native";
 import {
   captureNativeOverlayBlur,
   captureNativeOverlayFocus,
@@ -600,7 +600,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     return getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
   }
 
-  function hostedPressLayer() {
+  function hostedOrInlineLayer() {
     return hostedLayer() ?? getNativeDismissalLayer(
       (store) => nativePressScopeOf(store.select("positionerElement")) === destination,
     );
@@ -611,7 +611,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
   );
   const unfocusedEscapeId = React.useSyncExternalStore(
     subscribeToNativeDismissalLayer,
-    () => hostedLayer()?.unfocusedEscapeId,
+    () => hasNativeUnfocusedEscape ? hostedOrInlineLayer()?.unfocusedEscapeId : undefined,
   );
 
   function handleKeyDown(event: KeyDownEvent) {
@@ -621,7 +621,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       rnbaseWindowEscape?: number;
     };
     if (native.rnbaseHoverEscape == null && native.rnbaseWindowEscape == null) return;
-    const layer = hostedLayer();
+    const layer = native.rnbaseWindowEscape != null ? hostedOrInlineLayer() : hostedLayer();
     if (layer && (
       (native.rnbaseHoverEscape != null && layer.hoverEscapeId === native.rnbaseHoverEscape) ||
       (native.rnbaseWindowEscape != null && layer.unfocusedEscapeId === native.rnbaseWindowEscape)
@@ -638,7 +638,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       pointer.current = null;
       return;
     }
-    const layer = hostedPressLayer();
+    const layer = hostedOrInlineLayer();
     pointer.current = {
       sample: nativeEvent, layer, triggerId: layer?.outsidePressTriggerId?.(),
       inside: false, accepted: false, release: "pending",
@@ -723,7 +723,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     if (sample.pointerType != null || sample.pointerId != null ||
         pointer.current?.release === "pending" || touch.current) return;
     pointer.current = null;
-    const direct = hostedPressLayer();
+    const direct = hostedOrInlineLayer();
     const layer = direct ?? getNativeDismissalLayer(destination.containsStore);
     if (layer) {
       clickLayers.current.set(event.nativeEvent, {
@@ -772,7 +772,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onTouchStart?.(event);
     destination.notifyInput({ kind: "touchStart", event });
     touch.current = null;
-    const layer = hostedPressLayer();
+    const layer = hostedOrInlineLayer();
     const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (

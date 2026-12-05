@@ -16,7 +16,21 @@ The repair observes a matched unmodified hardware Escape after dispatch to the o
 | Focused siblings inside and outside the PortalHost         | Printable and Escape keys stay on their own stock path. The popup remains open and focused View identity is preserved. The marked-editor sibling keeps the composing span and the popup remains open through ordinary stock editor Escape behavior. |
 | Neighbor layer in either the same or a separate PortalHost | The newer layer alone receives a veto and later accepts a fresh Escape. The next independent press reaches the older layer.                                                                                                                         |
 
-The accepted and vetoed synthetic events stop before the ancestor in this fixture. Both native phases still reach the original Activity in both cases. The JavaScript decision arrives after Android dispatch, so the browser's synchronous native event flag remains a browser assertion. Physical input, installed Fabric transport, and non-hosted Window Escape are outside this receipt. The marked-editor path is tested separately through the existing [IME replay](popup-ime-reopen.md).
+The accepted and vetoed synthetic events stop before the ancestor in this fixture. Both native phases still reach the original Activity in both cases. The JavaScript decision arrives after Android dispatch, so the browser's synchronous native event flag remains a browser assertion. Physical input, installed Fabric transport, and popups outside a PortalHost are outside this receipt. The marked-editor path is tested separately through the existing [IME replay](popup-ime-reopen.md).
+
+## Escape inside an inline popup tree
+
+The three nested-dialog originals use the private popup tree and focus manager. Both dialogs start open, and a button sits inside the inner dialog. The Android fixture preserves that structure inside a public PortalHost. It checks both committed Fabric tags and the attachment and visibility of the corresponding Android Views. [Original Escape cases in useDismiss](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L938)
+
+| Original                           | First Escape                                                 | Second Escape            |
+| ---------------------------------- | ------------------------------------------------------------ | ------------------------ |
+| 938, both dialogs bubble           | The inner and outer dialogs close in order.                  |                          |
+| 956, neither bubbles               | The inner dialog closes. The same outer View stays attached. | The outer dialog closes. |
+| 979, only the outer dialog bubbles | The inner dialog closes. The same outer View stays attached. | The outer dialog closes. |
+
+Before the repair, the Activity received both phases with no focused View, but the host never emitted Escape for the inline layers. Both dialogs stayed open in all three cases. The host now finds the inline positioner inside its own destination. A canceled close on the inner dialog leaves both Views mounted. A fresh Escape can subsequently close both.
+
+The API 35 replay passed with generic keys off and on, including with both imperative focus and imperative events disabled. Android delivered both phases to the Activity. The host issued one tagged Escape notification after the unconsumed release. The original three tests check the dialogs after the complete key press. They make no assertion between down and up. Installed keyboard transport remains unmeasured.
 
 ## Repeat
 
@@ -38,3 +52,5 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 ```
 
 Set `RNBASE_PRIVATE_DISMISS_BASELINE=1` for the exact parent. To make the independent fault, replace the equality check `layer.unfocusedEscapeId === native.rnbaseWindowEscape` with `false` in the packed native `NativePortalHost.native.js` member and stage the same Utils tarball. The stock Window still delivers the event tagged for the hosted layer. The deferred close fails while focused-sibling, composing-editor and focused-popup controls pass.
+
+For the nested cases with stock imperative settings, add `-PpopupImeReopenImperative=false` to the Gradle invocation. Use both generic key profiles. The receipt for each Android frame records the focus and event flags.
