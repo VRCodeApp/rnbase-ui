@@ -1,0 +1,12 @@
+# Menu and Select inside a Toolbar
+
+The Android API 35 Activity replay uses the pinned Toolbar.Button scripts and the public components from the packed React and Utils pair. It checks both generic-key profiles with the imperative View focus bridge enabled. Each key has an Android keyboard down and release with the same down time. [Mounted fixture](../popover-toolbar-window.native.test.tsx)
+
+| Pinned declaration | Keys                               | Observed behavior                                                                                                                                                                                                                                                                                           |
+| ------------------ | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Menu 336           | Tab, Enter, Down, Down, Up, Escape | Tab focuses the composed trigger. Enter produces one Toolbar click and one `trigger-press` open request, then focuses item 1. The directional keys focus items 2, 3 and 2 in the same mounted popup. Escape delivers one `escape-key` close request and returns to the original Android trigger.            |
+| Select 472         | Tab, Down, Down, Enter             | Tab focuses the composed trigger. The first Down opens with `list-navigation` and focuses the selected item a. The second Down focuses b in the same mounted popup. Enter requests value b and closes once, both with `item-press`. The list becomes hidden and the original Android trigger regains focus. |
+
+The disabled controls use the packaged focus registration so the Window can focus a disabled Toolbar trigger without activating it. The fixtures reenter the disabled trigger if an unhandled direction moves focus to the preceding control. Menu opening and closing can each be canceled through `onOpenChange`. Select opening, selection, and closing are independently cancelable. A canceled Select value request retains a while the close request still proceeds.
+
+The original Select runs only in the upstream JSDOM configuration. The native popup exposes a list and may retain its hidden host for measurement. Browser role queries, installed Fabric delivery, physical keyboards, and iOS focus remain outside the replay.

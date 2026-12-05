@@ -574,8 +574,36 @@ const toolbarDialogCases = [
     receipt: "android-focus-scope/toolbar-dialog-focus.md",
   },
 }));
+const toolbarListPopupCases = [
+  [
+    336,
+    "Menu",
+    "menu-336",
+    "The Android window focuses Menu items 1, 2, 3, and 2 in the same popup, records one trigger click and one open and close request, and restores the original trigger. Browser role queries and installed input remain outside the replay.",
+  ],
+  [
+    472,
+    "Select",
+    "select-472",
+    "The Android window opens the native list on a, moves to b, records one item-press value change, hides the popup, and restores the original trigger. The DOM listbox query and installed input remain outside the replay.",
+  ],
+].map(([line, component, scenario, remaining]) => ({
+  line,
+  title: `<Toolbar.Button /> › rendering other Base UI components › ${component} › handles interactions`,
+  remaining,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popover-toolbar-window.native.test.tsx",
+    scenarios: [scenario],
+    receipt: "android-focus-scope/toolbar-list-popup-focus.md",
+  },
+}));
 const mountedToolbarCases = new Map(
-  [...toolbarSelectedEntry, ...toolbarDialogCases].map((entry) => [entry.title, entry]),
+  [...toolbarSelectedEntry, ...toolbarDialogCases, ...toolbarListPopupCases].map((entry) => [
+    entry.title,
+    entry,
+  ]),
 );
 const toolbarHostCases = {
   "toolbar/button/ToolbarButton.test.tsx": {
@@ -913,6 +941,12 @@ module.exports = {
       remaining:
         "The native fixture renders the supplied link hosts and verifies selection after pressing one. The HTML anchor tag identity is browser-specific.",
     },
+    ...toolbarListPopupCases.map(({ line, title, remaining }) => ({
+      file: "src/toolbar/button/ToolbarButton.test.tsx",
+      line,
+      title,
+      remaining,
+    })),
     ...Object.entries(toolbarInteractionCases).flatMap(([file, titles]) =>
       titles
         .filter((title) => !mountedToolbarCases.has(title))

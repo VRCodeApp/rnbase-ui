@@ -17,6 +17,8 @@ const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { AlertDialog } =
   require("@rnbase-ui/react/alert-dialog") as typeof import("@rnbase-ui/react/alert-dialog");
+const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
+const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -36,7 +38,28 @@ const cases = [
   { id: "alert-return", title: "returns keyboard focus to the Toolbar button after Escape" },
   { id: "dialog-opt-out", title: "honors disabled initial focus inside a Toolbar" },
   { id: "dialog-editor", title: "keeps the caller's editor as the initial focus target" },
+  {
+    id: "menu-336",
+    title: "<Toolbar.Button /> › rendering other Base UI components › Menu › handles interactions",
+  },
+  {
+    id: "select-472",
+    title:
+      "<Toolbar.Button /> › rendering other Base UI components › Select › handles interactions",
+  },
+  { id: "menu-disabled", title: "keeps a disabled Toolbar Menu trigger keyboard-focusable" },
+  { id: "select-disabled", title: "keeps a disabled Toolbar Select trigger keyboard-focusable" },
+  { id: "menu-standalone", title: "opens and navigates a standalone Menu by keyboard" },
+  { id: "select-standalone", title: "opens and selects in a standalone Select by keyboard" },
+  { id: "menu-veto-open", title: "honors a Toolbar Menu opening veto" },
+  { id: "menu-veto-close", title: "honors a Toolbar Menu Escape veto" },
+  { id: "select-veto-open", title: "honors a Toolbar Select opening veto" },
+  { id: "select-veto-value", title: "honors a Toolbar Select value veto" },
+  { id: "select-veto-close", title: "honors a Toolbar Select close veto" },
 ] as const;
+const filter = new RegExp(process.env.RNBASE_POPOVER_TOOLBAR_FILTER ?? ".");
+const selected = cases.filter(({ id }) => filter.test(id));
+const listKeyCodes = { Tab: 61, Enter: 66, " ": 62, ArrowDown: 20, ArrowUp: 19, Escape: 111 };
 type ID = (typeof cases)[number]["id"];
 type Frame = {
   before: number;
@@ -51,6 +74,8 @@ type Frame = {
   hit: number;
   genericKeys: boolean;
   stockRightCandidate?: number;
+  keyInput?: { action: number; keyCode: number; source: number; downTime: number };
+  observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
   events: { tag: number; type: string; payload: { key?: string; target?: number } }[];
 };
 const observed = [
@@ -64,12 +89,107 @@ const observed = [
   "inner-toolbar",
   "inner-first",
   "inner-last",
+  "item-1",
+  "item-2",
+  "item-3",
+  "item-a",
+  "item-b",
 ];
 const find = (id: string) => fabric.find(surface, id);
 const tag = (id: string) => find(id)?.tag;
 
 function isDialogCase(id: ID) {
   return id.startsWith("dialog-") || id.startsWith("alert-");
+}
+
+function isListPopup(id: ID) {
+  return id.startsWith("menu-") || id.startsWith("select-");
+}
+
+function ListPopup({ id, onChange }: { id: ID; onChange: (record: string) => void }) {
+  const disabled = id.endsWith("-disabled");
+  const standalone = id.endsWith("-standalone");
+  const menu = id.startsWith("menu-");
+  const click = () => onChange("click");
+  const popup = menu ? (
+    <Menu.Root
+      onOpenChange={(value, details) => {
+        onChange(`open:${value}:${details.reason}`);
+        if (id === (value ? "menu-veto-open" : "menu-veto-close")) details.cancel();
+      }}
+    >
+      {standalone ? (
+        <Menu.Trigger testID="trigger" onClick={click}>
+          Toggle
+        </Menu.Trigger>
+      ) : (
+        <Toolbar.Button
+          disabled={disabled}
+          onClick={click}
+          render={<Menu.Trigger testID="trigger">Toggle</Menu.Trigger>}
+        />
+      )}
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup testID="popup">
+            <Menu.Item testID="item-1">1</Menu.Item>
+            <Menu.Item testID="item-2">2</Menu.Item>
+            <Menu.Item testID="item-3">3</Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  ) : (
+    <Select.Root
+      defaultValue="a"
+      onOpenChange={(value, details) => {
+        onChange(`open:${value}:${details.reason}`);
+        if (id === (value ? "select-veto-open" : "select-veto-close")) details.cancel();
+      }}
+      onValueChange={(value, details) => {
+        onChange(`value:${value}:${details.reason}`);
+        if (id === "select-veto-value") details.cancel();
+      }}
+    >
+      {standalone ? (
+        <Select.Trigger testID="trigger" />
+      ) : (
+        <Toolbar.Button
+          disabled={disabled}
+          render={
+            disabled ? (
+              <Select.Trigger testID="trigger" nativeButton={false} />
+            ) : (
+              <Select.Trigger testID="trigger" />
+            )
+          }
+        />
+      )}
+      {id === "select-veto-value" && (
+        <Select.Value>{(value) => <View testID={`value-${value}`} />}</Select.Value>
+      )}
+      <Select.Portal>
+        <Select.Positioner>
+          <Select.Popup testID="popup">
+            <Select.Item value="a" testID="item-a">
+              a
+            </Select.Item>
+            <Select.Item value="b" testID="item-b">
+              b
+            </Select.Item>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+  return (
+    <View testID="surface" collapsable={false}>
+      <PortalHost>
+        <View testID="before" focusable />
+        {standalone ? popup : <Toolbar.Root data-testid="toolbar">{popup}</Toolbar.Root>}
+      </PortalHost>
+    </View>
+  );
 }
 
 function Fixture({
@@ -87,6 +207,7 @@ function Fixture({
 }) {
   const [open, setOpen] = React.useState(false);
   const editor = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  if (isListPopup(id)) return <ListPopup id={id} onChange={onChange} />;
   if (isDialogCase(id)) {
     const modal = id.startsWith("alert-");
     const parts = modal ? AlertDialog : Dialog;
@@ -203,7 +324,7 @@ async function read(name: string): Promise<Frame> {
 
 jest.setTimeout(150_000);
 beforeAll(() => {
-  if (directory) write("scenarios", { ids: cases.map(({ id }) => id) });
+  if (directory) write("scenarios", { ids: selected.map(({ id }) => id) });
 });
 afterEach(async () => {
   jest.restoreAllMocks();
@@ -211,7 +332,7 @@ afterEach(async () => {
   fabric.reset();
 });
 
-(directory ? test : test.skip).each(cases)("$title", async ({ id }) => {
+(directory ? test : test.skip).each(selected)("$title", async ({ id }) => {
   const trace: unknown[] = [];
   const changes: string[] = [];
   const keys: string[] = [];
@@ -257,11 +378,20 @@ afterEach(async () => {
   async function packet(label: string, action?: string, target?: string, key?: string) {
     const previous = nodes;
     nodes = new Map();
-    const tree = projectPopupWindow(find("surface")!, nodes, [
-      "toolbarFocus",
-      "popoverTriggerTag",
-      "toolbarDialogTriggerTag",
-    ]);
+    const tree = projectPopupWindow(
+      find("surface")!,
+      nodes,
+      [
+        "toolbarFocus",
+        "popoverTriggerTag",
+        "toolbarDialogTriggerTag",
+        "targetTag",
+        "targetDisabled",
+        "targetHoverable",
+        "mouseFocusTimestamp",
+      ],
+      ["RnbaseDisabledFocusRegistration"],
+    );
     const file = `${id}-${step++}`;
     const commands = takePopupFocusCommands(fabric, ["activateButton", "focusToolbarDialogPopup"]);
     const tags = Object.fromEntries(observed.map((name) => [name, tag(name)]));
@@ -276,6 +406,7 @@ afterEach(async () => {
       target: target && tag(target),
       trigger: tag("trigger"),
       observeTags: [...knownTags],
+      observeHosts: isListPopup(id) ? [...knownTags] : undefined,
     });
     const result = await read(file + "-receive");
     await fabric.dispatchBatch(
@@ -312,6 +443,19 @@ afterEach(async () => {
     });
   }
 
+  async function listKey(key: keyof typeof listKeyCodes, label: string = key) {
+    const input = await press(key, label);
+    check(label + " is an Android keyboard down and release", () => {
+      expect(input.down.keyInput).toMatchObject({
+        action: 0,
+        source: 257,
+        keyCode: listKeyCodes[key],
+      });
+      expect(input.up.keyInput).toMatchObject({ ...input.down.keyInput, action: 1 });
+    });
+    return input.settled;
+  }
+
   write(id + "-plan", { popoverToolbar: true, tracePopupFocus: true });
   try {
     await render();
@@ -319,7 +463,118 @@ afterEach(async () => {
     check("the Window uses the requested stock RN key flags", () => {
       expect(mounted.genericKeys).toBe(genericKeys);
     });
-    if (isDialogCase(id)) {
+    if (isListPopup(id)) {
+      const menu = id.startsWith("menu-");
+      const trigger = tag("trigger");
+      function expectClosed(frame: Frame) {
+        const popup = tag("popup");
+        expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+        expect(popup == null ? undefined : frame.observedHosts?.[popup]?.shown).not.toBe(true);
+      }
+      check("starts closed with no callbacks", () => {
+        expect(trigger).toBeDefined();
+        expectClosed(mounted);
+        expect(changes).toEqual([]);
+      });
+      await packet("focus before Toolbar", "focus", "before");
+      const tabbed = await listKey("Tab");
+      focused(tabbed, "trigger", "Tab focuses the composed trigger");
+      check("Tab does not open", () => expect(changes).toEqual([]));
+      if (id.endsWith("-disabled")) {
+        check("the focused trigger renders disabled accessibility state", () => {
+          expect(find("trigger")?.props?.accessibilityState?.disabled).toBe(true);
+        });
+        let current = tabbed;
+        for (const key of menu
+          ? (["Enter", " ", "ArrowUp", "ArrowDown"] as const)
+          : (["ArrowUp", "ArrowDown", "Enter", " "] as const)) {
+          if (current.focus !== trigger) {
+            await packet("focus before disabled trigger", "focus", "before");
+            current = await listKey("Tab", "Return to disabled trigger");
+          }
+          focused(current, "trigger", "disabled trigger owns focus before " + key);
+          current = await listKey(key);
+        }
+        check("disabled trigger never activates", () => {
+          expectClosed(current);
+          expect(changes).toEqual([]);
+        });
+      } else {
+        const opened = await listKey(menu ? "Enter" : "ArrowDown", "Open");
+        const opening = menu ? ["click", "open:true:trigger-press"] : ["open:true:list-navigation"];
+        check("one opening request and the exact trigger callback", () => {
+          expect(changes).toEqual(opening);
+        });
+        if (id.endsWith("-veto-open")) {
+          focused(opened, "trigger", "opening veto leaves the trigger focused");
+          check("opening veto keeps popup hidden", () => expectClosed(opened));
+        } else {
+          const popup = tag("popup");
+          const nativePopup = popup == null ? undefined : opened.observedHosts?.[popup];
+          focused(opened, menu ? "item-1" : "item-a", "opening focuses the first item");
+          check("the popup role and committed native host agree", () => {
+            expect(find("popup")?.props).toMatchObject({ role: menu ? "menu" : "list" });
+            expect(nativePopup).toMatchObject({
+              identity: expect.any(Number),
+              attached: true,
+              shown: true,
+            });
+          });
+          const nav = menu
+            ? ([
+                ["ArrowDown", "item-2"],
+                ["ArrowDown", "item-3"],
+                ["ArrowUp", "item-2"],
+              ] as const)
+            : ([["ArrowDown", "item-b"]] as const);
+          for (const [key, item] of nav) {
+            const moved = await listKey(key, `${key} to ${item}`);
+            focused(moved, item, "directional focus on " + item);
+            check("navigation preserves the popup and does not activate " + item, () => {
+              expect(tag("popup")).toBe(popup);
+              expect(popup == null ? undefined : moved.observedHosts?.[popup]).toEqual(nativePopup);
+              expect(changes).toEqual(opening);
+            });
+          }
+          const closed = await listKey(menu ? "Escape" : "Enter", "Finish");
+          check("finish calls each callback in order exactly once", () => {
+            expect(changes).toEqual([
+              ...opening,
+              ...(menu
+                ? ["open:false:escape-key"]
+                : ["value:b:item-press", "open:false:item-press"]),
+            ]);
+          });
+          if (id.endsWith("-veto-close")) {
+            focused(closed, menu ? "item-2" : "item-b", "close veto keeps item focus");
+            check("close veto preserves the same shown popup", () => {
+              expect(tag("popup")).toBe(popup);
+              expect(popup == null ? undefined : closed.observedHosts?.[popup]).toEqual(
+                nativePopup,
+              );
+            });
+          } else {
+            focused(closed, "trigger", "final focus returns to the original trigger");
+            check("the popup is hidden and the original trigger regains native focus", () => {
+              expect(tag("trigger")).toBe(trigger);
+              expect(closed.focusIdentity).toBe(tabbed.focusIdentity);
+              expectClosed(closed);
+              expect(popup == null ? undefined : closed.observedHosts?.[popup]?.shown).not.toBe(
+                true,
+              );
+            });
+            if (id === "select-veto-value") {
+              check("value veto preserves the original selected value", () => {
+                expect(find("value-a")).toBeDefined();
+                expect(find("value-b")).toBeUndefined();
+              });
+            }
+          }
+        }
+      }
+      expect(issues).toEqual([]);
+      return;
+    } else if (isDialogCase(id)) {
       const trigger = tag("trigger");
       const keyboard = id === "alert-return";
       check("the Dialog starts closed", () => {

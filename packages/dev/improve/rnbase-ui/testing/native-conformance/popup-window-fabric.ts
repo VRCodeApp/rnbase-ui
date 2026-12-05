@@ -125,12 +125,14 @@ jest.mock("react-native", () => {
       targetHoverable: "boolean",
     }),
   };
-  const DisabledRegistration = process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE
-    ? registry.get(disabledRegistration, () => ({
-        uiViewClassName: disabledRegistration,
-        validAttributes: Object.fromEntries(Object.keys(disabledProps).map((key) => [key, true])),
-      }))
-    : undefined;
+  const DisabledRegistration =
+    process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE ||
+    process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE
+      ? registry.get(disabledRegistration, () => ({
+          uiViewClassName: disabledRegistration,
+          validAttributes: Object.fromEntries(Object.keys(disabledProps).map((key) => [key, true])),
+        }))
+      : undefined;
   const Wheel = process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE
     ? registry.get(wheel, () => ({
         uiViewClassName: wheel,
