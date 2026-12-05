@@ -24,6 +24,9 @@ const scripts = [
 ] as const;
 const scenarios = [
   ...scripts.map(([id]) => id),
+  "1558-wheel-commit",
+  "1590-wheel-maximum",
+  "1612-wheel-after-paste",
   "2705-invalid",
   "2952-invalid",
   "2965-read-only",
@@ -41,6 +44,18 @@ const scenarios = [
   "stock-outside",
 ].filter((id) => new RegExp(process.env.RNBASE_NUMBER_FIELD_PASTE_FILTER ?? ".").test(id));
 
+const startingValues: Record<string, number> = {
+  "1558-wheel-commit": 5,
+  "1590-wheel-maximum": 5,
+  "1612-wheel-after-paste": 10,
+  "2705-invalid": 12,
+  "2952-invalid": 1,
+  "2965-read-only": 1,
+  "2976-at-caret": 123,
+  "2989-selection": 123,
+  "3000-caret": 123,
+};
+
 type Range = [number, number];
 type Event = { tag: number; type: string; payload: Record<string, unknown> };
 type Frame = {
@@ -53,7 +68,13 @@ type Frame = {
   activityKeys: [action: number, code: number, source: number, handled: boolean][];
   events: Event[];
 };
-type Options = { text?: string; selection?: Range; code?: number; target?: string };
+type Options = {
+  text?: string;
+  selection?: Range;
+  code?: number;
+  target?: string;
+  verticalAxis?: number;
+};
 
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
@@ -88,16 +109,8 @@ afterEach(async () => {
   const outside = id === "stock-outside";
   const editorRef = React.createRef<React.ComponentRef<typeof TextInput>>();
   const readOnly = id === "2965-read-only";
-  const initial =
-    id === "2705-invalid"
-      ? 12
-      : id === "352-composition"
-        ? null
-        : /^29(52|65)/.test(id)
-          ? 1
-          : /^(2976|2989|3000)/.test(id)
-            ? 123
-            : 0;
+  const wheelCase = id.includes("-wheel-");
+  const initial = id === "352-composition" ? null : (startingValues[id] ?? 0);
   const initialText = initial === null ? "" : String(initial);
   const changes: [number | null, string][] = [];
   const commits: [number | null, string][] = [];
@@ -114,14 +127,19 @@ afterEach(async () => {
     const prefix = id + "-" + step++;
     const previous = nodes;
     nodes = new Map();
-    const tree = projectPopupWindow(find("surface"), nodes, [
-      "maxLength",
-      "keyboardType",
-      "onSelectionChange",
-      "textInputMode",
-      "readOnlyText",
-      "numberFieldPaste",
-    ]);
+    const tree = projectPopupWindow(
+      find("surface"),
+      nodes,
+      [
+        "maxLength",
+        "keyboardType",
+        "onSelectionChange",
+        "textInputMode",
+        "readOnlyText",
+        "numberFieldPaste",
+      ],
+      ["RnbaseNumberFieldWheel"],
+    );
     const commands = fabric.dispatchCommand.mock.calls
       .filter(([node, name]) => nodes.has(node.tag) && commandsToProject.has(name))
       .map(([node, name, args]) => ({ tag: node.tag, name, args }));
@@ -198,6 +216,8 @@ afterEach(async () => {
           <TextInput testID="stock" defaultValue="0" />
           <NumberField.Root
             defaultValue={initial ?? undefined}
+            allowWheelScrub={wheelCase}
+            max={id === "1590-wheel-maximum" ? 5 : undefined}
             readOnly={readOnly}
             render={(props, state) => {
               renderedValue = state.value;
@@ -233,6 +253,55 @@ afterEach(async () => {
       editorClass: "ReactEditText",
       text: initialText,
     });
+
+    if (wheelCase) {
+      const turnWheel = async (verticalAxis: number) => {
+        const result = await packet("wheel", { verticalAxis });
+        expect(result).toMatchObject({ handled: true, focus: editorTag! });
+        expect(result.events.filter(({ type }) => type === "topNumberFieldWheel")).toEqual([
+          expect.objectContaining({
+            payload: expect.objectContaining({
+              inputTag: editorTag!,
+              direction: verticalAxis,
+              deltaY: -verticalAxis,
+            }),
+          }),
+        ]);
+        return packet("");
+      };
+      if (id === "1612-wheel-after-paste") {
+        expect(await packet("select-all")).toMatchObject({ selection: [0, 2] });
+        expectEdit(await packet("paste", { text: "20" }), "20", true);
+        expect(await packet("")).toMatchObject({ text: "20", focus: editorTag! });
+        expect(changes).toEqual([[20, paste]]);
+        expect(await turnWheel(1)).toMatchObject({ text: "21", focus: editorTag! });
+        expect(changes).toEqual([
+          [20, paste],
+          [21, "wheel"],
+        ]);
+        expect(commits).toEqual([[21, "wheel"]]);
+      } else if (id === "1590-wheel-maximum") {
+        expect(await turnWheel(1)).toMatchObject({ text: "5" });
+        expect(changes).toEqual([]);
+        expect(commits).toEqual([]);
+      } else {
+        expect(await turnWheel(-1)).toMatchObject({ text: "4" });
+        expect(changes).toEqual([[4, "wheel"]]);
+        expect(commits).toEqual(changes);
+        expect(await turnWheel(1)).toMatchObject({ text: "5" });
+        expect(changes).toEqual([
+          [4, "wheel"],
+          [5, "wheel"],
+        ]);
+        expect(commits).toEqual(changes);
+        await packet("focus", { target: "outside" });
+        expect(commits).toEqual([
+          [4, "wheel"],
+          [5, "wheel"],
+        ]);
+      }
+      return;
+    }
 
     if (id === "352-composition") {
       await packet("composing", { text: "n" });

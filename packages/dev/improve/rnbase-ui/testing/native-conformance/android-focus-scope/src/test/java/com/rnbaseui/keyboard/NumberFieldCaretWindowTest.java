@@ -161,6 +161,7 @@ public class NumberFieldCaretWindowTest {
             dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
             pressed = null;
           }
+          case "wheel" -> handled = wheel(editor, request.getInt("verticalAxis"));
           case "select-all" -> handled = editor.onTextContextMenuItem(android.R.id.selectAll);
           case "select" -> {
             JSONArray selection = request.getJSONArray("selection");
@@ -209,6 +210,25 @@ public class NumberFieldCaretWindowTest {
             .put("events", PopupFinalFocusTest.collectEvents(true, true));
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
+    }
+  }
+
+  private static boolean wheel(ReactEditText editor, int verticalAxis) {
+    var pointer = new MotionEvent.PointerProperties();
+    pointer.id = 0;
+    pointer.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    var point = new MotionEvent.PointerCoords();
+    point.x = 12;
+    point.y = 12;
+    point.setAxisValue(MotionEvent.AXIS_VSCROLL, verticalAxis);
+    long now = SystemClock.uptimeMillis();
+    MotionEvent event = MotionEvent.obtain(now, now, MotionEvent.ACTION_SCROLL, 1,
+        new MotionEvent.PointerProperties[] {pointer}, new MotionEvent.PointerCoords[] {point},
+        0, 0, 1, 1, 0, 0, InputDevice.SOURCE_MOUSE, 0);
+    try {
+      return editor.dispatchGenericMotionEvent(event);
+    } finally {
+      event.recycle();
     }
   }
 

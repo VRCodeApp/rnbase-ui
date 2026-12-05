@@ -345,6 +345,7 @@ public class ToolbarFocusTest {
         case "RnbaseDisabledFocusRegistration" -> disabledFocus;
         case "RnbaseHardwareKeyScope" -> scopes;
         case "RnbaseRadioGroup" -> archiveManager("RnbaseRadioGroupManager");
+        case "RnbaseNumberFieldWheel" -> archiveManager("RnbaseNumberFieldWheelManager");
         case "RnbaseToolbarFocus" -> archiveManager("RnbaseToolbarFocusManager");
         default -> views;
       };

@@ -99,6 +99,14 @@ jest.mock("react-native", () => {
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
+  const wheel = "RnbaseNumberFieldWheel";
+  const Wheel = process.env.RNBASE_NUMBER_FIELD_PASTE_EXCHANGE
+    ? registry.get(wheel, () => ({
+        uiViewClassName: wheel,
+        validAttributes: { inputTag: true, onNumberFieldWheel: true },
+        directEventTypes: { topNumberFieldWheel: { registrationName: "onNumberFieldWheel" } },
+      }))
+    : undefined;
   const radioGroup = "RnbaseRadioGroup";
   const toolbar = "RnbaseToolbarFocus";
   const toolbarExchange = Boolean(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE);
@@ -132,6 +140,7 @@ jest.mock("react-native", () => {
           hasViewManagerConfig: (name: string) =>
             (hasScope && name === scope) ||
             (toolbarExchange && name === toolbar) ||
+            (Wheel !== undefined && name === wheel) ||
             (hasRadioGroup && name === radioGroup) ||
             native.UIManager.hasViewManagerConfig(name),
           getViewManagerConfig: (name: string) =>
@@ -143,13 +152,15 @@ jest.mock("react-native", () => {
         };
       if (key === "requireNativeComponent")
         return (name: string) =>
-          hasScope && name === scope
-            ? Scope
-            : name === toolbar && Toolbar
-              ? Toolbar
-              : name === radioGroup && Group
-                ? Group
-                : native.requireNativeComponent(name);
+          name === wheel && Wheel
+            ? Wheel
+            : hasScope && name === scope
+              ? Scope
+              : name === toolbar && Toolbar
+                ? Toolbar
+                : name === radioGroup && Group
+                  ? Group
+                  : native.requireNativeComponent(name);
       return Reflect.get(target, key, receiver);
     },
   });

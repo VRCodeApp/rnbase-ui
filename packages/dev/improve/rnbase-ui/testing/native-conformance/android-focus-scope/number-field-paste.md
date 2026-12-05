@@ -22,6 +22,18 @@ An IME commit and `SOURCE_APP` replacement with the same Persian glyphs both rep
 
 The previous iPhone result remains in [the UIKit paste-origin audit](../device/number-field-stepper-ios/paste-origin/scope/README.md). All four iPhone variants parsed to 123 with `input-change`. The stock iOS paste flag could also persist into a following typed edit after rejection by `maxLength`.
 
+## Wheel changes on the same editor
+
+Three additional NumberFieldRoot declarations ran on the package pair built from `44fbfa9d`. The API 35 Activity dispatched mouse scroll events directly to the focused stock editor. The packed wheel registration emitted the direction and input tag. The renderer applied the resulting text back to that editor. Both Android key profiles passed all 22 clipboard and wheel scenarios. The three wheel scenarios also passed with the clipboard capability withheld. [Event and text observations](number-field-paste.ndjson)
+
+| Upstream line | Observed result                                                                                                                   | Single-member control                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1558          | Starting at 5, two wheel events changed and committed 4 and 5 exactly once each. Moving focus outside produced no further commit. | Keeping the pending commit after a wheel commit produced a third callback on blur.                             |
+| 1590          | At the maximum of 5, the editor received an upward wheel event and kept its text. Both callback counts stayed at zero.            | Committing an unchanged wheel step emitted a commit of 5.                                                      |
+| 1612          | Clipboard paste replaced the selected 10 with 20. The next wheel notch changed both the callback value and the editor text to 21. | Omitting the wheel handler’s text synchronization left the display at 20 even though the callback reported 21. |
+
+Each control changed only `dist/native/number-field/root/NumberFieldRoot.native.js` in the React archive. Each failed its targeted row and passed the other two. The React archive SHA-256 was `1ca76384b3b12eaf2d5fc67911c2836632f97d5124432754dbba45fae1b51c4a`. Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Physical mouse delivery through an installed app and system clipboard-menu presentation remain unmeasured. The existing ScrollView tests cover ancestor routing independently.
+
 ## Reproduce
 
 [Stage the matching React and Utils archives](../composite-form-space.md#reproduce-with-isolated-package-archives) using the [API 35 dependency paths](README.md). Run the Fabric and Android commands in separate terminals with a fresh exchange directory.

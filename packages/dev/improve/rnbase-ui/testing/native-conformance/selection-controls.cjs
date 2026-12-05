@@ -47,6 +47,11 @@ const numberFieldWheelCases = [
   "<NumberField /> › prop: allowWheelScrub › scrubs on a vertical wheel event that carries horizontal noise",
   "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held and the browser swaps the wheel axis",
   "<NumberField /> › prop: allowWheelScrub › uses largeStep when shift is held during wheel",
+];
+
+// The mounted editor supplies the wheel, clipboard and blur events for these callback
+// and visible-value assertions. See android-focus-scope/number-field-paste.md.
+const numberFieldEditorWheelCases = [
   "<NumberField /> › prop: allowWheelScrub › calls onValueChange and onValueCommitted on wheel",
   "<NumberField /> › prop: allowWheelScrub › does not commit when a wheel step is a no-op at the boundary",
   "<NumberField /> › prop: allowWheelScrub › syncs the visible input value when using the mouse wheel after pasting",
@@ -1688,6 +1693,7 @@ const dedicatedCases = {
     "number-field-wheel.native.test.tsx": [
       ...numberFieldParentWheelCases,
       ...numberFieldWheelCases,
+      ...numberFieldEditorWheelCases,
       "<NumberField /> › prop: onValueChange › includes the reason for wheel scrubbing",
     ],
     "number-field-autofill.native.test.tsx": [
@@ -2088,9 +2094,8 @@ const behaviorResiduals = [
   ...numberFieldWheelCases.map((title) => ({
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
     title,
-    remaining: title.endsWith("after pasting")
-      ? "The selected native editor receives the replacement text and the next captured wheel notch updates its display and callback. A physical clipboard replacement followed by wheel input on the rebuilt Android app remains open."
-      : "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
+    remaining:
+      "The packed field consumes wheel payloads captured from a focused Android ReactEditText in the JVM. Delivery through a rebuilt Fabric app with a physical mouse or trackpad and browser wheel dispatch remain open.",
   })),
   {
     file: "src/number-field/root/NumberFieldRoot.test.tsx",
