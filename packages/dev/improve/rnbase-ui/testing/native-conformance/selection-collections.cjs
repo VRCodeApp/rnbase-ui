@@ -1305,6 +1305,22 @@ const selectLabelMatch =
   "<Select.Root /> › typeahead › matches an item by its label when the rendered text differs";
 const selectSearchSpace =
   "<Select.Root /> › typeahead › does not trigger selection when Space is pressed during text navigation";
+const selectMultipleFocus = {
+  "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list":
+    {
+      line: 6488,
+      scene: "root-6488",
+      remaining:
+        "A measured primary mouse click opens the packed Select with native focus on B among selected B and C. ArrowDown and ArrowUp move the attached focus and public highlight from B to C and back without changing selection. Literal HTML data-highlighted, installed Fabric transport, physical key delivery and iOS traversal remain open.",
+    },
+  "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard":
+    {
+      line: 6529,
+      scene: "root-6529",
+      remaining:
+        "A measured primary mouse click opens the packed Select with native focus on B. Enter release deselects B once, retains C and leaves B focused and highlighted on the same attached host. Literal HTML aria-selected and data-highlighted, installed Fabric transport, physical key delivery and iOS traversal remain open.",
+    },
+};
 const measuredSelectFocus = new Set([
   selectReopenSelectedItem,
   selectLabelMatch,
@@ -1326,8 +1342,7 @@ const selectKeyboardCases = {
     "<Select.Root /> › prop: multiple › re-elects the anchor when the anchor item value changes in place",
     "<Select.Root /> › prop: multiple › moves the anchor to the next selected item when the anchor item leaves the list",
     "<Select.Root /> › prop: multiple › re-anchors backwards when a new isItemEqualToValue identity re-runs every item",
-    "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list",
-    "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard",
+    ...Object.keys(selectMultipleFocus),
     "<Select.Root /> › prop: onItemHighlighted › reports a typeahead match as a keyboard highlight",
     "<Select.Root /> › prop: highlightItemOnHover › highlights an item on mouse move by default",
     "<Select.Root /> › groups › navigates across groups without stopping on labels or separators",
@@ -3728,6 +3743,23 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
     // Android window replays assert focus on the original option host.
     if (measuredSelectFocus.has(title)) continue;
     const file = `src/${path}`;
+    const multipleFocus = selectMultipleFocus[title];
+    if (multipleFocus) {
+      behaviorResiduals.push({
+        file,
+        title,
+        line: multipleFocus.line,
+        remaining: multipleFocus.remaining,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "select-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/select-multiple-focus-observations.json",
+          scene: multipleFocus.scene,
+        },
+      });
+      continue;
+    }
     if (
       file === selectTrailingSpace.upstream.file &&
       title === selectTrailingSpace.upstream.title

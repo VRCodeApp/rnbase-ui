@@ -1,0 +1,346 @@
+{
+  "testedCommit": "3f20d1accc6e5f9294206f56361464c0b6cf1a6b",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "packages/react/src/select/root/SelectRoot.test.tsx",
+  "upstreamBlob": "0f650c8a62c8bffc46c9dff288a28e0feec0c3a6",
+  "archives": {
+    "pristine": {
+      "react": "31af7e611b2b45ba86ff2e7d14c06c68ba47d9c568f9dbfad449c2c70c6c7a02",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "wrong-anchor": {
+      "react": "e0baf039cc5979873f722eb5d5d9ba50f4c59ef6a21c63a1a9be35edbc6e5f82",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "reanchor-deselection": {
+      "react": "e92469483dd8c37591491fc56119a36f8735dfe497c3c2ee849fa1f68405d8f1",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "modes": {
+    "stock": {
+      "positive": {
+        "root-6488": {
+          "status": "passed",
+          "title": "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 155],
+            ["ACTION_UP", 120, 24, 0, 155]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["ArrowDown", "b", ["c"], ["b", "c"]],
+            ["ArrowDown", "c", ["c"], ["b", "c"]],
+            ["ArrowUp", "c", ["b"], ["b", "c"]],
+            ["ArrowUp", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [276, 903542689],
+            "a": [294, 720369566],
+            "b": [300, 1619596859],
+            "c": [306, 773007877],
+            "d": [312, 1327571573],
+            "popup": [316, 531656307]
+          }
+        },
+        "root-6529": {
+          "status": "passed",
+          "title": "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [[["c"], "item-press"]],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 165],
+            ["ACTION_UP", 120, 24, 0, 165]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["Enter", "b", ["b"], ["b", "c"]],
+            ["Enter", "b", ["b"], ["c"]],
+            ["idle", "b", ["b"], ["c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [344, 947502408],
+            "a": [362, 1545509886],
+            "b": [368, 711899040],
+            "c": [374, 1075753104],
+            "popup": [378, 416831299]
+          }
+        },
+        "control-multiple-keyboard": {
+          "status": "passed",
+          "title": "uses the first selected option when opening with ArrowDown",
+          "opens": [[true, "list-navigation"]],
+          "valueChanges": [],
+          "mouse": [],
+          "packets": [
+            ["Tab", "trigger", [], ["b", "c"]],
+            ["Tab", "trigger", [], ["b", "c"]],
+            ["ArrowDown", "trigger", ["b"], ["b", "c"]],
+            ["ArrowDown", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [408, 232358967],
+            "a": [424, 621623113],
+            "b": [430, 250539757],
+            "c": [436, 1088258104],
+            "popup": [440, 112929887]
+          }
+        },
+        "control-multiple-mouse-order": {
+          "status": "passed",
+          "title": "opens at the first rendered selection when value order is reversed",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 183],
+            ["ACTION_UP", 120, 24, 0, 183]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [470, 1150024098],
+            "a": [488, 594521950],
+            "b": [494, 1619341169],
+            "c": [500, 323788993],
+            "popup": [504, 467841001]
+          }
+        },
+        "control-multiple-mouse-empty": {
+          "status": "passed",
+          "title": "opens an unselected multiple Select on its first option",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 191],
+            ["ACTION_UP", 120, 24, 0, 191]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["a"], []],
+            ["mouse-up", "a", ["a"], []],
+            ["ArrowDown", "a", ["b"], []],
+            ["ArrowDown", "b", ["b"], []],
+            ["idle", "b", ["b"], []]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [526, 259769137],
+            "a": [544, 1910451640],
+            "b": [550, 543951609],
+            "c": [556, 494797790],
+            "popup": [560, 1719899106]
+          }
+        }
+      },
+      "neighborCounts": {
+        "passed": 9,
+        "failed": 0
+      },
+      "typeaheadCounts": {
+        "passed": 4,
+        "failed": 0
+      },
+      "discriminators": {
+        "wrong-anchor": {
+          "statuses": {
+            "root-6488": "failed",
+            "root-6529": "failed",
+            "control-multiple-keyboard": "failed",
+            "control-multiple-mouse-order": "failed",
+            "control-multiple-mouse-empty": "passed"
+          },
+          "firstFocus": "a",
+          "finalFocus": "a",
+          "finalHighlight": ["a"],
+          "finalSelection": ["a", "b", "c"],
+          "valueChanges": [[["b", "c", "a"], "item-press"]]
+        },
+        "reanchor-deselection": {
+          "statuses": {
+            "root-6488": "passed",
+            "root-6529": "failed",
+            "control-multiple-keyboard": "passed",
+            "control-multiple-mouse-order": "passed",
+            "control-multiple-mouse-empty": "passed"
+          },
+          "firstFocus": "b",
+          "finalFocus": "c",
+          "finalHighlight": ["c"],
+          "finalSelection": ["c"],
+          "valueChanges": [[["c"], "item-press"]]
+        }
+      }
+    },
+    "generic": {
+      "positive": {
+        "root-6488": {
+          "status": "passed",
+          "title": "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 155],
+            ["ACTION_UP", 120, 24, 0, 155]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["ArrowDown", "b", ["c"], ["b", "c"]],
+            ["ArrowDown", "c", ["c"], ["b", "c"]],
+            ["ArrowUp", "c", ["b"], ["b", "c"]],
+            ["ArrowUp", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [276, 1149030355],
+            "a": [294, 601647774],
+            "b": [300, 1629033106],
+            "c": [306, 58336596],
+            "d": [312, 2125073784],
+            "popup": [316, 177241713]
+          }
+        },
+        "root-6529": {
+          "status": "passed",
+          "title": "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [[["c"], "item-press"]],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 165],
+            ["ACTION_UP", 120, 24, 0, 165]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["Enter", "b", ["b"], ["b", "c"]],
+            ["Enter", "b", ["b"], ["c"]],
+            ["idle", "b", ["b"], ["c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [344, 2142282551],
+            "a": [362, 772349854],
+            "b": [368, 448121959],
+            "c": [374, 39697821],
+            "popup": [378, 1469284489]
+          }
+        },
+        "control-multiple-keyboard": {
+          "status": "passed",
+          "title": "uses the first selected option when opening with ArrowDown",
+          "opens": [[true, "list-navigation"]],
+          "valueChanges": [],
+          "mouse": [],
+          "packets": [
+            ["Tab", "trigger", [], ["b", "c"]],
+            ["Tab", "trigger", [], ["b", "c"]],
+            ["ArrowDown", "trigger", ["b"], ["b", "c"]],
+            ["ArrowDown", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [408, 904320829],
+            "a": [424, 1627758979],
+            "b": [430, 1445938914],
+            "c": [436, 1993669033],
+            "popup": [440, 316726381]
+          }
+        },
+        "control-multiple-mouse-order": {
+          "status": "passed",
+          "title": "opens at the first rendered selection when value order is reversed",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 183],
+            ["ACTION_UP", 120, 24, 0, 183]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["b"], ["b", "c"]],
+            ["mouse-up", "b", ["b"], ["b", "c"]],
+            ["idle", "b", ["b"], ["b", "c"]]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [470, 1834973961],
+            "a": [488, 1089544949],
+            "b": [494, 1093576861],
+            "c": [500, 993218711],
+            "popup": [504, 2008543931]
+          }
+        },
+        "control-multiple-mouse-empty": {
+          "status": "passed",
+          "title": "opens an unselected multiple Select on its first option",
+          "opens": [[true, "trigger-press"]],
+          "valueChanges": [],
+          "mouse": [
+            ["ACTION_DOWN", 120, 24, 1, 191],
+            ["ACTION_UP", 120, 24, 0, 191]
+          ],
+          "packets": [
+            ["mouse-down", -1, ["a"], []],
+            ["mouse-up", "a", ["a"], []],
+            ["ArrowDown", "a", ["b"], []],
+            ["ArrowDown", "b", ["b"], []],
+            ["idle", "b", ["b"], []]
+          ],
+          "hostIdentityAtEnd": {
+            "trigger": [526, 199256845],
+            "a": [544, 985356489],
+            "b": [550, 848028816],
+            "c": [556, 872957167],
+            "popup": [560, 110559841]
+          }
+        }
+      },
+      "neighborCounts": {
+        "passed": 9,
+        "failed": 0
+      },
+      "typeaheadCounts": {
+        "passed": 4,
+        "failed": 0
+      },
+      "discriminators": {
+        "wrong-anchor": {
+          "statuses": {
+            "root-6488": "failed",
+            "root-6529": "failed",
+            "control-multiple-keyboard": "failed",
+            "control-multiple-mouse-order": "failed",
+            "control-multiple-mouse-empty": "passed"
+          },
+          "firstFocus": "a",
+          "finalFocus": "a",
+          "finalHighlight": ["a"],
+          "finalSelection": ["a", "b", "c"],
+          "valueChanges": [[["b", "c", "a"], "item-press"]]
+        },
+        "reanchor-deselection": {
+          "statuses": {
+            "root-6488": "passed",
+            "root-6529": "failed",
+            "control-multiple-keyboard": "passed",
+            "control-multiple-mouse-order": "passed",
+            "control-multiple-mouse-empty": "passed"
+          },
+          "firstFocus": "b",
+          "finalFocus": "c",
+          "finalHighlight": ["c"],
+          "finalSelection": ["c"],
+          "valueChanges": [[["c"], "item-press"]]
+        }
+      }
+    }
+  },
+  "ordinaryPacked": {
+    "passed": 198,
+    "failed": 0
+  }
+}

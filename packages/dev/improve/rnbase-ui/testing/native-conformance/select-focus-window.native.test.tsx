@@ -204,6 +204,20 @@ const cases = [
     "<Select.Root /> › prop: multiple › keeps the active index on a deselected item in multiple mode",
   ],
   [
+    "root-6488",
+    "<Select.Root /> › prop: multiple › continues arrow navigation from the anchor rather than the top of the list",
+  ],
+  [
+    "root-6529",
+    "<Select.Root /> › prop: multiple › keeps the highlight on an item deselected with the keyboard",
+  ],
+  ["control-multiple-keyboard", "uses the first selected option when opening with ArrowDown"],
+  [
+    "control-multiple-mouse-order",
+    "opens at the first rendered selection when value order is reversed",
+  ],
+  ["control-multiple-mouse-empty", "opens an unselected multiple Select on its first option"],
+  [
     "root-7019",
     "<Select.Root /> › prop: onItemHighlighted › reports the highlighted value and index with the reason for each change",
   ],
@@ -238,6 +252,10 @@ const callbacks = () => ({
   finalFocus: jest.fn(() => true as const),
 });
 
+function multipleAnchorCase(id: string) {
+  return id === "root-6488" || id === "root-6529" || id.startsWith("control-multiple-");
+}
+
 function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks> }) {
   const inToolbar = id === "popup-49";
   const boundary = id === "popup-96";
@@ -253,25 +271,28 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
   const validation = id === "root-4399" || id === "root-4447" || id === "root-4533";
   const nested = id === "root-2906";
-  const multiple = id === "root-6198" || id === "control-refresh-hover";
+  const multipleAnchor = multipleAnchorCase(id);
+  const multiple = id === "root-6198" || id === "control-refresh-hover" || multipleAnchor;
   const [disabled, setDisabled] = React.useState(id === "root-3120" || id === "root-3150");
   const [controlled, setControlled] = React.useState<string | null>("b");
   const values =
-    itemCase || nested
-      ? id === "item-152" || selectedOnReopen || dragSelection
-        ? ["one", "two", "three"]
-        : ["one", "two"]
-      : fieldCase === "control-field-keyboard"
-        ? ["1", "2"]
-        : fieldFocus || id === "root-4447" || id === "root-4533"
-          ? ["1"]
-          : validation
-            ? ["1", "2"]
-            : id === "trigger-72"
-              ? ["a"]
-              : boundary || multiple || hoverExit || hoverDisabled || id === "root-7419"
-                ? ["a", "b", "c"]
-                : ["a", "b"];
+    id === "root-6488"
+      ? ["a", "b", "c", "d"]
+      : itemCase || nested
+        ? id === "item-152" || selectedOnReopen || dragSelection
+          ? ["one", "two", "three"]
+          : ["one", "two"]
+        : fieldCase === "control-field-keyboard"
+          ? ["1", "2"]
+          : fieldFocus || id === "root-4447" || id === "root-4533"
+            ? ["1"]
+            : validation
+              ? ["1", "2"]
+              : id === "trigger-72"
+                ? ["a"]
+                : boundary || multiple || hoverExit || hoverDisabled || id === "root-7419"
+                  ? ["a", "b", "c"]
+                  : ["a", "b"];
   const rows = values.map((value) => (
     <Select.Item
       testID={value}
@@ -334,11 +355,21 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       highlightItemOnHover={hoverDisabled || dragSelection ? false : undefined}
       {...(dragSelection
         ? { multiple: true }
-        : multiple
-          ? { multiple: true, value: ["a"] }
-          : id === "root-7419"
-            ? { value: controlled }
-            : {})}
+        : multipleAnchor
+          ? {
+              multiple: true,
+              defaultValue:
+                id === "control-multiple-mouse-empty"
+                  ? []
+                  : id === "control-multiple-mouse-order"
+                    ? ["c", "b"]
+                    : ["b", "c"],
+            }
+          : multiple
+            ? { multiple: true, value: ["a"] }
+            : id === "root-7419"
+              ? { value: controlled }
+              : {})}
       onValueChange={(value, details) => {
         calls.value(value, details);
         if (id === "root-7419" && (value == null || typeof value === "string"))
@@ -506,7 +537,14 @@ type NativeEvent = {
 type Frame = {
   focus: number;
   hit: number;
-  mouseInput?: { action: string; buttons: number; downTime: number; y: number }[];
+  mouseInput?: {
+    action: string;
+    source: number;
+    buttons: number;
+    downTime: number;
+    x: number;
+    y: number;
+  }[];
   before: number;
   beforeCommands: number;
   targetEnabled?: boolean;
@@ -518,6 +556,21 @@ type Frame = {
   rejectedCommands: { tag: number; name: string; error: string }[];
   focusClickable?: boolean;
   focusRole?: string;
+  focusIdentity?: number;
+  genericKeys?: boolean;
+  imperativeFocus?: boolean;
+  imperativeEvents?: boolean;
+  keyInput?: {
+    action: number;
+    source: number;
+    keyCode: number;
+    downTime: number;
+    canceled: boolean;
+  };
+  observedHosts?: Record<
+    number,
+    { identity: number; nativeClass: string; attached: boolean; shown: boolean; selected?: boolean }
+  >;
   triggerBounds?: [number, number, number, number];
   events: NativeEvent[];
 };
@@ -603,6 +656,8 @@ afterEach(async () => {
 
 (exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
   const calls = callbacks();
+  const multipleAnchor = multipleAnchorCase(id);
+  const traceMouse = multipleAnchor || id.includes("item-956");
   const fieldCase = id.replace(/-form$/, "");
   const tracedField =
     defaultFlags &&
@@ -652,6 +707,12 @@ afterEach(async () => {
       key,
       mouseOffsetY,
       trigger: find("trigger")?.tag,
+      ...(multipleAnchor && {
+        observeHosts: ["trigger", "popup", "a", "b", "c", "d"].flatMap((name) => {
+          const node = find(name);
+          return node ? [node.tag] : [];
+        }),
+      }),
     });
     const frame = await read(prefix + "-receive", timeout);
     if (!id.startsWith("trigger-")) triggerBounds = frame.triggerBounds ?? triggerBounds;
@@ -671,7 +732,25 @@ afterEach(async () => {
       beforeCommands: name(frame.beforeCommands),
       before: name(frame.before),
       focus: name(frame.focus),
-      ...(id.includes("item-956") && { hit: name(frame.hit), mouseInput: frame.mouseInput }),
+      ...(traceMouse && { hit: name(frame.hit), mouseInput: frame.mouseInput }),
+      ...(multipleAnchor && {
+        focusTag: frame.focus,
+        focusIdentity: frame.focusIdentity,
+        genericKeys: frame.genericKeys,
+        imperativeFocus: frame.imperativeFocus,
+        imperativeEvents: frame.imperativeEvents,
+        triggerBounds: frame.triggerBounds,
+        keyInput: frame.keyInput,
+        observedHosts: Object.fromEntries(
+          Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [
+            name(Number(tag)),
+            { tag: Number(tag), ...host },
+          ]),
+        ),
+        selected: [...calls.itemState].flatMap(([value, state]) =>
+          find(value) && state.selected ? [value] : [],
+        ),
+      }),
       targetEnabled: frame.targetEnabled,
       targetFocusable: frame.targetFocusable,
       targetClass: frame.targetClass,
@@ -690,7 +769,7 @@ afterEach(async () => {
         key: payload.key,
         focusedTarget: payload.focusedTag == null ? undefined : name(payload.focusedTag),
         pointerType: payload.pointerType,
-        ...(id.includes("item-956") && { buttons: payload.buttons }),
+        ...(traceMouse && { buttons: payload.buttons }),
         button: payload.button,
         pointerId: payload.pointerId,
         timestamp: payload.timestamp,
@@ -749,7 +828,8 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: id === "popup-49",
     selectReplay: true,
-    tracePopupFocus: id.includes("item-956"),
+    tracePopupFocus: traceMouse,
+    traceSelectSelection: multipleAnchor,
     traceSelectFieldFocus: tracedField,
   });
   try {
@@ -1136,6 +1216,124 @@ afterEach(async () => {
         expectFocus((await key("Tab")).after, "outside");
       }
       check(() => expect(invalid()).toBe(true));
+    } else if (multipleAnchor) {
+      const keyboard = id === "control-multiple-keyboard";
+      const empty = id === "control-multiple-mouse-empty";
+      let opening;
+      if (keyboard) {
+        expectFocus((await key("Tab")).after, "trigger");
+        opening = (await key("ArrowDown")).after;
+      } else {
+        const down = await packet("mouse-down", "trigger");
+        const up = await packet("mouse-up", "trigger");
+        check(() => {
+          expect(down.hit).toBe("trigger");
+          expect(up.hit).toBe("trigger");
+          expect(down.mouseInput).toEqual([
+            expect.objectContaining({ action: "ACTION_DOWN", source: 8194, buttons: 1 }),
+          ]);
+          expect(up.mouseInput).toEqual([
+            expect.objectContaining({ action: "ACTION_UP", source: 8194, buttons: 0 }),
+          ]);
+          expect(up.mouseInput?.[0]).toMatchObject({
+            x: down.mouseInput?.[0].x,
+            y: down.mouseInput?.[0].y,
+            downTime: down.mouseInput?.[0].downTime,
+          });
+          const [left, top, width, height] = down.triggerBounds!;
+          expect(down.mouseInput?.[0]).toMatchObject({ x: left + width / 2, y: top + height / 2 });
+          expect(up.events.filter(({ type }) => type === "topClick")).toEqual([
+            expect.objectContaining({ target: "trigger", pointerType: "mouse", button: 0 }),
+          ]);
+        });
+        opening = await packet();
+      }
+
+      const checkKey = (entry: Awaited<ReturnType<typeof key>>, source: string, keyCode: number) =>
+        check(() => {
+          expect(entry.down.before).toBe(source);
+          expect(entry.down.keyInput).toMatchObject({
+            action: 0,
+            source: 257,
+            keyCode,
+            canceled: false,
+          });
+          expect(entry.up.keyInput).toMatchObject({
+            action: 1,
+            source: 257,
+            keyCode,
+            downTime: entry.down.keyInput?.downTime,
+            canceled: false,
+          });
+        });
+      const checkOption = (frame: typeof opening, option: string, selected: string[]) => {
+        expectFocus(frame, option);
+        check(() => {
+          expect(frame.highlighted).toEqual([option]);
+          expect(frame.selected).toEqual(selected);
+          const focus = frame.observedHosts?.[option];
+          expect(focus).toEqual(
+            expect.objectContaining({
+              tag: frame.focusTag,
+              identity: frame.focusIdentity,
+              attached: true,
+              shown: true,
+              nativeClass: "ReactViewGroup",
+            }),
+          );
+          for (const [value, initial] of Object.entries(opening.observedHosts ?? {})) {
+            expect(frame.observedHosts?.[value]).toEqual(
+              expect.objectContaining({
+                tag: initial.tag,
+                identity: initial.identity,
+                attached: true,
+                ...(["a", "b", "c", "d"].includes(value) && { selected: selected.includes(value) }),
+              }),
+            );
+          }
+        });
+      };
+      check(() => {
+        expect(isOpen()).toBe(true);
+        expect(opened()).toEqual([[true, keyboard ? "list-navigation" : "trigger-press"]]);
+        expect(opening).toMatchObject({
+          genericKeys: !defaultFlags,
+          imperativeFocus: !defaultFlags,
+          imperativeEvents: !defaultFlags,
+        });
+      });
+      if (empty) {
+        checkOption(opening, "a", []);
+        const down = await key("ArrowDown");
+        checkKey(down, "a", 20);
+        checkOption(down.after, "b", []);
+      } else {
+        checkOption(opening, "b", ["b", "c"]);
+        if (id === "root-6488") {
+          const down = await key("ArrowDown");
+          checkKey(down, "b", 20);
+          checkOption(down.after, "c", ["b", "c"]);
+          const up = await key("ArrowUp");
+          checkKey(up, "c", 19);
+          checkOption(up.after, "b", ["b", "c"]);
+        } else if (id === "root-6529") {
+          const enter = await key("Enter");
+          checkKey(enter, "b", 66);
+          check(() => {
+            expect(enter.down.selected).toEqual(["b", "c"]);
+            expect(enter.down.events.filter(({ type }) => type === "topClick")).toEqual([]);
+            expect(enter.up.events.filter(({ type }) => type === "topClick")).toEqual([
+              expect.objectContaining({ target: "b" }),
+            ]);
+          });
+          checkOption(enter.after, "b", ["c"]);
+          check(() => expect(values()).toEqual([["c"]]));
+          check(() => expect(calls.value.mock.calls[0]?.[1].reason).toBe("item-press"));
+          check(() => expect(isOpen()).toBe(true));
+          check(() => expect(opened()).toHaveLength(1));
+        }
+      }
+      if (id !== "root-6529") check(() => expect(values()).toEqual([]));
     } else if (id === "root-6198" || id === "control-refresh-hover") {
       await click("trigger");
       await packet("hover", "b");

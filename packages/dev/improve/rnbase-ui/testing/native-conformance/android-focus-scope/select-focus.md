@@ -70,6 +70,14 @@ On the `d8594fda` archive, release selects `two` once but focus stays on the pop
 
 Use `RNBASE_SELECT_FOCUS_FILTER='item-956|^item-152$'` with the exchange below and repeat with both flag profiles. The exchange supplies layout and substitutes for Fabric JNI delivery. Installed Fabric delivery, hardware on a physical device, iOS, and browser DOM behavior remain outside the replay.
 
+## Multiple selection anchor and keyboard deselection
+
+On `3f20d1ac`, a primary Android mouse down and up at the measured Select.Trigger center hit the trigger at the same point and produced one mouse click. The original multiple Select opened on the same attached B option that reported selected alongside C. Line 6488 sent Down from B and Up from C. The window and the public highlight both moved B → C → B, and the selection stayed B and C. Line 6529 sent Enter from B. Android emitted one click on release, the packed Select emitted one `item-press` callback with C, and the original B View stayed attached, focused and highlighted with its selected state cleared. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/root/SelectRoot.test.tsx#L6488) · [Measured receipts](select-multiple-focus-observations.json)
+
+The ArrowDown keyboard open also focused B. Reversing the selected value order to C, B kept the mouse anchor on B in rendered order. With no selected options the mouse open focused A and the next Down moved to B. Forcing the initial navigation index to zero rejects both originals and the two B-anchor controls. A separate item repack that advances the active index after deselection retains C as the only selected option and rejects the retained B highlight and focus. Both discriminators preserve the corresponding neighboring behavior. The fixtures verify Android window focus and public native state. Literal HTML `data-highlighted` and `aria-selected`, installed Fabric transport, physical key delivery and iOS traversal remain open.
+
+Use the exchange below with `RNBASE_SELECT_FOCUS_FILTER='^(root-6488|root-6529|control-multiple-)'` in both key modes. The repair was unnecessary on the pinned package. The two repacks each differ by one JavaScript archive member.
+
 ## Reproduce
 
 Build and pack the pristine and candidate React and Utils in separate staging directories as in the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `app` to the extracted consumer and `react_archive` to the same React archive. Use a fresh `exchange` directory for each run. Set the API 35 SDK and dependency paths described in the [Gradle setup](README.md).

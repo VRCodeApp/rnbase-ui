@@ -237,6 +237,7 @@ public class PopupFinalFocusTest {
     boolean selectReplay = scenario.optBoolean("selectReplay");
     boolean traceSelectFieldFocus = scenario.optBoolean("traceSelectFieldFocus");
     boolean tracePopupFocus = scenario.optBoolean("tracePopupFocus");
+    boolean traceSelectSelection = scenario.optBoolean("traceSelectSelection");
     boolean reportFeatureFlags = scenario.optBoolean("reportFeatureFlags");
     boolean navigationReplay = scenario.optBoolean("navigationReplay");
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
@@ -515,12 +516,14 @@ public class PopupFinalFocusTest {
             int tag = observed.getInt(index);
             View host = projection.mounted.get(tag);
             if (host != null) {
-              hosts.put(String.valueOf(tag), new JSONObject()
+              var observedHost = new JSONObject()
                   .put("identity", System.identityHashCode(host))
                   .put("nativeClass", host.getClass().getSimpleName())
                   .put("attached", host.isAttachedToWindow())
                   .put("shown", host.isShown())
-                  .put("visibility", host.getVisibility()));
+                  .put("visibility", host.getVisibility());
+              if (traceSelectSelection) observedHost.put("selected", host.isSelected());
+              hosts.put(String.valueOf(tag), observedHost);
             }
           }
           result.put("observedHosts", hosts).put("uptimeMs", SystemClock.uptimeMillis());
