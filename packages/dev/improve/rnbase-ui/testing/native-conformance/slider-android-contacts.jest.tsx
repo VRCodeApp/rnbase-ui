@@ -61,6 +61,7 @@ type AndroidEvent = {
     target: number;
     pointerId?: number;
     pointerType?: "touch" | "mouse" | "pen";
+    button?: number;
     buttons?: number;
     pageX?: number;
     changedTouches?: Touch[];
@@ -150,7 +151,7 @@ async function motion(
   if (phase === "cancel" || phase === "up") active = undefined;
   else if (phase === "down" || active) active = { contacts: stillDown, device };
   await fabric.dispatchBatch(frames);
-  return { hit: nodes.get(hit)?.props?.testID, events };
+  return { request: step, hit: nodes.get(hit)?.props?.testID, hitTag: hit, events };
 }
 
 async function layout(id: string) {
@@ -166,7 +167,20 @@ async function mount(
     child,
     noThumb = false,
     outOfRange = false,
-  }: { resize?: "shrink" | "grow"; child?: boolean; noThumb?: boolean; outOfRange?: boolean } = {},
+    initialValue = 20,
+    controlled = false,
+    step,
+    onPointerDown,
+  }: {
+    resize?: "shrink" | "grow";
+    child?: boolean;
+    noThumb?: boolean;
+    outOfRange?: boolean;
+    initialValue?: number;
+    controlled?: boolean;
+    step?: number;
+    onPointerDown?: React.ComponentProps<typeof Slider.Control>["onPointerDown"];
+  } = {},
 ) {
   const change = jest.fn();
   const commit = jest.fn();
@@ -174,23 +188,27 @@ async function mount(
   const end = resize === "shrink" ? [10, 20] : [10, 20, 30];
   function Fixture({ disabled }: { disabled: boolean }) {
     const [range, setRange] = React.useState(start);
+    const [single, setSingle] = React.useState(initialValue);
     return (
       <View testID="scene">
         <Slider.Root<number | number[]>
           testID="slider"
           disabled={disabled}
-          defaultValue={resize || outOfRange ? undefined : 20}
-          value={resize || outOfRange ? range : undefined}
+          defaultValue={resize || outOfRange || controlled ? undefined : initialValue}
+          value={resize || outOfRange ? range : controlled ? single : undefined}
+          step={step}
           min={rangeBounds?.min}
           max={rangeBounds?.max}
           onValueChange={(value, details) => {
             change(value, details);
             if (resize === "grow") setRange(value as number[]);
+            if (controlled) setSingle(value as number);
           }}
           onValueCommitted={commit}
         >
           <Slider.Control
             testID="control"
+            onPointerDown={onPointerDown}
             style={({ dragging }) => ({ opacity: dragging ? 0.5 : 1 })}
           >
             {child && <Text testID="track-text">Track</Text>}
@@ -264,6 +282,50 @@ function pointer(events: AndroidEvent[], phase: string, device: Device, id: numb
   return matches[0].payload;
 }
 
+type SliderFixture = Awaited<ReturnType<typeof mount>>;
+type ContactPhase = "down" | "up" | "cancel";
+
+function contactTrace(enabled: boolean, slider: SliderFixture, trace: object[]) {
+  return async (label: string, phase: ContactPhase, sample: Contact, device: Device) => {
+    const valuesBefore = slider.values();
+    const frame = await motion(phase, [sample], { device });
+    trace.push({
+      label,
+      phase,
+      device,
+      contact: sample,
+      ...frame,
+      valuesBefore,
+      valuesAfter: slider.values(),
+      dragging: slider.dragging(),
+      changes: slider.change.mock.calls.map(([value, { reason }]) => ({ value, reason })),
+      commits: slider.commit.mock.calls.map(([value, { reason, event }]) => ({
+        value,
+        reason,
+        source: "pointerId" in event ? event.pointerType : "responder",
+        contact: "pointerId" in event ? event.pointerId : event.identifier,
+      })),
+    });
+    const touchPhase = { down: "Start", up: "End", cancel: "Cancel" }[phase];
+    const pointerPhase = { down: "Down", up: "Up", cancel: "Cancel" }[phase];
+    const id = sample[0];
+    const [touch] = touches(frame.events, touchPhase, [id], phase === "down" ? [id] : []);
+    if (enabled) {
+      const event = pointer(frame.events, pointerPhase, device, id);
+      expect(frame.events.indexOf(touch)).toBeLessThan(
+        frame.events.findIndex(({ type }) => type === `topPointer${pointerPhase}`),
+      );
+      if (phase === "down" && device === "pen") {
+        expect(event).toMatchObject({ button: -1, buttons: 0 });
+      }
+    } else {
+      expect(frame.events.some(({ type }) => type.startsWith("topPointer"))).toBe(false);
+    }
+    if (phase === "down") expect(touch.payload.target).toBe(frame.hitTag);
+    return frame;
+  };
+}
+
 async function clearSurface() {
   if (active) await motion("cancel", active.contacts, { device: active.device });
   await React.act(async () => fabric.renderer.stopSurface(surface));
@@ -305,6 +367,113 @@ describe("<Slider.Root />", () => {
       observed.push({ x, index, hit: start.hit, value: slider.change.mock.lastCall?.[0] });
     }
     write("out-of-range", { tags, measuredTrack: controlRect, initial: slider.values(), observed });
+  });
+
+  describe("prop: onValueCommitted", () => {
+    it.each(["touch", "pen"] as const)("commits a %s track tap", async (device) => {
+      for (const enabled of [false, true]) {
+        const slider = await mount(enabled, { initialValue: 0, controlled: true });
+        const trace: object[] = [];
+        const send = contactTrace(enabled, slider, trace);
+        try {
+          const press = await send("track press", "down", contact(50), device);
+          expect(press.hit).toBe("control");
+          expect(slider.change.mock.calls.map(([value]) => value)).toEqual([50]);
+          expect(slider.values()).toEqual([50]);
+          expect(slider.commit).not.toHaveBeenCalled();
+          await send("track release", "up", contact(50), device);
+          expect(slider.change.mock.calls.map(([value]) => value)).toEqual([50]);
+          expect(slider.commit.mock.calls).toEqual([
+            [50, expect.objectContaining({ reason: "track-press" })],
+          ]);
+          expect(slider.dragging()).toBe(false);
+        } finally {
+          write(`866-${device}-${enabled}`, { enabled, trace });
+          await clearSurface();
+        }
+      }
+    });
+
+    it.each(["mouse", "pen", "touch"] as const)(
+      "handles a touch press normally after a cancelled %s gesture",
+      async (device) => {
+        for (const enabled of [false, true]) {
+          const prevented: number[] = [];
+          let prevent = false;
+          const slider = await mount(enabled, {
+            initialValue: 0,
+            onPointerDown(event) {
+              if (!prevent) return;
+              event.preventDefault();
+              if (event.defaultPrevented) prevented.push(event.nativeEvent.pointerId);
+            },
+          });
+          const trace: object[] = [];
+          const send = contactTrace(enabled, slider, trace);
+          try {
+            const press = await send("first press", "down", contact(50, 1), device);
+            expect(press.hit).toBe("control");
+            expect(slider.change.mock.calls.map(([value]) => value)).toEqual([50]);
+            expect(slider.commit).not.toHaveBeenCalled();
+            await send("first cancel", "cancel", contact(50, 1), device);
+            expect(slider.dragging()).toBe(false);
+            expect(slider.values()).toEqual([50]);
+            expect(slider.commit.mock.calls.map(([value]) => value)).toEqual([50]);
+            slider.commit.mockClear();
+
+            prevent = true;
+            const fresh = await send("fresh finger down", "down", contact(30, 2), "touch");
+            expect(fresh.hit).toBe("control");
+            expect(prevented).toEqual(enabled ? [2] : []);
+            expect(slider.change.mock.calls.map(([value]) => value)).toEqual([50, 30]);
+            expect(slider.commit).not.toHaveBeenCalled();
+            await send("fresh finger up", "up", contact(30, 2), "touch");
+            expect(slider.change.mock.calls.map(([value]) => value)).toEqual([50, 30]);
+            expect(slider.commit.mock.calls).toEqual([
+              [30, expect.objectContaining({ reason: "track-press" })],
+            ]);
+            expect(slider.values()).toEqual([30]);
+            expect(slider.dragging()).toBe(false);
+          } finally {
+            write(`990-${device}-${enabled}`, { enabled, prevented, trace });
+            await clearSurface();
+          }
+        }
+      },
+    );
+
+    it.each(["touch", "pen"] as const)(
+      "does not change the value on a %s tap on the thumb",
+      async (device) => {
+        for (const enabled of [false, true]) {
+          const slider = await mount(enabled, { initialValue: 100, step: 3 });
+          const trace: object[] = [];
+          const send = contactTrace(enabled, slider, trace);
+          try {
+            const tag = slider.tags()[0];
+            // Android's hit bounds exclude x=100. The adjacent pixel still hits the thumb at 100.
+            const insideEndpoint = contact(controlRect[2] - 1);
+            const press = await send("thumb press", "down", insideEndpoint, device);
+            expect(press.hitTag).toBe(tag);
+            expect(slider.change).not.toHaveBeenCalled();
+            await send("thumb release", "up", insideEndpoint, device);
+            expect(slider.change).not.toHaveBeenCalled();
+            expect(slider.commit).not.toHaveBeenCalled();
+            expect(slider.values()).toEqual([100]);
+
+            const track = await send("next track press", "down", contact(30, 2), "touch");
+            expect(track.hit).toBe("control");
+            await send("next track release", "up", contact(30, 2), "touch");
+            expect(slider.change.mock.calls.map(([value]) => value)).toEqual([30]);
+            expect(slider.commit.mock.calls.map(([value]) => value)).toEqual([30]);
+            expect(slider.values()).toEqual([30]);
+          } finally {
+            write(`1061-${device}-${enabled}`, { enabled, trace });
+            await clearSurface();
+          }
+        }
+      },
+    );
   });
 });
 

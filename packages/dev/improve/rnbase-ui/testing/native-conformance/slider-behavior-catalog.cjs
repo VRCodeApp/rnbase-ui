@@ -139,12 +139,24 @@ const thumbVisibility = [
   "recomputes range inset positions when the slider becomes visible (strict: $strict)",
 ];
 const pointerCases = {
-  "commits a %s track tap":
-    "The packed Fabric renderer delivers both phases to the controlled slider in pointer-before-touch order. On iPhone a finger tap committed 50 exactly once on each of three mounts. Physical pen delivery and browser compatibility-event synthesis remain open.",
-  "handles a touch press normally after a cancelled %s gesture":
-    "The packed Fabric renderer handles pointer-only mouse and pen cancellation, and both touch cancellation phases. Each fresh touch receives a prevented pointer-down, acquires the responder and commits 30 once. OS cancellation delivery and document-level routing remain open.",
-  "does not change the value on a %s tap on the thumb":
-    "Both native pointer types reach the measured thumb through Fabric. On iPhone a finger tap on the thumb at 100 produced no change with step 3, and a subsequent track tap committed 30. Physical pen delivery and browser document routing remain open.",
+  "commits a %s track tap": {
+    line: 866,
+    scene: "866-touch and 866-pen with both pointer configurations",
+    remaining:
+      "Stock API 35 finger and stylus phases on the controlled slider each change to 50 and commit 50 once on release. The archived iPhone receipt confirms the finger result in three trials. Android delivers touch first, and the packed renderer separately exercises the original browser order. Browser compatibility-event synthesis and installed stylus delivery remain separate.",
+  },
+  "handles a touch press normally after a cancelled %s gesture": {
+    line: 990,
+    scene: "990-mouse, 990-pen and 990-touch with fresh finger contact",
+    remaining:
+      "After stock API 35 cancellation of mouse, stylus or finger input, a fresh finger changes from 50 to 30 and commits 30 once on release. With pointer dispatch enabled, the fresh responder start precedes the consumer's prevented pointer-down. The packed renderer separately delivers the pinned pointer-first sequence. Browser document routing and installed cancellation delivery remain separate.",
+  },
+  "does not change the value on a %s tap on the thumb": {
+    line: 1061,
+    scene: "1061-touch and 1061-pen at the thumb set to 100 with step 3",
+    remaining:
+      "A stock API 35 hit on the thumb at value 100 with step 3 yields zero changes and commits for finger and stylus. A following track tap yields 30. The archived iPhone receipt confirms the finger and track control. The original uses mocked DOM geometry and document release; installed stylus delivery remains separate.",
+  },
 };
 const formTitles = [
   "should include the slider value",
@@ -641,9 +653,19 @@ const behaviorResiduals = [
     [path(disabled, "should not respond to drag events after becoming disabled")],
     "The native adjustable host becomes non-focusable and the live drag can neither change nor commit after disabling. Physical focus from a touch and blur delivery remain device checks.",
   ),
-  ...Object.entries(pointerCases).flatMap(([name, remaining]) =>
-    residual(rootPath, [path(commit, name)], remaining),
-  ),
+  ...Object.entries(pointerCases).map(([name, { line, scene, remaining }]) => ({
+    file: `src/${rootPath}`,
+    line,
+    title: path(commit, name),
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "slider-android-contacts.jest.tsx",
+      receipt: "android-drawer-text-selection/slider-contact-stream.md",
+      scene,
+    },
+  })),
   ...progressCases,
   ...residual(
     rootPath,

@@ -18,7 +18,7 @@ const {
 } = require("#upstream");
 const sources = [
   ["src/slider/control/SliderControl.test.tsx", [258, 285, 353, 387, 425, 452, 493, 558, 619]],
-  ["src/slider/root/SliderRoot.test.tsx", [146]],
+  ["src/slider/root/SliderRoot.test.tsx", [146, 866, 990, 1061]],
 ];
 
 const args = process.argv.slice(2);
@@ -61,7 +61,7 @@ function pinnedCases() {
       }
     }
   }
-  assert.equal(cases.size, 13, "The pinned Slider gesture titles or parameter rows changed");
+  assert.equal(cases.size, 20, "The pinned Slider gesture titles or parameter rows changed");
   return cases;
 }
 
