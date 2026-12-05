@@ -96,6 +96,18 @@ export default definePatch({
         (event as KeyboardEvent | undefined)?.key === 'Enter' ||
         (event as KeyboardEvent | undefined)?.key === ' ')`,
     );
+    const unmountState = findKind(
+      "variable_declarator",
+      (node) => node.field("name")?.text() === "unmountState",
+      "popup unmount state",
+    );
+    edits.push(
+      requireNode(unmountState.field("value"), "popup unmount state value").replace(`{
+      // The Root mirrors mounted in its layout effect. Updating the store here lets native
+      // portal listeners detach before a controlled reopen in the same React batch commits.
+      preventUnmountingOnClose: false,
+    }`),
+    );
     return root.commitEdits(edits);
   },
 });

@@ -1697,10 +1697,12 @@ const nativeAnimationCases = new Map([
     "useAnimationsFinished › commits each callback separately by default so later callbacks observe earlier updates",
     {
       line: 327,
-      declaration: "default callbacks $name",
-      titles: ["default callbacks run inline in a shared animation turn"],
+      declaration: "native discovery $name",
+      titles: [
+        "native discovery commits a same-frame reopen before the sibling can remove its host",
+      ],
       remaining:
-        "Two stock Animated callbacks finish in the same frame. The first requests a reopen, the second reads closed state, and React commits the reopen request together with stale removal. The separate-turn control keeps the same reopened host. The public Popover control can replace the host and report a close during a same-frame reopen. The commit-gated prototypes change inline sequencing or lose queued work on unmount.",
+        "Stock Animated completions advertised by two native hosts resolve in the same frame. The first commits its reopen before the next discovery completion can remove the original host. Callback order, cancellation and first-owner unmount are measured. Direct native animation callbacks and literal browser synchronous flush remain separate. Public retained Popover preserves the host in both orders and can report a close before the controlled reopen commits.",
     },
   ],
   [
@@ -1997,6 +1999,7 @@ const nativeContracts = {
     [
       "restores an indicator's animated opacity when its retained exit is interrupted",
       "opted-in exits remove hosts in separate React commits when delivered in separate turns",
+      "default callbacks run inline in a shared animation turn",
       "default callbacks preserve the reopened host when they arrive in separate turns",
       "completes a unique synchronous default animation inline exactly once",
       "finishes the sibling if the first completion unmounts its owner in the same root",
@@ -2012,7 +2015,12 @@ const nativeContracts = {
       "reports public popup close completion with a canceled reopen request",
       "reports public popup close completion for a unique release",
       "releases retained Popovers independently across React roots",
-      "keeps the native discovery shim inline for the old animation scope",
+      "keeps native animation discovery independent across roots",
+      "finishes immediately for a native host without animation discovery",
+      "native discovery releases a sibling completion if the first owner unmounts",
+      "native discovery skips an aborted sibling without removing its host",
+      "native discovery preserves the reopened host across separate frames",
+      "native discovery finishes the close if its animation ends before the reopen",
     ].map((title) => [nativeAnimationTitle(title), 1]),
   ),
   "native-server-boundaries.native.test.tsx": {
