@@ -31,6 +31,7 @@ jest.mock("react-native", () => {
       dialogKeyboardMode: "String",
       popupViewFocus: "boolean",
       textInputMode: "String",
+      comboboxActiveOption: "String",
     },
   };
   const managers = Object.fromEntries(
@@ -91,8 +92,19 @@ type Reading = {
   rejectedCommands: { tag: number; name: string }[];
   identities: Record<
     number,
-    { testID: string; nativeID?: string; focused: boolean; enabled: boolean }
+    {
+      testID: string;
+      nativeID?: string;
+      nodeId: string;
+      focused: boolean;
+      enabled: boolean;
+      description: string | null;
+      stateDescription: string | null;
+      text: string | null;
+      selected: boolean;
+    }
   >;
+  accessibilityEvents: [sourceNode: string, type: number, changes: number][];
 };
 let bounds: Reading["bounds"] = {};
 const fabric = createFabricHarness({
@@ -113,6 +125,7 @@ const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 
 const items = Array.from({ length: 12 }, (_, i) => `Item ${i}`);
+const activeOptionEvidence = process.env.RNBASE_POPUP_ACTIVE_OPTION;
 const listStyle = { height: 100, padding: 0 };
 const row = ({ highlighted }: { highlighted: boolean }) => ({
   height: 30,
@@ -129,6 +142,7 @@ function Fixture({
   onArrowVeto,
   onSubmit,
   onOpenAttempt,
+  removeActive,
 }: {
   family: Family;
   scenario: string;
@@ -137,6 +151,7 @@ function Fixture({
   onArrowVeto: () => void;
   onSubmit: () => void;
   onOpenAttempt: () => void;
+  removeActive?: boolean;
 }) {
   function vetoArrow(event: { preventDefault(): void }) {
     if ("key" in event && event.key === "ArrowDown") {
@@ -145,7 +160,11 @@ function Fixture({
     }
   }
   const options =
-    scenario === "boundary-empty" ? [] : scenario === "boundary-single" ? items.slice(0, 1) : items;
+    removeActive || scenario === "boundary-empty"
+      ? []
+      : scenario === "boundary-single"
+        ? items.slice(0, 1)
+        : items;
   function isDisabled(index: number) {
     if (scenario === "boundary-disabled") return true;
     if (scenario === "keys-disabled-ends" || scenario === "disabled-end-activation") {
@@ -156,7 +175,10 @@ function Fixture({
   }
   const hasOutsideButtons = scenario.startsWith("boundary-") || scenario.startsWith("commit-");
   const trackActivation =
-    scenario === "hover-enter" || scenario === "disabled-end-activation" || hasOutsideButtons;
+    scenario === "hover-enter" ||
+    scenario === "disabled-end-activation" ||
+    scenario.startsWith("a11y-") ||
+    hasOutsideButtons;
   const content =
     family === "menu" ? (
       <Menu.Root>
@@ -249,10 +271,16 @@ function Fixture({
       </Select.Root>
     ) : (
       <Combobox.Root items={options} onValueChange={trackActivation ? onSelect : undefined}>
-        <Combobox.Input testID="trigger" />
+        <Combobox.Input
+          testID="trigger"
+          accessibilityLabel={activeOptionEvidence ? "Primary editor" : undefined}
+        />
         <Combobox.Portal>
           <Combobox.Positioner>
-            <Combobox.Popup testID="popup">
+            <Combobox.Popup
+              testID="popup"
+              style={scenario === "hover-leave" ? { height: 150 } : undefined}
+            >
               <Combobox.List testID="scroller" style={listStyle}>
                 {(item: string) => (
                   <Combobox.Item
@@ -262,6 +290,11 @@ function Fixture({
                     disabled={isDisabled(items.indexOf(item))}
                     style={row}
                     testID={`row-${items.indexOf(item)}`}
+                    accessibilityLabel={
+                      scenario === "a11y-option-name" && item === items[0]
+                        ? "First choice"
+                        : undefined
+                    }
                   >
                     <Text>{item}</Text>
                   </Combobox.Item>
@@ -280,7 +313,25 @@ function Fixture({
         </Pressable>
       )}
       {content}
-      {hasOutsideButtons && (
+      {scenario === "a11y-two-editors" && (
+        <Combobox.Root items={["Other item"]} open>
+          <Combobox.Input testID="other-editor" accessibilityLabel="Other editor" />
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup>
+                <Combobox.List>
+                  {(item: string) => (
+                    <Combobox.Item value={item}>
+                      <Text>{item}</Text>
+                    </Combobox.Item>
+                  )}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      )}
+      {(hasOutsideButtons || scenario === "hover-leave") && (
         <Pressable testID="after" role="button" onPress={() => onActivate("after")}>
           <Text>After</Text>
         </Pressable>
@@ -320,6 +371,7 @@ const nativeProps = [
   "testID",
   "focusable",
   "accessible",
+  "accessibilityLabel",
   "pointerEvents",
   "height",
   "scrollsChildToFocus",
@@ -333,6 +385,7 @@ const nativeProps = [
   "menuTabAnchor",
   "menuTrigger",
   "textInputMode",
+  "comboboxActiveOption",
   "submitBehavior",
   "returnKeyType",
   "multiline",
@@ -422,9 +475,22 @@ const scenarios = families
         ["typeahead", 786],
       );
     }
+    if (family === "combobox" && activeOptionEvidence) {
+      cases.push(["hover-leave", 243], ["a11y-open-first", 489], ["a11y-open-last", 502]);
+    }
     if (family === "menu") cases.push(["wrap", 883]);
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
   })
+  .concat(
+    activeOptionEvidence
+      ? ["a11y-two-editors", "a11y-removed", "a11y-option-name"].map<Scenario>((name) => ({
+          family: "combobox",
+          name,
+          id: `combobox-${name}`,
+          line: "native",
+        }))
+      : [],
+  )
   .concat(
     ["item", "list", "popup"].map<Scenario>((part) => ({
       family: "select",
@@ -519,27 +585,31 @@ type Action = {
       name === "disabled-end-activation" ||
       name === "reopening" ||
       name.startsWith("commit-") ||
+      name.startsWith("a11y-") ||
       name.startsWith("boundary-") ||
       name.startsWith("veto-") ||
       name.startsWith("hover-") ||
       name.startsWith("keys-");
     fabric.dispatchCommand.mockClear();
-    await React.act(async () =>
-      fabric.renderer.render(
-        <Fixture
-          family={family}
-          scenario={name}
-          onActivate={(item) => activations.push(item)}
-          onSelect={(value) => selections.push(value)}
-          onArrowVeto={arrowVeto}
-          onSubmit={submit}
-          onOpenAttempt={openAttempt}
-        />,
-        surface,
-        null,
-        true,
-      ),
-    );
+    const render = (removeActive = false) =>
+      React.act(async () =>
+        fabric.renderer.render(
+          <Fixture
+            family={family}
+            scenario={name}
+            onActivate={(item) => activations.push(item)}
+            onSelect={(value) => selections.push(value)}
+            onArrowVeto={arrowVeto}
+            onSubmit={submit}
+            onOpenAttempt={openAttempt}
+            removeActive={removeActive}
+          />,
+          surface,
+          null,
+          true,
+        ),
+      );
+    await render();
 
     function activeDescendant() {
       const trigger = find("trigger")!;
@@ -568,9 +638,24 @@ type Action = {
       popupCommands.push(...commands.filter(({ name }) => name === "scrollTo"));
       fabric.dispatchCommand.mockClear();
       const file = `${id}-${step++}`;
-      write(file + "-request", { action, tree, commands, observeFocus });
+      write(file + "-request", {
+        action,
+        tree,
+        commands,
+        observeFocus,
+        observeActiveOption: Boolean(activeOptionEvidence && family === "combobox"),
+      });
       current = await read(file + "-result");
       bounds = current.bounds;
+      if (activeOptionEvidence && family === "combobox") {
+        const editor = current.identities[find("trigger")!.tag];
+        for (const [sourceNode, type, changes] of current.accessibilityEvents) {
+          expect(sourceNode).toBe(editor?.nodeId);
+          expect(editor?.focused).toBe(true);
+          expect(type).toBe(2048); // TYPE_WINDOW_CONTENT_CHANGED
+          expect(changes & 64).toBe(64); // CONTENT_CHANGE_TYPE_STATE_DESCRIPTION
+        }
+      }
       for (const event of current.events) {
         const target = nodes.get(event.tag);
         if (target) await fabric.dispatchNode(target, event.type, event.payload);
@@ -634,6 +719,10 @@ type Action = {
         expect(identity.focused).toBe(false);
         expect(identity.nativeID).toEqual(expect.any(String));
         expect(activeDescendant()).toBe(identity.nativeID);
+        if (activeOptionEvidence) expect(identity.selected).toBe(false);
+        checkActiveOption(
+          name === "a11y-option-name" && index === 0 ? "First choice" : items[index]!,
+        );
       } else {
         expect(current.focus).toBe(item.tag);
         expect(identity.focused).toBe(true);
@@ -642,7 +731,26 @@ type Action = {
 
     function noHighlight() {
       expect(highlight()).toEqual([]);
-      if (family === "combobox") expect(activeDescendant()).toBeUndefined();
+      if (family === "combobox") {
+        expect(activeDescendant()).toBeUndefined();
+        checkActiveOption(null);
+      }
+    }
+
+    function checkActiveOption(label: string | null) {
+      if (!activeOptionEvidence || family !== "combobox") return;
+      const editor = find("trigger")!;
+      const owner = nativeIdentity(editor);
+      expect(current.focus).toBe(editor.tag);
+      expect(owner).toMatchObject({
+        focused: true,
+        stateDescription: activeOptionEvidence === "baseline" ? null : label,
+      });
+      expect(owner.description).toContain("Primary editor");
+      const other = find("other-editor");
+      if (other) {
+        expect(nativeIdentity(other)).toMatchObject({ focused: false, stateDescription: null });
+      }
     }
 
     async function press(key: string) {
@@ -799,6 +907,26 @@ type Action = {
         expect(trace.flatMap(({ reading }) => reading.rejectedCommands)).not.toContainEqual(
           expect.objectContaining({ missingDestination: true }),
         );
+      } else if (name.startsWith("a11y-")) {
+        const last = name === "a11y-open-last";
+        await open(last ? "ArrowUp" : "ArrowDown");
+        focusOnItem(last ? 11 : 0);
+        if (name === "a11y-option-name") {
+          expect(nativeIdentity(find("row-0")!).description).toBe("First choice");
+          await press("ArrowDown");
+          focusOnItem(1);
+        } else if (name === "a11y-removed") {
+          await render(true);
+          await settle();
+          noHighlight();
+          expect(find("row-0")).toBeUndefined();
+        } else if (name === "a11y-two-editors") {
+          await press("ArrowDown");
+          focusOnItem(1);
+          await press("Escape");
+          noHighlight();
+          expect(isOpen()).toBe(false);
+        }
       } else if (name.startsWith("veto-")) {
         await open("ArrowDown");
         focusOnItem(0);
@@ -820,6 +948,7 @@ type Action = {
           const start = first ? 0 : items.length - 1;
           expect(itemCount).toBe(items.length);
           expect(highlight()).toEqual([start]);
+          if (family === "combobox") focusOnItem(start);
           await press(first ? "ArrowUp" : "ArrowDown");
           if (family === "combobox") {
             noHighlight();
@@ -832,17 +961,20 @@ type Action = {
           expect(itemCount).toBe(1);
           visible(0);
           expect(highlight()).toEqual([0]);
+          if (family === "combobox") checkActiveOption(items[0]!);
           await press("ArrowDown");
           if (family === "combobox") {
-            expect(highlight()).toEqual([]);
+            noHighlight();
             await press("ArrowDown");
           }
           expect(highlight()).toEqual([0]);
+          if (family === "combobox") checkActiveOption(items[0]!);
           await request({ name: "down", key: "Enter" });
           await request({ name: "up", key: "Enter" });
           await settle();
           expect(isOpen()).toBe(false);
           expect(activations).toEqual([items[0]]);
+          if (family === "combobox") noHighlight();
         } else {
           const empty = name === "boundary-empty";
           expect(itemCount).toBe(empty ? 0 : items.length);
@@ -868,6 +1000,7 @@ type Action = {
             await request({ name: "up", key });
           }
           await settle();
+          if (family === "combobox") noHighlight();
           const focusedInPopup = focusInPopup();
           if (empty && family === "combobox") expect(current.focus).toBe(trigger);
           else if (empty) expect(focusedInPopup).toBe(true);
@@ -909,8 +1042,10 @@ type Action = {
           await navigate(0, 1);
           await press("ArrowDown");
           expect(highlight()).toEqual([2]);
+          checkActiveOption(items[2]!);
           await press("ArrowUp");
           expect(highlight()).toEqual([1]);
+          checkActiveOption(items[1]!);
         } else {
           const checkIndex =
             name === "keys-focus"
@@ -928,9 +1063,11 @@ type Action = {
           await navigate(highlight()[0]!, 3);
         } else {
           await open();
+          if (family === "combobox") noHighlight();
         }
         const index = {
           "hover-focus": 2,
+          "hover-leave": 1,
           "hover-arrow": 4,
           "hover-enter": 6,
           "hover-after-key": 1,
@@ -946,7 +1083,18 @@ type Action = {
         }
         await hover(relativeTop + Math.floor(height / 2), index);
         focusOnItem(index);
-        if (name === "hover-arrow") {
+        if (name === "hover-leave") {
+          const [x, y] = bounds[find("after")!.tag]!;
+          const leave = await request({ name: "hover", x: x + 10, y: y + 10 });
+          expect(leave.hit).toBe(find("after")!.tag);
+          await settle();
+          noHighlight();
+          await request({ name: "down", key: "Enter" });
+          await request({ name: "up", key: "Enter" });
+          await settle();
+          expect(activations).toEqual([]);
+          expect(selections).toEqual([]);
+        } else if (name === "hover-arrow") {
           await press("ArrowDown");
           focusOnItem(5);
         } else if (name === "hover-enter") {
@@ -954,6 +1102,7 @@ type Action = {
           await request({ name: "up", key: "Enter" });
           await settle();
           expect(isOpen()).toBe(false);
+          if (family === "combobox") noHighlight();
           expect(activations).toEqual([items[6]]);
           expect(selections).toEqual(family === "menu" ? [] : [items[6]]);
         }
@@ -982,6 +1131,7 @@ type Action = {
         focusOnItem(7);
         await press("Escape");
         expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+        if (family === "combobox") noHighlight();
         await open();
         noHighlight();
       } else if (name === "opening" || name === "wrap") {
@@ -1115,6 +1265,19 @@ type Action = {
           visible(9);
           expect(current.offset).toBe(200);
         }
+      }
+      if (activeOptionEvidence && family === "combobox") {
+        const tag = find("trigger")!.tag;
+        const changes: (string | null)[] = [];
+        const deliveredToParent: (string | null)[] = [];
+        let previous: string | null = null;
+        for (const { reading } of trace) {
+          const description = reading.identities[tag]?.stateDescription ?? null;
+          if (description !== previous) changes.push(description);
+          previous = description;
+          for (const _event of reading.accessibilityEvents) deliveredToParent.push(description);
+        }
+        expect(deliveredToParent).toEqual(changes);
       }
       // Only the scrolling cases require all scroll commands to address the same viewport.
       if (observeFocus) return;

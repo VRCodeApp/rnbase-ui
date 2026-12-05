@@ -14,6 +14,8 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityManager;
 import android.widget.FrameLayout;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
@@ -41,6 +43,7 @@ import com.facebook.react.views.view.ReactViewManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -111,9 +114,19 @@ public class PopupListScrollTest {
       };
       var context = new ThemedReactContext(react, activity, "PopupListScroll", 1);
       var keys = new JSKeyDispatcher();
+      var accessibilityEvents = new ArrayList<JSONArray>();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
       var root = new FrameLayout(activity) {
         final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
+
+        @Override public boolean requestSendAccessibilityEvent(View child, AccessibilityEvent event) {
+          if ((event.getContentChangeTypes() & AccessibilityEvent.CONTENT_CHANGE_TYPE_STATE_DESCRIPTION) != 0) {
+            long source = ReflectionHelpers.callInstanceMethod(event, "getSourceNodeId");
+            accessibilityEvents.add(new JSONArray().put(Long.toString(source)).put(event.getEventType())
+                .put(event.getContentChangeTypes()));
+          }
+          return super.requestSendAccessibilityEvent(child, event);
+        }
 
         @Override public boolean dispatchTouchEvent(MotionEvent event) {
           pointer.handleMotionEvent(event, transport, false);
@@ -146,11 +159,15 @@ public class PopupListScrollTest {
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
       for (int step = 0; ; step++) {
+        accessibilityEvents.clear();
         String prefix = id + "-" + step;
         var request = new JSONObject(read(directory.resolve(prefix + "-request.json")));
         var action = request.getJSONObject("action");
         String name = action.getString("name");
         if (name.equals("done")) break;
+        if (step == 0 && request.optBoolean("observeActiveOption")) {
+          shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
+        }
         boolean observeFocus = request.getBoolean("observeFocus");
         projection.layoutEvents = new JSONArray();
         projection.rejectedCommands = new JSONArray();
@@ -186,8 +203,11 @@ public class PopupListScrollTest {
           case "settle" -> {}
           default -> throw new AssertionError(action);
         }
-        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(17));
-        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus));
+        // Let Android flush coalesced accessibility content changes after each committed frame.
+        long idleMillis = request.optBoolean("observeActiveOption") && name.equals("settle") ? 150 : 17;
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(idleMillis));
+        write(directory.resolve(prefix + "-result.json"), projection.result(hit, observeFocus)
+            .put("accessibilityEvents", new JSONArray(accessibilityEvents)));
       }
     }
   }
@@ -406,7 +426,12 @@ public class PopupListScrollTest {
         if (observeFocus && props.has("testID")) {
           var node = view.createAccessibilityNodeInfo();
           var identity = new JSONObject().put("testID", node.getViewIdResourceName())
-              .put("focused", node.isFocused()).put("enabled", node.isEnabled());
+              .put("focused", node.isFocused()).put("enabled", node.isEnabled())
+              .put("nodeId", Long.toString(ReflectionHelpers.<Long>callInstanceMethod(node, "getSourceNodeId")))
+              .put("description", stringOrNull(node.getContentDescription()))
+              .put("stateDescription", stringOrNull(node.getStateDescription()))
+              .put("text", stringOrNull(node.getText()))
+              .put("selected", node.isSelected());
           String nativeID = props.optString("nativeID", null);
           if (nativeID != null && ReactFindViewUtil.findView(root, nativeID) == view) {
             identity.put("nativeID", nativeID);
@@ -422,6 +447,10 @@ public class PopupListScrollTest {
           .put("events", layoutEvents).put("rejectedCommands", rejectedCommands)
           .put("focus", focus == null ? View.NO_ID : focus.getId()).put("hit", hit);
     }
+  }
+
+  private static Object stringOrNull(CharSequence text) {
+    return text == null ? JSONObject.NULL : text.toString();
   }
 
   private static JSONObject event(int tag, String type, JSONObject payload) throws Exception {

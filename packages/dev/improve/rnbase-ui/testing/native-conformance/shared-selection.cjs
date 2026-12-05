@@ -612,18 +612,25 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "closes on Shift+Tab without committing, and moves focus to the element before the popup",
     ],
   );
+  const pointerLeave = {
+    ...registration,
+    remaining:
+      "The native renderer delivers mouse leave and touch cancellation to mounted hosts, and checks highlight, focus requests and activation. OS hit testing, scroll takeover and physical focus remain unverified.",
+  };
   addCases(
-    {
-      ...registration,
-      remaining:
-        "The native renderer delivers mouse leave and touch cancellation to mounted hosts, and checks highlight, focus requests and activation. OS hit testing, scroll takeover and physical focus remain unverified.",
-    },
+    part === "Combobox"
+      ? {
+          ...registration,
+          remaining:
+            "The mounted Android mouse moves from Item 1 to After. The focused editor’s accessibility state description clears and Enter commits nothing. Installed service delivery, speech and browser assertions remain open. See android-focus-scope/combobox-active-option.md.",
+        }
+      : pointerLeave,
     "Popup list conformance › pointer",
-    [
-      "clears the highlight when the pointer leaves the list without leaving focus on an item",
-      "clears the highlight when the pointer leaves an item to outside the document",
-    ],
+    ["clears the highlight when the pointer leaves the list without leaving focus on an item"],
   );
+  addCases(pointerLeave, "Popup list conformance › pointer", [
+    "clears the highlight when the pointer leaves an item to outside the document",
+  ]);
   addCases(
     {
       ...registration,
@@ -647,7 +654,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       ? {
           ...registration,
           remaining:
-            "Android keeps input focus on the stock editor and Fabric identifies the highlighted option by its mounted native ID. Accessibility-service delivery of this active descendant remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+            "The mounted Android 15 editor retains input focus and exposes the highlighted option’s label as its accessibility state description. The browser ID relation, installed accessibility-service delivery and speech remain open. See android-focus-scope/combobox-active-option.md.",
         }
       : registration;
   addCases(measuredItemFocus, "Popup list conformance › pointer", [
@@ -656,7 +663,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "activates the hovered item with Enter",
     "lets the pointer take the highlight back after keyboard navigation",
   ]);
-  addCases(registration, "Popup list conformance › opening", [
+  addCases(measuredItemFocus, "Popup list conformance › opening", [
     "opens on the first item with ArrowDown",
     "opens on the last item with ArrowUp",
   ]);
@@ -671,7 +678,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
         Select:
           "The mounted Android mouse opens Select without a highlight and focuses its stock list viewport. RN's opt-in generic key capture sends ArrowDown, which highlights and focuses Item 0.",
         Combobox:
-          "The mounted Android mouse opens Combobox without a highlight or active descendant. The editor keeps input focus as ArrowDown highlights Item 0. The Fabric active descendant matches the mounted option's native ID. Screen-reader delivery remains open.",
+          "The mounted Android editor opens with an empty state description. ArrowDown highlights Item 0 and its label appears in the same focused editor’s accessibility node. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
       }[part],
     ),
     "Popup list conformance › opening",
@@ -684,7 +691,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
         Select:
           "The mounted Android accessibility node reports Item 0 disabled. ArrowDown highlights Item 1 and its stock View takes input focus through key release.",
         Combobox:
-          "The mounted Android accessibility node reports Item 0 disabled. ArrowDown highlights Item 1 while the stock editor keeps input focus and Fabric links to the mounted option's native ID. Screen-reader delivery remains open.",
+          "The mounted Android accessibility node reports Item 0 disabled. First ArrowDown highlights Item 1 and exposes its label in the same focused editor’s accessibility node. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
       }[part],
     ),
     "Popup list conformance › opening",
@@ -697,7 +704,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
         Select:
           "Android Escape release closes the packed Select from focused Item 7. The mouse reopens Select without a highlight and its stock list viewport takes focus.",
         Combobox:
-          "The mounted editor keeps input focus as the highlight reaches Item 7. Android Escape release closes the popup. The mounted mouse reopens it with neither a highlight nor a Fabric active descendant. Screen-reader delivery remains open.",
+          "The mounted editor exposes Item 7 before Escape. The editor keeps input focus, its accessibility state description clears, and it stays empty at pointer reopening. Screen-reader delivery remains open. See android-focus-scope/combobox-active-option.md.",
       }[part],
     ),
     "Popup list conformance › opening",
@@ -708,6 +715,8 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   ]);
   addCases(registration, "Popup list conformance › keyboard", [
     "moves the highlight one item at a time with the arrow keys",
+  ]);
+  addCases(measuredItemFocus, "Popup list conformance › keyboard", [
     "stops on a disabled item while navigating",
   ]);
   if (part !== "Combobox") {
@@ -716,11 +725,31 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       "moves to disabled ends with End and Home",
     ]);
   }
-  addCases(registration, "Popup list conformance › list boundaries", [
-    "keeps a single item reachable",
-    "opens and handles keys without losing focus when the list is empty",
-    "does not activate anything when every item is disabled",
-  ]);
+  for (const [title, observation] of [
+    [
+      "keeps a single item reachable",
+      "The focused Android editor describes Item 0, clears after ArrowDown, describes it again after recovery, and clears after the single activation.",
+    ],
+    [
+      "opens and handles keys without losing focus when the list is empty",
+      "The focused Android editor has no state description and emits no state-description events through opening, arrows and Enter.",
+    ],
+    [
+      "does not activate anything when every item is disabled",
+      "The focused Android editor has no state description or item activation as the stock Android nodes report all options disabled.",
+    ],
+  ]) {
+    addCases(
+      part === "Combobox"
+        ? {
+            ...registration,
+            remaining: `${observation} Installed service delivery and browser assertions remain open. See android-focus-scope/combobox-active-option.md.`,
+          }
+        : registration,
+      "Popup list conformance › list boundaries",
+      [title],
+    );
+  }
   addCases(
     {
       ...registration,
@@ -731,7 +760,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
         ),
       ...(part === "Combobox" && {
         remaining:
-          "The Android editor retains focus as Fabric clears the only highlight and the active descendant at either edge. Accessibility-service delivery of the cleared relation remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+          "The mounted Android editor keeps input focus and its accessibility state description clears when the highlight leaves either edge. The browser ID relation, installed accessibility-service delivery and speech remain open. See android-focus-scope/combobox-active-option.md.",
       }),
     },
     "Popup list conformance › list boundaries",

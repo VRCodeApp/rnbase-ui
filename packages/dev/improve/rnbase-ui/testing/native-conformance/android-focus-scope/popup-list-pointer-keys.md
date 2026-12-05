@@ -1,5 +1,7 @@
 # Popup list mouse and keyboard navigation on Android
 
+The follow-up Combobox replay reads the editor’s stock accessibility node and matches state-description events to the same focused editor. This document records the earlier input and Fabric evidence. [Android active-option measurements](combobox-active-option.md)
+
 The Menu, Select and Combobox roots register the same popup-list helper at Base UI `ecd391a1`. The replay covers 25 registrations from nine declarations in that helper. Each case sends Android input through a mounted API 35 Activity, forwards the resulting events to the public packed Fabric component and applies the component's commands to the mounted views. [Pinned helper](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/popupListConformanceTests.tsx) · [Fabric assertions](../popup-list-scroll-window.native.test.tsx) · [Activity](src/test/java/com/rnbaseui/keyboard/PopupListScrollTest.java)
 
 | Helper line | Native behavior checked                                                                                             | Registrations   |

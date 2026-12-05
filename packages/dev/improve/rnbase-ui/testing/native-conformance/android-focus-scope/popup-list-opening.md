@@ -28,6 +28,8 @@ The original input-focus control withheld the Android focus commands. Menu still
 
 The exchange reads Combobox's active-descendant relation from committed Fabric host props and resolves its destination against the mounted Android hierarchy. Stock React Native 0.88.1 lacks a native `aria-activedescendant` mapping. Installed Android input transport, iOS focus and hardware delivery, accessibility-service focus and speech, and browser DOM assertions remain open. [React Native accessibility boundary](../../device/screen-reader/README.md) · [Registration rationale](../shared-selection.cjs)
 
+The follow-up Combobox replay measures Android editor state descriptions for pointer opening, both arrow openings, disabled-first opening, and Escape followed by pointer reopening. [Android active-option measurements](combobox-active-option.md)
+
 ## Packed verification
 
 The repaired archives passed all nine opening cases, all 24 scrolling and Menu Space cases, all 40 final-focus cases, and 119 renderer cases across the shared list, Menu opening, and popup Tab suites. Use the [scroll exchange recipe](popup-list-scroll.md#repeat-the-exchange) and the [final-focus recipe](popup-final-focus.md#reproduce). To repeat the opening subset, set `RNBASE_POPUP_SCROLL_FILTER='(pointer-opening|disabled-first|reopening)$'` in the renderer process.

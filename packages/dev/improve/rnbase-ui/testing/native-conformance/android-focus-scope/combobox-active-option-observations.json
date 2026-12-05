@@ -1,0 +1,822 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "helper": "packages/react/test/popupListConformanceTests.tsx",
+  "upstreamInvocation": "packages/react/src/combobox/root/ComboboxRoot.test.tsx:275",
+  "environment": {
+    "androidApi": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1",
+    "eventBoundary": "mounted Activity root requestSendAccessibilityEvent",
+    "eventType": 2048,
+    "contentChangeType": 64,
+    "eventSource": "Each event source matches its case’s editor nodeId while that editor holds Android input focus.",
+    "installedServiceDelivery": "unmeasured",
+    "talkBackSpeech": "unmeasured"
+  },
+  "archives": {
+    "baseline": {
+      "sourceCommit": "cd24d3af91e8b2e9df4a0c5f7074b462a5a485d4",
+      "reactSha256": "ed1c5fe566798da1814230416f5997d3d2235ef836e48438196169e01107c457",
+      "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "candidate": {
+      "sourceCommit": "d8d71410a33d86d57aa6e64f493a8af344dde345",
+      "reactSha256": "4898ce8111d883383e70026a10e30340f732ad2fe2f42949d8b3bc92a8fb581f",
+      "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    }
+  },
+  "baseline": {
+    "mountedCases": 20,
+    "editorStateDescription": null,
+    "eventCount": 0
+  },
+  "candidate": {
+    "mountedCases": 20,
+    "eventCount": 47,
+    "cases": {
+      "combobox-boundary-first": {
+        "helperLine": 841,
+        "title": "leaves the list past the first item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 8,
+          "nodeId": "-4294967288",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 6,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 32,
+              "nodeId": "-4294967276",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-boundary-last": {
+        "helperLine": 859,
+        "title": "leaves the list past the last item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 122,
+          "nodeId": "-4294967255",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 6,
+            "open": true,
+            "stateDescription": "Item 11",
+            "row": {
+              "index": 11,
+              "viewTag": 212,
+              "nodeId": "-4294967232",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-boundary-single": {
+        "helperLine": 901,
+        "title": "keeps a single item reachable",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 236,
+          "nodeId": "-4294967222",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 6,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 260,
+              "nodeId": "-4294967210",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": null
+          },
+          {
+            "frame": 16,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 260,
+              "nodeId": "-4294967210",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 21,
+            "open": false,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 4,
+        "activations": ["Item 0"],
+        "valueChanges": ["Item 0"]
+      },
+      "combobox-boundary-empty": {
+        "helperLine": 922,
+        "title": "opens and handles keys without losing focus when the list is empty",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 284,
+          "nodeId": "-4294967200",
+          "description": "Primary editor"
+        },
+        "events": [],
+        "eventCount": 0,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-boundary-disabled": {
+        "helperLine": 942,
+        "title": "does not activate anything when every item is disabled",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 326,
+          "nodeId": "-4294967179",
+          "description": "Primary editor"
+        },
+        "events": [],
+        "eventCount": 0,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-keys-focus": {
+        "helperLine": 617,
+        "title": "moves focus along with the highlight",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 434,
+          "nodeId": "-4294967147",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 452,
+              "nodeId": "-4294967136",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 458,
+              "nodeId": "-4294967135",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 13,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 452,
+              "nodeId": "-4294967136",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 3,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-keys-disabled": {
+        "helperLine": 684,
+        "title": "stops on a disabled item while navigating",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 536,
+          "nodeId": "-4294967116",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 554,
+              "nodeId": "-4294967105",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 560,
+              "nodeId": "-4294967104",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 13,
+            "open": true,
+            "stateDescription": "Item 2",
+            "row": {
+              "index": 2,
+              "viewTag": 566,
+              "nodeId": "-4294967103",
+              "enabled": false
+            }
+          },
+          {
+            "frame": 18,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 560,
+              "nodeId": "-4294967104",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 4,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-hover-focus": {
+        "helperLine": 231,
+        "title": "highlights and focuses the hovered item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 638,
+          "nodeId": "-4294967085",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 7,
+            "open": true,
+            "stateDescription": "Item 2",
+            "row": {
+              "index": 2,
+              "viewTag": 668,
+              "nodeId": "-4294967072",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 1,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-hover-arrow": {
+        "helperLine": 265,
+        "title": "continues keyboard navigation from the hovered item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 740,
+          "nodeId": "-4294967054",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": "Item 4",
+            "row": {
+              "index": 4,
+              "viewTag": 782,
+              "nodeId": "-4294967039",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 16,
+            "open": true,
+            "stateDescription": "Item 5",
+            "row": {
+              "index": 5,
+              "viewTag": 788,
+              "nodeId": "-4294967038",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-hover-enter": {
+        "helperLine": 281,
+        "title": "activates the hovered item with Enter",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 842,
+          "nodeId": "-4294967023",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": "Item 6",
+            "row": {
+              "index": 6,
+              "viewTag": 896,
+              "nodeId": "-4294967006",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 16,
+            "open": false,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 2,
+        "activations": ["Item 6"],
+        "valueChanges": ["Item 6"]
+      },
+      "combobox-hover-after-key": {
+        "helperLine": 298,
+        "title": "lets the pointer take the highlight back after keyboard navigation",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 944,
+          "nodeId": "-4294966992",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 962,
+              "nodeId": "-4294966981",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 968,
+              "nodeId": "-4294966980",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 13,
+            "open": true,
+            "stateDescription": "Item 2",
+            "row": {
+              "index": 2,
+              "viewTag": 974,
+              "nodeId": "-4294966979",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 18,
+            "open": true,
+            "stateDescription": "Item 3",
+            "row": {
+              "index": 3,
+              "viewTag": 980,
+              "nodeId": "-4294966978",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 22,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 968,
+              "nodeId": "-4294966980",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 5,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-pointer-opening": {
+        "helperLine": 475,
+        "title": "starts without a highlight after a pointer opening",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1046,
+          "nodeId": "-4294966961",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 1064,
+              "nodeId": "-4294966950",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 1,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-disabled-first": {
+        "helperLine": 527,
+        "title": "opens past a disabled first item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1148,
+          "nodeId": "-4294966930",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 1172,
+              "nodeId": "-4294966918",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 1,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-reopening": {
+        "helperLine": 554,
+        "title": "starts fresh when reopened after Escape",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1250,
+          "nodeId": "-4294966899",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 1268,
+              "nodeId": "-4294966888",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 1274,
+              "nodeId": "-4294966887",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 13,
+            "open": true,
+            "stateDescription": "Item 2",
+            "row": {
+              "index": 2,
+              "viewTag": 1280,
+              "nodeId": "-4294966886",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 18,
+            "open": true,
+            "stateDescription": "Item 3",
+            "row": {
+              "index": 3,
+              "viewTag": 1286,
+              "nodeId": "-4294966885",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 23,
+            "open": true,
+            "stateDescription": "Item 4",
+            "row": {
+              "index": 4,
+              "viewTag": 1292,
+              "nodeId": "-4294966884",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 28,
+            "open": true,
+            "stateDescription": "Item 5",
+            "row": {
+              "index": 5,
+              "viewTag": 1298,
+              "nodeId": "-4294966883",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 33,
+            "open": true,
+            "stateDescription": "Item 6",
+            "row": {
+              "index": 6,
+              "viewTag": 1304,
+              "nodeId": "-4294966882",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 38,
+            "open": true,
+            "stateDescription": "Item 7",
+            "row": {
+              "index": 7,
+              "viewTag": 1310,
+              "nodeId": "-4294966881",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 43,
+            "open": false,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 9,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-hover-leave": {
+        "helperLine": 243,
+        "title": "clears the highlight when the pointer leaves the list without leaving focus on an item",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1442,
+          "nodeId": "-4294966847",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 7,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 1472,
+              "nodeId": "-4294966834",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 11,
+            "open": true,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-a11y-open-first": {
+        "helperLine": 489,
+        "title": "opens on the first item with ArrowDown",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1550,
+          "nodeId": "-4294966815",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 1568,
+              "nodeId": "-4294966804",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 1,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-a11y-open-last": {
+        "helperLine": 502,
+        "title": "opens on the last item with ArrowUp",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1652,
+          "nodeId": "-4294966784",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 11",
+            "row": {
+              "index": 11,
+              "viewTag": 1736,
+              "nodeId": "-4294966762",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 1,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-a11y-two-editors": {
+        "helperLine": null,
+        "title": "keeps the active label on the owning editor when a second Combobox is open",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1754,
+          "nodeId": "-4294966753",
+          "description": "Primary editor"
+        },
+        "otherEditor": {
+          "viewTag": 1758,
+          "nodeId": "-4294966750",
+          "description": "Other editor",
+          "stateDescription": null,
+          "inputFocused": false
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 1798,
+              "nodeId": "-4294966731",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 1804,
+              "nodeId": "-4294966730",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 13,
+            "open": false,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 3,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-a11y-removed": {
+        "helperLine": null,
+        "title": "clears the label when the highlighted option is removed",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1882,
+          "nodeId": "-4294966711",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "Item 0",
+            "row": {
+              "index": 0,
+              "viewTag": 1900,
+              "nodeId": "-4294966700",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 6,
+            "open": true,
+            "stateDescription": null
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      },
+      "combobox-a11y-option-name": {
+        "helperLine": null,
+        "title": "uses the option’s explicit accessible name before its visible text",
+        "mountedResult": "passed",
+        "editor": {
+          "viewTag": 1984,
+          "nodeId": "-4294966680",
+          "description": "Primary editor"
+        },
+        "events": [
+          {
+            "frame": 3,
+            "open": true,
+            "stateDescription": "First choice",
+            "row": {
+              "index": 0,
+              "viewTag": 2002,
+              "nodeId": "-4294966669",
+              "enabled": true
+            }
+          },
+          {
+            "frame": 8,
+            "open": true,
+            "stateDescription": "Item 1",
+            "row": {
+              "index": 1,
+              "viewTag": 2008,
+              "nodeId": "-4294966668",
+              "enabled": true
+            }
+          }
+        ],
+        "eventCount": 2,
+        "activations": [],
+        "valueChanges": []
+      }
+    }
+  },
+  "controls": {
+    "baselineWithCandidateExpectations": {
+      "combobox-boundary-first": "failed",
+      "combobox-hover-focus": "failed"
+    },
+    "keepStaleNativeDescription": {
+      "reactSha256": "e9b50cd2a23622d4b79c8598c2e010200fc8bf6af7e534d14b8b008058e3e497",
+      "results": {
+        "combobox-boundary-first": "failed",
+        "combobox-hover-focus": "passed",
+        "combobox-hover-enter": "failed",
+        "combobox-a11y-removed": "failed"
+      }
+    }
+  }
+}
