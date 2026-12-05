@@ -42,9 +42,7 @@ function attachPopup(host: PopupHost | null) {
   Object.defineProperty(host, "children", {
     configurable: true,
     get() {
-      const node = screen.container.queryAll((candidate) => publicHost(candidate) === host, {
-        includeHidden: true,
-      })[0];
+      const node = screen.container.queryAll((candidate) => publicHost(candidate) === host)[0];
       return (
         node?.children.flatMap((child) =>
           typeof child === "string" ? [] : exposeFabricTree(child),
