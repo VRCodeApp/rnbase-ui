@@ -140,6 +140,7 @@ const { Combobox } =
 
 const items = Array.from({ length: 12 }, (_, i) => `Item ${i}`);
 const searchLabels = ["Alpha", "Bravo", "Charlie"];
+const selectTrailingSpace = "typeahead-trailing-space";
 const activeOptionEvidence = process.env.RNBASE_POPUP_ACTIVE_OPTION;
 const listStyle = { height: 100, padding: 0 };
 const row = ({ highlighted }: { highlighted: boolean }) => ({
@@ -478,6 +479,24 @@ function Fixture({
           </Menu.Positioner>
         </Menu.Portal>
       </Menu.Root>
+    ) : scenario === selectTrailingSpace ? (
+      <Select.Root<string> defaultOpen onValueChange={onSelect}>
+        <Select.Trigger testID="trigger">
+          <Select.Value testID="value" />
+        </Select.Trigger>
+        <Select.Portal>
+          <Select.Positioner>
+            <Select.Popup testID="scroller" style={listStyle}>
+              <Select.Item value="one" testID="row-0" style={row} onClick={() => onActivate("one")}>
+                Item One
+              </Select.Item>
+              <Select.Item value="two" testID="row-1" style={row} onClick={() => onActivate("two")}>
+                Item Two
+              </Select.Item>
+            </Select.Popup>
+          </Select.Positioner>
+        </Select.Portal>
+      </Select.Root>
     ) : family === "select" ? (
       <Select.Root<string>
         defaultValue={selectedValue}
@@ -642,6 +661,9 @@ function Fixture({
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
+function hostText(node: Node): string {
+  return String(node.props?.text ?? "") + node.children.map(hostText).join("");
+}
 const nativeNames = new Set([
   "RCTView",
   "RCTScrollView",
@@ -781,6 +803,7 @@ const scenarios = families
       cases.push(["hover-leave", 243], ["a11y-open-first", 489], ["a11y-open-last", 502]);
     }
     if (family === "menu") cases.push(["wrap", 883]);
+    if (family === "select") cases.push([selectTrailingSpace, 522]);
     return cases.map(([name, line]) => ({ family, name, line, id: `${family}-${name}` }));
   })
   .concat(
@@ -917,10 +940,12 @@ type Action = {
   "Android popup list — $id (upstream $line)",
   async ({ id, name, family, roving, forwardTab }) => {
     const testsSearchTimeout = name === "typeahead-pause" || name === "typeahead-buffer";
+    const testsSelectTrailingSpace = name === selectTrailingSpace;
     const usesTypeahead =
       roving ||
       forwardTab ||
       name === "typeahead" ||
+      testsSelectTrailingSpace ||
       testsSearchTimeout ||
       name === "space-canceled-release";
     if (usesTypeahead) {
@@ -936,6 +961,8 @@ type Action = {
       open: boolean;
       activationCount: number;
       activeDescendant?: string;
+      selectionCount?: number;
+      valueText?: string;
     }[] = [];
     const activations: string[] = [];
     const closeReasons: string[] = [];
@@ -983,6 +1010,7 @@ type Action = {
       name.startsWith("hover-") ||
       name.startsWith("keys-") ||
       observesNavigation ||
+      testsSelectTrailingSpace ||
       name === "typeahead-guards" ||
       testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
@@ -1091,6 +1119,10 @@ type Action = {
         open: isOpen(),
         activationCount: activations.length,
         ...(observeFocus && family === "combobox" && { activeDescendant: activeDescendant() }),
+        ...(testsSelectTrailingSpace && {
+          selectionCount: selections.length,
+          valueText: hostText(find("value")!),
+        }),
       });
       return current;
     }
@@ -1205,8 +1237,22 @@ type Action = {
     async function pressPrintable(key: string) {
       const down = await request({ name: "down", key });
       const up = await request({ name: "up", key });
-      expectPrintablePhase(down, "topKeyDown", key);
-      expectPrintablePhase(up, "topKeyUp", key);
+      if (testsSelectTrailingSpace && key === " ") {
+        // Select captures Space while typing, including its native default click on release.
+        expect(down.events.filter(({ type }) => type === "topHardwareKey")).toEqual([
+          {
+            tag: expect.any(Number),
+            type: "topHardwareKey",
+            payload: expect.objectContaining({ key, focusedTag: down.focus }),
+          },
+        ]);
+        expect(keyEvents(down)).toEqual([]);
+        expect(keyEvents(up)).toEqual([]);
+        expect(up.events.some(({ type }) => type === "topHardwareKey")).toBe(false);
+      } else {
+        expectPrintablePhase(down, "topKeyDown", key);
+        expectPrintablePhase(up, "topKeyUp", key);
+      }
       await settle();
     }
 
@@ -1471,6 +1517,78 @@ type Action = {
       }
       if (roving) {
         await verifyRovingMenu(roving);
+        return;
+      }
+      if (testsSelectTrailingSpace) {
+        await settle();
+        expect(isOpen()).toBe(true);
+        const first = find("row-0")!;
+        const second = find("row-1")!;
+        expect([hostText(first), hostText(second)]).toEqual(["Item One", "Item Two"]);
+        expect(nativeIdentity(first)).toMatchObject({ description: "Item One", selected: false });
+        expect(nativeIdentity(second)).toMatchObject({ description: "Item Two", selected: false });
+        await request({ name: "focus", tag: first.tag });
+        await settle();
+        expectOwner("row-0");
+
+        for (const key of "item t ") {
+          await pressPrintable(key);
+          expect(activations).toEqual([]);
+          expect(selections).toEqual([]);
+          expect(hostText(find("value")!)).toBe("");
+          expect(isOpen()).toBe(true);
+        }
+        focusOnItem(1);
+        expect(nativeIdentity(second).selected).toBe(false);
+
+        const [left, top, width, height] = current.bounds[second.tag]!;
+        const x = left + Math.floor(width / 2);
+        const y = top + Math.floor(height / 2);
+        const down = await request({ name: "mouse-down", x, y });
+        expect(down.hit).toBe(second.tag);
+        expect(down.events).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ tag: second.tag, type: "topTouchStart" }),
+            {
+              tag: second.tag,
+              type: "topPointerDown",
+              payload: expect.objectContaining({
+                pointerType: "mouse",
+                isPrimary: true,
+                button: 0,
+                buttons: 1,
+              }),
+            },
+          ]),
+        );
+        expect(selections).toEqual([]);
+        const up = await request({ name: "mouse-up", x, y });
+        expect(up.hit).toBe(second.tag);
+        expect(up.events).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ tag: second.tag, type: "topTouchEnd" }),
+            {
+              tag: second.tag,
+              type: "topPointerUp",
+              payload: expect.objectContaining({
+                pointerType: "mouse",
+                isPrimary: true,
+                button: 0,
+                buttons: 0,
+              }),
+            },
+            {
+              tag: second.tag,
+              type: "topClick",
+              payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+            },
+          ]),
+        );
+        await settle();
+        expect(activations).toEqual(["two"]);
+        expect(selections).toEqual(["two"]);
+        expect(isOpen()).toBe(false);
+        expect(hostText(find("value")!)).toBe("two");
         return;
       }
       if (name.startsWith("selected-")) {

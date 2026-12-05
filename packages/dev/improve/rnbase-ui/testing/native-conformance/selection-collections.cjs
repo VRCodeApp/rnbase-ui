@@ -14,6 +14,7 @@ const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
 const selectAutofill = require("#select-autofill-cases");
+const selectTrailingSpace = require("#select-trailing-space-observations");
 const { selectKeyboardSource } = require("#select-keyboard-source");
 const { selectScrollSource, selectScrollTitleVariants } = require("#select-scroll-source");
 const selectFollowup = require("#select-followup-catalog");
@@ -3604,8 +3605,29 @@ for (const [path, titles] of Object.entries(selectKeyboardCases)) {
     if (!titles.includes(title) || !/\btoHaveFocus\(/.test(test.getText(source))) continue;
     // The item-493 Android window replay measures the selected host after the popup reopens.
     if (title === selectReopenSelectedItem) continue;
+    const file = `src/${path}`;
+    if (
+      file === selectTrailingSpace.upstream.file &&
+      title === selectTrailingSpace.upstream.title
+    ) {
+      behaviorResiduals.push({
+        file,
+        title,
+        line: selectTrailingSpace.upstream.line,
+        remaining:
+          "The packed Android API 35 window replay verifies the seven keys, real option focus, and one mouse selection with both key modes. Installed Android and iOS input and browser event delivery remain outside this replay.",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "popup-list-scroll-window.native.test.tsx",
+          receipt: "android-focus-scope/select-trailing-space-observations.json",
+          scene: selectTrailingSpace.scene,
+        },
+      });
+      continue;
+    }
     behaviorResiduals.push({
-      file: `src/${path}`,
+      file,
       title,
       remaining:
         "The renderer records focus requests on native refs and delivers the corresponding events. Platform focus and physical keyboard delivery still need device verification.",

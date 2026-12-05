@@ -66,7 +66,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
-    ToolbarFocusTest.EventBoundary.class, AndroidMenuTabBridgeTest.MapFactory.class,
+    ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
     PopupListScrollTest.MouseCursor.class,
 })
 public class PopupListScrollTest {
@@ -125,7 +125,10 @@ public class PopupListScrollTest {
       var keys = new JSKeyDispatcher();
       var accessibilityEvents = new ArrayList<JSONArray>();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
-      var root = new FrameLayout(activity) {
+      // Select's Pressable receives real mouse clicks through the stock responder stream.
+      var root = id.equals("select-typeahead-trailing-space")
+          ? PopupFinalFocusTest.inputRoot(context, enableGenericKeys)
+          : new FrameLayout(activity) {
         final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
 
         @Override public boolean requestSendAccessibilityEvent(View child, AccessibilityEvent event) {
@@ -169,6 +172,7 @@ public class PopupListScrollTest {
       var projection = new Projection(context, root, rovingMenu || id.contains("-boundary-") || id.contains("-commit-"));
       projection.rovingMenu = rovingMenu;
       KeyEvent held = null;
+      long mouseDownTime = 0;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
 
       for (int step = 0; ; step++) {
@@ -208,7 +212,11 @@ public class PopupListScrollTest {
             if (name.equals("up")) held = null;
           }
           case "hover", "mouse-down", "mouse-up" -> {
-            var motion = mouse(name, action.getInt("x"), action.getInt("y"));
+            long time = SystemClock.uptimeMillis();
+            if (name.equals("mouse-down")) mouseDownTime = time;
+            long downTime = name.equals("mouse-up") && mouseDownTime != 0 ? mouseDownTime : time;
+            var motion = mouse(name, action.getInt("x"), action.getInt("y"), downTime, time);
+            if (name.equals("mouse-up")) mouseDownTime = 0;
             hit = TouchTargetHelper.findTargetTagForTouch(motion.getX(), motion.getY(), root);
             if (observeFocus && !name.equals("hover")) {
               int[] origin = new int[2];
@@ -336,20 +344,19 @@ public class PopupListScrollTest {
     @Override public boolean isPrintingKey() { return true; }
   }
 
-  private static MotionEvent mouse(String name, int x, int y) {
+  private static MotionEvent mouse(String name, int x, int y, long downTime, long time) {
     var properties = new MotionEvent.PointerProperties();
     properties.id = 0;
     properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
     var coordinates = new MotionEvent.PointerCoords();
     coordinates.x = x;
     coordinates.y = y;
-    long time = SystemClock.uptimeMillis();
     int action = switch (name) {
       case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
       case "mouse-down" -> MotionEvent.ACTION_DOWN;
       default -> MotionEvent.ACTION_UP;
     };
-    return MotionEvent.obtain(time, time, action, 1,
+    return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coordinates},
         0, name.equals("mouse-down") ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
         InputDevice.SOURCE_MOUSE, 0);

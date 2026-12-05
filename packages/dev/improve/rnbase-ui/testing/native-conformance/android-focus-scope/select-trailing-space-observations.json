@@ -1,0 +1,275 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "blob": "3bcdfc7e2ed24603bcf7c0483a51d84967b2e506",
+    "file": "src/select/item/SelectItem.test.tsx",
+    "line": 522,
+    "title": "<Select.Item /> › should allow pointer click after a typeahead sequence that ends with Space"
+  },
+  "scene": "select-typeahead-trailing-space",
+  "nativeTitle": "Android popup list — select-typeahead-trailing-space (upstream 522)",
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "source": "ce08fca066d89885b1000d358b3b314208bc03b6",
+    "react": "1666ff606108b6e97f018f69ab5d98b3b0100265a24b866866eb5f5fd16d8753",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "pointerOnlyBefore": {
+    "off": {
+      "genericKeys": false,
+      "imperativeFocus": false,
+      "afterFirstFocus": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "keySequence": "item t ",
+      "viewKeyDowns": "itemt",
+      "viewKeyUps": "itemt",
+      "spaceScopeTags": [38, 38],
+      "spaceFocusedTags": [28, 28],
+      "spaceReleaseEvents": [],
+      "afterTyping": {
+        "focus": 28,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "mouse": [
+        {
+          "phase": "mouse-down",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topPointerDown"]
+        },
+        {
+          "phase": "mouse-up",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topPointerUp", "topClick"]
+        }
+      ],
+      "end": {
+        "focus": -1,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "activations": [],
+      "selections": []
+    },
+    "on": {
+      "genericKeys": true,
+      "imperativeFocus": true,
+      "afterFirstFocus": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "keySequence": "item t ",
+      "viewKeyDowns": "itemt",
+      "viewKeyUps": "itemt",
+      "spaceScopeTags": [38, 38],
+      "spaceFocusedTags": [28, 28],
+      "spaceReleaseEvents": [],
+      "afterTyping": {
+        "focus": 28,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "mouse": [
+        {
+          "phase": "mouse-down",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topPointerDown"]
+        },
+        {
+          "phase": "mouse-up",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topPointerUp", "topClick"]
+        }
+      ],
+      "end": {
+        "focus": -1,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "activations": [],
+      "selections": []
+    }
+  },
+  "stockResponderAfter": {
+    "off": {
+      "genericKeys": false,
+      "imperativeFocus": false,
+      "afterFirstFocus": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "keySequence": "item t ",
+      "viewKeyDowns": "itemt",
+      "viewKeyUps": "itemt",
+      "spaceScopeTags": [38, 38],
+      "spaceFocusedTags": [28, 28],
+      "spaceReleaseEvents": [],
+      "afterTyping": {
+        "focus": 28,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "mouse": [
+        {
+          "phase": "mouse-down",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topTouchStart", "topPointerDown"]
+        },
+        {
+          "phase": "mouse-up",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topTouchEnd", "topPointerUp", "topClick"]
+        }
+      ],
+      "end": {
+        "focus": 4,
+        "highlighted": [],
+        "open": false,
+        "activationCount": 1,
+        "selectionCount": 1,
+        "valueText": "two"
+      },
+      "activations": ["two"],
+      "selections": ["two"]
+    },
+    "on": {
+      "genericKeys": true,
+      "imperativeFocus": true,
+      "afterFirstFocus": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "keySequence": "item t ",
+      "viewKeyDowns": "itemt",
+      "viewKeyUps": "itemt",
+      "spaceScopeTags": [38, 38],
+      "spaceFocusedTags": [28, 28],
+      "spaceReleaseEvents": [],
+      "afterTyping": {
+        "focus": 28,
+        "highlighted": [1],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "mouse": [
+        {
+          "phase": "mouse-down",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topTouchStart", "topPointerDown"]
+        },
+        {
+          "phase": "mouse-up",
+          "x": 190,
+          "y": 85,
+          "hit": 28,
+          "events": ["topTouchEnd", "topPointerUp", "topClick"]
+        }
+      ],
+      "end": {
+        "focus": 4,
+        "highlighted": [],
+        "open": false,
+        "activationCount": 1,
+        "selectionCount": 1,
+        "valueText": "two"
+      },
+      "activations": ["two"],
+      "selections": ["two"]
+    }
+  },
+  "negative": {
+    "changedMember": "dist/native/select/root/SelectRoot.native.js",
+    "edit": "Replace store.set('activeIndex', index); in onMatch with void index;",
+    "sha256": "12a48cb8a9a01ef77198bc7b3ecc802728898374c97e16f2d35c9b9da8be0dcb",
+    "observation": {
+      "genericKeys": false,
+      "imperativeFocus": false,
+      "afterFirstFocus": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "keySequence": "item t ",
+      "viewKeyDowns": "itemt",
+      "viewKeyUps": "itemt",
+      "spaceScopeTags": [38, 38],
+      "spaceFocusedTags": [22, 22],
+      "spaceReleaseEvents": [],
+      "afterTyping": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "mouse": [],
+      "end": {
+        "focus": 22,
+        "highlighted": [0],
+        "open": true,
+        "activationCount": 0,
+        "selectionCount": 0,
+        "valueText": ""
+      },
+      "activations": [],
+      "selections": []
+    }
+  }
+}
