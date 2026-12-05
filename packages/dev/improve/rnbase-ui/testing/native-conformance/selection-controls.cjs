@@ -1383,6 +1383,7 @@ const dedicatedCases = {
       "<Field.Root /> › prop: validateDebounceTime › keeps the published error when async validation rejects",
       "<Field.Root /> › custom validity ownership › clears the message it set itself",
       "<Field.Root /> › custom validity ownership › clears its own message on an input that became disabled",
+      "<Field.Root /> › custom validity ownership › does not adopt a native message as the message it displaced",
     ],
   },
   "scroll-area/thumb/ScrollAreaThumb.test.tsx": {
@@ -2682,9 +2683,9 @@ const behaviorResiduals = [
   {
     file: "src/field/root/FieldRoot.test.tsx",
     title:
-      "<Field.Root /> › prop: validate › async validation pending state › retires a stale native error to neutral once the constraint passes again",
+      "<Field.Root /> › custom validity ownership › does not adopt a native message as the message it displaced",
     remaining:
-      "Native pattern validation preserves invalid, pending-neutral, submission, and settled-valid assertions. The HTML email input's typeMismatch flag has no TextInput counterpart.",
+      "Field.Validity reports the custom error while the email constraint also fails, then clears the message and both flags on the valid address. Reading validationMessage from the individual HTML input remains browser-specific.",
   },
   ...scrollAreaSizingAudit.flatMap(({ line, title, remaining }) =>
     remaining

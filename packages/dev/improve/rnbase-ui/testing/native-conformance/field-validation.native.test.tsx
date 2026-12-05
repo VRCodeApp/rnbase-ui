@@ -310,6 +310,7 @@ describe("<Field.Root />", () => {
     describe("async validation pending state", () => {
       it("retires a stale native error to neutral once the constraint passes again", async () => {
         const onSubmit = jest.fn((event: React.FormEvent) => event.preventDefault());
+        const readValidity = jest.fn((_state: Field.Validity.State) => null);
         const requests: ReturnType<typeof deferred<string | null>>[] = [];
         const validate = jest.fn(() => {
           const request = deferred<string | null>();
@@ -319,8 +320,9 @@ describe("<Field.Root />", () => {
         await render(
           <Form onSubmit={onSubmit}>
             <Field.Root testID="root" name="email" validationMode="onChange" validate={validate}>
-              <Field.Control testID="control" pattern="[^@]+@[^@]+" />
+              <Field.Control testID="control" type="email" />
               <Field.Error testID="error" />
+              <Field.Validity>{readValidity}</Field.Validity>
             </Field.Root>
             <Button type="submit">submit</Button>
           </Form>,
@@ -329,7 +331,10 @@ describe("<Field.Root />", () => {
         await act(async () => requests.at(-1)?.resolve(null));
         expect(screen.getByTestId("root")).toHaveProp("data-invalid", "");
 
+        expect(readValidity.mock.lastCall?.[0].validity.typeMismatch).toBe(true);
+
         await change("control", "name@example.com");
+        expect(readValidity.mock.lastCall?.[0].validity.typeMismatch).toBe(false);
         expect(screen.getByTestId("root")).not.toHaveProp("data-invalid");
         expect(screen.getByTestId("root")).not.toHaveProp("data-valid");
         expect(screen.queryByTestId("error")).toBeNull();
@@ -456,6 +461,33 @@ describe("<Field.Root />", () => {
       await change("control", "good");
       expect(control).not.toHaveProp("aria-invalid");
       expect(screen.queryByTestId("error")).toBeNull();
+    });
+
+    it("does not adopt a native message as the message it displaced", async () => {
+      const readValidity = jest.fn((_state: Field.Validity.State) => null);
+      await render(
+        <Field.Root
+          validationMode="onChange"
+          validate={(value) => (value === "bad" ? "custom error" : null)}
+        >
+          <Field.Control testID="control" type="email" />
+          <Field.Validity>{readValidity}</Field.Validity>
+        </Field.Root>,
+      );
+
+      await change("control", "bad");
+      expect(readValidity.mock.lastCall?.[0]).toMatchObject({
+        validity: { customError: true, typeMismatch: true, valid: false },
+        error: "custom error",
+        errors: ["custom error"],
+      });
+
+      await change("control", "a@b.co");
+      expect(readValidity.mock.lastCall?.[0]).toMatchObject({
+        validity: { customError: false, typeMismatch: false, valid: true },
+        error: "",
+        errors: [],
+      });
     });
 
     it("clears its own message on an input that became disabled", async () => {
