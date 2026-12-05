@@ -234,6 +234,8 @@ Two controlled popup tests in the full `22620efc` run observed one Escape callba
 
 Android device verification on `e0ba9b59` covers five read-only cases from the inventory. It verifies OTP arrow and Home/End navigation, Delete and Backspace, paste, OTP focus state, and NumberField focus and blur. The evidence covers the Android hardware key scope. Renderer and iOS coverage remain open for these cases.
 
+The packed Android window replay verifies OTP read-only keys, stock Tab destinations, controlled clears and slot removal. It also reproduces and repairs duplicate Backspace callbacks with generic Android key capture. [OTP editor replay](android-focus-scope/otp-editor-window.md)
+
 Package SHA-256 `344137dec07f4af8f5c4973a1d6faefd970865ddfb5b864094a8d05662e90f16` passed 6,064 of 6,076 tests across 455 suites. The 12 failures were nine Drawer keyboard fixture failures, two ScrollArea assertions, and Menu filter Escape focus restoration. Its native family consumer types passed. Strict conformance types reported nine errors in the Drawer and ScrollArea fixtures. The catalog reconciliation used the original Jest output, matched all four parameterized Tabs declarations to disjoint sets of three runs, and accounted for four ScrollArea cases. The audit has zero missing, duplicate, pending, or unmatched runs. All 26 earlier failure identities still pass, including the six partial opener focus runs.
 
 The family gate on the same archive passed 185 of 206 cases and recorded 17 timeouts. A separate packed execution passed 204 of 206 and reproduced both ScrollArea failures. The failures concern the overflow state and measured corner dimensions.

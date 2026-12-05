@@ -412,6 +412,10 @@ public class PopupFinalFocusTest {
   }
 
   static JSONArray collectEvents(boolean fabricTimestamp) {
+    return collectEvents(fabricTimestamp, false);
+  }
+
+  static JSONArray collectEvents(boolean fabricTimestamp, boolean coalesceChanges) {
     var records = new JSONArray();
     long[] timestamp = new long[1];
     var emitter = (RCTModernEventEmitter) Proxy.newProxyInstance(
@@ -427,7 +431,18 @@ public class PopupFinalFocusTest {
           return null;
         });
     var events = AndroidMenuTabBridgeTest.EventBridge.events;
-    for (var event : events) {
+    for (int index = 0; index < events.size(); index++) {
+      var event = events.get(index);
+      if (coalesceChanges && event.getEventName().equals("topChange") && event.canCoalesce()
+          && index + 1 < events.size()) {
+        var next = events.get(index + 1);
+        if (next.getViewTag() == event.getViewTag() && next.getEventName().equals(event.getEventName())
+            && next.getCoalescingKey() == event.getCoalescingKey()) {
+          // Fabric dispatches these through its unique-event queue, keeping the newest sample.
+          event.dispose();
+          continue;
+        }
+      }
       timestamp[0] = event.getTimestampMs();
       event.dispatchModern(emitter);
       event.dispose();

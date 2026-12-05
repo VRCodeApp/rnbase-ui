@@ -1,0 +1,631 @@
+import * as React from "react";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
+import {
+  createPopupWindowHarness,
+  projectPopupWindow,
+  type PopupWindowNode,
+} from "#popup-window-fabric";
+
+jest.setTimeout(240_000);
+
+const fabric = createPopupWindowHarness({});
+const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
+const { OTPField } =
+  require("@rnbase-ui/react/otp-field") as typeof import("@rnbase-ui/react/otp-field");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+const exchange = process.env.RNBASE_OTP_EDITOR_EXCHANGE;
+const genericKeys = process.env.RNBASE_OTP_EDITOR_GENERIC_KEYS === "true";
+const filter = new RegExp(process.env.RNBASE_OTP_EDITOR_FILTER ?? ".");
+const surface = 1;
+const find = (id: string) => fabric.find(surface, id)!;
+const editorProps = [
+  "keyboardType",
+  "onSelectionChange",
+  "onKeyPress",
+  "textInputMode",
+  "readOnlyText",
+  "otpComposition",
+  "compositeEndpointTags",
+  "compositeTabOrientation",
+  "compositeTabStop",
+];
+const allSlots = [0, 1, 2, 3, 4, 5];
+const slot = (index: number) => `slot-${index}`;
+const shiftLeft = 0x41; // Android META_SHIFT_ON | META_SHIFT_LEFT_ON.
+const keyCodes = {
+  ArrowRight: 22,
+  ArrowUp: 19,
+  ArrowDown: 20,
+  Home: 122,
+  End: 123,
+  Backspace: 67,
+  Delete: 112,
+  Tab: 61,
+  Enter: 66,
+  "1": 8,
+  "8": 15,
+  "9": 16,
+} as const;
+type Key = keyof typeof keyCodes;
+type Editor = React.ComponentRef<typeof OTPField.Input>;
+type EditorState = {
+  text: string;
+  selection: [number, number];
+  identity: number;
+  enabled: boolean;
+  hasKeyListener: boolean;
+};
+type NativeEvent = { tag: number; type: string; payload: Record<string, unknown> };
+type Android = {
+  before: number;
+  focus: number;
+  forward: number[];
+  editors: Record<number, EditorState>;
+  events: NativeEvent[];
+  key?: { action: number; code: number; source: number; target: number };
+};
+type Settings = {
+  ids?: number[];
+  initial?: string;
+  controlled?: boolean;
+  readOnly?: boolean;
+  disabled?: boolean;
+  veto?: "focus" | "blur" | "key" | "value";
+  autoClear?: boolean;
+};
+
+function mount(settings: Settings) {
+  let setValue: React.Dispatch<React.SetStateAction<string>>;
+  let setIds: React.Dispatch<React.SetStateAction<number[]>>;
+  const editors = new Map<number, Editor>();
+  const refCallbacks = new Map<number, React.RefCallback<Editor>>();
+  const changes: [string, string][] = [];
+  const completes: [string, string][] = [];
+  const vetoes: string[] = [];
+  let clicks = 0;
+
+  function Fixture() {
+    const [value, updateValue] = React.useState(settings.initial ?? "");
+    const [ids, updateIds] = React.useState(settings.ids ?? allSlots);
+    setValue = updateValue;
+    setIds = updateIds;
+    return (
+      <View testID="surface">
+        <Pressable testID="before" accessibilityRole="button" onPress={() => {}}>
+          <Text>Before</Text>
+        </Pressable>
+        <Field.Root testID="field" style={({ focused }) => ({ borderTopWidth: focused ? 2 : 0 })}>
+          <OTPField.Root
+            testID="otp"
+            length={ids.length}
+            readOnly={settings.readOnly}
+            disabled={settings.disabled}
+            {...(settings.controlled ? { value } : { defaultValue: settings.initial })}
+            style={({ focused }) => ({ borderTopWidth: focused ? 2 : 0 })}
+            onValueChange={(next, details) => {
+              changes.push([next, details.reason]);
+              if (settings.veto === "value") details.cancel();
+              else if (settings.controlled) updateValue(next);
+            }}
+            onValueComplete={(next, details) => {
+              completes.push([next, details.reason]);
+              if (settings.autoClear) setTimeout(() => updateValue(""), 300);
+            }}
+          >
+            {ids.map((id) => {
+              // An external update changes each public callback ref while preserving keyed hosts.
+              const ref: React.RefCallback<Editor> = (editor) => {
+                if (editor) editors.set(id, editor);
+                else editors.delete(id);
+              };
+              refCallbacks.set(id, ref);
+              return (
+                <OTPField.Input
+                  key={id}
+                  ref={ref}
+                  testID={slot(id)}
+                  showSoftInputOnFocus={false}
+                  onFocus={(event) => {
+                    if (settings.veto === "focus") {
+                      vetoes.push("focus");
+                      event.preventDefault();
+                    }
+                  }}
+                  onBlur={(event) => {
+                    if (settings.veto === "blur") {
+                      vetoes.push("blur");
+                      event.preventDefault();
+                    }
+                  }}
+                  onKeyDown={(event) => {
+                    if (settings.veto === "key" && event.nativeEvent.key === "Backspace") {
+                      vetoes.push("Backspace");
+                      event.preventDefault();
+                    }
+                  }}
+                />
+              );
+            })}
+          </OTPField.Root>
+        </Field.Root>
+        <Pressable
+          testID="next"
+          accessibilityRole="button"
+          onPress={() => {
+            clicks++;
+            if (settings.controlled) updateValue("");
+          }}
+        >
+          <Text>{settings.controlled ? "Clear" : "Next"}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  return {
+    Fixture,
+    editors,
+    refCallbacks,
+    changes,
+    completes,
+    vetoes,
+    clicks: () => clicks,
+    async setValue(value: string, ids?: number[]) {
+      const warn = console.warn;
+      const expectedWarning =
+        ids &&
+        jest.spyOn(console, "warn").mockImplementation((message, ...args) => {
+          if (!String(message).includes("<OTPField.Root> `length` must match"))
+            warn(message, ...args);
+        });
+      try {
+        await React.act(async () => {
+          setValue(value);
+          if (ids) setIds(ids);
+        });
+      } finally {
+        expectedWarning?.mockRestore();
+      }
+    },
+  };
+}
+
+function write(name: string, data: unknown) {
+  const file = join(exchange!, name + ".json");
+  writeFileSync(file + ".tmp", JSON.stringify(data));
+  renameSync(file + ".tmp", file);
+}
+
+async function run(
+  id: string,
+  title: string,
+  settings: Settings,
+  check: (fixture: Awaited<ReturnType<typeof start>>) => Promise<void>,
+) {
+  const fixture = await start(id, settings);
+  try {
+    await check(fixture);
+  } finally {
+    fixture.finish(title);
+  }
+}
+
+async function start(id: string, settings: Settings) {
+  const mountData = mount(settings);
+  const { Fixture, editors, changes, completes, vetoes } = mountData;
+  let step = 0;
+  const observedEditors = new Set<number>();
+  const evidence: unknown[] = [];
+  await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
+
+  async function packet(
+    action: string,
+    extras: { target?: number; key?: Key; modifiers?: number; text?: string } = {},
+  ): Promise<Android> {
+    const prefix = `${id}-${step++}`;
+    const nodes = new Map<number, PopupWindowNode>();
+    const tree = projectPopupWindow(find("surface"), nodes, editorProps);
+    for (const { name, tag } of nodes.values()) {
+      if (name === "AndroidTextInput") observedEditors.add(tag);
+    }
+    const commands = fabric.dispatchCommand.mock.calls
+      .filter(([, name]) =>
+        ["focus", "blur", "setTextAndSelection", "focusReadOnlyInput"].includes(name),
+      )
+      .map(([node, name, args]) => ({ tag: node.tag, name, args }));
+    fabric.dispatchCommand.mockClear();
+    write(prefix + "-send", { action, ...extras, commands, tree, editors: [...observedEditors] });
+    const file = join(exchange!, prefix + "-receive.json");
+    const deadline = Date.now() + (step === 1 ? 150_000 : 45_000);
+    while (!existsSync(file) && Date.now() < deadline) await wait(10);
+    const reply = JSON.parse(readFileSync(file, "utf8")) as Android;
+    await fabric.dispatchBatch(
+      reply.events.flatMap(({ tag, type, payload }) => {
+        const node = nodes.get(tag);
+        return node ? [{ node, type, payload }] : [];
+      }),
+    );
+    evidence.push({
+      action,
+      ...extras,
+      commands,
+      reply,
+      changes: changes.slice(),
+      completes: completes.slice(),
+      vetoes: vetoes.slice(),
+      ...focusedState(),
+    });
+    return reply;
+  }
+
+  const tag = (id: number | string) => find(typeof id === "number" ? slot(id) : id).tag;
+  const focusedState = () => ({
+    otpFocused: find("otp").props?.borderTopWidth === 2,
+    fieldFocused: find("field").props?.borderTopWidth === 2,
+  });
+  const settle = async () => {
+    await packet("settle");
+    return packet("settle");
+  };
+  return {
+    ...mountData,
+    tag,
+    packet,
+    focusedState,
+    settle,
+    async focus(id: number | string, viaRef = false) {
+      if (typeof id === "number" && viaRef) {
+        await React.act(async () => editors.get(id)!.focus());
+      } else {
+        await packet("focus", { target: tag(id) });
+      }
+      return settle();
+    },
+    async key(key: Key, from: number | string, modifiers = 0) {
+      const down = await packet("down", { key, modifiers });
+      const up = await packet("up", { key });
+      const settled = await settle();
+      expect(down.key).toEqual({ action: 0, code: keyCodes[key], source: 257, target: tag(from) });
+      expect(up.key).toMatchObject({ action: 1, code: keyCodes[key], source: 257 });
+      return { down, up, settled };
+    },
+    expectFocus(reply: Android, id: number | string, selection?: [number, number]) {
+      expect(reply.focus).toBe(tag(id));
+      if (selection) expect(reply.editors[tag(id)]!.selection).toEqual(selection);
+    },
+    expectValues(reply: Android, values: string, ids = settings.ids ?? allSlots) {
+      expect(Object.keys(reply.editors)).toHaveLength(ids.length);
+      expect(ids.map((id) => reply.editors[tag(id)]!.text)).toEqual(
+        ids.map((_, index) => values[index] ?? ""),
+      );
+    },
+    expectTabStop(reply: Android, id: number) {
+      expect(reply.forward.filter((tag) => reply.editors[tag])).toEqual([tag(id)]);
+    },
+    finish(title: string) {
+      write(`${id}-${step}-send`, { action: "done" });
+      write(`${id}-summary`, { id, title, genericKeys, evidence });
+    },
+  };
+}
+
+const input = "<OTPField.Input />";
+const root = "<OTPField.Root />";
+const external = `${root} › interactions › external value changes`;
+const focusState = `${root} › [data-focused] without a blur event`;
+const cases: [string, string, Settings, Parameters<typeof run>[3]][] = [
+  [
+    "input-548",
+    `${input} › keeps arrow and home/end navigation working in readonly mode`,
+    { initial: "1234", readOnly: true },
+    async (f) => {
+      const initial = await f.focus(1, true);
+      f.expectFocus(initial, 1, [0, 1]);
+      expect(initial.editors[f.tag(1)]).toMatchObject({ enabled: true, hasKeyListener: false });
+      for (const [key, from, to] of [
+        ["ArrowRight", 1, 2],
+        ["Home", 2, 0],
+        ["End", 0, 4],
+        ["ArrowUp", 4, 0],
+        ["ArrowDown", 0, 4],
+      ] as const) {
+        const { down, settled } = await f.key(key, from);
+        expect(down.events).toContainEqual(
+          expect.objectContaining({
+            type: "topHardwareKey",
+            payload: expect.objectContaining({ key, focusedTag: f.tag(from) }),
+          }),
+        );
+        f.expectFocus(settled, to, [0, to === 4 ? 0 : 1]);
+        f.expectValues(settled, "1234");
+      }
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "input-600",
+    `${input} › blocks Delete and Backspace from changing the value in readonly mode`,
+    { initial: "1234", readOnly: true },
+    async (f) => {
+      f.expectFocus(await f.focus(1, true), 1, [0, 1]);
+      for (const key of ["Delete", "Backspace"] as const) {
+        const { down, up, settled } = await f.key(key, 1);
+        expect(down.events).toContainEqual(
+          expect.objectContaining({
+            type: "topHardwareKey",
+            payload: expect.objectContaining({ key, focusedTag: f.tag(1) }),
+          }),
+        );
+        for (const phase of [down, up, settled]) {
+          f.expectFocus(phase, 1, [0, 1]);
+          f.expectValues(phase, "1234");
+          expect(phase.events.some(({ type }) => type === "topChange")).toBe(false);
+        }
+      }
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "input-672",
+    `${input} › allows tabbing out of the field from the active slot`,
+    {},
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0, [0, 0]);
+      const typed = await f.key("1", 0);
+      expect(typed.down.events).toContainEqual(
+        expect.objectContaining({
+          tag: f.tag(0),
+          type: "topChange",
+          payload: expect.objectContaining({ text: "1" }),
+        }),
+      );
+      f.expectValues(typed.settled, "1");
+      f.expectFocus(typed.settled, 1, [0, 0]);
+      const exit = await f.key("Tab", 1);
+      f.expectFocus(exit.down, "next");
+      f.expectFocus(exit.settled, "next");
+      f.expectTabStop(typed.settled, 1);
+      f.expectFocus((await f.key("Tab", "next", shiftLeft)).settled, 1);
+      f.expectFocus((await f.key("Tab", 1, shiftLeft)).settled, "before");
+    },
+  ],
+  ...(["cleared", "shortened"] as const).map((name): (typeof cases)[number] => [
+    `root-845-${name}`,
+    `${external} › moves focus to the first empty slot when a controlled value is ${name} while focused`,
+    { initial: "111111", controlled: true },
+    async (f) => {
+      const value = name === "cleared" ? "" : "12";
+      const initial = await f.focus(5);
+      f.expectFocus(initial, 5, [0, 1]);
+      const previousEditors = new Map(f.editors);
+      const previousCallbacks = new Map(f.refCallbacks);
+      await f.setValue(value);
+      const settled = await f.settle();
+      for (const id of allSlots) {
+        expect(f.refCallbacks.get(id)).not.toBe(previousCallbacks.get(id));
+        expect(f.editors.get(id)).toBe(previousEditors.get(id));
+        expect(settled.editors[f.tag(id)]!.identity).toBe(initial.editors[f.tag(id)]!.identity);
+      }
+      f.expectFocus(settled, value.length, [0, 0]);
+      f.expectValues(settled, value);
+      f.expectFocus((await f.key("Tab", value.length)).settled, "next");
+      f.expectTabStop(settled, value.length);
+      expect(f.changes).toEqual([]);
+    },
+  ]),
+  [
+    "root-872",
+    `${external} › keeps focus on the tab stop when leading slots unmount as the value is cleared`,
+    { initial: "123456", controlled: true },
+    async (f) => {
+      const initial = await f.focus(5);
+      f.expectFocus(initial, 5, [0, 1]);
+      const retained = [3, 4, 5];
+      const oldRefs = [...f.editors];
+      const oldCallbacks = retained.map((index) => f.refCallbacks.get(index));
+      await f.setValue("", retained);
+      const settled = await f.settle();
+      expect([...f.editors.keys()].sort((left, right) => left - right)).toEqual(retained);
+      for (const [index, previous] of oldRefs) {
+        if (index >= 3) expect(f.editors.get(index)).toBe(previous);
+        else expect(f.editors.has(index)).toBe(false);
+      }
+      retained.forEach((index, offset) => {
+        expect(f.refCallbacks.get(index)).not.toBe(oldCallbacks[offset]);
+        expect(settled.editors[f.tag(index)]!.identity).toBe(
+          initial.editors[f.tag(index)]!.identity,
+        );
+      });
+      f.expectFocus(settled, 3, [0, 0]);
+      f.expectValues(settled, "", retained);
+      f.expectFocus((await f.key("Tab", 3)).settled, "next");
+      f.expectTabStop(settled, 3);
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "root-957",
+    `${external} › accepts typing and Backspace after a controlled clear while focused`,
+    { controlled: true, autoClear: true },
+    async (f) => {
+      jest.useFakeTimers({ doNotFake: ["nextTick", "queueMicrotask", "setImmediate"] });
+      try {
+        f.expectFocus(await f.focus(0), 0, [0, 0]);
+        const replaced = await f.packet("text", { text: "111111" });
+        expect(replaced.events).toContainEqual(
+          expect.objectContaining({
+            tag: f.tag(0),
+            type: "topChange",
+            payload: expect.objectContaining({ text: "111111" }),
+          }),
+        );
+        const completed = await f.settle();
+        f.expectFocus(completed, 5, [0, 1]);
+        f.expectValues(completed, "111111");
+        expect(f.completes).toEqual([["111111", "input-change"]]);
+        await React.act(async () => {
+          jest.advanceTimersByTime(300);
+        });
+        const cleared = await f.settle();
+        f.expectValues(cleared, "");
+        f.expectFocus(cleared, 0, [0, 0]);
+        f.expectFocus((await f.key("9", 0)).settled, 1);
+        const typed = (await f.key("8", 1)).settled;
+        f.expectValues(typed, "98");
+        f.expectFocus(typed, 2, [0, 0]);
+        const firstBackspace = (await f.key("Backspace", 2)).settled;
+        f.expectFocus(firstBackspace, 1, [0, 0]);
+        f.expectValues(firstBackspace, "9");
+        const secondBackspace = (await f.key("Backspace", 1)).settled;
+        f.expectValues(secondBackspace, "");
+        f.expectFocus(secondBackspace, 0, [0, 0]);
+        expect(f.changes).toEqual([
+          ["111111", "input-change"],
+          ["9", "input-change"],
+          ["98", "input-change"],
+          ["9", "keyboard"],
+          ["", "keyboard"],
+        ]);
+      } finally {
+        jest.useRealTimers();
+      }
+    },
+  ],
+  [
+    "root-1742",
+    `${focusState} › is kept when a previously focused slot unmounts after focus moves to a sibling`,
+    { ids: [0, 1, 2], initial: "1" },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0, [0, 1]);
+      const sibling = await f.focus(1);
+      f.expectFocus(sibling, 1, [0, 0]);
+      expect(f.focusedState()).toEqual({ otpFocused: true, fieldFocused: true });
+      const ref = f.editors.get(1);
+      const first = f.tag(0);
+      await f.setValue("1", [1, 2]);
+      const retained = await f.settle();
+      f.expectFocus(retained, 1);
+      expect(f.editors.get(1)).toBe(ref);
+      expect(retained.editors[f.tag(1)]!.identity).toBe(sibling.editors[f.tag(1)]!.identity);
+      expect(retained.editors[first]).toBeUndefined();
+      f.expectValues(retained, "1", [1, 2]);
+      expect(f.focusedState()).toEqual({ otpFocused: true, fieldFocused: true });
+      f.expectFocus(await f.focus("next"), "next");
+      expect(f.focusedState()).toEqual({ otpFocused: false, fieldFocused: false });
+    },
+  ],
+  [
+    "root-912",
+    `${external} › keeps focus on a slot that is still reachable after a controlled value shrinks`,
+    { initial: "111111", controlled: true },
+    async (f) => {
+      const initial = await f.focus(1);
+      await f.setValue("111");
+      const retained = await f.settle();
+      f.expectFocus(retained, 1, [0, 1]);
+      expect(retained.editors[f.tag(1)]!.identity).toBe(initial.editors[f.tag(1)]!.identity);
+      f.expectValues(retained, "111");
+    },
+  ],
+  [
+    "root-929",
+    `${external} › does not move focus into the field when the value is cleared while focus is outside`,
+    { initial: "111111", controlled: true },
+    async (f) => {
+      f.expectFocus(await f.focus(5), 5);
+      f.expectFocus(await f.focus("next"), "next");
+      const { settled } = await f.key("Enter", "next");
+      expect(f.clicks()).toBe(1);
+      f.expectValues(settled, "");
+      f.expectFocus(settled, "next");
+    },
+  ],
+  [
+    "input-739",
+    `${input} › keeps focus in place when backspace is canceled`,
+    { initial: "1234", veto: "value" },
+    async (f) => {
+      f.expectFocus(await f.focus(1), 1, [0, 1]);
+      const { settled } = await f.key("Backspace", 1);
+      f.expectValues(settled, "1234");
+      f.expectFocus(settled, 1, [0, 1]);
+      expect(f.changes).toEqual([["134", "keyboard"]]);
+    },
+  ],
+  [
+    "input-761",
+    `${input} › deletes the current character with Delete without moving focus`,
+    { initial: "1234" },
+    async (f) => {
+      f.expectFocus(await f.focus(1), 1, [0, 1]);
+      const { settled } = await f.key("Delete", 1);
+      f.expectValues(settled, "134");
+      f.expectFocus(settled, 1, [0, 1]);
+      expect(f.changes).toEqual([["134", "keyboard"]]);
+    },
+  ],
+  [
+    "input-327",
+    `${input} › allows a composed focus handler to prevent internal focus state`,
+    { ids: [0], veto: "focus" },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0);
+      expect(f.vetoes).toEqual(["focus"]);
+      expect(f.focusedState().otpFocused).toBe(false);
+    },
+  ],
+  [
+    "input-349",
+    `${input} › allows a composed blur handler to preserve internal focus state`,
+    { ids: [0], veto: "blur" },
+    async (f) => {
+      f.expectFocus(await f.focus(0), 0);
+      expect(f.focusedState().otpFocused).toBe(true);
+      f.expectFocus(await f.focus("next"), "next");
+      expect(f.vetoes).toEqual(["blur"]);
+      expect(f.focusedState().otpFocused).toBe(true);
+    },
+  ],
+  [
+    "disabled",
+    "disabled editors are skipped and retain their code",
+    { initial: "1234", disabled: true },
+    async (f) => {
+      f.expectFocus(await f.focus("before"), "before");
+      const { settled } = await f.key("Tab", "before");
+      f.expectFocus(settled, "next");
+      f.expectFocus(await f.focus(1, true), "next");
+      f.expectValues(settled, "1234");
+      expect(Object.values(settled.editors).every(({ enabled }) => !enabled)).toBe(true);
+      expect(f.changes).toEqual([]);
+    },
+  ],
+  [
+    "keydown-veto",
+    "a composed Backspace veto retains the selected value and focus",
+    { initial: "1234", veto: "key" },
+    async (f) => {
+      f.expectFocus(await f.focus(1), 1, [0, 1]);
+      const { settled } = await f.key("Backspace", 1);
+      f.expectFocus(settled, 1, [0, 1]);
+      f.expectValues(settled, "1234");
+      expect(f.vetoes).toEqual(["Backspace"]);
+      expect(f.changes).toEqual([]);
+    },
+  ],
+];
+
+const selected = cases.filter(([id]) => filter.test(id));
+beforeAll(() => {
+  if (exchange) write("scenarios", { ids: selected.map(([id]) => id) });
+});
+afterEach(async () => {
+  await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.reset();
+});
+
+for (const [id, title, settings, check] of selected) {
+  (exchange ? test : test.skip)(title, async () => run(id, title, settings, check));
+}

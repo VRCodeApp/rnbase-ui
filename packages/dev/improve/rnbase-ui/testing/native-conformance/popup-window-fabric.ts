@@ -19,6 +19,14 @@ jest.mock("react-native", () => {
   const scope = "RnbaseHardwareKeyScope";
   const props = {
     inputTag: "number",
+    ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
+      textInputMode: "String",
+      readOnlyText: "String",
+      otpComposition: "boolean",
+      compositeEndpointTags: "Array",
+      compositeTabOrientation: "String",
+      compositeTabStop: "number",
+    }),
     buttonActivation: "boolean",
     keyBindings: "Array",
     menuBindings: "Array",
@@ -33,7 +41,10 @@ jest.mock("react-native", () => {
   };
   const Scope = registry.get(scope, () => ({
     uiViewClassName: scope,
-    directEventTypes: { topHardwareKey: { registrationName: "onHardwareKey" } },
+    directEventTypes: {
+      topHardwareKey: { registrationName: "onHardwareKey" },
+      topOtpComposition: { registrationName: "onOtpComposition" },
+    },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
   }));
   return new Proxy(native, {
@@ -129,6 +140,7 @@ const focusCommands = new Set([
 export function projectPopupWindow(
   node: PopupWindowNode,
   nodes: Map<number, PopupWindowNode>,
+  extraProps: readonly string[] = [],
 ): Projection {
   nodes.set(node.tag, node);
   const props = (node.props ?? {}) as Record<string, unknown>;
@@ -136,11 +148,13 @@ export function projectPopupWindow(
     tag: node.tag,
     name: node.name,
     props: Object.fromEntries(
-      projectedProps.flatMap((key) => (props[key] === undefined ? [] : [[key, props[key]]])),
+      [...projectedProps, ...extraProps].flatMap((key) =>
+        props[key] === undefined ? [] : [[key, props[key]]],
+      ),
     ),
     children: node.children
       .filter((child) => hosts.has(child.name))
-      .map((child) => projectPopupWindow(child, nodes)),
+      .map((child) => projectPopupWindow(child, nodes, extraProps)),
   };
 }
 

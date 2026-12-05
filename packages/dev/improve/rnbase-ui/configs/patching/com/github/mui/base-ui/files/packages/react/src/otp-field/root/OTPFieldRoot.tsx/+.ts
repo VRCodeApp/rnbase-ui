@@ -8,6 +8,8 @@ export default definePatch({
       "./OTPFieldRootContext",
       `import { focusNativeOTPSlot, selectNativeOTPSlot } from './nativeOTPFocus.native';
 import { useNativeOTPForm } from './useNativeOTPForm.native';
+import { findNodeHandle } from 'react-native';
+import { hasNativeCompositeEndpointKeys, hasNativeCompositeTabs } from '../../rn-host';
 import { commitNativeFieldBlur } from '../../field/root/useFieldValidation.native';`,
     );
     replace("const hiddenInputElementRef = React.useRef<HTMLInputElement | null>(null);", "");
@@ -41,6 +43,37 @@ import { commitNativeFieldBlur } from '../../field/root/useFieldValidation.nativ
       "void commitNativeFieldBlur(validation, valueRef.current, 'tooShort');",
     );
     replace("const hiddenInputRef = useMergedRefs(validation.inputRef, hiddenInputElementRef);");
+    replace(
+      "const [inputCount, setInputCount] = React.useState(0);",
+      `const [inputCount, setInputCount] = React.useState(0);
+  const [slotTags, setSlotTags] = React.useState<number[]>([]);
+  const nativeTabs = hasNativeCompositeEndpointKeys && hasNativeCompositeTabs;`,
+    );
+    replace(
+      "setInputCount(newMap.size);",
+      `setInputCount(newMap.size);
+    if (nativeTabs) {
+      const tags = inputRefs.current.map((input) => findNodeHandle(input as unknown as React.Component | null) ?? 0);
+      setSlotTags((previous) => previous.length === tags.length &&
+        previous.every((tag, index) => tag === tags[index]) ? previous : tags);
+    }`,
+    );
+    replace(
+      `[
+      { role: 'group', 'aria-describedby': ariaDescribedBy, 'aria-labelledby': ariaLabelledBy },
+      elementProps,
+    ]`,
+      `[
+      { role: 'group', 'aria-describedby': ariaDescribedBy, 'aria-labelledby': ariaLabelledBy },
+      elementProps,
+      nativeTabs && {
+        // The editor remains focusable by touch and from a ref. Filter only Tab's focus search.
+        compositeEndpointTags: slotTags,
+        compositeTabOrientation: 'horizontal',
+        compositeTabStop: disabled ? 0 : slotTags[activeIndex] ?? 0,
+      },
+    ]`,
+    );
     const hiddenWrapper = hiddenField()
       .ancestors()
       .find((node) => node.is("jsx_expression"));

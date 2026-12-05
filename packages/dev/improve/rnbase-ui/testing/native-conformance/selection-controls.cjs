@@ -2051,19 +2051,19 @@ const behaviorResiduals = [
     ],
     [
       "allows a composed focus handler to prevent internal focus state",
-      "Checks that the delivered focus event reaches the consumer and the field does not mark itself focused. Physical focus delivery remains unverified.",
+      "A stock ReactEditText receives Android window focus and its Fabric focus callback vetoes the OTP focused state. Installed Fabric transport and the browser data attribute remain open.",
     ],
     [
       "allows a composed blur handler to preserve internal focus state",
-      "Checks that the delivered blur and outside focus preserve internal focus state. Physical focus traversal remains unverified.",
+      "Android window focus moves to the outside Pressable and the delivered blur veto preserves OTP focused state. Installed Fabric transport and the browser data attribute remain open.",
     ],
     [
       "keeps arrow and home/end navigation working in readonly mode",
-      "Checks the original key sequence and focus commands at the native TextInput handler. The read-only hardware bridge and physical focus delivery remain device checks.",
+      "The packed read-only stock editors receive Android keyboard down and up for Right, Home, End, Up and Down. The window confirms every destination and selection with the code unchanged. Installed Fabric transport and iOS key delivery remain open.",
     ],
     [
       "blocks Delete and Backspace from changing the value in readonly mode",
-      "Checks the original delete keys, unchanged code and retained focus at the native event boundary. Hardware dispatch remains unverified.",
+      "Android Delete and Backspace down and up preserve all six stock editor values, the selected 2 and the focused slot, with zero change events. Installed Fabric transport and iOS key delivery remain open.",
     ],
     [
       "blocks paste from changing the value in readonly mode",
@@ -2071,7 +2071,7 @@ const behaviorResiduals = [
     ],
     [
       "allows tabbing out of the field from the active slot",
-      "Checks that the native key handler leaves Tab alone and delivered focus can exit. Physical Tab traversal remains unverified.",
+      "The Android window types 1 into slot one and focuses slot two. Real Tab advances directly to the stock Next control and Shift+Tab traverses the one OTP stop. Installed Fabric transport and iOS key delivery remain open.",
     ],
     [
       "applies the Field label to every slot",
@@ -2127,11 +2127,11 @@ const behaviorResiduals = [
     ],
     [
       "interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",
-      "Checks the original retained and removed keys and the focus command for the first remaining slot. Native TextInput does not expose the browser tab stop.",
+      "Removing the leading three editors changes the public callback refs and preserves the three remaining Fabric and Android host identities. The first remaining editor receives focus, is the only OTP Tab candidate and Tabs directly to the outside control. Literal HTML tabindex and installed Fabric transport remain open.",
     ],
     [
       "interactions › external value changes › accepts typing and Backspace after a controlled clear while focused",
-      "Checks all original values, timer, and focus transitions at the renderer boundary. Physical key and focus delivery remain device checks.",
+      "A stock InputConnection completes 111111 and reaches slot six. The 300 ms clear moves focus to slot one. Android hardware 9, 8 and two Backspaces reproduce every focus and value with one callback per accepted edit. Installed Fabric transport and iOS key delivery remain open.",
     ],
     [
       "Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
@@ -2155,7 +2155,7 @@ const behaviorResiduals = [
     ],
     [
       "[data-focused] without a blur event › is kept when a previously focused slot unmounts after focus moves to a sibling",
-      "Checks retained native focus state when the previously focused host detaches. Physical focus handoff remains unverified.",
+      "The window moves focus from the filled editor to its sibling, then the old editor detaches. The same sibling host keeps focus and both public OTP and Field states remain focused until focus exits. Installed Fabric transport and browser data attributes remain open.",
     ],
     [
       "value handling › prop: validationType › built-in filtering › applies single-character validation to each visible slot",
@@ -2398,7 +2398,7 @@ const behaviorResiduals = [
     ],
     [
       "interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",
-      "Checks the focus command and delivered host events for both rows. Native TextInput lacks the browser tabIndex contract.",
+      "The Android window moves focus from slot six to slot one for a clear and slot three for a shortening to 12. Each destination is the only editor in native forward focus search and Tabs directly outside. Callback refs change while the original hosts are retained. Literal HTML tabindex and installed Fabric transport remain open.",
     ],
     [
       "Form › prop: autoSubmit › keeps focus on the first invalid field when auto-submit is blocked",

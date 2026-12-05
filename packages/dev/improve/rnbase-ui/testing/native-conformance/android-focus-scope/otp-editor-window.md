@@ -1,0 +1,54 @@
+# OTPField editor focus and keys in an Android window
+
+The replay uses the packed public `OTPField.Root` and `OTPField.Input` from the workspace pinned to Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Each row retains its individual source inventory entry and uses the named original title in Jest. [Pinned Input tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/otp-field/input/OTPFieldInput.test.tsx#L548-L692) · [Pinned Root edits](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/otp-field/root/OTPFieldRoot.test.tsx#L845-L1016) · [Pinned Root focus state](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/otp-field/root/OTPFieldRoot.test.tsx#L1742-L1784) · [Inventory](../selection-controls.cjs)
+
+| Pinned declaration  | Repaired Android checkpoints                                                                                                                                                                                                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Input 548           | The public read-only ref focuses slot 2 and selects its character. Right, Home, End, Up and Down land on slots 3, 1, 5, 1 and 5. Filled slots select their full character. All six values stay unchanged.                                                                                                                     |
+| Input 600           | Delete and Backspace reach the scoped editor. Their down and up phases keep focus and the selected `2` in slot 2, preserve all six values and deliver zero native or public change events.                                                                                                                                    |
+| Input 672           | The stock editor reports the hardware digit `1` and the field focuses slot 2. Tab down moves directly to Next and stays there on release. Shift+Tab returns to slot 2, then moves directly to Before. Android reports one OTP candidate in forward focus search.                                                              |
+| Root 845, cleared   | Slot 6 starts focused with its digit selected. Clearing focuses slot 1 as the only OTP candidate. All six original editors remain mounted and Tab moves directly outside the field.                                                                                                                                           |
+| Root 845, shortened | Shortening `111111` to `12` focuses slot 3 as the only OTP candidate. The first two values remain and Tab moves directly outside the field. The public callback ref changes in both variants while the editor identities remain.                                                                                              |
+| Root 872            | Clearing removes the leading three editors and retains their three siblings. The retained public callback refs change and the Fabric host objects and Android editor identities stay the same. Focus moves from the last retained editor to the first, the only OTP Tab candidate. Tab moves directly to the outside control. |
+| Root 957            | A stock InputConnection commits `111111`, producing one completion and focus on slot 6. The controlled clear at 300 ms moves focus to slot 1. Hardware 9 and 8 produce `98` and focus slot 3. Two Backspaces yield `9` and then an empty value, with focus on slots 2 and 1 and one public change per edit.                   |
+| Root 1742           | Android moves focus from the filled first slot to its sibling. Removing the old editor preserves the sibling's host, focus, and the focused state of both Field and OTP. The same sibling now displays `1`. Both focus states clear on exit.                                                                                  |
+
+The neighbors verify that a reachable editor keeps focus during a controlled shrink, that the focused outside Clear button retains focus when activated, and that Delete replaces the selected character in place. The canceled Backspace, consumer keydown veto, focus veto, and blur veto preserve the relevant values and states. A disabled OTP keeps its code and is skipped by Tab and the public focus ref.
+
+The API 35 Robolectric Activity mounts stock RN 0.88.1 editors and views using their managers and loads the key scope from the same React archive. Android dispatches each keyboard down and up through its window. Fabric supplies the committed tags and commands, and receives the captured Android events. The exchange seeds initial editor text through React Native's controlled update path and combines adjacent coalescible text events from a single phase as Fabric's native event queue does. It records Android focus, native editor identity, text, selection, forward focus candidates and event tags. A stock Pressable supplies each outside control. [Fabric fixture](../otp-editor-window.native.test.tsx) · [Android Activity](src/test/java/com/rnbaseui/keyboard/OtpEditorWindowTest.java)
+
+## Archive comparison
+
+The original archive moves focus correctly on controlled shrink, then Android Tabs through another OTP editor because every slot participates in focus search. In the generic RN key configuration, one Backspace reaches both the stock and scoped keydown handlers. The controlled-clear row reports two changes per Backspace and both cancellation controls run twice. Registering the root with the existing Android composite scope gives OTP a single real Tab stop and routes claimed keydowns through the scope before generic capture. [Product patch](../../../configs/patching/com/github/mui/base-ui/files/packages/react/src/otp-field/root/OTPFieldRoot.tsx/+.ts)
+
+| React archive                              | Generic events disabled                                             | Generic events enabled                                                | SHA-256                                                            |
+| ------------------------------------------ | ------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Original `cd24d3af`                        | 12/16. Tab fails in Input 672, both Root 845 variants and Root 872. | 9/16. The same four Tab cases and three Backspace cases fail.         | `ed1c5fe566798da1814230416f5997d3d2235ef836e48438196169e01107c457` |
+| Repaired                                   | 16/16                                                               | 16/16                                                                 | `30fe63da9d4404d6102e03be09d3c61cc50cc6b11b885da144cf570e499e3cb0` |
+| Repaired without composite Tab orientation |                                                                     | 12/16. All four Tab cases fail again. The Backspace cases stay green. | `658b4871d917e79e66b25c5fa7c53cb0fbe36f8df14c43447085c561c5299b46` |
+
+All runs use Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The negative control and 193 packed renderer assertions in 15 neighboring OTP, Field, Form, range and server suites used the initial repair archive at `7e93c59d737ab9880e9e7130244dcbdbc1897fadc4a21f789fff3de26a21f0ad`. Its Android sources and native JavaScript are byte-identical to the final archive. The exchange verifies Android window dispatch and stock editor state at the Fabric event and command boundary. Installed JNI transport, physical keyboard delivery, iOS hardware behavior and literal HTML attributes remain outside the exchange.
+
+The final archive also passes all 15 Android OTP composition and Combobox editor key neighbor tests. Strict conformance types and the public native type checks pass.
+
+## Replay
+
+[Stage matching React and Utils archives](../composite-form-space.md#reproduce-with-isolated-package-archives) and use the [API 35 dependency paths](README.md). Start the commands in separate terminals with a fresh exchange directory. Use `true` for both generic-key settings to exercise generic capture. Each scenario writes a summary of the measured checkpoints beside its request and reply packets. Set `RNBASE_OTP_EDITOR_FILTER` to select case IDs such as `^root-845-`.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+mkdir -p "$exchange"
+RNBASE_OTP_EDITOR_EXCHANGE="$exchange" RNBASE_OTP_EDITOR_GENERIC_KEYS=false \
+  SELECT_PACKAGE_STAGE="$stage" SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui" \
+  SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson" \
+  node "$fixture/__run.cjs" --testPathPattern='otp-editor-window\.native\.test\.tsx$' \
+  --resolver "$fixture/select-aligned-packed-resolver.cjs"
+
+gradle --offline -p "$fixture/android-focus-scope" test \
+  --tests '*OtpEditorWindowTest.exchangePackedOtpEditors' \
+  -PrnbaseTarball="$react_archive" -PandroidJar="$android_jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PotpEditorExchange="$exchange" -PotpEditorGenericKeys=false
+```
+
+For the negative control, replace `compositeTabOrientation: 'horizontal'` with `compositeTabOrientation: undefined` in the staged `dist/native/otp-field/root/OTPFieldRoot.native.js` and repack that archive. This keeps the same mounted root and key scope.

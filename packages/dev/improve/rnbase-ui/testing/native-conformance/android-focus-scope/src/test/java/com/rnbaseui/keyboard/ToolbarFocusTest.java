@@ -251,6 +251,7 @@ public class ToolbarFocusTest {
     final ThemedReactContext context;
     final ViewGroup container;
     final boolean vertical;
+    final boolean initializeEditorState;
     final Map<Integer, JSONObject> previous = new HashMap<>();
     final Map<Integer, ViewManager<?, ?>> managers = new HashMap<>();
     final ReactViewManager views = new ReactViewManager();
@@ -261,9 +262,14 @@ public class ToolbarFocusTest {
     final Map<Integer, View> mounted = new HashMap<>();
 
     Projection(ThemedReactContext context, ViewGroup container, boolean vertical) {
+      this(context, container, vertical, false);
+    }
+
+    Projection(ThemedReactContext context, ViewGroup container, boolean vertical, boolean initializeEditorState) {
       this.context = context;
       this.container = container;
       this.vertical = vertical;
+      this.initializeEditorState = initializeEditorState;
     }
 
     void update(JSONObject tree) throws Exception {
@@ -329,8 +335,14 @@ public class ToolbarFocusTest {
         if (current instanceof ReactEditText editor) {
           editor.setSingleLine();
           editor.setShowSoftInputOnFocus(false);
-          editor.setText(props.optString("text"));
-          if (props.has("focusable")) editor.setFocusable(props.getBoolean("focusable"));
+          if (initializeEditorState) {
+            // Match Fabric's initial text write without advancing the native edit counter.
+            command(manager, editor, "setTextAndSelection",
+                new JSONArray().put(0).put(props.optString("text")).put(-1).put(-1));
+          } else {
+            editor.setText(props.optString("text"));
+            if (props.has("focusable")) editor.setFocusable(props.getBoolean("focusable"));
+          }
         }
         mounted.put(tag, current);
         managers.put(tag, manager);

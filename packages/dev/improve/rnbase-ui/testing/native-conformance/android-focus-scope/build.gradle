@@ -46,6 +46,11 @@ dependencies {
 test {
     systemProperty 'robolectric.offline', 'true'
     systemProperty 'robolectric.dependency.dir', robolectricSdk.get()
+    if (providers.gradleProperty('otpEditorExchange').isPresent()) {
+        systemProperty 'rnbase.otpEditorExchange', file(providers.gradleProperty('otpEditorExchange').get()).absolutePath
+        systemProperty 'rnbase.otpEditorGenericKeys', providers.gradleProperty('otpEditorGenericKeys').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     if (providers.gradleProperty('useButtonExchange').isPresent()) {
         systemProperty 'rnbase.useButtonExchange', file(providers.gradleProperty('useButtonExchange').get()).absolutePath
         outputs.upToDateWhen { false }
