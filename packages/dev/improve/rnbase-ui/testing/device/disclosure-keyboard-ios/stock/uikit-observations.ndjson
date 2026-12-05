@@ -1,0 +1,75 @@
+{"case": "off-touch-stock", "events": ["window touch Stock first 0", "window touch Stock first 3", "Stock first touchUpInside", "Stock first primaryAction"]}
+{"case": "off-touch-editor", "events": ["window touch Editor 0", "window touch Editor 3"]}
+{"case": "off-editor-i-down", "events": ["window press - 12:0:2012", "controller began 12:0:2012", "editor input I"]}
+{"case": "off-editor-i-up", "events": ["window press - 12:3:2012", "controller ended 12:3:2012"]}
+{"case": "off-editor-space-down", "events": ["window press - 44:0:2044", "controller began 44:0:2044", "editor input I ", "editor input I.", "editor input I. "]}
+{"case": "off-editor-space-up", "events": ["editor input I.  ", "window press - 44:3:2044", "controller ended 44:3:2044"]}
+{"case": "off-editor-return-down", "events": ["window press - 40:0:2040", "controller began 40:0:2040", "editor return"]}
+{"case": "off-editor-return-up", "events": ["window press - 40:3:2040", "controller ended 40:3:2040"]}
+{"case": "on-tab-0-down", "events": ["window press Stock first 43:0:2043", "controller began 43:0:2043"]}
+{"case": "on-tab-0-up", "events": []}
+{"case": "on-return-0-down", "events": []}
+{"case": "on-return-0-up", "events": []}
+{"case": "on-space-0-down", "events": ["window press Stock first 40:0:2040,43:2:2043", "controller began 40:0:2040", "window press Stock first 40:3:2040,43:2:2043", "controller ended 40:3:2040"]}
+{"case": "on-space-0-up", "events": []}
+{"case": "on-tab-1-down", "events": []}
+{"case": "on-tab-1-up", "events": []}
+{"case": "on-return-1-down", "events": []}
+{"case": "on-return-1-up", "events": []}
+{"case": "on-space-1-down", "events": []}
+{"case": "on-space-1-up", "events": []}
+{"case": "on-tab-2-down", "events": []}
+{"case": "on-tab-2-up", "events": []}
+{"case": "on-return-2-down", "events": []}
+{"case": "on-return-2-up", "events": []}
+{"case": "on-space-2-down", "events": []}
+{"case": "on-space-2-up", "events": []}
+{"case": "on-tab-3-down", "events": []}
+{"case": "on-tab-3-up", "events": []}
+{"case": "on-return-3-down", "events": []}
+{"case": "on-return-3-up", "events": ["window press Stock first 40:0:2040,43:2:2043", "controller began 40:0:2040", "window press Stock first 40:3:2040,43:2:2043", "controller ended 40:3:2040"]}
+{"case": "on-space-3-down", "events": []}
+{"case": "on-space-3-up", "events": []}
+{"case": "on-tab-4-down", "events": []}
+{"case": "on-tab-4-up", "events": []}
+{"case": "on-return-4-down", "events": []}
+{"case": "on-return-4-up", "events": []}
+{"case": "on-space-4-down", "events": []}
+{"case": "on-space-4-up", "events": []}
+{"case": "on-full-0-space", "events": []}
+{"case": "on-full-0-return", "events": []}
+{"case": "on-full-0-tab", "events": ["window press Stock first 40:0:2040", "controller began 40:0:2040", "window press Stock first 40:3:2040", "controller ended 40:3:2040"]}
+{"case": "on-full-1-space", "events": []}
+{"case": "on-full-1-return", "events": []}
+{"case": "on-full-1-tab", "events": []}
+{"case": "on-full-2-space", "events": []}
+{"case": "on-full-2-return", "events": []}
+{"case": "on-full-2-tab", "events": []}
+{"case": "on-full-3-space", "events": []}
+{"case": "on-full-3-return", "events": []}
+{"case": "on-full-3-tab", "events": []}
+{"case": "on-full-4-space", "events": []}
+{"case": "on-full-4-return", "events": ["window press Stock first 40:0:2040", "controller began 40:0:2040", "window press Stock first 40:3:2040", "controller ended 40:3:2040"]}
+{"case": "on-full-4-tab", "events": []}
+{"case": "on-cancel-space-down", "events": []}
+{"case": "on-cancel-background", "events": ["resign active", "focus Stock first -> -"]}
+{"case": "on-cancel-space-up", "events": []}
+{"case": "on-cancel-foreground", "events": ["became active", "focus - -> Stock first"]}
+{"case": "preferred-start-view", "events": ["preferred Accessible View", "probe started", "became active", "focus - -> Accessible View"]}
+{"case": "preferred-view-space", "events": []}
+{"case": "preferred-view-return", "events": ["window press Accessible View 40:0:2040", "view began 40:0:2040", "controller began 40:0:2040", "window press Accessible View 40:3:2040", "view ended 40:3:2040", "controller ended 40:3:2040"]}
+{"case": "preferred-start-unrelated", "events": ["preferred Stock next", "probe started", "focus - -> Stock next", "became active"]}
+{"case": "preferred-unrelated-space", "events": []}
+{"case": "preferred-unrelated-return", "events": []}
+{"case": "preferred-start-disabled", "events": ["preferred Stock disabled", "probe started", "focus - -> Stock first", "became active"]}
+{"case": "preferred-disabled-space", "events": []}
+{"case": "preferred-disabled-return", "events": []}
+{"case": "priority-start-view", "events": ["preferred Accessible View", "probe started", "focus - -> Accessible View", "became active"]}
+{"case": "priority-view-1-space-down", "events": []}
+{"case": "priority-view-1-space-up", "events": []}
+{"case": "priority-view-1-return-down", "events": ["window press Accessible View 40:0:2040", "view began 40:0:2040", "controller began 40:0:2040", "priority command return"]}
+{"case": "priority-view-1-return-up", "events": ["priority command return", "priority command return", "window press Accessible View 40:3:2040", "view ended 40:3:2040", "controller ended 40:3:2040"]}
+{"case": "priority-view-2-space-down", "events": []}
+{"case": "priority-view-2-space-up", "events": []}
+{"case": "priority-view-2-return-down", "events": []}
+{"case": "priority-view-2-return-up", "events": ["window press Accessible View 40:0:2040", "view began 40:0:2040", "controller began 40:0:2040", "priority command return", "window press Accessible View 40:3:2040", "view ended 40:3:2040", "controller ended 40:3:2040"]}

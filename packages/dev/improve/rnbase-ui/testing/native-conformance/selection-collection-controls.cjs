@@ -145,12 +145,12 @@ const behaviorResiduals = [
 ];
 
 const disclosureKeyResult =
-  "In an Android Activity, Tab from the preceding button reached the trigger. Enter and Space each emitted one click on release. Passing those events to the packed component opened and closed its panel. On iPhone with Full Keyboard Access the trigger held UIKit focus after Tab. Enter and Space left it closed. Installed Android key delivery remains open.";
+  "In an Android Activity, Tab from the preceding button reached the trigger. Enter and Space each emitted one click on release. Passing those events to the packed component opened and closed its panel. On iPhone with Full Keyboard Access the trigger held UIKit focus after Tab. Enter and Space left it closed. Stock UIKit delivered some Return phases to the controller without a button action. Space delivered neither a window press phase nor a primary action with the Activate binding enabled. Installed Android key delivery and physical Apple keyboard behavior remain open.";
 const disclosureKeyboardResiduals = {
   "<Accordion.Root /> › keyboard interactions › key: $key toggles the Accordion open state with $triggerKind triggers":
     disclosureKeyResult,
   "<Accordion.Root /> › keyboard activation timing › opens and closes on Space keyup when rendering $triggerKind triggers":
-    "Both stock Android trigger variants emitted zero clicks on Space down and one on release. Each packed item reported true, then false exactly once. Both iPhone variants held UIKit focus and responded to touch. Space produced zero changes. Installed Android delivery remains open.",
+    "Both stock Android trigger variants emitted zero clicks on Space down and one on release. Each packed item reported true, then false exactly once. Both iPhone variants held UIKit focus and responded to touch. Space produced zero changes and did not reach the stock UIKit window as a press while bound to Activate. Backgrounding during a held Space produced no activation. System keyup and press cancellation on iPhone remain unverified. Installed Android key delivery remains open.",
   "<Collapsible.Root /> › keyboard interactions › key: $key should toggle the Collapsible":
     disclosureKeyResult,
 };

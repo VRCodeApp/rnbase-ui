@@ -1,0 +1,45 @@
+{
+  "source": "44fa4c3c7326acaf1f7c96dc07285322575e830e",
+  "runtime": {
+    "event": "ready",
+    "step": 0,
+    "scenario": "accordion",
+    "fabric": true,
+    "hermes": true,
+    "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+  },
+  "fixtureSha256": "cc23692ec48689e650392937e6ee76fd716e0108291e31725b86c7183cc4aff0",
+  "bundleSha256": "90296f5ae850de2cc13792ffb97e24f08d66470a30f9958eb64cf1ceda61404f",
+  "mapSha256": "e7bebc4563f0d460821493cd643cbe01c429643419b2dc4aa46c5340cb229abf",
+  "packages": {
+    "react": {
+      "archiveSha256": "82523e309a89f9a144d39e7b56542ffe7404ccb8ddc1bef173387e3a3e59b316",
+      "verifiedRegularFiles": 7579,
+      "metroMatchedNativeModules": 73,
+      "publicNativeExports": {
+        "@rnbase-ui/react/accordion": "dist/native/@exports/accordion/index.js",
+        "@rnbase-ui/react/collapsible": "dist/native/@exports/collapsible/index.js",
+        "@rnbase-ui/react/host": "dist/native/@exports/host/index.js"
+      }
+    },
+    "utils": {
+      "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+      "verifiedRegularFiles": 478,
+      "metroMatchedNativeModules": 17,
+      "publicNativeExports": {
+        "@rnbase-ui/utils/useMergedRefs": "dist/native/useMergedRefs.js",
+        "@rnbase-ui/utils/useStableCallback": "dist/native/useStableCallback.js",
+        "@rnbase-ui/utils/useIsoLayoutEffect": "dist/native/useIsoLayoutEffect.native.js",
+        "@rnbase-ui/utils/empty": "dist/native/empty.js",
+        "@rnbase-ui/utils/shadowDom": "dist/native/shadowDom.js",
+        "@rnbase-ui/utils/mergeObjects": "dist/native/mergeObjects.js",
+        "@rnbase-ui/utils/getReactElementRef": "dist/native/getReactElementRef.js",
+        "@rnbase-ui/utils/warn": "dist/native/warn.js",
+        "@rnbase-ui/utils/useControlled": "dist/native/useControlled.js",
+        "@rnbase-ui/utils/useId": "dist/native/useId.js",
+        "@rnbase-ui/utils/useRefWithInit": "dist/native/useRefWithInit.js",
+        "@rnbase-ui/utils/useForcedRerendering": "dist/native/useForcedRerendering.js"
+      }
+    }
+  }
+}

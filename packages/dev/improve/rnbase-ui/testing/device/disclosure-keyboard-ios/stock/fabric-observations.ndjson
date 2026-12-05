@@ -1,0 +1,55 @@
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "initial"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "0"}, "phase": "tab"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-down"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-up"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-down"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-up"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-down"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-up"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-down"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-up"}
+{"event": "sample", "step": 0, "scenario": "accordion", "changes": [true], "expanded": true, "mounted": true, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "1", "panelVisible": "1", "button": "1", "disabled": "0"}, "phase": "touch"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "initial"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "0"}, "phase": "tab"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-down"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-up"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-down"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-up"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-down"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-up"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-down"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-up"}
+{"event": "sample", "step": 1, "scenario": "accordion-view", "changes": [true], "expanded": true, "mounted": true, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "1", "panelVisible": "1", "button": "1", "disabled": "0"}, "phase": "touch"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "initial"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "0"}, "phase": "tab"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-down"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-up"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-down"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-up"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-down"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-up"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-down"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-up"}
+{"event": "sample", "step": 2, "scenario": "collapsible", "changes": [true], "expanded": true, "mounted": true, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "1", "panelVisible": "1", "button": "1", "disabled": "0"}, "phase": "touch"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "initial"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "1"}, "phase": "tab"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-down"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-up"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-down"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-up"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-down"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-up"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-down"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-up"}
+{"event": "sample", "step": 3, "scenario": "disabled", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "1"}, "phase": "touch"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "initial"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "0"}, "phase": "tab"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-down"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-1-up"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-down"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "return-2-up"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-down"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-1-up"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-down"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 0, "phase": "space-2-up"}
+{"event": "sample", "step": 4, "scenario": "pressable", "changes": [], "expanded": false, "mounted": false, "presses": 1, "native": {"trigger": "RCTViewComponentView", "focus": "trigger", "focusClass": "RCTViewComponentView", "panelMounted": "0", "panelVisible": "0", "button": "1", "disabled": "0"}, "phase": "touch"}

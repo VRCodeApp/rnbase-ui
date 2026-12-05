@@ -1,0 +1,32 @@
+name: DisclosureUIKit
+options:
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  DisclosureUIKit:
+    type: application
+    platform: iOS
+    sources: [Source]
+    info:
+      path: Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Probe
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ProbeSceneDelegate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.improve.rnbase.disclosureuikit
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
+schemes:
+  DisclosureUIKit:
+    build:
+      targets:
+        DisclosureUIKit: all
+    run:
+      config: Debug

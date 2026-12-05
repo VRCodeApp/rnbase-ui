@@ -13,6 +13,8 @@ On the retained iPhone 17e simulator running iOS 27.2, the original Accordion he
 
 Settings bound forward traversal to Tab and activation to Space. Each key was pressed and released twice per trial. The public components and UIKit were sampled while held and after release. The simulator still falls short of the upstream key-activation assertions and the disabled-trigger focus assertion. The Android Activity and packed Fabric renderer verified open, close, release timing and disabled traversal separately. [Android replay](../../native-conformance/android-focus-scope/README.md#accordion-and-collapsible-activation)
 
+The follow-up compared the current packed triggers with a standalone UIKit window. Space reached the window and editor with Full Keyboard Access off. With Full Keyboard Access on and Space bound to Activate, the focused stock UIButton received neither a Space press phase nor a primary action. The window received some Return phases, but the stock button did not activate. The mapping remains partial. [Stock UIKit probes and current archive replay](stock/README.md)
+
 ## Reproduce the iPhone observations
 
 1. Run `python3 verify.py` here to check all saved observations. The receipts identify the source revision, both packed archives, Metro bundle and source map, and the restored product and preferences. [Package identity](identity.json) · [Individual checkpoints](observations.ndjson)
