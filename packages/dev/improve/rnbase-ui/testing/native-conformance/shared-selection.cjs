@@ -772,7 +772,7 @@ for (const part of ["Menu", "Select"]) {
     ...registration,
     nativeFile: "filterable-exit-keys.native.test.tsx",
     remaining:
-      "The native renderer holds the popup during exit. Android and iOS keyboard delivery and browser CSS animation timing remain open.",
+      "A mounted Android window replays the scoped and generic key routes through the focused stock editor with packed public Menu and Select. Installed Android and iOS delivery, browser DOM focus and CSS exit timing remain open. See android-focus-scope/retained-filter-editor-keys.md.",
   };
   addCases(
     retainedEditor,

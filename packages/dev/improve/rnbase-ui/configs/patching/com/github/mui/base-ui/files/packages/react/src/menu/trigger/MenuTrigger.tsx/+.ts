@@ -102,6 +102,10 @@ const inactiveTouchStore = createNullMenuStore();`,
       "useButton({ disabled, native: nativeButton })",
       "useButton({ disabled, native: nativeButton, androidStockSpaceClick: nativeButton && !render ? 'non-composite' : undefined })",
     );
+    after(
+      find("const isOpenedByThisTrigger = store.useState('isOpenedByTrigger', thisTriggerId);"),
+      "\n  const filterOpen = Boolean(store.useState('open') && store.context.virtualFocusRef);",
+    );
     replace(
       "return <React.Fragment key={thisTriggerId}>{element}</React.Fragment>;",
       `return <NativeHardwareMenuTrigger
@@ -109,7 +113,7 @@ const inactiveTouchStore = createNullMenuStore();`,
     targetRef={triggerElementRef}
     imperativeFocus={!disabled}
     filterTrigger={Boolean(isOpenedByThisTrigger && store.context.virtualFocusRef && !disabled && !isInMenubar)}
-    keys={disabled ? [] : store.context.virtualFocusRef
+    keys={disabled ? [] : filterOpen
       ? isOpenedByThisTrigger ? ['Escape'] : []
       : menuOpeningKeys(rootContext?.orientation ?? 'vertical')}
     onKeyDown={(element?.props as React.HTMLAttributes<HTMLElement> | undefined)?.onKeyDown}

@@ -1,0 +1,32 @@
+# Retained filter editor keys on Android
+
+The pinned Base UI revision is `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. Both public filter families register the shared test, Menu in `src/menu/filter-root/MenuFilterRoot.test.tsx:90` and Select in `src/select/filter-root/SelectFilterRoot.test.tsx:67`.
+
+| Shared helper in `packages/react/test/filterablePopupConformanceTests.tsx` | Cases per family | Mounted checks                                                                                                                                                                                                                                                                                                                                 |
+| -------------------------------------------------------------------------- | ---------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Line 364, `ignores %s in the input`                                        |                4 | ArrowDown opens from the focused trigger and highlights Alpha. Escape closes once and leaves the editor focused while the popup remains mounted. ArrowDown, ArrowUp, Enter, and End preserve the focused editor and active descendant. No option activates, and the trigger stays collapsed.                                                   |
+| Line 385, `ignores text typed in the input with $name`                     |                2 | Pressing `m` leaves the raw editor unchanged on both key phases and after React settles. An empty query keeps all three rows. The query `al` keeps Alpha alone. Neither route calls the query callback. After release and reopening, `b` edits the newly focused editor, leaves Beta as the only match, and ArrowDown then Enter commits Beta. |
+
+The exchange uses a Robolectric API 35 Activity, stock React Native 0.88.1 View and ReactEditText managers, and the Android keyboard-scope source compiled from the same React archive that provides the public Fabric components. The Activity dispatches paired KeyEvents through ViewRootImpl. The renderer retains the popup with `preventUnmountOnClose()` and releases it with the public root action. Focus tags, raw text, and mounted visible row tags come from the Activity. Open reasons, callbacks, and the editor’s active descendant come from committed public Fabric props. Initial text written by the projection is excluded from the replay of user edits. The Fabric NativeDOM test shim reads descendant raw text from the committed tree so the items use the upstream text children for filtering.
+
+The independently generated `41a9e0856e97d783e12ceacc10f47343d69fbf3e` baseline failed all 12 cases with the default stock flags and with generic key events enabled. Stock ArrowDown did not open the filters. The generic route opened the filters but returned focus to the trigger while the editor was still mounted. Once the opening and retained focus routes were enabled, stock printable input changed the native editor on key-down before React restored it. After editing was guarded, stock Enter still issued an editor action that moved focus. The repair binds the closed triggers’ opening arrows, delays default Escape return for the focused retained editor, applies the existing native read-only guard while held, and catches Enter on that same editor until release.
+
+[Mounted Fabric exchange fixture](../retained-filter-editor-window.native.test.tsx) · [Renderer source mappings](../shared-selection.cjs) · [Pinned helper](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/filterablePopupConformanceTests.tsx#L350)
+
+## Package evidence
+
+| React archive           | SHA-256                                                            |
+| ----------------------- | ------------------------------------------------------------------ |
+| Baseline at `41a9e085`  | `468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3` |
+| Repair                  | `b64498235b7dec252efcf9a45c0d1929986cc06b79c54e82ecd93135d4c34b1d` |
+| Menu text guard control | `be6d1b1885448dbda6d48041bd93dde4ac76b91545099024bf58b79048fcf9d6` |
+
+All three used the same Utils archive, `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The control was separately archived with only the retained read-only argument passed as `false` in `dist/native/menu/input/MenuInput.native.js`. It leaves the stock key bindings, Java sources, focus deferral, and Select intact. The stock control fails only the two Menu typing rows. The native values become `m` and `mal` on key-down. Both Menu and Select still pass the ArrowDown row, and Select passes both typing rows.
+
+The repaired pack passes all 12 mounted rows with the default stock flags and all 12 with generic key events enabled. The same pack passes 117 neighboring renderer cases across nine suites, covering filter exit, editor focus, trigger relay, shared filters, Select navigation, popup dismissal, and retained Menu and Popover focus. The four NativeDOM Fabric tests, the tooling type check, and the root Vitest run also pass.
+
+## Replay
+
+Run Jest for `retained-filter-editor-window.native.test.tsx` using the packed resolver described in the [native conformance README](../README.md) and set `RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE` to an empty absolute directory. Run `PopupFinalFocusTest.dispatchRetainedFilterEditorKeysInTheActivity` concurrently with the [Android Gradle setup](README.md), using the same React archive and passing `-PretainedFilterEditorExchange` with that directory. Use `-PretainedFilterEditorStockFlags=true` for the default stock flags and `false` for generic key events, with a fresh directory for each. Use `--no-build-cache` when compiling each archive into a new isolated build directory. The renderer filter `RNBASE_RETAINED_FILTER_EDITOR_FILTER` accepts a regular expression for case IDs such as `menu-prefilled` and `select-Enter`.
+
+This covers Android window delivery in the mounted exchange and the public native behavior during explicit retention. Installed Android Fabric transport, physical keyboards and IMEs, iOS delivery, and the browser’s `data-ending-style`, DOM focus and CSS exit timing remain open.

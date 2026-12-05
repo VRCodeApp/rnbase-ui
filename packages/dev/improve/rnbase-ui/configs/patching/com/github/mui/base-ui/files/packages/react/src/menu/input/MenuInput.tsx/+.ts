@@ -16,7 +16,7 @@ import { REASONS } from '../../internals/reasons';
 import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
-import { NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
 import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
@@ -60,14 +60,17 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
       `
   const { autoHighlight, setKeyboardModality } = useFilterDropdownRootContext();
   const open = store.useState('open');
+  const retainExit = store.useState('preventUnmountingOnClose');
+  const heldEditor = !open && retainExit;
   const disabled = store.useState('disabled');
   const activeItem = store.useState('highlightedItem');
   const direction = useDirection();
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [selection, setSelection] = React.useState<{ start: number; end: number }>();
   const caret = selection?.start === selection?.end ? selection?.start ?? value.length : null;
-  const hardwareKeys = open && !disabled && !componentProps.disabled && !componentProps.readOnly &&
-      componentProps.editable !== false
+  const allowEditing = !disabled && !componentProps.disabled && !componentProps.readOnly &&
+    componentProps.editable !== false;
+  const hardwareKeys = open && allowEditing
     ? nativeMenuInputKeys({
         orientation,
         rtl: direction === 'rtl',
@@ -77,7 +80,8 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
         caretAtStart: caret === 0,
         caretAtEnd: caret === value.length,
       })
-    : [];`,
+    // Stock Android can move focus on editor submit, even in read-only mode.
+    : heldEditor && allowEditing ? (['Enter'] as const) : [];`,
     );
     replace(
       "useMergedRefs(forwardedRef, handleInputRef)",
@@ -87,6 +91,8 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
       "<FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps} ref={mergedRefs} />",
       `<NativeHardwareInput
       keys={hardwareKeys}
+      textInput={allowEditing && (open || retainExit)
+        ? getNativeHardwareTextInput(value, heldEditor, false, componentProps) : undefined}
       targetRef={inputRef}
       onKeyDown={handleNativeKeyDown}
     >

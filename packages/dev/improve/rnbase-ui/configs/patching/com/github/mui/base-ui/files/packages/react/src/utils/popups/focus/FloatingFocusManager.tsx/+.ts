@@ -406,6 +406,7 @@ export type FloatingFocusManagerProps = Omit<
   preserveFocusOnFocusOut?: boolean | undefined;
   restoreFocusOnTabClose?: boolean | undefined;
   retainedEscapeStore?: RetainedEscapeStore | undefined;
+  retainedEscapeEditor?: React.RefObject<HTMLElement | null> | undefined;
 };
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
@@ -574,6 +575,7 @@ function useNativeFocusBoundary(
   preserveFocusOnFocusOut = false,
   restoreFocusOnTabClose = false,
   retainedEscapeStore,
+  retainedEscapeEditor,
   openInteractionType,
   previousFocusableElement,
 }: FloatingFocusManagerProps) `,
@@ -804,14 +806,17 @@ const restoreAfterClose = useStableCallback(
       const inputAtClose = TextInput.State.currentlyFocusedInput();
       const interactions = focusScope?.current.interactions;
       const run = () => restore(cycle, inputAtClose, interactions, hardwareReturnFocus);
-      if (retainedEscapeStore && setRetainedEscapeTab && focusScope &&
-          closingFromEscape.current && openedByPointer.current && retainedEscapeStore.select("mounted")) {
-        const anchorTag = nativeHardwareMenuTag(returnTarget.current as HTMLElement | null);
+      if (retainedEscapeStore && closingFromEscape.current && retainedEscapeStore.select("mounted")) {
+        const anchorTag = !retainedEscapeEditor && setRetainedEscapeTab && focusScope && openedByPointer.current
+          ? nativeHardwareMenuTag(returnTarget.current as HTMLElement | null) : null;
         const popup = retainedEscapeStore.context.popupRef.current;
-        const waitsForExit = retainedEscapeStore.select("preventUnmountingOnClose") ||
-          (!globalThis.BASE_UI_ANIMATIONS_DISABLED && typeof popup?.getAnimations === "function");
-        if (anchorTag != null && waitsForExit) {
-          const focusedAtClose = getNativeFocusTarget(inputAtClose ?? focusScope.current.focused);
+        const manuallyRetained = retainedEscapeStore.select("preventUnmountingOnClose");
+        const waitingForPointerExit = anchorTag != null &&
+          (manuallyRetained || (!globalThis.BASE_UI_ANIMATIONS_DISABLED && typeof popup?.getAnimations === "function"));
+        const editor = getNativeFocusTarget(retainedEscapeEditor?.current);
+        const waitingForEditorExit = manuallyRetained && editor != null && editor === inputAtClose;
+        if (waitingForPointerExit || waitingForEditorExit) {
+          const focusedAtClose = getNativeFocusTarget(inputAtClose ?? focusScope?.current.focused);
           if (focusedAtClose && popup?.contains && !popup.contains(focusedAtClose as unknown as Node)) return;
 
           // Only release the default return when the root finishes its retained close.
@@ -821,7 +826,7 @@ const restoreAfterClose = useStableCallback(
             cancelRetainedEscape.current?.();
             if (!store.select("open")) {
               queueMicrotask(() => {
-                const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? focusScope.current.focused);
+                const focused = getNativeFocusTarget(TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused);
                 if (!focused || focused === focusedAtClose || popup?.contains?.(focused as unknown as Node)) run();
               });
             }
@@ -829,9 +834,9 @@ const restoreAfterClose = useStableCallback(
           cancelRetainedEscape.current = () => {
             unsubscribe();
             cancelRetainedEscape.current = null;
-            setRetainedEscapeTab(undefined);
+            if (anchorTag != null) setRetainedEscapeTab?.(undefined);
           };
-          setRetainedEscapeTab(anchorTag);
+          if (anchorTag != null) setRetainedEscapeTab?.(anchorTag);
           return;
         }
       }

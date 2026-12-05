@@ -53,7 +53,8 @@ export default definePatch({
     after(
       requireNode(manager.field("name"), "name"),
       `
-      retainedEscapeStore={!modal && !virtualFocus && parent.type === undefined && finalFocus === undefined ? store : undefined}
+      retainedEscapeStore={parent.type === undefined && finalFocus === undefined && (virtualFocus || !modal) ? store : undefined}
+      retainedEscapeEditor={virtualFocus ? store.context.virtualFocusRef : undefined}
       preserveFocusOnFocusOut={
         virtualFocus ? finalFocus === undefined : Platform.OS === 'android' && parent.type !== 'context-menu'
       }

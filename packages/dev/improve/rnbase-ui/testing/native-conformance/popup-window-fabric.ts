@@ -20,6 +20,11 @@ jest.mock("react-native", () => {
   const props = {
     inputTag: "number",
     toastViewports: "Array",
+    ...(process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE && {
+      filterTrigger: "boolean",
+      textInputMode: "String",
+      readOnlyText: "String",
+    }),
     ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",
@@ -191,9 +196,9 @@ export function projectPopupWindow(
   };
 }
 
-export function takePopupFocusCommands(fabric: Fabric) {
+export function takePopupFocusCommands(fabric: Fabric, extraCommands: readonly string[] = []) {
   const commands = fabric.dispatchCommand.mock.calls
-    .filter(([, command]) => focusCommands.has(command))
+    .filter(([, command]) => focusCommands.has(command) || extraCommands.includes(command))
     .map(([node, name, args]) => ({ tag: node.tag, name, args }));
   fabric.dispatchCommand.mockClear();
   return commands;

@@ -176,6 +176,11 @@ test {
         systemProperty 'rnbase.filterListFocusExchange', file(providers.gradleProperty('filterListFocusExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }
+    if (providers.gradleProperty('retainedFilterEditorExchange').isPresent()) {
+        systemProperty 'rnbase.retainedFilterEditorExchange', file(providers.gradleProperty('retainedFilterEditorExchange').get()).absolutePath
+        systemProperty 'rnbase.retainedFilterEditorStockFlags', providers.gradleProperty('retainedFilterEditorStockFlags').getOrElse('false')
+        outputs.upToDateWhen { false }
+    }
     systemProperty 'rnbase.popupFocusDefaultFlags', providers.gradleProperty('popupFocusDefaultFlags').getOrElse('false')
     if (providers.gradleProperty('popupFinalFocusExchange').isPresent()) {
         systemProperty 'rnbase.popupFinalFocusExchange', file(providers.gradleProperty('popupFinalFocusExchange').get()).absolutePath

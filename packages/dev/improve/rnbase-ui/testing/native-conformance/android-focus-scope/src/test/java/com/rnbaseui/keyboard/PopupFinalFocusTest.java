@@ -85,6 +85,11 @@ public class PopupFinalFocusTest {
     runExchange("rnbase.hoverPopupEscapeExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
 
+  @Test public void dispatchRetainedFilterEditorKeysInTheActivity() throws Exception {
+    runExchange("rnbase.retainedFilterEditorExchange", true,
+        Boolean.getBoolean("rnbase.retainedFilterEditorStockFlags"));
+  }
+
   @Test public void dispatchPopupInitialFocusInputInTheActivity() throws Exception {
     runExchange("rnbase.popupInitialFocusExchange", true, Boolean.getBoolean("rnbase.popupFocusDefaultFlags"));
   }
@@ -156,8 +161,9 @@ public class PopupFinalFocusTest {
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
-    boolean recordStockPayloads =
-        selectReplay || navigationReplay || initialFocusReplay || filterListReplay || invalidSubmitReplay;
+    boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
+    boolean recordStockPayloads = selectReplay || navigationReplay || initialFocusReplay
+        || filterListReplay || invalidSubmitReplay || retainedFilterEditor;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       if (recordStockPayloads) {
@@ -368,6 +374,15 @@ public class PopupFinalFocusTest {
           result.put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
         }
+        if (retainedFilterEditor) {
+          var editor = root.findViewById(command.optInt("editor", View.NO_ID));
+          if (editor instanceof ReactEditText input) {
+            result.put("editorText", input.getText().toString());
+            result.put("editorSelection", new JSONArray()
+                .put(input.getSelectionStart()).put(input.getSelectionEnd()));
+          }
+          result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+        }
         if (traceSelectFieldFocus) {
           result.put("focusTimeline", focusTimeline[0]).put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
@@ -424,6 +439,9 @@ public class PopupFinalFocusTest {
       case "ArrowUp" -> KeyEvent.KEYCODE_DPAD_UP;
       case "ArrowLeft" -> KeyEvent.KEYCODE_DPAD_LEFT;
       case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
+      case "End" -> KeyEvent.KEYCODE_MOVE_END;
+      case "b" -> KeyEvent.KEYCODE_B;
+      case "m" -> KeyEvent.KEYCODE_M;
       default -> throw new IllegalArgumentException(key);
     };
   }

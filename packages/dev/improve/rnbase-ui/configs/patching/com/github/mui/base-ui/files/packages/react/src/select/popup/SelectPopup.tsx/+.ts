@@ -22,6 +22,7 @@ import {
 import { popupTransitionStateMapping } from "../../utils/popups/popupStateMapping";
 
 import { useSelectFilterImpl } from "../filter-root/SelectFilterContext";
+import { useFilterDropdownRootContext } from "../../filter-dropdown/root/FilterDropdownRootContext";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -290,7 +291,8 @@ const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
         );
         body.replace(
           "return",
-          `const popup = (
+          `const filterEditor = useFilterDropdownRootContext(true)?.focusOwnerRef;
+  const popup = (
     <FloatingFocusManager
       store={store}
       modal={false}
@@ -299,6 +301,8 @@ const content = alignItemWithTriggerActive && popupStyle?.maxHeight === 0
       initialFocus={initialFocus ?? focusList}
       initialFocusViaScope={Platform.OS === "android" && initialFocus === undefined && (openMethod === null || focusEmptyKeyboardList(openMethod)) && !store.context.filterable}
       returnFocus={finalFocus ?? (focusLeftPopup.current ? false : undefined)}
+      retainedEscapeStore={store.context.filterable && finalFocus === undefined && !focusLeftPopup.current ? store : undefined}
+      retainedEscapeEditor={filterEditor}
       restoreFocus
     >
       {content}

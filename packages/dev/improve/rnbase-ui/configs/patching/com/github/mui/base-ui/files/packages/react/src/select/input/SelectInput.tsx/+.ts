@@ -9,7 +9,7 @@ export default definePatch({
       `
 import type { TextInputKeyPressEvent, TextInputSubmitEditingEvent } from 'react-native';
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
-import { NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
+import { getNativeHardwareTextInput, NativeHardwareInput, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
     );
@@ -25,13 +25,19 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
   const inputRef = React.useRef<HTMLInputElement>(null);
   const mergedRef = useMergedRefs(forwardedRef, inputRef);
   const open = store.useState('open');
+  const retainExit = store.useState('preventUnmountingOnClose');
+  const heldEditor = !open && retainExit;
   const disabled = store.useState('disabled');
   const readOnly = store.useState('readOnly');
+  const allowEditing = !disabled && !readOnly && !componentProps.disabled && !componentProps.readOnly &&
+    componentProps.editable !== false;
   const hardwareKeys: NativeHardwareKey[] = [];
-  if (open && !disabled && !readOnly && !componentProps.disabled && !componentProps.readOnly &&
-      componentProps.editable !== false) {
+  if (open && allowEditing) {
     hardwareKeys.push('ArrowUp', 'ArrowDown');
     if (value === '') hardwareKeys.push('EmptyEditor+Space');
+  } else if (heldEditor && allowEditing) {
+    // Keep the stock editor action from moving focus during the held exit.
+    hardwareKeys.push('Enter');
   }`,
     );
     edits.push(
@@ -80,8 +86,13 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
     edits.push({
       startPos: start,
       endPos: start,
-      insertedText:
-        "<NativeHardwareInput targetRef={inputRef} keys={hardwareKeys} onKeyDown={handleNativeKeyDown}>",
+      insertedText: `<NativeHardwareInput
+      targetRef={inputRef}
+      keys={hardwareKeys}
+      onKeyDown={handleNativeKeyDown}
+      textInput={allowEditing && (open || retainExit)
+        ? getNativeHardwareTextInput(value, heldEditor, false, componentProps) : undefined}
+    >`,
     });
     after(input, "</NativeHardwareInput>");
     return root.commitEdits(edits);

@@ -104,6 +104,11 @@ export function createFabricHarness({
     return root && findNode(root, (node) => (node.tag === reference.tag ? node : undefined));
   }
 
+  function descendantText(node: ShadowNode): string {
+    if (node.name === "RCTRawText") return node.props?.text ?? "";
+    return node.children.map(descendantText).join("");
+  }
+
   function parentNode(reference: ShadowNode) {
     const root = roots.get(reference.surface);
     return (
@@ -261,7 +266,8 @@ export function createFabricHarness({
       return `RN:${componentNames[name] ?? name}`;
     },
     getTextContent(node: ShadowNode) {
-      return node.props?.text ?? "";
+      const current = currentNode(node);
+      return current ? descendantText(current) : "";
     },
   };
 
