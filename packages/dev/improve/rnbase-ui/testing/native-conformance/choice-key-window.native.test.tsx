@@ -135,14 +135,14 @@ const cases: Scenario[] = [
   { id: "checkbox-346-enter", choice: "checkbox", keys: ["Enter"] },
   { id: "checkbox-766-submit", choice: "checkbox", keys: ["Enter"], form: "owner", submit: true },
   {
-    id: "checkbox-805-child-veto",
+    id: "checkbox-804-child-veto",
     choice: "checkbox",
     keys: ["Enter"],
     form: "owner",
     veto: "down",
   },
   {
-    id: "checkbox-833-form-veto",
+    id: "checkbox-832-form-veto",
     choice: "checkbox",
     keys: ["Enter"],
     form: "owner",

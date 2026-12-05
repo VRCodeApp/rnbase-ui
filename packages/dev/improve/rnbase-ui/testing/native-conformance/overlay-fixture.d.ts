@@ -33,7 +33,11 @@ export function withNativeHostAncestors<T>(target: Node, dispatch: () => Promise
 export function internalBackdropBeside(target: Node): Node | null;
 export function internalBackdropPressTarget(target: Node): Node;
 export function measureNestedFixtureAnchor(target: Node): void;
-export function placeNestedFixturePopover(label: string, popupId: string): Promise<void>;
+export function placeNestedFixturePopover(
+  label: string,
+  popupId: string,
+  queries?: Pick<typeof screen, "getByRole" | "getByTestId">,
+): Promise<void>;
 export function nativePointer(
   target: Node,
   type: "pointerDown" | "pointerUp" | "pointerEnter" | "pointerLeave" | "pointerMove",

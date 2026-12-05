@@ -218,10 +218,10 @@ export function measureNestedFixtureAnchor(trigger) {
   });
 }
 
-export async function placeNestedFixturePopover(label, popupId) {
-  measureNestedFixtureAnchor(screen.getByRole("button", { name: label }));
-  await nativeLayout(screen.getByTestId(`${popupId}-positioner`), 160, 64);
-  await waitFor(() => expect(screen.getByTestId(popupId)).toBeVisible());
+export async function placeNestedFixturePopover(label, popupId, queries = screen) {
+  measureNestedFixtureAnchor(queries.getByRole("button", { name: label }));
+  await nativeLayout(queries.getByTestId(`${popupId}-positioner`), 160, 64);
+  await waitFor(() => expect(queries.getByTestId(popupId)).toBeVisible());
 }
 
 export async function measureFixturePlacement(trigger, positioner, popup) {

@@ -4,7 +4,7 @@ import { PortalHost } from "@rnbase-ui/react/host";
 import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
-import { TextInput } from "react-native";
+import { TextInput, View } from "react-native";
 import {
   deliverFocus,
   expectRequests,
@@ -22,26 +22,36 @@ import {
 const hidden = { includeHiddenElements: true };
 const hideButton = () => screen.getByTestId("hide-button", hidden);
 
-function connectPopup(popup: React.ComponentRef<typeof Popover.Popup> | null) {
-  if (!popup || typeof Reflect.get(popup, "contains") === "function") return;
-  // The renderer provides mounted hosts without Fabric ancestry on their public refs.
-  Object.defineProperty(popup, "contains", {
-    configurable: true,
-    value: (target: unknown) =>
-      target === popup ||
-      !!screen
-        .queryByTestId("popup", hidden)
-        ?.queryAll((node) => typeof node.props.testID === "string")
-        .some((node) => nativePublicHost(node) === target),
-  });
-}
-
 type InitialFocus = "button" | "editor" | false;
 
 function Example({ focus, open }: { focus?: InitialFocus | undefined; open: boolean }) {
   const [concealed, setConcealed] = React.useState(false);
+  const popup = React.useRef<React.ComponentRef<typeof Popover.Popup>>(null);
   const button = React.useRef<React.ComponentRef<typeof Button>>(null);
   const editor = React.useRef<React.ComponentRef<typeof Input>>(null);
+  const connectPopup = React.useCallback((host: typeof popup.current) => {
+    popup.current = host;
+    if (!host || typeof Reflect.get(host, "contains") === "function") return;
+    // Renderer hosts lack Fabric ancestry. The committed refs are available
+    // even when Testing Library has not published this render to screen.
+    Object.defineProperty(host, "contains", {
+      configurable: true,
+      value: (target: unknown) =>
+        target === host ||
+        (target != null &&
+          popup.current === host &&
+          (target === button.current || target === editor.current)),
+    });
+  }, []);
+  const connectButton = React.useCallback((host: typeof button.current) => {
+    button.current = host;
+    if (host) {
+      Object.defineProperty(host, "isConnected", {
+        configurable: true,
+        get: () => button.current === host,
+      });
+    }
+  }, []);
   return (
     <Popover.Root open={open}>
       <Popover.Trigger>Open</Popover.Trigger>
@@ -53,7 +63,7 @@ function Example({ focus, open }: { focus?: InitialFocus | undefined; open: bool
             initialFocus={focus === "button" ? button : focus === "editor" ? editor : focus}
           >
             <Button
-              ref={button}
+              ref={connectButton}
               testID="hide-button"
               style={{ display: concealed ? "none" : undefined }}
               onPress={() => setConcealed(true)}
@@ -76,15 +86,18 @@ async function openPopover(focus?: InitialFocus) {
       <Example focus={focus} open={open} />
     </PortalHost>
   );
-  const { rerender } = await render(fixture(true));
-  await placeNestedFixturePopover("Open", "popup");
-  const popup = nativePublicHost(screen.getByTestId("popup"));
-  const button = nativePublicHost(hideButton());
-  Object.defineProperty(button, "isConnected", {
-    configurable: true,
-    get: () => screen.queryByTestId("hide-button", hidden) !== null,
-  });
-  return { requests, accepted, popup, button, rerender: (open = true) => rerender(fixture(open)) };
+  const view = await render(fixture(true));
+  const place = () => placeNestedFixturePopover("Open", "popup", view);
+  await place();
+  return {
+    requests,
+    accepted,
+    popup: nativePublicHost(view.getByTestId("popup")),
+    button: nativePublicHost(view.getByTestId("hide-button", hidden)),
+    view,
+    place,
+    rerender: (open = true) => view.rerender(fixture(open)),
+  };
 }
 
 async function hideFocusedButton(button: ReturnType<typeof nativePublicHost>) {
@@ -134,16 +147,32 @@ describe("native Popover hidden focus controls", () => {
   });
 
   it("preserves the popup focus fallback on a later controlled reopen", async () => {
-    const { requests, rerender } = await openPopover();
-    await waitFor(() => expectRequests(requests, "hide-button"));
+    const frames = holdFrames();
+    const { requests, button, popup, view, place, rerender } = await openPopover();
+    // An unrelated render replaces screen while this popup's opening frame is pending.
+    await render(<View testID="unrelated-render" />);
+    expect(screen.getByTestId("unrelated-render")).toBeVisible();
+    expect(screen.queryByTestId("popup", hidden)).toBeNull();
+    await frames.next();
+    expect(requests.mock.calls).toHaveLength(1);
+    expect(requests.mock.lastCall?.[0] === button).toBe(true);
+    expect(requests.mock.lastCall?.[1]).toBe("focus");
+
     await rerender(false);
-    await waitFor(() => expect(screen.queryByTestId("popup", hidden)).toBeNull());
-    await flushOverlayCloseFocus();
+    await waitFor(() => expect(view.queryByTestId("popup", hidden)).toBeNull());
+    expect(button.isConnected).toBe(false);
+    await frames.next();
+    await frames.next();
 
     requests.mockClear();
     await rerender(true);
-    await placeNestedFixturePopover("Open", "popup");
-    await waitFor(() => expectRequests(requests, "popup"));
+    await place();
+    const reopened = nativePublicHost(view.getByTestId("popup"));
+    expect(reopened === popup).toBe(false);
+    await frames.next();
+    expect(requests.mock.calls).toHaveLength(1);
+    expect(requests.mock.lastCall?.[0] === reopened).toBe(true);
+    expect(requests.mock.lastCall?.[1]).toBe("focus");
   });
 
   it("recovers the popup only when the mounted button becomes hidden", async () => {
