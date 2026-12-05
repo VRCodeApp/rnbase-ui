@@ -308,25 +308,57 @@ const apiClassMembership = new Map([
   ],
 ]);
 
-const reviewedClassMembership = new Set();
+const apiRenderRefs = new Map([
+  [
+    "renderProp:prop: render › should pass the ref to the custom component",
+    [
+      "expect(instanceFromRef!.tagName).toBe(Element.toUpperCase())",
+      "expect(instanceFromRef!).toHaveAttribute('data-testid', 'wrapped')",
+    ],
+  ],
+  [
+    "renderProp:prop: render › should merge the rendering element ref with the custom component ref",
+    [
+      "expect(refA).not.toBe(null)",
+      "expect(refA!.tagName).toBe(Element.toUpperCase())",
+      "expect(refA!).toHaveAttribute('data-testid', 'wrapped')",
+      "expect(refB).not.toBe(null)",
+      "expect(refB!.tagName).toBe(Element.toUpperCase())",
+      "expect(refB!).toHaveAttribute('data-testid', 'wrapped')",
+    ],
+  ],
+]);
+
+const reviewedApiAssertions = new Set();
 const apiTests = ["propForwarding", "refForwarding", "renderProp", "className"].flatMap((name) => {
   const source = readSource(join(upstreamReact, "test/conformanceTests", `${name}.tsx`));
   return findAll(source, isTest).map((node) => {
     const title = testName(node);
     const key = `${name}:${title}`;
     const classMembership = apiClassMembership.get(key);
-    if (classMembership) {
+    const renderRefs = apiRenderRefs.get(key);
+    const expectedAssertions = classMembership?.assertions ?? renderRefs;
+    if (expectedAssertions) {
       const assertions = findAll(
         node,
         (child) => ts.isCallExpression(child) && callName(child.expression) === "expect",
-      ).map((expectation) => expectation.parent.parent.getText(source));
+      ).map((expectation) => {
+        let assertion = expectation;
+        while (
+          ts.isPropertyAccessExpression(assertion.parent) ||
+          ts.isCallExpression(assertion.parent)
+        ) {
+          assertion = assertion.parent;
+        }
+        return assertion.getText(source);
+      });
       if (
-        reviewedClassMembership.has(key) ||
-        JSON.stringify(assertions) !== JSON.stringify(classMembership.assertions)
+        reviewedApiAssertions.has(key) ||
+        JSON.stringify(assertions) !== JSON.stringify(expectedAssertions)
       ) {
-        throw new Error(`Unexpected pinned class membership assertions for ${key}`);
+        throw new Error(`Unexpected pinned API assertions for ${key}`);
       }
-      reviewedClassMembership.add(key);
+      reviewedApiAssertions.add(key);
     }
     return {
       helper: upstreamPath(source.fileName),
@@ -334,11 +366,12 @@ const apiTests = ["propForwarding", "refForwarding", "renderProp", "className"].
       title,
       hasAlternate: name === "propForwarding" || name === "renderProp",
       classMembership,
+      renderRefs,
     };
   });
 });
-if (reviewedClassMembership.size !== apiClassMembership.size) {
-  throw new Error("Missing pinned class membership declaration");
+if (reviewedApiAssertions.size !== apiClassMembership.size + apiRenderRefs.size) {
+  throw new Error("Missing pinned API assertion declaration");
 }
 
 function apiRows(file, source) {
@@ -401,6 +434,14 @@ function apiRows(file, source) {
             family,
             parameterRows: 1,
             ...classification,
+            ...(generated &&
+              test.renderRefs && {
+                browserRenderRefTag: (variant ? "div" : renderTag).toUpperCase(),
+                browserRenderRefAssertions: test.renderRefs.filter(
+                  (assertion) =>
+                    assertion.includes(".tagName") || assertion.includes(".toHaveAttribute("),
+                ),
+              }),
             ...(generated
               ? {
                   nativeTitle: `${apiSuiteTitle(path, source, node)} › ${title}`,
@@ -425,40 +466,28 @@ function countBy(rows, key) {
   return counts;
 }
 
-function classMembershipCoverage(rows, fabricResults) {
+function isAdaptedNavigationMenu(row) {
+  return (
+    row.file === "src/navigation-menu/content/NavigationMenuContent.test.tsx" &&
+    row.line === 9 &&
+    row.fixture === "NavigationMenu.Content"
+  );
+}
+
+function fabricClassMembership(rows) {
   const counts = {
     browserClassOnly: { declarations: 0, membershipAssertions: 0 },
     upstreamSkippedAdapted: { declarations: 0, membershipAssertions: 0 },
   };
-  const expected = new Map();
-  for (const row of rows) {
-    if (row.classMembershipAssertions === undefined) continue;
+  const cases = rows.filter((row) => row.classMembershipAssertions !== undefined);
+  for (const row of cases) {
     const key = `${row.nativeFile} › ${row.nativeTitle}`;
-    if (row.status !== "generated-api-partial" || row.parameterRows !== 1 || expected.has(key)) {
+    if (row.status !== "generated-api-partial" || row.parameterRows !== 1) {
       throw new Error(`Invalid class membership mapping: ${key}`);
     }
-    const adaptedNavigationMenu =
-      row.file === "src/navigation-menu/content/NavigationMenuContent.test.tsx" &&
-      row.line === 9 &&
-      row.fixture === "NavigationMenu.Content";
-    if (adaptedNavigationMenu !== (row.upstreamRegistration === "skipped")) {
+    if (isAdaptedNavigationMenu(row) !== (row.upstreamRegistration === "skipped")) {
       throw new Error(`Unreviewed skipped class membership mapping: ${key}`);
     }
-    expected.set(key, row);
-  }
-  const matched = new Set();
-  for (const suite of fabricResults.testResults) {
-    for (const test of suite.assertionResults) {
-      const key = [basename(suite.name), ...test.ancestorTitles, test.title].join(" › ");
-      if (!expected.has(key) && test.status === "pending") continue;
-      if (!expected.has(key) || matched.has(key) || test.status !== "passed") {
-        throw new Error(`Expected exactly one passing Fabric class membership result: ${key}`);
-      }
-      matched.add(key);
-    }
-  }
-  for (const [key, row] of expected) {
-    if (!matched.has(key)) throw new Error(`Missing Fabric class membership result: ${key}`);
     const bucket =
       row.upstreamRegistration === "skipped"
         ? counts.upstreamSkippedAdapted
@@ -466,7 +495,93 @@ function classMembershipCoverage(rows, fabricResults) {
     bucket.declarations++;
     bucket.membershipAssertions += row.classMembershipAssertions;
   }
-  return counts;
+  return { kind: "class membership", cases, counts };
+}
+
+function fabricRenderRefs(rows) {
+  const counts = Object.fromEntries(
+    ["activePublic", "nativeInternal", "upstreamSkippedAdapted"].map((name) => [
+      name,
+      { registrations: 0, callbackRefs: 0, browserRepresentationAssertions: 0 },
+    ]),
+  );
+  const cases = rows.filter((row) => row.browserRenderRefAssertions !== undefined);
+  for (const row of cases) {
+    const adapted = isAdaptedNavigationMenu(row);
+    const assertions = row.browserRenderRefAssertions.length;
+    if (
+      row.status !== (adapted ? "generated-api-partial" : "generated-api") ||
+      (row.upstreamRegistration === "skipped") !== adapted ||
+      row.parameterRows !== 1 ||
+      ![2, 4].includes(assertions)
+    ) {
+      throw new Error(`Invalid render ref mapping: ${row.nativeFile} › ${row.nativeTitle}`);
+    }
+    const bucket = adapted
+      ? counts.upstreamSkippedAdapted
+      : row.coverageScope === "native-internal"
+        ? counts.nativeInternal
+        : counts.activePublic;
+    bucket.registrations++;
+    // Each recipient has one original tagName assertion and one data-testid assertion.
+    bucket.callbackRefs += assertions / 2;
+    bucket.browserRepresentationAssertions += assertions;
+  }
+  return { kind: "render ref", cases, counts };
+}
+
+function requireFabricApiPasses(groups, fabricResults) {
+  const expected = new Map();
+  for (const { kind, cases } of groups) {
+    if (!cases.length) throw new Error(`No Fabric ${kind} mappings`);
+    for (const { nativeFile, nativeTitle } of cases) {
+      const key = `${nativeFile} › ${nativeTitle}`;
+      if (!nativeFile || !nativeTitle || expected.has(key)) {
+        throw new Error(`Invalid or duplicate Fabric ${kind} mapping: ${key}`);
+      }
+      expected.set(key, kind);
+    }
+  }
+  const matched = new Set();
+  for (const suite of fabricResults.testResults) {
+    for (const test of suite.assertionResults) {
+      const key = [basename(suite.name), ...test.ancestorTitles, test.title].join(" › ");
+      const kind = expected.get(key);
+      if (!kind && test.status === "pending") continue;
+      if (!kind || matched.has(key) || test.status !== "passed") {
+        throw new Error(`Expected exactly one passing Fabric ${kind ?? "API"} result: ${key}`);
+      }
+      matched.add(key);
+    }
+  }
+  for (const [key, kind] of expected) {
+    if (!matched.has(key)) throw new Error(`Missing Fabric ${kind} result: ${key}`);
+  }
+}
+
+function classMembershipCoverage(rows, fabricResults) {
+  const classMembership = fabricClassMembership(rows);
+  requireFabricApiPasses([classMembership], fabricResults);
+  return classMembership.counts;
+}
+
+function fabricApiCoverage(rows, fabricResults) {
+  const classMembership = fabricClassMembership(rows);
+  const renderRefs = fabricRenderRefs(rows);
+  requireFabricApiPasses([classMembership, renderRefs], fabricResults);
+
+  // Many different helper tests run from the same source describeConformance call.
+  const invocations = (cases) => new Set(cases.map(({ file, line }) => `${file}:${line}`));
+  const classInvocations = invocations(classMembership.cases);
+  const refInvocations = invocations(renderRefs.cases);
+  return {
+    partialClassMembership: classMembership.counts,
+    verifiedRenderRefs: renderRefs.counts,
+    fabricApiInvocations: {
+      distinct: new Set([...classInvocations, ...refInvocations]).size,
+      sharedByBoth: [...classInvocations].filter((key) => refInvocations.has(key)).length,
+    },
+  };
 }
 
 function mappedSharedCases(definitions, registrations) {
@@ -889,6 +1004,7 @@ module.exports = {
   attachNativeResults,
   checkResults,
   classMembershipCoverage,
+  fabricApiCoverage,
   inventory,
   titlePattern,
 };

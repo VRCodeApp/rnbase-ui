@@ -63,8 +63,8 @@ function readRunFile(name) {
   return JSON.parse(readFileSync(join(run, name), "utf8"));
 }
 
-function combinedInventory(platform, rendererResults, classMembershipResults) {
-  const { attachNativeResults, classMembershipCoverage, inventory } = require("#inventory");
+function combinedInventory(platform, rendererResults, fabricResults) {
+  const { attachNativeResults, fabricApiCoverage, inventory } = require("#inventory");
   const report = attachNativeResults(inventory(), rendererResults);
   if (report.upstreamCommit !== platform.upstreamCommit) throw new Error("Upstream pin changed");
   for (const gate of platform.cases) {
@@ -112,7 +112,7 @@ function combinedInventory(platform, rendererResults, classMembershipResults) {
   }
   report.rnExecution = {
     ...counts,
-    partialClassMembership: classMembershipCoverage(report.cases, classMembershipResults),
+    ...fabricApiCoverage(report.cases, fabricResults),
     missing,
   };
   report.platform = platform;
@@ -213,7 +213,7 @@ try {
   let report = platform;
   if (combined) {
     const rendererReport = join(run, "renderer-jest.json");
-    const selectorReport = join(run, "class-membership-jest.json");
+    const fabricReport = join(run, "fabric-api-jest.json");
     function runRenderer(args, environment) {
       execFileSync(
         process.execPath,
@@ -245,14 +245,14 @@ try {
         "--testPathPattern",
         "api--",
         "--testNamePattern",
-        "className",
+        "className|should (pass the ref to the custom component|merge the rendering element ref with the custom component ref)$",
         "--json",
         "--outputFile",
-        selectorReport,
+        fabricReport,
       ],
       {
         RNBASE_API_FABRIC: "1",
-        SELECT_PACKAGE_RESOLUTION: join(run, "class-membership-modules.ndjson"),
+        SELECT_PACKAGE_RESOLUTION: join(run, "fabric-api-modules.ndjson"),
       },
     );
     assertClean(root, fixtureRevision);
@@ -260,7 +260,7 @@ try {
     report = combinedInventory(
       platform,
       readRunFile("renderer-jest.json"),
-      readRunFile("class-membership-jest.json"),
+      readRunFile("fabric-api-jest.json"),
     );
   }
   process.stdout.write(JSON.stringify(report, null, 2) + "\n");

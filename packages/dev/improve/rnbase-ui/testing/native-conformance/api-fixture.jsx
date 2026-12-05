@@ -6,6 +6,7 @@ import { describeNativeConformance } from "#api";
 export function describeConformance(element, getOptions, fixture) {
   const options = getOptions();
   const native = process.env.RNBASE_API_FABRIC ? require("#api-fabric") : null;
+  if (native) options.findRenderHost = native.findRenderHost;
   if (fixture === "NavigationMenu.Content") {
     const render = options.render;
     options.render = async (node) => {

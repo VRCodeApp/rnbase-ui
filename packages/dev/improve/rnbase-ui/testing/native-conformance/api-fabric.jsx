@@ -41,6 +41,16 @@ export async function renderFixture(element) {
   return { unmount };
 }
 
+export function findRenderHost(testID, wrappingAllowed) {
+  expect(Boolean(fabric.find(surface, "base-ui-wrapper"))).toBe(wrappingAllowed);
+  const node = fabric.find(surface, testID);
+  if (!node) throw new Error(`Missing committed Fabric host with testID ${testID}`);
+  const {
+    getPublicInstanceFromInternalInstanceHandle,
+  } = require("react-native/Libraries/ReactNative/RendererProxy");
+  return getPublicInstanceFromInternalInstanceHandle(node.handle);
+}
+
 export async function setScrollAreaMetrics(event) {
   const outer = fabric.find(surface, "api-scroll-area-viewport");
   const inner = outer?.children

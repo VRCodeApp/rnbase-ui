@@ -18,6 +18,13 @@ const hostByTag = {
 
 const extraProps = { accessibilityLanguage: "fr", accessibilityHint: "Save changes" };
 const customStyle = { opacity: 0.375 };
+const tagByHost = new Map([
+  [View, "RN:View"],
+  [Pressable, "RN:View"],
+  [Text, "RN:Paragraph"],
+  [TextInput, "RN:TextInput"],
+  [Image, "RN:Image"],
+]);
 
 function classTokens(className) {
   // Match token membership rather than substring or whole-attribute equality.
@@ -54,7 +61,8 @@ function recordClassRoot(type) {
 }
 
 export function describeNativeConformance(element, options) {
-  const { render, refKind, renderTag, button, wrappingAllowed, assertDefaultRef } = options;
+  const { render, refKind, renderTag, button, wrappingAllowed, assertDefaultRef, findRenderHost } =
+    options;
   const fabric = Boolean(process.env.RNBASE_API_FABRIC);
 
   async function mountClassFixture(initialProps) {
@@ -161,6 +169,18 @@ export function describeNativeConformance(element, options) {
           screen.queryAllByTestId("base-ui-wrapper", { includeHiddenElements: true }),
         ).toHaveLength(wrappingAllowed ? 1 : 0);
         return screen.getByTestId("wrapped", { includeHiddenElements: true });
+      }
+
+      function checkMountedRefs(refs) {
+        const host = findRenderHost("wrapped", wrappingAllowed);
+        expect(host?.isConnected).toBe(true);
+        expect(host.tagName).toBe(tagByHost.get(Host));
+        for (const [recipient, ref] of Object.entries(refs)) {
+          expect({ recipient, matchesHost: ref.mock.lastCall?.[0] === host }).toEqual({
+            recipient,
+            matchesHost: true,
+          });
+        }
       }
 
       async function expectClassNameMerge(initialComponentToken, fromState = false) {
@@ -273,36 +293,53 @@ export function describeNativeConformance(element, options) {
       }
 
       it("should pass the ref to the custom component", async () => {
-        const ref = React.createRef();
+        const ref = jest.fn();
         let forwarded;
         const recordHost = (host) => {
           forwarded = host;
         };
-        await render(
+        const { unmount } = await render(
           React.cloneElement(element, {
             ...override,
             ref,
-            render: ({ key, ...props }) => <Wrapper key={key} {...props} recordHost={recordHost} />,
+            render: ({ key, ...props }) => (
+              <Wrapper key={key} {...props} recordHost={fabric ? undefined : recordHost} />
+            ),
           }),
         );
-        checkRenderedRoot();
-        expectNativeRef(ref.current, tag === "input");
-        expect(ref.current).toBe(forwarded);
+        if (fabric) {
+          checkMountedRefs({ component: ref });
+          await unmount();
+          expect(ref).toHaveBeenLastCalledWith(null);
+        } else {
+          checkRenderedRoot();
+          const host = ref.mock.lastCall?.[0];
+          expectNativeRef(host, tag === "input");
+          expect(host).toBe(forwarded);
+        }
       });
 
       it("should merge the rendering element ref with the custom component ref", async () => {
-        const componentRef = React.createRef();
-        const renderRef = React.createRef();
-        await render(
+        const componentRef = jest.fn();
+        const renderRef = jest.fn();
+        const { unmount } = await render(
           React.cloneElement(element, {
             ...override,
             ref: componentRef,
             render: <Wrapper ref={renderRef} />,
           }),
         );
-        checkRenderedRoot();
-        expectNativeRef(componentRef.current, tag === "input");
-        expect(renderRef.current).toBe(componentRef.current);
+        if (fabric) {
+          checkMountedRefs({ component: componentRef, render: renderRef });
+          await unmount();
+          expect(componentRef).toHaveBeenLastCalledWith(null);
+          expect(renderRef).toHaveBeenLastCalledWith(null);
+        } else {
+          checkRenderedRoot();
+          const host = componentRef.mock.lastCall?.[0];
+          expectNativeRef(host, tag === "input");
+          expect(renderRef.mock.lastCall?.[0]).toBe(host);
+        }
       });
     });
     if (primary) {
@@ -342,6 +379,7 @@ export function describeNativeConformance(element, options) {
 }
 
 function expectNativeRef(current, input) {
+  expect(current).toBeDefined();
   expect(current).not.toBeNull();
   expect(current.measure).toEqual(expect.any(Function));
   if (input) {
