@@ -38,6 +38,8 @@ import {
   dismissNativeOutside,
   getNativeDismissalLayer,
   getNativeDismissalStore,
+  getNativePositionerStore,
+  nativePressScopeOf,
   nativeOverlayDescendantContains,
   nativeOverlayOwnsStore,
   registerNativeMouseScope,
@@ -455,9 +457,24 @@ function matchesTouchStart(sample: PointerEvent["nativeEvent"], x: number, y: nu
     (!("timestamp" in sample) || sample.timestamp === time);
 }
 
-function isAnchorTarget(layer: DismissalLayer, target: unknown) {
+function pressOwner(event: { nativeEvent: object; target: unknown }) {
+  return portalEvents.get(event.nativeEvent) ?? getNativePositionerStore(event.target);
+}
+
+function isAnchorTarget(
+  layer: DismissalLayer,
+  target: unknown,
+  point?: { clientX?: number; clientY?: number },
+) {
   const anchor = layer.store.select("anchorElement");
-  return anchor != null && (anchor === target || anchor.contains?.(target as Node));
+  if (!anchor) return false;
+  if (anchor === target || anchor.contains?.(target as Node)) return true;
+  // A disabled reference can give its hit to an ancestor. Only the part of
+  // that ancestor covered by the reference belongs to the reference.
+  if (point?.clientX == null || point.clientY == null || !(target as Node | null)?.contains?.(anchor)) return false;
+  const rect = anchor.getBoundingClientRect?.();
+  return rect != null && point.clientX >= rect.left && point.clientX < rect.right &&
+    point.clientY >= rect.top && point.clientY < rect.bottom;
 }
 
 export interface PortalHostProps extends ViewProps {
@@ -578,6 +595,11 @@ export const PortalHost = React.forwardRef(function PortalHost(
     return getNativeDismissalLayer((candidate) => hosted.some((entry) => entry.store === candidate));
   }
 
+  function hostedPressLayer() {
+    return hostedLayer() ?? getNativeDismissalLayer(
+      (store) => nativePressScopeOf(store.select("positionerElement")) === destination,
+    );
+  }
   const hoverEscapeId = React.useSyncExternalStore(
     subscribeToNativeDismissalLayer,
     () => hostedLayer()?.hoverEscapeId,
@@ -611,7 +633,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
       pointer.current = null;
       return;
     }
-    const layer = hostedLayer();
+    const layer = hostedPressLayer();
     pointer.current = {
       sample: nativeEvent, layer, triggerId: layer?.outsidePressTriggerId?.(),
       inside: false, accepted: false, release: "pending",
@@ -636,8 +658,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
     if (press.sample.button !== 0 || isNativeEventPrevented(event)) return;
 
     const { layer } = press;
-    const owner = portalEvents.get(event.nativeEvent);
-    press.inside = owner === layer.store || isAnchorTarget(layer, event.target);
+    const owner = pressOwner(event);
+    press.inside = owner === layer.store || isAnchorTarget(layer, event.target, event.nativeEvent);
     press.accepted = true;
     if (!press.inside && layer === getNativeDismissalLayer() &&
         layer.outsideMousePhase?.() === "pointerdown") {
@@ -675,8 +697,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
         press.sample.pointerType !== event.nativeEvent.pointerType) press.capturedDown = undefined;
     // A cancelled or secondary press stays ineligible, even if the click reports button zero.
     press.release = isNativeEventPrevented(event) ? "blocked" : "completed";
-    press.inside ||= portalEvents.get(event.nativeEvent) === press.layer.store ||
-      isAnchorTarget(press.layer, event.target);
+    press.inside ||= pressOwner(event) === press.layer.store ||
+      isAnchorTarget(press.layer, event.target, event.nativeEvent);
   }
 
   function handlePointerCancelCapture(event: PointerEvent) {
@@ -696,7 +718,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     if (sample.pointerType != null || sample.pointerId != null ||
         pointer.current?.release === "pending" || touch.current) return;
     pointer.current = null;
-    const direct = hostedLayer();
+    const direct = hostedPressLayer();
     const layer = direct ?? getNativeDismissalLayer(destination.containsStore);
     if (layer) {
       clickLayers.current.set(event.nativeEvent, {
@@ -730,9 +752,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
     // An activation without a pointer has no pointer-down phase to dismiss in.
     if (!layer || layer !== getNativeDismissalLayer() ||
         (mousePointer && layer.outsideMousePhase?.() !== (stoppedDown ? "pointerdown" : "click")) ||
-        isAnchorTarget(layer, event.target)) return;
+        isAnchorTarget(layer, event.target, sample)) return;
     const dismissEvent = stoppedDown ?? event.nativeEvent;
-    const owner = portalEvents.get(dismissEvent);
+    const owner = portalEvents.get(dismissEvent) ?? getNativePositionerStore(event.target);
     // A click on the enclosing surface can dismiss a modal. A control whose
     // click merely bubbles through this surface still needs the owning backdrop.
     const enclosingSurface = !mousePointer && event.target != null && event.target === event.currentTarget;
@@ -745,7 +767,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     onTouchStart?.(event);
     destination.notifyInput({ kind: "touchStart", event });
     touch.current = null;
-    const layer = hostedLayer();
+    const layer = hostedPressLayer();
     const store = layer?.store;
     const { pageX: x, pageY: y, touches, timestamp } = event.nativeEvent;
     if (
@@ -758,7 +780,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     ) {
       return;
     }
-    const insideStore = portalEvents.get(event.nativeEvent);
+    const insideStore = pressOwner(event);
     const gesture = {
       x,
       y,
@@ -804,7 +826,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     if (
       !start.inside &&
-      portalEvents.get(nativeEvent) !== start.store &&
+      pressOwner(event) !== start.store &&
       start.anchor === start.store.select("anchorElement") &&
       Math.hypot(contact.pageX - start.x, contact.pageY - start.y) > DISMISS_TOUCH_DRAG_DISTANCE &&
       getNativeDismissalLayer() === start.layer
@@ -832,7 +854,7 @@ export const PortalHost = React.forwardRef(function PortalHost(
     }
     // Let the target's native press run before considering outside dismissal.
     queueMicrotask(() => {
-      const insideStore = portalEvents.get(nativeEvent) ?? start.insideStore;
+      const insideStore = pressOwner(event) ?? start.insideStore;
       if (
         !start.inside &&
         insideStore !== start.store &&

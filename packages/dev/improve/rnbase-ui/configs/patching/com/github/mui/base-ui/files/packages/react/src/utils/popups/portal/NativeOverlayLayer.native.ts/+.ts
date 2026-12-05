@@ -58,12 +58,12 @@ function getTopLayer() {
 const mouseScopes = new WeakMap<object, object>();
 
 export function registerNativeMouseScope(view: object | null, scope: object) {
-  if (!view || typeof Reflect.get(view, "dispatchEvent") !== "function") return undefined;
+  if (!view) return undefined;
   mouseScopes.set(view, scope);
   return () => { mouseScopes.delete(view); };
 }
 
-function mouseScopeOf(node: Node | null) {
+export function nativePressScopeOf(node: Node | null | undefined) {
   for (let current = node; current; current = current.parentNode) {
     const scope = mouseScopes.get(current);
     if (scope) return scope;
@@ -93,7 +93,7 @@ export function registerNativeMouseDocument(doc: Document) {
       const layer = getTopLayer();
       const positioner = layer?.store.select("positionerElement");
       if (!layer || positioner?.ownerDocument !== doc || layer.outsideMousePhase?.() !== "pointerdown") return;
-      const scope = mouseScopeOf(positioner);
+      const scope = nativePressScopeOf(positioner);
       if (!scope || event.composedPath().some((node) => mouseScopes.get(node) === scope)) {
         pending.set(event, layer);
       }
@@ -138,7 +138,11 @@ export function registerNativeMouseDocument(doc: Document) {
 // A storeless portal has no layer of its own. Its declaration can be inside
 // an inline positioner even though its contents mount under another host.
 export function getNativePortalSourceStore(source: React.ComponentRef<typeof View> | null) {
-  for (let node = source?.parentElement; node; node = node.parentElement) {
+  return getNativePositionerStore(source?.parentElement);
+}
+
+export function getNativePositionerStore(target: unknown) {
+  for (let node = target as Element | null; node; node = node.parentElement) {
     for (const { store } of layers.values()) {
       const positioner: unknown = store.select("positionerElement");
       if (node === positioner && store.select("open")) return store;

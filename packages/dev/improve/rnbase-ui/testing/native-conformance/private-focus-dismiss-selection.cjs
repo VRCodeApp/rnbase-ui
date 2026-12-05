@@ -6,14 +6,18 @@ const dismissPath = prefix + "interactions/useDismiss.test.tsx";
 const dismissWindowFile = "private-dismiss-window.native.test.tsx";
 const referenceWindowFile = "private-reference-dismiss-window.native.test.tsx";
 const referenceWindowCases = [
+  [332, "dismisses with outside pointer press"],
   [403, "dismisses with reference press"],
   [409, "dismisses with native click"],
+  [415, "outsidePress function guard"],
+  [656, "does not dismiss with outside press"],
   [662, "does not dismiss with reference pointer down"],
   [668, "does not dismiss when clicking portaled children"],
+  [704, "outsidePress function guard"],
 ];
 const referenceWindowScenes = new Map(
   referenceWindowCases.map(([line, title]) => [
-    "useDismiss › " + (line < 662 ? "default options" : "options set to false") + " › " + title,
+    "useDismiss › " + (line < 649 ? "default options" : "options set to false") + " › " + title,
     line,
   ]),
 );
@@ -186,10 +190,7 @@ const dismissCases = new Map(
       "default options › dismisses with escape key after closing during IME composition",
       "The close detaches the marked popup editor. Stock finishComposingText on its connection clears the mark. A new mounted editor on reopen accepts fresh Escape and dismisses once. The original document compositionend and installed IME delivery remain separate.",
     ],
-    [
-      "default options › dismisses with outside pointer press",
-      "The public Dialog routes delivered native touches through the real PortalHost, protecting an inside press and dismissing an outside press. Device hit-testing and the original mouse click remain unverified.",
-    ],
+    ["default options › dismisses with outside pointer press"],
     ["default options › dismisses with reference press"],
     ["default options › dismisses with native click"],
     ["default options › outsidePress function guard"],
@@ -507,6 +508,7 @@ const nativeContracts = {
     [referenceWindowFile]: Object.fromEntries(
       [
         ...referenceWindowCases,
+        ["outside-host", "ignores mouse contact in a sibling PortalHost"],
         ["owned-portal", "keeps an explicitly owned portaled child inside its floating layer"],
         ["nested-portal", "preserves the inline owner through a second storeless portal"],
         ["sibling-portal", "dismisses on a press in an unrelated storeless portal"],

@@ -10,6 +10,7 @@ import {
   type PopupWindowNode,
 } from "#popup-window-fabric";
 
+type DismissOptions = Parameters<typeof useDismiss>[1];
 type Point = [number, number];
 type Box = [number, number, number, number];
 type Device = "primary" | "secondary" | "touch";
@@ -83,6 +84,11 @@ const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
 const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
 const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
 const scenarios = [
+  ["332", "dismisses with outside pointer press"],
+  ["415", "outsidePress function guard"],
+  ["656", "does not dismiss with outside press"],
+  ["704", "outsidePress function guard"],
+  ["outside-host", "ignores mouse contact in a sibling PortalHost"],
   ["403", "dismisses with reference press"],
   ["409", "dismisses with native click"],
   ["662", "does not dismiss with reference pointer down"],
@@ -152,8 +158,15 @@ describe("useDismiss reference and portal in an Android Window", () => {
       let enableReference: (() => void) | undefined;
       const portaled =
         id === "668" || id === "owned-portal" || id === "sibling-portal" || id === "nested-portal";
+      const outsidePressCase =
+        id === "332" || id === "415" || id === "656" || id === "704" || id === "outside-host";
+      let outsideChecks = 0;
       const publicButton =
-        id === "403" || id === "662" || id === "touch" || id.startsWith("button-");
+        outsidePressCase ||
+        id === "403" ||
+        id === "662" ||
+        id === "touch" ||
+        id.startsWith("button-");
       const gesture = id.startsWith("button-") ? id.slice("button-".length) : id;
       let veto = gesture === "veto" || gesture === "canceled";
       let callerPrevents = gesture.startsWith("prevented-");
@@ -184,18 +197,26 @@ describe("useDismiss reference and portal in an Android Window", () => {
             if (!details.isCanceled) setOpen(next);
           },
         });
-        const dismiss = useDismiss(
-          store,
-          portaled
-            ? undefined
-            : {
-                enabled,
-                referencePress: () => {
-                  referenceChecks++;
-                  return id !== "662";
-                },
-              },
-        );
+        let options: DismissOptions;
+        if (id === "656") {
+          options = { outsidePress: false };
+        } else if (id === "415" || id === "704") {
+          options = {
+            outsidePress: () => {
+              outsideChecks++;
+              return id === "704";
+            },
+          };
+        } else if (!portaled && !outsidePressCase) {
+          options = {
+            enabled,
+            referencePress: () => {
+              referenceChecks++;
+              return id !== "662";
+            },
+          };
+        }
+        const dismiss = useDismiss(store, options);
         const anchor = React.useCallback(
           (node: React.ComponentRef<typeof View> | null) => store.update({ anchorElement: node }),
           [store],
@@ -294,6 +315,11 @@ describe("useDismiss reference and portal in an Android Window", () => {
                 <View testID="outside" style={outsideStyle} />
               )}
             </PortalHost>
+            {id === "outside-host" && (
+              <PortalHost style={{ ...outsideStyle, top: 350 }}>
+                <View testID="sibling-outside" style={{ ...outsideStyle, top: 0, left: 0 }} />
+              </PortalHost>
+            )}
           </View>
         );
       }
@@ -410,6 +436,44 @@ describe("useDismiss reference and portal in an Android Window", () => {
         popupTag = tag("popup");
         const initial = await request({ name: "settle" });
         expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+        if (outsidePressCase) {
+          if (id === "outside-host") {
+            await contact("sibling-outside", "primary");
+            expect(changes).toEqual([]);
+            expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+          }
+          const reference = await contact("reference", "primary");
+          expect(changes).toEqual([]);
+          // The editor belongs to the inline popup, without a Portal entry.
+          const editor = await contact("editor", "primary");
+          expect(changes).toEqual([]);
+          expect(outsideChecks).toBe(0);
+          // The original clicks the document body. Hit empty space in the
+          // native underlay shared by the editor and reference.
+          const point: Point = [245, 230];
+          const down = await request({ name: "down", device: "primary", point, elapsed: 0 });
+          const up = await request({ name: "up", device: "primary", point, elapsed: 40 });
+          expect(down.input).toMatchObject({ source: 8194, tool: 3, action: 0, buttons: 1 });
+          expect(up.input).toMatchObject({ action: 1, buttons: 0, downTime: down.input!.downTime });
+          expect(reference.down.hitPath.slice(1)).toContain(down.hit);
+          expect(editor.down.hitPath.slice(1)).toContain(down.hit);
+          expect(down.hitPath).not.toContain(popupTag);
+          expect(down.hit).toBe(up.hit);
+          expect(outsideChecks).toBe(id === "415" || id === "704" ? 1 : 0);
+          if (id === "415" || id === "656") {
+            expect(changes).toEqual([]);
+            expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+          } else {
+            expect(changes).toHaveLength(1);
+            expect(changes[0]).toMatchObject({
+              reason: "outside-press",
+              next: false,
+              canceled: false,
+            });
+            await expectClosed();
+          }
+          return;
+        }
         if (id === "late-reference") {
           const point = center("reference");
           await request({ name: "down", device: "primary", point, elapsed: 0 });
