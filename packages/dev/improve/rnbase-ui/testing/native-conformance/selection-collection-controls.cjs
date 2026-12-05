@@ -143,6 +143,19 @@ const behaviorCases = {
         ),
       ],
       [2530, tabRovingEvidence("2530-automatic, 2530-manual")],
+      ...[
+        [2443, "tabs-popover"],
+        [2487, "tabs-dialog"],
+      ].map(([line, scene]) => [
+        line,
+        {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "popover-toolbar-window.native.test.tsx",
+          receipt: "android-focus-scope/tabs-roving.md",
+          scene,
+        },
+      ]),
       ...[1798, 1826, 1855, 1888, 1916, 1945].map((line) => [
         line,
         tabRovingEvidence(
@@ -246,12 +259,6 @@ Object.assign(compositeWindowResiduals, {
     "Packed Fabric keeps the first tab as the focus stop while the external value selects the third. The mounted Android replay follows Right from the first to the second. The third stays selected. HTML tabindex values, installed Fabric transport and iOS hardware delivery remain open.",
   [`${tabsRootTitle} › nested tabs › keeps a nested root independent from the one hosting its panel`]:
     "The mounted Android replay applies Right and Enter to the inner Tabs.List. Packed Fabric selects its second tab and preserves the outer selection. A click on the outer second tab removes the inner root. Installed Fabric transport and iOS hardware delivery remain open.",
-  ...Object.fromEntries(
-    ["Popover", "Dialog"].map((popup) => [
-      `${tabsRootTitle} › popups › works inside ${popup}`,
-      `The packed renderer opens ${popup} through its public trigger and replays the mounted Android arrow and focus events on its Tabs.List. Automatic entry focus in the installed popup, installed Fabric transport and iOS hardware delivery remain open.`,
-    ]),
-  ),
 });
 function register(path, predicates, options = {}) {
   const source = readSource(join(upstreamReact, "src", path));
@@ -889,6 +896,10 @@ module.exports = {
             "select-mouse-veto-open",
             "honors one opening veto per Android mouse gesture on a filterable Select",
           ],
+          ["tabs-popover", `${tabsRootTitle} › popups › works inside Popover`],
+          ["tabs-dialog", `${tabsRootTitle} › popups › works inside Dialog`],
+          ["tabs-dialog-touch", "keeps touch opening from focusing a Dialog tab"],
+          ["tabs-popover-touch", "keeps touch opening from focusing a Popover tab"],
           ["210", "does not relay composite keys from the popup to the toolbar"],
           ["242", "keeps composite keys working inside the popup content"],
           ["242-touch", "keeps the Popover editor unfocused after a finger opens it"],

@@ -40,6 +40,8 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 const { Toolbar } =
   require("@rnbase-ui/react/toolbar") as typeof import("@rnbase-ui/react/toolbar");
 
+const { Tabs } = require("@rnbase-ui/react/tabs") as typeof import("@rnbase-ui/react/tabs");
+
 const directory = process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE;
 const genericKeys = process.env.RNBASE_POPOVER_TOOLBAR_GENERIC_KEYS !== "0";
 const surface = 1;
@@ -48,6 +50,10 @@ const toolbarInteraction = (
   assertion = "handles interactions",
 ) => "<Toolbar.Button /> › rendering other Base UI components › " + component + " › " + assertion;
 const cases = [
+  { id: "tabs-popover", title: "<Tabs.Root /> › popups › works inside Popover" },
+  { id: "tabs-dialog", title: "<Tabs.Root /> › popups › works inside Dialog" },
+  { id: "tabs-dialog-touch", title: "keeps touch opening from focusing a Dialog tab" },
+  { id: "tabs-popover-touch", title: "keeps touch opening from focusing a Popover tab" },
   { id: "210", title: "does not relay composite keys from the popup to the toolbar" },
   { id: "242", title: "keeps composite keys working inside the popup content" },
   { id: "242-touch", title: "keeps the Popover editor unfocused after a finger opens it" },
@@ -187,6 +193,10 @@ const observed = [
   "inside",
   "editor",
   "return-editor",
+  "tab-list",
+  "overview",
+  "projects",
+  "account",
   "inner-toolbar",
   "inner-first",
   "inner-last",
@@ -413,6 +423,49 @@ function Fixture({
     if (!value && veto) details.cancel();
     if (!value && id.endsWith("caller-editor")) returnEditor.current!.focus();
   }
+  if (id.startsWith("tabs-")) {
+    const tabs = (
+      <Tabs.Root defaultValue="overview" onValueChange={(value) => onChange("tab:" + value)}>
+        <Tabs.List testID="tab-list">
+          <Tabs.Tab testID="overview" value="overview">
+            Overview
+          </Tabs.Tab>
+          <Tabs.Tab testID="projects" value="projects">
+            Projects
+          </Tabs.Tab>
+          <Tabs.Tab testID="account" value="account">
+            Account
+          </Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel value="overview" />
+        <Tabs.Panel value="projects" />
+        <Tabs.Panel value="account" />
+      </Tabs.Root>
+    );
+    return (
+      <View testID="surface" collapsable={false}>
+        <PortalHost>
+          {id.startsWith("tabs-dialog") ? (
+            <Dialog.Root onOpenChange={overlayChange}>
+              <Dialog.Trigger testID="trigger">Open</Dialog.Trigger>
+              <Dialog.Portal>
+                <Dialog.Popup testID="popup">{tabs}</Dialog.Popup>
+              </Dialog.Portal>
+            </Dialog.Root>
+          ) : (
+            <Popover.Root onOpenChange={overlayChange}>
+              <Popover.Trigger testID="trigger">Open</Popover.Trigger>
+              <Popover.Portal>
+                <Popover.Positioner sideOffset={8}>
+                  <Popover.Popup testID="popup">{tabs}</Popover.Popup>
+                </Popover.Positioner>
+              </Popover.Portal>
+            </Popover.Root>
+          )}
+        </PortalHost>
+      </View>
+    );
+  }
   if (isListPopup(id)) return <ListPopup id={id} onChange={onChange} onAttempt={onAttempt} />;
   if (isDialogCase(id)) {
     const modal = id.startsWith("alert-");
@@ -627,6 +680,10 @@ afterEach(async () => {
       nodes,
       [
         "toolbarFocus",
+        "compositeEndpointTags",
+        "compositeTabOrientation",
+        "compositeTabStop",
+        "compositeCaptureAllArrows",
         "popoverTriggerTag",
         "toolbarDialogTriggerTag",
         "targetTag",
@@ -639,6 +696,7 @@ afterEach(async () => {
     const file = `${id}-${step++}`;
     const commands = takePopupFocusCommands(fabric, [
       "activateButton",
+      "focusCompositeTab",
       "focusToolbarDialogPopup",
       ...(process.env.RNBASE_POPOVER_TOOLBAR_CONTROL !== "omit-toolbar-focus"
         ? ["focusToolbarItem", "focusToolbarItemFromKeyboard"]
@@ -657,7 +715,9 @@ afterEach(async () => {
       trigger: tag("trigger"),
       observeTags: [...knownTags],
       observeHosts:
-        isListPopup(id) || isKeyboardOpen(id) || isDialogCase(id) ? [...knownTags] : undefined,
+        isListPopup(id) || isKeyboardOpen(id) || isDialogCase(id) || id.startsWith("tabs-")
+          ? [...knownTags]
+          : undefined,
     });
     const result = await read(file + "-receive");
     const start = result.events.find((event) => event.type === "topTouchStart");
@@ -723,7 +783,8 @@ afterEach(async () => {
     popoverToolbar: true,
     tracePopupFocus: true,
     filterListReplay: isMouseVeto(id) || id === "alert-arrow-touch",
-    tracePopupPressRoute: id === "242" || id === "242-touch" || id === "dialog-opt-out",
+    tracePopupPressRoute:
+      id.startsWith("tabs-") || id === "242" || id === "242-touch" || id === "dialog-opt-out",
   });
   try {
     const vetoClose = id.endsWith("enabled-veto") || id === "alert-return-veto";
@@ -736,6 +797,47 @@ afterEach(async () => {
       expect(mounted.pointerEvents).toBe(pointerEvents);
       expect(mounted.windowFocused).toBe(true);
     });
+    if (id.startsWith("tabs-")) {
+      expect(tag("popup")).toBeUndefined();
+      const touch = id.endsWith("-touch");
+      const source = touch ? "finger" : "mouse";
+      const down = await packet(
+        source + " presses Open",
+        touch ? "touch-down" : "mouse-down",
+        "trigger",
+      );
+      const up = await packet(
+        source + " releases Open",
+        touch ? "touch-up" : "mouse-up",
+        "trigger",
+      );
+      check("the gesture hits the trigger and opens the closed popup once", () => {
+        expect(down.hit).toBe(tag("trigger"));
+        expect(up.hit).toBe(tag("trigger"));
+        const start = down.events.find((event) => event.type === "topTouchStart");
+        expect(start?.primaryPressRoute).toBe(touch ? 0 : pointerEvents ? 2 : 1);
+        expect(changes).toEqual(["true:trigger-press"]);
+      });
+      const opened = await settle("initial popup focus");
+      for (const value of ["overview", "projects", "account"]) {
+        expect(tag(value)).toBeDefined();
+      }
+      if (touch) {
+        expect([tag("overview"), tag("projects"), tag("account")]).not.toContain(opened.focus);
+        expect(issues).toEqual([]);
+        return;
+      }
+      focused(opened, "overview", "opening focuses the first tab");
+      const right = await press("ArrowRight");
+      focused(right.settled, "projects", "ArrowRight focuses the second tab");
+      check("manual navigation keeps Overview selected", () => {
+        expect(find("overview")?.props).toMatchObject({ accessibilityState: { selected: true } });
+        expect(find("projects")?.props).toMatchObject({ accessibilityState: { selected: false } });
+        expect(changes).toEqual(["true:trigger-press"]);
+      });
+      expect(issues).toEqual([]);
+      return;
+    }
     if (id === "242-touch") {
       const down = await packet("finger presses Open", "touch-down", "trigger");
       const up = await packet("finger releases Open", "touch-up", "trigger");

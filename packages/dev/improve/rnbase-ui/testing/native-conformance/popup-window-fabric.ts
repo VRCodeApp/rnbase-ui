@@ -98,6 +98,10 @@ jest.mock("react-native", () => {
     ...(process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE && {
       popoverTriggerTag: "number",
       toolbarDialogTriggerTag: "number",
+      compositeEndpointTags: "Array",
+      compositeTabOrientation: "String",
+      compositeTabStop: "number",
+      compositeCaptureAllArrows: "boolean",
     }),
     ...(process.env.RNBASE_POPOVER_TOOLBAR_CONTROL !== "legacy-return" && {
       popupViewFocus: "boolean",

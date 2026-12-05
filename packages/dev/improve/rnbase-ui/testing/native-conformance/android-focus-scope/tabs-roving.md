@@ -52,6 +52,16 @@ Line 2530 begins by focusing the first tab through its public ref. The first Rig
 
 The React and Utils packs were byte-identical to the pair above. Each of the four key and focus configurations passed 76 mounted scenarios. For both generic-key settings, removing the modifier guard failed all twelve held-modifier variants. Suppressing focus activation failed the automatic controlled case, and suppressing the release click failed the manual case. All three unmodified arrow controls passed in each fault run. These are mounted API 35 JVM and packed Fabric observations.
 
+## Mouse opening inside Popover and Dialog
+
+TabsRoot lines 2443 and 2487 click the public overlay trigger, wait for Overview to take focus, then press ArrowRight and expect Projects to take focus. The mounted fixture starts with the popup closed and sends the primary mouse press and release to Open. The popup, list, three tabs and panels mount through the public Portal. The Window trace identifies the focused Overview View after opening and the focused Projects View after the arrow. Overview remains selected during manual navigation. [Pinned popup cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx#L2443)
+
+At `b5532bf7` Popover passed with stock flags. Dialog received the mouse through the touch responder, recorded a touch opening and left focus on Open. Its first ArrowRight reached Overview. Dialog now recognizes the primary mouse release matched to its own press through the linked Android mouse module. A genuine finger opens either overlay without giving keyboard focus to a tab. The earlier roving replay still exercises navigation within an already-open list. The new exchange also measures how focus gets there.
+
+The matched React archive was `1ccfcea2c74ad36e01d0b84df25749c2a7a8d13561e3f7b2dbc136cf21dfafbd` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The two originals and two finger controls passed with stock flags, with generic keys, pointer dispatch or imperative focus enabled individually, and with all three enabled. Removing only Dialog’s responder mouse recognition restored the stock Dialog failure. Treating every Dialog touch as a mouse broke the finger control. These observations cover the packed Fabric renderer and mounted Android API 35 Window. They do not measure installed Fabric delivery or UIKit.
+
+Use the portal Window runner with `RNBASE_POPOVER_TOOLBAR_FILTER='^tabs-'`. Set the Java and renderer pointer, key and imperative-focus flags to the same values. [Portal Window replay](toolbar-list-popup-focus.md)
+
 ## Repeat the exchange
 
 Build and stage matching React and Utils archives as in the [packed useClick staging example](../README.md#native-useclick-phases). The [Android focus fixture setup](README.md) lists the JDK, Gradle, React Android, and instrumented platform jars. Use a fresh directory for each flag setting.

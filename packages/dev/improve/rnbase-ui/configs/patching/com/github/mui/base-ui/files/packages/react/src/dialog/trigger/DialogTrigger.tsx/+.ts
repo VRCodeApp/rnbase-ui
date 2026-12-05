@@ -12,11 +12,12 @@ export default definePatch({
       "useClick(store)",
       "useClick(store, { triggerElementRef, focusTriggerOnMouseDown: true })",
     );
+    // Stock Android can deliver a primary mouse press through the touch responder.
     replace(
       "useOpenMethodTriggerProps(() => store.select('open'), ($METHOD) => { $$$BODY })",
       `useOpenMethodTriggerProps(() => store.select('open'), (interactionType) => {
         store.set('openMethod', interactionType);
-      }, true, true)`,
+      }, true, true, true)`,
     );
     const render = one("return $RENDER;");
     edits.push(
