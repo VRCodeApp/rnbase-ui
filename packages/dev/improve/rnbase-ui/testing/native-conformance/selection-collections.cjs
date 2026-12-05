@@ -3571,13 +3571,9 @@ behaviorResiduals.push(
 );
 const selectScrollResiduals = {
   $name:
-    "The generated replay checks each exact offset through the public arrow and native ScrollView command. The Android Activity confirms the stock command on the ordinary 400-by-200 geometry. The five fractional and padded viewport geometries still need mounted offset measurements.",
+    "The packed renderer checks all five exact CSS inputs. The stock Android scroller reaches all five target offsets with mounted row bounds and one command per case. At 3× density the two 598-by-440 cases round their initial offsets to 215/3 and 217/3 points, and the upper row starts at 215/3 instead of 71.5. The literal fractional CSS geometry remains renderer coverage.",
   "does not start auto-scrolling for a mouse move that did not move the pointer":
     "The renderer delivers the zero-movement sample and observes no command. Stock Android drops an unchanged hover coordinate before delivering pointer moves. Browser synthesis when content moves beneath the cursor remains open.",
-  "snaps a sub-pixel offset to the exact top edge and then stops scrolling":
-    "The renderer starts at exactly 0.4 points and checks the only command goes to 0. A mounted ScrollView has not been measured for this specific top snap and write count.",
-  "scrolls the popup itself when no Select.List is rendered":
-    "The generated replay checks the command on the popup's ScrollView. The mounted Android command round trip uses the separate Select.List, so the no-list viewport offset remains open.",
   "reflects scrollability on the %s arrow when the popup has no registered items":
     "Both directions check visible state with reported content at offset 100. The mounted native replay still needs the item-less popup's own geometry and hover.",
   "hides the arrow when an item-less popup is already scrolled to its edge":
@@ -3589,7 +3585,9 @@ for (const test of findAll(readSource(join(upstreamReact, "src", selectScrollPat
   const title = testName(test);
   if (
     title.endsWith("does not let continuous pointer movement postpone the scheduled scroll") ||
-    title.endsWith("stops auto-scrolling once the pointer leaves the arrow")
+    title.endsWith("stops auto-scrolling once the pointer leaves the arrow") ||
+    title.endsWith("snaps a sub-pixel offset to the exact top edge and then stops scrolling") ||
+    title.endsWith("scrolls the popup itself when no Select.List is rendered")
   )
     continue;
   behaviorResiduals.push({

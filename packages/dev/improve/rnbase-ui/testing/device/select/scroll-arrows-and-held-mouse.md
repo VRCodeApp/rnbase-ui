@@ -34,6 +34,8 @@ The catalog promotes these 17 declarations at Base UI `ecd391a1`. The dedicated 
 
 The held-pointer residuals include OS focus and ArrowDown after multiple selection, filter input focus during mouse selection, nested Popover and modal releases, the synthetic mouseup following touch, the option-targeted opening click, the stale release after immediate trigger-up, and Shadow DOM retargeting. Scroll residuals include the five specialized target geometries, the browser's stationary mouse-move synthesis, the exact sub-pixel top snap and write count, popup-only scrolling and item-less popup geometry, physical mouse opening for the StrictMode manual-unmount cases, and the two literal offsets that iOS rounds to the same pixel. [Select follow-up catalog](../../native-conformance/select-followup-catalog.cjs) · [Scroll-arrow catalog](../../native-conformance/selection-collections.cjs)
 
+A later Android exchange measured all five specialized target offsets, the 0.4-point top snap and subsequent write count, and popup-only scrolling on the stock scroller. The two table cases with CSS offsets that round at 3× retain their literal geometry in the renderer. [Mounted geometry and controls](../../native-conformance/android-focus-scope/select-arrow-geometry.md)
+
 ## Checks
 
 - The packed candidate passed 99 tests in six focused suites, including 16 mounted Android transport replays. The same 16 tests against the baseline passed two and failed 14.

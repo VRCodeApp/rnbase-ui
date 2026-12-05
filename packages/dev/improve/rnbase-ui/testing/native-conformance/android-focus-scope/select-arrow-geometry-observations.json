@@ -1,0 +1,577 @@
+{
+  "upstream": {
+    "commit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "file": "packages/react/src/select/scroll-arrow/SelectScrollArrow.test.tsx",
+    "sha256": "cbf64e28bc6ea7f51f06be7a62f4a02624be404a8040a18bbc5d5a46b188d3da",
+    "declarations": [192, 294, 315]
+  },
+  "basis": "d59e70dbf15c27de0662dbf22ffa9c4e3a488bfb",
+  "reactNative": "0.88.1",
+  "androidApi": 35,
+  "archives": {
+    "react": "b542fc5bee0a8c30d24ff78c983b6f9b81c01cdd10c5c6d2a063c999e7882100",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "archiveFileCounts": {
+    "react": 7581,
+    "utils": 478
+  },
+  "matchedBaselines": {
+    "androidMouse": {
+      "viewport": 200,
+      "content": 400,
+      "offsetAfterScrollTo40": 40
+    },
+    "iphone": {
+      "device": "iPhone 17e, iOS 27.2, React Native 0.88.1 Fabric",
+      "density": 3,
+      "archive": "8d1ed98e5846e7122803a9a71d946667e4962e4d4977c453fea183f926c8faa8",
+      "sameArrowModuleSha256": "f036da942122294da0eda67bf8bb4bd4615e8e78afd3396cd6004465e405bc51",
+      "scrollEvents": [
+        {
+          "trial": "fractional",
+          "y": 0.3333333333333333,
+          "content": 60.66666793823242,
+          "viewport": 60
+        },
+        {
+          "trial": "fractional",
+          "y": 0.3333333333333333,
+          "content": 60.66666793823242,
+          "viewport": 60
+        },
+        {
+          "trial": "pixels",
+          "y": 0.6666666666666666,
+          "content": 61,
+          "viewport": 60
+        },
+        {
+          "trial": "pixels",
+          "y": 0.3333333333333333,
+          "content": 61,
+          "viewport": 60
+        },
+        {
+          "trial": "exit",
+          "y": 40,
+          "content": 100,
+          "viewport": 60
+        }
+      ]
+    }
+  },
+  "scenes": {
+    "matched-list": {
+      "offset": 0,
+      "expected": 40,
+      "density": 1,
+      "viewport": [40, 75, 200, 200],
+      "contentPx": 400,
+      "viewportPx": 200,
+      "beforePx": 0,
+      "afterPx": 40,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 263, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 267]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 108,
+          "args": [0, 40, false],
+          "beforePx": 0,
+          "afterPx": 40
+        }
+      ],
+      "rows": {
+        "item-0": {
+          "before": [40, 75, 200, 40],
+          "visibleBefore": [40, 75, 200, 40],
+          "visibleAfter": null
+        },
+        "item-4": {
+          "before": [40, 235, 200, 40],
+          "visibleBefore": [40, 235, 200, 40],
+          "visibleAfter": [40, 195, 200, 40]
+        },
+        "item-5": {
+          "before": [40, 275, 200, 40],
+          "visibleBefore": null,
+          "visibleAfter": [40, 235, 200, 40]
+        }
+      }
+    },
+    "fractional-bottom-cap": {
+      "line": 192,
+      "offset": 19.5,
+      "expected": 40.5,
+      "upstreamTitle": "down arrow snaps hover scrolling to the true bottom when the remaining space is fractional",
+      "density": 2,
+      "viewport": [40, 75, 200, 60],
+      "contentPx": 201,
+      "viewportPx": 120,
+      "beforePx": 39,
+      "afterPx": 81,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 123, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 127]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 178,
+          "args": [0, 40.5, false],
+          "beforePx": 39,
+          "afterPx": 81
+        }
+      ],
+      "rows": {
+        "item-1": {
+          "before": [40, 95.5, 200, 20],
+          "visibleBefore": [40, 95.5, 200, 20],
+          "visibleAfter": [40, 75, 200, 19.5]
+        },
+        "item-2": {
+          "before": [40, 135.5, 200, 20],
+          "visibleBefore": null,
+          "visibleAfter": [40, 114.5, 200, 20]
+        }
+      }
+    },
+    "row-bottom-before-cap": {
+      "offset": 19.5,
+      "expected": 40,
+      "density": 2,
+      "viewport": [40, 75, 200, 60],
+      "contentPx": 205,
+      "viewportPx": 120,
+      "beforePx": 39,
+      "afterPx": 80,
+      "scrollers": ["popup", "list"],
+      "owner": "list",
+      "arrow": [40, 123, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 127]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 248,
+          "args": [0, 40, false],
+          "beforePx": 39,
+          "afterPx": 80
+        }
+      ],
+      "rows": {
+        "item-1": {
+          "before": [40, 95.5, 200, 20],
+          "visibleBefore": [40, 95.5, 200, 20],
+          "visibleAfter": [40, 75, 200, 20]
+        },
+        "item-2": {
+          "before": [40, 135.5, 200, 20],
+          "visibleBefore": null,
+          "visibleAfter": [40, 115, 200, 20]
+        }
+      }
+    },
+    "fractional-visible-bottom": {
+      "line": 192,
+      "offset": 71.81818389892578,
+      "expected": 104,
+      "upstreamTitle": "down arrow keeps advancing when the next item bottom is fractionally within the visible bottom",
+      "density": 3,
+      "viewport": [40, 75, 200, 440],
+      "contentPx": 1794,
+      "viewportPx": 1320,
+      "beforePx": 215,
+      "afterPx": 312,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 503, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 507]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 422,
+          "args": [0, 103.99999745686853, false],
+          "beforePx": 215,
+          "afterPx": 312
+        }
+      ],
+      "rows": {
+        "item-13": {
+          "before": [40, 483.3333333333333, 200, 32],
+          "visibleBefore": [40, 483.3333333333333, 200, 31.666666666666668],
+          "visibleAfter": [40, 451, 200, 32]
+        },
+        "item-14": {
+          "before": [40, 515.3333333333334, 200, 32],
+          "visibleBefore": null,
+          "visibleAfter": [40, 483, 200, 32]
+        }
+      }
+    },
+    "row-bottom-outside-tolerance": {
+      "offset": 69.5,
+      "expected": 72,
+      "density": 3,
+      "viewport": [40, 75, 200, 440],
+      "contentPx": 1794,
+      "viewportPx": 1320,
+      "beforePx": 209,
+      "afterPx": 216,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 503, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 507]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 596,
+          "args": [0, 71.99999745686841, false],
+          "beforePx": 209,
+          "afterPx": 216
+        }
+      ],
+      "rows": {
+        "item-13": {
+          "before": [40, 485.3333333333333, 200, 32],
+          "visibleBefore": [40, 485.3333333333333, 200, 29.666666666666668],
+          "visibleAfter": [40, 483, 200, 32]
+        },
+        "item-14": {
+          "before": [40, 517.3333333333334, 200, 32],
+          "visibleBefore": null,
+          "visibleAfter": null
+        }
+      }
+    },
+    "trailing-content": {
+      "line": 192,
+      "offset": 390,
+      "expected": 400,
+      "upstreamTitle": "down arrow scrolls to the bottom when trailing content extends past the last item",
+      "density": 1,
+      "viewport": [40, 75, 200, 200],
+      "contentPx": 600,
+      "viewportPx": 200,
+      "beforePx": 390,
+      "afterPx": 400,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 263, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 267]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 722,
+          "args": [0, 400, false],
+          "beforePx": 390,
+          "afterPx": 400
+        }
+      ],
+      "rows": {
+        "item-9": {
+          "before": [40, 45, 200, 40],
+          "visibleBefore": [40, 75, 200, 10],
+          "visibleAfter": null
+        }
+      }
+    },
+    "fractional-visible-top": {
+      "line": 192,
+      "offset": 72.18181610107422,
+      "expected": 32,
+      "upstreamTitle": "up arrow keeps advancing when the previous item top is fractionally within the visible top",
+      "density": 3,
+      "viewport": [40, 75, 200, 440],
+      "contentPx": 1794,
+      "viewportPx": 1320,
+      "beforePx": 217,
+      "afterPx": 96,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 75, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 79]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 800,
+          "args": [0, 32.00000254313151, false],
+          "beforePx": 217,
+          "afterPx": 96
+        }
+      ],
+      "rows": {
+        "item-0": {
+          "before": [40, 34.666666666666664, 200, 32],
+          "visibleBefore": null,
+          "visibleAfter": [40, 75, 200, 32]
+        },
+        "item-1": {
+          "before": [40, 74.33333333333333, 200, 32],
+          "visibleBefore": [40, 75, 200, 31.333333333333332],
+          "visibleAfter": [40, 114.66666666666667, 200, 32]
+        }
+      }
+    },
+    "row-top-outside-tolerance": {
+      "offset": 75,
+      "expected": 71.66666666666667,
+      "density": 3,
+      "viewport": [40, 75, 200, 440],
+      "contentPx": 1794,
+      "viewportPx": 1320,
+      "beforePx": 225,
+      "afterPx": 215,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 75, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 79]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 878,
+          "args": [0, 71.66666666666667, false],
+          "beforePx": 225,
+          "afterPx": 215
+        }
+      ],
+      "rows": {
+        "item-0": {
+          "before": [40, 32, 200, 32],
+          "visibleBefore": null,
+          "visibleAfter": null
+        },
+        "item-1": {
+          "before": [40, 71.66666666666667, 200, 32],
+          "visibleBefore": [40, 75, 200, 28.666666666666668],
+          "visibleAfter": [40, 75, 200, 32]
+        }
+      }
+    },
+    "leading-content": {
+      "line": 192,
+      "offset": 100,
+      "expected": 0,
+      "upstreamTitle": "up arrow scrolls to the very top when no earlier item remains to land on",
+      "density": 1,
+      "viewport": [40, 75, 200, 200],
+      "contentPx": 600,
+      "viewportPx": 200,
+      "beforePx": 100,
+      "afterPx": 0,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 75, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 79]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 948,
+          "args": [0, 0, false],
+          "beforePx": 100,
+          "afterPx": 0
+        }
+      ],
+      "rows": {
+        "item-0": {
+          "before": [40, 275, 200, 40],
+          "visibleBefore": null,
+          "visibleAfter": null
+        }
+      }
+    },
+    "top-snap": {
+      "line": 294,
+      "offset": 0.4,
+      "expected": 0,
+      "upstreamTitle": "snaps a sub-pixel offset to the exact top edge and then stops scrolling",
+      "density": 2.5,
+      "viewport": [40, 75.2, 200, 200],
+      "contentPx": 1000,
+      "viewportPx": 500,
+      "beforePx": 1,
+      "afterPx": 0,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": [40, 75.2, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 79.19999694824219]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 1074,
+          "args": [0, 0, false],
+          "beforePx": 1,
+          "afterPx": 0
+        }
+      ],
+      "commandsDuringNext400": [],
+      "offsetAfterNext400Px": 0,
+      "rows": {
+        "item-0": {
+          "before": [40, 74.8, 200, 40],
+          "visibleBefore": [40, 75.2, 200, 39.6],
+          "visibleAfter": [40, 75.2, 200, 40]
+        }
+      }
+    },
+    "top-hidden-control": {
+      "offset": 0.4,
+      "expected": 0.4,
+      "density": 2.5,
+      "viewport": [40, 75.2, 200, 200],
+      "contentPx": 1000,
+      "viewportPx": 500,
+      "beforePx": 1,
+      "afterPx": 1,
+      "scrollers": ["list", "popup"],
+      "owner": "list",
+      "arrow": null,
+      "move": [],
+      "commandsAt39": 0,
+      "commandsAt40": [],
+      "commandsDuringNext400": [],
+      "offsetAfterNext400Px": 1,
+      "rows": {
+        "item-0": {
+          "before": [40, 74.8, 200, 40],
+          "visibleBefore": [40, 75.2, 200, 39.6],
+          "visibleAfter": [40, 75.2, 200, 39.6]
+        }
+      }
+    },
+    "stock-popup": {
+      "line": 315,
+      "offset": 0,
+      "expected": 40,
+      "upstreamTitle": "scrolls the popup itself when no Select.List is rendered",
+      "density": 1,
+      "viewport": [40, 75, 200, 200],
+      "contentPx": 400,
+      "viewportPx": 200,
+      "beforePx": 0,
+      "afterPx": 40,
+      "scrollers": ["popup"],
+      "owner": "popup",
+      "arrow": [40, 263, 200, 12],
+      "move": [
+        {
+          "type": "mouse",
+          "position": [80, 267]
+        }
+      ],
+      "commandsAt39": 0,
+      "commandsAt40": [
+        {
+          "origin": "arrow",
+          "tag": 1332,
+          "args": [0, 40, false],
+          "beforePx": 0,
+          "afterPx": 40
+        }
+      ],
+      "rows": {
+        "item-0": {
+          "before": [40, 75, 200, 40],
+          "visibleBefore": [40, 75, 200, 40],
+          "visibleAfter": null
+        },
+        "item-4": {
+          "before": [40, 235, 200, 40],
+          "visibleBefore": [40, 235, 200, 40],
+          "visibleAfter": [40, 195, 200, 40]
+        },
+        "item-5": {
+          "before": [40, 275, 200, 40],
+          "visibleBefore": null,
+          "visibleAfter": [40, 235, 200, 40]
+        }
+      }
+    }
+  },
+  "popupFallbackControl": {
+    "archives": {
+      "react": "3cc3bbe5977fec08680127deb7a8ae0b782d6e57a40faac9666f90fb1d40a556",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "changedMember": "dist/native/select/utils/useNativeSelectScroll.native.js",
+    "returnExpression": "mounted?.list",
+    "results": {
+      "matched-list": "passed",
+      "stock-popup": "failed"
+    },
+    "listCommandsAt40": [
+      {
+        "origin": "arrow",
+        "tag": 108,
+        "args": [0, 40, false],
+        "beforePx": 0,
+        "afterPx": 40
+      }
+    ],
+    "popupMove": ["mouse"],
+    "popupOffsetPxAt40": 0,
+    "popupCommandsAt40": []
+  }
+}
