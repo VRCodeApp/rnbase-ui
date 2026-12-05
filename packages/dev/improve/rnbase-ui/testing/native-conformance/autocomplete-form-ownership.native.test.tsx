@@ -48,6 +48,34 @@ function submitEditing(input: ReturnType<typeof screen.getByTestId>, text: strin
   });
 }
 
+async function submitAfterRequestingListFocus() {
+  const onFormSubmit = jest.fn();
+  const listRef = createRef<ComponentRef<typeof Autocomplete.List>>();
+  const { user } = await renderComboboxEditing(
+    renderFixture,
+    <Form onFormSubmit={onFormSubmit}>
+      <Field.Root name="q">
+        <Autocomplete.Root items={["alpha", "alpine"]} submitOnItemClick>
+          <Autocomplete.Input testID="input" ref={comboboxEditingRef("input", true)} />
+          <Suggestions listRef={listRef} />
+        </Autocomplete.Root>
+      </Field.Root>
+    </Form>,
+  );
+  const input = screen.getByTestId("input");
+  await user.type(input, "al", { skipBlur: true });
+  await comboboxKeyboard("{ArrowDown}");
+  expect(await screen.findByRole("option", { name: "alpha" })).toHaveProp("data-highlighted", "");
+  expect(listRef.current).toBeTruthy();
+
+  await act(() => listRef.current?.focus());
+  expectComboboxHostFocus(input, true);
+  await submitEditing(input, "al");
+
+  expect(onFormSubmit).toHaveBeenCalledTimes(1);
+  expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ q: "alpha" });
+}
+
 describe("<Autocomplete.Root />", () => {
   describe("prop: submitOnItemClick", () => {
     it("submits the form of the input when only the input is inside the form", async () => {
@@ -94,40 +122,19 @@ describe("<Autocomplete.Root />", () => {
       expect(onOtherSubmit).not.toHaveBeenCalled();
     });
 
-    it("focusing the listbox should keep the input focused and maintain functionality", async () => {
-      const onFormSubmit = jest.fn();
-      const listRef = createRef<ComponentRef<typeof Autocomplete.List>>();
-      const { user } = await renderComboboxEditing(
-        renderFixture,
-        <Form onFormSubmit={onFormSubmit}>
-          <Field.Root name="q">
-            <Autocomplete.Root items={["alpha", "alpine"]} submitOnItemClick>
-              <Autocomplete.Input testID="input" ref={comboboxEditingRef("input", true)} />
-              <Suggestions listRef={listRef} />
-            </Autocomplete.Root>
-          </Field.Root>
-        </Form>,
-      );
-      const input = screen.getByTestId("input");
-      await user.type(input, "al", { skipBlur: true });
-      await comboboxKeyboard("{ArrowDown}");
-      expect(await screen.findByRole("option", { name: "alpha" })).toHaveProp(
-        "data-highlighted",
-        "",
-      );
-      expect(listRef.current).toBeTruthy();
-
-      await act(() => listRef.current?.focus());
-      expectComboboxHostFocus(input, true);
-      await submitEditing(input, "al");
-
-      expect(onFormSubmit).toHaveBeenCalledTimes(1);
-      expect(onFormSubmit.mock.lastCall?.[0]).toEqual({ q: "alpha" });
-    });
+    it(
+      "focusing the listbox should keep the input focused and maintain functionality",
+      submitAfterRequestingListFocus,
+    );
   });
 
   describe("Form", () => {
-    it("pressing Enter in the List when it has focus submits the owning form", async () => {
+    it(
+      "pressing Enter in the List when it has focus submits the owning form",
+      submitAfterRequestingListFocus,
+    );
+
+    it("submits the highlighted item when the List directly receives Enter", async () => {
       const onFormSubmit = jest.fn();
       const { user } = await renderComboboxEditing(
         renderFixture,

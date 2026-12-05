@@ -25,6 +25,7 @@ import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.uimanager.util.ReactFindViewUtil;
 import com.facebook.react.views.textinput.ReactEditText;
 import java.nio.file.Path;
 import org.json.JSONArray;
@@ -171,6 +172,18 @@ public class TextPopupFieldWindowTest {
         }
         View list = root.findViewById(request.optInt("list", View.NO_ID));
         result.put("listVisible", list != null && list.isAttachedToWindow() && list.isShown());
+        if (request.has("observe")) {
+          int tag = request.getInt("observe");
+          View observed = root.findViewById(tag);
+          assertNotNull(packet + " observed view", observed);
+          assertTrue(packet + " observed view is mounted in the window", observed.isAttachedToWindow());
+          var props = projection.previous.get(tag);
+          String nativeID = props.getString("nativeID");
+          assertSame(packet + " observed native identity", observed, ReactFindViewUtil.findView(root, nativeID));
+          result.put("observed", new JSONObject().put("tag", tag).put("className", observed.getClass().getSimpleName())
+              .put("focused", observed.isFocused()).put("focusable", observed.isFocusable()).put("nativeID", nativeID)
+              .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents()));
+        }
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
     }

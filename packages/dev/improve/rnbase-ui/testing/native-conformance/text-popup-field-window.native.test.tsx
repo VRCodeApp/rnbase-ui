@@ -99,7 +99,8 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { Pressable, Text, View } = require("react-native") as typeof import("react-native");
+const { Pressable, Text, View, findNodeHandle } =
+  require("react-native") as typeof import("react-native");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { Autocomplete } =
@@ -135,6 +136,18 @@ const cases = [
     "<Autocomplete.Root /> › keyboard interactions › closes popup on Tab after selecting with Enter and typing again",
   ],
   ["autocomplete-348-inserted-next", "Tab reaches an inserted stock host after retyping"],
+  [
+    "autocomplete-2275",
+    "<Autocomplete.Root /> › prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
+  ],
+  [
+    "autocomplete-2787",
+    "<Autocomplete.Root /> › Form › pressing Enter in the List when it has focus submits the owning form",
+  ],
+  [
+    "control-autocomplete-list-submit",
+    "Enter on the unrelated submitter submits only its own form",
+  ],
   ["control-no-validation", "onSubmit mode does not validate the same popup exit"],
   ["control-wrong-focus", "an actual outside focus invalidates the untouched entry claim"],
   ["control-combobox-selection", "selects valid b and invalid a with window keys after submit"],
@@ -153,8 +166,82 @@ const callbacks = () => ({
   inputBlur: jest.fn(),
   inputState: {} as FieldState,
   highlighted: null as string | null,
+  ownerSubmissions: jest.fn(),
+  otherSubmissions: jest.fn(),
+  otherValues: jest.fn(),
 });
 type Callbacks = ReturnType<typeof callbacks>;
+function AutocompleteListForm({
+  calls,
+  list,
+}: {
+  calls: Callbacks;
+  list: React.Ref<React.ComponentRef<typeof Autocomplete.List>>;
+}) {
+  const ownerForm = React.useRef<React.ComponentRef<typeof Form>>(null);
+  const otherForm = React.useRef<React.ComponentRef<typeof Form>>(null);
+  const otherButton = React.useRef<React.ComponentRef<typeof Button>>(null);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Form
+          ref={ownerForm}
+          testID="owner-form"
+          onSubmit={(event) => {
+            calls.ownerSubmissions({
+              owner: findNodeHandle(ownerForm.current),
+              submitter: findNodeHandle(event.nativeEvent.submitter ?? null),
+            });
+          }}
+          onFormSubmit={calls.submit}
+        >
+          <Field.Root name="q">
+            <Autocomplete.Root
+              items={["alpha", "alpine"]}
+              submitOnItemClick
+              onItemHighlighted={(value) => {
+                calls.highlighted = value ?? null;
+              }}
+            >
+              <Autocomplete.Input testID="input" showSoftInputOnFocus={false} />
+              <Autocomplete.Portal>
+                <Autocomplete.Positioner>
+                  <Autocomplete.Popup testID="popup">
+                    <Autocomplete.List ref={list} testID="list">
+                      {(item: string) => (
+                        <Autocomplete.Item key={item} value={item} testID={item}>
+                          {item}
+                        </Autocomplete.Item>
+                      )}
+                    </Autocomplete.List>
+                  </Autocomplete.Popup>
+                </Autocomplete.Positioner>
+              </Autocomplete.Portal>
+            </Autocomplete.Root>
+          </Field.Root>
+        </Form>
+        <Form
+          ref={otherForm}
+          testID="other-form"
+          onSubmit={(event) => {
+            calls.otherSubmissions({
+              owner:
+                Object.is(event.target, otherForm.current) &&
+                Object.is(event.currentTarget, otherForm.current),
+              submitter: Object.is(event.nativeEvent.submitter, otherButton.current),
+            });
+          }}
+          onFormSubmit={calls.otherValues}
+        >
+          <Input testID="other-input" name="other" defaultValue="unrelated" />
+          <Button ref={otherButton} testID="other-submit" type="submit">
+            Submit unrelated form
+          </Button>
+        </Form>
+      </PortalHost>
+    </View>
+  );
+}
 const triggerOnly = (id: string) =>
   ["combobox-13091", "combobox-13134", "control-no-validation", "control-wrong-focus"].includes(id);
 const retypes = (id: string) => id.startsWith("autocomplete-348");
@@ -359,6 +446,14 @@ type Frame = {
   focus: number;
   beforeCommands: number;
   beforeInput: number;
+  observed?: {
+    tag: number;
+    className: string;
+    focused: boolean;
+    focusable: boolean;
+    nativeID: string;
+    genericKeys: boolean;
+  };
   text?: string;
   listVisible: boolean;
   genericKeys: boolean;
@@ -461,6 +556,9 @@ afterEach(async () => {
 
 (exchange ? test : test.skip).each(selected)("%s %s", async (id, title) => {
   const calls = callbacks();
+  const list = React.createRef<React.ComponentRef<typeof Autocomplete.List>>();
+  const control = id === "control-autocomplete-list-submit";
+  const listSubmit = id === "autocomplete-2275" || id === "autocomplete-2787" || control;
   let index = 0;
   let observedListTag: number | undefined;
   let current = new Map<number, Node>();
@@ -475,7 +573,7 @@ afterEach(async () => {
   }
   async function packet(
     action?: string,
-    options: { target?: string; key?: string; text?: string } = {},
+    options: { target?: string; key?: string; text?: string; observe?: string } = {},
   ) {
     const timeout = index === 0 ? 300_000 : 45_000;
     const prefix = `${id}-${index++}`;
@@ -504,6 +602,7 @@ afterEach(async () => {
       key: options.key,
       text: options.text,
       target: options.target ? find(options.target)?.tag : undefined,
+      observe: options.observe ? find(options.observe)?.tag : undefined,
       input: find("input")?.tag,
       list: observedListTag,
     });
@@ -527,6 +626,7 @@ afterEach(async () => {
       nativeListVisible: frame.listVisible,
       listMounted: find("list") != null,
       genericKeys: frame.genericKeys,
+      observed: frame.observed,
       commands: commands.map(({ tag, ...command }) => ({ ...command, target: name(tag) })),
       events: frame.events.map(({ tag, type, payload, projectedInitialText }) => ({
         type,
@@ -546,6 +646,12 @@ afterEach(async () => {
       inputBlurs: calls.inputBlur.mock.calls.length,
       validation: calls.validate.mock.calls.map(([value]) => value),
       values: calls.value.mock.calls.map(([value]) => value),
+      ...(listSubmit && {
+        submissions: calls.submit.mock.calls.map(([values]) => values),
+        ownerSubmissions: calls.ownerSubmissions.mock.calls.map(([submission]) => submission),
+        otherSubmissions: calls.otherSubmissions.mock.calls.map(([submission]) => submission),
+        otherValues: calls.otherValues.mock.calls.map(([values]) => values),
+      }),
     };
     trace.push(result);
     return result;
@@ -585,10 +691,90 @@ afterEach(async () => {
 
   try {
     await React.act(async () =>
-      fabric.renderer.render(<Fixture id={id} calls={calls} />, surface, null, true),
+      fabric.renderer.render(
+        listSubmit ? (
+          <AutocompleteListForm calls={calls} list={list} />
+        ) : (
+          <Fixture id={id} calls={calls} />
+        ),
+        surface,
+        null,
+        true,
+      ),
     );
     const initial = await packet();
-    if (triggerOnly(id)) {
+    if (listSubmit) {
+      focus(await packet("focus", { target: "input" }), "input");
+      const typed = await text("al");
+      expect(typed?.nativeText).toBe("al");
+      const highlighted = await key("ArrowDown");
+      expect(highlighted.highlight).toBe("alpha");
+      focus(highlighted, "input");
+      expect(find("alpha")).toBeDefined();
+      expect(find("alpine")).toBeDefined();
+
+      const listTag = find("list")!.tag;
+      expect(findNodeHandle(list.current)).toBe(listTag);
+      await React.act(async () => list.current!.focus());
+      const requested = await packet(undefined, { observe: "list" });
+      expect(requested.beforeCommands).toBe("input");
+      expect(requested.commands).toContainEqual(
+        expect.objectContaining({ name: "focus", target: "list" }),
+      );
+      expect(requested.observed).toEqual(
+        expect.objectContaining({
+          tag: listTag,
+          className: "ReactViewGroup",
+          nativeID: expect.any(String),
+        }),
+      );
+      await packet();
+      const destination = await packet(undefined, { observe: "list" });
+      expect(destination.observed).toEqual({ ...requested.observed, focused: false });
+      expect(destination.highlight).toBe("alpha");
+      expect(destination.nativeText).toBe("al");
+      expect(calls.submit).not.toHaveBeenCalled();
+      expect(calls.otherValues).not.toHaveBeenCalled();
+
+      if (control) {
+        focus(await packet("focus", { target: "other-submit" }), "other-submit");
+      } else {
+        focus(destination, "input");
+      }
+      const ownerTag = find("owner-form")!.tag;
+      const enter = await packet("key-down", { key: "Enter" });
+      check(() => expect(enter.beforeInput).toBe(control ? "other-submit" : "input"));
+      const released = await packet("key-up", { key: "Enter" });
+      const events = [...enter.events, ...released.events];
+      const submitted = await packet();
+      if (control) {
+        expect(events).toContainEqual(
+          expect.objectContaining({
+            type: "topClick",
+            target: "other-submit",
+          }),
+        );
+        expect(submitted.submissions).toEqual([]);
+        expect(submitted.ownerSubmissions).toEqual([]);
+        expect(submitted.otherValues).toEqual([{ other: "unrelated" }]);
+        expect(submitted.otherSubmissions).toEqual([{ owner: true, submitter: true }]);
+      } else {
+        check(() =>
+          expect(events).toContainEqual(
+            expect.objectContaining({
+              type: "topSubmitEditing",
+              target: "input",
+              text: "al",
+            }),
+          ),
+        );
+        expect(submitted.submissions).toEqual([{ q: "alpha" }]);
+        expect(submitted.ownerSubmissions).toEqual([{ owner: ownerTag, submitter: null }]);
+        expect(submitted.otherValues).toEqual([]);
+        expect(submitted.otherSubmissions).toEqual([]);
+        expect(submitted.nativeText).toBe("alpha");
+      }
+    } else if (triggerOnly(id)) {
       focus(await packet("focus", { target: "trigger" }), "trigger");
       await key("Enter");
       check(() => expect(find("popup")).toBeDefined());

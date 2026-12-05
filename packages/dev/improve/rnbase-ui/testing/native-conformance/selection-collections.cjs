@@ -2600,6 +2600,9 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  "autocomplete-form-ownership.native.test.tsx": {
+    "<Autocomplete.Root /> › Form › submits the highlighted item when the List directly receives Enter": 1,
+  },
   "menu-filter-ios-selection.native.test.tsx": {
     "keeps checked traits as the focused iOS editor moves selection between choice items": 1,
     "exposes the editor and results as separate iOS accessibility elements by default": 1,
@@ -3539,14 +3542,6 @@ behaviorResiduals.push(
     [
       "prop: autoHighlight › asynchronous items › handles asynchronous results after an inline input blurs with autoHighlight=%s",
       "Both rows update the items after a renderer-delivered blur. Physical blur from the editor remains unverified.",
-    ],
-    [
-      "prop: submitOnItemClick › focusing the listbox should keep the input focused and maintain functionality",
-      "The renderer requests focus through the stock list ref, retains editor focus, and submits the selected value through the native editor. Physical focus remains unverified.",
-    ],
-    [
-      "Form › pressing Enter in the List when it has focus submits the owning form",
-      "The renderer focuses the list host and dispatches the native key to its handler. Programmatic list focus and hardware delivery remain unverified.",
     ],
   ].map(([title, remaining]) => ({
     file: "src/autocomplete/root/AutocompleteRoot.test.tsx",

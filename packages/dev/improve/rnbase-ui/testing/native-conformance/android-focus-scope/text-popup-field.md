@@ -25,6 +25,29 @@ The candidate passes all 14 window scenarios and controls. The adjacent packed r
 
 The replay leaves installed Fabric event transport, physical input and installed IME delivery, and other native platforms open. It ran without an APK build.
 
+## Autocomplete List focus and form submission
+
+Both pinned originals type `al` into the editor outside the popup, highlight `alpha` with ArrowDown, call `focus()` on the rendered listbox, and press Enter. Line 2275 also checks that the editor has focus. Line 2787 checks submission after the focus request. The browser popup redirects list focus to the editor in this composition. The Android replay calls `focus()` through the public List ref and uses the public native Form in both originals. A separate Form with its own submit button serves as the control. [Line 2275](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/autocomplete/root/AutocompleteRoot.test.tsx#L2275) · [Line 2787](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/autocomplete/root/AutocompleteRoot.test.tsx#L2787)
+
+The packed baseline at `7d43437a` issues a focus command with the mounted list's Fabric tag. The list is a stock `ReactViewGroup`. Android resolves that request to its `alpha` descendant, emits editor blur and option focus, and leaves the option focused before Enter. The repair restores the pinned popup's keyboard-focus redirection for Android list descendants. The fixture observes the tag and native ID on both sides of the request and checks the window's focused host before dispatching Enter. [Window assertions](../text-popup-field-window.native.test.tsx) · [Android fixture](src/test/java/com/rnbaseui/keyboard/TextPopupFieldWindowTest.java)
+
+With generic capture off, neither baseline original submits and the editor keeps `al`. The repaired popup issues the editor focus command on the next commit. Its stock `ReactEditText` then emits `topSubmitEditing` with `al`, and the form receives one submission of `{ q: "alpha" }` without a submitter. The editor displays `alpha`. The independent control focuses the unrelated submit button and receives one stock `topClick` on Enter release. Its form receives only `{ other: "unrelated" }` and identifies that exact button as its submitter.
+
+| Pinned line | List tag and native ID | Baseline focus at Enter | Repaired focus at Enter | Repaired Form tag |
+| ----------- | ---------------------- | ----------------------- | ----------------------- | ----------------- |
+| 2275        | `42`, `_r_3_`          | Option `34`             | Editor `2`              | `6`               |
+| 2787        | `96`, `_r_d_`          | Option `88`             | Editor `56`             | `60`              |
+
+The two originals and the control passed in both key modes. With generic capture on, all 14 earlier mounted scenarios also passed. The packed neighboring renderer run passed 124 tests across 16 suites. The inventory maps one passing renderer result to each exact title as `dedicated`. The separate validation-mode declaration at line 3182 retains its existing `dedicated-partial` classification.
+
+| Archive               | SHA-256                                                            |
+| --------------------- | ------------------------------------------------------------------ |
+| Baseline React        | `9473a3db874687f9629027aa4e0d38f1bd52ddf3bc1c05c83d118bf23b5f602d` |
+| Repaired React        | `ad9e6e0c202b8d9bd758695c9fbc5e1086006874d7737dd7b84f64199f4379e6` |
+| Utils in both replays | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+Use the exchange below with `RNBASE_TEXT_POPUP_FIELD_FILTER='^(autocomplete-(2275|2787)|control-autocomplete-list-submit)$'`. Repeat with `-PtextPopupFieldGenericKeys=false` to use the editor's default Enter transport without the stock generic key dispatcher. Imperative focus stays enabled in both runs so the List ref sends its focus command to Android.
+
 ## Reproduce
 
 Build and pack React and Utils from the pristine and candidate sources into separate staging directories using the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Use a new exchange directory for each run. Set the SDK and dependency paths using the [Gradle setup](README.md).

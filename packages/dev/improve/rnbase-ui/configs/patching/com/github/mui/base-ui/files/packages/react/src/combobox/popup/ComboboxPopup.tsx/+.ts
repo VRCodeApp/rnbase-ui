@@ -18,7 +18,7 @@ import { nativeComboboxContains } from '../utils/nativeCombobox.native';`,
     after(
       from("react"),
       `
-import { findNodeHandle, type TextInput } from 'react-native';
+import { findNodeHandle, Platform, type TextInput } from 'react-native';
 import { NativeComboboxTabContext, nativeHardwareMenuTag } from '../../internals/NativeHardwareKeyScope.native';
 import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTarget } from '../../utils/popups/focus/NativeOverlayFocusContext.native';`,
     );
@@ -67,8 +67,14 @@ import { NativeInitialFocusContext, firstNativeInitialFocus, type NativeFocusTar
     edits.push(
       method("onFocus").replace(`...(open && inputInsidePopup && inputElement == null
           ? { tabIndex: undefined, focusable: true } : {}),
-        onFocus() {
+        onFocus(event) {
           blurFrame.cancel();
+          // A stock Android View focus request can land on an option inside the list.
+          // Combobox navigation keeps keyboard focus on the editor in that case.
+          if (Platform.OS === 'android' && openMethod !== 'touch' &&
+            nativeComboboxContains(store.state.listElement, event.target as Element | null)) {
+            store.context.inputRef.current?.focus();
+          }
         },
         onBlur(event) {
           // A bubbling editor blur does not establish that the popup itself lost focus.
