@@ -13,6 +13,7 @@ const { comboboxPortableSource } = require("#combobox-portable-source");
 const comboboxAutofill = require("#combobox-autofill-cases");
 const comboboxDialogPattern = require("#combobox-dialog-pattern-observations");
 const contextMenuRelease = require("#context-menu-release-observations");
+const contextMenuTab = require("#context-menu-tab-observations");
 const selectAutofill = require("#select-autofill-cases");
 const selectTrailingSpace = require("#select-trailing-space-observations");
 const { selectKeyboardSource } = require("#select-keyboard-source");
@@ -3254,11 +3255,19 @@ behaviorResiduals.push(
   })),
 );
 behaviorResiduals.push(
-  ...contextMenuTabCases.map((title) => ({
-    file: "src/context-menu/root/ContextMenuRoot.test.tsx",
+  ...contextMenuTab.declarations.map(({ line, title, scene }) => ({
+    file: contextMenuTab.upstreamFile,
+    line,
     title,
     remaining:
-      "The renderer focuses the Surface, delivers a secondary pointer event and calls the public popup key handler. The OS must still deliver physical Tab and Shift+Tab to the native hosts.",
+      "The mounted Android window gives Surface focus before the secondary press, then enters touch mode and gives no View focus. The attempted popup focus leaves the menu unfocused. Tab moves to the preceding editor and leaves the menu open. With popup focus supplied directly, generic key capture closes and restores Surface, while default capture keeps the menu open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "failed",
+      nativeFile: "context-menu-tab-window.native.test.tsx",
+      receipt: "android-focus-scope/context-menu-tab-observations.json",
+      scene,
+    },
   })),
 );
 behaviorResiduals.push({

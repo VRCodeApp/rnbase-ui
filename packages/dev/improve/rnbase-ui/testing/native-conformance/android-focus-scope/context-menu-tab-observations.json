@@ -1,0 +1,455 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/context-menu/root/ContextMenuRoot.test.tsx",
+  "upstreamBlob": "bb43620b18e732de479dd327985669fefb0f2794",
+  "declarations": [
+    {
+      "line": 286,
+      "scene": "backward",
+      "title": "<ContextMenu.Root /> › returns focus to the focused surface when closing with Shift+Tab"
+    },
+    {
+      "line": 315,
+      "scene": "forward",
+      "title": "<ContextMenu.Root /> › returns focus to the focused surface when closing with Tab"
+    }
+  ],
+  "android": {
+    "api": 35,
+    "reactNative": "0.88.1",
+    "robolectric": "4.14.1"
+  },
+  "archives": {
+    "source": "bd0cacbefbd9a02b4388fda26547f548b1fbe4e9",
+    "react": "b39232e4a2c84186f1107b3ca5c01726ade7e5b0d6df4c9299bbcaaf4db52fe4",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "focusPhaseColumns": [
+    "beforeProjection",
+    "beforeInput",
+    "afterInput",
+    "host",
+    "class",
+    "identity",
+    "touchMode",
+    "popup"
+  ],
+  "secondaryMouseColumns": ["target", "x", "y"],
+  "keyEventColumns": ["event", "tag", "key", "shift"],
+  "changesColumns": ["isOpen", "reason", "key"],
+  "genericKeysDisabled": {
+    "backward": {
+      "beforeEditor": 2,
+      "afterEditor": 10,
+      "surface": 8,
+      "surfaceIdentity": 1767041622,
+      "closedTraversal": [8, 10, 8, 2, 8],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [8, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [8, 8, -1, null, "", 0, true, 28],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 28],
+        "beforeTab": [-1, -1, -1, null, "", 0, true, 28],
+        "tabDown": [-1, -1, 2, "before", "ReactEditText", 1652557707, true, 28],
+        "tabUp": [2, 2, 2, "before", "ReactEditText", 1652557707, true, 28],
+        "settled": [2, 2, 2, "before", "ReactEditText", 1652557707, true, 28]
+      },
+      "focusChanges": {
+        "secondaryDown": [[8, -1]],
+        "tabDown": [[-1, 2]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 28,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "forward": {
+      "beforeEditor": 38,
+      "afterEditor": 46,
+      "surface": 44,
+      "surfaceIdentity": 1996952046,
+      "closedTraversal": [44, 46, 44, 38, 44],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [44, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [44, 44, -1, null, "", 0, true, 64],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 64],
+        "beforeTab": [-1, -1, -1, null, "", 0, true, 64],
+        "tabDown": [-1, -1, 38, "before", "ReactEditText", 456028536, false, 64],
+        "tabUp": [38, 38, 38, "before", "ReactEditText", 456028536, false, 64],
+        "settled": [38, 38, 38, "before", "ReactEditText", 456028536, false, 64]
+      },
+      "focusChanges": {
+        "secondaryDown": [[44, -1]],
+        "tabDown": [[-1, 38]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 64,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "focused-backward": {
+      "beforeEditor": 74,
+      "afterEditor": 82,
+      "surface": 80,
+      "surfaceIdentity": 1714221491,
+      "closedTraversal": [80, 82, 80, 74, 80],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [80, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [80, 80, -1, null, "", 0, true, 100],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 100],
+        "beforeTab": [-1, -1, 100, "context-popup", "ReactViewGroup", 1183059212, false, 100],
+        "tabDown": [100, 100, 92, "backdrop", "ReactViewGroup", 808389628, false, 100],
+        "tabUp": [92, 92, 92, "backdrop", "ReactViewGroup", 808389628, false, 100],
+        "settled": [92, 92, 92, "backdrop", "ReactViewGroup", 808389628, false, 100]
+      },
+      "focusChanges": {
+        "secondaryDown": [[80, -1]],
+        "beforeTab": [
+          [-1, 74],
+          [74, 100]
+        ],
+        "tabDown": [[100, 92]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 100,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "focused-forward": {
+      "beforeEditor": 110,
+      "afterEditor": 118,
+      "surface": 116,
+      "surfaceIdentity": 1223772784,
+      "closedTraversal": [116, 118, 116, 110, 116],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [116, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [116, 116, -1, null, "", 0, true, 136],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 136],
+        "beforeTab": [-1, -1, 136, "context-popup", "ReactViewGroup", 354846736, false, 136],
+        "tabDown": [136, 136, 134, "item", "ReactViewGroup", 1125265226, false, 136],
+        "tabUp": [134, 134, 134, "item", "ReactViewGroup", 1125265226, false, 136],
+        "settled": [134, 134, 134, "item", "ReactViewGroup", 1125265226, false, 136]
+      },
+      "focusChanges": {
+        "secondaryDown": [[116, -1]],
+        "beforeTab": [
+          [-1, 110],
+          [110, 136]
+        ],
+        "tabDown": [[136, 134]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 136,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "tabUp": [
+          {
+            "tag": 134,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    }
+  },
+  "genericKeysEnabled": {
+    "backward": {
+      "beforeEditor": 2,
+      "afterEditor": 10,
+      "surface": 8,
+      "surfaceIdentity": 1827032384,
+      "closedTraversal": [8, 10, 8, 2, 8],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [8, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [8, 8, -1, null, "", 0, true, 28],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 28],
+        "beforeTab": [-1, -1, -1, null, "", 0, true, 28],
+        "tabDown": [-1, -1, 2, "before", "ReactEditText", 1010248140, true, 28],
+        "tabUp": [2, 2, 2, "before", "ReactEditText", 1010248140, true, 28],
+        "settled": [2, 2, 2, "before", "ReactEditText", 1010248140, true, 28]
+      },
+      "focusChanges": {
+        "secondaryDown": [[8, -1]],
+        "tabDown": [[-1, 2]]
+      },
+      "keyEvents": {
+        "tabUp": [["topKeyUp", 2, "Tab", true]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 28,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "forward": {
+      "beforeEditor": 38,
+      "afterEditor": 46,
+      "surface": 44,
+      "surfaceIdentity": 1570364482,
+      "closedTraversal": [44, 46, 44, 38, 44],
+      "changes": [[true, "trigger-press", null]],
+      "secondaryMouse": [44, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [44, 44, -1, null, "", 0, true, 64],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 64],
+        "beforeTab": [-1, -1, -1, null, "", 0, true, 64],
+        "tabDown": [-1, -1, 38, "before", "ReactEditText", 1508815830, false, 64],
+        "tabUp": [38, 38, 38, "before", "ReactEditText", 1508815830, false, 64],
+        "settled": [38, 38, 38, "before", "ReactEditText", 1508815830, false, 64]
+      },
+      "focusChanges": {
+        "secondaryDown": [[44, -1]],
+        "tabDown": [[-1, 38]]
+      },
+      "keyEvents": {
+        "tabUp": [["topKeyUp", 38, "Tab", false]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 64,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "focused-backward": {
+      "beforeEditor": 74,
+      "afterEditor": 82,
+      "surface": 80,
+      "surfaceIdentity": 1421074957,
+      "closedTraversal": [80, 82, 80, 74, 80],
+      "changes": [
+        [true, "trigger-press", null],
+        [false, "focus-out", "Tab"]
+      ],
+      "secondaryMouse": [80, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [80, 80, -1, null, "", 0, true, 100],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 100],
+        "beforeTab": [-1, -1, 100, "context-popup", "ReactViewGroup", 1373731680, false, 100],
+        "tabDown": [100, 100, 92, "backdrop", "ReactViewGroup", 1668914762, false, null],
+        "tabUp": [92, 80, 80, "trigger", "ReactViewGroup", 1421074957, false, null],
+        "settled": [80, 80, 80, "trigger", "ReactViewGroup", 1421074957, false, null]
+      },
+      "focusChanges": {
+        "secondaryDown": [[80, -1]],
+        "beforeTab": [
+          [-1, 74],
+          [74, 100]
+        ],
+        "tabDown": [[100, 92]],
+        "tabUp": [
+          [-1, 74],
+          [74, 80]
+        ]
+      },
+      "keyEvents": {
+        "tabDown": [["topKeyDown", 100, "Tab", true]],
+        "tabUp": [["topKeyUp", 80, "Tab", true]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 100,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "tabUp": [
+          {
+            "tag": 80,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "focused-forward": {
+      "beforeEditor": 110,
+      "afterEditor": 118,
+      "surface": 116,
+      "surfaceIdentity": 1310997422,
+      "closedTraversal": [116, 118, 116, 110, 116],
+      "changes": [
+        [true, "trigger-press", null],
+        [false, "focus-out", "Tab"]
+      ],
+      "secondaryMouse": [116, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [116, 116, -1, null, "", 0, true, 136],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 136],
+        "beforeTab": [-1, -1, 136, "context-popup", "ReactViewGroup", 10639780, false, 136],
+        "tabDown": [136, 136, 134, "item", "ReactViewGroup", 630444773, false, null],
+        "tabUp": [134, 116, 116, "trigger", "ReactViewGroup", 1310997422, false, null],
+        "settled": [116, 116, 116, "trigger", "ReactViewGroup", 1310997422, false, null]
+      },
+      "focusChanges": {
+        "secondaryDown": [[116, -1]],
+        "beforeTab": [
+          [-1, 110],
+          [110, 136]
+        ],
+        "tabDown": [[136, 134]],
+        "tabUp": [
+          [-1, 110],
+          [110, 116]
+        ]
+      },
+      "keyEvents": {
+        "tabDown": [["topKeyDown", 136, "Tab", false]],
+        "tabUp": [["topKeyUp", 116, "Tab", false]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 136,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "tabUp": [
+          {
+            "tag": 116,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    }
+  },
+  "wrongFocusControl": {
+    "focused-backward": {
+      "beforeEditor": 74,
+      "afterEditor": 82,
+      "surface": 80,
+      "surfaceIdentity": 1278442935,
+      "closedTraversal": [80, 82, 80, 74, 80],
+      "changes": [
+        [true, "trigger-press", null],
+        [false, "focus-out", "Tab"]
+      ],
+      "secondaryMouse": [80, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [80, 80, -1, null, "", 0, true, 100],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 100],
+        "beforeTab": [-1, -1, 100, "context-popup", "ReactViewGroup", 1341370539, false, 100],
+        "tabDown": [100, 100, 92, "backdrop", "ReactViewGroup", 582728412, false, null],
+        "tabUp": [92, 82, 82, "after", "ReactEditText", 556567376, false, null],
+        "settled": [82, 82, 82, "after", "ReactEditText", 556567376, false, null]
+      },
+      "focusChanges": {
+        "secondaryDown": [[80, -1]],
+        "beforeTab": [
+          [-1, 74],
+          [74, 100]
+        ],
+        "tabDown": [[100, 92]],
+        "tabUp": [
+          [-1, 74],
+          [74, 82]
+        ]
+      },
+      "keyEvents": {
+        "tabDown": [["topKeyDown", 100, "Tab", true]],
+        "tabUp": [["topKeyUp", 82, "Tab", true]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 100,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "tabUp": [
+          {
+            "tag": 82,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    },
+    "focused-forward": {
+      "beforeEditor": 110,
+      "afterEditor": 118,
+      "surface": 116,
+      "surfaceIdentity": 1296388987,
+      "closedTraversal": [116, 118, 116, 110, 116],
+      "changes": [
+        [true, "trigger-press", null],
+        [false, "focus-out", "Tab"]
+      ],
+      "secondaryMouse": [116, 180, 20],
+      "focusPhases": {
+        "secondaryDown": [116, 116, -1, null, "", 0, true, 136],
+        "openCommit": [-1, -1, -1, null, "", 0, true, 136],
+        "beforeTab": [-1, -1, 136, "context-popup", "ReactViewGroup", 1872916158, false, 136],
+        "tabDown": [136, 136, 134, "item", "ReactViewGroup", 131151181, false, null],
+        "tabUp": [134, 118, 118, "after", "ReactEditText", 1420720542, false, null],
+        "settled": [118, 118, 118, "after", "ReactEditText", 1420720542, false, null]
+      },
+      "focusChanges": {
+        "secondaryDown": [[116, -1]],
+        "beforeTab": [
+          [-1, 110],
+          [110, 136]
+        ],
+        "tabDown": [[136, 134]],
+        "tabUp": [
+          [-1, 110],
+          [110, 118]
+        ]
+      },
+      "keyEvents": {
+        "tabDown": [["topKeyDown", 136, "Tab", false]],
+        "tabUp": [["topKeyUp", 118, "Tab", false]]
+      },
+      "commands": {
+        "openCommit": [
+          {
+            "tag": 136,
+            "name": "focus",
+            "args": []
+          }
+        ],
+        "tabUp": [
+          {
+            "tag": 118,
+            "name": "focus",
+            "args": []
+          }
+        ]
+      }
+    }
+  }
+}
