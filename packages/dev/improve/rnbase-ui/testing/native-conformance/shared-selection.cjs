@@ -414,6 +414,7 @@ for (const [file, fixtureTitle] of focusInvocations) {
       "focuses the first focusable element by default",
       "focuses the element of a ref",
       "does not move focus when `false`",
+      "passes the interaction type to a function, and does nothing when it returns undefined",
       "is not called again when the popup closes",
     ]);
     addCases(
@@ -421,15 +422,6 @@ for (const [file, fixtureTitle] of focusInvocations) {
       "prop: initialFocus",
       ["focuses the right element when a function returns $name"],
       3,
-    );
-    addCases(
-      {
-        ...initialFocus,
-        remaining:
-          "With Android generic keys enabled, the callback receives mouse, keyboard and touch, and the second editor gains focus on keyboard opening. With default key and focus flags, Escape from the focused trigger leaves the popup open. See android-focus-scope/popup-initial-focus.md.",
-      },
-      "prop: initialFocus",
-      ["passes the interaction type to a function, and does nothing when it returns undefined"],
     );
   }
   addCases(registration, "prop: finalFocus", [

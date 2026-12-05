@@ -67,6 +67,7 @@ const cases = families.flatMap((family) => {
   ];
 });
 type Scenario = (typeof cases)[number];
+type TriggerKeyDown = NonNullable<React.ComponentProps<typeof Dialog.Trigger>["onKeyDown"]>;
 type InitialFocus = React.ComponentProps<typeof Dialog.Popup>["initialFocus"];
 type Interaction = Parameters<Extract<InitialFocus, (...args: never[]) => unknown>>[0];
 
@@ -79,7 +80,7 @@ function Fixture({
 }: {
   scenario: Scenario;
   callback: (type: Interaction) => void;
-  onTriggerKeyDown: (event: React.KeyboardEvent) => void;
+  onTriggerKeyDown: TriggerKeyDown;
   onOuterOpenChange: (open: boolean, details: { reason: string }) => void;
   onNestedOpenChange: (open: boolean, details: { reason: string }) => void;
 }) {
@@ -241,14 +242,15 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("$title", async (scenario) => {
   const { id, family, variant } = scenario;
   const callback = jest.fn<void, [Interaction]>();
-  const triggerEscape = jest.fn<void, [React.KeyboardEvent]>();
+  const triggerEscape = jest.fn<void, Parameters<TriggerKeyDown>>();
   const outerOpenChange = jest.fn<void, [boolean, { reason: string }]>();
   const nestedOpenChange = jest.fn<void, [boolean, { reason: string }]>();
   if (variant === "trigger-escape") {
     triggerEscape.mockImplementationOnce((event) => event.preventDefault());
   }
-  function onTriggerKeyDown(event: React.KeyboardEvent) {
-    if ((event.key ?? event.nativeEvent.key) === "Escape") triggerEscape(event);
+  function onTriggerKeyDown(event: Parameters<TriggerKeyDown>[0]) {
+    if (("key" in event && event.key === "Escape") || event.nativeEvent.key === "Escape")
+      triggerEscape(event);
   }
   const pending = new Map<number, FrameRequestCallback>();
   let frameId = 0;
