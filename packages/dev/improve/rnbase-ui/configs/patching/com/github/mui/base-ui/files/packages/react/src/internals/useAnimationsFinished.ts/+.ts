@@ -101,6 +101,13 @@ export default {
       find("import * as ReactDOM from 'react-dom';").replace(""),
       beforePaint.replace(beforePaint.text() + "\n" + orderedCompletions),
       frame.replace(frame.text() + "\n  const completeInOrder = useOrderedAnimationCompletion();"),
+      find(
+        "if (!resolvedElement.hasAttribute(startingStyleAttribute)) { frame.request(exec); return; }",
+      ).replace(`if (typeof resolvedElement.hasAttribute !== 'function' ||
+          !resolvedElement.hasAttribute(startingStyleAttribute)) {
+          frame.request(exec);
+          return;
+        }`),
       find("const done = () => $BODY;").replace(`const done = (hasFiniteAnimations: boolean) => {
         if (!batch) {
           if (hasFiniteAnimations) {

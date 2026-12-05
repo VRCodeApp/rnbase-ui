@@ -191,7 +191,7 @@ describe("<Dialog.Root />", () => {
       });
     });
 
-    it("waits for the exit transition to finish before unmounting", async () => {
+    it("retains an action-owned exit until explicit release", async () => {
       const actionsRef = React.createRef<Dialog.Root.Actions>();
       const notifyTransitionEnd = jest.fn();
       const onOpenChangeComplete = jest.fn();

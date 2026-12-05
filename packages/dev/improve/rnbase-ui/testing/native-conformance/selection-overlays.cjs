@@ -2959,16 +2959,27 @@ const nativeDialogExitTitle =
   "<Dialog.Root /> › when using $name › waits for the exit transition to finish before unmounting";
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-exit-backdrop.native.test.tsx"] = [
   "<Dialog.Root /> › when using $name › prop: onOpenChange › clicks on user backdrop › does not change open state on non-main button clicks",
+];
+dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-controlled-exit.native.test.tsx"] = [
   nativeDialogExitTitle,
 ];
+nativeContracts["dialog-controlled-exit.native.test.tsx"] = {
+  "<Dialog.Root /> › when using $name › hides a controlled close with an unadvertised Animated exit": 3,
+  "<Dialog.Root /> › when using $name › keeps the same controlled dialog through a canceled exit and the next close": 3,
+  "<Dialog.Root /> › reports explicit release of the registered controlled Dialog inline": 1,
+};
+nativeContracts["dialog-exit-backdrop.native.test.tsx"] = {
+  "<Dialog.Root /> › when using $name › retains an action-owned exit until explicit release": 3,
+};
 dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-interactions.native.test.tsx"].push(
   "<Popover.Root /> › when using $name › hover close transitions › reopens immediately when re-hovering the trigger during a hover close transition",
 );
 behaviorResiduals.push({
   file: "src/dialog/root/DialogRoot.test.tsx",
+  line: 803,
   title: nativeDialogExitTitle,
   remaining:
-    "A real 200 ms React Native Animated exit retains the dialog in every original trigger arrangement and completes exactly once. Native retention uses the close action and preventUnmountOnClose. Automatic animation discovery for an independent controlled-prop flip has no native equivalent here.",
+    "An independent open=false prop update retains the same visible Fabric popup in all three trigger arrangements while its custom host advertises the real 200 ms React Native Animated exit. The retained host becomes hidden after one completion, with no onOpenChange request. A stock Animated host without registration hides immediately. Literal browser CSS discovery, role-query and transitionend behavior, and installed presentation remain unverified by this fixture.",
 });
 
 const crossFamilyTooltipHover =
