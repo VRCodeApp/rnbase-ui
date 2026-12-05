@@ -103,7 +103,6 @@ public class NumberFieldCaretWindowTest {
       KeyEvent pressed = null;
       View mouseTarget = null;
       long mouseDown = 0;
-      InputConnection connection = null;
       for (int index = 0; ; index++) {
         String packet = id + "-" + index;
         var request = ToolbarFocusTest.read(exchange.resolve(packet + "-send.json"), index == 0 ? 150 : 45);
