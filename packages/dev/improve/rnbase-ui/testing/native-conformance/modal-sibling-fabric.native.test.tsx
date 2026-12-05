@@ -14,6 +14,7 @@ type NativeProps = {
 };
 type ShadowNode = {
   tag: number;
+  instanceHandle: unknown;
   props: NativeProps;
   children: ShadowNode[];
 };
@@ -32,12 +33,19 @@ Object.assign(globalThis, {
     name === "NativeDOMCxx"
       ? {
           linkRootNode: () => ({}),
+          getParentNode: (node: ShadowNode) =>
+            findPath((current) => current.tag === node.tag)?.[1]?.instanceHandle ?? null,
           isConnected: (node: ShadowNode) => !!findPath((current) => current.tag === node.tag),
         }
       : null,
   nativeFabricUIManager: {
-    createNode: (tag: number, _name: string, _surface: number, props: NativeProps) =>
-      ({ tag, props, children: [] }) satisfies ShadowNode,
+    createNode: (
+      tag: number,
+      _name: string,
+      _surface: number,
+      props: NativeProps,
+      instanceHandle: unknown,
+    ) => ({ tag, props, instanceHandle, children: [] }) satisfies ShadowNode,
     cloneNodeWithNewChildren: (node: ShadowNode) => clone(node, {}, []),
     cloneNodeWithNewChildrenAndProps: (node: ShadowNode, props: NativeProps) =>
       clone(node, props, []),
