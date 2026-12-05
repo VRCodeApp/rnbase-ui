@@ -30,6 +30,7 @@ const fabric = createPopupWindowHarness({});
 const native = require("react-native") as typeof import("react-native");
 const { View, DeviceEventEmitter, NativeModules } = native;
 const pointerEvents = process.env.RNBASE_TOAST_TIMER_POINTER_EVENTS !== "0";
+const genericKeys = process.env.RNBASE_TOAST_TIMER_GENERIC_KEYS === "1";
 const bridge = process.env.RNBASE_TOAST_TIMER_MOUSE_BRIDGE;
 type MouseIdentity = [number, number, number, number];
 const mouseEvents = new Map<string, NativeEvent>();
@@ -79,6 +80,8 @@ type Frame = Status & {
   hitPath?: number[];
   input?: { action: number; buttons: number; tool: number; source: number; downTime: number };
   keyPhase?: number;
+  genericKeys: boolean;
+  hosts?: Record<number, { identity: number; focusable: boolean; accessibilityDisabled: boolean }>;
   point?: [number, number];
   deviceEvents: DeviceEvent[];
   events: NativeEvent[];
@@ -100,7 +103,7 @@ async function read<T>(name: string) {
 }
 
 beforeAll(async () => {
-  write("scenarios", { ids: cases, pointerEvents });
+  write("scenarios", { ids: cases, pointerEvents, genericKeys });
   await read("android-ready");
 });
 beforeEach(() =>
@@ -147,6 +150,12 @@ function List({ scene, contact }: { scene: string; contact: (phase: string) => v
       }
     >
       <Toast.Title testID={scene.startsWith("1889") ? "toast-title" : undefined} />
+      {scene.startsWith("1355") && (
+        <>
+          <Toast.Close testID="close" accessibilityLabel="Close" />
+          <Toast.Action testID="action" />
+        </>
+      )}
       {scene === "1889-child" && (
         <Button
           testID="toast-button"
@@ -163,16 +172,58 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
   const closes: number[] = [];
   const additions: number[] = [];
   const contacts: string[] = [];
+  const vetoes: number[] = [];
+  const applied: ReturnType<typeof takePopupFocusCommands> = [];
   let step = 0;
   let addOnFocus: { remove(): void } | undefined;
   const manager = Toast.createToastManager();
+  const originTimer = id.startsWith("1355");
+  const mouseOrigin = id.startsWith("1355-mouse");
+  let setOriginDisabled: React.Dispatch<React.SetStateAction<boolean>>;
+  let vetoTab = id === "1355-veto";
   const timeout = id.startsWith("1889") || id === "1923" ? 300 : 5000;
   const activeToast = () => Boolean(find("timed-toast"));
   const expanded = () => find("viewport")?.props?.borderTopWidth === 2;
   const add = () => {
     additions.push(Date.now());
-    manager.add({ id: "timer", title: "Timed Toast", onClose: () => closes.push(Date.now()) });
+    manager.add({
+      id: "timer",
+      title: "Timed Toast",
+      ...(originTimer && { actionProps: { children: "Action" } }),
+      onClose: () => closes.push(Date.now()),
+    });
   };
+  function Content() {
+    const [disabled, setDisabled] = React.useState(false);
+    setOriginDisabled = setDisabled;
+    const outside = <Button testID="outside">{originTimer ? "Other" : "Outside"}</Button>;
+    return (
+      <>
+        {id === "1355-mouse-return" && outside}
+        {originTimer && (
+          <Button testID="origin" disabled={disabled} onClick={mouseOrigin ? add : undefined}>
+            {mouseOrigin ? "Add" : "Origin"}
+          </Button>
+        )}
+        {id !== "1355-mouse-return" && outside}
+        <Toast.Viewport
+          testID="viewport"
+          style={({ expanded: open }) => ({ borderTopWidth: open ? 2 : 0 })}
+          onKeyDown={(event) => {
+            const key = event.nativeEvent as { key?: string; rnbaseToastKey?: boolean };
+            if (vetoTab && key.rnbaseToastKey && key.key === "Tab") {
+              vetoTab = false;
+              vetoes.push(tag("action"));
+              event.preventDefault();
+            }
+          }}
+        >
+          <List scene={id} contact={(phase) => contacts.push(phase)} />
+        </Toast.Viewport>
+      </>
+    );
+  }
+
   async function packet(action: string, target?: number) {
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
@@ -183,7 +234,14 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
       id.startsWith("1889") ? ["RCTText", "RCTRawText"] : [],
     );
     const commands = takePopupFocusCommands(fabric);
-    write(prefix + "-send", { action, target, commands, tree });
+    if (originTimer) applied.push(...commands);
+    const observe = originTimer
+      ? ["origin", "outside", "viewport", "timed-toast", "close", "action"].flatMap((name) => {
+          const node = find(name);
+          return node ? [node.tag] : [];
+        })
+      : undefined;
+    write(prefix + "-send", { action, target, commands, tree, observe });
     const frame = await read<Frame>(prefix + "-receive");
     mouseEvents.clear();
     for (const event of frame.events) {
@@ -199,13 +257,19 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
       if (node) await fabric.dispatchNode(node, type, payload);
     }
     expect(native.AppState.currentState).toBe(frame.appState);
-    record(action, frame);
+    expect(frame.genericKeys).toBe(genericKeys);
+    record(action, frame, commands);
     return frame;
   }
-  function record(action: string, frame?: Frame) {
+  function record(
+    action: string,
+    frame?: Frame,
+    commands?: ReturnType<typeof takePopupFocusCommands>,
+  ) {
     evidence.push({
       action,
       frame,
+      ...(originTimer && { commands, vetoes: vetoes.slice() }),
       time: Date.now(),
       present: activeToast(),
       expanded: expanded(),
@@ -228,6 +292,64 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     await tick(1);
     expect(closes).toEqual([Date.now()]);
     expect(activeToast()).toBe(false);
+  }
+  async function press(key: "f6" | "tab", from: number, to: number, scoped: boolean) {
+    const start = applied.length;
+    const down = await packet(`${key}-down`);
+    const up = await packet(`${key}-up`);
+    await packet("settle");
+    const settled = await packet("settle");
+    expect([down.keyPhase, up.keyPhase]).toEqual([0, 1]);
+    expect(down.before).toBe(from);
+    expect(settled.focus).toBe(to);
+    const commands = applied.slice(start);
+    const delivered = [...down.events, ...up.events].filter(
+      ({ payload }) => payload.rnbaseToastKey,
+    );
+    if (scoped) {
+      expect([down.focus, up.focus]).toEqual([from, from]);
+      expect(delivered).toEqual([
+        expect.objectContaining({
+          type: "topKeyDown",
+          ...(from !== -1 && { tag: from }),
+          payload: expect.objectContaining({ key: key === "f6" ? "F6" : "Tab" }),
+        }),
+      ]);
+      if (to !== from) {
+        expect(commands).toEqual([
+          expect.objectContaining({
+            name: "applyToastShortcut",
+            args: [delivered[0].tag, key === "f6" ? "F6" : "Tab", false],
+          }),
+        ]);
+      } else {
+        expect(commands).toEqual([]);
+      }
+    } else {
+      expect(delivered).toEqual([]);
+      expect(commands).toEqual([]);
+      expect([down.focus, up.focus]).toEqual([to, to]);
+      const keyEvents = [...down.events, ...up.events].filter(
+        ({ type }) => type === "topKeyDown" || type === "topKeyUp",
+      );
+      expect(keyEvents).toEqual(
+        genericKeys
+          ? [
+              expect.objectContaining({
+                type: "topKeyDown",
+                tag: from,
+                payload: expect.objectContaining({ key: "Tab" }),
+              }),
+              expect.objectContaining({
+                type: "topKeyUp",
+                tag: to,
+                payload: expect.objectContaining({ key: "Tab" }),
+              }),
+            ]
+          : [],
+      );
+    }
+    return settled;
   }
   async function windowFocus(focused: boolean) {
     const frame = await packet(focused ? "window-focus" : "window-blur");
@@ -275,13 +397,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         <View testID="surface">
           <PortalHost>
             <Toast.Provider toastManager={manager} timeout={timeout}>
-              <Button testID="outside">Outside</Button>
-              <Toast.Viewport
-                testID="viewport"
-                style={({ expanded: open }) => ({ borderTopWidth: open ? 2 : 0 })}
-              >
-                <List scene={id} contact={(phase) => contacts.push(phase)} />
-              </Toast.Viewport>
+              <Content />
             </Toast.Provider>
           </PortalHost>
         </View>,
@@ -290,11 +406,73 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         true,
       ),
     );
-    if (id !== "1262") await React.act(async () => add());
+    if (id !== "1262" && !mouseOrigin) await React.act(async () => add());
     await packet("settle");
     await packet("settle");
 
-    if (id === "1262") {
+    if (originTimer) {
+      const origin = tag("origin");
+      const outside = tag("outside");
+      const viewport = tag("viewport");
+      if (mouseOrigin) {
+        const down = await packet("press", origin);
+        expect(additions).toEqual([]);
+        const up = await packet("release", origin);
+        expect([down.hit, up.hit]).toEqual([origin, origin]);
+        expect(up.point).toEqual(down.point);
+        expect([down.input?.buttons, up.input?.buttons]).toEqual([1, 0]);
+        expect(additions).toEqual([0]);
+        expect((await packet("settle")).focus).toBe(-1);
+      } else {
+        expect((await packet("focus", origin)).focus).toBe(origin);
+      }
+      const elapsed = id === "1355" ? 0 : 1000;
+      if (elapsed) await survives(elapsed);
+      const initial = await press("f6", mouseOrigin ? -1 : origin, viewport, true);
+      expect(expanded()).toBe(true);
+      const root = tag("timed-toast");
+      expect((await packet("focus", root)).focus).toBe(root);
+      const keepOrigin = id === "1355-mouse-return" || id === "1355-veto";
+      if (!keepOrigin) {
+        await React.act(async () => setOriginDisabled(true));
+        const disabled = await packet("settle");
+        expect(disabled.focus).toBe(root);
+        expect(disabled.hosts?.[origin]).toMatchObject({
+          identity: initial.hosts?.[origin]?.identity,
+          accessibilityDisabled: true,
+        });
+      }
+      if (elapsed) await survives(6000);
+      const close = tag("close");
+      const action = tag("action");
+      await press("tab", root, close, false);
+      await press("tab", close, action, false);
+      if (id === "1355-veto") {
+        await press("tab", action, action, true);
+        expect(vetoes).toEqual([action]);
+        expect(expanded()).toBe(true);
+        await survives(6000);
+      }
+      const returned = await press("tab", action, keepOrigin ? origin : outside, keepOrigin);
+      expect(expanded()).toBe(false);
+      if (id === "1355") {
+        const focused = await packet("focus", outside);
+        expect([focused.before, focused.focus]).toEqual([outside, outside]);
+      }
+      if (id === "1355-fresh-origin") {
+        await React.act(async () => setOriginDisabled(false));
+        const second = await press("f6", outside, viewport, true);
+        expect(second.hosts?.[outside]).toEqual(returned.hosts?.[outside]);
+        expect(expanded()).toBe(true);
+        expect((await packet("focus", root)).focus).toBe(root);
+        await press("tab", root, close, false);
+        await press("tab", close, action, false);
+        await press("tab", action, outside, true);
+        expect(expanded()).toBe(false);
+      }
+      await expiresAt(5000 - elapsed);
+      if (!elapsed) await tick(1);
+    } else if (id === "1262") {
       expect(activeToast()).toBe(false);
       await windowFocus(false);
       addOnFocus = native.AppState.addEventListener("focus", add);

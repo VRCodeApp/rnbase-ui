@@ -17,16 +17,19 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import com.facebook.react.ReactRootView;
+import com.facebook.react.R;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
 import com.facebook.react.modules.appstate.AppStateModule;
 import com.facebook.react.modules.systeminfo.ReactNativeVersion;
 import com.facebook.react.uimanager.DisplayMetricsHolder;
 import com.facebook.react.uimanager.JSPointerDispatcher;
+import com.facebook.react.uimanager.JSKeyDispatcher;
 import com.facebook.react.uimanager.JSTouchDispatcher;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
@@ -82,23 +85,27 @@ public class ToastWindowTimerTest {
     assertEquals(88, ReactNativeVersion.VERSION.get("minor"));
     assertEquals(1, ReactNativeVersion.VERSION.get("patch"));
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
-    assertFalse(ReactNativeFeatureFlags.enableKeyEvents());
-    assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
-    assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     Path directory = Path.of(path);
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
     var manifest = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 240);
     JSONArray ids = manifest.getJSONArray("ids");
+    boolean genericKeys = manifest.optBoolean("genericKeys");
+    if (genericKeys) ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return true; }
+    });
+    assertEquals(genericKeys, ReactNativeFeatureFlags.enableKeyEvents());
+    assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
+    assertFalse(ReactNativeFeatureFlags.enableImperativeEvents());
     boolean dispatchPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
     ReactFeatureFlags.dispatchPointerEvents = manifest.optBoolean("pointerEvents", true);
     try {
-      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i));
+      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), genericKeys);
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = dispatchPointerEvents;
     }
   }
 
-  private static void replay(Path directory, String id) throws Exception {
+  private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
     RnbaseMouseModifiers mouse = null;
     try (var controller = Robolectric.buildActivity(ToastActivity.class)) {
       var activity = controller.get();
@@ -128,6 +135,7 @@ public class ToastWindowTimerTest {
       var nonPrimaryPress = ContextMenuReleaseTest.mousePressProbe("isNonPrimaryPress");
       var primaryClick = ContextMenuReleaseTest.mousePressProbe("isPrimaryResponderClick");
       var root = new ReactRootView(context) {
+        private final JSKeyDispatcher keys = new JSKeyDispatcher();
         private final JSPointerDispatcher pointers = new JSPointerDispatcher(this);
         private final JSTouchDispatcher touches = new JSTouchDispatcher(this);
 
@@ -137,6 +145,14 @@ public class ToastWindowTimerTest {
 
         @Override protected void dispatchJSTouchEvent(MotionEvent event) {
           touches.handleTouchEvent(event, dispatcher);
+        }
+
+        @Override public boolean dispatchKeyEvent(KeyEvent event) {
+          if (genericKeys) {
+            keys.setFocusedView(tag(findFocus()));
+            keys.handleKeyEvent(event, dispatcher, 1);
+          }
+          return super.dispatchKeyEvent(event);
         }
       };
       root.setIsFabric(true);
@@ -153,7 +169,7 @@ public class ToastWindowTimerTest {
           .put("appState", module.getTypedExportedConstants().get("initialAppState"))
           .put("windowFocused", decor.hasWindowFocus()));
       long contactTime = 0;
-      KeyEvent f6 = null;
+      KeyEvent pressed = null;
       for (int step = 0; ; step++) {
         String packet = id + "-" + step;
         JSONObject request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 120);
@@ -227,14 +243,16 @@ public class ToastWindowTimerTest {
                 .put("eventTime", event.getEventTime()));
             PopupFinalFocusTest.dispatch(window, event);
           }
-          case "f6-down", "f6-up" -> {
-            if (action.equals("f6-down")) {
+          case "f6-down", "f6-up", "tab-down", "tab-up" -> {
+            if (action.endsWith("-down")) {
               long now = SystemClock.uptimeMillis();
-              f6 = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_F6,
+              int code = action.startsWith("f6") ? KeyEvent.KEYCODE_F6 : KeyEvent.KEYCODE_TAB;
+              pressed = new KeyEvent(now, now, KeyEvent.ACTION_DOWN, code,
                   0, 0, -1, 0, 0, InputDevice.SOURCE_KEYBOARD);
             }
-            assertNotNull(f6);
-            KeyEvent event = action.equals("f6-down") ? f6 : KeyEvent.changeAction(f6, KeyEvent.ACTION_UP);
+            assertNotNull(pressed);
+            KeyEvent event = action.endsWith("-down")
+                ? pressed : KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP);
             result.put("keyPhase", event.getAction());
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
           }
@@ -245,8 +263,23 @@ public class ToastWindowTimerTest {
         assertSame(packet, focused, root.findFocus());
         assertSame(packet, focused, activity.getWindow().getCurrentFocus());
         if (focused != null) assertSame(packet, projection.mounted.get(focused.getId()), focused);
+        if (request.has("observe")) {
+          var hosts = new JSONObject();
+          var observed = request.getJSONArray("observe");
+          for (int i = 0; i < observed.length(); i++) {
+            int observedTag = observed.getInt(i);
+            View view = projection.mounted.get(observedTag);
+            if (view == null) continue;
+            assertSame(packet, view, root.findViewById(observedTag));
+            hosts.put(Integer.toString(observedTag), new JSONObject()
+                .put("identity", System.identityHashCode(view)).put("focusable", view.isFocusable())
+                .put("accessibilityDisabled", Boolean.TRUE.equals(view.getTag(R.id.accessibility_state_disabled))));
+          }
+          result.put("hosts", hosts);
+        }
         result
             .put("focus", tag(focused))
+            .put("genericKeys", genericKeys)
             .put("windowFocused", decor.hasWindowFocus())
             .put("appState", module.getTypedExportedConstants().get("initialAppState"))
             .put("deviceEvents", emissions[0])

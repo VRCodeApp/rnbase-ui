@@ -14,6 +14,18 @@ The separate Activity control pauses and resumes the Activity while its Window s
 
 The six packed neighboring Jest suites passed 75 tests, including the original dedicated Toast renderer cases and the React Native AppState focus listener replay.
 
+## Tab past a disabled F6 origin
+
+The exact `e670766d17ecb63e74dbaad82240a19c972ffbdc` archives pass line 1355 on the mounted API 35 Window. The fixture adds the Toast, requests focus on Origin, dispatches F6, focuses the mounted Toast root and then disables Origin in place. Android exposes the same origin View as disabled even while its native focusable flag remains true. Real forward Tab reaches Close, Action and Other in order. The final Tab moves focus on keydown and emits no Toast shortcut command. A subsequent explicit focus on Other, as in the original, finds the same View already focused. The viewport collapses on exit. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1355-L1388)
+
+The original timing path stays mounted at 4999 ms and closes once at 5000 ms. The remainder control spends 1000 ms before F6 and 6000 ms in the expanded viewport. After Tab exits, it stays mounted for 3999 ms and closes on the next millisecond. That interval comes from a deterministic JavaScript clock driven only after the Android Window and packed Fabric exchange settle.
+
+The second-visit control re-enables the first button and enters again from the actual Other View. The captured Tab shortcut restores Other. A caller veto leaves the last Action focused and the timer paused for another 6000 ms. A later accepted return consumes the 4000 ms remainder. Physical Add mouse clicks exercise the same disabled exit with and without pointer dispatch. Their enabled-origin control proves the scope can restore the mouse origin after focusless F6 entry.
+
+These cases support both generic key configurations with pointer dispatch on and off. On the unscoped exit, the opt-in generic key dispatcher reports Tab down on Action and Tab up on Other. With the opt-in off, the Window traverses to the same View without generic key events. Line 1355 stays partial for the trailing HTML guard and the literal `data-expanded` attribute. The separate line 1319 case relies on the outer HTML guard and retains its existing mapping. Installed Android delivery and UIKit traversal were outside this replay.
+
+Removing only the timer resume on keyboard focus loss prevents expiry in both disabled-origin cases while the Window blur/regain and mouse-title controls still pass. Resetting only the saved remainder to the full duration prevents expiry at the boundary in the elapsed disabled-origin and Window blur/regain cases. The zero-elapsed original and mouse-title control still pass. These changes were made to separate test archives.
+
 ## Clicking a hovered Toast title
 
 Line 1889 starts with no focused View. The public manager adds a Toast with a 300 ms timeout. A stock Android mouse moves over the committed title, then presses and releases at its center. Android hit testing returns the title's ReactTextView tag for both phases. RN dispatches a primary mouse release and click to that tag. The input focus command then reaches the containing Toast, and its root owns focus in the Activity, Window and React tree. Advancing the same timer by 600 ms leaves the Toast mounted with zero close callbacks. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1889)

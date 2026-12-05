@@ -3042,6 +3042,8 @@ dedicatedCases[scopedToastViewportFile]["toast-focus-ownership.native.test.tsx"]
 });
 const noOriginToastTitle =
   scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
+const disabledToastOriginTimer =
+  "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled";
 const scopedToastCases = {
   "leaves F6 to the browser when the viewport was entered without F6":
     "A manually focused mounted Android toast receives both F6 phases and keeps focus. The public renderer preserves the expanded viewport without sending a shortcut command. Device keyboard delivery and the DOM dispatch result remain open.",
@@ -3065,8 +3067,8 @@ const scopedToastCases = {
     "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
   "timers › restores focus and resumes timers on shift+Tab out of the focused viewport":
     "The Android replay keeps the toast mounted through its timeout while focused, restores actual origin focus on Shift+Tab, and observes expiration. The renderer checks the remaining timer duration.",
-  "timers › resumes timers after tabbing past the last toast when the F6 origin was disabled":
-    "The renderer verifies the exact timer remainder after modeled unscoped Tab and the outside focus notification. The actual destination and timer after Android Tab with a disabled origin remain unobserved. The browser trailing focus guard has no native host.",
+  [disabledToastOriginTimer]:
+    "Real Android Tab from the last Action skips the same mounted disabled origin and focuses the original Other button without a Toast focus command. The viewport collapses and consumes exactly the remaining timeout. The separate trailing HTML focus guard and literal data-expanded attribute remain browser coverage.",
   "focus management › returns focus when no toast can receive focus":
     "Android F6 focuses the viewport with a limit-zero stack and Tab restores the TextInput. The renderer verifies that there is no eligible first tag. The original browser focus guard has no Android host.",
 };
@@ -3094,6 +3096,16 @@ behaviorResiduals.push(
     file: `src/${scopedToastViewportFile}`,
     title: scopedToastViewport + title,
     remaining,
+    ...(title === disabledToastOriginTimer && {
+      line: 1355,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "toast-window-timer.native.test.tsx",
+        receipt: "android-focus-scope/toast-window-timer.md#tab-past-a-disabled-f6-origin",
+        scenes: ["1355", "1355-remainder"],
+      },
+    }),
   })),
 );
 for (const { line, title, renderer, remaining } of [
