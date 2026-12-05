@@ -1,0 +1,242 @@
+{
+  "androidApi": 35,
+  "reactNative": "0.88.1",
+  "basis": "41a9e0856e97d783e12ceacc10f47343d69fbf3e",
+  "packageSource": "478c39cf2e377fad372857a694f2a86364ee3784",
+  "pin": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstream": [
+    {
+      "file": "packages/react/src/number-field/increment/NumberFieldIncrement.test.tsx",
+      "sha256": "2223aa336234c6bc0689f7cfa3a2e067befbfeac8ebb2e6d4b66659ce69fd81b",
+      "line": 133,
+      "title": "places the caret at the end of the input when a mouse press focuses it",
+      "renderer": "number-field-hold.native.test.tsx"
+    },
+    {
+      "file": "packages/react/src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
+      "sha256": "fef97c52d220e8ede7d772a066a5ff407c9b071099f0560af10e58c339c356d5",
+      "line": 128,
+      "title": "keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
+      "renderer": "number-field-scrub.native.test.tsx"
+    },
+    {
+      "file": "packages/react/src/number-field/root/NumberFieldRoot.test.tsx",
+      "sha256": "06dc181414291f3649bf52b13f22b91cb507991459b8ec9a4483bd3391f612cb",
+      "line": 3027,
+      "title": "does not prevent native caret movement for Home/End without min/max",
+      "renderer": "number-field-keys.native.test.tsx"
+    },
+    {
+      "file": "packages/react/src/number-field/root/NumberFieldRoot.test.tsx",
+      "sha256": "06dc181414291f3649bf52b13f22b91cb507991459b8ec9a4483bd3391f612cb",
+      "line": 3039,
+      "title": "does not swallow non-printing keys it does not handle",
+      "renderer": "number-field-keys.native.test.tsx"
+    }
+  ],
+  "packages": {
+    "rnbase-ui-react-0.1.0.tgz": "468f3f80e57feadb050490db728f7d455f7a4c4fc7a36e964f959ed3235872f3",
+    "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "profiles": {
+    "stockDefault": {
+      "fabricPassed": 8,
+      "androidPassed": 1
+    },
+    "genericKeysEnabled": {
+      "fabricPassed": 8,
+      "androidPassed": 1
+    }
+  },
+  "pointer": {
+    "increment-133": {
+      "before": ["outside", "100", [1, 1]],
+      "firstFocus": ["input", "101", [3, 3]],
+      "afterConsumer": ["input", "101", [3, 3]],
+      "released": ["input", "101", [3, 3]],
+      "changes": [[101, "increment-press"]],
+      "commits": [[101, "increment-press"]]
+    },
+    "increment-carry": {
+      "before": ["outside", "99", [1, 1]],
+      "firstFocus": ["input", "100", [3, 3]],
+      "afterConsumer": ["input", "100", [3, 3]],
+      "released": ["input", "100", [3, 3]],
+      "changes": [[100, "increment-press"]],
+      "commits": [[100, "increment-press"]]
+    },
+    "scrub-128": {
+      "before": ["outside", "100", [1, 1]],
+      "firstFocus": ["input", "100", [3, 3]],
+      "afterConsumer": ["input", "100", [0, 3]],
+      "released": ["input", "100", [0, 3]],
+      "changes": [],
+      "commits": [[100, "scrub"]]
+    },
+    "scrub-without-consumer": {
+      "before": ["outside", "100", [1, 1]],
+      "firstFocus": ["input", "100", [3, 3]],
+      "afterConsumer": ["input", "100", [3, 3]],
+      "released": ["input", "100", [3, 3]],
+      "changes": [],
+      "commits": [[100, "scrub"]]
+    }
+  },
+  "key": {
+    "root-3027": {
+      "before": ["input", "5", [1, 1]],
+      "steps": [
+        {
+          "key": "Home",
+          "editor": ["input", "5", [0, 0]],
+          "window": [
+            [0, 122, 257, true],
+            [1, 122, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        },
+        {
+          "key": "End",
+          "editor": ["input", "5", [1, 1]],
+          "window": [
+            [0, 123, 257, true],
+            [1, 123, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        }
+      ],
+      "changes": [],
+      "commits": []
+    },
+    "root-3039": {
+      "before": ["input", "5", [1, 1]],
+      "steps": [
+        {
+          "key": "PageUp",
+          "editor": ["input", "5", [0, 0]],
+          "window": [
+            [0, 92, 257, true],
+            [1, 92, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        },
+        {
+          "key": "PageDown",
+          "editor": ["input", "5", [1, 1]],
+          "window": [
+            [0, 93, 257, true],
+            [1, 93, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        },
+        {
+          "key": "Insert",
+          "editor": ["input", "5", [1, 1]],
+          "window": [
+            [0, 124, 257, false],
+            [1, 124, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        },
+        {
+          "key": "F5",
+          "editor": ["input", "5", [1, 1]],
+          "window": [
+            [0, 135, 257, false],
+            [1, 135, 257, false]
+          ],
+          "scoped": [],
+          "consumerDefault": [],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        }
+      ],
+      "changes": [],
+      "commits": []
+    },
+    "bounded-editor": {
+      "before": ["input", "5", [1, 1]],
+      "steps": [
+        {
+          "key": "Home",
+          "editor": ["input", "0", [1, 1]],
+          "window": [
+            [0, 122, 257, true],
+            [1, 122, 257, true]
+          ],
+          "scoped": ["Home"],
+          "consumerDefault": [["press", "Home", "", false]],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["press", "Home", "", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        },
+        {
+          "key": "End",
+          "editor": ["input", "9", [1, 1]],
+          "window": [
+            [0, 123, 257, true],
+            [1, 123, 257, true]
+          ],
+          "scoped": ["End"],
+          "consumerDefault": [["press", "End", "", false]],
+          "consumerEnabled": [
+            ["down", "Unidentified", "Unidentified", false],
+            ["press", "End", "", false],
+            ["up", "Unidentified", "Unidentified", false]
+          ]
+        }
+      ],
+      "changes": [
+        [0, "keyboard"],
+        [9, "keyboard"]
+      ],
+      "commits": [
+        [0, "keyboard"],
+        [9, "keyboard"]
+      ]
+    }
+  },
+  "matchesPlainEditorInBothProfiles": true,
+  "focusDisabledControl": {
+    "packages": {
+      "rnbase-ui-react-0.1.0.tgz": "f87ca84f6ff519693d0cede708bab1ca76b6d6fa047beba23de42e0814fac39a",
+      "rnbase-ui-utils-0.1.0.tgz": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "changedMember": "dist/native/number-field/root/nativeNumberInput.native.js",
+    "removedLine": "nativeInput?.focus();",
+    "mouseFocus": {
+      "increment-133": [-1, "101", [3, 3]],
+      "scrub-128": [-1, "100", [3, 3]]
+    },
+    "unchangedKeyControls": ["root-3027", "stock-editor"]
+  }
+}

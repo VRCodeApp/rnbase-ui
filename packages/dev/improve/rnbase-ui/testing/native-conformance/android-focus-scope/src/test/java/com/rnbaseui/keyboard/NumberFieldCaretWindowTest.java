@@ -1,0 +1,168 @@
+package com.rnbaseui.keyboard;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
+import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.InputEvent;
+import android.view.KeyCharacterMap;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+import com.facebook.react.bridge.BridgeReactContext;
+import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.config.ReactFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
+import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
+import com.facebook.react.uimanager.DisplayMetricsHolder;
+import com.facebook.react.uimanager.ThemedReactContext;
+import com.facebook.react.views.textinput.ReactEditText;
+import java.nio.file.Path;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import org.junit.Assume;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp", shadows = {
+    ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
+    PopupFinalFocusTest.MouseCursor.class,
+})
+public class NumberFieldCaretWindowTest {
+  public static class EditorActivity extends Activity {
+    final JSONArray keys = new JSONArray();
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+      boolean handled = super.dispatchKeyEvent(event);
+      keys.put(new JSONArray().put(event.getAction()).put(event.getKeyCode()).put(event.getSource()).put(handled));
+      return handled;
+    }
+  }
+
+  @Test public void dispatchNumberFieldInputInTheActivity() throws Exception {
+    String directory = System.getProperty("rnbase.numberFieldCaretExchange");
+    Assume.assumeNotNull(directory);
+    Path exchange = Path.of(directory);
+    boolean genericKeys = Boolean.getBoolean("rnbase.numberFieldCaretGenericKeys");
+    ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(ReactNativeFeatureFlagsLocalAccessor::new);
+    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+      @Override public boolean enableKeyEvents() { return genericKeys; }
+      @Override public boolean enableImperativeFocus() { return true; }
+      @Override public boolean enableImperativeEvents() { return true; }
+    });
+    JSONArray scenarios = ToolbarFocusTest.read(exchange.resolve("scenarios.json"), 150).getJSONArray("ids");
+    ReactFeatureFlags.dispatchPointerEvents = true;
+    try {
+      for (int index = 0; index < scenarios.length(); index++) {
+        replay(exchange, scenarios.getString(index), genericKeys);
+      }
+    } finally {
+      ReactFeatureFlags.dispatchPointerEvents = false;
+    }
+  }
+
+  private static void replay(Path exchange, String id, boolean genericKeys) throws Exception {
+    try (var controller = Robolectric.buildActivity(EditorActivity.class)) {
+      var activity = controller.get();
+      activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+      controller.setup().visible();
+      DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
+      var react = new BridgeReactContext(activity) {
+        @Override public boolean hasActiveReactInstance() { return true; }
+        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
+      };
+      var context = new ThemedReactContext(react, activity, "NumberFieldCaret", 1);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys);
+      activity.setContentView(root);
+      controller.windowFocusChanged(true);
+      View decor = activity.getWindow().getDecorView();
+      Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
+      ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
+      var projection = new ToolbarFocusTest.Projection(context, root, true, true);
+      PopupFinalFocusTest.collectEvents(true);
+
+      KeyEvent pressed = null;
+      View mouseTarget = null;
+      long mouseDown = 0;
+      for (int index = 0; ; index++) {
+        String packet = id + "-" + index;
+        var request = ToolbarFocusTest.read(exchange.resolve(packet + "-send.json"), index == 0 ? 150 : 45);
+        String action = request.optString("action");
+        if (action.equals("done")) return;
+        projection.update(request.getJSONObject("tree"));
+        projection.applyCommands(request.getJSONArray("commands"));
+        var editor = (ReactEditText) root.findViewById(request.getInt("input"));
+        assertNotNull(packet + " stock editor", editor);
+        View target = root.findViewById(request.optInt("target", View.NO_ID));
+        int before = decor.findFocus() == null ? View.NO_ID : decor.findFocus().getId();
+        int firstKey = activity.keys.length();
+        switch (action) {
+          case "focus" -> {
+            assertNotNull(packet + " setup focus target", target);
+            assertTrue(packet + " setup focus", target.requestFocus());
+            JSONArray selection = request.optJSONArray("selection");
+            if (selection != null) editor.setSelection(selection.getInt(0), selection.getInt(1));
+          }
+          case "mouse-down" -> {
+            assertNotNull(packet + " pointer target", target);
+            assertTrue(packet + " pointer target visible", target.isShown());
+            mouseTarget = target;
+            mouseDown = SystemClock.uptimeMillis();
+            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_DOWN, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+          }
+          case "mouse-up" -> {
+            assertNotNull(packet + " preceding mouse press", mouseTarget);
+            PopupFinalFocusTest.pointer(window, mouseTarget, MotionEvent.ACTION_UP, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            mouseTarget = null;
+          }
+          case "key-down" -> {
+            long time = SystemClock.uptimeMillis();
+            pressed = new KeyEvent(time, time, KeyEvent.ACTION_DOWN, request.getInt("code"),
+                0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD);
+            dispatch(window, pressed);
+          }
+          case "key-up" -> {
+            assertNotNull(packet + " preceding key press", pressed);
+            dispatch(window, KeyEvent.changeAction(pressed, KeyEvent.ACTION_UP));
+            pressed = null;
+          }
+          case "" -> {}
+          default -> throw new AssertionError(packet + " unknown action " + action);
+        }
+        shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(packet + " window focus", decor.hasWindowFocus());
+        assertSame(packet + " focus from the Activity window",
+            activity.getWindow().getCurrentFocus(), decor.findFocus());
+        var reached = new JSONArray();
+        for (int key = firstKey; key < activity.keys.length(); key++) reached.put(activity.keys.get(key));
+        var focused = decor.findFocus();
+        var result = new JSONObject()
+            .put("before", before)
+            .put("focus", focused == null ? View.NO_ID : focused.getId())
+            .put("editorClass", editor.getClass().getSimpleName())
+            .put("text", editor.getText().toString())
+            .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()))
+            .put("activityKeys", reached)
+            .put("events", PopupFinalFocusTest.collectEvents(true));
+        ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
+      }
+    }
+  }
+
+  private static void dispatch(Object window, KeyEvent event) {
+    ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
+    shadowOf(Looper.getMainLooper()).idle();
+  }
+}

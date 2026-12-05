@@ -11,6 +11,9 @@ module.exports = {
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE
       ? []
       : ["/tabs-pointer-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_NUMBER_FIELD_CARET_EXCHANGE
+      ? []
+      : ["/number-field-caret-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_COMBOBOX_DIALOG_EXCHANGE
       ? []
       : ["/combobox-dialog-pattern-window\\.native\\.test\\.tsx$"]),

@@ -2328,7 +2328,7 @@ const behaviorResiduals = [
     [
       "increment/NumberFieldIncrement.test.tsx",
       "<NumberField.Increment /> › places the caret at the end of the input when a mouse press focuses it",
-      "Checks the focus and selection commands sent to TextInput. Physical focus and caret behavior remain unverified.",
+      "The Android API 35 window replay moves focus from another View to the stock editor and puts the caret at the end before mouse release, including when a step adds a digit. Installed Fabric and physical mouse delivery remain unverified.",
     ],
     [
       "root/useNumberFieldStepperButton.test.tsx",
@@ -2338,7 +2338,7 @@ const behaviorResiduals = [
     [
       "scrub-area/NumberFieldScrubArea.test.tsx",
       "<NumberField.ScrubArea /> › pointerdown guards › keeps a selection the consumer sets in onFocus when a mouse press focuses the input",
-      "Checks command order and a delivered focus event. Physical focus and caret behavior remain unverified.",
+      "The Android API 35 window replay focuses the stock editor and honors the selection made by the consumer's onFocus before mouse release. Without that callback the caret stays at the end. Installed Fabric and physical mouse delivery remain unverified.",
     ],
   ].map(([path, title, remaining]) => ({ file: "src/number-field/" + path, title, remaining })),
   ...[
@@ -2352,11 +2352,11 @@ const behaviorResiduals = [
     ],
     [
       "does not prevent native caret movement for Home/End without min/max",
-      "Checks the delivered Home and End events with no bounds and no cancellation or change. Platform caret movement remains unverified.",
+      "The Android API 35 window replay moves the stock editor caret to both endpoints without a value change. The bounded control takes the NumberField keyboard path. Installed Fabric and the DOM cancellation assertion remain unverified by this replay.",
     ],
     [
       "does not swallow non-printing keys it does not handle",
-      "Checks that the delivered native keys reach the consumer without being swallowed. Physical keyboard delivery remains unverified.",
+      "All four keys have the same Android API 35 window handling as a plain stock editor. With generic key events enabled, the consumer receives both phases with Unidentified key and code. The default profile emits no generic callbacks. Installed Fabric and the DOM cancellation assertion remain unverified by this replay.",
     ],
     [
       "prop: smallStep › should use explicit `smallStep` value if provided while holding the alt key",
