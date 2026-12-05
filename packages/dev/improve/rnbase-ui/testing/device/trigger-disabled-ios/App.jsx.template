@@ -1,0 +1,156 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Dialog } from "@rnbase-ui/react/dialog";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Popover } from "@rnbase-ui/react/popover";
+
+const cases = [
+  "editor-control",
+  "dialog-stock-enabled",
+  "dialog-stock-disabled",
+  "dialog-view-enabled",
+  "dialog-view-disabled",
+  "popover-stock-enabled",
+  "popover-stock-disabled",
+  "popover-view-enabled",
+  "popover-view-disabled",
+];
+
+function log(event, value) {
+  console.log("TRIGGER_IOS " + JSON.stringify({ event, value }));
+}
+
+function Trial({ mode }) {
+  const [open, setOpen] = React.useState(false);
+  const control = mode === "editor-control";
+  const dialog = mode.startsWith("dialog-");
+  const Components = dialog ? Dialog : Popover;
+  const override = mode.includes("-view-");
+  const disabled = mode.endsWith("-disabled");
+
+  function editor(id, style) {
+    return (
+      <TextInput
+        testID={id}
+        accessibilityLabel={id}
+        style={[styles.editor, style]}
+        autoCapitalize="none"
+        autoCorrect={false}
+      />
+    );
+  }
+
+  function changeOpen(next, details) {
+    log("open-change", { mode, open: next, reason: details.reason });
+    setOpen(next);
+  }
+
+  return (
+    <View style={styles.trial}>
+      {editor("before-editor", styles.before)}
+      <Text testID="open-status" style={styles.status}>
+        {open ? "Open" : "Closed"}
+      </Text>
+      {control ? (
+        <View testID="editor-spacer" collapsable={false} style={styles.trigger} />
+      ) : (
+        <Components.Root open={open} onOpenChange={changeOpen} {...(dialog && { modal: false })}>
+          <View
+            testID="contact-area"
+            collapsable={false}
+            style={styles.contact}
+            onTouchStart={(event) => {
+              const { pageX, pageY, target } = event.nativeEvent;
+              log("touch", { mode, pageX, pageY, target });
+            }}
+          >
+            <Components.Trigger
+              testID="trigger"
+              accessibilityLabel="Candidate trigger"
+              disabled={disabled}
+              nativeButton={!override}
+              render={override ? <View /> : undefined}
+              style={styles.trigger}
+            >
+              <Text>Candidate trigger</Text>
+            </Components.Trigger>
+          </View>
+          {dialog ? (
+            <Dialog.Portal>
+              <Dialog.Backdrop />
+              <Dialog.Popup testID="popup" style={styles.dialog}>
+                <Dialog.Title testID="popup-title">Dialog opened</Dialog.Title>
+                <Dialog.Close testID="close-popup" style={styles.close}>
+                  Close
+                </Dialog.Close>
+              </Dialog.Popup>
+            </Dialog.Portal>
+          ) : (
+            <Popover.Portal>
+              <Popover.Positioner side="bottom" sideOffset={12}>
+                <Popover.Popup testID="popup" style={styles.popup}>
+                  <Text testID="popup-title">Popover opened</Text>
+                  <Popover.Close testID="close-popup" style={styles.close}>
+                    Close
+                  </Popover.Close>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          )}
+        </Components.Root>
+      )}
+      {editor("after-editor", styles.after)}
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  const mode = cases[index];
+  React.useEffect(() => {
+    log("ready", {
+      fabric: Boolean(global.nativeFabricUIManager),
+      hermes: Boolean(global.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+
+  return (
+    <PortalHost style={styles.screen}>
+      <Text testID="mode" style={styles.heading}>
+        {mode}
+      </Text>
+      <Pressable
+        testID="next"
+        style={styles.next}
+        onPress={() => setIndex((i) => Math.min(i + 1, cases.length - 1))}
+      >
+        <Text>Next case</Text>
+      </Pressable>
+      <Trial key={mode} mode={mode} />
+    </PortalHost>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: "white" },
+  trial: { flex: 1 },
+  heading: { position: "absolute", left: 36, top: 78, zIndex: 2 },
+  next: { position: "absolute", left: 230, top: 68, padding: 10, zIndex: 2 },
+  status: { position: "absolute", left: 36, top: 126 },
+  editor: { position: "absolute", left: 36, width: 200, height: 44, borderWidth: 1, padding: 8 },
+  before: { top: 160 },
+  after: { top: 310 },
+  contact: { position: "absolute", left: 36, top: 232, width: 200, height: 48 },
+  trigger: { width: 200, height: 48, backgroundColor: "#dadada", padding: 10 },
+  dialog: {
+    top: 355,
+    left: 46,
+    position: "absolute",
+    width: 235,
+    padding: 15,
+    backgroundColor: "#e4eda3",
+  },
+  popup: { width: 210, padding: 15, backgroundColor: "#e4eda3" },
+  close: { padding: 10, backgroundColor: "#ddd" },
+});

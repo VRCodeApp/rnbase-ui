@@ -1,0 +1,4071 @@
+{
+  "sourceCommit": "227962234452546d3c917e72d94a6c1870d846c6",
+  "upstream": {
+    "revision": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "originals": {
+      "packages/react/src/dialog/trigger/DialogTrigger.test.tsx": {
+        "sha256": "d3278091ab091ab7ad0e86fc50af852d32ab886227d90ab078e8e6c46be1904e",
+        "suite": "prop: disabled",
+        "declarations": {
+          "35": "disables the dialog",
+          "59": "custom element"
+        }
+      },
+      "packages/react/src/popover/trigger/PopoverTrigger.test.tsx": {
+        "sha256": "3f85c6e5518c4d0d5c136749565adbc587758b2e17da4c45f140a0690341c38a",
+        "suite": "prop: disabled",
+        "declarations": {
+          "48": "disables the popover",
+          "71": "custom element"
+        }
+      }
+    }
+  },
+  "device": {
+    "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+    "model": "iPhone 17e",
+    "osVersion": "27.2",
+    "appBundleId": "dev.improve.rnbase.fabric21dff9"
+  },
+  "identity": {
+    "reactVersion": "19.3.1",
+    "reactNativeVersion": "0.88.1",
+    "fixtureSha256": "a30d55137e9f1137e4524a078f306529f048ae2525243c6b1454a53e82bf608f",
+    "mapSha256": "39345571f716331dbcc9f13c304f5191137056b298e04b31a560c22adf056a60",
+    "runtime": {
+      "fabric": true,
+      "hermes": true,
+      "scriptURL": "http://127.0.0.1:8082/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+    },
+    "packages": {
+      "react": {
+        "archiveSha256": "6df88c1a36c0f857bb9fa9120cb74f698ff62a7d0d21debf908dcf121c2964e8",
+        "verifiedRegularFiles": 7592,
+        "metroMatchedNativeModules": 177
+      },
+      "utils": {
+        "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+        "verifiedRegularFiles": 478,
+        "metroMatchedNativeModules": 31
+      }
+    }
+  },
+  "passiveProbeSourceSha256": "7779890ac1963dc917881812982f1ba0567201e81400d95aa91adbf4177e4a84",
+  "simulatorHid": {
+    "holdMs": 100,
+    "completed": 45
+  },
+  "trials": [
+    {
+      "mode": "editor-control",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "dialog-stock-enabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 48,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 50,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "height": 17,
+              "width": 45,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "height": 42,
+              "width": 198,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "height": 48,
+              "width": 200,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 311,
+              "height": 42,
+              "width": 198,
+              "x": 37
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": null,
+          "hitTag": 60,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [46, 355, 235, 84],
+              "hidden": false,
+              "tag": 72,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup-title": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTParagraphComponentView",
+              "controlEnabled": null,
+              "frame": [61, 370, 205, 17],
+              "hidden": false,
+              "tag": 64,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "expanded",
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 50,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Open",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "width": 35,
+              "y": 126,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "width": 198,
+              "y": 161,
+              "height": 42
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "width": 200,
+              "y": 232,
+              "height": 48
+            },
+            "value": "expanded"
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "width": 198,
+              "y": 311,
+              "height": 42
+            },
+            "value": "b"
+          },
+          {
+            "identifier": "popup",
+            "label": "Dialog opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "Other",
+            "kind": "other",
+            "rect": {
+              "y": 355,
+              "x": 46,
+              "width": 235,
+              "height": 84
+            }
+          },
+          {
+            "identifier": "popup-title",
+            "label": "Dialog opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 370,
+              "x": 61,
+              "width": 205,
+              "height": 17
+            }
+          }
+        ]
+      },
+      "afterClose": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 48,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 52,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 50,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "height": 17,
+              "y": 126,
+              "width": 45,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "y": 161,
+              "width": 198,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "height": 48,
+              "y": 232,
+              "width": 200,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "y": 311,
+              "width": 198,
+              "x": 37
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "dialog-stock-enabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 48
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "dialog-stock-enabled",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "dialog-stock-enabled",
+            "open": false,
+            "reason": "close-press"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "dialog-stock-disabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 92,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 96,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 94,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "height": 17,
+              "y": 126,
+              "width": 45
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "y": 161,
+              "width": 198
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "height": 48,
+              "y": 232,
+              "width": 200
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "y": 311,
+              "width": 198
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 92,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 96,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 94,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "height": 17,
+              "width": 45,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "width": 198,
+              "y": 161,
+              "height": 42
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "width": 200,
+              "y": 232,
+              "height": 48
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "width": 198,
+              "y": 311,
+              "height": 42
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "dialog-stock-disabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 92
+          }
+        }
+      ]
+    },
+    {
+      "mode": "dialog-view-enabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 112,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 116,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 114,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "width": 45,
+              "height": 17,
+              "x": 36,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "x": 37,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "width": 200,
+              "height": 48,
+              "x": 36,
+              "y": 232
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "x": 37,
+              "y": 311
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": null,
+          "hitTag": 124,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 116,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [46, 355, 235, 84],
+              "hidden": false,
+              "tag": 136,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup-title": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTParagraphComponentView",
+              "controlEnabled": null,
+              "frame": [61, 370, 205, 17],
+              "hidden": false,
+              "tag": 128,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "expanded",
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 114,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Open",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "height": 17,
+              "width": 35,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "y": 161,
+              "width": 198,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "height": 48,
+              "y": 232,
+              "width": 200,
+              "x": 36
+            },
+            "value": "expanded"
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "y": 311,
+              "width": 198,
+              "x": 37
+            },
+            "value": "b"
+          },
+          {
+            "identifier": "popup",
+            "label": "Dialog opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "Other",
+            "kind": "other",
+            "rect": {
+              "height": 84,
+              "y": 355,
+              "width": 235,
+              "x": 46
+            }
+          },
+          {
+            "identifier": "popup-title",
+            "label": "Dialog opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "height": 17,
+              "y": 370,
+              "width": 205,
+              "x": 61
+            }
+          }
+        ]
+      },
+      "afterClose": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 112,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 116,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 114,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "width": 45,
+              "x": 36,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "width": 198,
+              "x": 37,
+              "height": 42
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "width": 200,
+              "x": 36,
+              "height": 48
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 311,
+              "width": 198,
+              "x": 37,
+              "height": 42
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "dialog-view-enabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 112
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "dialog-view-enabled",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "dialog-view-enabled",
+            "open": false,
+            "reason": "close-press"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "dialog-view-disabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 156,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 160,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 158,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "x": 36,
+              "width": 45,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "x": 37,
+              "width": 198,
+              "height": 42
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "x": 36,
+              "width": 200,
+              "height": 48
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 311,
+              "x": 37,
+              "width": 198,
+              "height": 42
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 156,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 160,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 158,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "height": 17,
+              "width": 45,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "width": 198,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "height": 48,
+              "width": 200,
+              "y": 232
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "width": 198,
+              "y": 311
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "dialog-view-disabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 156
+          }
+        }
+      ]
+    },
+    {
+      "mode": "popover-stock-enabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 176,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 180,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 178,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "height": 17,
+              "x": 36,
+              "y": 126,
+              "width": 45
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "x": 37,
+              "y": 161,
+              "width": 198
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "height": 48,
+              "x": 36,
+              "y": 232,
+              "width": 200
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "height": 42,
+              "x": 37,
+              "y": 311,
+              "width": 198
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 176,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 180,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [31, 292, 210, 84],
+              "hidden": false,
+              "tag": 198,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup-title": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTParagraphComponentView",
+              "controlEnabled": null,
+              "frame": [46, 307, 180, 17],
+              "hidden": false,
+              "tag": 190,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "expanded",
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 178,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Open",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "width": 35,
+              "height": 17,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "width": 198,
+              "height": 42,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "width": 200,
+              "height": 48,
+              "x": 36
+            },
+            "value": "expanded"
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 311,
+              "width": 198,
+              "height": 42,
+              "x": 37
+            },
+            "value": "b"
+          },
+          {
+            "identifier": "popup",
+            "label": "Popover opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "Other",
+            "kind": "other",
+            "rect": {
+              "x": 31,
+              "width": 210,
+              "y": 292,
+              "height": 84
+            }
+          },
+          {
+            "identifier": "popup-title",
+            "label": "Popover opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 46,
+              "width": 180,
+              "y": 307,
+              "height": 17
+            }
+          }
+        ]
+      },
+      "afterClose": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 176,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 180,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 178,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "y": 126,
+              "height": 17,
+              "width": 45
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "y": 161,
+              "height": 42,
+              "width": 198
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "y": 232,
+              "height": 48,
+              "width": 200
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "y": 311,
+              "height": 42,
+              "width": 198
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "popover-stock-enabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 176
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "popover-stock-enabled",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "popover-stock-enabled",
+            "open": false,
+            "reason": "close-press"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "popover-stock-disabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 218,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 222,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 220,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "x": 36,
+              "height": 17,
+              "width": 45,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "width": 198,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "height": 48,
+              "width": 200,
+              "y": 232
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "width": 198,
+              "y": 311
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 218,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 222,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 220,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "width": 45,
+              "x": 36,
+              "height": 17,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "x": 37,
+              "height": 42,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "width": 200,
+              "x": 36,
+              "height": 48,
+              "y": 232
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "x": 37,
+              "height": 42,
+              "y": 311
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "popover-stock-disabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 218
+          }
+        }
+      ]
+    },
+    {
+      "mode": "popover-view-enabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 238,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 242,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 240,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "width": 45,
+              "height": 17,
+              "y": 126,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "y": 161,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "width": 200,
+              "height": 48,
+              "y": 232,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "y": 311,
+              "x": 37
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 238,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 242,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [31, 292, 210, 84],
+              "hidden": false,
+              "tag": 260,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "popup-title": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTParagraphComponentView",
+              "controlEnabled": null,
+              "frame": [46, 307, 180, 17],
+              "hidden": false,
+              "tag": 252,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "expanded",
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 240,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Open",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "x": 36,
+              "width": 35,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "x": 37,
+              "width": 198,
+              "height": 42
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "x": 36,
+              "width": 200,
+              "height": 48
+            },
+            "value": "expanded"
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 311,
+              "x": 37,
+              "width": 198,
+              "height": 42
+            },
+            "value": "b"
+          },
+          {
+            "identifier": "popup",
+            "label": "Popover opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "Other",
+            "kind": "other",
+            "rect": {
+              "y": 292,
+              "height": 84,
+              "x": 31,
+              "width": 210
+            }
+          },
+          {
+            "identifier": "popup-title",
+            "label": "Popover opened",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 307,
+              "height": 17,
+              "x": 46,
+              "width": 180
+            }
+          }
+        ]
+      },
+      "afterClose": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 238,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 242,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 240,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "width": 45,
+              "x": 36,
+              "height": 17
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "width": 198,
+              "height": 42,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": true,
+            "hittable": true,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "x": 36,
+              "height": 48,
+              "width": 200,
+              "y": 232
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "height": 42,
+              "width": 198,
+              "y": 311
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "popover-view-enabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 238
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "popover-view-enabled",
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "open-change",
+          "value": {
+            "mode": "popover-view-enabled",
+            "open": false,
+            "reason": "close-press"
+          }
+        }
+      ]
+    },
+    {
+      "mode": "popover-view-disabled",
+      "keyboard": [
+        {
+          "action": "touch-before",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-a",
+          "usage": 4,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "Tab",
+          "usage": 43,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": ""
+          }
+        },
+        {
+          "action": "type-b",
+          "usage": 5,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "touch-after",
+          "usage": null,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "after-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "Shift-Tab",
+          "usage": 43,
+          "shift": true,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "a",
+            "after-editor": "b"
+          }
+        },
+        {
+          "action": "type-c",
+          "usage": 6,
+          "shift": false,
+          "focusSystem": 0,
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "text": {
+            "before-editor": "ac",
+            "after-editor": "b"
+          }
+        }
+      ],
+      "beforeTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 280,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 284,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 282,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "width": 45,
+              "height": 17,
+              "x": 36,
+              "y": 126
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "x": 37,
+              "y": 161
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "x": 36,
+              "height": 48,
+              "width": 200
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "width": 198,
+              "height": 42,
+              "y": 311,
+              "x": 37
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "tapPoint": [136, 256],
+      "afterTap": {
+        "uiKit": {
+          "firstResponder": "before-editor",
+          "firstResponderClass": "RCTUITextField",
+          "focusedItem": null,
+          "focusedItemClass": null,
+          "focusSystem": 0,
+          "hitAtTriggerCenter": "trigger",
+          "hitTag": 280,
+          "items": {
+            "after-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "b",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 311, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "b",
+              "userInteractionEnabled": true
+            },
+            "before-editor": {
+              "accessibilityButton": 0,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": "ac",
+              "canBecomeFirstResponder": true,
+              "canBecomeFocused": false,
+              "class": "RCTUITextField",
+              "controlEnabled": true,
+              "frame": [37, 161, 198, 42],
+              "hidden": false,
+              "tag": 0,
+              "text": "ac",
+              "userInteractionEnabled": true
+            },
+            "contact-area": {
+              "accessibilityButton": 0,
+              "accessibilityElement": false,
+              "accessibilityNotEnabled": 0,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": false,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 284,
+              "text": null,
+              "userInteractionEnabled": true
+            },
+            "trigger": {
+              "accessibilityButton": 1,
+              "accessibilityElement": true,
+              "accessibilityNotEnabled": 1,
+              "accessibilityValue": null,
+              "canBecomeFirstResponder": false,
+              "canBecomeFocused": true,
+              "class": "RCTViewComponentView",
+              "controlEnabled": null,
+              "frame": [36, 232, 200, 48],
+              "hidden": false,
+              "tag": 282,
+              "text": null,
+              "userInteractionEnabled": true
+            }
+          }
+        },
+        "ax": [
+          {
+            "identifier": "open-status",
+            "label": "Closed",
+            "enabled": true,
+            "hittable": true,
+            "type": "StaticText",
+            "kind": "text",
+            "rect": {
+              "y": 126,
+              "width": 45,
+              "height": 17,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "before-editor",
+            "label": "before-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "y": 161,
+              "width": 198,
+              "height": 42,
+              "x": 37
+            },
+            "value": "ac"
+          },
+          {
+            "identifier": "trigger",
+            "label": "Candidate trigger",
+            "enabled": false,
+            "hittable": false,
+            "type": "Button",
+            "kind": "button",
+            "rect": {
+              "y": 232,
+              "width": 200,
+              "height": 48,
+              "x": 36
+            }
+          },
+          {
+            "identifier": "after-editor",
+            "label": "after-editor",
+            "enabled": true,
+            "hittable": true,
+            "type": "TextField",
+            "kind": "text-field",
+            "rect": {
+              "x": 37,
+              "y": 311,
+              "width": 198,
+              "height": 42
+            },
+            "value": "b"
+          }
+        ]
+      },
+      "events": [
+        {
+          "event": "touch",
+          "value": {
+            "mode": "popover-view-disabled",
+            "pageX": 136,
+            "pageY": 256,
+            "target": 280
+          }
+        }
+      ]
+    }
+  ],
+  "restoration": {
+    "app": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "appFileHashes": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "settings": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "7822a4df8243867014be54885fbeeaca151362dacbbdfef4427d1f447cf3c39d",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": []
+    }
+  }
+}
