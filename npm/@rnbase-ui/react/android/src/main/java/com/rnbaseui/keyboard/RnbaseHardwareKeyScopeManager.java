@@ -71,6 +71,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setMenuTrigger(trigger);
   }
 
+  @ReactProp(name = "popupTrigger")
+  public void setPopupTrigger(ReactViewGroup view, boolean trigger) {
+    ((RnbaseHardwareKeyScope) view).popupTrigger = trigger;
+  }
+
   @ReactProp(name = "filterTrigger")
   public void setFilterTrigger(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).filterTrigger = enabled;

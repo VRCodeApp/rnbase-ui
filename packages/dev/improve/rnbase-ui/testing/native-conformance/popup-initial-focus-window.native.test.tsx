@@ -41,6 +41,7 @@ const controls = [
   ["later-focus", "preserves native focus that reached the other editor during the opening frames"],
   ["close-pending", "cancels the deferred stock-editor command when the popup closes"],
   ["touch-default", "does not move input focus to a stock editor on a touch opening"],
+  ["trigger-escape", "lets the focused trigger cancel Escape before normal popup dismissal"],
 ] as const;
 const cases = families.flatMap((family) => {
   const file = family === "popover" ? "popover/popup/PopoverPopup" : "dialog/popup/DialogPopup";
@@ -72,16 +73,24 @@ type Interaction = Parameters<Extract<InitialFocus, (...args: never[]) => unknow
 function Fixture({
   scenario,
   callback,
+  onTriggerKeyDown,
+  onOuterOpenChange,
+  onNestedOpenChange,
 }: {
   scenario: Scenario;
   callback: (type: Interaction) => void;
+  onTriggerKeyDown: (event: React.KeyboardEvent) => void;
+  onOuterOpenChange: (open: boolean, details: { reason: string }) => void;
+  onNestedOpenChange: (open: boolean, details: { reason: string }) => void;
 }) {
   const { family, variant } = scenario;
+  const firstRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const second = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const view = React.useRef<React.ComponentRef<typeof View>>(null);
   let initialFocus: InitialFocus;
   switch (variant) {
     case "false":
+    case "trigger-escape":
       initialFocus = false;
       break;
     case "ref":
@@ -104,13 +113,13 @@ function Fixture({
       };
       break;
   }
-  const first = <TextInput testID="inside-1" showSoftInputOnFocus={false} />;
+  const first = <TextInput testID="inside-1" ref={firstRef} showSoftInputOnFocus={false} />;
   const content = (
     <>
       {variant === "nested-owner" && (
-        <Dialog.Root modal={false} defaultOpen>
+        <Dialog.Root modal={false} defaultOpen onOpenChange={onNestedOpenChange}>
           <Dialog.Portal>
-            <Dialog.Popup testID="nested-popup" initialFocus={false}>
+            <Dialog.Popup testID="nested-popup" initialFocus={false} finalFocus={firstRef}>
               <TextInput testID="nested-editor" showSoftInputOnFocus={false} />
             </Dialog.Popup>
           </Dialog.Portal>
@@ -139,8 +148,8 @@ function Fixture({
       <PortalHost>
         <TextInput testID="outside-before" showSoftInputOnFocus={false} />
         {family === "popover" ? (
-          <Popover.Root>
-            <Popover.Trigger testID="trigger">
+          <Popover.Root onOpenChange={onOuterOpenChange}>
+            <Popover.Trigger testID="trigger" onKeyDown={onTriggerKeyDown}>
               <Text>Open</Text>
             </Popover.Trigger>
             <Popover.Portal>
@@ -155,8 +164,8 @@ function Fixture({
             </Popover.Portal>
           </Popover.Root>
         ) : (
-          <Dialog.Root modal={family === "dialog-modal"}>
-            <Dialog.Trigger testID="trigger">
+          <Dialog.Root modal={family === "dialog-modal"} onOpenChange={onOuterOpenChange}>
+            <Dialog.Trigger testID="trigger" onKeyDown={onTriggerKeyDown}>
               <Text>Open</Text>
             </Dialog.Trigger>
             <Dialog.Portal>
@@ -192,6 +201,7 @@ type Frame = {
   before: number;
   focus: number;
   focusClass: string | null;
+  genericKeys: boolean;
   events: NativeRecord[];
   touchMode: boolean;
   closeShown: boolean;
@@ -229,8 +239,17 @@ afterEach(async () => {
 });
 
 (exchange ? test : test.skip).each(selected)("$title", async (scenario) => {
-  const { id, variant } = scenario;
+  const { id, family, variant } = scenario;
   const callback = jest.fn<void, [Interaction]>();
+  const triggerEscape = jest.fn<void, [React.KeyboardEvent]>();
+  const outerOpenChange = jest.fn<void, [boolean, { reason: string }]>();
+  const nestedOpenChange = jest.fn<void, [boolean, { reason: string }]>();
+  if (variant === "trigger-escape") {
+    triggerEscape.mockImplementationOnce((event) => event.preventDefault());
+  }
+  function onTriggerKeyDown(event: React.KeyboardEvent) {
+    if ((event.key ?? event.nativeEvent.key) === "Escape") triggerEscape(event);
+  }
   const pending = new Map<number, FrameRequestCallback>();
   let frameId = 0;
   let frameTime = performance.now();
@@ -253,7 +272,13 @@ afterEach(async () => {
   write(id + "-plan", { initialFocusReplay: true });
   await React.act(async () =>
     fabric.renderer.render(
-      <Fixture scenario={scenario} callback={callback} />,
+      <Fixture
+        scenario={scenario}
+        callback={callback}
+        onTriggerKeyDown={onTriggerKeyDown}
+        onOuterOpenChange={outerOpenChange}
+        onNestedOpenChange={nestedOpenChange}
+      />,
       surface,
       null,
       true,
@@ -311,6 +336,7 @@ afterEach(async () => {
       before: name(frame.before),
       focus: name(frame.focus),
       focusClass: frame.focusClass,
+      genericKeys: frame.genericKeys,
       popup: Boolean(find("popup")),
       closeShown: frame.closeShown,
       touchMode: frame.touchMode,
@@ -365,19 +391,18 @@ afterEach(async () => {
   let closed;
   let keyboard;
   let touch;
+  async function escape(label: string) {
+    await record(`${label} Escape down`, "key-down", undefined, "Escape");
+    await record(`${label} Escape up`, "key-up");
+    return (await settle(`${label} after Escape`)).at(-1)!;
+  }
   if (variant === "close" || variant === "close-pending") {
     await record("close mouse press", "mouse-down", "close");
     await record("close mouse release", "mouse-up", "close");
     closed = (await settle("after close")).at(-1)!;
   }
   if (variant === "undefined") {
-    async function escape(label: string) {
-      await record(`${label} Escape down`, "key-down", undefined, "Escape");
-      await record(`${label} Escape up`, "key-up");
-      return (await settle(`${label} after Escape`)).at(-1)!;
-    }
     closed = await escape("mouse");
-    await record("restore focus for keyboard opening", "focus", "trigger");
     const enterDown = await record("Enter down", "key-down", undefined, "Enter");
     const enterUp = await record("Enter up", "key-up");
     const keyboardMount = await record("keyboard opening commit");
@@ -389,6 +414,33 @@ afterEach(async () => {
     const touchMount = await record("touch opening commit");
     const touchOpen = (await settle("touch opening")).at(-1)!;
     touch = { touchDown, touchUp, touchMount, touchOpen };
+  }
+  if (variant === "trigger-escape") {
+    const canceled = await escape("canceled");
+    expect(canceled.focus).toBe("trigger");
+    expect(canceled.popup).toBe(true);
+    expect(triggerEscape).toHaveBeenCalledTimes(1);
+    closed = await escape("accepted");
+    expect(triggerEscape).toHaveBeenCalledTimes(2);
+  }
+  if (variant === "nested-owner") {
+    const nestedFocus = await record("focus nested editor", "focus", "nested-editor");
+    expect(nestedFocus.focus).toBe("nested-editor");
+    const nestedClosed = await escape("nested editor");
+    expect(nestedClosed.visible).not.toContain("nested-editor");
+    expect(nestedOpenChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+      [false, "escape-key"],
+    ]);
+    expect(outerOpenChange).not.toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({
+        reason: "escape-key",
+      }),
+    );
+    if (family !== "popover") {
+      expect(nestedClosed.popup).toBe(true);
+      expect(nestedClosed.focus).toBe("inside-1");
+    }
   }
 
   expect(down.events).toContainEqual(
@@ -426,7 +478,7 @@ afterEach(async () => {
     expect(settled.focus).toBe("inside-2");
     expect(settled.focusClass).toBe("ReactEditText");
   }
-  if (variant === "false" || variant === "undefined") {
+  if (variant === "false" || variant === "undefined" || variant === "trigger-escape") {
     expect(settled.focus).toBe("trigger");
     expect(opening.flatMap(({ commands }) => commands)).toEqual([]);
   }
@@ -459,19 +511,23 @@ afterEach(async () => {
     ).not.toContain("inside-1");
   }
   if (keyboard && touch) {
-    expect(keyboard.enterDown.events).toContainEqual(expect.objectContaining({ key: "Enter" }));
-    expect(keyboard.enterUp.events).toContainEqual(expect.objectContaining({ key: "Enter" }));
-    expect(keyboard.enterDown.popup).toBe(false);
-    expect(keyboard.enterUp.events).toContainEqual(
-      expect.objectContaining({
-        target: "trigger",
-        type: "topClick",
-      }),
+    const enterEvents = [keyboard.enterDown, keyboard.enterUp].map(({ events }) =>
+      events.filter(({ key }) => key === "Enter").map(({ target, type }) => ({ target, type })),
     );
+    expect(enterEvents).toEqual(
+      keyboard.enterDown.genericKeys
+        ? [[{ target: "trigger", type: "topKeyDown" }], [{ target: "trigger", type: "topKeyUp" }]]
+        : [[], []],
+    );
+    expect(keyboard.enterDown.popup).toBe(false);
+    expect(keyboard.enterUp.events.filter(({ type }) => type === "topClick")).toEqual([
+      expect.objectContaining({ target: "trigger" }),
+    ]);
     expect(keyboard.enterUp.popup).toBe(true);
     expect(keyboard.keyboardMount.closeShown).toBe(true);
     expect(keyboard.keyOpen.focus).toBe("inside-2");
     expect(keyboard.keyClosed.closeShown).toBe(false);
+    expect(keyboard.keyClosed.popup).toBe(false);
     expect(touch.touchDown.events).toContainEqual(
       expect.objectContaining({
         target: "trigger",

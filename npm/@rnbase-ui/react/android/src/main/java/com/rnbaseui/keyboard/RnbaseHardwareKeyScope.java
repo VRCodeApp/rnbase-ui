@@ -39,10 +39,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   // An input registration is a layout-neutral sibling of a stock RN EditText.
   // Keep the lookup weak and use it only from Android's UI thread.
   private static final Map<View, WeakReference<RnbaseHardwareKeyScope>> inputs = new WeakHashMap<>();
+  private static final Map<View, WeakReference<RnbaseHardwareKeyScope>> popupTriggers = new WeakHashMap<>();
   private static final Set<View> installed = java.util.Collections.newSetFromMap(new WeakHashMap<>());
   private static final Set<RnbaseHardwareKeyScope> excludedFromTab =
       java.util.Collections.newSetFromMap(new WeakHashMap<>());
   private static final OnKeyListener inputKeys = (view, code, event) -> {
+    if (dispatchPopupTriggerEscape(event, view)) return true;
     RnbaseHardwareKeyScope owner = registeredInput(view);
     return owner != null && owner.handle(event, view, false);
   };
@@ -72,6 +74,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   final RnbaseNavigationMenuKeyboard navigationMenuKeyboard = new RnbaseNavigationMenuKeyboard();
   private int inputTag;
   private boolean menuTrigger;
+  boolean popupTrigger;
   boolean filterTrigger;
   boolean popupViewFocus;
   private boolean buttonActivation;
@@ -429,7 +432,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return;
     }
     View view = getRootView().findViewById(inputTag);
-    if (view == null || !view.isAttachedToWindow() || registeredInput(view) != null) {
+    var registrations = popupTrigger ? popupTriggers : inputs;
+    if (view == null || !view.isAttachedToWindow() || registeredInput(registrations, view) != null) {
       return;
     }
     if (sliderThumb && (view.getClass() != ReactViewGroup.class
@@ -438,11 +442,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     stopLookingForInput();
     // Android has one OnKeyListener slot. Register stock RN hosts, which leave it free.
-    Class<?> host = menuTrigger || buttonActivation || sliderThumb
+    Class<?> host = menuTrigger || buttonActivation || sliderThumb || popupTrigger
         ? ReactViewGroup.class : ReactEditText.class;
     if (view.getClass() == host) {
       input = view;
-      inputs.put(view, new WeakReference<>(this));
+      registrations.put(view, new WeakReference<>(this));
       view.addOnAttachStateChangeListener(inputAttachment);
       if (installed.add(view)) {
         view.setOnKeyListener(inputKeys);
@@ -455,7 +459,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean tracksInput() {
-    if (sliderThumb) {
+    if (sliderThumb || popupTrigger) {
       // ReactRootView dispatches its generic events before calling the focused child.
       return !ReactNativeFeatureFlags.enableKeyEvents();
     }
@@ -528,7 +532,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       viewKeyCapture.detach();
       viewKeyCapture = null;
     }
-    if (sliderThumb || choiceActivation || buttonActivation) {
+    if (sliderThumb || choiceActivation || buttonActivation || popupTrigger) {
       pressed.clear();
     }
     releaseOtpComposition();
@@ -536,7 +540,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       readOnlyInput.release(null);
       readOnlyInput = null;
     }
-    if (registeredInput(input) == this) {
+    if (registeredInput(popupTriggers, input) == this) {
+      popupTriggers.remove(input);
+      input.removeOnAttachStateChangeListener(inputAttachment);
+    } else if (registeredInput(input) == this) {
       inputs.remove(input);
       input.removeOnAttachStateChangeListener(inputAttachment);
       // The shared listener has no owner now and delegates every key. Android has
@@ -564,8 +571,34 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private static RnbaseHardwareKeyScope registeredInput(View view) {
-    WeakReference<RnbaseHardwareKeyScope> ref = inputs.get(view);
+    return registeredInput(inputs, view);
+  }
+
+  private static RnbaseHardwareKeyScope registeredInput(
+      Map<View, WeakReference<RnbaseHardwareKeyScope>> registrations, View view) {
+    WeakReference<RnbaseHardwareKeyScope> ref = registrations.get(view);
     return ref == null ? null : ref.get();
+  }
+
+  private static boolean dispatchPopupTriggerEscape(KeyEvent event, View focused) {
+    if (event.getKeyCode() != KeyEvent.KEYCODE_ESCAPE
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    RnbaseHardwareKeyScope trigger = registeredInput(popupTriggers, focused);
+    if (trigger == null || !focused.isFocused() || !focused.hasWindowFocus()) return false;
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(trigger.pressed.get(id));
+    if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
+      trigger.pressed.remove(id);
+      // Match popup-scope Escape timing and use the real trigger's React event path.
+      // User handlers can cancel or stop the event before dismissal.
+      return event.isCanceled() || trigger.emitStockKeyPhase(
+          KeyEvent.changeAction(event, KeyEvent.ACTION_DOWN), focused);
+    }
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || !event.hasNoModifiers()
+        || (event.getRepeatCount() != 0 && !tracked)) return false;
+    trigger.pressed.put(id, event.getDownTime());
+    return true;
   }
 
   static boolean captureRegisteredKey(KeyEvent event, View focused) {
@@ -704,6 +737,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return false;
     }
     // Start at the actual focused view so an inner popup or input can own its keys.
+    if (dispatchPopupTriggerEscape(event, focused)) return true;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
     if (owner != null && owner.handle(event, focused, preIme)) {
       return true;

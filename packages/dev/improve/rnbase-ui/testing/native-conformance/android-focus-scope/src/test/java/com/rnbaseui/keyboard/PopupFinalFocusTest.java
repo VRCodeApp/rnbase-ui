@@ -313,6 +313,7 @@ public class PopupFinalFocusTest {
         if (navigationReplay || initialFocusReplay) result.put("mouseInput", mouseInput);
         if (initialFocusReplay) {
           result.put("focusClass", focused == null ? JSONObject.NULL : focused.getClass().getSimpleName());
+          result.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         }
         if (recordStockPayloads) {
           result.put("rejectedCommands", rejectedCommands);

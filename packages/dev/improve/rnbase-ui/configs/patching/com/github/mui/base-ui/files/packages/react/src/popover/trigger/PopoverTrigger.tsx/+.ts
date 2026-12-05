@@ -8,6 +8,7 @@ export default definePatch({
     addAfter(
       importFrom("../../internals/useRenderElement"),
       `\nimport { PATIENT_CLICK_THRESHOLD } from '../../internals/constants';
+import { NativeHardwarePopupTrigger } from '../../internals/NativeHardwareKeyScope.native';
 import { REASONS } from '../../internals/reasons';
 import { useNativePortalTouchScrollLock } from '../../utils/popups/portal/NativePortalHost.native';
 import { createNullPopoverStore } from '../store/PopoverStore';
@@ -96,6 +97,12 @@ export const nativePopoverHoverPresses = new WeakMap<PopoverStore, WeakSet<Event
       "",
     );
     replace("if (hasFocusGuards) { $$$BODY }", "");
+    replace(
+      "return keyedElement;",
+      `return <NativeHardwarePopupTrigger active={isOpenedByThisTrigger && !disabled} targetRef={triggerElementRef}>
+    {keyedElement}
+  </NativeHardwarePopupTrigger>;`,
+    );
     return root.commitEdits(edits);
   },
 });

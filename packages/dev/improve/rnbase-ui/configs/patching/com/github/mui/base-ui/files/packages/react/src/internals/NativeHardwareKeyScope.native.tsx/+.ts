@@ -147,6 +147,7 @@ interface ScopeProps extends ViewProps {
   skipKeyboardTab?: boolean | undefined;
   sliderThumb?: boolean | undefined;
   menuTrigger?: boolean | undefined;
+  popupTrigger?: boolean | undefined;
   filterTrigger?: boolean | undefined;
   menuBindings?: readonly { tag: number; keys: readonly NativeHardwareKey[] }[] | undefined;
   menuTabAnchor?: NativeMenuTabAnchor | undefined;
@@ -495,6 +496,32 @@ const escape: readonly NativeHardwareKey[] = ["Escape"];
 const none: readonly NativeHardwareKey[] = [];
 const noTargets: readonly NativeHardwareMenuTarget[] = [];
 const buttonActivationKeys: readonly NativeHardwareKey[] = ["Enter", " "];
+
+export function NativeHardwarePopupTrigger({
+  active,
+  children,
+  targetRef,
+}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean }) {
+  const [tag, setTag] = React.useState<number | null>(null);
+  React.useLayoutEffect(() => {
+    setTag(active && scopeProps?.popupTrigger != null ? nativeHardwareMenuTag(targetRef.current) : null);
+  });
+  return (
+    <>
+      {children}
+      {HardwareScope && active && tag != null && (
+        <HardwareScope
+          inputTag={tag}
+          popupTrigger
+          keyBindings={none}
+          style={styles.registration}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+        />
+      )}
+    </>
+  );
+}
 
 export function useNativeSliderThumbKeyboard(
   targetRef: React.RefObject<HTMLElement | null>,
