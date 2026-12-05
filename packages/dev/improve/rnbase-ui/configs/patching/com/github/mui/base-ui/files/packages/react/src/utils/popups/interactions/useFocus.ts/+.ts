@@ -7,7 +7,9 @@ export default definePatch({
         "import from @base-ui/utils/addEventListener",
         `import { AppState, Platform, type AppStateStatus } from "react-native";
 
-import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
+import { useStableCallback } from "@base-ui/utils/useStableCallback";
+
+import { useAnimationFrame } from "@base-ui/utils/useAnimationFrame";`,
       );
       module.remove(
         "import from @base-ui/utils/platform",
@@ -19,6 +21,8 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
         `import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
+
+import { getLastNativePopupFocusEvent, NativeOverlayFocusContext } from "../focus/NativeOverlayFocusContext.native";
 
 import { REASONS } from "../../../internals/reasons";`,
       );
@@ -44,6 +48,7 @@ export type { UseFocusProps } from "./useFocus.ts";`,
   props: UseFocusProps & {
     triggerElementRef?: React.RefObject<Element | null>;
     preserveWindowDismissal?: boolean;
+    deferBlur?: boolean;
   } = {},
 ): ElementProps `,
       );
@@ -170,7 +175,7 @@ function useTriggerWindowFocus(
         const body = module.body("export function useFocus");
         body.replace(
           "const { enabled",
-          "const { enabled = true, delay, triggerElementRef, preserveWindowDismissal = false } = props;",
+          "const { enabled = true, delay, triggerElementRef, preserveWindowDismissal = false, deferBlur = false } = props;",
         );
         body.remove(
           "const storeContext",
@@ -181,10 +186,13 @@ function useTriggerWindowFocus(
         );
         body.replace(
           "React . useEffect ( ( ) => { const",
-          `const windowFocus = useTriggerWindowFocus(
+          `const focusScope = React.useContext(NativeOverlayFocusContext);
+  const blurFrame = useAnimationFrame();
+  const windowFocus = useTriggerWindowFocus(
     store, triggerElementRef, enabled && preserveWindowDismissal, timeout.clear,
   );
   const onFocus = useStableCallback((event: React.FocusEvent) => {
+    blurFrame.cancel();
     if (windowFocus.onFocus(event) || isNativeEventPrevented(event)) {
       return;
     }
@@ -200,17 +208,34 @@ function useTriggerWindowFocus(
 const onBlur = useStableCallback((event: React.FocusEvent) => {
     windowFocus.onBlur(event);
     timeout.clear();
-    const target = event.relatedTarget as HTMLElement | null;
-    const positioner = store.select("positionerElement");
-    if (
-      target &&
-      (positioner?.contains?.(target) || store.context.triggerElements.hasElement(target))
-    ) {
+    const nativeEvent = event.nativeEvent;
+    const target = event.relatedTarget;
+    function closeIfOutside(next: Element | null) {
+      const positioner = store.select("positionerElement");
+      if (
+        next &&
+        (positioner?.contains?.(next) || store.context.triggerElements.hasElement(next))
+      ) {
+        return;
+      }
+      if (store.select("open")) {
+        store.setOpen(false, createChangeEventDetails(REASONS.triggerFocus, nativeEvent));
+      }
+    }
+    if (target || !deferBlur || Platform.OS !== "android") {
+      closeIfOutside(target);
       return;
     }
-    if (store.select("open")) {
-      store.setOpen(false, createChangeEventDetails(REASONS.triggerFocus, event.nativeEvent));
-    }
+    // Android reports the trigger blur before the destination focus, with no related target.
+    const anchor = store.select("anchorElement");
+    const openingEvent = store.context.openEvent;
+    const popupFocus = getLastNativePopupFocusEvent(store);
+    blurFrame.request(() => {
+      if (store.select("anchorElement") === anchor && store.context.openEvent === openingEvent &&
+          getLastNativePopupFocusEvent(store) === popupFocus) {
+        closeIfOutside(focusScope?.current.focused as unknown as Element | null ?? null);
+      }
+    });
   });`,
         );
         body.remove("React . useEffect ( ( ) => { if", "const reference");

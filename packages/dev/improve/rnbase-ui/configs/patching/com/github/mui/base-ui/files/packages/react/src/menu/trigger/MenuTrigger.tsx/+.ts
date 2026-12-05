@@ -221,7 +221,7 @@ const inactiveTriggerStore = createNullMenuStore();`,
     );
     replace(
       "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen })",
-      "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen, triggerElementRef })",
+      "useFocus(store, { enabled: !disabled && parentMenubarHasSubmenuOpen, triggerElementRef, deferBlur: isInMenubar })",
     );
     replace(
       "const localInteractionProps = React.useMemo($$$ARGS);",

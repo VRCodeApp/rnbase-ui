@@ -129,7 +129,9 @@ const {
   menuBackdropCases,
   menuTriggerlessCases,
   menubarKeyboardCases,
+  menubarTabAfterDisabled,
   menubarTabCases,
+  menubarTabFocus,
   contextMenuTabCases,
   menubarNestedPointerCases,
   menuNativeKeyboardCases,
@@ -3423,12 +3425,47 @@ behaviorResiduals.push(
     remaining: `Both trigger arrangements run in the packed Android window replay. ${observed} Android Shift+Tab and Tab move between the preceding control and the closed trigger before Enter reopens the Menu. The original HTML tabindex attribute remains a browser assertion, and installed Android and iOS keyboard delivery remain unverified.`,
   })),
 );
+const menubarTabWindowEvidence = {
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "menubar-tab-window.native.test.tsx",
+  receipt: "android-focus-scope/menubar-tab-entry.md",
+};
+const menubarTabEvidence = new Map([
+  [
+    menubarTabFocus,
+    {
+      line: 398,
+      remaining:
+        "In both API 35 key profiles, Tab from a focused Window with no focused View reaches File without opening a menu. Stock Enter release opens File and its first item keeps native focus in the contained, detached, and multiple-contained layouts. The packed exchange also checks Shift+Tab and reentry with a preceding View. Installed Fabric key delivery and other platforms remain unmeasured.",
+      platformEvidence: {
+        ...menubarTabWindowEvidence,
+        variants: [
+          ["398-contained", "contained triggers"],
+          ["398-detached", "detached triggers"],
+          ["398-multiple", "multiple contained triggers"],
+        ].map(([scene, name]) => ({ scene, title: menubarTabFocus.replace("$name", name) })),
+      },
+    },
+  ],
+  [
+    menubarTabAfterDisabled,
+    {
+      line: 1298,
+      remaining:
+        "In both API 35 key profiles, Tab skips disabled File and gives actual Window focus to Edit. An adjacent round trip skips File again in reverse after Edit returns from the following View. The native enabled state and Fabric trigger props are measured. Literal HTML disabled and tabindex attributes and installed key delivery remain open.",
+      platformEvidence: { ...menubarTabWindowEvidence, scene: "disabled-first" },
+    },
+  ],
+]);
 behaviorResiduals.push(
   ...menubarTabCases.map((title) => ({
     file: "src/menubar/Menubar.test.tsx",
     title,
-    remaining:
-      "The renderer selects the first focusable native trigger and verifies the resulting focus and menu state. Physical Tab traversal and its OS accessibility settings still need device evidence.",
+    ...(menubarTabEvidence.get(title) ?? {
+      remaining:
+        "The renderer selects the first focusable native trigger and verifies the resulting focus and menu state. Physical Tab traversal and its OS accessibility settings still need device evidence.",
+    }),
   })),
 );
 behaviorResiduals.push(

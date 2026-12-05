@@ -250,10 +250,15 @@ type PopupFocusOrigin = {
   anchor: NativeFocusTarget;
 };
 const popupOriginByTarget = new WeakMap<NativeFocusTarget, PopupFocusOrigin>();
+const lastPopupFocusEvent = new WeakMap<PopupInteractionStore, object>();
 type ItemCloseOrigin = PopupFocusOrigin & { interactionType: InteractionType };
 const itemOriginByScope = new WeakMap<NativeOverlayFocusScope, ItemCloseOrigin>();
 const modalFocusByContext = new WeakMap<object, { store: PopupInteractionStore; target: NativeFocusTarget }>();
 const modalParentByStore = new WeakMap<object, object>();
+
+export function getLastNativePopupFocusEvent(store: PopupInteractionStore) {
+  return lastPopupFocusEvent.get(store);
+}
 
 export function recordNativeOverlayFocus(
   store: PopupInteractionStore,
@@ -264,6 +269,7 @@ export function recordNativeOverlayFocus(
   focusOwnerByEvent.add(event.nativeEvent);
   const target = store.select("open") ? getNativeFocusTarget(event.target) : null;
   if (!target) return;
+  lastPopupFocusEvent.set(store, event.nativeEvent);
   const anchor = getNativeFocusTarget(store.select("anchorElement"));
   if (anchor) {
     popupOriginByTarget.set(target, { store, anchor });
