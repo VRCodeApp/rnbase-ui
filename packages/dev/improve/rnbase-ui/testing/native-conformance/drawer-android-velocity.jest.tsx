@@ -2,7 +2,7 @@ import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
-import type { GestureResponderEvent, ViewProps } from "react-native";
+import type { GestureResponderEvent, ViewProps, ViewStyle } from "react-native";
 import originals from "#drawer-velocity-cases";
 
 jest.unmock("react-native/Libraries/Components/View/View");
@@ -44,7 +44,11 @@ type Release = {
   event: GestureResponderEvent;
 };
 const releases: Release[] = [];
-const fabric = createFabricHarness({ getBoundingClientRect: rectFor });
+let observeCommit: (() => void) | undefined;
+const fabric = createFabricHarness({
+  getBoundingClientRect: rectFor,
+  onCommit: () => observeCommit?.(),
+});
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -57,9 +61,10 @@ type OpenChange = NonNullable<React.ComponentProps<typeof Drawer.Root>["onOpenCh
 type Rect = [x: number, y: number, width: number, height: number];
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id)!;
+let popupHeight = 480;
 
 function rectFor(node: Node): Rect {
-  return node.props?.testID === "popup" ? [0, 0, 360, 480] : [0, 0, 390, 640];
+  return node.props?.testID === "popup" ? [0, 0, 360, popupHeight] : [0, 0, 390, 640];
 }
 
 function project(node: Node, nodes: Map<number, Node>): object {
@@ -156,6 +161,13 @@ async function motion(
   return point;
 }
 
+async function layout() {
+  for (const id of ["viewport", "popup"]) {
+    const [x, y, width, height] = rectFor(find(id));
+    await fabric.dispatch(surface, id, "topLayout", { layout: { x, y, width, height } });
+  }
+}
+
 beforeAll(() => {
   expect(Platform.OS).toBe("android");
   expect(require.resolve("@rnbase-ui/react/drawer")).toContain(join(exchange, "node_modules"));
@@ -165,6 +177,8 @@ afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
   releases.length = 0;
+  observeCommit = undefined;
+  popupHeight = 480;
 });
 
 afterAll(() => {
@@ -311,10 +325,7 @@ describe("useSwipeDismiss", () => {
         true,
       ),
     );
-    for (const id of ["viewport", "popup"]) {
-      const [x, y, width, height] = rectFor(find(id));
-      await fabric.dispatch(surface, id, "topLayout", { layout: { x, y, width, height } });
-    }
+    await layout();
     await motion("down", horizontal, [1000, 0]);
     for (const sample of moves) await motion("move", horizontal, sample);
     const during = states.at(-1);
@@ -369,3 +380,194 @@ describe("useSwipeDismiss", () => {
     }
   });
 });
+
+if (process.env.RNBASE_DRAWER_RETAINED_GETTER === "1") {
+  const title =
+    "keeps the pre-gesture getter current through Android mouse delivery and a suspended retry";
+  it(title, async () => {
+    const { useDrawerViewportContext } = jest.requireActual<{
+      useDrawerViewportContext: () => { getDragStyles: () => ViewStyle; swiping: boolean };
+    }>(
+      "../../../../../../npm/@rnbase-ui/react/dist/native/drawer/viewport/DrawerViewportContext.js",
+    );
+    let current!: ReturnType<typeof useDrawerViewportContext>;
+    function Capture() {
+      const value = useDrawerViewportContext();
+      React.useLayoutEffect(() => {
+        current = value;
+      }, [value]);
+      return null;
+    }
+
+    let retry!: () => void;
+    let attempted = false;
+    let suspended = true;
+    const gate = new Promise<void>((resolve) => {
+      retry = () => {
+        suspended = false;
+        resolve();
+      };
+    });
+    function Stall({ revised }: { revised: boolean }) {
+      if (revised && suspended) {
+        attempted = true;
+        throw gate;
+      }
+      return null;
+    }
+
+    const requests: [open: boolean, reason: string][] = [];
+    let revise!: () => void;
+    let reopen!: () => void;
+    function Content() {
+      const [revised, setRevised] = React.useState(false);
+      revise = () => React.startTransition(() => setRevised(true));
+      return (
+        <React.Suspense fallback={<View testID="fallback" />}>
+          <Drawer.Popup
+            testID="popup"
+            initialFocus={false}
+            finalFocus={false}
+            accessibilityLabel={revised ? "Revised" : "Original"}
+          />
+          <Stall revised={revised} />
+        </React.Suspense>
+      );
+    }
+
+    function Scene() {
+      const [open, setOpen] = React.useState(true);
+      reopen = () => setOpen(true);
+      return (
+        <View testID="scene">
+          <PortalHost>
+            <Drawer.Root
+              open={open}
+              modal={false}
+              swipeDirection="down"
+              onOpenChange={(next, details) => {
+                requests.push([next, details.reason]);
+                if (!next) details.preventUnmountOnClose();
+                setOpen(next);
+              }}
+            >
+              <Drawer.Portal keepMounted>
+                <Drawer.Viewport testID="viewport">
+                  <Capture />
+                  <Content />
+                </Drawer.Viewport>
+              </Drawer.Portal>
+            </Drawer.Root>
+          </PortalHost>
+        </View>
+      );
+    }
+
+    await React.act(async () =>
+      fabric.renderer.render(
+        <React.StrictMode>
+          <Scene />
+        </React.StrictMode>,
+        surface,
+        null,
+        true,
+      ),
+    );
+    await layout();
+    const tag = find("popup").tag;
+    const saved = current.getDragStyles;
+    let active = saved;
+    function translation(style: ViewStyle) {
+      const transform = style.transform;
+      const entry = Array.isArray(transform) && transform.find((part) => "translateY" in part);
+      return entry ? Reflect.get(entry, "translateY") : undefined;
+    }
+    function popupState() {
+      const popup = find("popup");
+      return {
+        tag: popup.tag,
+        label: (popup.props as ViewProps).accessibilityLabel,
+        movement: translation(popup.props as ViewStyle),
+      };
+    }
+    const commits: ReturnType<typeof popupState>[] = [];
+    const phases: object[] = [];
+    const savedReads: unknown[][] = [];
+    function checkpoint(phase: string, movement: number, label = "Revised", swiping = false) {
+      const popup = popupState();
+      const reads = [translation(saved()), translation(active())];
+      savedReads.push(reads);
+      phases.push({
+        phase,
+        popup,
+        saved: reads[0],
+        active: reads[1],
+        current: translation(current.getDragStyles()),
+        swiping: current.swiping,
+        layoutHeight: popupHeight,
+        requests: [...requests],
+      });
+      expect(popup).toEqual({ tag, label, movement });
+      expect(translation(current.getDragStyles())).toBe(movement);
+      expect(current.swiping).toBe(swiping);
+    }
+
+    await React.act(async () => revise());
+    expect(attempted).toBe(true);
+    expect(fabric.find(surface, "fallback")).toBeUndefined();
+    checkpoint("suspended before gesture", 0, "Original");
+    await motion("down", false, [1000, 0]);
+    await motion("move", false, [1100, 0]);
+    expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
+    checkpoint("primary down and stationary move", 0, "Original");
+    observeCommit = () => commits.push(popupState());
+    await motion("move", false, [1200, 40]);
+    active = current.getDragStyles;
+    checkpoint("40-point move while suspended", 40, "Original", true);
+    expect(commits.length).toBeGreaterThan(0);
+    await React.act(async () => retry());
+    checkpoint("retry while still dragging", 40, "Revised", true);
+    observeCommit = undefined;
+    expect(commits.map(({ label }) => label)).toEqual(
+      expect.arrayContaining(["Original", "Revised"]),
+    );
+    for (const frame of commits) expect(frame).toMatchObject({ tag, movement: 40 });
+
+    await motion("up", false, [1400, 40]);
+    checkpoint("release without dismissal", 0);
+    await motion("down", false, [2000, 0]);
+    await motion("move", false, [2100, 0]);
+    await motion("move", false, [2200, 16]);
+    checkpoint("next gesture moves 16 points", 16, "Revised", true);
+    await motion("cancel", false, [2400, 16]);
+    checkpoint("next gesture canceled", 0);
+    expect(requests).toEqual([]);
+
+    await motion("down", false, [3000, 0]);
+    await motion("move", false, [3100, 0]);
+    await motion("move", false, [3200, 260]);
+    await motion("up", false, [3500, 260]);
+    expect(requests).toEqual([[false, "swipe"]]);
+    checkpoint("retained swipe exit", 480);
+    popupHeight = 560;
+    await layout();
+    checkpoint("retained exit after popup layout changes", 560);
+    await React.act(async () => reopen());
+    checkpoint("reopened retained popup at new size", 0);
+
+    // Record both getters through release and reopen even for the single-member old-read archive.
+    observations.push({ title, pinnedLine: 655, phases, commits });
+    expect(savedReads).toEqual([
+      [0, 0],
+      [0, 0],
+      [40, 40],
+      [40, 40],
+      [0, 0],
+      [16, 16],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+      [0, 0],
+    ]);
+  });
+}
