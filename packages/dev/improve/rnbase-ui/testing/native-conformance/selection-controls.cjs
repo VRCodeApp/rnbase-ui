@@ -27,7 +27,14 @@ const {
 const { behaviorGaps: controlGaps } = require("#controls-gaps");
 const choiceControls = require("#choice-controls-selection");
 const choiceIndicator = require("#choice-indicator-catalog");
+const { exactParameterTitles } = require("#upstream");
 const behaviorGaps = [...controlGaps, ...choiceControls.behaviorGaps];
+const otpExternalValueChanges = "<OTPField.Root /> › interactions › external value changes › ";
+const otpFocusAfterShrink =
+  "moves focus to the first empty slot when a controlled value is $name while focused";
+const otpFocusAfterUnmount =
+  "keeps focus on the tab stop when leading slots unmount as the value is cleared";
+const otpEditAfterClear = "accepts typing and Backspace after a controlled clear while focused";
 
 // Generated suites run one level below this configuration, just like popup utility suites.
 const nativeControlModule = (path) =>
@@ -1606,8 +1613,10 @@ const dedicatedCases = {
       "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
       "<OTPField.Root /> › Field › associates Field.Label with the first slot",
       "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
-      "<OTPField.Root /> › interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",
-      "<OTPField.Root /> › interactions › external value changes › accepts typing and Backspace after a controlled clear while focused",
+      ...[otpFocusAfterUnmount, otpEditAfterClear].map((leaf) => ({
+        title: otpExternalValueChanges + leaf,
+        parameterTitles: () => [otpExternalValueChanges + leaf],
+      })),
       "<OTPField.Root /> › Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
       "<OTPField.Root /> › Form › handles password manager autofill through the hidden input",
       "<OTPField.Root /> › Form › composes validation and custom normalization during hidden input autofill",
@@ -1619,7 +1628,13 @@ const dedicatedCases = {
       "<OTPField.Root /> › value handling › prop: normalizeValue › composes built-in validation and custom normalization from a non-first slot",
       "<OTPField.Root /> › value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
       "<OTPField.Root /> › interactions › pasting › fills consecutive slots when pasting a code",
-      "<OTPField.Root /> › interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",
+      {
+        title: otpExternalValueChanges + otpFocusAfterShrink,
+        parameterTitles: (node) =>
+          exactParameterTitles(node, otpFocusAfterShrink, node.getSourceFile())?.map(
+            (leaf) => otpExternalValueChanges + leaf,
+          ),
+      },
       "<OTPField.Root /> › interactions › external value changes › keeps focus on a slot that is still reachable after a controlled value shrinks",
       "<OTPField.Root /> › interactions › external value changes › does not move focus into the field when the value is cleared while focus is outside",
       "<OTPField.Root /> › interactions › keyboard › removes a character and moves focus to the previous slot with backspace",
@@ -2386,12 +2401,8 @@ const behaviorResiduals = [
       "field-label",
     ],
     [
-      "interactions › external value changes › keeps focus on the tab stop when leading slots unmount as the value is cleared",
-      "Removing the leading three editors changes the public callback refs and preserves the three remaining Fabric and Android host identities. The first remaining editor receives focus, is the only OTP Tab candidate and Tabs directly to the outside control. Literal HTML tabindex and installed Fabric transport remain open.",
-    ],
-    [
-      "interactions › external value changes › accepts typing and Backspace after a controlled clear while focused",
-      "A stock InputConnection completes 111111 and reaches slot six. The 300 ms clear moves focus to slot one. Android hardware 9, 8 and two Backspaces reproduce every focus and value with one callback per accepted edit. Installed Fabric transport and iOS key delivery remain open.",
+      "interactions › external value changes › " + otpFocusAfterUnmount,
+      "The Android window and the retained iPhone each remove the leading three editors, preserve the same three trailing editors, and move focus to the first remaining editor. The Android window checks native Tab traversal. Literal HTML tabindex and iOS accessibility focus remain separate.",
     ],
     [
       "Form › accepts valid hidden-input autofill and moves focus to the first slot when autofill is cleared",
@@ -2634,8 +2645,8 @@ const behaviorResiduals = [
       "Checks the first TextInput hint override and the later slots. The browser hidden-input attribute and OS autofill delivery remain unverified.",
     ],
     [
-      "interactions › external value changes › moves focus to the first empty slot when a controlled value is $name while focused",
-      "The Android window moves focus from slot six to slot one for a clear and slot three for a shortening to 12. Each destination is the only editor in native forward focus search and Tabs directly outside. Callback refs change while the original hosts are retained. Literal HTML tabindex and installed Fabric transport remain open.",
+      "interactions › external value changes › " + otpFocusAfterShrink,
+      "The Android window and the retained iPhone each preserve the six editors and move focus from slot six to slot one on clear or slot three on shortening to 12. The Android window checks native Tab traversal. Literal HTML tabindex and iOS accessibility focus remain separate.",
     ],
     [
       "Form › prop: autoSubmit › keeps focus on the first invalid field when auto-submit is blocked",

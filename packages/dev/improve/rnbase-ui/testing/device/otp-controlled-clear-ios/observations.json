@@ -1,0 +1,5585 @@
+{
+  "sourceCommit": "aeb18372cbd9cf801659a063b89f1751663cb1ca",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "archiveMember": {
+    "path": "package/dist/native/otp-field/root/OTPFieldRoot.native.js",
+    "matched": "765c10b28edc1645ecec160a541cdcca1253e689cde553d5aab649c5bb4d2068",
+    "fault": "27f3f6e7c094359a53e26c4843496db198b72bfd76844f6d56101d95b80bc998"
+  },
+  "matched": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "07c81a1386ce7b361bdd5f15476e91d2925cf8ea6eb62f79b4a730981d76fc89",
+      "mapSha256": "d45e2e899865c446fa4544598d3d3a70be3dc88a0e2e334525c2b279677b38bb",
+      "runtime": {
+        "at": 1796482063904,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:21867/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "7b38503a073045a9040653a430cbf3d37fdc560122e40c6c5539c8c4c71a2338",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 56
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 25
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": ["com.apple.Accessibility.plist"]
+    },
+    "clipboard": {
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "timed": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482084681,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            }
+          },
+          "first-responder": {
+            "name": "first-responder",
+            "uiKit": {
+              "at": 1796482086791,
+              "focus": "slot-1",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            }
+          },
+          "after-timer": {
+            "name": "after-timer",
+            "uiKit": {
+              "at": 1796482087229,
+              "focus": "slot-1",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "edit": {
+              "at": 1796482086823,
+              "before": {
+                "focus": "slot-1",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9e00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "id": 1,
+              "ok": true
+            }
+          },
+          "nine": {
+            "name": "nine",
+            "uiKit": {
+              "at": 1796482088380,
+              "focus": "slot-2",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 38,
+              "before": {
+                "at": 1796482087229,
+                "focus": "slot-1",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9e00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482087672
+            }
+          },
+          "eight": {
+            "name": "eight",
+            "uiKit": {
+              "at": 1796482089243,
+              "focus": "slot-3",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "8",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 37,
+              "before": {
+                "at": 1796482088380,
+                "focus": "slot-2",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482088867
+            }
+          },
+          "backspace-one": {
+            "name": "backspace-one",
+            "uiKit": {
+              "at": 1796482090175,
+              "focus": "slot-2",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482089243,
+                "focus": "slot-3",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "8",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482089698
+            }
+          },
+          "backspace-two": {
+            "name": "backspace-two",
+            "uiKit": {
+              "at": 1796482090801,
+              "focus": "slot-1",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482090175,
+                "focus": "slot-2",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd8a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482090620
+            }
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482084665,
+              "trial": 1,
+              "mode": "timed",
+              "length": 6,
+              "value": ""
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482086810,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482086830,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1",
+              "text": "111111"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482086831,
+              "trial": 1,
+              "mode": "timed",
+              "value": "111111",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "complete",
+            "value": {
+              "at": 1796482086838,
+              "trial": 1,
+              "mode": "timed",
+              "value": "111111",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "scheduled",
+            "value": {
+              "at": 1796482086838,
+              "trial": 1,
+              "mode": "timed",
+              "delay": 300
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482086838,
+              "trial": 1,
+              "mode": "timed",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482086918,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482086918,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482087152,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "length": 6,
+              "reason": "completion-timer"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482087158,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482087244,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482087244,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482088317,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1",
+              "key": "9"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482088326,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1",
+              "text": "9"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482088326,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482088332,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482088377,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482088377,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482089203,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2",
+              "key": "8"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482089207,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2",
+              "text": "8"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482089208,
+              "trial": 1,
+              "mode": "timed",
+              "value": "98",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482089214,
+              "trial": 1,
+              "mode": "timed",
+              "value": "98",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482089250,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482089250,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-3"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482090139,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-3",
+              "key": "Backspace"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482090139,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482090144,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482090181,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-3"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482090181,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482090762,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2",
+              "key": "Backspace"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482090762,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "reason": "keyboard"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482090767,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482090798,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-2"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482090799,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482084681,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482086791,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482086840,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "111111",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482086865,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482086916,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482087179,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482087229,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482088327,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482088380,
+            "focus": "slot-2",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482089207,
+            "focus": "slot-2",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "8",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482089243,
+            "focus": "slot-3",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "8",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482090175,
+            "focus": "slot-2",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482090801,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          }
+        ]
+      },
+      "cleared": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482092060,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482092915,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482093798,
+              "focus": "slot-1",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            },
+            "accessibility": []
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482092029,
+              "trial": 2,
+              "mode": "cleared",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482092976,
+              "trial": 2,
+              "mode": "cleared",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482093737,
+              "trial": 2,
+              "mode": "cleared",
+              "value": "",
+              "length": 6,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482093743,
+              "trial": 2,
+              "mode": "cleared",
+              "value": "",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482093795,
+              "trial": 2,
+              "mode": "cleared",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482093795,
+              "trial": 2,
+              "mode": "cleared",
+              "slot": "slot-1"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482092060,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482092915,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482093765,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482093798,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          }
+        ]
+      },
+      "shortened": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482094841,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482095767,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482096465,
+              "focus": "slot-3",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            },
+            "accessibility": []
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482094812,
+              "trial": 3,
+              "mode": "shortened",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482095771,
+              "trial": 3,
+              "mode": "shortened",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482096403,
+              "trial": 3,
+              "mode": "shortened",
+              "value": "12",
+              "length": 6,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482096409,
+              "trial": 3,
+              "mode": "shortened",
+              "value": "12",
+              "length": 6
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482096462,
+              "trial": 3,
+              "mode": "shortened",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482096463,
+              "trial": 3,
+              "mode": "shortened",
+              "slot": "slot-3"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482094841,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          },
+          {
+            "at": 1796482095767,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          },
+          {
+            "at": 1796482096430,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          },
+          {
+            "at": 1796482096465,
+            "focus": "slot-3",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          }
+        ]
+      },
+      "trailing": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482097656,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "3",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "4",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "5",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "6",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482098532,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8500",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd8f00",
+                  "marked": 0,
+                  "text": "3",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "4",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "5",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "6",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482099463,
+              "focus": "slot-4",
+              "slots": {
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            },
+            "accessibility": [
+              {
+                "identifier": "slot-4",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              },
+              {
+                "identifier": "slot-5",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              },
+              {
+                "identifier": "slot-6",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              }
+            ]
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482097629,
+              "trial": 4,
+              "mode": "trailing",
+              "length": 6,
+              "value": "123456"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482098534,
+              "trial": 4,
+              "mode": "trailing",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482099353,
+              "trial": 4,
+              "mode": "trailing",
+              "value": "",
+              "length": 3,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482099357,
+              "trial": 4,
+              "mode": "trailing",
+              "value": "",
+              "length": 3
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482099464,
+              "trial": 4,
+              "mode": "trailing",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482099465,
+              "trial": 4,
+              "mode": "trailing",
+              "slot": "slot-4"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482097656,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "3",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "4",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "5",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "6",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          },
+          {
+            "at": 1796482098532,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8500",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd8f00",
+                "marked": 0,
+                "text": "3",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "4",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "5",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "6",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          },
+          {
+            "at": 1796482099381,
+            "focus": "slot-6",
+            "slots": {
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          },
+          {
+            "at": 1796482099463,
+            "focus": "slot-4",
+            "slots": {
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          }
+        ]
+      },
+      "stock": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482100992,
+              "focus": null,
+              "slots": {
+                "stock-editor": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "5:stock"
+            }
+          },
+          "nine": {
+            "name": "nine",
+            "uiKit": {
+              "at": 1796482102573,
+              "focus": "stock-editor",
+              "slots": {
+                "stock-editor": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                }
+              },
+              "trial": "5:stock"
+            },
+            "key": {
+              "usage": 38,
+              "before": {
+                "at": 1796482102308,
+                "focus": "stock-editor",
+                "slots": {
+                  "stock-editor": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "5:stock"
+              },
+              "started": 1796482102339
+            }
+          },
+          "backspace-one": {
+            "name": "backspace-one",
+            "uiKit": {
+              "at": 1796482103228,
+              "focus": "stock-editor",
+              "slots": {
+                "stock-editor": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "5:stock"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482102573,
+                "focus": "stock-editor",
+                "slots": {
+                  "stock-editor": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  }
+                },
+                "trial": "5:stock"
+              },
+              "started": 1796482103050
+            }
+          },
+          "backspace-empty": {
+            "name": "backspace-empty",
+            "uiKit": {
+              "at": 1796482103228,
+              "focus": "stock-editor",
+              "slots": {
+                "stock-editor": {
+                  "class": "RCTUITextField",
+                  "identity": "0x104dd9900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "5:stock"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482103228,
+                "focus": "stock-editor",
+                "slots": {
+                  "stock-editor": {
+                    "class": "RCTUITextField",
+                    "identity": "0x104dd9900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "5:stock"
+              },
+              "started": 1796482103694
+            }
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482100973,
+              "trial": 5,
+              "mode": "stock",
+              "length": 6,
+              "value": ""
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482102314,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482102546,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor",
+              "key": "9"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482102577,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor",
+              "text": "9"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482103196,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor",
+              "key": "Backspace"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482103231,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor",
+              "text": ""
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482103860,
+              "trial": 5,
+              "mode": "stock",
+              "slot": "stock-editor",
+              "key": "Backspace"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482100992,
+            "focus": null,
+            "slots": {
+              "stock-editor": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "5:stock"
+          },
+          {
+            "at": 1796482102308,
+            "focus": "stock-editor",
+            "slots": {
+              "stock-editor": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "5:stock"
+          },
+          {
+            "at": 1796482102573,
+            "focus": "stock-editor",
+            "slots": {
+              "stock-editor": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              }
+            },
+            "trial": "5:stock"
+          },
+          {
+            "at": 1796482103228,
+            "focus": "stock-editor",
+            "slots": {
+              "stock-editor": {
+                "class": "RCTUITextField",
+                "identity": "0x104dd9900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "5:stock"
+          }
+        ]
+      }
+    }
+  },
+  "fault": {
+    "device": {
+      "device_udid": "4666C682-63EE-49D9-84ED-2CAF3C2BDFD0",
+      "model": "iPhone 17e",
+      "osVersion": "27.2",
+      "appBundleId": "dev.improve.rnbase.fabric21dff9"
+    },
+    "identity": {
+      "reactVersion": "19.3.1",
+      "reactNativeVersion": "0.88.1",
+      "fixtureSha256": "07c81a1386ce7b361bdd5f15476e91d2925cf8ea6eb62f79b4a730981d76fc89",
+      "mapSha256": "5106a917cddfdbae1ca67124282d6544549c2b2cb43cde15977d3d6fb61a7ce2",
+      "runtime": {
+        "at": 1796482167468,
+        "fabric": true,
+        "hermes": true,
+        "scriptURL": "http://127.0.0.1:21868/index.bundle?platform=ios&dev=true&lazy=true&minify=false&inlineSourceMap=false&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server&app=dev.improve.rnbase.fabric21dff9"
+      },
+      "packages": {
+        "react": {
+          "archiveSha256": "e7977676b1cf20966ec0de2a4b49bc17f42e5c40b940baed61e37666f6059e19",
+          "verifiedRegularFiles": 7600,
+          "metroMatchedNativeModules": 56
+        },
+        "utils": {
+          "archiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+          "verifiedRegularFiles": 478,
+          "metroMatchedNativeModules": 25
+        }
+      }
+    },
+    "retainedSha256": {
+      "dev.improve.rnbase.fabric21dff9.plist": "6b746a4daba220a15d70c48120fc2f9b7a434c606b62baf3c02d9aae2ef40ea3",
+      "Info.plist": "b1a1939f0d76decce2d7b16695563c28ab0da33e36a560133c737ccee991006e",
+      "HelloWorld": "78da7e25f2f0cabc1dfcdfd922247da487d94cf9262f0330915b678a9ac1d322",
+      "HelloWorld.debug.dylib": "a7dc32b877cf00ac2dcd63dc37e03150bce1bee2c0da740c1bc3507d467e3bfc"
+    },
+    "restored": {
+      "power": "Shutdown",
+      "fileHashesMatch": true,
+      "metroExit": 0
+    },
+    "systemRestoration": {
+      "power": "Shutdown",
+      "matchingPreferences": {
+        "com.apple.Accessibility.plist": "45d5201610e10573ea2fd435d01b14b8f95625aa3bca611cf2de45e33154ee37",
+        "com.apple.Preferences.plist": "42666f6176171ff2ef4c23cf0ef819fffaf66e815614fa6b3a447c1d753d5cd6",
+        "com.apple.keyboard.plist": "a6f9c9ec25d8dccc4ee4d962ba8cca8c07a35250d006c0482dfe6d0ee74c5bf9",
+        "com.apple.keyboard.preferences.plist": "e9c38f51fb707a28307d80294595ca574d2b0ab74a5f433983de4a0101ba7020",
+        "com.apple.springboard.plist": "87d6b2db14b0a8ee6b98b9620423db47d9bc2b4ee8c1e5c24328f864c10a10a4",
+        ".GlobalPreferences.plist": "e76447aa406ab3e5df1083f7158f06208b0f9d67a1f2e9664cd3100f1cd4d254",
+        "com.apple.FullKeyboardAccess.plist": null,
+        "com.apple.accessibility.api.plist": null
+      },
+      "fullKeyboardAccessEntries": {},
+      "restoredDomains": ["com.apple.Accessibility.plist", "com.apple.keyboard.preferences.plist"]
+    },
+    "clipboard": {
+      "itemCount": 0,
+      "matches": true,
+      "restored": false
+    },
+    "scenes": {
+      "timed": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482182497,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            }
+          },
+          "first-responder": {
+            "name": "first-responder",
+            "uiKit": {
+              "at": 1796482184121,
+              "focus": "slot-1",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            }
+          },
+          "after-timer": {
+            "name": "after-timer",
+            "uiKit": {
+              "at": 1796482184493,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "edit": {
+              "at": 1796482184152,
+              "before": {
+                "focus": "slot-1",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1e00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "id": 1,
+              "ok": true
+            }
+          },
+          "nine": {
+            "name": "nine",
+            "uiKit": {
+              "at": 1796482185321,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 38,
+              "before": {
+                "at": 1796482184493,
+                "focus": "slot-6",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1e00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482185002
+            }
+          },
+          "eight": {
+            "name": "eight",
+            "uiKit": {
+              "at": 1796482185897,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "8",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 37,
+              "before": {
+                "at": 1796482185321,
+                "focus": "slot-6",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1900",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482185747
+            }
+          },
+          "backspace-one": {
+            "name": "backspace-one",
+            "uiKit": {
+              "at": 1796482185897,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "8",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482185897,
+                "focus": "slot-6",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1900",
+                    "marked": 0,
+                    "text": "8",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482186323
+            }
+          },
+          "backspace-two": {
+            "name": "backspace-two",
+            "uiKit": {
+              "at": 1796482185897,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "9",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "8",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "1:timed"
+            },
+            "key": {
+              "usage": 42,
+              "before": {
+                "at": 1796482185897,
+                "focus": "slot-6",
+                "slots": {
+                  "slot-1": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1e00",
+                    "marked": 0,
+                    "text": "9",
+                    "visible": true
+                  },
+                  "slot-2": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1900",
+                    "marked": 0,
+                    "text": "8",
+                    "visible": true
+                  },
+                  "slot-3": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd1400",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-4": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0f00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-5": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0a00",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  },
+                  "slot-6": {
+                    "class": "RCTUITextField",
+                    "identity": "0x102dd0500",
+                    "marked": 0,
+                    "text": "",
+                    "visible": true
+                  }
+                },
+                "trial": "1:timed"
+              },
+              "started": 1796482186911
+            }
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482182482,
+              "trial": 1,
+              "mode": "timed",
+              "length": 6,
+              "value": ""
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482184141,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482184156,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1",
+              "text": "111111"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482184158,
+              "trial": 1,
+              "mode": "timed",
+              "value": "111111",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "complete",
+            "value": {
+              "at": 1796482184165,
+              "trial": 1,
+              "mode": "timed",
+              "value": "111111",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "scheduled",
+            "value": {
+              "at": 1796482184165,
+              "trial": 1,
+              "mode": "timed",
+              "delay": 300
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482184165,
+              "trial": 1,
+              "mode": "timed",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "blur",
+            "value": {
+              "at": 1796482184246,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-1"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482184246,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482184469,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "length": 6,
+              "reason": "completion-timer"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482184475,
+              "trial": 1,
+              "mode": "timed",
+              "value": "",
+              "length": 6
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482185287,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "key": "9"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482185300,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "text": "9"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482185300,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482185306,
+              "trial": 1,
+              "mode": "timed",
+              "value": "9",
+              "length": 6
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482185869,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "key": "8"
+            }
+          },
+          {
+            "event": "edit",
+            "value": {
+              "at": 1796482185875,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "text": "8"
+            }
+          },
+          {
+            "event": "change",
+            "value": {
+              "at": 1796482185875,
+              "trial": 1,
+              "mode": "timed",
+              "value": "98",
+              "reason": "input-change"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482185881,
+              "trial": 1,
+              "mode": "timed",
+              "value": "98",
+              "length": 6
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482186447,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "key": "Backspace"
+            }
+          },
+          {
+            "event": "key",
+            "value": {
+              "at": 1796482187027,
+              "trial": 1,
+              "mode": "timed",
+              "slot": "slot-6",
+              "key": "Backspace"
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482182497,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482184121,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482184168,
+            "focus": "slot-1",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "111111",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482184243,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482184493,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482185304,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482185321,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482185880,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "8",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          },
+          {
+            "at": 1796482185897,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "9",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "8",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "1:timed"
+          }
+        ]
+      },
+      "cleared": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482187944,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482188682,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482189261,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "2:cleared"
+            },
+            "accessibility": []
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482187913,
+              "trial": 2,
+              "mode": "cleared",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482188684,
+              "trial": 2,
+              "mode": "cleared",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482189237,
+              "trial": 2,
+              "mode": "cleared",
+              "value": "",
+              "length": 6,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482189243,
+              "trial": 2,
+              "mode": "cleared",
+              "value": "",
+              "length": 6
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482187944,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482188682,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482189261,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          },
+          {
+            "at": 1796482190515,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "2:cleared"
+          }
+        ]
+      },
+      "shortened": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482190527,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482191364,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482192127,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "3:shortened"
+            },
+            "accessibility": []
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482190496,
+              "trial": 3,
+              "mode": "shortened",
+              "length": 6,
+              "value": "111111"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482191366,
+              "trial": 3,
+              "mode": "shortened",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482192104,
+              "trial": 3,
+              "mode": "shortened",
+              "value": "12",
+              "length": 6,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482192110,
+              "trial": 3,
+              "mode": "shortened",
+              "value": "12",
+              "length": 6
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482190527,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          },
+          {
+            "at": 1796482191364,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          },
+          {
+            "at": 1796482192127,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "3:shortened"
+          }
+        ]
+      },
+      "trailing": {
+        "steps": {
+          "initial": {
+            "name": "initial",
+            "uiKit": {
+              "at": 1796482193122,
+              "focus": null,
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "3",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "4",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "5",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "6",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            }
+          },
+          "focused-last": {
+            "name": "focused-last",
+            "uiKit": {
+              "at": 1796482193781,
+              "focus": "slot-6",
+              "slots": {
+                "slot-1": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0500",
+                  "marked": 0,
+                  "text": "1",
+                  "visible": true
+                },
+                "slot-2": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0a00",
+                  "marked": 0,
+                  "text": "2",
+                  "visible": true
+                },
+                "slot-3": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd0f00",
+                  "marked": 0,
+                  "text": "3",
+                  "visible": true
+                },
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "4",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "5",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "6",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            }
+          },
+          "updated": {
+            "name": "updated",
+            "uiKit": {
+              "at": 1796482194314,
+              "focus": "slot-6",
+              "slots": {
+                "slot-4": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1400",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-5": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1900",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                },
+                "slot-6": {
+                  "class": "RCTUITextField",
+                  "identity": "0x102dd1e00",
+                  "marked": 0,
+                  "text": "",
+                  "visible": true
+                }
+              },
+              "trial": "4:trailing"
+            },
+            "accessibility": [
+              {
+                "identifier": "slot-4",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              },
+              {
+                "identifier": "slot-5",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              },
+              {
+                "identifier": "slot-6",
+                "type": "TextField",
+                "label": null,
+                "value": null
+              }
+            ]
+          }
+        },
+        "events": [
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482193096,
+              "trial": 4,
+              "mode": "trailing",
+              "length": 6,
+              "value": "123456"
+            }
+          },
+          {
+            "event": "focus",
+            "value": {
+              "at": 1796482193782,
+              "trial": 4,
+              "mode": "trailing",
+              "slot": "slot-6"
+            }
+          },
+          {
+            "event": "external",
+            "value": {
+              "at": 1796482194287,
+              "trial": 4,
+              "mode": "trailing",
+              "value": "",
+              "length": 3,
+              "reason": "apply"
+            }
+          },
+          {
+            "event": "render",
+            "value": {
+              "at": 1796482194291,
+              "trial": 4,
+              "mode": "trailing",
+              "value": "",
+              "length": 3
+            }
+          }
+        ],
+        "timeline": [
+          {
+            "at": 1796482193122,
+            "focus": null,
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "3",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "4",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "5",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "6",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          },
+          {
+            "at": 1796482193781,
+            "focus": "slot-6",
+            "slots": {
+              "slot-1": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0500",
+                "marked": 0,
+                "text": "1",
+                "visible": true
+              },
+              "slot-2": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0a00",
+                "marked": 0,
+                "text": "2",
+                "visible": true
+              },
+              "slot-3": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd0f00",
+                "marked": 0,
+                "text": "3",
+                "visible": true
+              },
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "4",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "5",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "6",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          },
+          {
+            "at": 1796482194314,
+            "focus": "slot-6",
+            "slots": {
+              "slot-4": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1400",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-5": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1900",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              },
+              "slot-6": {
+                "class": "RCTUITextField",
+                "identity": "0x102dd1e00",
+                "marked": 0,
+                "text": "",
+                "visible": true
+              }
+            },
+            "trial": "4:trailing"
+          }
+        ]
+      }
+    }
+  }
+}

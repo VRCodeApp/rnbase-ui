@@ -644,6 +644,57 @@ function menubarPagePanEvidence(upstreamCommit) {
   }));
 }
 
+function otpControlledClearEvidence(upstreamCommit) {
+  const directory = "../device/otp-controlled-clear-ios";
+  const identity = `${directory}/observations.json`;
+  const receipt = read(identity);
+  const { timed, cleared, shortened, trailing } = receipt.matched.scenes;
+  if (
+    receipt.upstreamCommit !== upstreamCommit ||
+    timed.steps["after-timer"].uiKit.focus !== "slot-1" ||
+    timed.steps["backspace-two"].uiKit.focus !== "slot-1" ||
+    cleared.steps.updated.uiKit.focus !== "slot-1" ||
+    shortened.steps.updated.uiKit.focus !== "slot-3" ||
+    trailing.steps.updated.uiKit.focus !== "slot-4" ||
+    receipt.fault.scenes.timed.steps["after-timer"].uiKit.focus !== "slot-6"
+  ) {
+    throw new Error(`Invalid OTP controlled-clear evidence in ${identity}`);
+  }
+  return [
+    {
+      line: 845,
+      leaf: "moves focus to the first empty slot when a controlled value is $name while focused",
+      deviceSteps: ["cleared", "shortened"],
+    },
+    {
+      line: 872,
+      leaf: "keeps focus on the tab stop when leading slots unmount as the value is cleared",
+      deviceSteps: ["trailing"],
+    },
+    {
+      line: 957,
+      leaf: "accepts typing and Backspace after a controlled clear while focused",
+      deviceSteps: ["timed"],
+    },
+  ].map(({ line, leaf, deviceSteps }) => ({
+    file: "src/otp-field/root/OTPFieldRoot.test.tsx",
+    line,
+    title: `<OTPField.Root /> › interactions › external value changes › ${leaf}`,
+    rendererStatus: line === 957 ? "dedicated" : "dedicated-partial",
+    nativeFile: "otp-input.native.test.tsx",
+    fixture: {
+      id: `ios-otp-controlled-clear-${line}`,
+      platform: "ios",
+      status: "device-backed-partial",
+      sourceCommit: receipt.sourceCommit,
+      identity,
+      verifier: `${directory}/verify.py`,
+      deviceSteps,
+      ...(line === 957 && { remaining: [] }),
+    },
+  }));
+}
+
 function numberFieldStepperEvidence(upstreamCommit) {
   const directory = "../device/number-field-stepper-ios/quick-touch";
   const identity = `${directory}/observations.json`;
@@ -846,6 +897,7 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     ...comboboxCaretEvidence(upstreamCommit),
     ...comboboxPortalledPressEvidence(upstreamCommit),
     ...menubarPagePanEvidence(upstreamCommit),
+    ...otpControlledClearEvidence(upstreamCommit),
     ...numberFieldStepperEvidence(upstreamCommit),
     ...drawerKeyboardEvidence(upstreamCommit),
   );

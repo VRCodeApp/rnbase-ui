@@ -26,7 +26,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 36, knownRows: 55, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 38, knownRows: 58, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -110,6 +110,23 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     assert.equal(exactNativeTitles, true);
     assert.match(remaining, /Browser document lock styles/);
   }
+  const otpFocus = cases.filter(({ deviceFixture }) =>
+    deviceFixture?.id.startsWith("ios-otp-controlled-clear-"),
+  );
+  assert.deepEqual(
+    otpFocus.map(({ line, parameterRows, status }) => [line, parameterRows, status]),
+    [
+      [845, 2, "dedicated-partial"],
+      [872, 1, "dedicated-partial"],
+      [957, 1, "dedicated"],
+    ],
+  );
+  assert.ok(otpFocus.every(({ exactNativeTitles }) => exactNativeTitles));
+  assert.deepEqual(
+    otpFocus[0].nativeTitleVariants.map((title) => title.split("value is ")[1]),
+    ["cleared while focused", "shortened while focused"],
+  );
+  assert.deepEqual(otpFocus[2].deviceFixture.remaining, []);
   const avatar = cases.find(
     ({ deviceFixture }) => deviceFixture?.id === "avatar-cached-src-immediate-image",
   );
@@ -140,6 +157,7 @@ void test("accounts for renderer partials and both unported Drawer declarations"
     ...portableIndicators,
     portableStepper,
     ...portalledCombobox,
+    otpFocus[2],
   ].map(({ file, line, title, status, nativeFile, nativeTitle, remaining }) => ({
     file,
     line,

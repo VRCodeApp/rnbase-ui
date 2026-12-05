@@ -1,0 +1,102 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+
+const modes = ["timed", "cleared", "shortened", "trailing", "stock"];
+
+function log(event, value) {
+  console.log("OTP_CLEAR_IOS " + JSON.stringify({ event, value: { at: Date.now(), ...value } }));
+}
+
+function Trial({ mode, trial }) {
+  const [state, setState] = React.useState({
+    length: 6,
+    value: mode === "trailing" ? "123456" : mode === "timed" || mode === "stock" ? "" : "111111",
+  });
+  const timer = React.useRef();
+  const record = (event, value) => log(event, { trial, mode, ...value });
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  React.useLayoutEffect(() => {
+    record("render", state);
+  }, [state]);
+
+  const complete = (value, details) => {
+    record("complete", { value, reason: details.reason });
+    if (mode === "timed") {
+      record("scheduled", { delay: 300 });
+      timer.current = setTimeout(() => {
+        record("external", { value: "", length: 6, reason: "completion-timer" });
+        setState({ value: "", length: 6 });
+      }, 300);
+    }
+  };
+  const apply = () => {
+    const next = { value: mode === "shortened" ? "12" : "", length: mode === "trailing" ? 3 : 6 };
+    record("external", { ...next, reason: "apply" });
+    setState(next);
+  };
+  const events = (slot) => ({
+    onFocus: () => record("focus", { slot }),
+    onBlur: () => record("blur", { slot }),
+    onKeyPress: ({ nativeEvent }) => record("key", { slot, key: nativeEvent.key }),
+    onChange: ({ nativeEvent }) => record("edit", { slot, text: nativeEvent.text }),
+  });
+
+  return (
+    <View>
+      <Text testID="trial-marker" accessibilityLabel={`${trial}:${mode}`}>{mode}</Text>
+      {mode === "stock" ? (
+        <TextInput testID="stock-editor" style={styles.stock} autoCorrect={false} {...events("stock-editor")} />
+      ) : (
+        <OTPField.Root length={state.length} value={state.value}
+          onValueChange={(value, details) => {
+            record("change", { value, reason: details.reason });
+            setState((previous) => ({ ...previous, value }));
+          }}
+          onValueComplete={complete} style={styles.row}>
+          {Array.from({ length: state.length }, (_, index) => {
+            const slot = "slot-" + (6 - state.length + index + 1);
+            return <OTPField.Input key={slot} testID={slot} style={styles.slot} {...events(slot)} />;
+          })}
+        </OTPField.Root>
+      )}
+      <Text testID="value-marker">{`Value [${state.value}]`}</Text>
+      {mode !== "timed" && mode !== "stock" && (
+        <Pressable testID="apply" accessibilityRole="button" style={styles.button} onPress={apply}>
+          <Text>Apply controlled update</Text>
+        </Pressable>
+      )}
+    </View>
+  );
+}
+
+export default function App() {
+  const [current, setCurrent] = React.useState({ trial: 0, mode: "timed" });
+  React.useEffect(() => {
+    log("ready", {
+      fabric: Boolean(globalThis.nativeFabricUIManager), hermes: Boolean(globalThis.HermesInternal),
+      scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  return (
+    <View style={styles.app}>
+      <View style={styles.row}>
+        {modes.map((mode) => (
+          <Pressable key={mode} testID={`setup-${mode}`} accessibilityRole="button" style={styles.button}
+            onPress={() => setCurrent(({ trial }) => ({ trial: trial + 1, mode }))}>
+            <Text>{mode}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Trial key={current.trial} {...current} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  app: { flex: 1, paddingTop: 85, paddingHorizontal: 16, backgroundColor: "#eef4fa" },
+  row: { flexDirection: "row", flexWrap: "wrap" },
+  button: { minHeight: 38, justifyContent: "center", paddingHorizontal: 8, marginRight: 2, backgroundColor: "#d6e6f4" },
+  slot: { width: 44, height: 46, borderWidth: 1, marginRight: 4, textAlign: "center", color: "#111" },
+  stock: { width: 285, height: 46, borderWidth: 1, color: "#111" },
+});
