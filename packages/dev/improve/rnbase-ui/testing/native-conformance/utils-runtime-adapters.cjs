@@ -278,10 +278,13 @@ function idleSource(text) {
 }
 
 function visuallyHiddenSource(text) {
+  const mounted = Boolean(process.env.RNBASE_VISUALLY_HIDDEN_EXCHANGE);
   text = replace(
     text,
     "import { createRenderer, screen } from '@mui/internal-test-utils';",
-    `import { render, screen } from "@testing-library/react-native";
+    mounted
+      ? `import { checkHiddenWidth, checkHiddenFocus, checkHiddenBounds } from "#visually-hidden-window";`
+      : `import { render, screen } from "@testing-library/react-native";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
   );
@@ -289,7 +292,9 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
   text = replace(
     text,
     "  const { render } = createRenderer();\n",
-    `  // Renderer assertions concern host styles and TextInput state. See the device fixture for measurements.
+    mounted
+      ? ""
+      : `  // Renderer fallback checks host styles and TextInput state.
   function expectHiddenHostStyle(testID, pinned) {
     const style = StyleSheet.flatten(screen.getByTestId(testID).props.style);
     expect(style.position).toBe("absolute");
@@ -325,7 +330,9 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
 
         const scroller = screen.getByTestId('scroller');
         expect(scroller.scrollWidth).toBe(scroller.clientWidth);`,
-    `        await render(
+    mounted
+      ? `        await checkHiddenWidth(name, style, scrollerDirection, contentDirection);`
+      : `        await render(
           <ScrollView horizontal testID="scroller" style={{ width: 100, height: 100, direction: scrollerDirection }}>
             <View testID="content" style={{ direction: contentDirection, transform: [{ translateY: 20 }] }}>
               <TextInput testID="input" style={style} showSoftInputOnFocus={false} />
@@ -356,7 +363,10 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
 
       screen.getByTestId('input').focus();
       expect(window.scrollY).toBe(1500);`,
-    `    it('does not scroll the page when focused', async () => {
+    mounted
+      ? `    it('does not scroll the page when focused', async () => {
+      await checkHiddenFocus(name, style);`
+      : `    it('does not scroll the page when focused', async () => {
       await render(
         <ScrollView>
           <View style={{ paddingTop: 2000, height: 5000 }}>
@@ -381,7 +391,9 @@ import { focusFixtureInput, nativePublicHost } from "#overlay-fixture";`,
     text,
     `    await render(<span data-testid="hidden" style={visuallyHidden} />);
     expect(screen.getByTestId('hidden').getBoundingClientRect().bottom).toBe(0);`,
-    `    await render(<Text testID="hidden" style={visuallyHidden} />);
+    mounted
+      ? `    await checkHiddenBounds(visuallyHidden);`
+      : `    await render(<Text testID="hidden" style={visuallyHidden} />);
     expectHiddenHostStyle('hidden', false);`,
   );
 }

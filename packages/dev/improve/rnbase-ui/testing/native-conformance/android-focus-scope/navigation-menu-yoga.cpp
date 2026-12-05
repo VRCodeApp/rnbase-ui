@@ -28,6 +28,9 @@ static void apply(YGNodeRef node, const std::string& key, const std::string& val
     (key == "alignItems" ? YGNodeStyleSetAlignItems : YGNodeStyleSetAlignSelf)(node, align);
   } else if (key == "boxSizing") {
     YGNodeStyleSetBoxSizing(node, value == "content-box" ? YGBoxSizingContentBox : YGBoxSizingBorderBox);
+  } else if (key == "overflow") {
+    YGNodeStyleSetOverflow(node, value == "scroll" ? YGOverflowScroll :
+        value == "hidden" ? YGOverflowHidden : YGOverflowVisible);
   } else {
     const float n = std::stof(value);
     const bool percent = value.ends_with('%');
@@ -57,6 +60,8 @@ static void apply(YGNodeRef node, const std::string& key, const std::string& val
         {"paddingHorizontal", YGEdgeHorizontal}, {"paddingVertical", YGEdgeVertical},
       };
       (percent ? YGNodeStyleSetPaddingPercent : YGNodeStyleSetPadding)(node, edges.at(key), n);
+    } else if (key == "margin") {
+      (percent ? YGNodeStyleSetMarginPercent : YGNodeStyleSetMargin)(node, YGEdgeAll, n);
     } else {
       const std::unordered_map<std::string, YGEdge> edges{
         {"left", YGEdgeLeft}, {"top", YGEdgeTop}, {"right", YGEdgeRight}, {"bottom", YGEdgeBottom},

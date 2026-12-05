@@ -21,10 +21,11 @@ export function derivePopupYogaLayout(
   yoga: string,
   tree: ReturnType<typeof projectPopupWindow>,
   size: readonly [number, number],
+  styles: readonly string[] = popupYogaStyles,
 ) {
   const rows: string[] = [];
   function add(node: typeof tree, parent: number) {
-    const values = popupYogaStyles.flatMap((key) => {
+    const values = styles.flatMap((key) => {
       const value = node.props[key];
       if (value == null) return [];
       if (typeof value !== "string" && typeof value !== "number") {

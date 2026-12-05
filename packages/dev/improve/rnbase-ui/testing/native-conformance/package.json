@@ -152,7 +152,8 @@
     "#utils-runtime-react": "./utils-runtime-react.cjs",
     "#utils-runtime": "./utils-runtime.cjs",
     "#utils-runtime-coverage": "./utils-runtime-coverage.cjs",
-    "#utils-runtime-resolver": "./utils-runtime-resolver.cjs"
+    "#utils-runtime-resolver": "./utils-runtime-resolver.cjs",
+    "#visually-hidden-window": "./visually-hidden-window.tsx"
   },
   "exports": {
     ".": "./+.ts"

@@ -30,7 +30,8 @@ const replay = [
 
 const open = {};
 
-const visuallyHiddenDevice = "See ../device/visually-hidden/README.md for iPhone measurements.";
+const visuallyHiddenReceipts =
+  "See android-focus-scope/visually-hidden-window.md for mounted Android and ../device/visually-hidden/README.md for iPhone measurements.";
 const visuallyHiddenRows = {};
 const directions = ["ltr", "rtl"];
 for (const name of ["visuallyHidden", "visuallyHiddenInputPinned"]) {
@@ -40,12 +41,12 @@ for (const name of ["visuallyHidden", "visuallyHiddenInputPinned"]) {
       visuallyHiddenRows[
         `${suite} › does not overflow a ${scroller} scroller with ${content} content`
       ] = {
-        partial: `Checks native host styles for this pair of layout directions. The original browser scrollWidth and clientWidth assertions require CSS layout. ${visuallyHiddenDevice}`,
+        partial: `Yoga and the stock API 35 horizontal scroller confirm 100-point viewport and content widths and a zero end offset for this pair of directions. The literal browser scrollWidth and clientWidth metrics remain CSS assertions. ${visuallyHiddenReceipts}`,
       };
     }
   }
   visuallyHiddenRows[`${suite} › does not scroll the page when focused`] = {
-    partial: `Checks programmatic focus and blur in React Native TextInput state with the hidden style applied. The original window.scrollY assertion requires browser page scrolling. ${visuallyHiddenDevice}`,
+    partial: `Programmatic editor focus moves the default stock API 35 ScrollView from 1500 to 0. With scrollsChildToFocus disabled, the same focus keeps 1500. The original default no-scroll result and window.scrollY metric remain distinct. ${visuallyHiddenReceipts}`,
   };
 }
 
@@ -81,7 +82,7 @@ const exceptions = {
   "visuallyHidden.test.tsx": {
     ...visuallyHiddenRows,
     "visuallyHidden › places visuallyHidden just above the viewport": {
-      partial: `Checks absolute positioning, a top of -1 and height of 1 on a native Text host. The original viewport-relative getBoundingClientRect assertion requires browser geometry. ${visuallyHiddenDevice}`,
+      partial: `Yoga and the mounted stock API 35 View measure a window-edge box at [0, -1, 1, 1] and a nested absolute box that takes no space in sibling layout. The original CSS fixed containing block and getBoundingClientRect metric remain browser assertions. ${visuallyHiddenReceipts}`,
     },
   },
 };
