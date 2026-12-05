@@ -79,3 +79,13 @@ The combined archive passed all 96 mounted popup-list cases with generic Android
 Removing Menu’s stock Space handling fails its Space opener and preserves its Enter opener. Dropping the keyboard method on the Select trigger click fails Enter and Space opening and preserves Escape dismissal. Removing arrow registration from the closed Select trigger fails the default-mode arrow opening and preserves both click-based openers. The original HTML implicit Form submission and accessibility-service observation of the Combobox active option remain open. The exchange measures Android framework dispatch and packed Fabric handling. Installed Fabric delivery and iOS hardware behavior are separate.
 
 Set `RNBASE_POPUP_SCROLL_FILTER='-commit-'` for the paired commands in the [scrolling fixture](popup-list-scroll.md#repeat-the-exchange). Repeat in a fresh directory with `-PpopupScrollGenericKeys=false` for Gradle.
+
+## Form submission and Escape inside a Dialog
+
+The three registrations of `popupListConformanceTests.tsx` line 649 wrap Menu, Select or Combobox and an explicit submit button in the same public Form. The full mouse-open, Escape, keyboard-open and item-activation sequence produced zero submissions. Pressing Enter on the separate button then submitted once. The listener canceled the event and checked the mounted Form against both event targets and the button against the native submitter.
+
+For line 1054, each list opened inside a hosted, initially open Dialog. The first stock Escape closed the list. Android still reported the same Dialog View visible. The second Escape removed that View from both the window and the Fabric tree. No item activation or value change occurred.
+
+All six registrations and the three standalone Escape controls passed with generic keyboard events enabled and disabled in the mounted API 35 window. Each isolated change failed the three intended registrations and preserved the standalone controls. Submitting on a captured click produced one unwanted submission per family. Substituting the Form for the button in the submit event failed its identity check. Dismissing the parent layer on the first Escape removed the Dialog prematurely.
+
+The React archive built from `b9784f7e` had SHA-256 `3206e2fb4d6f7d1e7f46cb5effe3ce991128d7ec312e7d8ec7bd385f50ea95f9`. The matching Utils archive had SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Use `RNBASE_POPUP_SCROLL_FILTER='-(commit-form|dialog-escape|commit-escape)$'` in the paired commands and run once per keyboard configuration. The Android exchange exercises stock framework dispatch with the public packed Fabric components. HTML implicit submission, installed JNI delivery and iOS input are outside this replay.

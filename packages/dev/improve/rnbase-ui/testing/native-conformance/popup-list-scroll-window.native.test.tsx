@@ -98,6 +98,7 @@ type Reading = {
       nativeID?: string;
       nodeId: string;
       focused: boolean;
+      shown: boolean;
       enabled: boolean;
       description: string | null;
       stateDescription: string | null;
@@ -119,6 +120,7 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 const { View, Text, TextInput, Pressable } =
   require("react-native") as typeof import("react-native");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
@@ -137,6 +139,13 @@ const row = ({ highlighted }: { highlighted: boolean }) => ({
 const families = ["menu", "select", "combobox"] as const;
 type Family = (typeof families)[number];
 
+type FormSubmitEvent = Parameters<NonNullable<React.ComponentProps<typeof Form>["onSubmit"]>>[0];
+type ObserveSubmission = (
+  event: FormSubmitEvent,
+  form: React.ComponentRef<typeof Form> | null,
+  submitter: React.ComponentRef<typeof Button> | null,
+) => void;
+
 function Fixture({
   family,
   scenario,
@@ -152,10 +161,12 @@ function Fixture({
   onActivate: (target: string) => void;
   onSelect: (value: string | null) => void;
   onArrowVeto: () => void;
-  onSubmit: () => void;
+  onSubmit: ObserveSubmission;
   onOpenAttempt: () => void;
   removeActive?: boolean;
 }) {
+  const form = React.useRef<React.ComponentRef<typeof Form>>(null);
+  const submitter = React.useRef<React.ComponentRef<typeof Button>>(null);
   function vetoArrow(event: { preventDefault(): void }) {
     if ("key" in event && event.key === "ArrowDown") {
       onArrowVeto();
@@ -376,12 +387,24 @@ function Fixture({
     <View testID="surface">
       <PortalHost>
         {scenario === "commit-form" ? (
-          <Form onSubmit={onSubmit}>
+          <Form
+            ref={form}
+            onSubmit={(event) => {
+              event.preventDefault();
+              onSubmit(event, form.current, submitter.current);
+            }}
+          >
             {withNeighbors}
-            <Button testID="submit" type="submit">
+            <Button ref={submitter} testID="submit" type="submit">
               Submit
             </Button>
           </Form>
+        ) : scenario === "dialog-escape" ? (
+          <Dialog.Root defaultOpen>
+            <Dialog.Portal>
+              <Dialog.Popup testID="parent-dialog">{withNeighbors}</Dialog.Popup>
+            </Dialog.Portal>
+          </Dialog.Root>
         ) : (
           withNeighbors
         )}
@@ -498,6 +521,7 @@ const scenarios = families
       ["edges", 444],
       ["opening", 515],
       ["minimal", 754],
+      ["dialog-escape", 1054],
     ];
     if (family !== "menu") {
       cases.push(
@@ -645,13 +669,23 @@ type Action = {
     const activations: string[] = [];
     const selections: (string | null)[] = [];
     const arrowVeto = jest.fn();
-    const submit = jest.fn();
+    const submit = jest.fn((...args: Parameters<ObserveSubmission>) => {
+      const [event, form, button] = args;
+      return {
+        type: event.type,
+        canceled: event.isDefaultPrevented(),
+        form:
+          form !== null && Object.is(event.currentTarget, form) && Object.is(event.target, form),
+        submitter: button !== null && Object.is(event.nativeEvent.submitter, button),
+      };
+    });
     const openAttempt = jest.fn();
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
     const observeFocus =
       name === "pointer-opening" ||
       name === "disabled-first" ||
+      name === "dialog-escape" ||
       name === "disabled-end-activation" ||
       name === "reopening" ||
       name.startsWith("selected-") ||
@@ -685,7 +719,8 @@ type Action = {
     await render();
 
     function activeDescendant() {
-      const trigger = find("trigger")!;
+      const trigger = find("trigger");
+      if (!trigger) return undefined;
       // RN keeps the ARIA relation in the committed host props, outside its native view config.
       const handle = trigger.handle as {
         stateNode: { canonical: { currentProps: { "aria-activedescendant"?: string } } };
@@ -985,6 +1020,12 @@ type Action = {
         await request({ name: "focus", tag: find("submit")!.tag });
         await sendKey("Enter");
         expect(submit).toHaveBeenCalledTimes(1);
+        expect(submit.mock.results[0]?.value).toEqual({
+          type: "submit",
+          canceled: true,
+          form: true,
+          submitter: true,
+        });
       } else {
         expect(current.focus).toBe(trigger.tag);
         expect(nativeIdentity(trigger).focused).toBe(true);
@@ -1006,6 +1047,20 @@ type Action = {
         }
         if (name !== "selected-mark") expect(highlight()).toEqual([index]);
         if (name === "selected-reveal" || name === "selected-nearby") visible(index);
+        expect(activations).toEqual([]);
+        expect(selections).toEqual([]);
+      } else if (name === "dialog-escape") {
+        await open("ArrowDown");
+        const parent = find("parent-dialog")!;
+        expect(nativeIdentity(parent).shown).toBe(true);
+        focusOnItem(0);
+        await press("Escape");
+        expect(isOpen()).toBe(false);
+        expect(find("parent-dialog")?.tag).toBe(parent.tag);
+        expect(nativeIdentity(parent).shown).toBe(true);
+        await press("Escape");
+        expect(find("parent-dialog")).toBeUndefined();
+        expect(current.identities[parent.tag]).toBeUndefined();
         expect(activations).toEqual([]);
         expect(selections).toEqual([]);
       } else if (name.startsWith("commit-")) {

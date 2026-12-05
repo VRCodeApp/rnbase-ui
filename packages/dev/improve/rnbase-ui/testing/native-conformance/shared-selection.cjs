@@ -673,15 +673,9 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     ["activates the highlighted item once with %s"],
     2,
   );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The public Form receives zero submissions through mouse opening, Escape, keyboard opening and item activation in a mounted Android window. Enter on the adjacent Submit button submits the same Form once. Browser implicit submission remains open. See android-focus-scope/popup-list-pointer-keys.md.",
-    },
-    "Popup list conformance › keyboard",
-    ["does not submit a surrounding form"],
-  );
+  addCases(registration, "Popup list conformance › keyboard", [
+    "does not submit a surrounding form",
+  ]);
   addCases(
     part === "Combobox"
       ? {
@@ -693,15 +687,9 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "Popup list conformance › dismissal",
     ["closes on Escape without committing, and keeps focus on the trigger"],
   );
-  addCases(
-    {
-      ...registration,
-      remaining:
-        "The first delivered Escape closes the child and leaves the mounted Dialog visible. The second closes the Dialog. OS delivery and focus remain unverified.",
-    },
-    "Popup list conformance › dismissal",
-    ["closes only itself on Escape inside a dialog"],
-  );
+  addCases(registration, "Popup list conformance › dismissal", [
+    "closes only itself on Escape inside a dialog",
+  ]);
   if (part !== "Menu") {
     addCases(registration, "Popup list conformance › opening", [
       "marks only the selected item as selected",

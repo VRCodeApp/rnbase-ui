@@ -434,7 +434,7 @@ public class PopupListScrollTest {
         if (observeFocus && props.has("testID")) {
           var node = view.createAccessibilityNodeInfo();
           var identity = new JSONObject().put("testID", node.getViewIdResourceName())
-              .put("focused", node.isFocused()).put("enabled", node.isEnabled())
+              .put("focused", node.isFocused()).put("enabled", node.isEnabled()).put("shown", view.isShown())
               .put("nodeId", Long.toString(ReflectionHelpers.<Long>callInstanceMethod(node, "getSourceNodeId")))
               .put("description", stringOrNull(node.getContentDescription()))
               .put("stateDescription", stringOrNull(node.getStateDescription()))
