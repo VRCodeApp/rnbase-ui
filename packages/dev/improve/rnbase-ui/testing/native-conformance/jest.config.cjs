@@ -28,7 +28,7 @@ module.exports = {
       : ["/select-(arrow-geometry|aligned-growth)-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE
       ? []
-      : ["/slider-focus-window\\.native\\.test\\.tsx$"]),
+      : ["/slider-(?:focus|progress)-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE
       ? []
       : ["/tabs-pointer-window\\.native\\.test\\.tsx$"]),

@@ -15,6 +15,7 @@ const focusFixture = "slider-focus.native.test.tsx";
 const labelDestinations = "slider-label-destinations.native.test.tsx";
 const gestureAndLayoutFixture = "slider-remaining.native.test.tsx";
 const mouseCaptureFixture = "slider-mouse-capture.native.test.tsx";
+const progressFixture = "slider-progress-window.native.test.tsx";
 
 const root = "<Slider.Root />";
 const thumb = "<Slider.Thumb />";
@@ -425,8 +426,66 @@ function residual(file, titles, remaining) {
   return titles.map((title) => ({ file: `src/${file}`, title, remaining }));
 }
 
-const inputDispatch =
-  "React Native exposes relative accessibility actions. The fixture preserves the reported reasons and callback counts. The original absolute HTML range-input assignment to 23 has no native host event.";
+function progressResidual(file, line, title, scene, remaining) {
+  return {
+    file: `src/${file}`,
+    line,
+    title,
+    remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: progressFixture,
+      receipt: "android-focus-scope/slider-set-progress.md",
+      scene,
+    },
+  };
+}
+
+const progressCases = [
+  progressResidual(
+    rootPath,
+    824,
+    path(commit, "single value"),
+    "commits the requested single value once on the same adjustable node",
+    "Two Android set-progress actions on the same node commit 10 and 23 once each with input-change. The separate renderer case preserves the track-press phase. HTML change dispatch and track geometry are outside this mounted action.",
+  ),
+  progressResidual(
+    rootPath,
+    1101,
+    path(commit, "array value"),
+    "targets the addressed thumb and commits the full range",
+    "Absolute progress 23 on the first stock thumb commits [23, 30] after the range is at the original post-drag values. An independent action addresses the second thumb. The original pointer drag and HTML change dispatch are separate assertions.",
+  ),
+  progressResidual(
+    rootPath,
+    1469,
+    path(root, "events", "should call handlers"),
+    "reports both controlled callbacks without changing the committed node until the owner updates",
+    "The controlled thumb reports changes and commits for 10 and 23 with input-change and active index zero on the change details. The same Android node remains at 0 until its owner supplies 23. The original DOM pointer phase and track-press reason are covered separately by the renderer.",
+  ),
+  progressResidual(
+    rootPath,
+    1975,
+    path(change, "provides the change reason for input events"),
+    "reports input-change and the active thumb for an absolute request",
+    "An absolute Android request changes 30 to 35 exactly once with input-change and active index zero. HTML range-input change event delivery is browser-specific.",
+  ),
+  progressResidual(
+    thumbPath,
+    457,
+    path(thumbChange, "does not change the value beyond min and max"),
+    "clamps in both directions and suppresses repeated changes at either limit",
+    "Android sends 30 and 70 to the same adjustable node with bounds 40–60. The thumb clamps and reports one change per boundary, including repeated requests. HTML aria-valuenow serialization remains a browser assertion.",
+  ),
+  progressResidual(
+    thumbPath,
+    483,
+    path(thumbChange, "handles non-integer values"),
+    "carries fractional and very small values at Android Bundle precision",
+    "The Android float argument preserves 51.1 at platform precision and the configured grid resolves the next requests to 5e-8 and 1e-7. The literal HTML step attribute and exact decimal 51.1 string remain browser assertions.",
+  ),
+];
 const validationState =
   "Native error content and the thumb's data-invalid state preserve the validity transitions. The original aria-invalid projection on the nested HTML range input is browser-specific.";
 const behaviorResiduals = [
@@ -590,11 +649,7 @@ const behaviorResiduals = [
   ...Object.entries(pointerCases).flatMap(([name, remaining]) =>
     residual(rootPath, [path(commit, name)], remaining),
   ),
-  ...residual(
-    rootPath,
-    [path(root, "events", "should call handlers"), path(commit, "single value")],
-    inputDispatch,
-  ),
+  ...progressCases,
   ...residual(
     rootPath,
     [
@@ -625,22 +680,26 @@ const behaviorResiduals = [
   ),
   ...residual(
     thumbPath,
-    [path(thumbChange, "does not change the value beyond min and max")],
-    "Relative accessibility increments and decrements use step 30 to preserve the original clamped value sequence and callback counts. An absolute out-of-bounds HTML input change has no native equivalent.",
-  ),
-  ...residual(
-    thumbPath,
-    [path(thumbChange, "handles non-integer values")],
-    "Controlled one-step offsets enable real native increment events with the pinned step and decimal outcomes. The HTML step attribute and arbitrary absolute input changes remain browser-only.",
-  ),
-  ...residual(
-    thumbPath,
     inSuite(alignment, thumbVisibility),
     "Native display hiding and measured layout preserve the visible positions in both StrictMode rows. The original initial CSS variables, ResizeObserver and browser visibility timing do not apply to native layout.",
   ),
 ];
 
 const nativeContracts = {
+  ...(process.env.RNBASE_SLIDER_KEY_EXCHANGE && {
+    [progressFixture]: {
+      ...(process.env.RNBASE_SLIDER_STOCK_RANGE !== "1" &&
+        Object.fromEntries(
+          [
+            ...progressCases.map(({ platformEvidence }) => platformEvidence.scene),
+            "rounds a fractional request and respects each thumb's advertised separation",
+            "rejects missing and malformed progress payloads and preserves a canceled change",
+          ].map((title) => [`Android Slider set progress › ${title}`, 1]),
+        )),
+      "Android Slider set progress › leaves disabled and unrelated stock nodes without an absolute action": 1,
+      "Android Slider set progress › preserves the relative adjustment action on the registered or older stock bridge": 1,
+    },
+  }),
   [keyboardFixture]: {
     "Android Slider accessibility range › preserves the stock behavior when the installed range bridge is unavailable": 1,
     "Android Slider accessibility range › preserves each adjustable thumb, its value text and its adjustable actions as bounds change": 1,

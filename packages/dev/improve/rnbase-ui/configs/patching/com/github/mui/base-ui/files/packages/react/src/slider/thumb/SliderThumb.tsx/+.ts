@@ -301,8 +301,16 @@ const props: ViewProps & {
     onAccessibilityAction(event) {
       const { actionName } = event.nativeEvent;
       if (disabled || isNativeEventPrevented(event) || value == null) return;
-      if (actionName !== "increment" && actionName !== "decrement") return;
-      const next = stepValue(step, actionName === "increment" ? 1 : -1);
+      let next: number;
+      if (actionName === "setProgress" && "progress" in event.nativeEvent) {
+        const { progress } = event.nativeEvent;
+        if (typeof progress !== "number" || !Number.isFinite(progress)) return;
+        next = clamp(roundValueToStep(progress, step, min), lower, upper);
+      } else if (actionName === "increment" || actionName === "decrement") {
+        next = stepValue(step, actionName === "increment" ? 1 : -1);
+      } else {
+        return;
+      }
       root.handleInputChange(next, index, event as unknown as React.ChangeEvent);
     },
     onKeyDown(event) {

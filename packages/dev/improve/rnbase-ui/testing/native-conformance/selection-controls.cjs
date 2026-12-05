@@ -3144,18 +3144,6 @@ const behaviorResiduals = [
     remaining:
       "The mounted Android 35 mouse release after the range grows emits zero commits. The first two thumb tags survive, and a fresh drag starts on the added thumb and changes and commits [10, 20, 80] once. The original mock changes only the DOM control rect, so the browser reaches 100 at the same x.",
   },
-  {
-    file: "src/slider/root/SliderRoot.test.tsx",
-    title: "<Slider.Root /> › prop: onValueCommitted › array value",
-    remaining:
-      "The browser sends an absolute range-input value of 23. A native accessibility increment commits one step with the same input-change reason and preserves the original drag and commit sequence.",
-  },
-  {
-    file: "src/slider/root/SliderRoot.test.tsx",
-    title: "<Slider.Root /> › prop: onValueChange › provides the change reason for input events",
-    remaining:
-      "The native adjustable control exposes relative accessibility actions. A single increment preserves the reason and active thumb assertions, while the original absolute assignment to 35 is specific to the HTML range input.",
-  },
 ];
 
 const otpRoot = "otp-field/root/OTPFieldRoot.test.tsx";

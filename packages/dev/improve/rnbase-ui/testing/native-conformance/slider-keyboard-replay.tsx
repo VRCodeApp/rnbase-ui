@@ -40,10 +40,12 @@ type FocusReplayEvent =
   | FocusEvent
   | { type: "topKeyDown" | "topKeyUp"; target: string; shiftKey: boolean };
 type Command = { tag: number; name: string; args: unknown[] };
+type Progress = number | "missing" | "nan" | "infinity" | "wrong-type";
 type Action =
   | { kind: "focus"; target: string }
   | { kind: "tab"; target: string | null; shiftKey: boolean }
   | { kind: "adjust"; target: string; actionName: "increment" | "decrement"; value: number }
+  | { kind: "set-progress"; target: string; progress: Progress; tree: Tree }
   | { kind: "render"; target: string | null; tree: Tree; commands?: Command[] }
   | { kind: "inspect"; target: string; tree: Tree }
   | { kind: "enter"; target: string; phase: "down" | "repeat" | "up" | "cancel" }
@@ -76,6 +78,7 @@ type Trial = {
   before: string | null;
   after: string | null;
   afterProps?: string | null;
+  handled?: boolean;
   events: {
     tag: number;
     type: string;
@@ -90,6 +93,9 @@ type Trial = {
     enabled: boolean;
     selected: boolean;
     actions: { id: number; label: string | null }[];
+    tag?: number;
+    resourceId?: string;
+    sourceId?: string;
   };
 };
 
@@ -400,6 +406,45 @@ export async function adjustThumb(
       actionName,
     },
   );
+}
+
+export async function setThumbProgress(
+  target: string,
+  progress: Progress,
+  {
+    current,
+    advertised = true,
+    handled = true,
+  }: { current: number | null; advertised?: boolean; handled?: boolean },
+) {
+  const trial = observe({
+    kind: "set-progress",
+    target,
+    progress,
+    tree: readTree(find("surface")),
+  });
+  const payload = {
+    actionName: "setProgress",
+    progress: typeof progress === "number" ? Math.fround(progress) : null,
+  };
+  if (trial) {
+    const tag = find(target).tag;
+    expect(trial.after).toBe(focused);
+    expect(trial.node).toMatchObject({ tag, resourceId: target, sourceId: expect.any(String) });
+    expect(trial.node?.range?.now ?? null).toBe(current == null ? null : Math.fround(current));
+    expect(trial.node?.actions.some((action) => action.id === 16908349)).toBe(advertised);
+    expect(trial.handled).toBe(handled);
+    expect(trial.events).toEqual(handled ? [{ tag, type: "topAccessibilityAction", payload }] : []);
+  }
+  if (handled) {
+    await fabric.dispatch(
+      surface,
+      target,
+      "topAccessibilityAction",
+      trial?.events[0]?.payload ?? payload,
+    );
+  }
+  return trial?.node?.sourceId;
 }
 
 export async function keyDown(

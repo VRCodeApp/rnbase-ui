@@ -5,12 +5,14 @@ import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.os.Bundle;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
@@ -121,11 +123,15 @@ public class SliderKeyReplayTest {
 
   private JSONArray replay(JSONObject fixture) throws Exception {
     recordFocus = fixture.optBoolean("nativeFocusEvents");
+    boolean progressFixture = fixture.getString("title").startsWith("Android Slider set progress ");
     named.clear();
     appliedProps.clear();
     var results = new JSONArray();
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
+      if (progressFixture) {
+        shadowOf(activity.getSystemService(AccessibilityManager.class)).setEnabled(true);
+      }
       var decor = activity.getWindow().getDecorView();
       Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
       if (fixture.isNull("initialFocus")) {
@@ -156,6 +162,17 @@ public class SliderKeyReplayTest {
       controller.windowFocusChanged(true);
       layout(root, 0);
       shadowOf(Looper.getMainLooper()).idle();
+      if (progressFixture) {
+        decor.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 400, 720);
+        // In this JVM Activity, supply the attached window frame normally set by WMS.
+        ReflectionHelpers.setField(window, "mWidth", decor.getWidth());
+        ReflectionHelpers.setField(window, "mHeight", decor.getHeight());
+        Object attachInfo = ReflectionHelpers.getField(window, "mAttachInfo");
+        ReflectionHelpers.setField(attachInfo, "mWindowVisibility", View.VISIBLE);
+        layout(root, 0);
+      }
       if (fixture.isNull("initialFocus")) {
         assertEquals("No initial input focus", null, decor.findFocus());
       } else {
@@ -175,6 +192,42 @@ public class SliderKeyReplayTest {
         String target = action.isNull("target") ? null : action.getString("target");
         JSONObject node = null;
         switch (kind) {
+          case "set-progress":
+            named.clear();
+            assertEquals(root, commit(context, action.getJSONObject("tree"), root));
+            layout(root, 0);
+            shadowOf(Looper.getMainLooper()).idle();
+            var progressThumb = named.get(target);
+            assertTrue(progressThumb.isAttachedToWindow());
+            var progressNode = actionNode(progressThumb);
+            assertTrue("Progress target must be visible in the stock window", progressNode.isVisibleToUser());
+            node = inspect(progressNode).put("tag", progressThumb.getId())
+                .put("resourceId", progressNode.getViewIdResourceName())
+                .put("visible", progressNode.isVisibleToUser())
+                .put("windowId", progressNode.getWindowId())
+                .put("connectionId",
+                    ReflectionHelpers.<Integer>callInstanceMethod(progressNode, "getConnectionId"))
+                .put("sourceId", Long.toString(
+                    ReflectionHelpers.<Long>callInstanceMethod(progressNode, "getSourceNodeId")));
+            var args = new Bundle();
+            String argument = AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE;
+            Object progress = action.get("progress");
+            if (progress instanceof Number value) {
+              args.putFloat(argument, value.floatValue());
+            } else {
+              switch (progress.toString()) {
+                case "nan" -> args.putFloat(argument, Float.NaN);
+                case "infinity" -> args.putFloat(argument, Float.POSITIVE_INFINITY);
+                case "wrong-type" -> args.putString(argument, "23");
+                case "missing" -> {}
+                default -> throw new AssertionError(action);
+              }
+            }
+            int setProgress = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId();
+            checkpoint.put("handled", progressNode.performAction(setProgress, args));
+            shadowOf(Looper.getMainLooper()).idle();
+            target = before;
+            break;
           case "focus":
             views.receiveCommand((ReactViewGroup) named.get(target), "focus", null);
             break;
@@ -208,7 +261,8 @@ public class SliderKeyReplayTest {
               case "decrement" -> AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD;
               default -> throw new AssertionError(action);
             };
-            thumb.performAccessibilityAction(id, null);
+            if (progressFixture) actionNode(thumb).performAction(id);
+            else thumb.performAccessibilityAction(id, null);
             target = before;
             break;
           case "render":
@@ -270,7 +324,17 @@ public class SliderKeyReplayTest {
   }
 
   private static JSONObject inspect(View view) throws Exception {
-    var info = view.createAccessibilityNodeInfo();
+    return inspect(view.createAccessibilityNodeInfo());
+  }
+
+  private static AccessibilityNodeInfo actionNode(View host) {
+    var node = host.createAccessibilityNodeInfo();
+    node.setQueryFromAppProcessEnabled(host, true);
+    ReflectionHelpers.callInstanceMethod(node, "setSealed", ClassParameter.from(boolean.class, true));
+    return node;
+  }
+
+  private static JSONObject inspect(AccessibilityNodeInfo info) throws Exception {
     var actions = new JSONArray();
     for (var action : info.getActionList()) {
       actions.put(new JSONObject().put("id", action.getId())
@@ -380,7 +444,7 @@ public class SliderKeyReplayTest {
     if (props.has("accessibilityRole") && changedProp(previous, props, "accessibilityRole")) {
       update.putString("accessibilityRole", props.getString("accessibilityRole"));
     }
-    for (String part : List.of("accessibilityLabel", "accessibilityHint")) {
+    for (String part : List.of("testID", "accessibilityLabel", "accessibilityHint")) {
       if (changedProp(previous, props, part)) update.putString(part, props.optString(part, null));
     }
     if (props.has("accessibilityState") && changedProp(previous, props, "accessibilityState")) {
