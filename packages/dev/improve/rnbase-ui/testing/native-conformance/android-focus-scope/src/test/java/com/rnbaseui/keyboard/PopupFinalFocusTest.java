@@ -759,6 +759,7 @@ public class PopupFinalFocusTest {
       case "Tab", "Shift+Tab" -> KeyEvent.KEYCODE_TAB;
       case "Enter" -> KeyEvent.KEYCODE_ENTER;
       case " " -> KeyEvent.KEYCODE_SPACE;
+      case "PageUp" -> KeyEvent.KEYCODE_PAGE_UP;
       case "PageDown" -> KeyEvent.KEYCODE_PAGE_DOWN;
       case "Escape" -> KeyEvent.KEYCODE_ESCAPE;
       case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;

@@ -18,7 +18,7 @@ These thirteen declarations cover fifteen upstream registrations. The following 
 
 - **Root 1520.** Primary mouse release focused the trigger. Clicking Outside activated its Button and dismissed the panel once. Android left input focus empty after the outside click.
 - **Root 2031, 2184, 2436 and 4216.** The disabled trigger stayed closed on ArrowDown. Manual exit retained the blurred popup until explicit unmount. Tab moved through an arbitrary Pressable to Outside and from the last nested link to the next top-level trigger. The native checks read expanded state on the hosts. The originals also inspect literal HTML attributes.
-- **List 29 and Root 1545.** PageDown reached the ancestor callback with generic key delivery enabled. With generic keys off, that callback was absent. Hover opening and dismissal were measured with pointer dispatch enabled. The mounted JVM exchange does not establish hover delivery with default flags, installed Fabric transport, hardware-device delivery or iOS navigation.
+- **Root 1545.** Hover opening and dismissal were measured with pointer dispatch enabled. The mounted JVM exchange does not establish hover delivery with default flags, installed Fabric transport, hardware-device delivery or iOS navigation.
 
 ## Verification
 
@@ -33,3 +33,11 @@ The focus-ref fault in the packed hardware scope broke the expected scripted foc
 | Utils in both pairs        | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
 
 For the all-default replay, use the existing Gradle and packed renderer commands with `-PnavigationDefaultFlags=true` and `RNBASE_NAVIGATION_DEFAULT_FLAGS=1`. For the stock-key profile use `-PnavigationStockKeyEvents=true` and `RNBASE_NAVIGATION_STOCK_KEYS=1`. Each exchange directory contains the commands, projected host tree, Android events, focus destinations, requests and Jest results. The three passing captures are under `~/Library/Caches/rnbase-ui/navigation-focus-d43791b8/verified-{defaults,stock,opt}`. [Exchange commands](navigation-focus.md#reproduce)
+
+## List 29 page-key propagation
+
+The pinned vertical list contains one trigger. After the trigger took focus through its public ref, ArrowUp and ArrowDown stayed inside the list. On parent `c8e08156`, the ancestor also missed PageDown with Android’s default key settings. The registered stock trigger now forwards hardware PageDown and PageUp from its View listener when generic keys are disabled and lets Android continue handling both phases. With generic keys enabled, React Native supplies the events.
+
+The API 35 replay received one down and one up per page key at the original trigger. Its parent received one keydown, the menu stayed closed, and the same Android View retained focus. A second trigger called `stopPropagation()` and the ancestor received zero calls. Both cases passed with default and generic keys. Replaying the original Android class on the same fixtures removed both page callbacks on stock Android. With generic keys enabled, RN 0.88.1 names the two keys `Unidentified`. The upstream assertion checks the ancestor call count.
+
+The matched React archive has SHA-256 `888b26a7ed34957660d813daaf75a0efcbef3c3936ca228c93a02029cabbdd26`. The Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Select `^(list-29|control-page-stop)$` with `RNBASE_NAVIGATION_FOCUS_FILTER` in the [mounted replay](navigation-focus.md#reproduce).

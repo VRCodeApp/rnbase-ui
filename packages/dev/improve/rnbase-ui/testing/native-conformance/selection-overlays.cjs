@@ -1653,6 +1653,7 @@ behaviorResiduals.push(
 
 // Each of these original focus, visibility and keyboard assertions now runs with stock RN flags.
 const completedNavigationFocus = new Set([
+  "list-29",
   "list-77",
   "root-1492",
   "root-1567",
@@ -1664,8 +1665,6 @@ const completedNavigationFocus = new Set([
   "trigger-200-Space",
 ]);
 const navigationFocusResiduals = {
-  "list-29":
-    "The vertical arrows stay within the list. With generic key delivery enabled, PageDown bubbles once. The stock Android parent View receives no PageDown callback with generic keys disabled.",
   "root-1520":
     "The primary mouse release focuses the original trigger. Clicking Outside activates it once and closes the content with outside-press. The stock outside Button leaves Android input focus empty after that click.",
   "root-1545":
@@ -1686,16 +1685,15 @@ for (const { file, line, title, remaining, variants } of navigationFocusObservat
     line,
     title,
     remaining: residual ?? remaining,
-    ...(residual &&
-      scene !== "list-29" && {
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "navigation-menu-focus-window.native.test.tsx",
-          receipt: "android-focus-scope/navigation-default-focus.md",
-          scene,
-        },
-      }),
+    ...(residual && {
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "navigation-menu-focus-window.native.test.tsx",
+        receipt: "android-focus-scope/navigation-default-focus.md",
+        scene,
+      },
+    }),
     ...(line === 1725 &&
       title === navigationKeyboardSwitch && {
         remaining:

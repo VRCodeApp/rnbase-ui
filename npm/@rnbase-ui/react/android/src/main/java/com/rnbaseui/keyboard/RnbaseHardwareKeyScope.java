@@ -51,9 +51,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     // Generic capture happens before the React root dispatches to its children.
     if (owner != null && owner.sliderThumb && ReactNativeFeatureFlags.enableKeyEvents()) return false;
     if (owner != null && owner.sliderThumb && code == KeyEvent.KEYCODE_ENTER) {
-      owner.forwardSliderEnter(event, view);
+      owner.forwardHardwareKey(event, view, "Enter");
       // Keep the stock View's press and release behavior. Only the focused listener
       // forwards Enter so an ancestor scope cannot emit another copy.
+      return false;
+    }
+    if (owner != null && owner.navigationMenuTrigger && !ReactNativeFeatureFlags.enableKeyEvents()
+        && (code == KeyEvent.KEYCODE_PAGE_DOWN || code == KeyEvent.KEYCODE_PAGE_UP)) {
+      // Let the public trigger and its ancestors observe the key while Android handles paging.
+      owner.forwardHardwareKey(event, view, code == KeyEvent.KEYCODE_PAGE_DOWN ? "PageDown" : "PageUp");
       return false;
     }
     return owner != null && owner.handle(event, view, false);
@@ -1636,14 +1642,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return true;
   }
 
-  private void forwardSliderEnter(KeyEvent event, View focused) {
+  private void forwardHardwareKey(KeyEvent event, View focused, String key) {
     if (!focused.isFocused() || !focused.hasWindowFocus() || event.isCanceled()
         || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return;
     if (event.getAction() == KeyEvent.ACTION_DOWN) {
-      emitViewKey(event, focused, "Enter", "topKeyDown");
+      emitViewKey(event, focused, key, "topKeyDown");
     } else if (event.getAction() == KeyEvent.ACTION_UP) {
-      emitViewKey(event, focused, "Enter", "topKeyUp");
+      emitViewKey(event, focused, key, "topKeyUp");
     }
   }
 

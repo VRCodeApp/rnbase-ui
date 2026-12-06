@@ -91,6 +91,7 @@ const { DirectionProvider } =
 
 const cases = [
   "list-29",
+  "control-page-stop",
   "list-77",
   "root-1492",
   "root-1520",
@@ -135,6 +136,7 @@ function observations() {
     nestedValues: jest.fn<void, [unknown, NavigationMenuTypes.Root.ChangeEventDetails]>(),
     complete: jest.fn<void, [boolean]>(),
     parentKey: jest.fn<void, [string]>(),
+    triggerKey: jest.fn<void, [string]>(),
     outside: jest.fn(),
     actions: React.createRef<NavigationMenuTypes.Root.Actions>(),
   };
@@ -288,6 +290,14 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
                   <NavigationMenu.Trigger
                     {...hostProps(calls, "trigger-" + value)}
                     disabled={id === "root-2031"}
+                    onKeyDown={
+                      id === "control-page-stop"
+                        ? (event) => {
+                            calls.triggerKey(event.nativeEvent.key);
+                            event.stopPropagation();
+                          }
+                        : undefined
+                    }
                   >
                     Item {value}
                   </NavigationMenu.Trigger>
@@ -971,12 +981,30 @@ test.each(selected)("%s", async (id) => {
       await key("ArrowUp");
       await key("ArrowDown");
       check("list-axis-contained", () => expect(calls.parentKey).not.toHaveBeenCalled());
-      const page = await key("PageDown");
-      check("page-down-bubbles", () => {
-        expect(page.down.events).toContainEqual(
-          expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
-        );
-        expect(calls.parentKey).toHaveBeenCalledTimes(1);
+      for (const pageKey of ["PageDown", "PageUp"]) {
+        calls.parentKey.mockClear();
+        const page = await key(pageKey);
+        check(pageKey + "-bubbles", () => {
+          for (const [frame, type] of [
+            [page.down, "topKeyDown"],
+            [page.up, "topKeyUp"],
+          ] as const) {
+            const phases = frame.events.filter((event) => event.type === type);
+            expect(phases).toHaveLength(1);
+            expect(phases[0]).toMatchObject({ target: "trigger-1" });
+            if (stockKeys) expect(phases[0].payload.key).toBe(pageKey);
+          }
+          expect(calls.parentKey).toHaveBeenCalledTimes(1);
+          expect(calls.values).not.toHaveBeenCalled();
+        });
+        expectFocus(pageKey + "-keeps-focus", page.after, "trigger-1");
+      }
+    } else if (id === "control-page-stop") {
+      expectFocus("initial-focus", await focus("trigger-1"), "trigger-1");
+      await key("PageDown");
+      check("trigger-can-stop-page-down", () => {
+        expect(calls.triggerKey).toHaveBeenCalledTimes(1);
+        expect(calls.parentKey).not.toHaveBeenCalled();
       });
     } else if (id === "list-77" || id === "control-geometric") {
       const first = await focus("trigger-first");
