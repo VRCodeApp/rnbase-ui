@@ -176,7 +176,7 @@ function installNativeHostFocus(host: HTMLElement, request: (target: HTMLElement
   };
 }
 
-export function useNavigationMenuFocusRef(stockHost: boolean) {
+export function useNativeHostFocusRef(stockHost: boolean) {
   const request = React.useContext(NativePopupViewFocusContext);
   const detach = React.useRef<(() => void) | undefined>(undefined);
   return React.useCallback((host: HTMLElement | null) => {

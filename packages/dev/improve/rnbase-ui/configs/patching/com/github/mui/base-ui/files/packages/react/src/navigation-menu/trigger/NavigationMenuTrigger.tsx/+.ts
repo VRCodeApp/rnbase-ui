@@ -42,7 +42,7 @@ import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateM
         "import from ../root/NavigationMenuRootContext",
         `import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
 
-import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext, useNavigationMenuFocusRef } from "../../internals/NativeHardwareKeyScope.native";
+import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext, useNativeHostFocusRef } from "../../internals/NativeHardwareKeyScope.native";
 
 import { Platform } from "react-native";
 import { getNativeMouseModifiers, isNativePrimaryResponderClick } from "../../internals/nativeMouseModifiers.native";
@@ -120,7 +120,7 @@ const openKey = orientation === "horizontal" ? "ArrowDown" : direction === "rtl"
 
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
 
-const popupFocusRef = useNavigationMenuFocusRef(!render);
+const popupFocusRef = useNativeHostFocusRef(!render);
 const mouseModifiers = Platform.OS === "android" ? getNativeMouseModifiers() : null;
 
 const hovered = React.useRef(false);

@@ -1,0 +1,226 @@
+{
+  "platform": "Android 16 (API 36), emulator",
+  "buildFingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "retainedAppId": "com.rnbaseui.hoveraudit",
+  "retainedApkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "reactNative": "0.88.1",
+  "renderer": "Hermes and Fabric, linked popupViewFocus command, public pointer dispatch enabled",
+  "reactArchiveSha256": "bb2ceac896b270343f5e3bee2324b379eeff0ec1c350aead9b5bd144299fced5",
+  "utilsArchiveSha256": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3",
+  "fixtureSha256": "1a08db550589c2db813158a2715fcbd3b97b02a2fed3c86782ac5cbcc2fb1084",
+  "bundledModuleSha256": {
+    "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+    "@exports/toast/index.js": "4f4cc9de2571f7139505e96dfd64add8043b438da0c2158b91306a9bd7fa77fa",
+    "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+    "toast/action/ToastAction.native.js": "d963d773f012a5b2752920c2fb37011cfb7265d7ba2a7a0148647dcd0a5d61aa",
+    "toast/close/ToastClose.native.js": "ada1ff8fe396580efcb095b2be221205b25580df0d8d96bad57178baf230e5b8",
+    "toast/viewport/ToastViewport.native.js": "87543a7789b773ded6db6032297564b5fe8615b645e0cc0120f8610a22e18798",
+    "internals/NativeHardwareKeyScope.native.js": "7bebc852355a61d85ccc82e927d29680e1c0ce754be2ff7679540bb776d1429f",
+    "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c",
+    "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+  },
+  "clock": "Hermes performance.now(), relative to adding the toast",
+  "trials": {
+    "905": {
+      "events": [
+        {
+          "event": "add",
+          "msFromAdd": 0.0
+        },
+        {
+          "event": "origin-focus",
+          "tag": 538,
+          "msFromAdd": 24.3
+        },
+        {
+          "event": "viewport-focus",
+          "tag": 532,
+          "msFromAdd": 216.2
+        },
+        {
+          "event": "origin-focus",
+          "tag": 538,
+          "msFromAdd": 238.2
+        },
+        {
+          "event": "close",
+          "msFromAdd": 5037.9
+        }
+      ],
+      "nativeFocus": {
+        "origin-before": {
+          "tag": 538,
+          "identity": "a460ab5"
+        },
+        "origin-return": {
+          "tag": 538,
+          "identity": "a460ab5"
+        }
+      },
+      "finalToastIds": []
+    },
+    "973-hovering": {
+      "events": [
+        {
+          "event": "origin-focus",
+          "tag": 600,
+          "msFromAdd": -165.4
+        },
+        {
+          "event": "add",
+          "msFromAdd": 0.0
+        },
+        {
+          "event": "viewport-focus",
+          "tag": 594,
+          "msFromAdd": 1018.9
+        },
+        {
+          "event": "action-focus",
+          "tag": 624,
+          "msFromAdd": 1041.0
+        },
+        {
+          "event": "enter",
+          "pointer": "mouse",
+          "msFromAdd": 1285.2
+        },
+        {
+          "event": "action-blur",
+          "msFromAdd": 1335.2
+        },
+        {
+          "event": "origin-focus",
+          "tag": 600,
+          "msFromAdd": 1335.5
+        },
+        {
+          "event": "leave",
+          "pointer": "mouse",
+          "msFromAdd": 7050.3
+        },
+        {
+          "event": "close",
+          "msFromAdd": 11050.2
+        }
+      ],
+      "nativeFocus": {
+        "origin-before": {
+          "tag": 600,
+          "identity": "b44ba6b"
+        },
+        "action-before": {
+          "tag": 624,
+          "identity": "6e7c609"
+        },
+        "origin-hovered": {
+          "tag": 600,
+          "identity": "b44ba6b"
+        },
+        "origin-return": {
+          "tag": 600,
+          "identity": "b44ba6b"
+        }
+      },
+      "finalToastIds": []
+    },
+    "973-focused": {
+      "events": [
+        {
+          "event": "origin-focus",
+          "tag": 662,
+          "msFromAdd": -99.2
+        },
+        {
+          "event": "add",
+          "msFromAdd": 0.0
+        },
+        {
+          "event": "viewport-focus",
+          "tag": 656,
+          "msFromAdd": 1034.4
+        },
+        {
+          "event": "action-focus",
+          "tag": 686,
+          "msFromAdd": 1056.8
+        },
+        {
+          "event": "enter",
+          "pointer": "mouse",
+          "msFromAdd": 1233.4
+        },
+        {
+          "event": "leave",
+          "pointer": "mouse",
+          "msFromAdd": 1516.8
+        },
+        {
+          "event": "action-blur",
+          "msFromAdd": 6750.5
+        },
+        {
+          "event": "origin-focus",
+          "tag": 662,
+          "msFromAdd": 6751.6
+        },
+        {
+          "event": "close",
+          "msFromAdd": 10733.0
+        }
+      ],
+      "nativeFocus": {
+        "origin-before": {
+          "tag": 662,
+          "identity": "d97d7cd"
+        },
+        "action-before": {
+          "tag": 686,
+          "identity": "7ddbbfb"
+        },
+        "action-after-leave": {
+          "tag": 686,
+          "identity": "7ddbbfb"
+        },
+        "origin-return": {
+          "tag": 662,
+          "identity": "d97d7cd"
+        }
+      },
+      "finalToastIds": []
+    },
+    "1295": {
+      "events": [
+        {
+          "event": "add",
+          "msFromAdd": 0.0
+        },
+        {
+          "event": "viewport-focus",
+          "tag": 718,
+          "msFromAdd": 833.7
+        },
+        {
+          "event": "origin-focus",
+          "tag": 724,
+          "msFromAdd": 6066.7
+        },
+        {
+          "event": "close",
+          "msFromAdd": 10250.2
+        }
+      ],
+      "nativeFocus": {
+        "viewport": {
+          "tag": 718,
+          "identity": "9c25716"
+        },
+        "origin-return": {
+          "tag": 724,
+          "identity": "db2149f"
+        }
+      },
+      "finalToastIds": []
+    }
+  }
+}

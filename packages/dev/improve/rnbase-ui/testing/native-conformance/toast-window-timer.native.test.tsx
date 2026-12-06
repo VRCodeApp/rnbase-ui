@@ -123,10 +123,12 @@ function List({
   scene,
   contact,
   actionRef,
+  closeRef,
 }: {
   scene: string;
   contact: (phase: string) => void;
   actionRef: React.RefObject<React.ComponentRef<typeof Toast.Action> | null>;
+  closeRef: React.RefObject<React.ComponentRef<typeof Toast.Close> | null>;
 }) {
   const { toasts } = Toast.useToastManager();
   return toasts.map((toast) => (
@@ -166,9 +168,9 @@ function List({
           scene.startsWith("1889") ? "toast-title" : scene.startsWith("934") ? toast.id : undefined
         }
       />
-      {(scene.startsWith("1355") || scene.startsWith("973-")) && (
+      {(scene.startsWith("1355") || scene.startsWith("973-") || scene === "ref-controls") && (
         <>
-          <Toast.Close testID="close" accessibilityLabel="Close" />
+          <Toast.Close ref={closeRef} testID="close" accessibilityLabel="Close" />
           <Toast.Action testID="action" ref={actionRef} />
         </>
       )}
@@ -201,8 +203,10 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
   const closeOnFocus = id.startsWith("934");
   const overlap = id.startsWith("973-");
   const focusTransfer = overlap || id === "1023" || id === "1053" || id === "1295";
-  const focusTimer = pauseOnF6 || redirectOnFocus || closeOnFocus || focusTransfer;
+  const refControls = id === "ref-controls";
+  const focusTimer = refControls || pauseOnF6 || redirectOnFocus || closeOnFocus || focusTransfer;
   const actionRef = React.createRef<React.ComponentRef<typeof Toast.Action>>();
+  const closeRef = React.createRef<React.ComponentRef<typeof Toast.Close>>();
   let focusAddButton: () => void;
   const mouseOrigin = id.startsWith("1355-mouse") || pauseOnF6;
   let setOriginDisabled: React.Dispatch<React.SetStateAction<boolean>>;
@@ -215,7 +219,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     manager.add({
       id: toastId,
       title,
-      ...((originTimer || overlap) && { actionProps: { children: "Action" } }),
+      ...((originTimer || overlap || refControls) && { actionProps: { children: "Action" } }),
       onClose: () => {
         closes.push(Date.now());
         closedToasts.push(toastId);
@@ -275,7 +279,12 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
             }
           }}
         >
-          <List scene={id} actionRef={actionRef} contact={(phase) => contacts.push(phase)} />
+          <List
+            scene={id}
+            actionRef={actionRef}
+            closeRef={closeRef}
+            contact={(phase) => contacts.push(phase)}
+          />
         </Toast.Viewport>
         {focusTransfer && (
           <Button ref={originRef} testID="origin" onClick={add}>
@@ -514,10 +523,47 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
     await packet("settle");
     await packet("settle");
 
-    if (focusTransfer) {
+    if (refControls) {
+      const origin = tag("origin");
+      const action = actionRef.current!;
+      const close = closeRef.current!;
+      await React.act(async () => focusAddButton());
+      const initial = await packet("settle");
+      expect(initial.focus).toBe(origin);
+      await React.act(async () => action.focus());
+      expect((await packet("settle")).focus).toBe(tag("action"));
+      await React.act(async () => setOriginDisabled(true));
+      await packet("settle");
+      applied.length = 0;
+      await React.act(async () => focusAddButton());
+      expect((await packet("settle")).focus).toBe(tag("action"));
+      expect(applied.filter(({ name }) => name === "focusPopupView")).toEqual([]);
+      await React.act(async () => close.focus());
+      expect((await packet("settle")).focus).toBe(tag("close"));
+      await React.act(async () => setOriginDisabled(false));
+      await React.act(async () => focusAddButton());
+      const restored = await packet("settle");
+      expect(restored.focus).toBe(origin);
+      expect(restored.hosts?.[origin]?.identity).toBe(initial.hosts?.[origin]?.identity);
+      await React.act(async () => manager.close());
+      await tick(100);
+      await packet("settle");
+      expect(actionRef.current).toBeNull();
+      expect(closeRef.current).toBeNull();
+      applied.length = 0;
+      await React.act(async () => {
+        action.focus();
+        close.focus();
+      });
+      expect((await packet("settle")).focus).toBe(origin);
+      expect(applied.filter(({ name }) => name === "focusPopupView")).toEqual([]);
+    } else if (focusTransfer) {
       const origin = tag("origin");
       const viewport = tag("viewport");
-      if (id !== "1295") expect((await packet("focus", origin)).focus).toBe(origin);
+      if (id !== "1295") {
+        await React.act(async () => focusAddButton());
+        expect((await packet("settle")).focus).toBe(origin);
+      }
       const clicked = await packet("click", origin);
       expect([clicked.before, clicked.focus]).toEqual(id === "1295" ? [-1, -1] : [origin, origin]);
       expect(clicked.events).toContainEqual(
@@ -533,12 +579,11 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         const action = tag("action");
         const focus = async (name: "action" | "origin") => {
           const target = tag(name);
-          if (imperativeFocus)
-            await React.act(async () => {
-              if (name === "origin") focusAddButton();
-              else actionRef.current?.focus();
-            });
-          const frame = imperativeFocus ? await packet("settle") : await packet("focus", target);
+          await React.act(async () => {
+            if (name === "origin") focusAddButton();
+            else actionRef.current?.focus();
+          });
+          const frame = await packet("settle");
           expect(frame.focus).toBe(target);
           expect(frame.hosts?.[target]?.identity).toBe(entry.hosts?.[target]?.identity);
         };
@@ -564,11 +609,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         } else {
           await React.act(async () => focusAddButton());
           const transfer = await packet("settle");
-          expect(transfer.focus).toBe(imperativeFocus ? origin : viewport);
-          if (!imperativeFocus) {
-            await survives(5001);
-            expect((await packet("focus", origin)).focus).toBe(origin);
-          }
+          expect(transfer.focus).toBe(origin);
         }
         expect(expanded()).toBe(false);
         await expiresAt(5000);
@@ -589,7 +630,12 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         before = await packet("settle");
         expect(before.focus).toBe(-1);
       } else {
-        before = await packet("focus", origin);
+        if (id === "905") {
+          await React.act(async () => focusAddButton());
+          before = await packet("settle");
+        } else {
+          before = await packet("focus", origin);
+        }
         expect(before.focus).toBe(origin);
       }
       expect(additions).toEqual([0]);
@@ -600,7 +646,7 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         await expiresAt(5000);
         expect(focusCallbacks).toEqual([]);
       } else {
-        const redirects = id === "905-editor" || (id === "905" && imperativeFocus);
+        const redirects = id === "905-editor" || id === "905";
         const returns = redirects || id === "934";
         const settled = await press(
           "f6",
@@ -623,9 +669,16 @@ it.each(cases)("replays Toast timer route %s with stock AppState delivery", asyn
         }
 
         if (redirects) {
-          expect(applied.filter(({ name }) => name === "focus")).toEqual([
-            expect.objectContaining({ tag: origin }),
-          ]);
+          if (id === "905") {
+            expect(applied.filter(({ name }) => name === "focusPopupView")).toEqual([
+              expect.objectContaining({ args: [origin] }),
+              expect.objectContaining({ args: [origin] }),
+            ]);
+          } else {
+            expect(applied.filter(({ name }) => name === "focus")).toEqual([
+              expect.objectContaining({ tag: origin }),
+            ]);
+          }
           await expiresAt(5000);
           await tick(1);
         } else if (id === "934") {

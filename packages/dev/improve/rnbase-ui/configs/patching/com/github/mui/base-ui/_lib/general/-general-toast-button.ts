@@ -8,13 +8,19 @@ export default definePatch({
     const anchor = importFrom("../../internals/useRenderElement");
     edits.push(
       anchor.replace(
-        `${anchor.text()}\nimport { markToastControlEvent } from '../utils/ToastNativeParts.native';`,
+        `${anchor.text()}\nimport { useNativeHostFocusRef } from '../../internals/NativeHardwareKeyScope.native';\nimport { markToastControlEvent } from '../utils/ToastNativeParts.native';`,
       ),
     );
-    const button = one("useButton({ disabled, native: nativeButton })");
+    const ref = one("[forwardedRef, buttonRef]");
+    const button = one(
+      "const { getButtonProps, buttonRef } = useButton({ disabled, native: nativeButton });",
+    );
     edits.push(
+      ref.replace("[hostFocusRef, forwardedRef, buttonRef]"),
       button.replace(
-        "useButton({ disabled: disabled || toast.limited || toast.transitionStatus === 'ending', native: nativeButton })",
+        `const inactive = disabled || toast.limited || toast.transitionStatus === 'ending';
+         const hostFocusRef = useNativeHostFocusRef(nativeButton && !render && !inactive && !componentProps.hidden);
+         const { getButtonProps, buttonRef } = useButton({ disabled: inactive, native: nativeButton });`,
       ),
     );
     if (file.includes("/action/")) {

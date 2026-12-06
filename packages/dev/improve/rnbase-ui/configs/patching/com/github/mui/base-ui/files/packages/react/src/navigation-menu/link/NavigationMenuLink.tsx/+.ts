@@ -13,7 +13,7 @@ export default definePatch({
         "export const NavigationMenuLink",
         `import { useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 
-import { useNavigationMenuFocusRef } from "../../internals/NativeHardwareKeyScope.native";
+import { useNativeHostFocusRef } from "../../internals/NativeHardwareKeyScope.native";
 
 import { useRenderElement } from "../../internals/useRenderElement";
 
@@ -41,7 +41,7 @@ export type { NavigationMenuLinkProps, NavigationMenuLinkState } from "./Navigat
           "const nodeId",
           `const inComposite = Boolean(useCompositeRootContext(true));
 
-const popupFocusRef = useNavigationMenuFocusRef(!render);
+const popupFocusRef = useNativeHostFocusRef(!render);
 
 const props = [
     {

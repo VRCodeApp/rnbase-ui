@@ -11,7 +11,7 @@ import type { GestureResponderEvent, PressableProps } from "react-native";
 
 import { isNativeEventPrevented } from "../internals/nativeEventPrevented.native";
 
-import { NativeToastKeyboardContext, useNativeButtonKeyboard } from "../internals/NativeHardwareKeyScope.native";
+import { NativeToastKeyboardContext, useNativeButtonKeyboard, useNativeHostFocusRef } from "../internals/NativeHardwareKeyScope.native";
 
 import { ToastContext } from "../toast/provider/ToastProviderContext";
 
@@ -80,6 +80,7 @@ const disabled = Boolean(disabledProp || fieldset?.disabled);`,
           "const { getButtonProps",
           `const composite = useCompositeRootContext(true) !== undefined;
 const stockButton = nativeButton && !render;
+const hostFocusRef = useNativeHostFocusRef(stockButton && !disabled && !componentProps.hidden);
 const toastStore = React.useContext(ToastContext);
 const toastKeyboard = React.useContext(NativeToastKeyboardContext);
 const compositeStockButton = stockButton && composite;
@@ -106,7 +107,7 @@ const { getButtonProps, buttonRef } = useButton({
 
 const element = useRenderElement("button", componentProps, {
     state: { disabled },
-    ref: [forwardedRef, buttonRef, keyboardTarget],
+    ref: [hostFocusRef, forwardedRef, buttonRef, keyboardTarget],
     props: [
       {
         ...(focusableWhenDisabled && !render ? { rnbaseRetainFocusOnDisable: true } : {}),

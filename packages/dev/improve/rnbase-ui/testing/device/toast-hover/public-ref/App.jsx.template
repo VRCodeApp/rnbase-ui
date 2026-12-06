@@ -1,0 +1,150 @@
+import React from "react";
+import { NativeModules, Pressable, Text, UIManager, View, findNodeHandle } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Toast } from "@rnbase-ui/react/toast";
+
+function Trial({ scene, reset }) {
+  const origin = React.useRef(null);
+  const action = React.useRef(null);
+  const viewport = React.useRef(null);
+  const manager = React.useMemo(() => Toast.createToastManager(), []);
+  const started = React.useRef(false);
+  const hovered = React.useRef(false);
+  const focusedAction = React.useRef(false);
+  const log = React.useCallback(
+    (event, extra = {}) => {
+      console.log(
+        "TOAST_REF " + JSON.stringify({ scene, event, time: performance.now(), ...extra }),
+      );
+    },
+    [scene],
+  );
+  function add() {
+    if (started.current) return;
+    started.current = true;
+    log("add");
+    manager.add({
+      id: "timed",
+      title: "Timed Toast",
+      actionProps: { children: "Action" },
+      onClose: () => log("close"),
+    });
+  }
+  React.useEffect(() => {
+    const scheduled = setTimeout(() => {
+      log("ready", {
+        scriptURL: NativeModules.SourceCode.getConstants().scriptURL,
+        hermes: !!global.HermesInternal,
+        fabric: !!global.nativeFabricUIManager,
+        linkedFocus:
+          !!UIManager.getViewManagerConfig("RnbaseHardwareKeyScope")?.NativeProps?.popupViewFocus,
+      });
+      if (scene === "905") add();
+      if (scene !== "1295") origin.current?.focus();
+    }, 150);
+    return () => clearTimeout(scheduled);
+  }, []);
+  return (
+    <PortalHost>
+      <Toast.Provider toastManager={manager} timeout={5000}>
+        <View style={{ flex: 1, padding: 18 }}>
+          <Toast.Viewport
+            ref={viewport}
+            testID="viewport"
+            style={({ expanded }) => ({
+              height: 160,
+              marginTop: 136,
+              borderColor: "#555",
+              borderWidth: expanded ? 4 : 1,
+            })}
+            onFocus={(e) => {
+              if (e.nativeEvent.target !== findNodeHandle(viewport.current)) return;
+              log("viewport-focus", { tag: e.nativeEvent.target });
+              if (scene === "905") origin.current?.focus();
+              if (scene === "1295") setTimeout(() => origin.current?.focus(), 5200);
+              if (scene.startsWith("973")) action.current?.focus();
+            }}
+            onPointerEnter={(e) => {
+              if (
+                e.nativeEvent.pointerType !== "mouse" ||
+                !focusedAction.current ||
+                hovered.current
+              )
+                return;
+              hovered.current = true;
+              log("enter", { pointer: e.nativeEvent.pointerType });
+              if (scene === "973-hovering") origin.current?.focus();
+            }}
+            onPointerLeave={(e) => {
+              if (e.nativeEvent.pointerType !== "mouse" || !hovered.current) return;
+              hovered.current = false;
+              log("leave", { pointer: e.nativeEvent.pointerType });
+              if (scene === "973-focused") setTimeout(() => origin.current?.focus(), 5200);
+            }}
+          >
+            <List action={action} log={log} focusedAction={focusedAction} />
+          </Toast.Viewport>
+          <Button
+            ref={origin}
+            testID="origin"
+            style={{
+              position: "absolute",
+              left: 18,
+              right: 18,
+              top: 18,
+              height: 56,
+              backgroundColor: "#ccc",
+            }}
+            onClick={add}
+            onFocus={(e) => log("origin-focus", { tag: e.nativeEvent.target })}
+          >
+            Add
+          </Button>
+          <Pressable testID="reset" onPress={reset} style={{ marginTop: 60, padding: 12 }}>
+            <Text>Return to trials</Text>
+          </Pressable>
+        </View>
+      </Toast.Provider>
+    </PortalHost>
+  );
+}
+
+function List({ action, log, focusedAction }) {
+  const { toasts } = Toast.useToastManager();
+  React.useEffect(() => {
+    log("stack", { ids: toasts.map((toast) => toast.id) });
+  }, [toasts, log]);
+  return toasts.map((toast) => (
+    <Toast.Root key={toast.id} toast={toast} testID="toast" style={{ padding: 12 }}>
+      <Toast.Title />
+      <Toast.Action
+        ref={action}
+        testID="action"
+        style={{ height: 48, backgroundColor: "#ddd" }}
+        onFocus={(e) => {
+          focusedAction.current = true;
+          log("action-focus", { tag: e.nativeEvent.target });
+        }}
+        onBlur={() => {
+          focusedAction.current = false;
+          log("action-blur");
+        }}
+      />
+    </Toast.Root>
+  ));
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  if (scene) return <Trial key={scene} scene={scene} reset={() => setScene(null)} />;
+  return (
+    <View style={{ padding: 24 }}>
+      {["905", "1295", "973-hovering", "973-focused"].map((s) => (
+        <Pressable key={s} testID={"case-" + s} onPress={() => setScene(s)} style={{ padding: 16 }}>
+          <Text>{s}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}

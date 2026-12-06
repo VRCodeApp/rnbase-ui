@@ -1508,16 +1508,37 @@ const dedicatedCases = {
           scene: "885",
         },
       },
+      {
+        line: 973,
+        title:
+          "<Toast.Viewport /> › timers › keeps timers paused while still %s after the other interaction ends",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toast-window-timer.native.test.tsx",
+          receipt: "android-focus-scope/toast-window-timer.md#public-button-focus",
+          scenes: ["973-hovering", "973-focused"],
+        },
+      },
+      {
+        line: 1295,
+        title: "<Toast.Viewport /> › timers › resumes timers when the viewport is blurred",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toast-window-timer.native.test.tsx",
+          receipt: "android-focus-scope/toast-window-timer.md#public-button-focus",
+          scene: "1295",
+        },
+      },
       ...cases(
         "<Toast.Viewport /> › timers",
         "collapses and resumes timers on a touch outside the viewport",
         "ignores a mouse pointerdown outside the viewport",
-        "resumes timers when the viewport is blurred",
         "runs new toast timers after onFocus closes the last toast",
         "runs the timer of a toast added by a window focus listener after the window blurred while empty",
         "keeps timers paused on viewport blur while the window is blurred",
         "collapses a deferred mouseleave after a closing toast is removed while blurred",
-        "keeps timers paused while still %s after the other interaction ends",
         "resumes timers when the window regains focus",
         "keeps timers paused on mouseleave while the window is blurred",
       ),
@@ -2547,21 +2568,6 @@ behaviorResiduals.push(
     remaining:
       "Native immediately clears responder state on disable and ignores the old release. Since native requests open at release, the browser's interim popup and synchronous provider visual reset before passive effects are not exercised.",
   },
-  {
-    file: "src/toast/viewport/ToastViewport.test.tsx",
-    title:
-      "<Toast.Viewport /> › timers › keeps timers paused while still %s after the other interaction ends",
-    line: 973,
-    remaining:
-      "Both overlap orders hold the same Toast for 5001 ms and then consume its 4000 ms remainder in the mounted Android Window. The public Action and Button refs transfer focus with imperative View focus enabled. With the stock View setting the replay transfers focus through Android requestFocus. Installed input delivery remains unmeasured.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "toast-window-timer.native.test.tsx",
-      receipt: "android-focus-scope/toast-window-timer.md#overlapping-hover-and-focus",
-      scenes: ["973-hovering", "973-focused"],
-    },
-  },
 );
 
 for (const [suite, entries] of Object.entries({
@@ -3191,7 +3197,7 @@ for (const [line, title, remaining] of [
   [
     905,
     toastViewportRedirectTimer,
-    "The viewport focus callback redirects to the original mounted Button with RN imperative View focus enabled, or to a stock TextInput with default flags. The viewport collapses and the Toast closes at 5000 ms. With the Button and stock flags, the caller's View focus request cannot redirect. Browser synchronous focus and installed delivery remain open.",
+    "The viewport focus callback redirects through the public Button ref in both Android View focus configurations. The same Button regains Window focus and the Toast closes at 5000 ms in the controlled clock. The installed Android emulator also returns focus to the original Button and closes the Toast once. The literal browser data-expanded attribute remains open.",
   ],
   [
     934,
@@ -3208,17 +3214,14 @@ for (const [line, title, remaining] of [
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "toast-window-timer.native.test.tsx",
-      receipt: "android-focus-scope/toast-window-timer.md#f6-entry-redirect-and-close",
+      receipt:
+        line === 905
+          ? "android-focus-scope/toast-window-timer.md#public-button-focus"
+          : "android-focus-scope/toast-window-timer.md#f6-entry-redirect-and-close",
       scene: String(line),
     },
   });
 }
-behaviorResiduals.push({
-  file: `src/${scopedToastViewportFile}`,
-  ...toastTimerTransfer(1295, "resumes timers when the viewport is blurred"),
-  remaining:
-    "F6 pauses the timer after a stock Add click. The original Button regains Window focus through its public ref with imperative View focus enabled, or through Android requestFocus with default flags. Each transfer resumes the timeout at its measured deadline. The default Button ref alone leaves focus on the viewport.",
-});
 const noOriginToastTitle =
   scopedToastViewport + "returns focus to the body on F6 when nothing had focus before entering";
 const disabledToastOriginTimer =

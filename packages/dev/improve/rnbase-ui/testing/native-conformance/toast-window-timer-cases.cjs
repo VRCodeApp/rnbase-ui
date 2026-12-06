@@ -8,6 +8,7 @@ const scenes = [
   "934-no-close",
   "973-hovering",
   "973-focused",
+  "ref-controls",
   "hover-boundaries",
   "1023",
   "1053",
