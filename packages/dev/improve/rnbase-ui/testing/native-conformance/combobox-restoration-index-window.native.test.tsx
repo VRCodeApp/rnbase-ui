@@ -22,7 +22,7 @@ const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const { ClearActiveIndexButton, ComboboxRestorationProbe } =
+const { ClearActiveIndexButton, ComboboxOpenChangeProbe, ComboboxRestorationProbe } =
   require("#combobox-restoration-probe") as typeof import("#combobox-restoration-probe");
 
 const exchange = process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE!;
@@ -134,6 +134,7 @@ function ExternalSelection({
 
 function Fixture({
   line,
+  interactionOpenChange,
   report,
   stateChange,
   valueChange,
@@ -141,6 +142,7 @@ function Fixture({
   highlight,
 }: {
   line: number;
+  interactionOpenChange: () => void;
   report: (store: Store) => void;
   stateChange: (open: boolean, detail: Detail) => void;
   valueChange: (value: string | string[] | null, detail: Detail) => void;
@@ -162,6 +164,18 @@ function Fixture({
   const probe = <ComboboxRestorationProbe report={report} />;
   const [inlineValue, setInlineValue] = React.useState<string | null>("banana");
   const [renderCount, rerender] = React.useReducer((n: number) => n + 1, 0);
+  if (line === 11031) {
+    return (
+      <Combobox.Root onOpenChange={stateChange}>
+        <Combobox.Input testID="input" />
+        <ComboboxOpenChangeProbe listener={interactionOpenChange} />
+        <Options inside={false}>
+          <Item value="apple" />
+          <Item value="apricot" />
+        </Options>
+      </Combobox.Root>
+    );
+  }
   if (externalSelectionLines.includes(line)) {
     return <ExternalSelection line={line} report={report} stateChange={stateChange} />;
   }
@@ -357,7 +371,9 @@ beforeAll(() =>
     ids: selected.map((line) => `root-${line}`),
     pointerEvents,
     imperativeFocus,
-    observeMousePress: selected.some((line) => externalSelectionLines.includes(line)),
+    observeMousePress: selected.some(
+      (line) => externalSelectionLines.includes(line) || line === 11031,
+    ),
   }),
 );
 afterEach(async () => {
@@ -372,6 +388,7 @@ test.each(selected)(
     const scenario = `root-${line}`;
     const trace: object[] = [];
     const storeCommits: Store[] = [];
+    const interactionOpenChange = jest.fn();
     const stateChange = jest.fn<void, [boolean, Detail]>();
     const valueChange = jest.fn<void, [string | string[] | null, Detail]>();
     const inputChange = jest.fn<void, [string, Detail]>();
@@ -417,7 +434,7 @@ test.each(selected)(
         popup: find("popup")?.tag,
         observe: observedTag,
         coalesceTextChanges: true,
-        traceInputKey: [1221, 3319, 3338, 3840, 7668].includes(line),
+        traceInputKey: [1221, 3319, 3338, 3840, 7668, 11031].includes(line),
       });
       const receipt = await read(name + "-receive");
       await fabric.dispatchBatch(
@@ -447,6 +464,7 @@ test.each(selected)(
           highlight: calls(highlight),
           input: calls(inputChange),
           open: calls(stateChange),
+          interactionOpens: interactionOpenChange.mock.calls.length,
           value: calls(valueChange),
         },
       });
@@ -487,7 +505,7 @@ test.each(selected)(
           }),
         ]),
       );
-      if (externalSelectionLines.includes(line)) {
+      if (externalSelectionLines.includes(line) || line === 11031) {
         expect(down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute).toBe(
           pointerEvents ? 2 : 1,
         );
@@ -602,6 +620,7 @@ test.each(selected)(
             <PortalHost>
               <Fixture
                 line={line}
+                interactionOpenChange={interactionOpenChange}
                 report={(store) => storeCommits.push(store)}
                 stateChange={stateChange}
                 valueChange={valueChange}
@@ -620,6 +639,42 @@ test.each(selected)(
 
     try {
       await mount();
+      if (line === 11031) {
+        const editor = find("input")!.tag;
+        expect((await packet("focus", { target: editor })).focus).toBe(editor);
+        expect(find("list")).toBeFalsy();
+        for (const [letter, code, text] of [
+          ["a", 29, "a"],
+          ["p", 44, "ap"],
+        ] as const) {
+          const down = await packet("key-down", { target: editor, key: letter });
+          const up = await packet("key-up", { target: editor, key: letter });
+          expect(down.inputKey).toMatchObject({ source: 257, keyCode: code, action: 0 });
+          expect(up.inputKey).toMatchObject({ source: 257, keyCode: code, action: 1 });
+          expect(up.focus).toBe(editor);
+          expect(up.text).toBe(text);
+          expect([...down.events, ...up.events]).toContainEqual(
+            expect.objectContaining({
+              tag: editor,
+              type: "topChange",
+              payload: expect.objectContaining({ text }),
+            }),
+          );
+          expect((await packet()).listVisible).toBe(true);
+          expect(stateChange).toHaveBeenCalledTimes(1);
+          expect(interactionOpenChange).toHaveBeenCalledTimes(1);
+        }
+        const list = find("list")!.tag;
+        const clicked = await click("input");
+        expect(clicked.focus).toBe(editor);
+        expect(clicked.text).toBe("ap");
+        expect(find("list")?.tag).toBe(list);
+        expect(calls(stateChange)).toEqual([
+          { value: true, reason: "input-change", index: undefined },
+        ]);
+        expect(interactionOpenChange).toHaveBeenCalledTimes(1);
+        return;
+      }
       if (externalSelectionLines.includes(line)) {
         const editor = find("input")!.tag;
         expect(find("list")).toBeFalsy();

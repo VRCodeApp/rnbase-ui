@@ -1767,7 +1767,7 @@ const comboboxPointerBoundaryCases = {
   },
 };
 
-const comboboxExternalSelectionCases = [
+const comboboxRetainedWindowCases = [
   {
     title:
       "<Combobox.Root /> › selection behavior › multiple › resets selectedIndex when clearing all selections while open",
@@ -1785,6 +1785,11 @@ const comboboxExternalSelectionCases = [
     remaining:
       "Android Escape closes the list and the external clear removes the selected index. The reopened Banana option has no native highlight. The literal HTML data-highlighted attribute remains browser-specific.",
   },
+  {
+    title:
+      "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified",
+    line: 11031,
+  },
 ];
 
 const comboboxRootRetainedStateCases = {
@@ -1796,8 +1801,6 @@ const comboboxRootRetainedStateCases = {
     "<Combobox.Root /> › selection behavior › multiple › moves the anchor to the next selected item when the anchor item leaves the list":
       null,
     "<Combobox.Root /> › prop: defaultOpen › mounts the popup on the first render": null,
-    "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified":
-      "The renderer observes the native input and the exact live interaction emitter counts. Physical editing and press delivery remain unverified.",
     "<Combobox.Root /> › coverage edge cases › normalizes a controlled null value while closed in multiple mode":
       null,
     "<Combobox.Root /> › coverage edge cases › does not seed an initial highlight for an unmatched inline value":
@@ -2676,7 +2679,7 @@ const dedicatedCases = {
     "combobox-dialog-retention.native.test.tsx": comboboxDialogRetentionTitles,
     "combobox-root-retained-state.native.test.tsx": [
       ...Object.keys(comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"]),
-      ...comboboxExternalSelectionCases.map(({ title, line }) => ({
+      ...comboboxRetainedWindowCases.map(({ title, line }) => ({
         title,
         line,
         platformEvidence: comboboxRestorationIndexEvidence(
@@ -3939,7 +3942,7 @@ behaviorResiduals.push({
     "A hosted Android Dialog preserves the same stock editor across selection, Escape and two Done closures in all four original variants. The standalone React Native Modal recreates the editor host between opens. Native window transport for that presentation and the browser exit animation remain unverified.",
 });
 behaviorResiduals.push(
-  ...comboboxExternalSelectionCases.flatMap(({ title, line, remaining }) =>
+  ...comboboxRetainedWindowCases.flatMap(({ title, line, remaining }) =>
     remaining ? [{ file: "src/combobox/root/ComboboxRoot.test.tsx", title, line, remaining }] : [],
   ),
   ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>

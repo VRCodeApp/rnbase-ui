@@ -1,5 +1,5 @@
 import { dirname, resolve } from "node:path";
-import { useLayoutEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { Pressable, Text } from "react-native";
 
 type Observables = {
@@ -16,6 +16,10 @@ const { useComboboxRootContext } = require(
 ) as {
   useComboboxRootContext: () => {
     context: {
+      events: {
+        on(name: "openChange", listener: () => void): void;
+        off(name: "openChange", listener: () => void): void;
+      };
       setIndices(indices: { activeIndex: null }): void;
       labelsRef: { current: string[] };
       valuesRef: { current: Array<string | undefined> };
@@ -68,5 +72,16 @@ export function SparseComboboxRegistry({ appleRegistered = false }: { appleRegis
     store.context.labelsRef.current[1] = "banana";
     store.context.valuesRef.current[1] = "banana";
   }, [store, appleRegistered]);
+  return null;
+}
+
+export function ComboboxOpenChangeProbe({ listener }: { listener: () => void }) {
+  const {
+    context: { events },
+  } = useComboboxRootContext();
+  useEffect(() => {
+    events.on("openChange", listener);
+    return () => events.off("openChange", listener);
+  }, [events, listener]);
   return null;
 }

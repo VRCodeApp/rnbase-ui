@@ -1,9 +1,11 @@
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { screen, waitFor } from "@testing-library/react-native";
 import { dirname, resolve } from "node:path";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, Text } from "react-native";
 
+const { ComboboxOpenChangeProbe } =
+  require("#combobox-restoration-probe") as typeof import("#combobox-restoration-probe");
 const { queryNativeRole, renderFixture } = require("#fixture");
 const {
   comboboxEditingRef,
@@ -18,12 +20,6 @@ const {
     useState: <T extends "selectedIndex" | "mounted">(
       key: T,
     ) => T extends "mounted" ? boolean : number | null;
-    context: {
-      events: {
-        on(name: "openChange", listener: () => void): void;
-        off(name: "openChange", listener: () => void): void;
-      };
-    };
   };
 } = require(
   resolve(
@@ -312,21 +308,11 @@ describe("<Combobox.Root />", () => {
     it("ignores a request to open an open popup before anything is notified", async () => {
       const onOpenChange = jest.fn();
       const handleInteractionOpenChange = jest.fn();
-      function InteractionOpenChangeListener() {
-        const {
-          context: { events },
-        } = useComboboxRootContext();
-        useEffect(() => {
-          events.on("openChange", handleInteractionOpenChange);
-          return () => events.off("openChange", handleInteractionOpenChange);
-        }, [events]);
-        return null;
-      }
       const { user } = await renderComboboxEditing(
         renderFixture,
         <Combobox.Root onOpenChange={onOpenChange}>
           <Editor />
-          <InteractionOpenChangeListener />
+          <ComboboxOpenChangeProbe listener={handleInteractionOpenChange} />
           <PopupList>{["apple", "apricot"].map(renderedOption)}</PopupList>
         </Combobox.Root>,
       );
