@@ -1,4 +1,4 @@
-# Returning to a Menu filter after keyboard dismissal
+# Android keyboard focus for filterable Menus
 
 A filterable Menu on Android keeps real focus on a ReactEditText while ArrowDown highlights More. The six MenuFilterRoot line 6123 cases open More using ArrowRight or Enter. A plain submenu focuses its Child action item. A filtered submenu focuses its own editor and acquires an InputConnection. In both arrangements ArrowLeft, Shift+Tab and Escape close the submenu according to the original key pairs. The child disappears from the mounted Window, the same parent editor regains focus, and three InputConnection commits enter `ren` with Rename visible. [Pinned upstream source](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx) · [Mounted fixture](../menu-filter-return-window.native.test.tsx)
 
@@ -12,15 +12,30 @@ At `e16ce6a6`, Shift+Tab on an editable Menu filter could run Android focus sear
 
 All ten scenes run with Android API 35 Window key events and RN imperative focus and events disabled. The exchange runs separately with generic keys off and on. Removing only the JavaScript registration reproduces the four stock failures for Shift+Tab on editable filters, including the two veto controls. Replacing the linked Java implementation with the parent's gives the same stock result. Disabling only the filter handler's close action leaves the key-handler veto working and breaks the three close-request scenes. The receipts record key codes, down and up modifiers, native View identity, mounted visibility, editor connections and callback counts. Installed keyboard and Fabric delivery, iOS and browser event behavior require separate runs.
 
+## Forward Tab and mouse-opened submenus
+
+At `bc7363bf`, Tab from the filter at MenuFilterRoot line 926 reached a virtual row in the one-point list. At line 1288 it reached the submenu list. With pointer events enabled at lines 1347 and 1416, the Share trigger opened on mouse down and closed when Pressability forwarded the release from the same contact. A veto on down could receive a second opening request on release.
+
+The mounted API 35 exchange runs all four originals with generic keys on and off and native pointer dispatch on and off. The fixture measures both pointer hits, queries the packed Android mouse observer, and dispatches the resulting responder or pointer events to the public Menu. With the modal root at line 1416, an opening on down mounts the backdrop before release.
+
+- Line 926 measures a one-point list and two ten-point items. Tab focuses the editor after Actions, closes the popup, and the new editor accepts text. An auxiliary editor placed inside the popup receives the first Tab and the external editor receives the second.
+- At line 1288, ArrowDown and ArrowRight open Share and focus its editor. Tab focuses the editor after the outer trigger and both popups close.
+- At line 1347, two Android mouse-button sequences open Actions and Share. Tab moves focus past Actions on key down while the closing popup is still mounted. The fixture completes the 50 ms exit using the public unmount action. The upstream browser opacity transition remains a separate assertion.
+- At line 1416, typing `em` through the submenu editor’s input connection keeps Email visible and removes Link. Share and Delete remain visible in the parent. A caller veto, a second click to open, and a third click to close produce one request each.
+
+The one-member control that removes the filter’s Tab anchor breaks all three forward-Tab originals and the auxiliary-editor check. Reversing only the mouse-release identity check breaks the two mouse originals and the veto control with pointer dispatch enabled. The archive SHA-256 values are `4e2b50e5f7ebdae031875102046e1bc2b4cd8def90db0d1c30661e7800a9ced5` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. The Window replay uses Robolectric. Installed Android input delivery and iOS require separate runs.
+
 ## Running the exchange
 
-Use the [Android fixture dependencies](README.md) and [matched public packages](../README.md). Give the two processes one fresh directory per key profile. Set `mode=false` and then `mode=true` for the second run.
+Use the [Android fixture dependencies](README.md) and [matched public packages](../README.md). Give the two processes one fresh directory per key profile. Set `mode` and `pointers` independently to `false` and `true` for the four combinations. Use the same Yoga fixture executable as the [popup layout exchange](filter-popup-focus.md).
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
 exchange="$(mktemp -d)"
 export RNBASE_MENU_FILTER_RETURN_EXCHANGE="$exchange"
 export RNBASE_MENU_FILTER_RETURN_GENERIC_KEYS="$mode"
+export RNBASE_MENU_FILTER_RETURN_POINTER="$pointers"
+export RNBASE_MENU_FILTER_RETURN_YOGA="$yoga"
 export SELECT_PACKAGE_STAGE="$packed"
 export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
 export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"

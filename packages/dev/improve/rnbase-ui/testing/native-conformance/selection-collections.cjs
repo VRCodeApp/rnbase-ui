@@ -3633,6 +3633,7 @@ behaviorResiduals.push({
 const menuFilterBehavior = behaviorCases["menu/filter-root/MenuFilterRoot.test.tsx"];
 menuFilterBehavior.platformEvidenceByLine = {
   ...menuFilterBehavior.platformEvidenceByLine,
+  1416: menuFilterTail.returnEvidence(1416),
   6123: menuFilterTail.returnEvidence(6123),
   ...Object.fromEntries(
     [2791, 2826].map((line) => [

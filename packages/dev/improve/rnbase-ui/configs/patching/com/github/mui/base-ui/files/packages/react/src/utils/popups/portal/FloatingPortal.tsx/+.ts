@@ -13,6 +13,7 @@ import {
   nativeHardwareMenuTag,
   NativeHardwarePopup,
   type NativeHardwareMenuTarget,
+  type NativeMenuTabAnchor,
 } from "../../../internals/NativeHardwareKeyScope.native";`,
       );
       module.remove(
@@ -82,7 +83,7 @@ export interface NativeFloatingPortalProps<State> extends Omit<
 
 export interface NativePortalMenuHardware {
   targets: readonly NativeHardwareMenuTarget[];
-  tabAnchor?: { tag: number; backwardOnly: boolean } | undefined;
+  tabAnchor?: NativeMenuTabAnchor | undefined;
   onKeyDown(event: React.KeyboardEvent, focusedTag: number): React.KeyboardEvent | null;
 }`,
       );

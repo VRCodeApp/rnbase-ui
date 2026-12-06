@@ -438,6 +438,7 @@ export interface NativeMenuTabAnchor {
   tag: number;
   backwardOnly: boolean;
   contextMenu?: boolean;
+  filterExcludedTags?: readonly number[];
 }
 
 export interface NativeHardwareMenuTarget {

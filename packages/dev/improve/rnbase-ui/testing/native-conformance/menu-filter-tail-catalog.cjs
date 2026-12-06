@@ -19,13 +19,24 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "926-forward-root", kind: "forward-root", close: "Tab" },
+  { id: "1288-forward-submenu", kind: "forward-submenu", open: "ArrowRight", close: "Tab" },
+  { id: "1347-forward-mouse", kind: "forward-mouse", open: "mouse", close: "Tab" },
+  { id: "1416-click-filter", kind: "click-filter", open: "mouse", close: "" },
+  { id: "click-opening-veto", kind: "click-veto", open: "mouse", close: "" },
+  { id: "forward-auxiliary", kind: "forward-auxiliary", close: "Tab" },
   { id: "parent-editor-forward", kind: "forward", close: "Tab" },
   { id: "editor-key-veto", kind: "key-veto", close: "Shift+Tab" },
   { id: "5790-root", kind: "root", close: "Shift+Tab" },
   { id: "5816-root-veto", kind: "veto", close: "Shift+Tab" },
 ];
 const returnCaseFilter = new RegExp(process.env.RNBASE_MENU_FILTER_RETURN_FILTER ?? ".");
-const returnCases = allReturnCases.filter(({ id }) => returnCaseFilter.test(id));
+const returnCases = allReturnCases.filter(
+  ({ id, kind }) =>
+    returnCaseFilter.test(id) &&
+    (!(kind.startsWith("forward-") || kind.startsWith("click-")) ||
+      process.env.RNBASE_MENU_FILTER_RETURN_YOGA),
+);
 
 function returnEvidence(line) {
   return {
@@ -53,19 +64,25 @@ const cases = {
     [
       926,
       filtering("moves focus past the menu when tabbing from the input"),
-      `${tabTraversal} The renderer verifies closure when focus leaves the menu containing the one-point native ScrollView. Android keyboard selection of the next host is separate.`,
+      undefined,
+      undefined,
+      returnEvidence(926),
     ],
     [
       1288,
       filtering(
         "closes a filterable submenu and moves focus to the next element when tabbing forward",
       ),
-      tabTraversal,
+      undefined,
+      undefined,
+      returnEvidence(1288),
     ],
     [
       1347,
       filtering("closes a pointer-opened filterable submenu and moves focus forward when tabbing"),
-      `${tabTraversal} The retained native popup uses the public unmount action in place of CSS completion.`,
+      "Android Window Tab moves from the mouse-opened submenu editor to the field after Actions while the popup remains mounted. The native exit finishes through the public unmount action. The browser opacity transition remains unmeasured.",
+      undefined,
+      returnEvidence(1347),
     ],
     [
       1962,

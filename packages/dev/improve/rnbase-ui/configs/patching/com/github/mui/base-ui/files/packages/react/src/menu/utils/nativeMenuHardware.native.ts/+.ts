@@ -151,6 +151,7 @@ export function useNativeMenuPortalHardware(
   enabled: boolean,
   orientation: Orientation,
   rtl: boolean,
+  virtualFocus: boolean,
 ): NativePortalMenuHardware | undefined {
   const state = nativeMenuHardwareState(store);
   const revision = React.useSyncExternalStore(state.subscribe, () => state.snapshot(), () => 0);
@@ -160,11 +161,17 @@ export function useNativeMenuPortalHardware(
   const list = store.useState("listElement");
   const anchor = store.useState("activeTriggerElement");
   let ancestor = parent;
-  while (ancestor.type === "menu") ancestor = ancestor.store.select("parent");
+  let rootStore = store;
+  while (ancestor.type === "menu") {
+    rootStore = ancestor.store;
+    ancestor = rootStore.select("parent");
+  }
+  const rootAnchor = rootStore.useState("activeTriggerElement");
+  const rootModal = rootStore.useState("modal");
   const menubarOrientation = ancestor.type === "menubar" ? ancestor.context.orientation : undefined;
   const contextMenu = parent.type === "context-menu" && hasNativeContextMenuTab &&
     getContextMenuMouseTime(store.context.openEvent) !== undefined;
-  const hardware = hasNativeHardwareMenu && enabled && open && (parent.type !== "context-menu" || contextMenu);
+  const hardware = hasNativeHardwareMenu && !virtualFocus && enabled && open && (parent.type !== "context-menu" || contextMenu);
   const tabTag = hasNativeMenuTab && (parent.type === undefined || parent.type === "menu")
     ? nativeHardwareMenuTag(anchor)
     : contextMenu ? nativeHardwareMenuTag(popup) : null;
@@ -238,6 +245,15 @@ export function useNativeMenuPortalHardware(
     return () => cancelAnimationFrame(frame);
   }, [hardware, state, store, targets]);
 
+  if (virtualFocus && enabled && open && hasNativeMenuTab && ancestor.type === undefined && !rootModal) {
+    const tag = nativeHardwareMenuTag(rootAnchor);
+    if (tag != null && popup) {
+      // The editor owns the virtual rows. Other controls in this popup retain their Tab stops.
+      const filterExcludedTags = [popup, list, ...store.context.itemDomElements.current]
+        .flatMap((element) => nativeHardwareMenuTag(element) ?? []);
+      return { targets: [], tabAnchor: { tag, backwardOnly: true, filterExcludedTags }, onKeyDown: (event) => event };
+    }
+  }
   if (!hardware) return undefined;
   return {
     targets,

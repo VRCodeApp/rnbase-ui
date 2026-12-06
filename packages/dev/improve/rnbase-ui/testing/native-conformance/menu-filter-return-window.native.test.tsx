@@ -1,4 +1,5 @@
 import * as React from "react";
+import type { Menu as MenuTypes } from "@rnbase-ui/react/menu";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -9,8 +10,25 @@ import {
   type PopupWindowNode,
 } from "#popup-window-fabric";
 
+import { derivePopupYogaLayout, popupYogaStyles } from "#popup-yoga-fixture";
+
 const fabric = createPopupWindowHarness({ viewFocus: false, imperativeEvents: false });
-const { TextInput, View } = require("react-native") as typeof import("react-native");
+const { NativeModules, TextInput, View } = require("react-native") as typeof import("react-native");
+let mouseStart: Frame["events"][number] | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  get: () => ({
+    getPrimaryPressRoute(surface: number, target: number, pointer: number, timestamp: number) {
+      const start = mouseStart?.payload;
+      return start &&
+        surface === start.targetSurface &&
+        target === start.target &&
+        pointer === start.identifier &&
+        timestamp === start.timestamp
+        ? (mouseStart?.primaryPressRoute ?? 0)
+        : 0;
+    },
+  }),
+});
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { returnCases } = require("#menu-filter-tail-catalog") as {
@@ -18,13 +36,16 @@ const { returnCases } = require("#menu-filter-tail-catalog") as {
 };
 const exchange = process.env.RNBASE_MENU_FILTER_RETURN_EXCHANGE!;
 const generic = process.env.RNBASE_MENU_FILTER_RETURN_GENERIC_KEYS === "true";
+const pointers = process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false";
 const find = (id: string) => fabric.find(1, id);
 const tag = (id: string) => find(id)?.tag;
 type Frame = {
   focus: number;
   focusIdentity?: number;
   genericKeys: boolean;
+  hit: number;
   text?: string;
+  nodes?: { tag: number; bounds: [number, number, number, number]; viewClass: string }[];
   editorConnection?: { accepted: boolean };
   visible: number[];
   inputKey?: { keyCode: number; action: number; shift: boolean; source: number };
@@ -33,6 +54,7 @@ type Frame = {
     type: string;
     payload: Record<string, unknown>;
     projectedInitialText?: boolean;
+    primaryPressRoute?: number;
   }[];
 };
 
@@ -50,7 +72,12 @@ async function read(name: string): Promise<Frame> {
 }
 
 beforeAll(() =>
-  write("scenarios", { ids: returnCases.map(({ id }) => id), imperativeFocus: false }),
+  write("scenarios", {
+    pointerEvents: pointers,
+    observeMousePress: true,
+    ids: returnCases.map(({ id }) => id),
+    imperativeFocus: false,
+  }),
 );
 beforeEach(() =>
   jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] }),
@@ -64,22 +91,56 @@ afterEach(async () => {
 test.each(returnCases)(
   "$id",
   async ({ id, kind, open, close }) => {
-    const Wrapper = kind === "filtered" ? Menu.FilterProvider : React.Fragment;
+    const retainedExit = kind === "forward-mouse";
+    const clickFilter = kind === "click-filter";
+    const clickVeto = kind === "click-veto";
+    const pointer = retainedExit || clickFilter || clickVeto;
+    const auxiliary = kind === "forward-auxiliary";
+    const forwardRoot = kind === "forward-root" || auxiliary;
+    const forwardChild = kind === "forward-submenu" || pointer;
+    const externalTab = forwardRoot || kind === "forward-submenu" || retainedExit;
+    const measured = forwardRoot || forwardChild;
+    const filtered = kind === "filtered" || forwardChild;
+    const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
     const callerKeys: string[] = [];
     const childChanges: [boolean, string][] = [];
     const trace: unknown[] = [];
-    const parts = ["trigger", "parent", "child", "more", "action", "rename", "next"];
+    const rootActions = React.createRef<MenuTypes.Root.Actions>();
+    const childActions = React.createRef<MenuTypes.Root.Actions>();
+    function retainExit(details: MenuTypes.Root.ChangeEventDetails, actions: typeof rootActions) {
+      if (!retainedExit) return;
+      details.preventUnmountOnClose();
+      setTimeout(() => actions.current?.unmount(), 50);
+    }
+    const parts = [
+      "trigger",
+      "parent",
+      "child",
+      "more",
+      "action",
+      "rename",
+      "next",
+      "list",
+      "duplicate",
+      "auxiliary",
+      "link",
+      "delete",
+    ];
     const observed = new Map<string, number>();
     let previous = new Map<number, PopupWindowNode>();
     let index = 0;
 
     async function packet(
       action = "",
-      fields: { key?: string; keyModifiers?: number; text?: string } = {},
+      fields: { key?: string; keyModifiers?: number; text?: string; target?: number } = {},
     ) {
       const nodes = new Map<number, PopupWindowNode>();
-      const tree = projectPopupWindow(find("surface")!, nodes);
+      const tree = projectPopupWindow(
+        find("surface")!,
+        nodes,
+        measured ? [...popupYogaStyles] : [],
+      );
       for (const part of parts) {
         const target = tag(part);
         if (target != null) observed.set(part, target);
@@ -88,11 +149,22 @@ test.each(returnCases)(
       const prefix = id + "-" + index++;
       write(prefix + "-send", {
         tree,
+        ...(measured && {
+          window: [400, 720],
+          frames: derivePopupYogaLayout(
+            process.env.RNBASE_MENU_FILTER_RETURN_YOGA!,
+            tree,
+            [400, 720],
+          ),
+          inspect: [...observed.values()],
+        }),
         commands,
         action,
         ...fields,
         input:
-          kind === "forward" && action === "text" ? tag("next") : (tag("child") ?? tag("parent")),
+          (kind === "forward" || externalTab) && action === "text"
+            ? tag("next")
+            : (tag("child") ?? tag("parent")),
         freshKeyClock: true,
         traceInputKey: true,
         traceFocusIdentity: true,
@@ -101,6 +173,7 @@ test.each(returnCases)(
         observeVisible: [...observed.values()],
       });
       const frame = await read(prefix + "-receive");
+      mouseStart = frame.events.find(({ type }) => type === "topTouchStart");
       await fabric.dispatchBatch(
         frame.events.flatMap(({ tag: target, type, payload, projectedInitialText }) => {
           const node = nodes.get(target) ?? previous.get(target);
@@ -139,6 +212,11 @@ test.each(returnCases)(
       const shift = chord === "Shift+Tab";
       const key = shift ? "Tab" : chord;
       const down = await packet("key-down", { key, keyModifiers: shift ? 1 : 0 });
+      if (retainedExit && key === "Tab") {
+        expect(down.focus).toBe(tag("next"));
+        expect(rootChanges.at(-1)).toEqual([false, "focus-out"]);
+        expect(tag("parent")).toBeDefined();
+      }
       const up = await packet("key-up");
       if (kind === "veto" || kind === "key-veto") {
         expect(down.focus).toBe(tag("parent"));
@@ -154,25 +232,54 @@ test.each(returnCases)(
       return settle();
     }
 
+    async function click(id: string) {
+      const target = tag(id);
+      expect(target).toEqual(expect.any(Number));
+      const down = await packet("mouse-down", { target });
+      const up = await packet("mouse-up", { target });
+      expect(down.hit).toBe(target);
+      expect(down.events.find(({ type }) => type === "topTouchStart")?.primaryPressRoute).toBe(
+        pointers ? 2 : 1,
+      );
+      if (clickFilter && pointers && id === "trigger") {
+        // The modal backdrop mounts over Actions before the mouse button is released.
+        expect(previous.get(up.hit)?.props).toMatchObject({ accessible: false });
+        expect(rootChanges).toEqual([[true, "trigger-press"]]);
+      } else {
+        expect(up.hit).toBe(target);
+      }
+      return settle();
+    }
     try {
       await React.act(async () =>
         fabric.renderer.render(
           <View testID="surface">
             <PortalHost>
+              {externalTab && forwardChild && (
+                <TextInput testID="before" style={{ height: 36 }} showSoftInputOnFocus={false} />
+              )}
               <Menu.FilterProvider>
                 <Menu.Root
-                  defaultOpen
+                  defaultOpen={!pointer}
+                  actionsRef={rootActions}
+                  modal={externalTab || clickVeto ? false : undefined}
                   onOpenChange={(next, details) => {
                     rootChanges.push([next, details.reason]);
+                    if (!next) retainExit(details, rootActions);
                     if (!next && kind === "veto") details.cancel();
                   }}
                 >
-                  <Menu.Trigger testID="trigger">Actions</Menu.Trigger>
+                  <Menu.Trigger testID="trigger" style={measured ? { height: 36 } : undefined}>
+                    Actions
+                  </Menu.Trigger>
                   <Menu.Portal>
-                    <Menu.Positioner>
-                      <Menu.Popup>
+                    <Menu.Positioner
+                      style={measured ? { width: 216, top: 112, left: 12 } : undefined}
+                    >
+                      <Menu.Popup style={measured ? { width: 216 } : undefined}>
                         <Menu.Input
                           testID="parent"
+                          style={measured ? { height: 36 } : undefined}
                           aria-label="Filter actions"
                           onKeyDown={(event) => {
                             callerKeys.push(event.nativeEvent.key);
@@ -184,29 +291,58 @@ test.each(returnCases)(
                         {kind === "forward" && (
                           <TextInput testID="next" showSoftInputOnFocus={false} />
                         )}
-                        <Menu.List>
+                        {auxiliary && (
+                          <TextInput
+                            testID="auxiliary"
+                            style={{ height: 36 }}
+                            showSoftInputOnFocus={false}
+                          />
+                        )}
+                        <Menu.List testID="list" style={forwardRoot ? { height: 1 } : undefined}>
                           {open && (
                             <Wrapper>
                               <Menu.SubmenuRoot
-                                onOpenChange={(next, details) =>
-                                  childChanges.push([next, details.reason])
-                                }
+                                actionsRef={childActions}
+                                onOpenChange={(next, details) => {
+                                  childChanges.push([next, details.reason]);
+                                  if (clickVeto && next && childChanges.length === 1)
+                                    details.cancel();
+                                  if (!next) retainExit(details, childActions);
+                                }}
                               >
-                                <Menu.SubmenuTrigger testID="more" openOnHover={false}>
-                                  More
+                                <Menu.SubmenuTrigger
+                                  testID="more"
+                                  style={forwardChild ? { height: 30 } : undefined}
+                                  openOnHover={forwardChild && !pointer ? undefined : false}
+                                >
+                                  {forwardChild ? "Share" : "More"}
                                 </Menu.SubmenuTrigger>
                                 <Menu.Portal>
-                                  <Menu.Positioner>
-                                    <Menu.Popup>
-                                      {kind === "filtered" ? (
+                                  <Menu.Positioner
+                                    style={
+                                      forwardChild ? { width: 152, left: 228, top: 112 } : undefined
+                                    }
+                                  >
+                                    <Menu.Popup style={forwardChild ? { width: 152 } : undefined}>
+                                      {filtered ? (
                                         <>
                                           <Menu.Input
                                             testID="child"
-                                            aria-label="Filter child actions"
+                                            aria-label={
+                                              forwardChild
+                                                ? "Filter sharing options"
+                                                : "Filter child actions"
+                                            }
+                                            style={forwardChild ? { height: 36 } : undefined}
                                             showSoftInputOnFocus={false}
                                           />
                                           <Menu.List>
-                                            <Menu.Item testID="action">Child action</Menu.Item>
+                                            <Menu.Item testID="action">
+                                              {forwardChild ? "Email" : "Child action"}
+                                            </Menu.Item>
+                                            {clickFilter && (
+                                              <Menu.Item testID="link">Link</Menu.Item>
+                                            )}
                                           </Menu.List>
                                         </>
                                       ) : (
@@ -218,13 +354,29 @@ test.each(returnCases)(
                               </Menu.SubmenuRoot>
                             </Wrapper>
                           )}
-                          <Menu.Item testID="rename">Rename</Menu.Item>
+                          {!forwardChild && (
+                            <Menu.Item
+                              testID="rename"
+                              style={forwardRoot ? { height: 10 } : undefined}
+                            >
+                              Rename
+                            </Menu.Item>
+                          )}
+                          {clickFilter && <Menu.Item testID="delete">Delete</Menu.Item>}
+                          {forwardRoot && (
+                            <Menu.Item testID="duplicate" style={{ height: 10 }}>
+                              Duplicate
+                            </Menu.Item>
+                          )}
                         </Menu.List>
                       </Menu.Popup>
                     </Menu.Positioner>
                   </Menu.Portal>
                 </Menu.Root>
               </Menu.FilterProvider>
+              {externalTab && (
+                <TextInput testID="next" style={{ height: 36 }} showSoftInputOnFocus={false} />
+              )}
             </PortalHost>
           </View>,
           1,
@@ -232,7 +384,8 @@ test.each(returnCases)(
           true,
         ),
       );
-      const mounted = await settle();
+      let mounted = await settle();
+      if (pointer) mounted = await click("trigger");
       const parent = tag("parent")!;
       const trigger = tag("trigger")!;
       expect(mounted).toMatchObject({
@@ -241,16 +394,77 @@ test.each(returnCases)(
         editorConnection: { accepted: true },
       });
       expect(mounted.focusIdentity).toEqual(expect.any(Number));
+      if (forwardRoot) {
+        for (const [id, height] of [
+          ["list", 1],
+          ["rename", 10],
+          ["duplicate", 10],
+        ] as const)
+          expect(mounted.nodes?.find((node) => node.tag === tag(id))?.bounds[3]).toBe(height);
+      }
       if (open) {
-        await press("ArrowDown");
-        const opened = await press(open);
-        const child = tag(kind === "filtered" ? "child" : "action");
+        if (!pointer) await press("ArrowDown");
+        if (clickVeto) {
+          await click("more");
+          expect(childChanges).toEqual([[true, "trigger-press"]]);
+          expect(tag("child")).toBeUndefined();
+        }
+        const opened = pointer ? await click("more") : await press(open);
+        const child = tag(filtered ? "child" : "action");
         expect(child).toEqual(expect.any(Number));
         expect(opened.focus).toBe(child);
         expect(opened.visible).toContain(tag("action"));
-        if (kind === "filtered") expect(opened.editorConnection?.accepted).toBe(true);
+        if (filtered) expect(opened.editorConnection?.accepted).toBe(true);
+      }
+      if (clickFilter || clickVeto) {
+        expect(childChanges).toEqual(
+          clickVeto
+            ? [
+                [true, "trigger-press"],
+                [true, "trigger-press"],
+              ]
+            : [[true, "trigger-press"]],
+        );
+        if (clickVeto) {
+          await click("more");
+          expect(childChanges.at(-1)).toEqual([false, "trigger-press"]);
+          expect(childChanges).toHaveLength(3);
+          expect(tag("child")).toBeUndefined();
+        } else {
+          const child = tag("child");
+          const link = tag("link");
+          expect(link).toEqual(expect.any(Number));
+          for (const character of "em") await packet("text", { text: character });
+          const edited = await settle();
+          expect(edited).toMatchObject({
+            focus: child,
+            text: "em",
+            editorConnection: { accepted: true },
+          });
+          expect(edited.visible).not.toContain(link);
+          for (const item of ["action", "more", "delete"])
+            expect(edited.visible).toContain(tag(item));
+        }
+        return;
+      }
+      if (auxiliary) {
+        expect((await press("Tab")).focus).toBe(tag("auxiliary"));
+        expect(rootChanges).toEqual([]);
       }
       const closed = await press(close);
+      if (externalTab) {
+        expect(closed.focus).toBe(tag("next"));
+        expect(closed.visible).not.toContain(parent);
+        expect(tag("parent")).toBeUndefined();
+        if (forwardChild) expect(tag("child")).toBeUndefined();
+        const after = await packet("text", { text: "x" });
+        expect(after).toMatchObject({
+          focus: tag("next"),
+          text: "x",
+          editorConnection: { accepted: true },
+        });
+        return;
+      }
       if (kind === "forward") {
         expect(closed.focus).toBe(tag("next"));
         const next = await packet("text", { text: "x" });

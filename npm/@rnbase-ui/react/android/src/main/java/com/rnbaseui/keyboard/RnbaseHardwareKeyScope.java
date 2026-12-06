@@ -84,8 +84,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary(),
       RnbaseHardwareKeyScope::isTriggerPopup);
   final RnbaseMenuKeyboard menuKeyboard = new RnbaseMenuKeyboard(this,
-      view -> view instanceof RnbaseHardwareKeyScope
-          && !((RnbaseHardwareKeyScope) view).menuBindings.isEmpty(),
+      view -> view instanceof RnbaseHardwareKeyScope keyScope
+          && (!keyScope.menuBindings.isEmpty() || keyScope.menuKeyboard.isFilterBoundary()),
       view -> view instanceof RnbaseHardwareKeyScope
           && ((RnbaseHardwareKeyScope) view).dialogKeyboard.isBoundary());
   final RnbasePopoverKeyboard popoverKeyboard = new RnbasePopoverKeyboard();

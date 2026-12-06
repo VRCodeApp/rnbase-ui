@@ -26,7 +26,7 @@ import { useNativeMenuPortalBridge } from './useNativeMenuPortalBridge.native';`
   const parent = store.useState('parent');
   const disabled = store.useState('disabled');
   const direction = useDirection();
-  const hardwareMenu = useNativeMenuPortalHardware(store, !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar' || parent.type === 'context-menu'), orientation, direction === 'rtl');
+  const hardwareMenu = useNativeMenuPortalHardware(store, !disabled && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar' || parent.type === 'context-menu'), orientation, direction === 'rtl', virtualFocus);
   const reason = store.useState('lastOpenChangeReason');
   const isModal = modal && parent.type === 'context-menu' && reason !== 'trigger-hover';
   const bridge = useNativeMenuPortalBridge(keepMounted);`,

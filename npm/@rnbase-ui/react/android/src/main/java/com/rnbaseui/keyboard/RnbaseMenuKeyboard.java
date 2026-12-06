@@ -7,7 +7,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import com.facebook.react.bridge.ReadableArray;
+import com.facebook.react.uimanager.ReactAccessibilityDelegate.Role;
 import com.facebook.react.views.textinput.ReactEditText;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -30,6 +33,7 @@ final class RnbaseMenuKeyboard {
   private int anchorTag;
   private boolean backwardOnly;
   private boolean contextMenu;
+  private Set<Integer> filterExcludedTags;
   private TabFocusHandoff tabFocus;
   private final Runnable clearTabFocus = this::stopWatchingTabFocus;
 
@@ -40,8 +44,16 @@ final class RnbaseMenuKeyboard {
     this.isDialogBoundary = isDialogBoundary;
   }
 
-  void setAnchor(int tag, boolean backwardOnly, boolean contextMenu) {
-    if (anchorTag == tag && this.backwardOnly == backwardOnly && this.contextMenu == contextMenu) return;
+  void setAnchor(int tag, boolean backwardOnly, boolean contextMenu, ReadableArray excluded) {
+    boolean wasFilterBoundary = isFilterBoundary();
+    if (excluded == null) {
+      filterExcludedTags = null;
+    } else {
+      filterExcludedTags = new HashSet<>();
+      for (int i = 0; i < excluded.size(); i++) filterExcludedTags.add(excluded.getInt(i));
+    }
+    if (anchorTag == tag && this.backwardOnly == backwardOnly && this.contextMenu == contextMenu
+        && wasFilterBoundary == isFilterBoundary()) return;
     anchorTag = tag;
     this.backwardOnly = backwardOnly;
     this.contextMenu = contextMenu;
@@ -60,6 +72,10 @@ final class RnbaseMenuKeyboard {
 
   boolean hasAnchor(int tag) {
     return isBoundary() && anchorTag == tag;
+  }
+
+  boolean isFilterBoundary() {
+    return filterExcludedTags != null;
   }
 
   boolean isContextMenu() {
@@ -99,6 +115,11 @@ final class RnbaseMenuKeyboard {
       return held;
     }
     if (held && event.getAction() == KeyEvent.ACTION_DOWN) return true;
+    if (isFilterBoundary()) {
+      if (!moveForwardFromFilter(event, focused)) return false;
+      pressed.put(device, event.getDownTime());
+      return true;
+    }
     if (!isBoundary() || !registered || !focused.isFocused() || !focused.hasWindowFocus()
         || event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled()
         || event.getRepeatCount() != 0
@@ -128,6 +149,36 @@ final class RnbaseMenuKeyboard {
     return true;
   }
 
+  private boolean moveForwardFromFilter(KeyEvent event, View focused) {
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || event.getRepeatCount() != 0
+        || !event.hasNoModifiers() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || !focused.hasWindowFocus()) return false;
+    View root = scope.getRootView();
+    View anchor = root.findViewById(anchorTag);
+    if (!eligible(anchor)) return false;
+    Predicate<View> control = view -> eligible(view) && !filterExcludedTags.contains(view.getId())
+        && view.getTag(com.facebook.react.R.id.role) != Role.MENU && !RnbaseHardwareKeyScope.skipsKeyboardTab(view);
+    // An open submenu's trigger is portaled too. Continue after the outer Menu trigger
+    // once the currently focused popup has no further independent controls.
+    View next = nextKeyboardControl(scope, focused, control);
+    if (next == null) next = nextAfter(root, anchor, scope);
+    return next != null && next != focused && RnbaseDialogKeyboard.requestFocus(next, false);
+  }
+
+  // FocusFinder omits non-touch-focusable anchors while Android is still in mouse touch mode.
+  // Ask the ViewGroup for its keyboard order so a click on Actions keeps the same Tab successor.
+  private static View nextKeyboardControl(ViewGroup group, View source, Predicate<View> include) {
+    ArrayList<View> controls = new ArrayList<>();
+    group.addFocusables(controls, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
+    int index = controls.indexOf(source);
+    if (index < 0) return null;
+    for (int i = index + 1; i < controls.size(); i++) {
+      View control = controls.get(i);
+      if (include.test(control)) return control;
+    }
+    return null;
+  }
+
   boolean handleRetainedExitTab(KeyEvent event, int sourceAnchorTag, View focused) {
     if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || event.getRepeatCount() != 0
         || !event.hasNoModifiers() || !focused.isFocused() || !focused.hasWindowFocus()) return false;
@@ -148,16 +199,18 @@ final class RnbaseMenuKeyboard {
     View group = dialog != null ? dialog : root;
     if (!(group instanceof ViewGroup)) return null;
     View anchorMenu = nearestBoundary(anchor, isMenuBoundary);
+    Predicate<View> include = next -> next != group && eligible(next)
+        && !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && nearestBoundary(next, isMenuBoundary) == anchorMenu
+        && nearestBoundary(next, isDialogBoundary) == dialog && next != excludedScope
+        && (excludedScope == null || nearestBoundary(next, view -> view == excludedScope) == null);
+    if (isFilterBoundary()) return nextKeyboardControl((ViewGroup) group, anchor, include);
     Set<View> visited = new HashSet<>();
     visited.add(anchor);
     FocusFinder finder = FocusFinder.getInstance();
     for (View next = finder.findNextFocus((ViewGroup) group, anchor, View.FOCUS_FORWARD);
         next != null && visited.add(next);
         next = finder.findNextFocus((ViewGroup) group, next, View.FOCUS_FORWARD)) {
-      if (next != group && eligible(next) && !RnbaseHardwareKeyScope.skipsKeyboardTab(next)
-          && nearestBoundary(next, isMenuBoundary) == anchorMenu
-          && nearestBoundary(next, isDialogBoundary) == dialog && next != excludedScope
-          && (excludedScope == null || nearestBoundary(next, view -> view == excludedScope) == null)) {
+      if (include.test(next)) {
         return next;
       }
     }

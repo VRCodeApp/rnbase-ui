@@ -173,8 +173,11 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
     }
     pointerType.current = undefined;
     const responder = "changedTouches" in native;
-    if (activateOnMouseDown && responder && contact && pendingPointer === "mouse" && !explicitType &&
-        Number.isFinite(native.pageX) && native.pageX === contact.pageX && native.pageY === contact.pageY) {
+    // Menu items can identify the responder release as a mouse before forwarding it here.
+    // The down event already handled this pointer, including a caller veto.
+    if (activateOnMouseDown && responder && contact && pendingPointer === "mouse" &&
+        ((explicitType === "mouse" && native.identifier === contact.pointerId) ||
+         (!explicitType && Number.isFinite(native.pageX) && native.pageX === contact.pageX && native.pageY === contact.pageY))) {
       return;
     }
     if (isNativeEventPrevented(event) ||
