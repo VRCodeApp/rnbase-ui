@@ -1,0 +1,124 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "source": "packages/react/src/utils/popups/focus/tabbable.test.ts",
+  "line": 112,
+  "title": "keeps aria-disabled elements in the tab order",
+  "parent": "d4aa23a2",
+  "androidApi": 36,
+  "device": "emulator-5554",
+  "app": "com.rnbaseui.hoveraudit",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "fabric": true,
+  "hermes": true,
+  "keys": [
+    "initial",
+    "Tab",
+    "Tab",
+    "Tab",
+    "Tab",
+    "Tab",
+    "Shift+Tab",
+    "Shift+Tab",
+    "Shift+Tab",
+    "Shift+Tab",
+    "Shift+Tab"
+  ],
+  "parentArchives": {
+    "rnbase-ui-react-0.1.0.tgz": "1bd0c7ac544ab05bc268ab935124bc577df15362e56b5d7db5a9e9b24ad0e00b",
+    "rnbase-ui-utils-0.1.0.tgz": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "archives": {
+    "rnbase-ui-react-0.1.0.tgz": "31c017e567b6b417c8b9fec173e418afc715bbd001a956073225999a171bac56",
+    "rnbase-ui-utils-0.1.0.tgz": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "fixtureSha256": "d2799e295df523c08600953bcd1f034eca1aa58bfea1ba830c2482340bd1a4b9",
+  "modules": {
+    "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+    "@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+    "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+    "@exports/use-render/index.js": "e45e1e9bf2373ab667e2a4f59d02a1d2d408822bcf05eb3a73f32d01b7601cf8",
+    "use-render/useRender.js": "27f9fda9e3ddd646b329d6ac1c43a18649c27afbe3ed001a861bc6a8b21fe5ba",
+    "internals/useRenderElement.js": "ed25601e77998d63923667b561b28697bf9d9d9773be7569a99e540b94e4a039",
+    "utils/popups/focus/NativeOverlayFocusContext.native.js": "9b9c34ad0c49320068b926d92c41aea074bc6585e895bf1f1778eec9c4d0d64f",
+    "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c"
+  },
+  "parentFocusModuleSha256": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+  "tags": {
+    "view": 6,
+    "host": 12,
+    "render": 18,
+    "button": 24,
+    "after": 32
+  },
+  "scenes": {
+    "plain": {
+      "parentRegistry": ["render", "button", "after"],
+      "registry": ["view", "host", "render", "button", "after"],
+      "focusedTags": [null, 6, 12, 18, 24, 32, 24, 18, 12, 6, 32]
+    },
+    "aria": {
+      "parentRegistry": ["after"],
+      "registry": ["host", "render", "button", "after"],
+      "focusedTags": [null, 12, 18, 24, 32, 12, 32, 24, 18, 12, 32]
+    },
+    "accessibility": {
+      "parentRegistry": ["after"],
+      "registry": ["host", "render", "button", "after"],
+      "focusedTags": [null, 12, 18, 24, 32, 12, 32, 24, 18, 12, 32]
+    },
+    "negative": {
+      "parentRegistry": ["after"],
+      "registry": ["after"],
+      "focusedTags": [null, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+    },
+    "hidden": {
+      "parentRegistry": ["after"],
+      "registry": ["after"],
+      "focusedTags": [null, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]
+    },
+    "disabled-button": {
+      "parentRegistry": ["render", "after"],
+      "registry": ["view", "host", "render", "after"],
+      "focusedTags": [null, 6, 12, 18, 32, 6, 32, 18, 12, 6, 32]
+    },
+    "restored": {
+      "parentRegistry": ["render", "button", "after"],
+      "registry": ["view", "host", "render", "button", "after"],
+      "focusedTags": [null, 6, 12, 18, 24, 32, 24, 18, 12, 6, 32]
+    }
+  },
+  "faultMember": "package/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js",
+  "faults": {
+    "rollback": {
+      "archiveSha256": "818661fdc689942fe9ae71398ca76188e652e0e78f71a41e29f82a3acf73e5aa",
+      "memberSha256": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+      "registryMismatchScenes": ["plain", "aria", "accessibility", "disabled-button", "restored"],
+      "mismatchedOrders": {
+        "plain": ["render", "button", "after"],
+        "aria": ["after"],
+        "accessibility": ["after"],
+        "disabled-button": ["render", "after"],
+        "restored": ["render", "button", "after"]
+      }
+    },
+    "permissive": {
+      "archiveSha256": "82210ef3ac33c9bbc476e0f945bc1499da8f5fa3cc089a42eecbb2507b163666",
+      "memberSha256": "3f3d51e1dfc276181b9d82e80fd738f4f908e659f94f160c5123f8b8b41a95a9",
+      "registryMismatchScenes": ["aria", "accessibility"],
+      "mismatchedOrders": {
+        "aria": ["view", "host", "render", "button", "after"],
+        "accessibility": ["view", "host", "render", "button", "after"]
+      }
+    }
+  },
+  "replayedNeighbors": {
+    "tabbable-radio-android": [
+      "checked",
+      "unchecked",
+      "reordered",
+      "two-groups",
+      "disabled-checked"
+    ],
+    "tabbable-visibility-android": ["visible", "hidden", "shown", "zero", "clipped"]
+  }
+}

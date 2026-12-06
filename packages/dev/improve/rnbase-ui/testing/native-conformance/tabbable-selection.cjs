@@ -3,8 +3,6 @@ const disabledRadio =
   "does not let a disabled radio anchor suppress its peer when checked=%s and direction=%s";
 
 const native = {
-  "keeps aria-disabled elements in the tab order":
-    "The public native host exposes disabled accessibility state and retains focusable=true. Popup focus selection excludes the disabled host. System keyboard traversal remains device behavior.",
   "keeps zero-size elements in the tab order":
     "The installed Android and iPhone registries include the zero-size Button. Android Tab and Shift+Tab skip it, while a one-point clipped Button receives focus in both directions. UIKit reports canBecomeFocused for the zero-size Button and omits it from the accessibility snapshot. See ../device/tabbable-visibility-android/observations.json.",
   "finds adjacent controls around a disabled anchor":
@@ -27,6 +25,12 @@ const installedCases = [
     title: "excludes disabled controls from the tab order",
     scene: "disabled",
     directory: "tabbable-visibility-android",
+  },
+  {
+    line: 112,
+    title: "keeps aria-disabled elements in the tab order",
+    scene: "aria",
+    directory: "tabbable-aria-disabled-android",
   },
   {
     line: 133,

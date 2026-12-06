@@ -1,0 +1,129 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, View } from "react-native";
+import { host, PortalHost } from "@rnbase-ui/react/host";
+import { Button } from "@rnbase-ui/react/button";
+import { useRender } from "@rnbase-ui/react/use-render";
+import {
+  getNativeTabbableChildren,
+  NativeOverlayFocusContext,
+} from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js";
+
+const Box = host("div");
+const phases = [
+  "plain",
+  "aria",
+  "accessibility",
+  "negative",
+  "hidden",
+  "disabled-button",
+  "restored",
+];
+const names = ["view", "host", "render", "button", "after"];
+const size = { width: 180, height: 48 };
+
+function CustomBox({ ref, ...props }) {
+  return useRender({ defaultTagName: "div", ref, props });
+}
+
+function Trial() {
+  const [index, setIndex] = React.useState(0);
+  const phase = phases[index];
+  const root = React.useRef(null);
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const nodes = React.useRef({});
+  const [refs] = React.useState(() =>
+    Object.fromEntries(
+      names.map((name) => [
+        name,
+        (node) => {
+          nodes.current[name] = node;
+        },
+      ]),
+    ),
+  );
+  React.useEffect(() => {
+    const id = setTimeout(() => {
+      const registry = getNativeTabbableChildren(scope.current, root.current).map(
+        (node) => names.find((name) => nodes.current[name] === node) ?? "unknown",
+      );
+      const views = Object.fromEntries(
+        names.map((name) => {
+          const node = nodes.current[name];
+          const props = node.__internalInstanceHandle.stateNode.canonical.currentProps;
+          return [
+            name,
+            {
+              tag: findNodeHandle(node),
+              focusable: props.focusable,
+              accessibilityDisabled: props.accessibilityState?.disabled,
+              disabled: props.disabled,
+              connected: node.isConnected,
+            },
+          ];
+        }),
+      );
+      console.log(
+        "TAB_DISABLED " +
+          JSON.stringify({
+            phase,
+            registry,
+            views,
+            bundle: NativeModules.SourceCode.getConstants().scriptURL,
+            hermes: !!global.HermesInternal,
+            fabric: !!global.nativeFabricUIManager,
+          }),
+      );
+    }, 125);
+    return () => clearTimeout(id);
+  }, [phase, scope]);
+  const props = {
+    tabIndex: phase === "negative" ? -1 : 0,
+    "aria-disabled": phase === "aria" || phase === "negative" ? true : undefined,
+    accessibilityState: phase === "accessibility" ? { disabled: true } : undefined,
+    style: size,
+  };
+  return (
+    <View style={{ flex: 1, padding: 28 }}>
+      <View ref={root} collapsable={false}>
+        <View collapsable={false} style={phase === "hidden" && { display: "none" }}>
+          <View {...props} ref={refs.view} testID="view">
+            <Text>View</Text>
+          </View>
+          <Box {...props} ref={refs.host} testID="host">
+            <Text>Host</Text>
+          </Box>
+          <CustomBox {...props} ref={refs.render} testID="render">
+            <Text>Render</Text>
+          </CustomBox>
+          <Button
+            {...props}
+            ref={refs.button}
+            testID="button"
+            disabled={phase === "disabled-button"}
+          >
+            Button
+          </Button>
+        </View>
+        <Button ref={refs.after} testID="after" style={size}>
+          After
+        </Button>
+      </View>
+      <Pressable
+        testID="advance"
+        accessible={false}
+        focusable={false}
+        style={{ position: "absolute", left: 40, top: 600, width: 180, height: 50 }}
+        onPress={() => setIndex((i) => Math.min(i + 1, phases.length - 1))}
+      >
+        <Text>Next state</Text>
+      </Pressable>
+    </View>
+  );
+}
+export default function App() {
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <Trial />
+    </PortalHost>
+  );
+}

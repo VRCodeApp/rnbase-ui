@@ -6,6 +6,7 @@ export default createModule(
 import { Platform, StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
+import { getNativeHostDisabledState } from "../../../rn-host.native";
 import { NativeFocusHiddenContext } from "../../../native-focus-visibility.native";
 import { compareNativeOrder, nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
@@ -61,6 +62,19 @@ type NativeFocusNode = NativeFocusTarget & {
   __internalInstanceHandle?: { stateNode?: { canonical?: { currentProps?: NativeFocusProps } } };
 };
 
+function visitDisplayedDescendants(
+  parent: NativeFocusNode,
+  visit: (node: NativeFocusNode, props: NativeFocusProps | undefined) => void,
+) {
+  for (const node of Array.from(parent.children ?? [])) {
+    if (initialFocusPopups.has(node) || node.isConnected === false) continue;
+    const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
+    if (props && isHiddenForInitialFocus(props)) continue;
+    visit(node, props);
+    visitDisplayedDescendants(node, visit);
+  }
+}
+
 export function firstNativePopupInitialFocus(
   candidates: ReadonlySet<NativeFocusTarget>,
   popup: NativeFocusTarget | null,
@@ -69,25 +83,15 @@ export function firstNativePopupInitialFocus(
   const root = popup as NativeFocusNode | null;
   if (!root?.children) return firstNativeInitialFocus(candidates, popup);
 
-  // Fabric exposes the committed descendants and their canonical focus props.
   const eligible = new Set<NativeFocusTarget>();
-  function visit(parent: NativeFocusNode) {
-    for (const node of Array.from(parent.children ?? [])) {
-      if (initialFocusPopups.has(node) || node.isConnected === false) continue;
-      const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
-      if (props && isHiddenForInitialFocus(props)) continue;
-      const editor = typeof (node as React.ComponentRef<typeof TextInput>).clear === "function";
-      const eligibleNativeHost = props && (props.tabIndex ?? 0) >= 0 &&
-        !isDisabledForInitialFocus(props) &&
-        (editor ? props.editable !== false && props.focusable !== false
-          : includeNativeViews && props.focusable === true);
-      if (candidates.has(node) || eligibleNativeHost) {
-        eligible.add(node);
-      }
-      visit(node);
-    }
-  }
-  visit(root);
+  visitDisplayedDescendants(root, (node, props) => {
+    const editor = typeof (node as React.ComponentRef<typeof TextInput>).clear === "function";
+    const eligibleNativeHost = props && (props.tabIndex ?? 0) >= 0 &&
+      !isDisabledForInitialFocus(props) &&
+      (editor ? props.editable !== false && props.focusable !== false
+        : includeNativeViews && props.focusable === true);
+    if (candidates.has(node) || eligibleNativeHost) eligible.add(node);
+  });
   return firstNativeInitialFocus(eligible, root);
 }
 
@@ -222,7 +226,11 @@ export function useNativeInitialFocusRef(
   const eligible = props.tabIndex == null
     ? props.focusable ?? normallyFocusable
     : props.tabIndex >= 0;
-  const disabled = isDisabledForInitialFocus(props) || (input && props.editable === false);
+  // An explicit tab stop can expose disabled accessibility state and still take
+  // keyboard focus. Composite items without a tab index keep their roving policy.
+  const explicitTabStop = props.tabIndex != null && props.tabIndex >= 0;
+  const disabled = props.disabled || (input && props.editable === false) ||
+    (isDisabledForInitialFocus(props) && !explicitTabStop);
   return eligible && !disabled && !isHiddenForInitialFocus(props) ? register : null;
 }
 
@@ -231,9 +239,22 @@ function compareFocusOrder(a: NativeFocusTarget, b: NativeFocusTarget) {
 }
 
 export function getNativeFocusCandidates(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
-  return Array.from(candidatesByScope.get(scope)?.keys() ?? [])
-    .filter((target) => target !== element && getDisplayedFocusTarget(target) && element.contains?.(target))
-    .sort(compareFocusOrder);
+  const candidates = new Set(Array.from(candidatesByScope.get(scope)?.keys() ?? [])
+    .filter((target) => target !== element && getDisplayedFocusTarget(target) && element.contains?.(target)));
+  // Plain React Native Views do not register with useRenderElement. Fabric
+  // resolves their tabIndex to focusable on the committed View.
+  if (getDisplayedFocusTarget(element)) {
+    visitDisplayedDescendants(element as NativeFocusNode, (node, props) => {
+      if (props?.focusable !== true || props.disabled || props.editable === false ||
+          (props.tabIndex ?? 0) < 0 || nativeCompositeOrder.has(node as unknown as Element)) return;
+      const disabled = getNativeHostDisabledState(node);
+      // The adapter retains keyboard focus for accessibility-only disablement.
+      // Stock Android Views expose the same accessibility state but lose their tab stop.
+      if (disabled === "native" || (disabled !== "accessibility" && isDisabledForInitialFocus(props))) return;
+      candidates.add(node);
+    });
+  }
+  return Array.from(candidates).sort(compareFocusOrder);
 }
 
 function radioGroupOf(target: NativeFocusTarget) {

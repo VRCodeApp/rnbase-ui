@@ -8,6 +8,7 @@ import { Input } from "@rnbase-ui/react/input";
 import { Popover } from "@rnbase-ui/react/popover";
 import { Radio } from "@rnbase-ui/react/radio";
 import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import { useRender } from "@rnbase-ui/react/use-render";
 import { visuallyHidden, visuallyHiddenInput } from "@rnbase-ui/utils/visuallyHidden";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { StyleSheet, View } from "react-native";
@@ -88,7 +89,9 @@ function exposeFabricProps(id: string) {
       stateNode: {
         canonical: {
           get currentProps() {
-            return node(id).props;
+            const props = node(id).props;
+            // The stock View mock keeps tabIndex. Fabric resolves it to focusable.
+            return props.tabIndex == null ? props : { ...props, focusable: props.tabIndex === 0 };
           },
         },
       },
@@ -242,16 +245,58 @@ it("excludes disabled controls from the tab order", async () => {
 });
 
 it("keeps aria-disabled elements in the tab order", async () => {
-  const registry = await renderRegistry(
-    <Button testID="aria-disabled" tabIndex={0} aria-disabled>
-      Focusable
-    </Button>,
-  );
-  expect(node("aria-disabled")).toHaveProp("focusable", true);
-  expect(node("aria-disabled")).toBeDisabled();
-  // Popup selection excludes disabled targets. The public host retains the
-  // focusability setting for traversal owned by the platform.
-  expect(registry.candidates()).toEqual([]);
+  type Phase = "enabled" | "aria" | "accessibility" | "negative" | "disabled-button";
+  function RenderBox({ phase }: { phase: Phase }) {
+    return useRender({ props: propsFor(phase, "render"), defaultTagName: "div" });
+  }
+  function propsFor(phase: Phase, testID: string) {
+    return {
+      testID,
+      tabIndex: phase === "negative" ? (-1 as const) : (0 as const),
+      "aria-disabled": phase === "aria" || phase === "negative" || undefined,
+      accessibilityState: phase === "accessibility" ? { disabled: true } : undefined,
+    };
+  }
+  function controls(phase: Phase) {
+    return (
+      <>
+        <View {...propsFor(phase, "view")} />
+        <Container {...propsFor(phase, "host")} />
+        <RenderBox phase={phase} />
+        <Button {...propsFor(phase, "button")} disabled={phase === "disabled-button"} />
+        <Button testID="after">After</Button>
+      </>
+    );
+  }
+  const registry = await renderRegistry(controls("aria"));
+  const ordered = ["view", "host", "render", "button", "after"];
+  const refs = ordered.map(host);
+  // Without the Fabric tree the registered public controls still participate.
+  expect(registry.candidates()).toEqual(["render", "button", "after"]);
+  for (const id of ordered) exposeFabricProps(id);
+  Object.defineProperty(host("scope-root"), "children", { configurable: true, get: () => refs });
+  for (const phase of [
+    "enabled",
+    "aria",
+    "accessibility",
+    "negative",
+    "disabled-button",
+    "enabled",
+  ] as const) {
+    await registry.rerender(controls(phase));
+    expect(ordered.every((id, index) => host(id) === refs[index])).toBe(true);
+    if (phase === "aria" || phase === "accessibility") {
+      expect(node("button")).toBeDisabled();
+      expect(node("view")).toHaveProp("tabIndex", 0);
+      expect(registry.candidates()).toEqual(["host", "render", "button", "after"]);
+    } else if (phase === "negative") {
+      expect(registry.candidates()).toEqual(["after"]);
+    } else if (phase === "disabled-button") {
+      expect(registry.candidates()).toEqual(["view", "host", "render", "after"]);
+    } else {
+      expect(registry.candidates()).toEqual(ordered);
+    }
+  }
 });
 
 it("keeps descendants of display: contents ancestors in the tab order", async () => {
