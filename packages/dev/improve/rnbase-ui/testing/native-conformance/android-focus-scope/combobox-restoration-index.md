@@ -20,6 +20,15 @@ The mounted route uses API 35, stock RN 0.88.1 view managers and Android's Input
 
 A one-member control changes `AriaCombobox.native.js` to store the first out-of-range index when a controlled closed auto-highlight list has a nonempty query. It reproduces a stale index of 1 in line 2440 after filtering to a single rendered item. The hidden list, query, absent active descendant, absent visible highlight and silent highlight callback still satisfy the existing assertions. The new private subscription catches the stale index in both the renderer and mounted Window. The seven other restoration declarations and the absent-selection case still pass in the mutated renderer.
 
+## Controlled input and inline blur
+
+Two additional upstream cases ran against the public packages from `cdfcd244` in an Android API 35 Window with pointer delivery enabled. Both passed with generic key delivery on and off. The React archive SHA-256 was `2d894c13457a73dbbf8d2d8f1980706c5d2adae1395be31d395b7d1cb01f5c0d`. The Utils archive SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
+- **ComboboxRoot 2055.** The editor's input connection selected the range 0–1 in `b` and committed an empty replacement. The controlled root requested the empty string once with reason `input-change`. The same focused editor restored `b`. The banana option stayed mounted and unhighlighted through an unrelated rerender. Making the editor uncontrolled left the native text empty. Restoring the selected highlight on the clear request emitted an unexpected banana highlight.
+- **ComboboxRoot 1876.** A primary mouse click changed the value to cherry while Android retained editor focus and the banana highlight. In a fresh mount, Tab moved focus to the button and delivered a blur from the original editor. The active index, highlight and active descendant cleared and stayed clear when the button changed the value to cherry. Skipping the inline blur handler left the banana active descendant in place. The original click-induced blur remains open.
+
+To replay just these rows, set `RNBASE_COMBOBOX_RESTORATION_FILTER='1876|2055'` in the Fabric process. For the generic-key-off run, also set `RNBASE_COMBOBOX_RESTORATION_GENERIC_KEYS=false` and pass `-PtextPopupFieldGenericKeys=false` to Gradle. These observations use the JVM Window and packed Fabric exchange. Installed input delivery remains unmeasured.
+
 ## Reproduce
 
 Stage the React and Utils archives together under `$packed/node_modules/@rnbase-ui`. Run the JVM and Fabric halves with a common fresh exchange directory. A scenario filter accepts the pinned source lines. [Android JVM dependencies](README.md) · [Packed resolver](../README.md#native-useclick-phases)

@@ -1,7 +1,6 @@
-import { ComboboxRestorationProbe } from "#combobox-restoration-probe";
+import { ClearActiveIndexButton, ComboboxRestorationProbe } from "#combobox-restoration-probe";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { dirname, resolve } from "node:path";
 import { useReducer, useState } from "react";
 import { Pressable, Text } from "react-native";
 
@@ -12,19 +11,6 @@ const {
   comboboxKeyboard,
   renderComboboxEditing,
 } = require("#combobox-editing-fixture");
-const {
-  useComboboxRootContext,
-}: {
-  useComboboxRootContext: () => {
-    context: { setIndices(indices: { activeIndex: null }): void };
-  };
-} = require(
-  resolve(
-    dirname(require.resolve("@rnbase-ui/react/combobox")),
-    "../../combobox/root/ComboboxRootContext.js",
-  ),
-);
-
 const choices = ["apple", "banana", "cherry"];
 type Highlight = NonNullable<Combobox.Root.Props<string>["onItemHighlighted"]>;
 
@@ -86,15 +72,6 @@ function expectActive(name: string) {
   const option = screen.getByRole("option", { name });
   expect(option).toHaveProp("data-highlighted", "");
   expect(inputHost()).toHaveProp("aria-activedescendant", option.props.nativeID);
-}
-
-function ClearActiveIndexButton() {
-  const store = useComboboxRootContext();
-  return (
-    <Pressable role="button" onPress={() => store.context.setIndices({ activeIndex: null })}>
-      <Text>Clear highlight</Text>
-    </Pressable>
-  );
 }
 
 async function closeUsingEscape() {

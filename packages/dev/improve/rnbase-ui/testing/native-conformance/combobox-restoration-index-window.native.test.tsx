@@ -14,18 +14,23 @@ const fabric = createPopupWindowHarness({
   getBoundingClientRect: (node) => [0, node.props?.testID === "input" ? 48 : 0, 240, 48],
 });
 const { View, Text, Pressable } = require("react-native") as typeof import("react-native");
+const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const { ComboboxRestorationProbe } =
+const { ClearActiveIndexButton, ComboboxRestorationProbe } =
   require("#combobox-restoration-probe") as typeof import("#combobox-restoration-probe");
 
 const exchange = process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE!;
+const genericKeys = process.env.RNBASE_COMBOBOX_RESTORATION_GENERIC_KEYS !== "false";
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 const lower = ["apple", "banana", "cherry"];
+const queryItems = ["apple", "banana", "blueberry", "cherry"];
 const capital = ["Apple", "Banana"];
-const lines = [3124, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221] as const;
+const lines = [
+  1876, 2055, 3124, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221,
+] as const;
 const selected = lines.filter((line) =>
   new RegExp(process.env.RNBASE_COMBOBOX_RESTORATION_FILTER ?? ".").test(String(line)),
 );
@@ -36,6 +41,7 @@ type Receipt = {
   hit: number;
   focus: number;
   text?: string;
+  selection: [number, number];
   genericKeys: boolean;
   listVisible: boolean;
   popupVisible: boolean;
@@ -114,6 +120,49 @@ function Fixture({
     </Combobox.Trigger>
   );
   const probe = <ComboboxRestorationProbe report={report} />;
+  const [inlineValue, setInlineValue] = React.useState<string | null>("banana");
+  const [renderCount, rerender] = React.useReducer((n: number) => n + 1, 0);
+  if (line === 1876) {
+    return (
+      <Combobox.Root inline open items={lower} value={inlineValue} onValueChange={setInlineValue}>
+        <Combobox.Input testID="input" />
+        <Button testID="change-value" onClick={() => setInlineValue("cherry")}>
+          <Text>Change value</Text>
+        </Button>
+        {probe}
+        <Combobox.List testID="list">
+          {(item: string) => <Item key={item} value={item} />}
+        </Combobox.List>
+      </Combobox.Root>
+    );
+  }
+  if (line === 2055) {
+    return (
+      <Combobox.Root
+        defaultOpen
+        items={[...queryItems]}
+        defaultValue="banana"
+        inputValue="b"
+        {...callbacks}
+      >
+        {probe}
+        <Options
+          header={
+            <>
+              <ClearActiveIndexButton />
+              <Pressable
+                testID="rerender"
+                accessibilityValue={{ now: renderCount }}
+                onPress={rerender}
+              >
+                <Text>Rerender</Text>
+              </Pressable>
+            </>
+          }
+        />
+      </Combobox.Root>
+    );
+  }
   if (line >= 3124) {
     return (
       <Combobox.Root
@@ -233,7 +282,7 @@ function hostProps(name: string) {
 function renderOrder(node: PopupWindowNode | undefined): string[] {
   if (!node) return [];
   const id = node.props?.testID;
-  return typeof id === "string" && [...lower, ...capital].includes(id)
+  return typeof id === "string" && [...queryItems, ...capital].includes(id)
     ? [id]
     : node.children.flatMap(renderOrder);
 }
@@ -265,7 +314,14 @@ test.each(selected)(
 
     async function packet(
       action = "",
-      fields: { target?: number; key?: string; text?: string; label?: string } = {},
+      fields: {
+        target?: number;
+        key?: string;
+        text?: string;
+        label?: string;
+        caret?: number;
+        selectionEnd?: number;
+      } = {},
     ) {
       const nodes = new Map<number, PopupWindowNode>();
       const tree = projectPopupWindow(find("surface")!, nodes, [
@@ -323,7 +379,7 @@ test.each(selected)(
         },
       });
       write(scenario + "-trace", { trace, storeCommits });
-      expect(receipt.genericKeys).toBe(true);
+      expect(receipt.genericKeys).toBe(genericKeys);
       if (observedTag)
         expect(receipt.observed).toMatchObject({ tag: observedTag, nativeID: active });
       return receipt;
@@ -430,10 +486,10 @@ test.each(selected)(
       ]);
     }
 
-    try {
+    async function mount(key = 0) {
       await React.act(async () =>
         fabric.renderer.render(
-          <View testID="surface">
+          <View key={key} testID="surface">
             <PortalHost>
               <Fixture
                 line={line}
@@ -451,6 +507,68 @@ test.each(selected)(
         ),
       );
       await packet();
+    }
+
+    try {
+      await mount();
+      if (line === 1876) {
+        expectActive("banana", 1);
+        const editor = find("input")!.tag;
+        expect((await click("input")).focus).toBe(editor);
+        const clicked = await click("change-value");
+        expect(storeCommits.at(-1)?.selectedValue).toBe("cherry");
+        // Android may keep focus in the editor on a primary mouse click.
+        if (clicked.focus !== editor) expectActive(null, null);
+
+        await mount(1);
+        expectActive("banana", 1);
+        const nextEditor = find("input")!.tag;
+        const changeButton = find("change-value")!.tag;
+        expect((await click("input")).focus).toBe(nextEditor);
+        const tab = await packet("key-down", { target: nextEditor, key: "Tab" });
+        await packet("key-up", { target: changeButton, key: "Tab" });
+        expect(tab.focus).toBe(changeButton);
+        expect(tab.events).toEqual(
+          expect.arrayContaining([expect.objectContaining({ tag: nextEditor, type: "topBlur" })]),
+        );
+        expectActive(null, null);
+        await click("change-value");
+        expect(storeCommits.at(-1)?.selectedValue).toBe("cherry");
+        expectActive(null, null);
+        return;
+      }
+      if (line === 2055) {
+        const editor = find("input")!.tag;
+        const banana = find("banana")!.tag;
+        await click("clear-highlight");
+        expectActive(null, null);
+        await click("input");
+        const selection = await packet("select-text", {
+          target: editor,
+          caret: 0,
+          selectionEnd: 1,
+        });
+        expect(selection.focus).toBe(editor);
+        expect(selection.text).toBe("b");
+        expect(selection.selection).toEqual([0, 1]);
+        inputChange.mockClear();
+        highlight.mockClear();
+        await clear();
+        const committed = await packet();
+        expect(committed.focus).toBe(editor);
+        expect(committed.text).toBe("b");
+        expect(calls(inputChange)).toEqual([
+          { value: "", reason: "input-change", index: undefined },
+        ]);
+        expectActive(null, null);
+        const updated = await click("rerender");
+        expect(updated.text).toBe("b");
+        expect(hostProps("rerender")?.accessibilityValue).toEqual({ now: 1 });
+        expect(find("banana")?.tag).toBe(banana);
+        expectActive(null, null);
+        expect(highlight).not.toHaveBeenCalled();
+        return;
+      }
       if (line >= 3124 || line === 963) await click("trigger");
       if (line === 1221) {
         const control = find("portalled-control")!.tag;

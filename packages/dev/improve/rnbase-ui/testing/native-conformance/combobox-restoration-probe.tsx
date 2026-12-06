@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import { useLayoutEffect } from "react";
-import { Text } from "react-native";
+import { Pressable, Text } from "react-native";
 
 type Observables = {
   activeIndex: number | null;
@@ -15,6 +15,7 @@ const { useComboboxRootContext } = require(
   ),
 ) as {
   useComboboxRootContext: () => {
+    context: { setIndices(indices: { activeIndex: null }): void };
     useState: <Key extends keyof Observables>(key: Key) => Observables[Key];
   };
 };
@@ -38,5 +39,18 @@ export function ComboboxRestorationProbe({
       <Text testID="selected-index">{String(selectedIndex)}</Text>
       <Text testID="selected-values">{JSON.stringify(selectedValue)}</Text>
     </>
+  );
+}
+
+export function ClearActiveIndexButton() {
+  const store = useComboboxRootContext();
+  return (
+    <Pressable
+      testID="clear-highlight"
+      role="button"
+      onPress={() => store.context.setIndices({ activeIndex: null })}
+    >
+      <Text>Clear highlight</Text>
+    </Pressable>
   );
 }

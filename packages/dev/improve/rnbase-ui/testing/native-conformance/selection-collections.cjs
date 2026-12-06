@@ -1486,8 +1486,9 @@ const comboboxFilteredExitResidual = {
     "The renderer checks the empty result during a 10-second React Native Animated exit, then releases the popup on completion and checks the reopened list. CSS keyframes on the DOM selector, discovery and forced completion through popup.getAnimations() and Animation.finish(), and physical input and painted frames remain unverified.",
 };
 
+const inlineFocusExitTitle =
+  "<Combobox.Root /> › selection behavior › single › does not restore the initial highlight after focus leaves an inline input (items prop)";
 const comboboxInlineRegistrationCases = [
-  "does not restore the initial highlight after focus leaves an inline input (items prop)",
   "does not apply the initial highlight when a selection resolves after blur (items prop)",
   "does not replace a pointer highlight when the initial selection resolves after mount (items prop)",
   "does not restore the initial highlight after pointer navigation is cleared (items prop)",
@@ -1694,11 +1695,14 @@ const menuIndicatorExitCases = [
 ];
 const menuIndicatorInterruption =
   "cancels an interrupted indicator exit and ignores its obsolete completion";
-const comboboxRestorationIndexEvidence = (line) => ({
+const comboboxRestorationIndexEvidence = (
+  line,
+  receipt = "android-focus-scope/combobox-restoration-index-observations.json",
+) => ({
   platform: "android-jvm-api-35",
   status: "passed",
   nativeFile: "combobox-restoration-index-window.native.test.tsx",
-  receipt: "android-focus-scope/combobox-restoration-index-observations.json",
+  receipt,
   scene: `root-${line}`,
 });
 
@@ -2579,7 +2583,14 @@ const dedicatedCases = {
     "combobox-root-registration.native.test.tsx": [
       ...comboboxRootRegistrationCases,
       deferredComboboxCloseTitle,
-      controlledQueryRestoreTitle,
+      {
+        title: controlledQueryRestoreTitle,
+        line: 2055,
+        platformEvidence: comboboxRestorationIndexEvidence(
+          2055,
+          "android-focus-scope/combobox-restoration-index.md",
+        ),
+      },
     ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
     "combobox-touch-scroll-lock.native.test.tsx": touchScrollLockTitles.Combobox,
@@ -2599,6 +2610,7 @@ const dedicatedCases = {
       "<Combobox.Root /> › reopening during the close animation › releases the frozen query when controlled open reopens the popup",
     ],
     "collection-viewport.native.test.tsx": [
+      inlineFocusExitTitle,
       ...comboboxInlineRegistrationCases,
       "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on first open (no items prop)",
       "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on mount when inline (items prop)",
@@ -3780,9 +3792,13 @@ behaviorResiduals.push({
 behaviorResiduals.push(
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title: controlledQueryRestoreTitle,
+    title: inlineFocusExitTitle,
+    platformEvidence: comboboxRestorationIndexEvidence(
+      1876,
+      "android-focus-scope/combobox-restoration-index.md",
+    ),
     remaining:
-      "The renderer preserves the controlled query, editor callback payload and cleared active descendant through an unrelated rerender. Physical selection and editing remain unverified.",
+      "In both mounted Android key profiles, Tab moves focus to the value-changing button and clears the highlight before its click. A primary mouse click alone reaches the button but leaves focus in the editor and the old option highlighted. The upstream click-induced blur remains open.",
   },
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
