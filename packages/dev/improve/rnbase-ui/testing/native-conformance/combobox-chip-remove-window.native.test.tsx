@@ -213,7 +213,8 @@ function RemovalKeyFixture({
   calls: Calls;
   removeRef: React.RefObject<React.ComponentRef<typeof Combobox.ChipRemove> | null>;
 }) {
-  const readOnly = scene.id.startsWith("124");
+  const custom = scene.action === "custom";
+  const readOnly = scene.id.startsWith("124") || (custom && scene.id === "readonly");
   const multipleChips = scene.id === "369";
   return (
     <View testID="surface">
@@ -221,6 +222,7 @@ function RemovalKeyFixture({
       <Combobox.Root<string, true>
         multiple
         readOnly={readOnly}
+        disabled={custom && scene.id === "disabled"}
         defaultValue={
           scene.id === "124" ? undefined : multipleChips ? ["apple", "banana"] : ["apple"]
         }
@@ -233,11 +235,12 @@ function RemovalKeyFixture({
           })
         }
       >
-        <Combobox.Chips>
+        <Combobox.Chips testID="chips">
           <Combobox.Chip testID="chip-apple">
             apple
             <Combobox.ChipRemove
               ref={removeRef}
+              {...(custom && { nativeButton: false, render: <View /> })}
               testID="remove-apple"
               onKeyDown={
                 scene.id === "caller-veto"
@@ -303,6 +306,7 @@ it.each(cases)(
       "option-apple",
       "option-banana",
       "chip-apple",
+      "chips",
       "remove-apple",
       "trigger",
       "outside",
@@ -350,7 +354,7 @@ it.each(cases)(
         inspect: [...watched],
         traceMouse: true,
         traceChipRemove: true,
-        traceInputKey: scene.action === "keyboard" || scene.action === "propagation",
+        traceInputKey: ["keyboard", "propagation", "custom"].includes(scene.action),
         absoluteDismissControls: [...nodes].flatMap(([tag, node]) => {
           const props = node.props as Record<string, unknown> | undefined;
           return props?.position === "absolute" && props.width === 1 && props.height === 1
@@ -379,8 +383,9 @@ it.each(cases)(
       return result;
     }
 
-    async function tap(part: string, device = source) {
+    async function tap(part: string, device = source, hitPart = part) {
       const tag = find(part)!.tag;
+      const hit = find(hitPart)!.tag;
       const [x, y, width, height] = bounds[tag];
       expect(width).toBeGreaterThan(0);
       expect(height).toBeGreaterThan(0);
@@ -393,7 +398,7 @@ it.each(cases)(
       });
       const up = await packet(`${part} up`, { action: "tap-up", point, mouse: device === "mouse" });
       for (const [action, phase] of [down, up].entries()) {
-        expect(phase.frame.hit).toBe(tag);
+        expect(phase.frame.hit).toBe(hit);
         expect(phase.frame.tapInput).toMatchObject({
           point,
           action,
@@ -402,7 +407,10 @@ it.each(cases)(
           downTime: down.frame.tapInput!.downTime,
         });
         expect(phase.frame.events).toContainEqual(
-          expect.objectContaining({ tag, type: action === 0 ? "topTouchStart" : "topTouchEnd" }),
+          expect.objectContaining({
+            tag: hit,
+            type: action === 0 ? "topTouchStart" : "topTouchEnd",
+          }),
         );
       }
       return { down, up, after: await packet(`${part} settled`) };
@@ -416,7 +424,7 @@ it.each(cases)(
     try {
       await React.act(async () =>
         fabric.renderer.render(
-          scene.action === "keyboard" ? (
+          scene.action === "keyboard" || scene.action === "custom" ? (
             <RemovalKeyFixture scene={scene} calls={calls} removeRef={removeRef} />
           ) : (
             <Fixture scene={scene} calls={calls} editorRef={editorRef} removeRef={removeRef} />
@@ -427,6 +435,51 @@ it.each(cases)(
         ),
       );
       let before = await packet("initial");
+      if (scene.action === "custom") {
+        const removeTag = before.tags["remove-apple"];
+        const remove = removeRef.current!;
+        expect(findNodeHandle(remove)).toBe(removeTag);
+        // The pinned test dispatches both events directly to the custom button.
+        const click = { target: removeTag, detail: 1, button: 0, type: "click" };
+        const key = { target: removeTag, key: "Enter", code: "Enter" };
+        const target = find("remove-apple")!;
+        await fabric.dispatchNode(target, "topClick", click);
+        await packet("directed click");
+        await fabric.dispatchNode(target, "topKeyDown", key);
+        await packet("directed Enter");
+        const editable = scene.id === "editable";
+        expect(calls.value).toEqual(
+          editable
+            ? [click, key].map((event) => ({
+                event,
+                reason: "chip-remove-press",
+                value: [],
+                canceled: false,
+              }))
+            : [],
+        );
+        const contact = await tap(
+          "remove-apple",
+          "mouse",
+          scene.id === "disabled" ? "chips" : "remove-apple",
+        );
+        await React.act(async () => remove.focus());
+        const focused = await packet("focus custom remove through ref");
+        const down = await packet("Enter down", { action: "key-down", key: "Enter" });
+        const up = await packet("Enter up", { action: "key-up", key: "Enter" });
+        expect(down.frame.inputKey).toMatchObject({ keyCode: 66, action: 0, source: 257 });
+        expect(up.frame.inputKey).toMatchObject({ keyCode: 66, action: 1, source: 257 });
+        if (scene.id === "readonly") expect(focused.frame.focus).toBe(removeTag);
+        if (scene.id === "disabled") expect(focused.frame.focus).not.toBe(removeTag);
+        if (editable) {
+          const release = contact.up.frame.events.find(
+            (e) => e.tag === removeTag && e.type === "topTouchEnd",
+          );
+          expect(release).toBeDefined();
+          expect(calls.value[2].event).toEqual(release!.payload);
+        } else expect(calls.value).toEqual([]);
+        return;
+      }
       if (scene.action === "keyboard") {
         const remove = removeRef.current!;
         const tag = before.tags["remove-apple"];

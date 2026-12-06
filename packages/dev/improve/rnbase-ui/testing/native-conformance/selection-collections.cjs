@@ -2435,7 +2435,14 @@ const dedicatedCases = {
   },
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [
-      inactiveNonNativeChipTitle,
+      {
+        line: 337,
+        title: inactiveNonNativeChipTitle,
+        platformEvidence: {
+          ...chipRemoveWindowEvidence("custom-button-disabled"),
+          scenes: ["custom-button-disabled", "custom-button-readonly"],
+        },
+      },
       {
         line: 124,
         title: readOnlyRemovalFocusTitle,
@@ -3963,12 +3970,6 @@ behaviorResiduals.push(
     })),
   ),
 );
-behaviorResiduals.push({
-  file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
-  title: inactiveNonNativeChipTitle,
-  remaining:
-    "Both original rows deliver a press to a native host without an enabled press handler and route Enter to its mounted keyboard handler. Physical event delivery remains unverified.",
-});
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   line: 450,

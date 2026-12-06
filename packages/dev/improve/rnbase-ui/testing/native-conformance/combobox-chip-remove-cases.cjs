@@ -32,6 +32,18 @@ const propagationCases = ["allow", "stop", "caller-stop"].map((id) => ({
   name: "propagation-" + id,
 }));
 
-module.exports = [...contactCases, ...keyCases, ...openingCases, ...propagationCases].filter(
-  ({ name }) => filter.test(name),
-);
+const customCases = ["disabled", "readonly", "editable"].map((id) => ({
+  id,
+  editor: "standalone",
+  action: "custom",
+  source: "mouse",
+  name: "custom-button-" + id,
+}));
+
+module.exports = [
+  ...contactCases,
+  ...keyCases,
+  ...openingCases,
+  ...propagationCases,
+  ...customCases,
+].filter(({ name }) => filter.test(name));
