@@ -1,0 +1,118 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+import {
+  getNativeTabbableChildren,
+  NativeOverlayFocusContext,
+} from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js";
+
+const cases = ["checked", "unchecked", "reordered", "disabled-checked", "two-groups"];
+const control = { width: 160, height: 50 };
+
+function Trial({ scene, reset }) {
+  const root = React.useRef(null);
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const nodes = React.useRef({});
+  const [reverse, setReverse] = React.useState(false);
+  const [refs] = React.useState(() =>
+    Object.fromEntries(
+      ["before", "a", "b", "c", "d", "after"].map((name) => [
+        name,
+        (node) => {
+          nodes.current[name] = node;
+        },
+      ]),
+    ),
+  );
+  React.useEffect(() => {
+    if (scene === "reordered" && !reverse) {
+      setReverse(true);
+      return;
+    }
+    const timer = setTimeout(() => {
+      const entries = Object.entries(nodes.current);
+      const order = getNativeTabbableChildren(scope.current, root.current).map(
+        (target) => entries.find(([, node]) => node === target)?.[0] ?? "unknown",
+      );
+      nodes.current.before.focus();
+      console.log(
+        "RADIO_ORDER " +
+          JSON.stringify({
+            scene,
+            order,
+            tags: Object.fromEntries(
+              entries
+                .filter(([, node]) => node)
+                .map(([name, node]) => [name, findNodeHandle(node)]),
+            ),
+            bundle: NativeModules.SourceCode.getConstants().scriptURL,
+            hermes: !!global.HermesInternal,
+            fabric: !!global.nativeFabricUIManager,
+          }),
+      );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [scene, reverse, scope]);
+  const radio = (name) => (
+    <Radio.Root
+      key={name}
+      ref={refs[name]}
+      testID={name}
+      value={name}
+      style={control}
+      disabled={scene === "disabled-checked" && name === "b"}
+    >
+      <Text>{name}</Text>
+    </Radio.Root>
+  );
+  return (
+    <View style={{ flex: 1, padding: 24 }}>
+      <Button ref={refs.before} testID="before" onClick={reset} style={control}>
+        Before
+      </Button>
+      <View ref={root} collapsable={false}>
+        <RadioGroup
+          name="primary"
+          value={["checked", "disabled-checked", "two-groups"].includes(scene) ? "b" : null}
+        >
+          {(reverse ? ["b", "a"] : ["a", "b"]).map(radio)}
+        </RadioGroup>
+        {scene === "two-groups" && (
+          <RadioGroup name="secondary" value={null}>
+            {["c", "d"].map(radio)}
+          </RadioGroup>
+        )}
+        <Button ref={refs.after} testID="after" style={control}>
+          After
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  return (
+    <PortalHost>
+      {scene ? (
+        <Trial key={scene} scene={scene} reset={() => setScene(null)} />
+      ) : (
+        <View style={{ padding: 24 }}>
+          {cases.map((name) => (
+            <Pressable
+              key={name}
+              testID={"case-" + name}
+              style={control}
+              onPress={() => setScene(name)}
+            >
+              <Text>{name}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+    </PortalHost>
+  );
+}

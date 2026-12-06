@@ -19,10 +19,6 @@ const native = {
     "The packed native visuallyHidden Button remained the first registry candidate on iPhone Fabric. It measured 1 × 1 in Yoga and UIKit and reported canBecomeFocused. The raw and interactive accessibility snapshots omitted it. Browser CSS clipping and a system Tab move to the Button remain unverified.",
   "keeps visuallyHiddenInput elements in the tab order":
     "The stock Checkbox styled with the packed native visuallyHiddenInput export remains the first registered target ahead of the next button. Browser checkbox input semantics and system keyboard traversal remain separate.",
-  "keeps only the checked radio in a named group":
-    "The selected native radio wins default popup focus over the earlier unchecked radio. The unrelated button remains eligible. The native registry supplies focus candidates and system traversal retains its platform semantics.",
-  "keeps only the first radio when a named group has no checked item":
-    "The first mounted radio wins default popup focus when both native group members are unchecked. The system's Tab or D-pad order remains separate.",
   "finds adjacent controls around a disabled anchor":
     "Native focus recovery requests the following host when the focused anchor becomes disabled and the preceding host when the following one is disabled. Explicit bidirectional browser tab-order queries remain separate.",
   "does not choose a destination when the anchor is absent from the composed tree":
@@ -30,6 +26,24 @@ const native = {
   [disabledRadio]:
     "Both check states and both original layouts retain the radio peer and unrelated button in native registry order. Focus recovery requests the adjacent peer when the anchor becomes disabled. Browser queries in the opposite direction wrap to the unrelated button, which has no matching recovery action here.",
 };
+
+const radioCases = [
+  { line: 328, title: "keeps only the checked radio in a named group", scene: "checked" },
+  {
+    line: 348,
+    title: "keeps only the first radio when a named group has no checked item",
+    scene: "unchecked",
+  },
+].map(({ line, title, scene }) => ({
+  line,
+  title,
+  platformEvidence: {
+    platform: "android-fabric-api-36",
+    status: "passed",
+    scene,
+    receipt: "../device/tabbable-radio-android/observations.json",
+  },
+}));
 
 const browser = {
   "includes embedded focusable elements in the tab order":
@@ -70,7 +84,8 @@ const browser = {
 
 function disposition(file, title) {
   if (file !== `src/${source}`) return undefined;
-  if (Object.hasOwn(native, title)) return { coverageScope: "native-internal" };
+  if (Object.hasOwn(native, title) || radioCases.some((entry) => entry.title === title))
+    return { coverageScope: "native-internal" };
   if (!Object.hasOwn(browser, title)) throw new Error(`Review the pinned tabbable case: ${title}`);
   return { status: "browser-only", reason: browser[title] };
 }
@@ -78,19 +93,22 @@ function disposition(file, title) {
 module.exports = {
   dedicatedCases: {
     [source]: {
-      "tabbable-registry.native.test.tsx": Object.keys(native).map((title) =>
-        title === disabledRadio
-          ? {
-              title,
-              parameterTitles: () =>
-                [false, true].flatMap((checked) =>
-                  [1, -1].map((direction) =>
-                    title.replace("%s", String(checked)).replace("%s", String(direction)),
+      "tabbable-registry.native.test.tsx": [
+        ...radioCases,
+        ...Object.keys(native).map((title) =>
+          title === disabledRadio
+            ? {
+                title,
+                parameterTitles: () =>
+                  [false, true].flatMap((checked) =>
+                    [1, -1].map((direction) =>
+                      title.replace("%s", String(checked)).replace("%s", String(direction)),
+                    ),
                   ),
-                ),
-            }
-          : title,
-      ),
+              }
+            : title,
+        ),
+      ],
     },
   },
   behaviorResiduals: Object.entries(native).map(([title, remaining]) => ({

@@ -452,18 +452,37 @@ it("keeps only the checked radio in a named group", async () => {
   const registry = await renderRegistry(<Choices value="second" />);
   expect(node("first")).not.toBeChecked();
   expect(node("second")).toBeChecked();
-  expect(registry.candidates()).toEqual(["first", "second", "button"]);
+  expect(registry.candidates()).toEqual(["second", "button"]);
   expect(registry.first() === host("second")).toBe(true);
   await registry.rerender(<Choices value="first" />);
+  expect(registry.candidates()).toEqual(["first", "button"]);
   expect(registry.first() === host("first")).toBe(true);
+  await registry.unmount();
+  await expectRecovery(
+    (disabled) => (
+      <>
+        <Button testID="anchor" disabled={disabled}>
+          Anchor
+        </Button>
+        <Radios value="second" />
+      </>
+    ),
+    "anchor",
+    "second",
+  );
 });
 
 it("keeps only the first radio when a named group has no checked item", async () => {
   const registry = await renderRegistry(<Radios value={null} />);
   expect(node("first")).not.toBeChecked();
   expect(node("second")).not.toBeChecked();
-  expect(registry.candidates()).toEqual(["first", "second"]);
+  expect(registry.candidates()).toEqual(["first"]);
   expect(registry.first() === host("first")).toBe(true);
+  const second = host("second");
+  await registry.rerender(<Radios value={null} reverse />);
+  expect(host("second") === second).toBe(true);
+  expect(registry.candidates()).toEqual(["second"]);
+  expect(registry.first() === second).toBe(true);
 });
 
 it("finds adjacent controls around a disabled anchor", async () => {

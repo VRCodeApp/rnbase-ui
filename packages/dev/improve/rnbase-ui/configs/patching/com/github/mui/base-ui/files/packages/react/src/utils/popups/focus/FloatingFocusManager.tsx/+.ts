@@ -376,6 +376,7 @@ import {
   getNativeParentModalFocus,
   getNativeFocusTarget,
   getNativeReferenceFocusTarget,
+  getNativeFocusCandidates,
   getNativeTabbableChildren,
   hasNativeOverlayFocusOwner,
   NativeOverlayFocusContext,
@@ -546,7 +547,8 @@ function useNativeFocusBoundary(
     }
 
     const record = (target: NativeFocusTarget | null) => {
-      order = target && restoreFocus ? getNativeTabbableChildren(scope, popup) : [];
+      // A radio peer can become the group tab stop after the focused radio disappears.
+      order = target && restoreFocus ? getNativeFocusCandidates(scope, popup) : [];
       lastTabbable = target && order.includes(target) ? target : null;
     };
 

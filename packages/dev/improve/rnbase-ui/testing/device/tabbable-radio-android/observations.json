@@ -1,0 +1,274 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "baselineCommit": "2e0bdf06",
+  "device": "Android 16 API 36 emulator, Hermes and Fabric",
+  "retainedApp": "com.rnbaseui.hoveraudit",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "fixtureSha256": "fdc2385fa7ebb5b9bfb60e9529be8e3c18bea6d24123a5abb37f4bcc9bba2f3a",
+  "base": {
+    "reactSha256": "bb2ceac896b270343f5e3bee2324b379eeff0ec1c350aead9b5bd144299fced5",
+    "utilsSha256": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3",
+    "bundledModuleSha256": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/radio/index.js": "9096e1e917a292b2c0b11ce32f4bd4a0c77e93f5dc24bda6f6ba7ce61a52402e",
+      "@exports/radio-group/index.js": "39471c21f940addefa0ee6e8b330901a5e05d648150567eab095431dabae8051",
+      "radio/root/RadioRoot.native.js": "61fc1443d94921135ad7ae98d185524ea2f0d3de665425384e35fe3c2a9a19c7",
+      "radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "3ddf3d24bd442759afe1fc1d284c17eff35ee2b297648aa5b325651142735aa2",
+      "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c"
+    },
+    "cases": {
+      "checked": {
+        "registry": ["a", "b", "after"],
+        "focusedTags": [928, 940, 948, 940, 928],
+        "views": {
+          "before": {
+            "tag": 928,
+            "identity": "74fd38b"
+          },
+          "a": {
+            "tag": 934,
+            "identity": null
+          },
+          "b": {
+            "tag": 940,
+            "identity": "e69895"
+          },
+          "after": {
+            "tag": 948,
+            "identity": "5ffc24e"
+          }
+        }
+      },
+      "unchecked": {
+        "registry": ["a", "b", "after"],
+        "focusedTags": [998, 1004, 1018, 1004, 998],
+        "views": {
+          "before": {
+            "tag": 998,
+            "identity": "f65d53b"
+          },
+          "a": {
+            "tag": 1004,
+            "identity": "a3e3d3c"
+          },
+          "b": {
+            "tag": 1010,
+            "identity": null
+          },
+          "after": {
+            "tag": 1018,
+            "identity": "a8f35be"
+          }
+        }
+      },
+      "reordered": {
+        "registry": ["b", "a", "after"],
+        "focusedTags": [1068, 1080, 1088, 1080, 1068],
+        "views": {
+          "before": {
+            "tag": 1068,
+            "identity": "f439848"
+          },
+          "a": {
+            "tag": 1074,
+            "identity": null
+          },
+          "b": {
+            "tag": 1080,
+            "identity": "c40662c"
+          },
+          "after": {
+            "tag": 1088,
+            "identity": "3cf78cf"
+          }
+        }
+      },
+      "two-groups": {
+        "registry": ["a", "b", "c", "d", "after"],
+        "focusedTags": [1138, 1150, 1158, 1172, 1158, 1150, 1138],
+        "views": {
+          "before": {
+            "tag": 1138,
+            "identity": "c70fe6f"
+          },
+          "a": {
+            "tag": 1144,
+            "identity": null
+          },
+          "b": {
+            "tag": 1150,
+            "identity": "2cf4325"
+          },
+          "c": {
+            "tag": 1158,
+            "identity": "1eecd08"
+          },
+          "d": {
+            "tag": 1164,
+            "identity": null
+          },
+          "after": {
+            "tag": 1172,
+            "identity": "3e9a302"
+          }
+        }
+      },
+      "disabled-checked": {
+        "registry": ["a", "after"],
+        "focusedTags": [1230, 1242, 1250, 1242, 1230],
+        "views": {
+          "before": {
+            "tag": 1230,
+            "identity": "14fc104"
+          },
+          "a": {
+            "tag": 1236,
+            "identity": null
+          },
+          "b": {
+            "tag": 1242,
+            "identity": "5b89ae6"
+          },
+          "after": {
+            "tag": 1250,
+            "identity": "fb3d43b"
+          }
+        }
+      }
+    }
+  },
+  "candidate": {
+    "reactSha256": "f19e70647bbf725c49461ab0320805a666bf8edd04923330ad7827e1da006a56",
+    "utilsSha256": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3",
+    "bundledModuleSha256": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/radio/index.js": "9096e1e917a292b2c0b11ce32f4bd4a0c77e93f5dc24bda6f6ba7ce61a52402e",
+      "@exports/radio-group/index.js": "39471c21f940addefa0ee6e8b330901a5e05d648150567eab095431dabae8051",
+      "radio/root/RadioRoot.native.js": "61fc1443d94921135ad7ae98d185524ea2f0d3de665425384e35fe3c2a9a19c7",
+      "radio-group/RadioGroup.native.js": "524f64f591ccc527e9c4816c62fbe94c3224a2dae8ec05f62f7b0d8dd917cf1c",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "eed6f6a637c5870d2661d12b8779f78859ac9f0f8dde85aa4f305c2492d35364",
+      "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c"
+    },
+    "cases": {
+      "checked": {
+        "registry": ["b", "after"],
+        "focusedTags": [52, 64, 72, 64, 52],
+        "views": {
+          "before": {
+            "tag": 52,
+            "identity": "80e282d"
+          },
+          "a": {
+            "tag": 58,
+            "identity": null
+          },
+          "b": {
+            "tag": 64,
+            "identity": "87c4767"
+          },
+          "after": {
+            "tag": 72,
+            "identity": "2d13198"
+          }
+        }
+      },
+      "unchecked": {
+        "registry": ["a", "after"],
+        "focusedTags": [122, 128, 142, 128, 122],
+        "views": {
+          "before": {
+            "tag": 122,
+            "identity": "66b42cd"
+          },
+          "a": {
+            "tag": 128,
+            "identity": "22d0b46"
+          },
+          "b": {
+            "tag": 134,
+            "identity": null
+          },
+          "after": {
+            "tag": 142,
+            "identity": "4b3c0b8"
+          }
+        }
+      },
+      "reordered": {
+        "registry": ["b", "after"],
+        "focusedTags": [192, 204, 212, 204, 192],
+        "views": {
+          "before": {
+            "tag": 192,
+            "identity": "d858c0"
+          },
+          "a": {
+            "tag": 198,
+            "identity": null
+          },
+          "b": {
+            "tag": 204,
+            "identity": "c4ee124"
+          },
+          "after": {
+            "tag": 212,
+            "identity": "1ce4aa7"
+          }
+        }
+      },
+      "two-groups": {
+        "registry": ["b", "c", "after"],
+        "focusedTags": [262, 274, 282, 296, 282, 274, 262],
+        "views": {
+          "before": {
+            "tag": 262,
+            "identity": "b4b6d5e"
+          },
+          "a": {
+            "tag": 268,
+            "identity": null
+          },
+          "b": {
+            "tag": 274,
+            "identity": "320b9ac"
+          },
+          "c": {
+            "tag": 282,
+            "identity": "e7dbe7b"
+          },
+          "d": {
+            "tag": 288,
+            "identity": null
+          },
+          "after": {
+            "tag": 296,
+            "identity": "a953d9d"
+          }
+        }
+      },
+      "disabled-checked": {
+        "registry": ["a", "after"],
+        "focusedTags": [354, 366, 374, 366, 354],
+        "views": {
+          "before": {
+            "tag": 354,
+            "identity": "ae00de7"
+          },
+          "a": {
+            "tag": 360,
+            "identity": null
+          },
+          "b": {
+            "tag": 366,
+            "identity": "b346591"
+          },
+          "after": {
+            "tag": 374,
+            "identity": "af1efda"
+          }
+        }
+      }
+    }
+  }
+}

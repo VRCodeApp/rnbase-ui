@@ -7,7 +7,7 @@ import { Platform, StyleSheet, type StyleProp, type TextInput, type View, type V
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
 import { NativeFocusHiddenContext } from "../../../native-focus-visibility.native";
-import { nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
+import { compareNativeOrder, nativeCompositeOrder } from "../../../internals/composite/list/compareNativeOrder.native";
 
 export type NativeFocusTarget =
   | React.ComponentRef<typeof View>
@@ -216,46 +216,55 @@ export function useNativeInitialFocusRef(
   return eligible && !disabled && !isHiddenForInitialFocus(props) ? register : null;
 }
 
-export function getNativeTabbableChildren(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
+function compareFocusOrder(a: NativeFocusTarget, b: NativeFocusTarget) {
+  return compareNativeOrder(a as unknown as Element, b as unknown as Element);
+}
+
+export function getNativeFocusCandidates(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
   return Array.from(candidatesByScope.get(scope)?.keys() ?? [])
     .filter((target) => target !== element && getNativeFocusTarget(target) && element.contains?.(target))
-    .sort((a, b) => {
-      const order = a.compareDocumentPosition?.(b) ?? 0;
-      return order & 1 ? 0 : order & 4 ? -1 : order & 2 ? 1 : 0;
-    });
+    .sort(compareFocusOrder);
+}
+
+function radioGroupOf(target: NativeFocusTarget) {
+  return initialFocusRadioSelection.has(target)
+    ? nativeCompositeOrder.get(target as unknown as Element)?.collection
+    : undefined;
+}
+
+function radioTabStops(ordered: NativeFocusTarget[]) {
+  const groups = new Map<object, NativeFocusTarget>();
+  for (const target of ordered) {
+    const group = radioGroupOf(target);
+    if (!group) continue;
+    const current = groups.get(group);
+    if (!current || (initialFocusRadioSelection.get(target) && !initialFocusRadioSelection.get(current))) {
+      groups.set(group, target);
+    }
+  }
+  return groups.size ? ordered.filter((target) => {
+    const group = radioGroupOf(target);
+    return !group || groups.get(group) === target;
+  }) : ordered;
+}
+
+export function getNativeTabbableChildren(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
+  return radioTabStops(getNativeFocusCandidates(scope, element));
 }
 
 export function getNativeReferenceFocusTarget(scope: NativeOverlayFocusScope | undefined, value: unknown): NativeFocusTarget | null {
   const reference = getNativeFocusTarget(value);
   if (!scope || !reference || candidatesByScope.get(scope)?.has(reference)) return reference;
   const descendants = getNativeTabbableChildren(scope, reference);
-  return firstNativeInitialFocus(new Set(descendants), reference) ?? reference;
+  return descendants[0] ?? reference;
 }
 
 export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
   const root = getNativeFocusTarget(popup);
-  const eligible: NativeFocusTarget[] = [];
-  const selectedGroups = new Set<object>();
-  for (const candidate of candidates) {
-    if (!getNativeFocusTarget(candidate) ||
-        (root?.contains && !root.contains(candidate))) continue;
-    eligible.push(candidate);
-    const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
-    if (group && initialFocusRadioSelection.get(candidate)) selectedGroups.add(group);
-  }
-
-  let first: NativeFocusTarget | null = null;
-  for (const candidate of eligible) {
-    // A registered group with an eligible selection contributes that radio to tab order.
-    if (initialFocusRadioSelection.get(candidate) === false) {
-      const group = nativeCompositeOrder.get(candidate as unknown as Element)?.collection;
-      if (group && selectedGroups.has(group)) continue;
-    }
-    const position: number = first ? candidate.compareDocumentPosition?.(first) ?? 0 : 0;
-    // A connected node that precedes the current first host owns the default.
-    if (!first || (position & 4 && !(position & 1))) first = candidate;
-  }
-  return first;
+  const ordered = Array.from(candidates)
+    .filter((target) => getNativeFocusTarget(target) && (!root?.contains || root.contains(target)))
+    .sort(compareFocusOrder);
+  return radioTabStops(ordered)[0] ?? null;
 }
 
 // The popup can unmount before it is safe to focus its underlay. Let the root
