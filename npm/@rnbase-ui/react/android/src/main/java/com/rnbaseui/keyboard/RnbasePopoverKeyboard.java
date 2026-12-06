@@ -122,7 +122,11 @@ final class RnbasePopoverKeyboard {
     ArrayList<View> focusable = new ArrayList<>();
     group.addFocusables(focusable, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
     focusable.removeIf(inside.negate());
-    if (!binding.focusEmptyPopup && focusable.stream().noneMatch(view -> view instanceof EditText)) return false;
+    // A button inside a portal exits relative to its trigger. Controlled popups
+    // with button-only content wait for the owner's close decision in handleTab.
+    boolean fromContent = focusable.contains(source) && !controlledPopups.containsKey(binding.popup);
+    if (!binding.focusEmptyPopup && !fromContent
+        && focusable.stream().noneMatch(view -> view instanceof EditText)) return false;
 
     // The portaled content belongs immediately after the trigger in the Tab order.
     boolean fromPopupFallback = binding.focusEmptyPopup && source == popup;

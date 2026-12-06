@@ -2747,6 +2747,16 @@ dedicatedCases["dialog/trigger/DialogTrigger.test.tsx"] = {
     "custom element",
   ),
 };
+function retainedPopoverEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popover-tab-window.native.test.tsx",
+    receipt: "android-focus-scope/popover-editor-tab.md",
+    scene: ["contained", "detached", "multiple"].map((layout) => `${line}-${layout}`).join(", "),
+  };
+}
+
 dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
   ...dedicatedCases["popover/root/PopoverRoot.test.tsx"],
   "popover-interactions.native.test.tsx": [
@@ -2781,7 +2791,12 @@ dedicatedCases["popover/root/PopoverRoot.test.tsx"] = {
     "<Popover.Root /> › outside press in a dialog outside its React tree › closes when pressing inside a modal dialog opened before it",
     "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via pointer using a shared container",
     "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
-    "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
+    {
+      title:
+        "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
+      line: 1029,
+      platformEvidence: retainedPopoverEvidence(1029),
+    },
     ...Object.entries(menuFocusWindow.nested).map(([scene, title]) => ({
       title: `${menuFocusWindow.nestedSuite} › ${title}`,
       platformEvidence: {
@@ -2899,10 +2914,6 @@ behaviorResiduals.push(
     [
       "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",
       "The same native PortalHost is used by both popups and the registered Enter handler opens each while retaining the parent. Physical key routing across portals remains device-only.",
-    ],
-    [
-      "<Popover.Root /> › when using $name › focus management › focuses the trigger after the popover is closed but not unmounted",
-      "The kept-mounted popup closes and requests trigger focus in all original configurations. Verify actual keyboard focus on the returned trigger on device.",
     ],
     [
       `${menuFocusWindow.nestedSuite} › ${menuFocusWindow.nested["nested-switch"]}`,
@@ -3890,7 +3901,7 @@ Object.assign(dedicatedCases[popoverRootFile], {
   "popover-focus-boundaries.native.test.tsx": [
     popoverFocusOut,
     popoverNestedMenu,
-    popoverRetainedFocus,
+    { title: popoverRetainedFocus, line: 1058, platformEvidence: retainedPopoverEvidence(1058) },
   ],
 });
 nativeContracts[popoverTraversalFixture] = {
@@ -3993,7 +4004,7 @@ for (const { file, titles, remaining } of [
     file: popoverRootFile,
     titles: [popoverRetainedFocus],
     remaining:
-      "All three arrangements check that the retained native popup closes when the following input gains focus and issues a fresh focus request for the same inside button after a mouse reopen. The fixture delivers the outside focus event directly. Physical forward Tab and OS focus delivery remain unverified.",
+      "The Android Window tabs from the focused button to the editor after the active trigger, hides the retained popup, and focuses the identical button on a second mouse click. The literal HTML data-open assertion and installed input delivery remain unverified.",
   },
   {
     file: popoverRootFile,

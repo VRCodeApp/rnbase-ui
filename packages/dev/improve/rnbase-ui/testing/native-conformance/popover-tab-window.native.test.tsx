@@ -17,12 +17,19 @@ const fabric = createPopupWindowHarness({
 });
 const { NativeModules, Text, TextInput, View } =
   require("react-native") as typeof import("react-native");
+let mousePress: { identity: number[]; route: number } | undefined;
 let mouseRelease: readonly number[] | undefined;
 Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
   configurable: true,
   value: {
     consumeReleaseModifiers: () => -1,
     ...(process.env.RNBASE_POPOVER_CLICK_LEGACY !== "1" && {
+      getPrimaryPressRoute: (...identity: number[]) =>
+        mousePress &&
+        identity.length === mousePress.identity.length &&
+        identity.every((value, index) => value === mousePress?.identity[index])
+          ? mousePress.route
+          : 0,
       isPrimaryResponderClick: (...identity: number[]) =>
         mouseRelease !== undefined &&
         identity.length === mouseRelease.length &&
@@ -40,7 +47,7 @@ const { PopoverButtonTabFixture } =
   require("#popover-button-tab-fixture") as typeof import("#popover-button-tab-fixture");
 
 const arrangements = ["contained", "detached", "multiple"] as const;
-const originals = [1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
+const originals = [1029, 1058, 1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
 const roundTripTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
 const customTriggerTitle =
@@ -225,7 +232,8 @@ function Fixture({
   }
   const nested = line === 1187 || line === 1238;
   const contentFirst = line === 1458 || line === 1484;
-  const hasFollowing = [1162, 1187, 1351, 1378, 1458].includes(line);
+  const retained = line === 1029 || line === 1058;
+  const hasFollowing = [1058, 1162, 1187, 1351, 1378, 1458].includes(line);
   const triggers = (
     <>
       <Popover.Trigger testID="trigger" handle={arrangement !== "contained" ? handle : undefined}>
@@ -245,7 +253,7 @@ function Fixture({
         {!nested && <Editor id="before" />}
         {arrangement !== "contained" && !contentFirst && triggers}
         <Popover.Root
-          defaultOpen
+          defaultOpen={!retained}
           handle={arrangement !== "contained" ? handle : undefined}
           onOpenChange={(open, details) => {
             onChange(`popover:${open}:${details.reason}`);
@@ -253,10 +261,14 @@ function Fixture({
           }}
         >
           {arrangement === "contained" && !contentFirst && triggers}
-          <Popover.Portal keepMounted={nested}>
+          <Popover.Portal keepMounted={nested || retained}>
             <Popover.Positioner>
               <Popover.Popup testID="popup">
-                {nested ? (
+                {line === 1029 ? (
+                  <Popover.Close testID="close">Close</Popover.Close>
+                ) : line === 1058 ? (
+                  <Button testID="inside">Inside</Button>
+                ) : nested ? (
                   <Combobox.Root
                     items={["a", "b"]}
                     onOpenChange={(open, details) => {
@@ -291,7 +303,7 @@ function Fixture({
           {arrangement === "contained" && contentFirst && triggers}
         </Popover.Root>
         {arrangement !== "contained" && contentFirst && triggers}
-        {!nested && <Editor id="trailing" />}
+        {!nested && line !== 1058 && <Editor id="trailing" />}
       </PortalHost>
     </View>
   );
@@ -302,7 +314,19 @@ const filter = new RegExp(process.env.RNBASE_POPOVER_TAB_FILTER ?? ".");
 const selected = cases.filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor", "inner", "close"];
+const observed = [
+  "popup",
+  "combo-popup",
+  "list",
+  "a",
+  "b",
+  "trigger",
+  "editor",
+  "inner",
+  "close",
+  "inside",
+  "following",
+];
 
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
@@ -315,6 +339,7 @@ type Result = {
   focus: number;
   hit: number;
   pointerEvents?: boolean;
+  genericKeys: boolean;
   focusClass: string | null;
   focusIdentity?: number;
   targetFocusable?: boolean;
@@ -323,6 +348,7 @@ type Result = {
   events: {
     tag: number;
     type: string;
+    primaryPressRoute?: number;
     primaryResponderClick?: boolean;
     payload: {
       key?: string;
@@ -340,6 +366,7 @@ type Checkpoint = {
   focus: string | number;
   hit: string | number;
   pointerEvents?: boolean;
+  genericKeys: boolean;
   focusClass: string | null;
   focusIdentity?: number;
   targetFocusable?: boolean;
@@ -420,10 +447,22 @@ afterEach(async () => {
         action,
         key,
         target: target && find(target)?.tag,
-        ...(line === 152 && { observeHosts: [find("trigger")!.tag] }),
+        ...((line === 152 || line === 1029) && { observeHosts: [find("trigger")!.tag] }),
         observeTags: observed.flatMap((part) => find(part)?.tag ?? []),
       });
       const result = await read(file + "-receive");
+      const start = result.events.find((event) => event.type === "topTouchStart");
+      mousePress = start?.primaryPressRoute
+        ? {
+            route: start.primaryPressRoute,
+            identity: [
+              start.payload.targetSurface!,
+              start.payload.target!,
+              start.payload.identifier!,
+              start.payload.timestamp!,
+            ],
+          }
+        : undefined;
       const end = result.events.find(
         (event) => event.type === "topTouchEnd" && event.primaryResponderClick,
       )?.payload;
@@ -440,12 +479,13 @@ afterEach(async () => {
       const trigger = find("trigger")?.props as Record<string, unknown> | undefined;
       const checkpoint: Checkpoint = {
         label,
-        ...(line === 152 && {
+        ...((line === 152 || line === 1029) && {
           triggerIdentity: result.observedHosts![find("trigger")!.tag]!.identity,
         }),
         focus: name(result.focus),
         hit: name(result.hit),
         pointerEvents: result.pointerEvents,
+        genericKeys: result.genericKeys,
         focusClass: result.focusClass,
         focusIdentity: result.focusIdentity,
         targetFocusable: result.targetFocusable,
@@ -481,11 +521,18 @@ afterEach(async () => {
       return { down, up, settled: await settle(label) };
     }
 
+    const traceMouse = [152, 1029, 1058, 3138].includes(line) || control === "close-return";
     write(id + "-plan", {
       initialFocusReplay: true,
-      tracePopupClick: line === 152,
-      tracePopupPressRoute: line === 152,
-      tracePopupFocus: line === 152 || line === 460 || line === 474 || line === 488,
+      tracePopupClick: traceMouse,
+      tracePopupPressRoute: traceMouse,
+      tracePopupFocus:
+        line === 1029 ||
+        line === 1058 ||
+        line === 152 ||
+        line === 460 ||
+        line === 474 ||
+        line === 488,
     });
     try {
       async function renderFixture(content?: PopupTabContent, triggerTabIndex?: -1 | 0) {
@@ -504,6 +551,54 @@ afterEach(async () => {
         );
       }
       await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 1029 || line === 1058) {
+        const child = line === 1029 ? "close" : "inside";
+        const mounted = await settle("mounted");
+        expect(mounted.open).toBe(false);
+        expect(mounted.shown).not.toContain("popup");
+        const popup = find("popup")!.tag;
+        const target = find(child)!.tag;
+        async function click(part: string) {
+          const down = await packet(part + " press", "mouse-down", part);
+          const up = await packet(part + " release", "mouse-up", part);
+          expect(down.hit).toBe(part);
+          expect(up.hit).toBe(part);
+          return settle(part + " settled", part);
+        }
+        const opened = await click("trigger");
+        expect(opened).toMatchObject({ open: true, popupHost: popup });
+        expect(opened.shown).toEqual(expect.arrayContaining(["popup", child]));
+        if (line === 1029) {
+          const closed = await click("close");
+          expect(closed).toMatchObject({ open: false, focus: "trigger", popupHost: popup });
+          expect(closed.shown).not.toContain("popup");
+          expect(mounted.triggerIdentity).toBeGreaterThan(0);
+          expect(closed.focusIdentity).toBe(mounted.triggerIdentity);
+          expect(closed.changes).toEqual([
+            "popover:true:trigger-press",
+            "popover:false:close-press",
+          ]);
+        } else {
+          expect(opened.focus).toBe("inside");
+          const closed = (await press("Tab")).settled;
+          expect(closed).toMatchObject({ open: false, focus: "following", popupHost: popup });
+          expect(find("inside")?.tag).toBe(target);
+          expect(closed.shown).not.toContain("popup");
+          expect(closed.shown).not.toContain("inside");
+          const reopened = await click("trigger");
+          expect(reopened).toMatchObject({ open: true, focus: "inside", popupHost: popup });
+          expect(find("inside")?.tag).toBe(target);
+          expect(opened.focusIdentity).toBeGreaterThan(0);
+          expect(reopened.focusIdentity).toBe(opened.focusIdentity);
+          expect(reopened.shown).toContain("inside");
+          expect(reopened.changes).toEqual([
+            "popover:true:trigger-press",
+            "popover:false:focus-out",
+            "popover:true:trigger-press",
+          ]);
+        }
+        return;
+      }
       if (line === 152) {
         const pointer = process.env.RNBASE_POPOVER_TAB_POINTER_EVENTS !== "false";
         const trigger = find("trigger")!.tag;
@@ -840,8 +935,14 @@ afterEach(async () => {
           control === "veto-parent" ? "popover:false:focus-out" : "combo:false:focus-out",
         );
       expect(trace.flatMap((step) => step.rejected)).toEqual([]);
-      expect(trace.flatMap((step) => step.events.map((event) => event[1]))).not.toContain(
-        "topKeyDown",
+      const keyDowns = trace.flatMap((step) =>
+        step.events.filter((event) => event[1] === "topKeyDown"),
+      );
+      const tabPresses = trace.filter(
+        (step) => step.label === "Tab down" || step.label === "Shift+Tab down",
+      );
+      expect(keyDowns.map((event) => event[2])).toEqual(
+        initial.genericKeys ? tabPresses.map(() => "Tab") : [],
       );
     } finally {
       write(`${id}-${index}-send`, { action: "done" });

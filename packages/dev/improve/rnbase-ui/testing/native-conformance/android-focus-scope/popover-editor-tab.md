@@ -100,3 +100,25 @@ PopoverPopup line 152 sets a 300 ms hover delay. A mouse move reaches Open, 100 
 With pointer dispatch enabled, React Native reports the mouse contact to Fabric. With it disabled, the public trigger receives no hover event, and Pressability delivers the click as a responder release. Before the repair, Close dismissed the popup in that configuration but Window focus was empty. The native mouse module identifies a primary release by its surface, target, pointer and timestamp. Popup close metadata uses that identity to recover the mouse close type. A finger release after the mouse opening retains touch behavior. A caller can cancel dismissal or return `false` from the final-focus callback, which receives `"mouse"` in both pointer configurations.
 
 The API 35 replay uses the packed native components and stock Android views. The older bridge without the matching release query retains its previous focus behavior with pointer dispatch disabled. Installed mouse delivery remains open.
+
+## Focus after a kept-mounted Popover closes
+
+The Android API 35 Window ran both original mouse scripts with a contained trigger, a detached trigger, and two detached triggers sharing a handle. The tests use the first trigger in the multiple-trigger arrangement. [Pinned Close and reopen cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/root/PopoverRoot.test.tsx#L1029-L1091)
+
+| Original | Window observations                                                                                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1029     | Mouse down and release hit Toggle and then Close. The close request fired once with `close-press`. The popup stayed attached and became hidden. The same native Toggle View held focus.                                         |
+| 1058     | Mouse activation focused Inside. Tab from Inside focused the editor following the active trigger and closed the popup once with `focus-out`. A second click on Toggle reopened the same popup and focused the same Inside View. |
+
+At `711eee05`, all three Close arrangements passed. The three reopen arrangements focused the editor **before** Toggle on Tab. Android traversed from the popup's physical position in the portal. The repaired native Tab boundary searches forward from the active trigger when focus leaves a tabbable popup child. A controlled popup with button-only content keeps its existing close-decision path.
+
+Both originals passed with all four combinations of generic key events and pointer dispatch. Stock pointer dispatch used the native primary press and release records matched to the surface, target, pointer identifier, and event timestamp. Removing the native Tab change reproduced the three wrong destinations. Independently removing the scoped mouse focus return reproduced the three Close failures and preserved the reopen cases. All 51 Popover Window cases passed in both the stock and fully enabled profiles. The generic profile observed a public Tab key-down per press and the stock profile completed the same editor traversal through the Android scope.
+
+| Packed input                           | SHA-256                                                            |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| Parent React and native Tab rollback   | `4f0adf862f71bf09fbc4b924857925898872e8b10c30376a8545615e560d8ddb` |
+| Repaired React                         | `6b76ee60345dc30f2166f38b1c0471984d254833aab81dbda9094abc40414e20` |
+| React with scoped mouse return removed | `9d86ee8beb5800d38f46bf1ec48ad58dc92a1b1fcae1c9d4fea8f868ac685bd1` |
+| Utils in each run                      | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+Use the exchange above with `RNBASE_POPOVER_TAB_FILTER='^(1029|1058)-'`. Match `RNBASE_POPOVER_TAB_POINTER_EVENTS` to the Gradle property `popoverTabPointerEvents`. Line 1058 retains the literal HTML `data-open` assertion. Input delivery through an installed app and UIKit traversal remain unmeasured by this exchange.
