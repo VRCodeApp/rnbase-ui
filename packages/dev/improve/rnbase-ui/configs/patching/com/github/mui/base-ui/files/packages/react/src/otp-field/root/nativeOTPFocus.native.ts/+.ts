@@ -2,7 +2,9 @@ import { createModule } from "#patch";
 
 export default createModule(
   "Track native OTP slot selection and focus through TextInput refs.",
-  `import type { TextInput } from "react-native";
+  `import * as React from "react";
+import { findNodeHandle, NativeEventEmitter, NativeModules, Platform } from "react-native";
+import type { TextInput } from "react-native";
 import {
   hasNativeReadOnlyInput,
   type NativeHardwareKey,
@@ -53,6 +55,37 @@ export function selectNativeOTPSlot(input: HTMLInputElement | null, value: strin
 export function focusNativeOTPSlot(input: HTMLInputElement | null, value: string) {
   input?.focus();
   selectNativeOTPSlot(input, value);
+}
+type PasteModule = {
+  watch(tag: number, registration: number): void;
+  unwatch(tag: number, registration: number): void;
+  addListener(name: string): void;
+  removeListeners(count: number): void;
+};
+export type IOSOtpPaste = { target: number; registration: number; text: string };
+const bridge: PasteModule | undefined = Platform.OS === 'ios' ? NativeModules.RnbaseOtpPaste : undefined;
+const emitter = bridge ? new NativeEventEmitter(bridge) : undefined;
+let nextRegistration = 0;
+
+export function useIOSOtpPasteRef(enabled: boolean, onPaste: (event: IOSOtpPaste) => void) {
+  const cleanup = React.useRef<(() => void) | null>(null);
+  return React.useCallback((host: HTMLInputElement | null) => {
+    cleanup.current?.();
+    cleanup.current = null;
+    if (!bridge || !emitter || !enabled || !host) return;
+    let tag: number | null;
+    try { tag = findNodeHandle(host as unknown as React.Component); } catch { return; }
+    if (tag == null) return;
+    const registration = ++nextRegistration;
+    const subscription = emitter.addListener('rnbaseOtpPaste', (event: IOSOtpPaste) => {
+      if (event.target === tag && event.registration === registration) onPaste(event);
+    });
+    bridge.watch(tag, registration);
+    cleanup.current = () => {
+      bridge.unwatch(tag, registration);
+      subscription.remove();
+    };
+  }, [enabled, onPaste]);
 }
 `,
 );

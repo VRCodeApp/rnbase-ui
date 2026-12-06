@@ -8,6 +8,8 @@ import { Field } from "@rnbase-ui/react/field";
 import { Form } from "@rnbase-ui/react/form";
 import { OTPField } from "@rnbase-ui/react/otp-field";
 
+const mockEditorFocus = new Map<number, () => void>();
+
 // Replace the Android view manager boundary. The widget still uses its real scope and TextInputs.
 jest.mock("react-native", () => {
   const native = jest.requireActual<typeof import("react-native")>("react-native");
@@ -20,16 +22,30 @@ jest.mock("react-native", () => {
       if (property === "UIManager") {
         return {
           ...native.UIManager,
+          getViewManagerConfig: (name: string) =>
+            name === "RnbaseHardwareKeyScope"
+              ? { NativeProps: { textInputMode: "String", otpPaste: "boolean" } }
+              : native.UIManager.getViewManagerConfig(name),
           hasViewManagerConfig: (name: string) =>
             name === "RnbaseHardwareKeyScope" || native.UIManager.hasViewManagerConfig(name),
         };
       }
+      if (property === "codegenNativeCommands") {
+        return (options: { supportedCommands: string[] }) =>
+          options.supportedCommands.includes("focusReadOnlyInput")
+            ? {
+                focusReadOnlyInput: (scope: { inputTag: number }) =>
+                  mockEditorFocus.get(scope.inputTag)?.(),
+              }
+            : native.codegenNativeCommands(options);
+      }
       if (property === "requireNativeComponent") {
         return (name: string) => {
           if (name !== "RnbaseHardwareKeyScope") return native.requireNativeComponent(name);
-          return function HardwareScope(props: { inputTag: number }) {
+          return react.forwardRef(function HardwareScope(props: { inputTag: number }, ref) {
+            react.useImperativeHandle(ref, () => ({ inputTag: props.inputTag }), [props.inputTag]);
             return react.createElement(native.View, { ...props, testID: `keys-${props.inputTag}` });
-          };
+          });
         };
       }
       if (property === "findNodeHandle") {
@@ -94,16 +110,20 @@ async function renderOTP({
               key={index}
               testID={`slot-${index}`}
               ref={(host) => {
+                const previous = hosts[index];
+                if (previous) mockEditorFocus.delete(findNodeHandle(previous)!);
                 hosts[index] = host;
                 if (!host) return;
+                const requestFocus = () => {
+                  pendingFocus = index;
+                };
+                mockEditorFocus.set(findNodeHandle(host)!, requestFocus);
                 // The RN preset supplies inert focus methods and omits setSelection. Model
                 // those commands at the host boundary, then deliver focus events via RN Testing Library.
                 Object.defineProperties(host, {
                   focus: {
                     configurable: true,
-                    value: () => {
-                      pendingFocus = index;
-                    },
+                    value: requestFocus,
                   },
                   isFocused: {
                     configurable: true,
@@ -159,14 +179,16 @@ async function renderOTP({
     }
   }
 
+  async function focus(index: number) {
+    hosts[index]?.focus();
+    await settleFocus();
+  }
+
   return {
     ...field,
     slot,
     values: () => screen.getAllByTestId(/^slot-/).map((input) => input.props.value),
-    async focus(index: number) {
-      hosts[index]?.focus();
-      await settleFocus();
-    },
+    focus,
     async blur() {
       if (focused === undefined) throw new Error("OTP has no focused slot");
       const previous = focused;
@@ -228,7 +250,11 @@ async function renderOTP({
       await settleFocus();
     },
     async paste(index: number, text: string) {
-      await user.paste(slot(index), text);
+      await focus(index);
+      const focusedTag = findNodeHandle(hosts[index])!;
+      const scope = screen.getByTestId(`keys-${focusedTag}`, { includeHiddenElements: true });
+      expect(scope).toHaveProp("otpPaste", true);
+      await fireEvent(scope, "otpPaste", { nativeEvent: { focusedTag, text } });
       await settleFocus();
     },
   };
@@ -837,11 +863,11 @@ describe("<OTPField.Root />", () => {
         expect(sequence).toEqual(["invalid", "change"]);
         expect(onValueInvalid).toHaveBeenCalledWith(
           raw,
-          expect.objectContaining({ reason: "input-change" }),
+          expect.objectContaining({ reason: "input-paste" }),
         );
         expect(onValueChange).toHaveBeenCalledWith(
           expected,
-          expect.objectContaining({ reason: "input-change" }),
+          expect.objectContaining({ reason: "input-paste" }),
         );
       }
 
@@ -890,7 +916,7 @@ describe("<OTPField.Root />", () => {
         await otp.paste(0, "123456");
         expect(otp.values().join("")).toBe("123456");
         expect(onValueComplete.mock.calls).toEqual([
-          ["123456", expect.objectContaining({ reason: "input-change" })],
+          ["123456", expect.objectContaining({ reason: "input-paste" })],
         ]);
       });
 
@@ -904,7 +930,9 @@ describe("<OTPField.Root />", () => {
         }
         expect(onValueChange.mock.calls.map(([value]) => value)).toEqual(["123456", "654321"]);
         expect(onValueComplete.mock.calls).toEqual([
-          ["123456", expect.objectContaining({ reason: "input-change" })],
+          ["123456", expect.objectContaining({ reason: "input-paste" })],
+          ["654321", expect.objectContaining({ reason: "input-paste" })],
+          ["654321", expect.objectContaining({ reason: "input-paste" })],
         ]);
       });
 
@@ -915,7 +943,7 @@ describe("<OTPField.Root />", () => {
         await otp.paste(2, "3456");
         expect(otp.values().join("")).toBe("123456");
         expect(onValueComplete.mock.calls).toEqual([
-          ["123456", expect.objectContaining({ reason: "input-change" })],
+          ["123456", expect.objectContaining({ reason: "input-paste" })],
         ]);
       });
 
@@ -930,7 +958,7 @@ describe("<OTPField.Root />", () => {
         expect(onValueChange).toHaveBeenCalledTimes(1);
         expect(onValueChange).toHaveBeenCalledWith(
           "123456",
-          expect.objectContaining({ reason: "input-change", isCanceled: true }),
+          expect.objectContaining({ reason: "input-paste", isCanceled: true }),
         );
         expect(onValueComplete).not.toHaveBeenCalled();
         expect(otp.values()).toEqual(["", "", "", "", "", ""]);
@@ -950,7 +978,7 @@ describe("<OTPField.Root />", () => {
         expect(onValueChange).toHaveBeenCalledTimes(1);
         expect(onValueChange).toHaveBeenCalledWith(
           "123456",
-          expect.objectContaining({ reason: "input-change" }),
+          expect.objectContaining({ reason: "input-paste" }),
         );
       });
     });

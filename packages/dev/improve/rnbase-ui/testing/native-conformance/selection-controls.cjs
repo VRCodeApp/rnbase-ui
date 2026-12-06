@@ -93,6 +93,26 @@ function scrollbarWheelTitle(title) {
   return `<ScrollArea.Scrollbar /> › wheel › ${title}`;
 }
 
+function otpPasteEvidence(part, line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "otp-editor-window.native.test.tsx",
+    receipt: "android-focus-scope/otp-clipboard.ndjson",
+    scene: part === "Root" ? `paste-${line}` : `paste-input-${line}`,
+    iosReceipt: "../device/otp-clipboard-ios/observations.json",
+    iosTrial: String(line),
+  };
+}
+
+function otpPasteCase(part, line, name) {
+  return {
+    line,
+    title: `<OTPField.${part} /> › ${name}`,
+    platformEvidence: otpPasteEvidence(part, line),
+  };
+}
+
 const behaviorCases = {
   "number-field/root/NumberFieldRoot.iOS.test.tsx": {
     sourceEdits: numberIOSKeyboardEdits,
@@ -951,6 +971,7 @@ const behaviorCases = {
   },
   "otp-field/root/OTPFieldRoot.test.tsx": {
     sourceEdits: otpFieldEdits,
+    platformEvidenceByLine: { 231: otpPasteEvidence("Root", 231) },
     nativeTextFocus: true,
     preserveTypingFocus: true,
     textInputValueNames: ["input"],
@@ -1675,8 +1696,8 @@ const dedicatedCases = {
       "<OTPField.Input /> › does not reselect the final slot when typing the same character",
       "<OTPField.Input /> › selects the previous slot value after backspacing into the first slot",
       "<OTPField.Input /> › keeps focus in place when typing is canceled",
-      "<OTPField.Input /> › keeps focus in place when paste is canceled",
-      "<OTPField.Input /> › replaces values from the middle when pasting into a later slot",
+      otpPasteCase("Input", 794, "keeps focus in place when paste is canceled"),
+      otpPasteCase("Input", 815, "replaces values from the middle when pasting into a later slot"),
     ],
   },
   "otp-field/root/OTPFieldRoot.test.tsx": {
@@ -1684,11 +1705,31 @@ const dedicatedCases = {
       "<OTPField.Root /> › Form › server-side rendering › renders visible inputs with unique IDs",
     ],
     "otp-input.native.test.tsx": [
-      "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
-      "<OTPField.Root /> › value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
-      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
-      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
-      "<OTPField.Root /> › value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
+      otpPasteCase(
+        "Root",
+        391,
+        "value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
+      ),
+      otpPasteCase(
+        "Root",
+        405,
+        "value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
+      ),
+      otpPasteCase(
+        "Root",
+        440,
+        "value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
+      ),
+      otpPasteCase(
+        "Root",
+        453,
+        "value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
+      ),
+      otpPasteCase(
+        "Root",
+        472,
+        "value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
+      ),
       "<OTPField.Root /> › Field › associates Field.Label with the first slot",
       "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
       ...[otpFocusAfterUnmount, otpEditAfterClear].map((leaf) => ({
@@ -1704,8 +1745,16 @@ const dedicatedCases = {
       "<OTPField.Root /> › Field › validates the latest value only after focus leaves the OTP field in onBlur mode",
       "<OTPField.Root /> › value handling › prop: normalizeValue › composes with built-in validation and advances focus",
       "<OTPField.Root /> › value handling › prop: normalizeValue › composes built-in validation and custom normalization from a non-first slot",
-      "<OTPField.Root /> › value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
-      "<OTPField.Root /> › interactions › pasting › fills consecutive slots when pasting a code",
+      otpPasteCase(
+        "Root",
+        490,
+        "value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
+      ),
+      otpPasteCase(
+        "Root",
+        829,
+        "interactions › pasting › fills consecutive slots when pasting a code",
+      ),
       {
         title: otpExternalValueChanges + otpFocusAfterShrink,
         parameterTitles: (node) =>
@@ -2313,83 +2362,6 @@ const behaviorResiduals = [
       scenes: ["input-235-together", "input-235-split"],
     },
   },
-  ...[
-    [
-      "root",
-      231,
-      "value handling › prop: normalizeValue › composes built-in validation and custom normalization for pasted values",
-      "The clipboard text ab-12 cd! becomes AB12CD through built-in and custom normalization.",
-    ],
-    [
-      "root",
-      391,
-      "value handling › prop: onValueInvalid › fires `input-paste` when pasted text is normalized before the OTP value updates",
-      "12a34 reports one invalid callback with input-paste before updating to 1234.",
-    ],
-    [
-      "root",
-      405,
-      "value handling › prop: onValueInvalid › fires `input-paste` when custom normalization removes characters after built-in validation",
-      "1209 reports one invalid callback with input-paste before custom normalization updates the value to 120.",
-    ],
-    [
-      "root",
-      440,
-      "value handling › prop: onValueComplete › fires `input-paste` when pasting completes the OTP",
-      "123456 completes once with input-paste and selects the final slot.",
-    ],
-    [
-      "root",
-      453,
-      "value handling › prop: onValueComplete › fires `input-paste` when a complete paste replaces a complete OTP",
-      "123456, 654321 and the identical second 654321 each complete once with input-paste. The identical paste emits no duplicate value change.",
-    ],
-    [
-      "root",
-      472,
-      "value handling › prop: onValueComplete › fires `input-paste` when pasting into a middle slot completes the OTP",
-      "Pasting 3456 from slot three completes 123456 once with input-paste.",
-    ],
-    [
-      "root",
-      490,
-      "value handling › prop: onValueComplete › does not fire when a completion-making paste is canceled",
-      "Canceling the paste request leaves the slots blank and emits no completion.",
-    ],
-    [
-      "root",
-      829,
-      "interactions › pasting › fills consecutive slots when pasting a code",
-      "123456 fills consecutive slots and requests the value once with input-paste.",
-    ],
-    [
-      "input",
-      794,
-      "keeps focus in place when paste is canceled",
-      "Canceling 1234 leaves all slots blank and keeps the original stock editor focused.",
-    ],
-    [
-      "input",
-      815,
-      "replaces values from the middle when pasting into a later slot",
-      "The stock editor starts with its caret after 3. Pasting 99 replaces two slots without copying the old digit and selects slot five.",
-    ],
-  ].map(([part, line, title, result]) => ({
-    file:
-      part === "root"
-        ? "src/otp-field/root/OTPFieldRoot.test.tsx"
-        : "src/otp-field/input/OTPFieldInput.test.tsx",
-    line,
-    title: `${part === "root" ? "<OTPField.Root />" : "<OTPField.Input />"} › ${title}`,
-    remaining: `${result} Verified with a mounted API 35 stock ReactEditText and the packed public OTP. Installed Fabric, iOS clipboard delivery, and DOM paste behavior remain open.`,
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: "otp-editor-window.native.test.tsx",
-      receipt: "android-focus-scope/otp-clipboard.ndjson",
-      scene: part === "root" ? `paste-${line}` : `paste-input-${line}`,
-    },
-  })),
   {
     file: "src/otp-field/input/OTPFieldInput.test.tsx",
     line: 174,

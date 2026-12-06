@@ -8,13 +8,13 @@ export default definePatch({
     nativeRenderProps("TextInput");
     replace(
       "[forwardedRef, listItemRef, inputRef]",
-      "[forwardedRef, listItemRef, inputRef, selectionRef]",
+      "[forwardedRef, listItemRef, inputRef, selectionRef, pasteRef]",
     );
     importAfter(
       "../utils/otp",
       `import { useNativeFormInputSelection } from '../../internals/form-context/NativeFormContext.native';
 import { findNodeHandle, NativeModules, Platform, type GestureResponderEvent } from 'react-native';
-import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot } from '../root/nativeOTPFocus.native';
+import { getNativeOTPKeys, isNativeOTPSlotSelected, recordNativeOTPSelection, selectNativeOTPSlot, useIOSOtpPasteRef, type IOSOtpPaste } from '../root/nativeOTPFocus.native';
 import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent, type NativeOtpPasteEvent } from '../../internals/NativeHardwareKeyScope.native';
 import { nativeKeyboardEvent } from '../../internals/nativeKeyboardEvent.native';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
@@ -66,6 +66,13 @@ const iosMarkedText: IOSMarkedText | undefined =
     const selectionRef = useNativeFormInputSelection(() => composingValue ?? slotValue, componentProps);
     const hardwareInput = getNativeHardwareTextInput(slotValue, readOnly, disabled, componentProps);
     const canCompose = !hardwareInput.disabled && !hardwareInput.readOnly;
+    const commitPaste = useStableCallback((nativeEvent: NativeOtpPasteEvent['nativeEvent'] | IOSOtpPaste) => {
+      if (!canCompose) return;
+      backspaceHandled.current = false;
+      clearComposition();
+      commitValue(nativeEvent.text, REASONS.inputPaste, { nativeEvent } as unknown as React.SyntheticEvent<HTMLInputElement>);
+    });
+    const pasteRef = useIOSOtpPasteRef(canCompose, commitPaste);
     React.useLayoutEffect(() => {
       if (!canCompose) clearComposition();
     }, [canCompose, clearComposition]);
@@ -263,12 +270,7 @@ const iosMarkedText: IOSMarkedText | undefined =
         const { marked, timeStamp } = event.nativeEvent;
         markedBackspaceTime.current = marked ? timeStamp : undefined;
       }}
-      onOtpPaste={(event: NativeOtpPasteEvent) => {
-        if (!canCompose) return;
-        backspaceHandled.current = false;
-        clearComposition();
-        commitValue(event.nativeEvent.text, REASONS.inputPaste, event as unknown as React.SyntheticEvent<HTMLInputElement>);
-      }}
+      onOtpPaste={(event: NativeOtpPasteEvent) => commitPaste(event.nativeEvent)}
     >
       {element}
     </NativeHardwareInput>

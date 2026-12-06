@@ -119,10 +119,28 @@ __attribute__((constructor)) static void startProbe(void) {
         ack[@"ok"] = @YES;
       } else {
         UITextField *editor = editors[command[@"slot"]];
-        BOOL accepted = [action isEqualToString:@"insert-text"] && editor.isFirstResponder
+        BOOL paste = [action isEqualToString:@"paste"];
+        BOOL accepted = ([action isEqualToString:@"insert-text"] || paste) && editor.isFirstResponder
             && [trial isEqualToString:command[@"trial"]] && editor.markedTextRange == nil;
         ack[@"ok"] = @(accepted);
-        if (accepted) [editor insertText:command[@"text"]];
+        if (accepted && paste) {
+          if ([command[@"caretAtEnd"] boolValue]) {
+            editor.selectedTextRange = [editor textRangeFromPosition:editor.endOfDocument
+                                                          toPosition:editor.endOfDocument];
+          }
+          UITextRange *selected = editor.selectedTextRange;
+          if (selected) {
+            ack[@"selection"] = @[@([editor offsetFromPosition:editor.beginningOfDocument toPosition:selected.start]),
+                                  @([editor offsetFromPosition:editor.beginningOfDocument toPosition:selected.end])];
+          }
+          ack[@"pasteDelegate"] = editor.pasteDelegate ? NSStringFromClass([editor.pasteDelegate class]) : NSNull.null;
+          UIPasteboard.generalPasteboard.string = command[@"text"];
+          ack[@"clipboardMatches"] = @([UIPasteboard.generalPasteboard.string isEqual:command[@"text"]]);
+          ack[@"canPaste"] = @([editor canPerformAction:@selector(paste:) withSender:nil]);
+          [editor paste:nil];
+        } else if (accepted) {
+          [editor insertText:command[@"text"]];
+        }
       }
       writeJSON(ack, ackPath);
     }];

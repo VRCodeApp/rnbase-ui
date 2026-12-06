@@ -1,0 +1,51 @@
+import * as React from "react";
+import { NativeModules, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { OTPField } from "@rnbase-ui/react/otp-field";
+
+const modes = ["231", "391", "405", "440", "453", "472", "490", "829", "794", "815", "typed", "invalid", "unrelated"];
+const initial = { "472": "12", "815": "123456" };
+function log(event, value) {
+  console.log("OTP_CLIPBOARD_IOS " + JSON.stringify({ event, value: { at: Date.now(), ...value } }));
+}
+export default function App() {
+  const [state, setState] = React.useState({ mode: "231", generation: 0 });
+  const { mode, generation } = state;
+  const trial = generation + ":" + mode;
+  const record = (event, value, details) => log(event, { trial, value, reason: details.reason });
+  React.useEffect(() => {
+    log("ready", { fabric: Boolean(globalThis.nativeFabricUIManager),
+      pasteModule: Boolean(NativeModules.RnbaseOtpPaste), hermes: Boolean(globalThis.HermesInternal), scriptURL: NativeModules.SourceCode.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={styles.page}>
+      <View style={styles.row}>{modes.map((name) =>
+        <Pressable key={name} testID={"setup-" + name} accessibilityRole="button"
+          onPress={() => setState({ mode: name, generation: generation + 1 })} style={styles.button}>
+          <Text>{name}</Text>
+        </Pressable>)}</View>
+      <Text testID="trial-marker" accessibilityLabel={trial}>{trial}</Text>
+      {mode === "unrelated" && <TextInput key={trial} testID="email" style={styles.slot}
+        onChangeText={(value) => log("ordinary-edit", { trial, value })} />}
+      <OTPField.Root key={"otp-" + trial} length={6} defaultValue={initial[mode]}
+        validationType={mode === "231" ? "alphanumeric" : "numeric"}
+        normalizeValue={mode === "231" ? (value) => value.toUpperCase() :
+          mode === "405" ? (value) => value.replace(/[^0-3]/g, "") : undefined}
+        onValueChange={(value, details) => {
+          if (mode === "490" || mode === "794") details.cancel();
+          record("change", value, details);
+        }}
+        onValueInvalid={(value, details) => record("invalid", value, details)}
+        onValueComplete={(value, details) => record("complete", value, details)}
+        style={styles.row}>
+        {Array.from({ length: 6 }, (_, index) =>
+          <OTPField.Input key={index} testID={"slot-" + (index + 1)} style={styles.slot} />)}
+      </OTPField.Root>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  page: { flex: 1, paddingTop: 80, paddingHorizontal: 16, backgroundColor: "white" },
+  row: { flexDirection: "row", flexWrap: "wrap" },
+  button: { minWidth: 48, minHeight: 40, justifyContent: "center", paddingHorizontal: 8 },
+  slot: { width: 44, height: 46, borderWidth: 1, marginRight: 3, textAlign: "center", color: "black" },
+});

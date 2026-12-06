@@ -1,0 +1,414 @@
+{
+  "matched": {
+    "archiveSha256": {
+      "react": "4f350b8dc7c3496940a260fb1ae9f6c4d05f97c8d3ad58e57e452665f175aa0b",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "device": "iPhone 17e",
+    "iOS": "27.2",
+    "fixtureSha256": "b08be4b5124ec2245af388afce5c7ed231a7faecb04f14baf9e79b354c8fcb87",
+    "sourceMapSha256": "98b0ddb74a3dc8164689a629e0c17d6c2d9452c72a0200cd310941e3ec7ebcec",
+    "observerSha256": "d01a7005110525821d0e3b01f1da156f9b26e7f26d10e1cd74d284b0ffc2c72c",
+    "moduleSha256": "dee5c2cf62929425f64a0f746108e1adfa02a2b3e5c1adf8c3a29dbd3df4ac25",
+    "captureSha256": "a84c0f7aa9baf9222327ba33e6442113457a0535ef274b35427b78b4862a8a12",
+    "trials": {
+      "231": [
+        {
+          "input": "ab-12 cd!",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["A", "B", "1", "2", "C", "D"],
+          "events": [
+            ["invalid", "ab-12 cd!", "input-paste"],
+            ["change", "AB12CD", "input-paste"],
+            ["complete", "AB12CD", "input-paste"]
+          ]
+        }
+      ],
+      "391": [
+        {
+          "input": "12a34",
+          "initialFocus": "slot-1",
+          "focus": "slot-5",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "3", "4", "", ""],
+          "events": [
+            ["invalid", "12a34", "input-paste"],
+            ["change", "1234", "input-paste"]
+          ]
+        }
+      ],
+      "405": [
+        {
+          "input": "1209",
+          "initialFocus": "slot-1",
+          "focus": "slot-4",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "0", "", "", ""],
+          "events": [
+            ["invalid", "1209", "input-paste"],
+            ["change", "120", "input-paste"]
+          ]
+        }
+      ],
+      "440": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-paste"],
+            ["complete", "123456", "input-paste"]
+          ]
+        }
+      ],
+      "453": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-paste"],
+            ["complete", "123456", "input-paste"]
+          ]
+        },
+        {
+          "input": "654321",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 1],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["6", "5", "4", "3", "2", "1"],
+          "events": [
+            ["change", "654321", "input-paste"],
+            ["complete", "654321", "input-paste"]
+          ]
+        },
+        {
+          "input": "654321",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 1],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["6", "5", "4", "3", "2", "1"],
+          "events": [["complete", "654321", "input-paste"]]
+        }
+      ],
+      "472": [
+        {
+          "input": "3456",
+          "initialFocus": "slot-3",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-paste"],
+            ["complete", "123456", "input-paste"]
+          ]
+        }
+      ],
+      "490": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["", "", "", "", "", ""],
+          "events": [["change", "123456", "input-paste"]]
+        }
+      ],
+      "829": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-paste"],
+            ["complete", "123456", "input-paste"]
+          ]
+        }
+      ],
+      "794": [
+        {
+          "input": "1234",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["", "", "", "", "", ""],
+          "events": [["change", "1234", "input-paste"]]
+        }
+      ],
+      "815": [
+        {
+          "input": "99",
+          "initialFocus": "slot-3",
+          "focus": "slot-5",
+          "selection": [1, 1],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["1", "2", "9", "9", "5", "6"],
+          "events": [
+            ["change", "129956", "input-paste"],
+            ["complete", "129956", "input-paste"]
+          ]
+        }
+      ],
+      "typed": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": null,
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "input": "abc",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": "RnbaseOtpPaste",
+          "slots": ["", "", "", "", "", ""],
+          "events": [["invalid", "abc", "input-paste"]]
+        }
+      ],
+      "unrelated": [
+        {
+          "input": "123456",
+          "initialFocus": "email",
+          "focus": "email",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["", "", "", "", "", ""],
+          "events": [["ordinary-edit", "123456", null]]
+        }
+      ]
+    }
+  },
+  "moduleAbsent": {
+    "archiveSha256": {
+      "react": "4f350b8dc7c3496940a260fb1ae9f6c4d05f97c8d3ad58e57e452665f175aa0b",
+      "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+    },
+    "reactNative": "0.88.1",
+    "react": "19.3.1",
+    "device": "iPhone 17e",
+    "iOS": "27.2",
+    "fixtureSha256": "b08be4b5124ec2245af388afce5c7ed231a7faecb04f14baf9e79b354c8fcb87",
+    "sourceMapSha256": "98b0ddb74a3dc8164689a629e0c17d6c2d9452c72a0200cd310941e3ec7ebcec",
+    "observerSha256": "d01a7005110525821d0e3b01f1da156f9b26e7f26d10e1cd74d284b0ffc2c72c",
+    "moduleSha256": null,
+    "captureSha256": "c1b28a5c5eb4d8ce1c77832bbfa9935d98b6599ab3e43722720e2a1351286dc4",
+    "trials": {
+      "231": [
+        {
+          "input": "ab-12 cd!",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["A", "B", "1", "2", "C", "D"],
+          "events": [
+            ["invalid", "ab-12 cd!", "input-change"],
+            ["change", "AB12CD", "input-change"],
+            ["complete", "AB12CD", "input-change"]
+          ]
+        }
+      ],
+      "391": [
+        {
+          "input": "12a34",
+          "initialFocus": "slot-1",
+          "focus": "slot-5",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "", ""],
+          "events": [
+            ["invalid", "12a34", "input-change"],
+            ["change", "1234", "input-change"]
+          ]
+        }
+      ],
+      "405": [
+        {
+          "input": "1209",
+          "initialFocus": "slot-1",
+          "focus": "slot-4",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "0", "", "", ""],
+          "events": [
+            ["invalid", "1209", "input-change"],
+            ["change", "120", "input-change"]
+          ]
+        }
+      ],
+      "440": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        }
+      ],
+      "453": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        },
+        {
+          "input": "654321",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 1],
+          "delegate": null,
+          "slots": ["6", "5", "4", "3", "2", "1"],
+          "events": [["change", "654321", "input-change"]]
+        },
+        {
+          "input": "654321",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 1],
+          "delegate": null,
+          "slots": ["6", "5", "4", "3", "2", "1"],
+          "events": []
+        }
+      ],
+      "472": [
+        {
+          "input": "3456",
+          "initialFocus": "slot-3",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        }
+      ],
+      "490": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["", "", "", "", "", ""],
+          "events": [["change", "123456", "input-change"]]
+        }
+      ],
+      "829": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        }
+      ],
+      "794": [
+        {
+          "input": "1234",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["", "", "", "", "", ""],
+          "events": [["change", "1234", "input-change"]]
+        }
+      ],
+      "815": [
+        {
+          "input": "99",
+          "initialFocus": "slot-3",
+          "focus": "slot-6",
+          "selection": [1, 1],
+          "delegate": null,
+          "slots": ["1", "2", "3", "9", "9", "6"],
+          "events": [["change", "123996", "input-change"]]
+        }
+      ],
+      "typed": [
+        {
+          "input": "123456",
+          "initialFocus": "slot-1",
+          "focus": "slot-6",
+          "selection": null,
+          "delegate": null,
+          "slots": ["1", "2", "3", "4", "5", "6"],
+          "events": [
+            ["change", "123456", "input-change"],
+            ["complete", "123456", "input-change"]
+          ]
+        }
+      ],
+      "invalid": [
+        {
+          "input": "abc",
+          "initialFocus": "slot-1",
+          "focus": "slot-1",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["", "", "", "", "", ""],
+          "events": [["invalid", "abc", "input-change"]]
+        }
+      ],
+      "unrelated": [
+        {
+          "input": "123456",
+          "initialFocus": "email",
+          "focus": "email",
+          "selection": [0, 0],
+          "delegate": null,
+          "slots": ["", "", "", "", "", ""],
+          "events": [["ordinary-edit", "123456", null]]
+        }
+      ]
+    }
+  }
+}
