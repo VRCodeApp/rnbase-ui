@@ -294,10 +294,6 @@ const dismissCases = new Map(
 const focusHostCases = new Map(
   [
     [
-      "fallback to floating element when it has no tabbable content",
-      "The packed Dialog requests native accessibility focus for its popup when it contains only text. System Tab and Shift+Tab after the focus request remain device behavior.",
-    ],
-    [
       "true - applies aria-hidden to outside nodes",
       "The packed renderer hides the reference and both outside controls through PortalHost accessibility, then restores them after Escape. Stock API 35 traversal excludes the reference, both outside actions and the live-region View in the hidden underlay and restores their original nodes on close. The browser uses per-element attributes and keeps its outside live region exposed.",
       "portal",
@@ -323,6 +319,14 @@ const focusHostCases = new Map(
     },
   ]),
 );
+
+const emptyModalTitle =
+  "FloatingFocusManager › JSDOM-only coverage › prop: modal › fallback to floating element when it has no tabbable content";
+focusHostCases.set(emptyModalTitle, {
+  title: emptyModalTitle,
+  line: 1128,
+  platformEvidence: focusReplay.privateInitialFocusWindowEvidence("1128"),
+});
 
 const dismissHostCases = new Map(
   [
@@ -459,7 +463,9 @@ const dedicatedCases = {
     [focusFile]: [...focusCases].map(([title, evidence]) =>
       evidence.remaining ? title : evidence,
     ),
-    [hostFile]: [...focusHostCases.keys()],
+    [hostFile]: [...focusHostCases].map(([title, evidence]) =>
+      evidence.remaining ? title : evidence,
+    ),
     ...focusReplay.dedicatedCases,
   },
   [dismissPath]: {
@@ -480,11 +486,13 @@ const behaviorResiduals = [
       title,
       ...evidence,
     })),
-  ...[...focusHostCases].map(([title, evidence]) => ({
-    file: "src/" + focusPath,
-    title,
-    ...evidence,
-  })),
+  ...[...focusHostCases]
+    .filter(([, evidence]) => evidence.remaining)
+    .map(([title, evidence]) => ({
+      file: "src/" + focusPath,
+      title,
+      ...evidence,
+    })),
   ...[
     ...dismissCases,
     ...dismissHostCases,

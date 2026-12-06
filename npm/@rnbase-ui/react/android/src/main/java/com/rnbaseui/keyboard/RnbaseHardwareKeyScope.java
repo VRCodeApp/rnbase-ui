@@ -452,12 +452,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     focusMenuTarget(tag, getRootView().findFocus(), 3);
   }
 
-  void focusPopupView(int tag) {
+  void focusPopupView(int tag, boolean emptyModal) {
     if (!popupViewFocus) return;
     View target = findViewById(tag);
     if (target != null && target != this && target.isAttachedToWindow()
         && target.isShown() && target.isEnabled()) {
-      requestMouseFocus(target);
+      if (emptyModal && !target.isFocusable()) dialogKeyboard.focusEmptyPrivateModal(target);
+      else requestMouseFocus(target);
     }
   }
 

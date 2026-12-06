@@ -157,7 +157,7 @@ interface PopupReturnExclusion {
 export const NativePopupReturnExclusionContext = React.createContext<
   ((popupTag: number, referenceTag: number) => () => void) | null
 >(null);
-export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement) => boolean) | null>(null);
+export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean) => boolean) | null>(null);
 export const NativeContextMenuFocusContext = React.createContext<{
   focus: (popupTag: number, targetTag: number, eventTime: number) => void;
   restore: (popupTag: number, targetTag: number) => void;
@@ -321,6 +321,7 @@ const popupViewFocusCommands = scopeProps?.popupViewFocus != null
       focusPopupView: (
         ref: React.ComponentRef<NonNullable<typeof HardwareScope>>,
         tag: number,
+        emptyModal?: boolean,
       ) => void;
     }>({ supportedCommands: ["focusPopupView"] })
   : null;
@@ -1244,13 +1245,14 @@ export function NativeToastKeyboardHost({
     setReturnExclusions((entries) => [...entries, entry]);
     return () => setReturnExclusions((entries) => entries.filter((item) => item !== entry));
   }, []);
-  const focusPopupView = React.useCallback((target: HTMLElement) => {
+  const focusPopupView = React.useCallback((target: HTMLElement, emptyModal = false) => {
     const host = currentHost.current;
     const tag = nativeHardwareMenuTag(target);
     if (!popupViewFocusCommands || tag == null || !host?.contains?.(target as unknown as Node)) {
       return false;
     }
-    popupViewFocusCommands.focusPopupView(host, tag);
+    if (emptyModal) popupViewFocusCommands.focusPopupView(host, tag, true);
+    else popupViewFocusCommands.focusPopupView(host, tag);
     return true;
   }, []);
   const [entries, setEntries] = React.useState(() => new Map<number, ToastViewportRegistration>());

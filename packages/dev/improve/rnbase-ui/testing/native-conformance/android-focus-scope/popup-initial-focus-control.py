@@ -1,4 +1,4 @@
-"""Write a control archive with one generated native module changed."""
+"""Write a control archive with one native package member changed."""
 
 import argparse
 import gzip
@@ -11,6 +11,7 @@ from pathlib import Path
 POPUPS = "utils/popups/"
 FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
 DRAWER = "drawer/popup/DrawerPopup.native.js"
+DIALOG_KEYBOARD = "android/src/main/java/com/rnbaseui/keyboard/RnbaseDialogKeyboard.java"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
     "require-portal-opening-event": (
@@ -22,6 +23,21 @@ CONTROLS = {
         FOCUS,
         r"if \(!privatePortal \|\| modal \|\| !open \|\| disabled \|\| !tabBoundary\)",
         "if (privatePortal || modal || !open || disabled || !tabBoundary)",
+    ),
+    "retain-inactive-modal-focusability": (
+        DIALOG_KEYBOARD,
+        r"if \(privateFallback && !modalRoots.contains\(popupFallback.getId\(\)\)\) restorePopup\(\);",
+        "",
+    ),
+    "discard-updated-modal-tab-stop": (
+        DIALOG_KEYBOARD,
+        r"privateFallback && target.hasOnClickListeners\(\) \? View.FOCUSABLE : fallbackFocusMode;",
+        "fallbackFocusMode;",
+    ),
+    "exclude-negative-modal-fallback": (
+        FOCUS,
+        r"children.props.tabIndex !== -1 \|\| \(privateManager && registerModalTab\)",
+        "children.props.tabIndex !== -1",
     ),
     "skip-private-modal-tab-root": (
         FOCUS,
@@ -233,7 +249,7 @@ def main():
         parser.error("source and output must differ")
 
     module, pattern, replacement = CONTROLS[args.control]
-    target = "package/dist/native/" + module
+    target = ("package/" if module.startswith("android/") else "package/dist/native/") + module
     with tarfile.open(args.source, "r:gz") as source:
         member = source.getmember(target)
         contents = source.extractfile(member).read().decode()

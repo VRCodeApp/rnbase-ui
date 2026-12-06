@@ -322,8 +322,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
       ((RnbaseHardwareKeyScope) view).focusSliderThumb();
     } else if ("commitFilterKey".equals(commandId) && args != null && args.size() == 3) {
       ((RnbaseHardwareKeyScope) view).commitFilterKey(args.getInt(0), args.getInt(1), args.getString(2));
-    } else if ("focusPopupView".equals(commandId) && args != null && args.size() == 1) {
-      ((RnbaseHardwareKeyScope) view).focusPopupView(args.getInt(0));
+    } else if ("focusPopupView".equals(commandId) && args != null && (args.size() == 1 || args.size() == 2)) {
+      ((RnbaseHardwareKeyScope) view).focusPopupView(args.getInt(0), args.size() == 2 && args.getBoolean(1));
     } else if ("focusScriptedPopup".equals(commandId) && args != null && args.size() == 2) {
       ((RnbaseHardwareKeyScope) view).focusScriptedPopup(args.getInt(0), args.getInt(1));
     } else if ("focusContextMenuPopup".equals(commandId) && args != null && args.size() == 3) {

@@ -100,8 +100,13 @@ const disabledCases = [
     target: "floating",
   },
   {
+    line: "negative-nonmodal",
+    title: "leaves the negative-tab-index View outside the nonmodal focus order",
+    target: "floating",
+  },
+  {
     line: "excluded",
-    title: "respects the empty View's explicit negative tab index",
+    title: "focuses the negative-tab-index fallback when opening the empty modal",
     target: "floating",
   },
 ] as const;
@@ -152,6 +157,16 @@ const returnDialogs = [
 ] as const;
 type ReturnDialogCase = (typeof returnDialogs)[number];
 const modalCases = [
+  {
+    line: 1128,
+    title: "fallback to floating element when it has no tabbable content",
+    target: "empty-modal",
+  },
+  {
+    line: "tabbable-fallback",
+    title: "preserves a newly tabbable popup after releasing the empty-modal fallback",
+    target: "empty-modal",
+  },
   { line: 951, title: "when true", target: "tab" },
   { line: 982, title: "wraps focus within the same frame as the Tab", target: "tab" },
   { line: 1000, title: "when false", target: "tab" },
@@ -193,6 +208,28 @@ const { useClick } = privateNative<Pick<typeof import("#popup-focus-dismiss-fixt
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
+function InitiallyOpenEmptyModal({ disabled, tabbable }: { disabled: boolean; tabbable: boolean }) {
+  const store = useFloatingRootStore({ open: true, onOpenChange() {} });
+  const anchor = React.useCallback(
+    (host: Host | null) => store.update({ anchorElement: host }),
+    [store],
+  );
+  const floating = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <>
+      <Button testID="reference" ref={anchor}>
+        Reference
+      </Button>
+      <FloatingFocusManager store={store} modal disabled={disabled}>
+        <View testID="floating" ref={floating} tabIndex={tabbable ? 0 : -1} collapsable={false} />
+      </FloatingFocusManager>
+    </>
+  );
+}
+
 function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
   const [open, setOpen] = React.useState(false);
   const [disabled, setDisabled] = React.useState(
@@ -227,7 +264,7 @@ function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
         <FloatingFocusManager
           store={store}
           disabled={disabled}
-          modal={scenario.line !== "nonmodal"}
+          modal={scenario.line !== "nonmodal" && scenario.line !== "negative-nonmodal"}
           initialFocus={
             scenario.line === "eligible" ? true : scenario.line === "opt-out" ? false : undefined
           }
@@ -240,7 +277,11 @@ function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
             collapsable={false}
             focusable={scenario.line === "ineligible" ? false : undefined}
             tabIndex={
-              scenario.line === "eligible" ? 0 : scenario.line === "excluded" ? -1 : undefined
+              scenario.line === "eligible"
+                ? 0
+                : scenario.line === "excluded" || scenario.line === "negative-nonmodal"
+                  ? -1
+                  : undefined
             }
           />
         </FloatingFocusManager>
@@ -565,12 +606,14 @@ async function verify(
   let nodes = new Map<number, PopupWindowNode>();
   let index = 0;
 
-  async function render(useSecond = false) {
+  async function render(useSecond = false, tabbable = false) {
     await React.act(async () =>
       fabric.renderer.render(
         <View testID="surface" collapsable={false}>
           <PortalHost>
-            {scenario.target === "floating" ? (
+            {scenario.target === "empty-modal" ? (
+              <InitiallyOpenEmptyModal disabled={useSecond} tabbable={tabbable} />
+            ) : scenario.target === "floating" ? (
               <DisabledFixture scenario={scenario} />
             ) : scenario.target === "wrapped" || scenario.target === "nested" ? (
               <PopupTree>
@@ -623,6 +666,36 @@ async function verify(
   try {
     await render();
     const reference = find(line === "wrapped-last" ? "later" : "reference")!.tag;
+    if (target === "empty-modal") {
+      const popup = find("floating")!.tag;
+      await packet("mount initially open modal");
+      await frames.next();
+      expect((await packet("focus the empty popup")).focus).toBe(popup);
+      for (const key of ["Tab", "Shift+Tab"]) {
+        expect((await packet("dispatch down", "key-down", undefined, key)).focus).toBe(popup);
+        expect((await packet("dispatch up", "key-up", undefined, key)).focus).toBe(popup);
+      }
+      const tabbable = line === "tabbable-fallback";
+      if (tabbable) {
+        await render(false, true);
+        expect(await packet("make the active fallback a tab stop", undefined, popup)).toMatchObject(
+          { focus: popup, targetFocusable: true },
+        );
+      }
+      await render(true, tabbable);
+      await packet("disable the manager");
+      await packet("focus reference", "focus-from-touch", reference);
+      expect(await packet("inspect the released popup", undefined, popup)).toMatchObject({
+        targetFocusable: tabbable,
+        focus: reference,
+      });
+      const next = await packet("Tab with the modal disabled", "key-down", reference, "Tab");
+      if (tabbable) expect(next.focus).toBe(popup);
+      else expect(next.focus).not.toBe(popup);
+      await packet("finish released Tab", "key-up", undefined, "Tab");
+      expect(find("floating")!.tag).toBe(popup);
+      return;
+    }
     const start = await packet("focus original reference", "focus-from-touch", reference);
     expect(start).toMatchObject({
       focus: reference,
@@ -876,12 +949,19 @@ async function verify(
       }
       await frames.next();
       const result = await packet("apply the queued frame");
-      const expectsFocus = line === 1461 || line === 1500 || line === "eligible";
+      const expectsFocus =
+        line === 1461 || line === 1500 || line === "eligible" || line === "excluded";
       expect(result).toMatchObject({
         open: "true",
         focus: expectsFocus ? popup : reference,
         commands: expectsFocus
-          ? [{ tag: expect.any(Number), name: "focusPopupView", args: [popup] }]
+          ? [
+              {
+                tag: expect.any(Number),
+                name: "focusPopupView",
+                args: line === "excluded" ? [popup, true] : [popup],
+              },
+            ]
           : [],
       });
       await frames.next();

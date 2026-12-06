@@ -22,6 +22,14 @@ On parent `91ad057a` the stock Window kept focus on the trigger for the default 
 
 The rebuilt React archive has SHA-256 `038bcf7909588b03818ff25cf75810dea7b8531b309b66ced9f9906342d7b0eb` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. All 32 mounted scenarios passed in both Android API 35 key profiles. Independent archive controls cover the checked radio, the mounted editor, the explicit ref, the last connected reference, the scoped focus command and the stock Pressable. The recorded focus transitions come from the Android JVM Window. Installed Fabric delivery and UIKit focus remain unmeasured.
 
+## Empty modal with a negative tab index
+
+Line 1128 mounts an already-open private modal with a single empty popup and `tabIndex={-1}`. On the parent revision `d504ca66`, the Android Window had no focused View after the opening frame. On the repaired package the popup receives programmatic focus, and the same native View keeps focus on key-down and key-up for both Tab and Shift+Tab. Opening by clicking the reference gives the same result. The caller can opt out with `initialFocus={false}` or `focusable={false}`. An empty nonmodal View with a negative tab index stays outside the traversal order. [Pinned empty modal](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1128) · [Mounted test and controls](../private-floating-initial-focus-window.native.test.tsx)
+
+Disabling the manager releases the temporary focusability of its registered popup. A subsequent native Tab skips the retained popup when its tab index is still negative. If the caller changes that index to zero before disabling the manager, Tab from the reference reaches the same retained View. Disabling cleanup and discarding the updated tab stop each fail exactly one of these two controls. The earlier native bridge reproduces the missing initial focus in both key profiles.
+
+The matched React archive has SHA-256 `614386f3942e96c1d191c23899a778957472a6ba6cfed2a1add6c9b122923542` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The API 35 JVM exchange passed 35 initial-focus cases in each key profile, 104 adjacent mounted cases and 160 ordinary packed tests. These runs measure Android Window input focus and key dispatch. Installed Fabric delivery and physical keyboard input remain unmeasured.
+
 ## Reproduce
 
 Stage the packed React and Utils archives and start the two halves concurrently in a fresh exchange directory for each profile. Export `RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_STOCK_FLAGS=1` and add `-PpopupFocusDefaultFlags=true` for the default profile. Leave both unset for the opt-in profile. [Isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives) · [API 35 setup](README.md)

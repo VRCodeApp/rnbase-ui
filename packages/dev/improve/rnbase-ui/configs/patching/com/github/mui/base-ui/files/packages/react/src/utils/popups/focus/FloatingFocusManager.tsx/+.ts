@@ -725,7 +725,8 @@ const focusPopupView = React.useContext(NativePopupViewFocusContext);
 const emptyModalView = open && !disabled && modal && focusPopupView &&
   (initialFocus === undefined || initialFocus === true) &&
   React.isValidElement<React.ComponentProps<typeof View>>(children) && children.type === View &&
-  children.props.children == null && children.props.focusable !== false && children.props.tabIndex !== -1
+  children.props.children == null && children.props.focusable !== false &&
+  (children.props.tabIndex !== -1 || (privateManager && registerModalTab))
   ? children : null;
 const contextMenuFocus = React.useContext(NativeContextMenuFocusContext);
 const recoveryPopupTag = popoverFocus ? nativeHardwareMenuTag(recoveryPopup as HTMLElement | null) : null;
@@ -904,7 +905,7 @@ const runInitialFocus = useStableCallback((
         (targetTag != null && recoveryPopupTag != null && popoverFocus?.focus(recoveryPopupTag, targetTag)) ||
         focusNativeDialogTarget(store, target as HTMLElement, popup, modalFallback) ||
         ((type === "mouse" || accessibilityActivation || scopeInitialFocus || keyboardFromMenu) &&
-          focusPopupView?.(target as HTMLElement))
+          focusPopupView?.(target as HTMLElement, target === element && emptyModalView?.props.tabIndex === -1))
       );
       // On touch, a popup View's stock focus command can focus a descendant editor.
       const touchPopup = Platform.OS === "android" && initialFocusCandidates && type === "touch" && target === popup;
@@ -1288,7 +1289,7 @@ React.useLayoutEffect(() => {
         );
         body.replace(
           "return",
-          "return <>{emptyModalView ? React.cloneElement(emptyModalView, { focusable: true }) : children}</>;",
+          "return <>{emptyModalView && emptyModalView.props.tabIndex !== -1 ? React.cloneElement(emptyModalView, { focusable: true }) : children}</>;",
         );
       }
     });

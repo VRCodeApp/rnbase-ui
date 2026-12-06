@@ -1,5 +1,6 @@
 package com.rnbaseui.keyboard;
 
+import android.os.Build;
 import android.view.FocusFinder;
 import android.view.KeyEvent;
 import android.view.View;
@@ -26,7 +27,8 @@ final class RnbaseDialogKeyboard {
   private int toolbarTriggerTag;
   private boolean toolbarOwnsFallback;
   private View popupFallback;
-  private boolean fallbackFocusable;
+  private boolean privateFallback;
+  private int fallbackFocusMode;
   private boolean fallbackFocusableInTouchMode;
   private Runnable pendingFocus;
   private final View.OnAttachStateChangeListener popupAttachment =
@@ -107,14 +109,8 @@ final class RnbaseDialogKeyboard {
     if (target != null && isInScope(target) && target.isShown()
         && target.isEnabled() && !(target instanceof ReactEditText)) {
       if (fallback && popupFallback != target) {
-        restorePopup();
+        makePopupFocusable(target);
         toolbarOwnsFallback = fromToolbar;
-        popupFallback = target;
-        fallbackFocusable = target.isFocusable();
-        fallbackFocusableInTouchMode = target.isFocusableInTouchMode();
-        // A popup with no eligible child still needs a platform focus owner.
-        target.setFocusableInTouchMode(true);
-        target.addOnAttachStateChangeListener(popupAttachment);
       }
       if (requestFocus(target, fallback)) return;
     }
@@ -122,6 +118,24 @@ final class RnbaseDialogKeyboard {
       pendingFocus = () -> focusInitial(tag, fallback, previous, frames - 1, fromToolbar);
       scope.postOnAnimation(pendingFocus);
     }
+  }
+
+  void focusEmptyPrivateModal(View target) {
+    if (!modalRoots.contains(target.getId()) || !(target instanceof ViewGroup group)
+        || group.getChildCount() != 0) return;
+    makePopupFocusable(target);
+    privateFallback = true;
+    if (!requestFocus(target, true)) restorePopup();
+  }
+
+  private void makePopupFocusable(View target) {
+    restorePopup();
+    popupFallback = target;
+    fallbackFocusMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+        ? target.getFocusable() : (target.isFocusable() ? View.FOCUSABLE : View.NOT_FOCUSABLE);
+    fallbackFocusableInTouchMode = target.isFocusableInTouchMode();
+    target.setFocusableInTouchMode(true);
+    target.addOnAttachStateChangeListener(popupAttachment);
   }
 
   private boolean acceptsInitialFocus(boolean fallback) {
@@ -132,10 +146,15 @@ final class RnbaseDialogKeyboard {
     toolbarOwnsFallback = false;
     View target = popupFallback;
     if (target == null) return;
+    // ReactViewManager installs a click listener when the caller makes a View tabbable.
+    // Preserve that new setting if it arrived during the temporary modal focus visit.
+    int focusMode = privateFallback && target.hasOnClickListeners() ? View.FOCUSABLE : fallbackFocusMode;
+    privateFallback = false;
     popupFallback = null;
     target.removeOnAttachStateChangeListener(popupAttachment);
     target.setFocusableInTouchMode(fallbackFocusableInTouchMode);
-    target.setFocusable(fallbackFocusable);
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) target.setFocusable(focusMode);
+    else target.setFocusable(focusMode == View.FOCUSABLE);
   }
 
   boolean consumeContinuation(KeyEvent event) {
@@ -151,6 +170,7 @@ final class RnbaseDialogKeyboard {
     if (tags != null) {
       for (int i = 0; i < tags.size(); i++) modalRoots.add(tags.getInt(i));
     }
+    if (privateFallback && !modalRoots.contains(popupFallback.getId())) restorePopup();
   }
 
   // A private manager can own an inline popup in an otherwise ordinary Window.

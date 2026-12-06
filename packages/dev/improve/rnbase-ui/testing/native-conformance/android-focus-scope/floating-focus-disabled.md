@@ -7,7 +7,7 @@ The two pinned `FloatingFocusManager` declarations check which host owns input f
 | 1461, disabled at open | The reference kept focus through opening and the first frame. Clicking Toggle enabled the manager. On the next frame one scoped command moved focus from the reference to the original popup View. |
 | 1500, enabled at open  | The reference kept focus at mount. On the first frame one command moved focus to the empty popup. The popup kept focus on the next frame.                                                          |
 
-On the parent revision the reference kept focus in both cases. Android needs a keyboard-eligible View and a focus request addressed to it. The manager gives its directly rendered empty modal View focus eligibility while enabled and sends the request through its owning PortalHost. A caller can opt out through `initialFocus` or the View's focus properties. The test also covers disabling the manager before the pending frame and leaving an empty nonmodal popup open. [Mounted replay](../private-floating-initial-focus-window.native.test.tsx)
+On the parent revision the reference kept focus in both cases. Android needs a keyboard-eligible View and a focus request addressed to it. The manager gives its directly rendered empty modal View focus eligibility while enabled and sends the request through its owning PortalHost. A caller can opt out with `initialFocus={false}` or `focusable={false}`. The test also covers disabling the manager before the pending frame and leaving an empty nonmodal popup open. [Mounted replay](../private-floating-initial-focus-window.native.test.tsx)
 
 ## Reproduction
 
