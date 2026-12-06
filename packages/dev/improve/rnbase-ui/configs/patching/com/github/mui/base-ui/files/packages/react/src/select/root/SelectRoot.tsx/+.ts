@@ -145,7 +145,16 @@ import { nativeSelectPointerIndex, normalizeSelectKeyEvent, selectItemDisabled, 
   );`,
     );
     removeImports("../../utils/popups/interactions/useOpenInteractionType");
-    replace("useOpenInteractionType(open)", "useNativeSelectOpenMethod(store, open)");
+    replace(
+      "useOpenInteractionType(open)",
+      `useNativeSelectOpenMethod(store, open, (index, event) => {
+      if (!highlightItemOnHover || index === store.state.activeIndex || (index === null && resetOnPointerLeave === false)) return;
+      highlightEventRef.current = event;
+      if (index === null) nativeSelectPointerIndex.delete(store);
+      else nativeSelectPointerIndex.set(store, index);
+      store.set('activeIndex', index);
+    })`,
+    );
     replace(
       "const renderedOpenMethod = openMethod ?? previousOpenMethod;",
       "const renderedOpenMethod = keyboardOpen ? 'keyboard' : openMethod ?? previousOpenMethod;",

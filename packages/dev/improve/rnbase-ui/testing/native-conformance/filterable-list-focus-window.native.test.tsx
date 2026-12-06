@@ -19,6 +19,17 @@ const fabric = createPopupWindowHarness({
 const { NativeModules, Text, TextInput, View } =
   require("react-native") as typeof import("react-native");
 const legacy = process.env.RNBASE_FILTER_LIST_FOCUS_LEGACY === "1";
+const legacyDrag = process.env.RNBASE_FILTER_LIST_FOCUS_DRAG_COMPAT === "1";
+let dragPacket: NativeEvent | undefined;
+function matchDrag(identity: number[]) {
+  const sample = dragPacket?.payload;
+  return sample &&
+    [sample.targetSurface, sample.target, sample.identifier, sample.timestamp].every(
+      (n, index) => n === identity[index],
+    )
+    ? dragPacket
+    : undefined;
+}
 let mousePress: { identity: number[]; route: number } | undefined;
 const readMouseStart = jest.fn((...identity: number[]) =>
   mousePress && identity.every((value, index) => value === mousePress?.identity[index])
@@ -26,7 +37,28 @@ const readMouseStart = jest.fn((...identity: number[]) =>
     : 0,
 );
 Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
-  get: () => (legacy ? {} : { getPrimaryPressRoute: readMouseStart }),
+  get: () =>
+    legacy
+      ? {}
+      : {
+          getPrimaryPressRoute: readMouseStart,
+          ...(!legacyDrag && {
+            beginPrimaryMouseDrag: (...identity: number[]) =>
+              matchDrag(identity)?.beganDrag === true,
+            getPrimaryMouseDragPath(
+              surface: number,
+              target: number,
+              pointer: number,
+              time: number,
+              release: boolean,
+            ) {
+              const entry = matchDrag([surface, target, pointer, time]);
+              return entry?.type === (release ? "topTouchEnd" : "topTouchMove")
+                ? entry.dragPath
+                : [];
+            },
+          }),
+        },
 });
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Select } = require("@rnbase-ui/react/select") as typeof import("@rnbase-ui/react/select");
@@ -135,33 +167,41 @@ const countries = [
 ];
 
 function CountrySelect({
-  forwardTab,
-  insideControl,
-  clearTabStop,
+  scenario,
+  onItemHighlighted,
+  onOptionClick,
   onEditorKeyDown,
-  modal,
   onOpenChange,
   onListKeyDown,
   onOptionKeyDown,
   onValueChange,
 }: {
-  forwardTab: boolean;
-  insideControl: boolean;
-  clearTabStop: boolean;
+  scenario: string;
+  onItemHighlighted: React.ComponentProps<typeof Select.Root<string, boolean>>["onItemHighlighted"];
+  onOptionClick: React.ComponentProps<typeof Select.Item>["onClick"];
   onEditorKeyDown: React.ComponentProps<typeof Select.Input>["onKeyDown"];
-  modal: boolean;
-  onOpenChange: NonNullable<React.ComponentProps<typeof Select.Root<string>>["onOpenChange"]>;
+  onOpenChange: NonNullable<
+    React.ComponentProps<typeof Select.Root<string, boolean>>["onOpenChange"]
+  >;
   onListKeyDown: React.ComponentProps<typeof Select.List>["onKeyDown"];
   onOptionKeyDown: React.ComponentProps<typeof Select.Item>["onKeyDown"];
-  onValueChange: NonNullable<React.ComponentProps<typeof Select.Root<string>>["onValueChange"]>;
+  onValueChange: NonNullable<
+    React.ComponentProps<typeof Select.Root<string, boolean>>["onValueChange"]
+  >;
 }) {
+  const forwardTab = scenario.startsWith("select-filter-tab-forward-");
+  const filterDrag = scenario.startsWith("select-filter-drag-");
   return (
     <View testID="surface">
       <PortalHost>
         <Select.FilterProvider defaultValue={forwardTab ? "a" : undefined}>
-          <Select.Root<string>
-            defaultOpen={!forwardTab}
-            modal={modal}
+          <Select.Root<string, boolean>
+            multiple={filterDrag && !scenario.endsWith("drag-single")}
+            defaultValue={scenario.endsWith("drag-selected") ? ["de"] : undefined}
+            onItemHighlighted={onItemHighlighted}
+            highlightItemOnHover={filterDrag ? scenario.endsWith("drag-hover") : undefined}
+            defaultOpen={!forwardTab && !filterDrag}
+            modal={!scenario.endsWith("-nonmodal")}
             onOpenChange={onOpenChange}
             items={countries}
             onValueChange={onValueChange}
@@ -182,19 +222,25 @@ function CountrySelect({
                   <Select.Clear
                     testID="clear"
                     aria-label="Clear filter"
-                    {...(clearTabStop && { tabIndex: 0 })}
+                    {...(scenario.endsWith("forward-clear") && { tabIndex: 0 })}
                   />
-                  {insideControl && <TextInput testID="auxiliary" showSoftInputOnFocus={false} />}
+                  {scenario.endsWith("forward-control") && (
+                    <TextInput testID="auxiliary" showSoftInputOnFocus={false} />
+                  )}
                   <Select.Empty>No matches</Select.Empty>
                   <Select.List testID="list" onKeyDown={onListKeyDown}>
                     {countries.map(({ value, label }) => (
                       <Select.Item
                         key={value}
+                        disabled={scenario.endsWith("drag-disabled") && value === "de"}
+                        onClick={value === "de" ? onOptionClick : undefined}
                         testID={value}
                         value={value}
                         onKeyDown={onOptionKeyDown}
                       >
-                        <Select.ItemText>{label}</Select.ItemText>
+                        <Select.ItemText testID={filterDrag ? value + "-text" : undefined}>
+                          {label}
+                        </Select.ItemText>
                       </Select.Item>
                     ))}
                   </Select.List>
@@ -203,7 +249,9 @@ function CountrySelect({
             </Select.Portal>
           </Select.Root>
         </Select.FilterProvider>
-        {forwardTab && <TextInput testID="after" aria-label="After" showSoftInputOnFocus={false} />}
+        {(forwardTab || scenario.endsWith("drag-outside")) && (
+          <TextInput testID="after" aria-label="After" showSoftInputOnFocus={false} />
+        )}
       </PortalHost>
     </View>
   );
@@ -213,9 +261,12 @@ type NativeEvent = {
   tag: number;
   type: string;
   primaryPressRoute?: number;
+  beganDrag?: boolean;
+  dragPath?: number[];
   payload: {
     key?: string;
     pointerType?: string;
+    buttons?: number;
     targetSurface?: number;
     target?: number;
     identifier?: number;
@@ -224,6 +275,7 @@ type NativeEvent = {
 };
 type Frame = {
   uptimeMs: number;
+  mouseInput?: { downTime: number; y: number; buttons: number }[];
   focus: number;
   editorName?: string;
   editorText?: string;
@@ -231,6 +283,7 @@ type Frame = {
   keyInput?: { action: number; keyCode: number; downTime: number; source: number };
   editorStateDescription?: string | null;
   visibleTags: number[];
+  observedHosts?: Record<number, { identity: number; selected: boolean }>;
   pointerEvents: boolean;
   before: number;
   hit: number;
@@ -271,25 +324,40 @@ afterEach(async () => {
     const opens: [boolean, string][] = [];
     const filterTab = id.startsWith("select-filter-tab-");
     const forwardTab = id.startsWith("select-filter-tab-forward-");
+    const filterDrag = id.startsWith("select-filter-drag-");
+    let optionClicks = 0;
+    const highlights: [string | undefined, string][] = [];
     const listKeyboard = id.startsWith("select-list-key-") || filterTab;
     const vetoedKeys: string[] = [];
     const tabKeys: boolean[] = [];
-    const values: { value: string | null; reason: string }[] = [];
+    const values: { value: string | string[] | null; reason: string }[] = [];
     let inputFocuses = 0;
     let vetoOpen = id.endsWith("-veto");
     write(id + "-plan", {
       filterListReplay: true,
       reportFeatureFlags: true,
-      filterOpeningContact: line === 80,
-      filterListKeys: listKeyboard,
+      filterOpeningContact: line === 80 || filterDrag,
+      pressFocusReplay: filterDrag,
+      filterDrag,
+      filterListKeys: listKeyboard || filterDrag,
+      traceSelectSelection: filterDrag,
     });
     await React.act(async () =>
       fabric.renderer.render(
-        listKeyboard ? (
+        listKeyboard || filterDrag ? (
           <CountrySelect
-            forwardTab={forwardTab}
-            insideControl={id.endsWith("forward-control")}
-            clearTabStop={id.endsWith("forward-clear")}
+            scenario={id}
+            onItemHighlighted={
+              filterDrag ? (value, details) => highlights.push([value, details.reason]) : undefined
+            }
+            onOptionClick={
+              filterDrag
+                ? (event) => {
+                    optionClicks++;
+                    if (id.endsWith("click-veto")) event.preventBaseUIHandler();
+                  }
+                : undefined
+            }
             onEditorKeyDown={
               filterTab
                 ? (event) => {
@@ -300,9 +368,9 @@ afterEach(async () => {
                   }
                 : undefined
             }
-            modal={!id.endsWith("-nonmodal")}
             onOpenChange={(open, details) => {
               opens.push([open, details.reason]);
+              if (open && id.endsWith("drag-open-veto")) details.cancel();
               if (!open && details.reason === "focus-out" && id === "select-filter-tab-veto")
                 details.cancel();
             }}
@@ -366,10 +434,17 @@ afterEach(async () => {
           type,
           ...(payload.key ? { key: payload.key } : {}),
           pointerType: payload.pointerType,
+          ...(filterDrag && payload.buttons !== undefined && { buttons: payload.buttons }),
         })),
       };
     }
-    async function packet(action?: string, targetId?: string, delayMs?: number, key?: string) {
+    async function packet(
+      action?: string,
+      targetId?: string,
+      delayMs?: number,
+      key?: string,
+      mouseOffsetY?: number,
+    ) {
       const prefix = id + "-" + index++;
       const previous = nodes;
       nodes = new Map();
@@ -396,9 +471,11 @@ afterEach(async () => {
         commands,
         action,
         delayMs,
+        mouseOffsetY,
         key,
         target: target?.tag,
         editor: find("editor")?.tag,
+        observeHosts: filterDrag && find("de") ? [find("de")!.tag] : undefined,
         observeTags: filterTab && find("popup") ? [find("popup")!.tag] : [],
       });
       const file = join(exchange!, prefix + "-receive.json");
@@ -407,6 +484,9 @@ afterEach(async () => {
       const frame = JSON.parse(readFileSync(file, "utf8")) as Frame;
       const name = (tag: number) =>
         nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
+      dragPacket = frame.events.find(({ type }) =>
+        ["topTouchStart", "topTouchMove", "topTouchEnd"].includes(type),
+      );
       const start = frame.events.find((event) => event.type === "topTouchStart");
       mousePress = start?.primaryPressRoute
         ? {
@@ -442,6 +522,104 @@ afterEach(async () => {
     const opening = line === 335 ? "touch" : "mouse";
     const rawScrollRequest = id.endsWith("-scroll-request");
     try {
+      if (filterDrag) {
+        await packet();
+        const finger = id.endsWith("drag-finger");
+        const quick = id.endsWith("drag-quick");
+        const down = await packet(finger ? "touch-down" : "mouse-down", "trigger");
+        expect(down.hit).toBe("trigger");
+        if (finger) {
+          expect(opens).toEqual([]);
+          await packet("touch-up", "trigger");
+          const deadline = Date.now() + 1000;
+          while (opens.length === 0 && Date.now() < deadline) await wait(10);
+          expect(opens).toEqual([[true, "trigger-press"]]);
+          expect((await packet()).focus).not.toBe("editor");
+          return;
+        }
+        if (legacyDrag) {
+          expect(opens).toEqual([]);
+          const released = await packet("mouse-up", "trigger");
+          expect(released.hit).toBe("trigger");
+          expect(opens).toEqual([[true, "trigger-press"]]);
+          expect((await packet()).focus).toBe("editor");
+          expect(values).toEqual([]);
+          return;
+        }
+        const downRequests = opens.slice();
+        // Complete the native contact even when testing an archive that misses the press.
+        if (!downRequests.length) await packet("mouse-up", "trigger");
+        expect(downRequests).toEqual([[true, "trigger-press"]]);
+        if (id.endsWith("drag-open-veto")) {
+          await packet("mouse-up", "trigger");
+          expect(opens).toEqual([[true, "trigger-press"]]);
+          expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+          return;
+        }
+        const opened = await packet();
+        expect(opened.focus).toBe("editor");
+        if (id.endsWith("drag-outside")) {
+          const up = await packet("mouse-up", "after");
+          expect(up.hit).toBe("after");
+          const after = await packet();
+          expect(opens).toEqual([
+            [true, "trigger-press"],
+            [false, "cancel-open"],
+          ]);
+          expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+          expect(after.focus).not.toBe("editor");
+          expect(values).toEqual([]);
+          return;
+        }
+        const row = find("de")!.tag;
+        const beforeRow = opened.observedHosts![row];
+        expect(beforeRow.selected).toBe(id.endsWith("drag-selected"));
+        const fast = quick || id.endsWith("drag-travel") || id.endsWith("drag-selected");
+        if (!quick) {
+          const enter = await packet("mouse-drag", "de", undefined, undefined, -8);
+          const move = await packet("mouse-drag", "de");
+          expect(enter.hit).toBe(move.hit);
+          if (!id.endsWith("drag-disabled")) expect(move.hit).toBe("de-text");
+          expect(move.mouseInput![0].y - enter.mouseInput![0].y).toBe(8);
+          expect(move.mouseInput![0].buttons).toBe(1);
+          expect(values).toEqual([]);
+          if (id.endsWith("drag-hover")) expect(highlights).toContainEqual(["de", "pointer"]);
+          if (!fast) {
+            const held = await packet("delay", undefined, 450);
+            expect(held.uptimeMs - move.uptimeMs).toBeGreaterThanOrEqual(450);
+          }
+        }
+        const release = await packet("mouse-up", "de");
+        expect(release.mouseInput![0].downTime).toBe(down.mouseInput![0].downTime);
+        if (fast) expect(release.uptimeMs - down.uptimeMs).toBeLessThan(400);
+        const after = await packet();
+        if (id.endsWith("drag-single")) {
+          expect(values).toEqual([{ value: "de", reason: "item-press" }]);
+          expect(opens).toEqual([
+            [true, "trigger-press"],
+            [false, "item-press"],
+          ]);
+          expect(optionClicks).toBe(1);
+          return;
+        }
+        const accepted = ["drag-germany", "drag-travel", "drag-hover"].some((suffix) =>
+          id.endsWith(suffix),
+        );
+        expect(values).toEqual(accepted ? [{ value: ["de"], reason: "item-press" }] : []);
+        expect(optionClicks).toBe(accepted || id.endsWith("click-veto") ? 1 : 0);
+        expect(find("de")?.props?.accessibilityState?.selected).toBe(
+          accepted || id.endsWith("drag-selected"),
+        );
+        expect(after.focus).toBe("editor");
+        expect(after.focusIdentity).toBe(opened.focusIdentity);
+        expect(after.observedHosts![row]).toMatchObject({
+          identity: beforeRow.identity,
+          selected: accepted || id.endsWith("drag-selected"),
+        });
+        expect(after.editorText).toBe("");
+        expect(opens).toEqual([[true, "trigger-press"]]);
+        return;
+      }
       if (listKeyboard) {
         const active = (id: string) => {
           const handle = find(id)?.handle as

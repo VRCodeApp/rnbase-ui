@@ -299,6 +299,28 @@ public class ContextMenuReleaseTest {
     }
   }
 
+  static void recordDragPaths(JSONObject result, RnbaseMouseModifiers observer, boolean checkReleaseModifiers) throws Exception {
+    var beginDrag = mousePressProbe("beginPrimaryMouseDrag");
+    if (beginDrag != null) {
+      recordPressOwnership(result, observer, beginDrag, "beganDrag", false);
+      var events = result.getJSONArray("events");
+      for (int i = 0; i < events.length(); i++) {
+        var event = events.getJSONObject(i);
+        String type = event.getString("type");
+        if (!type.equals("topTouchMove") && !type.equals("topTouchEnd")) continue;
+        var payload = event.getJSONObject("payload");
+        // Reading keyboard modifiers and resolving the release target are independent.
+        if (checkReleaseModifiers && type.equals("topTouchEnd")) {
+          assertEquals(0.0, observer.consumeReleaseModifiers(payload.getDouble("targetSurface"),
+              payload.getDouble("target"), payload.getDouble("identifier"), payload.getDouble("timestamp")), 0.0);
+        }
+        var path = observer.getPrimaryMouseDragPath(payload.getDouble("targetSurface"), payload.getDouble("target"),
+            payload.getDouble("identifier"), payload.getDouble("timestamp"), type.equals("topTouchEnd"));
+        event.put("dragPath", new JSONArray(path.toArrayList()));
+      }
+    }
+  }
+
   static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
       Method probe, String field, Object noPress) throws Exception {
     recordOwnership(result, mouse, probe, "topTouchStart", field, noPress);

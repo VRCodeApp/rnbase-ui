@@ -20,10 +20,10 @@ import type { HTMLProps } from "../../internals/types";
 import { nativePopupTriggerPressType } from "../../utils/popups/interactions/useClick.native";
 import { nativePopupItemMetadata } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
 import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverlayFocusContext.native";
-import { nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
-import { useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, responderIdentity, useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
 import type { SelectStore } from "../store";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -144,7 +144,8 @@ type MousePointer = React.PointerEvent<HTMLElement>;
 type NativeMouseSample = PointerEvent & { timestamp?: number };
 type Position = { pageX: number; pageY: number };
 type OpeningMouse = {
-  opening: NativeMouseSample;
+  opening: Event & { timestamp?: number; pointerId?: number };
+  responder?: NonNullable<ReturnType<typeof responderIdentity>>;
   trigger: HTMLElement;
   openedAt: number;
   lastY: number;
@@ -158,7 +159,82 @@ const openingMouse = new WeakMap<SelectStore, OpeningMouse>();
 
 function matchingMouse(store: SelectStore, event: PointerEvent) {
   const gesture = openingMouse.get(store);
-  return event.pointerType === "mouse" && gesture?.opening.pointerId === event.pointerId ? gesture : undefined;
+  return gesture && !gesture.responder && event.pointerType === "mouse" && gesture.opening.pointerId === event.pointerId ? gesture : undefined;
+}
+
+function matchesResponder(gesture: OpeningMouse, native: Event) {
+  const source = gesture.responder;
+  const identity = responderIdentity(native);
+  return source && identity && source[0] === identity[0] && source[1] === identity[1] &&
+    source[2] === identity[2] && source[3] <= identity[3] ? identity : undefined;
+}
+
+export function startNativeSelectResponderDrag(store: SelectStore, event: React.TouchEvent<HTMLElement>, disabled: boolean) {
+  if (!store.context.filterable) return;
+  if (openingMouse.get(store)?.responder) resetNativeSelectMouse(store);
+  const mouse = getNativeMouseModifiers();
+  const native = event.nativeEvent;
+  const identity = responderIdentity(native);
+  if (disabled || store.select("open") || isNativeEventPrevented(event) || !identity ||
+      !mouse?.getPrimaryMouseDragPath || !mouse.beginPrimaryMouseDrag?.(...identity)) return;
+  const trigger = event.currentTarget;
+  const gesture: OpeningMouse = {
+    opening: native, responder: identity, trigger, openedAt: Date.now(), lastY: 0, enteredItem: false, dragY: 0,
+  };
+  openingMouse.set(store, gesture);
+  nativePopupTriggerPressType.set(native, "mouse");
+  const details = createChangeEventDetails(REASONS.triggerPress, native, trigger);
+  store.setOpen(true, details);
+  if (details.isCanceled) gesture.capturedRelease = null;
+}
+
+// With Android pointer dispatch off, touch move and end keep targeting the opening trigger.
+// The native module supplies the hit path for this exact mouse sample.
+type DragHover = (index: number | null, event: TouchEvent) => void;
+const responderHoverEvents = new WeakSet<Event>();
+function updateNativeSelectResponderDrag(store: SelectStore, event: React.TouchEvent<HTMLElement>, phase: "move" | "release" | "cancel", onHover?: DragHover) {
+  const gesture = openingMouse.get(store);
+  if (!gesture?.responder || gesture.trigger !== event.currentTarget || gesture.release ||
+      gesture.capturedRelease === null || !store.select("open")) return;
+  const native = event.nativeEvent;
+  const identity = matchesResponder(gesture, native);
+  if (!identity) return;
+  if (phase === "cancel") {
+    gesture.capturedRelease = null;
+    if (!isNativeEventPrevented(event)) store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, native));
+    return;
+  }
+  const release = phase === "release";
+  const path = getNativeMouseModifiers()?.getPrimaryMouseDragPath?.(...identity, release);
+  if (!path?.length) return;
+  const index = store.context.listRef.current.findIndex((row) => row && path.includes(nativeHardwareMenuTag(row) ?? -1));
+  const item = store.context.listRef.current[index];
+  const point = native as TouchEvent & { pageX: number; pageY: number };
+  if (!release) {
+    if (isNativeEventPrevented(event)) return;
+    if (onHover && (item || gesture.enteredItem)) {
+      responderHoverEvents.add(native);
+      onHover(item && !selectItemDisabled(item) ? index : null, native);
+    }
+    if (item && Number.isFinite(point.pageY)) {
+      if (gesture.enteredItem) gesture.dragY += point.pageY - gesture.lastY;
+      gesture.lastY = point.pageY;
+      gesture.enteredItem = true;
+    }
+    return;
+  }
+  gesture.release = { target: item ?? gesture.trigger, pageX: point.pageX, pageY: point.pageY };
+  if (isNativeEventPrevented(event)) return;
+  if (item) {
+    const selected = store.select("isSelected", store.context.valuesRef.current[index]);
+    if (!selectItemDisabled(item) && canSelectOnRelease(gesture, selected, identity[3] - gesture.responder[3])) {
+      activateNativeSelectItem(item, event);
+    }
+  } else if (getNativeDismissalStore() === store &&
+      ![gesture.trigger, store.state.positionerElement, store.state.listElement].some(
+        (host) => host && path.includes(nativeHardwareMenuTag(host) ?? -1))) {
+    cancelNativeSelectMouseOutside(store, gesture, gesture.trigger, point);
+  }
 }
 
 export function startNativeSelectMouse(
@@ -257,6 +333,10 @@ export function releaseNativeSelectMouseItem(store: SelectStore, event: MousePoi
   const duration = start != null && end != null && Number.isFinite(end - start) && end >= start
     ? end - start
     : Date.now() - gesture.openedAt;
+  return canSelectOnRelease(gesture, selected, duration);
+}
+
+function canSelectOnRelease(gesture: OpeningMouse, selected: boolean, duration: number) {
   return duration >= SELECTED_DELAY || (!selected && Math.abs(gesture.dragY) >= DRAG_THRESHOLD);
 }
 
@@ -272,7 +352,7 @@ export function releaseNativeSelectMouseTrigger(store: SelectStore, event: Mouse
   cancelNativeSelectMouseOutside(store, gesture, trigger, native);
 }
 
-function cancelNativeSelectMouseOutside(store: SelectStore, gesture: OpeningMouse, trigger: HTMLElement, event: PointerEvent) {
+function cancelNativeSelectMouseOutside(store: SelectStore, gesture: OpeningMouse, trigger: HTMLElement, event: Event & { pageX: number; pageY: number; clientX?: number; clientY?: number; screenX?: number; screenY?: number }) {
   const x = event.clientX ?? event.pageX ?? event.screenX;
   const y = event.clientY ?? event.pageY ?? event.screenY;
   if (!store.select("open") || !Number.isFinite(x) || !Number.isFinite(y)) return;
@@ -290,6 +370,7 @@ function cancelNativeSelectMouseOutside(store: SelectStore, gesture: OpeningMous
 export function suppressNativeSelectOpeningPress(store: SelectStore, event: React.MouseEvent) {
   const gesture = openingMouse.get(store);
   if (!gesture) return false;
+  if (gesture.responder) return event.currentTarget === gesture.trigger && !!matchesResponder(gesture, event.nativeEvent);
   const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string; identifier?: number };
   // PointerUp owns this activation. Never suppress a separate keyboard or accessibility request.
   if (native.type === "pointerup" || native.actionName || native.key) return false;
@@ -491,7 +572,7 @@ export function getNativeSelectItemText(children: React.ReactNode): string | und
   return parts.filter(Boolean).join(" ") || undefined;
 }
 
-export function activateNativeSelectItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent) {
+export function activateNativeSelectItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent | React.TouchEvent) {
   let prevented = false;
   const event = {
     ...source,
@@ -580,6 +661,7 @@ export function normalizeSelectKeyEvent(props: HTMLProps): HTMLProps {
 
 export function selectHighlightReason(event: Event | undefined) {
   if (!event) return REASONS.none;
+  if (responderHoverEvents.has(event)) return REASONS.pointer;
   if (event.type?.startsWith("key") || "key" in event) return REASONS.keyboard;
   if (
     event.type?.startsWith("pointer") ||
@@ -624,11 +706,17 @@ export function useSettledNativeSelectHighlight(
   });
 }
 
-export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
+export function useNativeSelectOpenMethod(store: SelectStore, open: boolean, onDragHover: DragHover) {
+  const hover = useStableCallback(onDragHover);
   const mouse = useFilterMousePress(store.context.filterable);
   const [openMethod, setOpenMethod] = React.useState<InteractionType | null>(null);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     if (isNativeSelectOpeningMouse(store, event.nativeEvent)) setOpenMethod("mouse");
+  });
+  const onTouchStart = useStableCallback((event: React.TouchEvent) => {
+    mouse.touchProps.onTouchStart?.(event);
+    const gesture = openingMouse.get(store);
+    if (gesture?.responder && gesture.opening === event.nativeEvent && gesture.capturedRelease !== null) setOpenMethod("mouse");
   });
   const onClick = useStableCallback((event: React.MouseEvent) => {
     const responderMouse = mouse.takeMouse(event);
@@ -646,7 +734,23 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean) {
     nativePopupTriggerPressType.set(native, method);
     setOpenMethod(method);
   });
-  return React.useMemo(() => ({ openMethod, triggerProps: { ...mouse.touchProps, onClick, onPointerDown } }), [mouse, onClick, onPointerDown, openMethod]);
+  return React.useMemo(() => ({ openMethod, triggerProps: {
+    ...mouse.touchProps,
+    ...(mouse.touchProps.onTouchStart && {
+      onTouchStart,
+      onTouchMove(event: React.TouchEvent<HTMLElement>) {
+        updateNativeSelectResponderDrag(store, event, "move", hover);
+      },
+      onTouchEnd(event: React.TouchEvent<HTMLElement>) {
+        updateNativeSelectResponderDrag(store, event, "release");
+      },
+      onTouchCancel(event: React.TouchEvent<HTMLElement>) {
+        mouse.touchProps.onTouchCancel?.();
+        updateNativeSelectResponderDrag(store, event, "cancel");
+      },
+    }),
+    onClick, onPointerDown,
+  } }), [mouse, store, hover, onTouchStart, onClick, onPointerDown, openMethod]);
 }
 
 interface ItemMetadata {

@@ -101,7 +101,7 @@ import { hasNativeFilterTrigger, hasNativeMenuTab, NativeHardwareViewTarget } fr
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { resolveRenderedId } from '../../internals/resolveRenderedId';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
-import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, useNativeSelectBlurTarget, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
+import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod, selectPopupContains, useNativeSelectBlurTarget, isNativeSelectOpeningMouse, releaseNativeSelectMouseTrigger, resetNativeSelectMouse, startNativeSelectMouse, startNativeSelectResponderDrag, useNativeSelectTouchScrollLock } from '../utils/nativeSelect.native';`,
     );
     after(
       pair("native", "nativeButton"),
@@ -182,7 +182,10 @@ import { hasNativeSelectAutofill, NativeSelectAutofill, nativeSelectInputMethod,
       }`),
     );
     edits.push(
-      method("onMouseDown").replace(`onPointerDown(event) {
+      method("onMouseDown").replace(`onTouchStart(event) {
+        startNativeSelectResponderDrag(store, event, disabled);
+      },
+      onPointerDown(event) {
         nativeSelectInputMethod.set(store, event.nativeEvent.pointerType);
         startNativeSelectMouse(store, event, disabled, destination);
       },

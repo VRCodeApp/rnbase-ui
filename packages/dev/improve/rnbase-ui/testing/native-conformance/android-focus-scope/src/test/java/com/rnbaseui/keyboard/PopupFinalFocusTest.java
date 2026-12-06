@@ -280,6 +280,7 @@ public class PopupFinalFocusTest {
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean menuFocusOwnershipReplay = scenario.optBoolean("menuFocusOwnershipReplay");
     boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
+    boolean filterDrag = scenario.optBoolean("filterDrag");
     boolean filterListKeys = scenario.optBoolean("filterListKeys");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean filterOpeningContact = scenario.optBoolean("filterOpeningContact");
@@ -299,7 +300,8 @@ public class PopupFinalFocusTest {
       }
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = observeMousePress ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
+      var react = filterDrag ? ContextMenuReleaseTest.hitTestContext(activity)
+          : observeMousePress ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         @Override public boolean hasActiveReactInstance() {
           return pressFocusReplay || menuFocusOwnershipReplay || super.hasActiveReactInstance();
@@ -673,6 +675,7 @@ public class PopupFinalFocusTest {
         if (pressProbe != null) {
           ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);
         }
+        if (filterDrag) ContextMenuReleaseTest.recordDragPaths(result, mouseObserver, false);
         ToolbarFocusTest.write(directory.resolve(packet + "-receive.json"), result);
       }
     } finally {

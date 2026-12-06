@@ -324,7 +324,19 @@ const dedicatedCases = {
       ...filteredFocus,
       { line: 1169, title: filteredTab, platformEvidence: selectFilterTabEvidence[1169] },
     ],
-    [heldMouseFixture]: [heldFilter],
+    [heldMouseFixture]: [
+      {
+        line: 1259,
+        title: heldFilter,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "filterable-list-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/filterable-list-focus.md",
+          scene: "select-filter-drag-germany",
+        },
+      },
+    ],
   },
   [itemPath]: {
     [highlightFixture]: itemFocus,
@@ -542,7 +554,7 @@ const behaviorResiduals = [
   ...residual(
     filterPath,
     [heldFilter],
-    "Replays the held mouse release on Germany and verifies selection while the filter input retains fixture focus. Hardware pointer and focus delivery remain unverified.",
+    "On Android API 35, a primary mouse opens the filtered multi-select on down. After moving eight points over Germany and holding 450 ms, its release selects the same native row and leaves the same editor focused in both pointer profiles. The literal HTML aria-selected attribute remains a browser assertion.",
   ),
   ...residual(
     itemPath,

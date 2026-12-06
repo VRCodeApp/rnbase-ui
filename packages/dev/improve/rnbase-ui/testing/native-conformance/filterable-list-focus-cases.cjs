@@ -27,6 +27,27 @@ const cases = [
   ...originalsByFamily,
   ...listKeys,
   ...[
+    ["germany", "keeps focus on the input after drag-to-select"],
+    ["quick", "ignores a quick release with no travel on an option"],
+    ["travel", "selects an unselected option after eight points of travel before the hold delay"],
+    ["selected", "preserves an already selected option before the hold delay"],
+    ["hover", "reports the hovered country with the pointer reason"],
+    ["single", "selects once and closes a single-select popup"],
+    ["outside", "dismisses once after release beyond the trigger and popup"],
+    ...(process.env.RNBASE_FILTER_LIST_FOCUS_DRAG_COMPAT === "1"
+      ? [["legacy-open", "an older mouse bridge opens on the completed click"]]
+      : []),
+    ["disabled", "skips a disabled option after a held mouse release"],
+    ["click-veto", "honors cancellation on the released option"],
+    ["open-veto", "does not retry a rejected opening on release"],
+    ["finger", "waits for a finger tap to finish before opening"],
+  ].map(([suffix, title]) => ({
+    id: "select-filter-drag-" + suffix,
+    family: "Select",
+    line: suffix === "germany" ? 1259 : null,
+    title,
+  })),
+  ...[
     [1169, "forward-modal", "moves focus past the modal popup on Tab"],
     [1169, "forward-nonmodal", "moves focus past the non-modal popup on Tab"],
     [null, "forward-control", "visits an independent editor inside the popup before leaving"],
@@ -74,6 +95,7 @@ module.exports = cases.filter(
     filter.test(id) &&
     (process.env.RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS !== "1" ||
       line === 80 ||
+      id.startsWith("select-filter-drag-") ||
       id.startsWith("select-list-key-") ||
       id.startsWith("select-filter-tab-")),
 );
