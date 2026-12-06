@@ -1,0 +1,21 @@
+export const registrations = [];
+let suite;
+
+export function describe(title, register) {
+  suite = title;
+  register();
+}
+
+export function renderFixture(element) {
+  return element;
+}
+
+export function describeConformance(element, getOptions, fixture) {
+  const { renderTag, render, button } = getOptions();
+  for (const mode of ["default", "element", "resolved"]) {
+    registrations.push({ suite, fixture, element, render, mode, renderTag, button, alternate: false });
+    if (mode !== "default" && button && renderTag === "button") {
+      registrations.push({ suite, fixture, element, render, mode, renderTag: "div", button, alternate: true });
+    }
+  }
+}

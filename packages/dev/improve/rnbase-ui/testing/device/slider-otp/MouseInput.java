@@ -7,8 +7,12 @@ import java.lang.reflect.Method;
 /** Injects a mouse-button press or hover move into the owned Android emulator from its shell. */
 public final class MouseInput {
   public static void main(String[] args) throws Exception {
-    if (args.length != 3 || !("primary".equals(args[0]) || "secondary".equals(args[0]) || "hover".equals(args[0]))) {
-      throw new IllegalArgumentException("Use MouseInput primary|secondary|hover x y");
+    if ((args.length != 3 && args.length != 4) || !("primary".equals(args[0]) || "secondary".equals(args[0]) || "hover".equals(args[0]))) {
+      throw new IllegalArgumentException("Use MouseInput primary|secondary|hover x y [holdMs]");
+    }
+    long holdMs = args.length == 4 ? Long.parseLong(args[3]) : 0;
+    if (holdMs < 0 || (holdMs > 0 && "hover".equals(args[0]))) {
+      throw new IllegalArgumentException("A hold interval applies only to a button press");
     }
     Class<?> type = Class.forName("android.hardware.input.InputManagerGlobal");
     Object input = type.getMethod("getInstance").invoke(null);
@@ -27,7 +31,11 @@ public final class MouseInput {
     int button = "primary".equals(args[0]) ? MotionEvent.BUTTON_PRIMARY : MotionEvent.BUTTON_SECONDARY;
     long started = SystemClock.uptimeMillis();
     deliver(input, inject, pointer, coords, started, MotionEvent.ACTION_DOWN, button);
-    deliver(input, inject, pointer, coords, started, MotionEvent.ACTION_UP, 0);
+    try {
+      if (holdMs > 0) Thread.sleep(holdMs);
+    } finally {
+      deliver(input, inject, pointer, coords, started, MotionEvent.ACTION_UP, 0);
+    }
   }
 
   private static void deliver(

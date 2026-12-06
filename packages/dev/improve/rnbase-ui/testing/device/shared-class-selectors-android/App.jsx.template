@@ -1,0 +1,134 @@
+import * as React from "react";
+import { Image, LogBox, NativeModules, PixelRatio, Pressable, Text, TextInput, View } from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { closest } from "@rnbase-ui/utils/shadowDom";
+import { registrations } from "./class-registry";
+import "./class-fixtures";
+
+const hosts = { a: Pressable, button: Pressable, div: View, h2: Text, img: Image, input: TextInput, label: Text, p: Text, span: Text };
+const image = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6SxIAAAAASUVORK5CYII=";
+const originals = { default: "test-class", element: "component-classname", resolved: "conditional-component-classname" };
+const renderToken = "render-prop-classname";
+const report = (event, data) => console.info("CLASS_CENSUS " + JSON.stringify({ event, data }));
+LogBox.ignoreAllLogs();
+
+function findRoot(node, selector) {
+  if (!node) return null;
+  if (node.nodeType === 1 && closest(node, selector) === node) return node;
+  for (const child of node.childNodes ?? []) {
+    const match = findRoot(child, selector);
+    if (match) return match;
+  }
+  return null;
+}
+
+function Subject({ row, phase, refs, index }) {
+  const { mode, fixture, renderTag } = row;
+  const token = phase === 0 ? originals[mode] : phase === 1 ? "replacement-class" : undefined;
+  const tokenRef = React.useRef(token);
+  tokenRef.current = token;
+  const resolve = React.useCallback((state) => {
+    refs.sawState = state != null && typeof state === "object";
+    return tokenRef.current;
+  }, [refs]);
+  const Host = hosts[renderTag];
+  return React.cloneElement(row.element, {
+    ...(fixture === "Avatar.Image" && { src: image, keepMounted: true }),
+    ...(row.button && mode !== "default" && { nativeButton: renderTag === "button" }),
+    ...(mode !== "default" && {
+      render: <Host ref={phase ? refs.render : undefined} className={phase === 0 ? renderToken : undefined} />,
+    }),
+    ref: phase ? refs.component : undefined,
+    "data-testid": "census-" + index,
+    className: mode === "resolved" ? resolve : token,
+  });
+}
+
+function Trial({ index, next, anchor }) {
+  const row = registrations[index];
+  const [phase, advance] = React.useState(0);
+  const [tree, setTree] = React.useState(null);
+  const refs = React.useMemo(() => ({ component: React.createRef(), render: React.createRef() }), []);
+  const first = React.useRef(null);
+  const phases = React.useRef([]);
+  React.useEffect(() => {
+    let active = true;
+    const subject = <Subject row={row} index={index} phase={phase} refs={refs} />;
+    Promise.resolve(row.render(subject)).then(element => { if (active) setTree(element); });
+    return () => { active = false; };
+  }, [row, index, phase, refs]);
+
+  React.useEffect(() => {
+    if (!tree) return;
+    let timer;
+    const scrub = row.fixture === "NumberField.ScrubAreaCursor" && phase === 0;
+    const deadline = Date.now() + (scrub ? 8000 : 2000);
+    let requestedMouse = false;
+    function sample() {
+      const node = findRoot(anchor.current?.ownerDocument, '[data-testid="census-' + index + '"]');
+      if (!node && scrub && !requestedMouse) {
+        const area = findRoot(anchor.current?.ownerDocument, '[data-testid="api-number-field-scrub"]');
+        const rect = area?.getBoundingClientRect();
+        if (rect?.width && rect.height) {
+          requestedMouse = true;
+          const scale = PixelRatio.get();
+          report("mouse", { index, x: Math.round((rect.x + rect.width / 2) * scale), y: Math.round((rect.y + rect.height / 2) * scale) });
+        }
+      }
+      if (!node && Date.now() < deadline) {
+        timer = setTimeout(sample, 35);
+        return;
+      }
+      if (phase === 0) first.current = node;
+      const present = [originals[row.mode], renderToken, "replacement-class"].filter(
+        (name) => node && closest(node, "." + name) === node,
+      );
+      phases.current.push({
+        tag: node?.tagName ?? null, connected: node?.isConnected === true,
+        same: !!node && first.current === node,
+        componentRef: !!node && refs.component.current === node,
+        renderRef: !!node && refs.render.current === node,
+        present, classAttribute: !!node && closest(node, "[class]") === node,
+        rawClassList: typeof node?.classList?.contains === "function",
+        rawClass: node?.getAttribute?.("class") ?? null,
+      });
+      if (phase < 2 && node) advance(phase + 1);
+      else next({ phases: phases.current, state: refs.sawState ?? false });
+    }
+    timer = setTimeout(sample, 50);
+    return () => clearTimeout(timer);
+  }, [tree]);
+  return tree;
+}
+
+class Boundary extends React.Component {
+  state = { error: false };
+  static getDerivedStateFromError() { return { error: true }; }
+  componentDidCatch(error) { this.props.next({ error: String(error) }); }
+  render() { return this.state.error ? null : this.props.children; }
+}
+
+export default function App() {
+  const anchor = React.useRef(null);
+  const [index, setIndex] = React.useState(-1);
+  React.useEffect(() => {
+    report("ready", {
+      count: registrations.length, fabric: !!global.nativeFabricUIManager, hermes: !!global.HermesInternal,
+      bundle: NativeModules.SourceCode.getConstants().scriptURL,
+    });
+  }, []);
+  function next(result) {
+    const { suite, fixture, mode, alternate } = registrations[index];
+    report("row", { index, suite, fixture, mode, alternate, ...result });
+    setIndex(index + 1);
+  }
+  React.useEffect(() => { if (index === registrations.length) report("done", index); }, [index]);
+  return (
+    <View ref={anchor} collapsable={false} style={{ flex: 1, paddingTop: 60 }}>
+      {index === -1 && <Pressable testID="start" onPress={() => setIndex(0)}><Text>Run class checks</Text></Pressable>}
+      {index >= 0 && index < registrations.length && (
+        <Boundary key={index} next={next}><PortalHost><Trial anchor={anchor} index={index} next={next} /></PortalHost></Boundary>
+      )}
+    </View>
+  );
+}

@@ -293,7 +293,7 @@ const apiClassMembership = new Map([
         "expect(component.classList.contains('render-prop-classname')).toBe(true)",
       ],
       remaining:
-        "The packed Fabric replay checks both tokens with closest(ref, selector) returning the stock render ref. The React props also drive native style in an explicit consumer. The original classList.contains assertions still require the browser stock host's class list.",
+        "Installed Android Fabric verifies both tokens on the same stock render host before refs attach and after a class update verifies both refs. The React props also drive native style in an explicit consumer. The original classList.contains assertions require the browser host's class list.",
     },
   ],
   [
@@ -304,7 +304,7 @@ const apiClassMembership = new Map([
         "expect(component.classList.contains('render-prop-classname')).toBe(true)",
       ],
       remaining:
-        "The stable callback receives component state and the packed Fabric replay checks its resolved token and the render token with closest(ref, selector). An explicit consumer applies both through native style. The original classList.contains assertions still require the browser stock host's class list.",
+        "Installed Android Fabric verifies the callback receives component state and its resolved token and the render token both match the same host. An explicit consumer applies both through native style. The original classList.contains assertions require the browser host's class list.",
     },
   ],
   [
@@ -312,7 +312,7 @@ const apiClassMembership = new Map([
     {
       assertions: ["expect(screen.getByTestId('root')).toHaveClass('test-class')"],
       remaining:
-        "The packed Fabric replay checks the original token, replacement, and removal with closest(ref, selector) on the default root. The original toHaveClass assertion still requires the browser default host's class attribute.",
+        "Installed Android Fabric verifies the original token, its replacement, and its removal on the same default root. The original toHaveClass assertion requires the browser host's class attribute.",
     },
   ],
 ]);
@@ -409,6 +409,11 @@ function apiRows(file, source) {
                     ...disposition,
                     status: "generated-api-partial",
                     classMembershipAssertions: assertions.length,
+                    platformEvidence: {
+                      platform: "android-fabric-api-36",
+                      status: "passed",
+                      receipt: "../device/shared-class-selectors-android/README.md",
+                    },
                     remaining:
                       disposition.upstreamRegistration === "skipped"
                         ? `${remaining} The native fixture selects the item to mount it. The pinned upstream registration is skipped.`
