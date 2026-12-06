@@ -34,19 +34,15 @@ type Action =
   | { name: "settle" }
   | { name: "hover" | "down" | "move" | "up"; point: Point }
   | { name: "commit-text"; editor: number; text: string };
-const cases = [
-  { mode: "drag", title: "keeps the filter text when a drag-select release commits the selection" },
-  { mode: "bare", title: "a bare mouse release on highlighted apple has no selection owner" },
-  {
-    mode: "click",
-    title: "an ordinary item click preserves the filter when its input clear is canceled",
-  },
-] as const;
-type Mode = (typeof cases)[number]["mode"];
+type Mode = "drag" | "click" | "bare";
+const { cases, dragCases } = require("#combobox-held-release-cases") as {
+  cases: { mode: Mode; title: string }[];
+  dragCases: { line: number; title: string; inside: boolean; hover: boolean }[];
+};
 type Callback =
   | { name: "open"; open: boolean; reason: string; event: unknown }
   | { name: "highlight"; value: string | null; reason: string }
-  | { name: "value"; value: string[]; reason: string; event: unknown }
+  | { name: "value"; value: string | string[] | null; reason: string; event: unknown }
   | {
       name: "input";
       value: string;
@@ -159,7 +155,12 @@ function projectGeometry(tree: ReturnType<typeof projectPopupWindow>) {
 }
 
 beforeAll(async () => {
-  write("scenarios", { ids: cases.map(({ mode }) => `combobox-7793-${mode}`) });
+  write("scenarios", {
+    ids: [
+      ...cases.map(({ mode }) => `combobox-7793-${mode}`),
+      ...dragCases.map(({ line }) => `combobox-trigger-${line}`),
+    ],
+  });
   await read("android-ready");
 }, 145_000);
 beforeEach(() => {
@@ -172,80 +173,89 @@ afterEach(async () => {
   jest.useRealTimers();
 });
 
+function center(testID: string): Point {
+  const [x, y, width, height] = bounds[tag(testID)]!;
+  expect(width).toBeGreaterThan(0);
+  expect(height).toBeGreaterThan(0);
+  return [x + width / 2, y + height / 2];
+}
+
+function phase(reading: Reading, event: string, masks: number, target: number) {
+  expect(reading.hit).toBe(target);
+  expect(reading.events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: event,
+        tag: target,
+        payload: expect.objectContaining({ target, pointerType: "mouse", buttons: masks }),
+      }),
+    ]),
+  );
+}
+
+function createExchange(id: string) {
+  const trace: unknown[] = [];
+  const callbacks: Callback[] = [];
+  const observed: { phase: "release" | "click"; event: unknown }[] = [];
+  let step = 0;
+  let lastNodes = new Map<number, PopupWindowNode>();
+
+  async function request(action: Action, label: string) {
+    const nodes = new Map<number, PopupWindowNode>();
+    const tree = projectPopupWindow(find("surface")!, nodes, [
+      "height",
+      "width",
+      "position",
+      "top",
+      "left",
+      "right",
+      "bottom",
+    ]);
+    projectGeometry(tree);
+    const prefix = `${id}-${step++}`;
+    const commands = takePopupFocusCommands(fabric, ["setTextAndSelection"]);
+    write(prefix + "-send", { action, tree, commands });
+    const reading = await read(prefix + "-receive");
+    bounds = reading.bounds;
+    for (const { tag: target, type, payload } of reading.events) {
+      const node = nodes.get(target) ?? lastNodes.get(target);
+      if (node) await fabric.dispatchNode(node, type, payload);
+    }
+    lastNodes = nodes;
+    trace.push({
+      label,
+      action,
+      commands,
+      reading,
+      callbacks: [...callbacks],
+      observed: [...observed],
+      optionHighlighted: find("row-0")?.props?.borderBottomWidth === 2,
+      optionSelected: find("row-0")?.props?.accessibilityState?.selected === true,
+    });
+    return reading;
+  }
+
+  async function settle(label: string) {
+    let result = await request({ name: "settle" }, label);
+    for (let frame = 0; frame < 3; frame++) {
+      await React.act(async () => jest.advanceTimersByTime(17));
+      result = await request({ name: "settle" }, `${label} frame ${frame}`);
+    }
+    return result;
+  }
+
+  function finish() {
+    write(`${id}-${step}-send`, { action: { name: "done" } });
+    write(`${id}-observations`, trace);
+  }
+  return { callbacks, observed, request, settle, finish };
+}
+
 it.each(cases)(
   "$title",
   async ({ mode }) => {
     const id = `combobox-7793-${mode}`;
-    const trace: unknown[] = [];
-    const callbacks: Callback[] = [];
-    const observed: { phase: "release" | "click"; event: unknown }[] = [];
-    let step = 0;
-    let lastNodes = new Map<number, PopupWindowNode>();
-
-    async function request(action: Action, label: string) {
-      const nodes = new Map<number, PopupWindowNode>();
-      const tree = projectPopupWindow(find("surface")!, nodes, [
-        "height",
-        "width",
-        "position",
-        "top",
-        "left",
-        "right",
-        "bottom",
-      ]);
-      projectGeometry(tree);
-      const prefix = `${id}-${step++}`;
-      const commands = takePopupFocusCommands(fabric, ["setTextAndSelection"]);
-      write(prefix + "-send", { action, tree, commands });
-      const reading = await read(prefix + "-receive");
-      bounds = reading.bounds;
-      for (const { tag: target, type, payload } of reading.events) {
-        const node = nodes.get(target) ?? lastNodes.get(target);
-        if (node) await fabric.dispatchNode(node, type, payload);
-      }
-      lastNodes = nodes;
-      trace.push({
-        label,
-        action,
-        commands,
-        reading,
-        callbacks: [...callbacks],
-        observed: [...observed],
-        optionHighlighted: find("row-0")?.props?.borderBottomWidth === 2,
-        optionSelected: find("row-0")?.props?.accessibilityState?.selected === true,
-      });
-      return reading;
-    }
-
-    async function settle(label: string) {
-      let result = await request({ name: "settle" }, label);
-      for (let frame = 0; frame < 3; frame++) {
-        await React.act(async () => jest.advanceTimersByTime(17));
-        result = await request({ name: "settle" }, `${label} frame ${frame}`);
-      }
-      return result;
-    }
-
-    function center(testID: string): Point {
-      const [x, y, width, height] = bounds[tag(testID)]!;
-      expect(width).toBeGreaterThan(0);
-      expect(height).toBeGreaterThan(0);
-      return [x + width / 2, y + height / 2];
-    }
-
-    function phase(reading: Reading, event: string, masks: number, target: number) {
-      expect(reading.hit).toBe(target);
-      expect(reading.events).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({
-            type: event,
-            tag: target,
-            payload: expect.objectContaining({ target, pointerType: "mouse", buttons: masks }),
-          }),
-        ]),
-      );
-    }
-
+    const { callbacks, observed, request, settle, finish } = createExchange(id);
     try {
       await React.act(async () =>
         fabric.renderer.render(
@@ -375,8 +385,147 @@ it.each(cases)(
         for (const change of changes) expect(change.event === source).toBe(true);
       }
     } finally {
-      write(`${id}-${step}-send`, { action: { name: "done" } });
-      write(`${id}-observations`, trace);
+      finish();
+    }
+  },
+  170_000,
+);
+
+function TriggerDrag({ inside, report }: { inside: boolean; report: (change: Callback) => void }) {
+  const input = <Combobox.Input testID="editor" showSoftInputOnFocus={false} />;
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Combobox.Root<string>
+          onOpenChange={(open, { reason, event }) => report({ name: "open", open, reason, event })}
+          onItemHighlighted={(value, { reason }) =>
+            report({ name: "highlight", value: value ?? null, reason })
+          }
+          onValueChange={(value, { reason, event }) =>
+            report({ name: "value", value, reason, event })
+          }
+          onInputValueChange={(value, details) =>
+            report({
+              name: "input",
+              value,
+              reason: details.reason,
+              event: details.event,
+              isItemPress: !!details.isItemPress,
+              isCanceled: details.isCanceled,
+            })
+          }
+        >
+          {!inside && input}
+          <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup testID="popup">
+                {inside && input}
+                <Combobox.List testID="scroller" style={{ height: 104 }}>
+                  {["alpha", "beta"].map((value) => (
+                    <Combobox.Item
+                      key={value}
+                      value={value}
+                      testID={value}
+                      style={({ highlighted }) => ({
+                        height: 32,
+                        borderBottomWidth: highlighted ? 2 : 0,
+                      })}
+                    >
+                      <Text>{value === "alpha" ? "Alpha" : "Beta"}</Text>
+                    </Combobox.Item>
+                  ))}
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
+it.each(dragCases)(
+  "$title",
+  async ({ line, inside, hover }) => {
+    const { callbacks, request, settle, finish } = createExchange(`combobox-trigger-${line}`);
+    try {
+      await React.act(async () =>
+        fabric.renderer.render(
+          <TriggerDrag inside={inside} report={(change) => callbacks.push(change)} />,
+          surface,
+          null,
+          true,
+        ),
+      );
+      await settle("closed");
+      const trigger = tag("trigger");
+      const start = center("trigger");
+      await request({ name: "hover", point: start }, "hover trigger");
+      const down = await request({ name: "down", point: start }, "hold trigger");
+      phase(down, "topPointerDown", 1, trigger);
+      const opened = await settle("popup mounted");
+      const editor = tag("editor");
+      expect(opened.focus).toBe(editor);
+      const beta = tag("beta");
+      const point = center("beta");
+      if (hover) {
+        const moved = await request({ name: "move", point }, "drag to Beta");
+        phase(moved, "topPointerMove", 1, beta);
+        expect(moved.input?.downTime).toBe(down.input?.downTime);
+        expect(find("beta")?.props?.borderBottomWidth).toBe(2);
+        expect(callbacks).toContainEqual({ name: "highlight", value: "beta", reason: "pointer" });
+      } else {
+        expect(find("beta")?.props?.borderBottomWidth).toBe(0);
+      }
+      expect(callbacks.filter(({ name }) => name === "value")).toEqual([]);
+      const up = await request({ name: "up", point }, "release at Beta");
+      phase(up, "topPointerUp", 0, beta);
+      expect(up.input).toMatchObject({ heldBefore: true, downTime: down.input?.downTime });
+      const final = await settle("after release");
+      const valueChanges = callbacks.filter(({ name }) => name === "value");
+      if (hover) {
+        const release = up.events.find(({ type }) => type === "topPointerUp")!.payload;
+        expect(valueChanges).toEqual([
+          { name: "value", value: "beta", reason: "item-press", event: release },
+        ]);
+        expect(callbacks.filter(({ name }) => name === "open")).toEqual([
+          expect.objectContaining({ open: true, reason: "trigger-press" }),
+          expect.objectContaining({ open: false, reason: "item-press", event: release }),
+        ]);
+        expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+        const ordered = callbacks
+          .filter(({ name }) => name !== "highlight")
+          .map(({ name, reason }) => [name, reason]);
+        expect(ordered).toEqual(
+          inside
+            ? [
+                ["open", "trigger-press"],
+                ["input", "none"],
+                ["value", "item-press"],
+                ["open", "item-press"],
+              ]
+            : [
+                ["open", "trigger-press"],
+                ["value", "item-press"],
+                ["input", "item-press"],
+                ["open", "item-press"],
+              ],
+        );
+        if (!inside)
+          expect(final).toMatchObject({
+            focus: editor,
+            editorIdentity: opened.editorIdentity,
+            editorText: "beta",
+          });
+      } else {
+        expect(valueChanges).toEqual([]);
+        expect(
+          callbacks.some((change) => change.name === "highlight" && change.value === "beta"),
+        ).toBe(false);
+      }
+    } finally {
+      finish();
     }
   },
   170_000,

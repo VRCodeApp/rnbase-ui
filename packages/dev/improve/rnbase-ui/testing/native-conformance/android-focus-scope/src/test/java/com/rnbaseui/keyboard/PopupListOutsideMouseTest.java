@@ -84,7 +84,7 @@ public class PopupListOutsideMouseTest {
   private static void replay(Path directory, String id) throws Exception {
     boolean selectAlignment = id.startsWith("select-popup-alignment-");
     boolean pageScroll = id.startsWith("menu-page-scroll-");
-    boolean comboboxRelease = id.startsWith("combobox-7793-");
+    boolean comboboxRelease = id.startsWith("combobox-7793-") || id.startsWith("combobox-trigger-");
     boolean heldMenuDialog = id.startsWith("menu-held-dialog-");
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();

@@ -70,6 +70,7 @@
     "#toast-focus-window-cases": "./toast-focus-window-cases.cjs",
     "#toast-swipe-window-cases": "./toast-swipe-window-cases.cjs",
     "#combobox-chip-remove-cases": "./combobox-chip-remove-cases.cjs",
+    "#combobox-held-release-cases": "./combobox-held-release-cases.cjs",
     "#combobox-chips-mouse-cases": "./combobox-chips-mouse-cases.cjs",
     "#menu-focus-window-cases": "./menu-focus-window-cases.cjs",
     "#menu-dialog-window-cases": "./menu-dialog-window-cases.json",

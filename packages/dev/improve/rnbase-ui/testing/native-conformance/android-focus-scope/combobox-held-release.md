@@ -15,6 +15,14 @@ The bare-release control completes the editor's ordinary focus click, hovers App
 
 The API 35 Robolectric Activity dispatches mouse `MotionEvent`s through `ViewRootImpl` and uses stock RN 0.88.1 hit testing, input focus, and accessibility nodes. The exchange supplies layout and cursor coordinates. It relays RN's emitted pointer, touch, and editor events to the packed Fabric renderer. The literal DOM attributes, the original default-open `fireEvent.mouseUp` dispatch, installed native mouse transport, and iOS remain outside the mounted replay. The existing catalog statuses stay partial. The public runtime passed without a change. [Coordinate driver](src/test/java/com/rnbaseui/keyboard/PopupListOutsideMouseTest.java)
 
+## Single-selection trigger drags
+
+ComboboxTrigger lines 547, 585 and 728 start a primary mouse press on the trigger and release on Beta. With RN pointer events enabled, the held move highlighted Beta with the editor inside or outside the popup. Releasing selected Beta exactly once and closed the popup. The value and close callbacks both carried Beta’s pointer-up payload. The outside editor kept focus and displayed `beta`. With the editor inside, the open cleared the input before selection. Moving directly from trigger down to Beta up without a move event committed no value. [Pinned original tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/trigger/ComboboxTrigger.test.tsx#L547)
+
+The matched public React and Utils archives at `8fc4ec54` had SHA-256 digests `acee958d83adc0da17b39fcd223c0079a837d91c6c410491f3daaf1edffd131b` and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Suppressing item drag release lost both Beta selections and the multiple-selection Apple release. Letting any primary item release activate the item selected Beta without a hover and broke the independent ordinary-click control. Removing only the highlighted-item guard left the other release guards effective in this sequence.
+
+On the same packages with RN pointer dispatch disabled, the measured trigger press left the popup closed during down and opened it after up in the popup-editor fixture. This prevents the same held gesture from reaching an option. The three registrations retain this limitation. These measurements used the mounted API 35 JVM Window. [Stock trigger mouse phases](combobox-chip-remove.md)
+
 ## Replay
 
 Extract a fresh matched React and Utils archive pair into `packed_app`. Use JDK 17 and the [Android dependency paths](README.md). The shared coordinate exchange uses `-PpopupOutsideMouseExchange`. Run these commands with the same fresh exchange directory.

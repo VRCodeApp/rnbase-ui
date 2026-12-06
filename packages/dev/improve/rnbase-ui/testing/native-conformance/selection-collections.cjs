@@ -1,3 +1,4 @@
+const comboboxHeldRelease = require("#combobox-held-release-cases");
 const { join } = require("node:path");
 const { selectedNames } = require("#behavior-planning");
 const { findAll, isTest, readSource, testName, upstreamReact } = require("#upstream");
@@ -1634,16 +1635,10 @@ const comboboxOutsideReleaseCases = [
   "<Combobox.Trigger /> › cancel-open › closes the popup when the release is more than 5px outside the trigger bounds",
 ];
 const comboboxTriggerDragCases = {
-  "<Combobox.Trigger /> › drag selection › commits selection when the input is outside the popup":
-    "Replays held mouse opening, option movement and release, then checks the selected value, outside editor focus and exact input/value/open callback order. Platform hit testing and focus remain unverified.",
-  "<Combobox.Trigger /> › drag selection › commits selection when the input is inside the popup and the pointer is released over an item":
-    "Replays held mouse opening and option release, checks focus in the popup editor during the gesture, and preserves the exact item-press event through selection and close. Platform pointer routing remains unverified.",
   "<Combobox.Trigger /> › drag selection › does not double-commit when a non-primary touch lands on another item":
     "Replays distinct primary and secondary touch IDs after a held mouse open and observes a single Pressability selection. Actual multi-touch and browser compatibility-event delivery remain unverified.",
   "<Combobox.Trigger /> › drag selection › commits a later drag-select onto an item whose earlier pointerdown never released":
     "Replays Escape after an unmatched item pointerdown and verifies a later release selects the same retained option host. Physical Escape and pointer routing remain unverified.",
-  "<Combobox.Trigger /> › drag selection › does not commit selection if the pointer never hovers the item":
-    "Replays an unhovered item release without committing, then checks a deliberate press commits once. Physical hover and pointer routing remain unverified.",
 };
 
 const menuPopupEntryFile = "menu/popup/MenuPopupEnterTransition.test.tsx";
@@ -2481,7 +2476,20 @@ const dedicatedCases = {
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
     "combobox-trigger-editor.native.test.tsx": [comboboxTriggerMultilineTitle],
-    "combobox-trigger-drag.native.test.tsx": Object.keys(comboboxTriggerDragCases),
+    "combobox-trigger-drag.native.test.tsx": [
+      ...Object.keys(comboboxTriggerDragCases),
+      ...comboboxHeldRelease.dragCases.map(({ line, title }) => ({
+        line,
+        title,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "combobox-held-release-window.native.test.tsx",
+          receipt: "android-focus-scope/combobox-held-release.md",
+          scene: `combobox-trigger-${line}`,
+        },
+      })),
+    ],
     "combobox-trigger-outside-release.native.test.tsx": comboboxOutsideReleaseCases,
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
@@ -4127,6 +4135,13 @@ behaviorResiduals.push(
     remaining:
       "A mounted PortalHost routes the paired mouse release from another native host. The renderer supplies window measurements and pointer phases. Physical delivery and the browser's document mouseup listener remain open.",
   })),
+  ...comboboxHeldRelease.dragCases.map(({ line, title }) => ({
+    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+    line,
+    title,
+    remaining:
+      "With RN pointer dispatch enabled, the mounted API 35 Window delivers the trigger down and option release. Only a held move over Beta commits it. With pointer dispatch disabled, the stock responder opens on release, so the option is unavailable during the hold.",
+  })),
   ...Object.entries(comboboxTriggerDragCases).map(([title, remaining]) => ({
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
     title,
@@ -4622,6 +4637,11 @@ behaviorResiduals.push({
   remaining:
     "Two distinct native commits with fresh empty arrays leave the positioner unmounted and the page enabled. With an explicitly retained positioner the same background contact also produces no blocking responder. HTML overflow styles and physical page movement in this closed configuration remain open.",
 });
+if (process.env.RNBASE_COMBOBOX_HELD_RELEASE_EXCHANGE) {
+  nativeContracts["combobox-held-release-window.native.test.tsx"] = Object.fromEntries(
+    [...comboboxHeldRelease.cases, ...comboboxHeldRelease.dragCases].map(({ title }) => [title, 1]),
+  );
+}
 if (process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE) {
   nativeContracts["combobox-chips-mouse-window.native.test.tsx"] = Object.fromEntries(
     require("#combobox-chips-mouse-cases").cases.map(({ title }) => [title, 1]),
