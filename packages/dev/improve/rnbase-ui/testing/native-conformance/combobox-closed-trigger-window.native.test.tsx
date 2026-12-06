@@ -17,12 +17,14 @@ const { Pressable, Text, View } = require("react-native") as typeof import("reac
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const { ComboboxRestorationProbe } =
+const { ComboboxRestorationProbe, SparseComboboxRegistry } =
   require("#combobox-restoration-probe") as typeof import("#combobox-restoration-probe");
 
 const exchange = process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_EXCHANGE!;
 const generic = process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_GENERIC_KEYS !== "false";
 const cases = [
+  { id: "202-sparse", expected: null },
+  { id: "202-registered", expected: "apple" },
   { id: "1058-false", keepMounted: false, expected: "apricot" },
   { id: "1058-true", keepMounted: true, expected: "apricot" },
   { id: "1100", reordered: ["apricot", "apple", "banana"], expected: "apricot" },
@@ -91,6 +93,7 @@ it.each(selected)(
   "$id",
   async (scenario) => {
     const name = "closed-trigger-" + scenario.id;
+    const sparse = scenario.id === "202-sparse" || scenario.id === "202-registered";
     const initial =
       scenario.id === "reorder-three-matches" ? [...original.slice(0, 2), "avocado"] : original;
     const reordered: readonly string[] | undefined =
@@ -116,32 +119,35 @@ it.each(selected)(
         <View testID="surface">
           <PortalHost>
             <Combobox.Root<string>
-              defaultValue="apple"
+              defaultValue={sparse ? undefined : "apple"}
               readOnly={"readOnly" in scenario ? scenario.readOnly : undefined}
               onOpenChange={(value, { reason }) => opens.push([value, reason])}
               onValueChange={(value, { reason }) => selections.push([value, reason])}
             >
+              {sparse && (
+                <SparseComboboxRegistry appleRegistered={scenario.id === "202-registered"} />
+              )}
               <Combobox.Trigger testID="trigger">
-                <Text>
-                  <Combobox.Value />
-                </Text>
+                <Text>{sparse ? "Open" : <Combobox.Value />}</Text>
               </Combobox.Trigger>
               <ComboboxRestorationProbe report={report} />
-              <Combobox.Portal
-                {...("keepMounted" in scenario && { keepMounted: scenario.keepMounted })}
-              >
-                <Combobox.Positioner>
-                  <Combobox.Popup testID="popup">
-                    <Combobox.List testID="list">
-                      {order.map((value) => (
-                        <Combobox.Item key={value} testID={value} value={value}>
-                          <Text>{value}</Text>
-                        </Combobox.Item>
-                      ))}
-                    </Combobox.List>
-                  </Combobox.Popup>
-                </Combobox.Positioner>
-              </Combobox.Portal>
+              {!sparse && (
+                <Combobox.Portal
+                  {...("keepMounted" in scenario && { keepMounted: scenario.keepMounted })}
+                >
+                  <Combobox.Positioner>
+                    <Combobox.Popup testID="popup">
+                      <Combobox.List testID="list">
+                        {order.map((value) => (
+                          <Combobox.Item key={value} testID={value} value={value}>
+                            <Text>{value}</Text>
+                          </Combobox.Item>
+                        ))}
+                      </Combobox.List>
+                    </Combobox.Popup>
+                  </Combobox.Positioner>
+                </Combobox.Portal>
+              )}
             </Combobox.Root>
             {reordered && (
               <Pressable
@@ -248,8 +254,37 @@ it.each(selected)(
       const mounted = await settle("initial");
       expect(mounted.genericKeys).toBe(generic);
       expect(mounted.listVisible).toBe(false);
-      expect(text(find("trigger")!)).toBe("apple");
       const trigger = tag("trigger")!;
+      if (sparse) {
+        expect(state?.selectedValue).toBe(null);
+        const focused = await packet("focus closed trigger", "focus", { target: trigger });
+        expect(focused.focus).toBe(trigger);
+        expect(focused.focusIdentity).toEqual(expect.any(Number));
+        const key = await press("a");
+        expect(key.down.beforeInput).toBe(trigger);
+        expect(key.down.inputKey?.unicode).toBe(97);
+        for (const [frame, type] of [
+          [key.down, "topKeyDown"],
+          [key.up, "topKeyUp"],
+        ] as const) {
+          expect(
+            frame.events.filter((event) => event.type === type || event.type === "topHardwareKey"),
+          ).toEqual([
+            expect.objectContaining({
+              tag: trigger,
+              type,
+              payload: expect.objectContaining({ key: "a", target: trigger }),
+            }),
+          ]);
+        }
+        expect(key.settled.focusIdentity).toBe(focused.focusIdentity);
+        expect(key.settled.listVisible).toBe(false);
+        expect(opens).toEqual([]);
+        expect(state?.selectedValue).toBe(scenario.expected);
+        expect(selections).toEqual(scenario.expected ? [["apple", "none"]] : []);
+        return;
+      }
+      expect(text(find("trigger")!)).toBe("apple");
 
       const opened = await click("trigger");
       expect(opened.listVisible).toBe(true);

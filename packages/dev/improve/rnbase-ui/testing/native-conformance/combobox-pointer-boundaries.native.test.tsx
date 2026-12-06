@@ -2,8 +2,7 @@ import { Combobox } from "@rnbase-ui/react/combobox";
 import { Dialog } from "@rnbase-ui/react/dialog";
 import { PortalHost } from "@rnbase-ui/react/host";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
-import { dirname, resolve } from "node:path";
-import { createRef, useLayoutEffect, type ComponentRef, type ReactNode } from "react";
+import { createRef, type ComponentRef, type ReactNode } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 
 const { collectionKeyEvent, waitForNativeTimer } = require("#collection-fixture");
@@ -20,22 +19,8 @@ const {
   renderComboboxEditing,
 } = require("#combobox-editing-fixture");
 
-// Seed the exact registry gap in the context used by the packed public parts.
-const {
-  useComboboxRootContext,
-}: {
-  useComboboxRootContext: () => {
-    context: {
-      labelsRef: { current: string[] };
-      valuesRef: { current: Array<string | undefined> };
-    };
-  };
-} = require(
-  resolve(
-    dirname(require.resolve("@rnbase-ui/react/combobox")),
-    "../../combobox/root/ComboboxRootContext.js",
-  ),
-);
+const { SparseComboboxRegistry } =
+  require("#combobox-restoration-probe") as typeof import("#combobox-restoration-probe");
 
 const choices = ["apple", "banana"];
 
@@ -511,21 +496,10 @@ describe("<Combobox.Input />", () => {
 describe("<Combobox.Trigger />", () => {
   it("does not select when closed typeahead matches a sparse label without a value", async () => {
     const onValueChange = jest.fn();
-    function SparseRegistry() {
-      const store = useComboboxRootContext();
-      useLayoutEffect(() => {
-        store.context.labelsRef.current[0] = "apple";
-        Reflect.deleteProperty(store.context.valuesRef.current, 0);
-        store.context.labelsRef.current[1] = "banana";
-        store.context.valuesRef.current[1] = "banana";
-      }, [store]);
-      return null;
-    }
-
     await renderComboboxEditing(
       renderFixture,
       <Combobox.Root onValueChange={onValueChange}>
-        <SparseRegistry />
+        <SparseComboboxRegistry />
         <Combobox.Trigger testID="trigger" ref={comboboxEditingRef("trigger", false)}>
           Open
         </Combobox.Trigger>

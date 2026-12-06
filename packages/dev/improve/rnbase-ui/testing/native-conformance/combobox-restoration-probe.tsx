@@ -15,7 +15,11 @@ const { useComboboxRootContext } = require(
   ),
 ) as {
   useComboboxRootContext: () => {
-    context: { setIndices(indices: { activeIndex: null }): void };
+    context: {
+      setIndices(indices: { activeIndex: null }): void;
+      labelsRef: { current: string[] };
+      valuesRef: { current: Array<string | undefined> };
+    };
     useState: <Key extends keyof Observables>(key: Key) => Observables[Key];
   };
 };
@@ -53,4 +57,16 @@ export function ClearActiveIndexButton() {
       <Text>Clear highlight</Text>
     </Pressable>
   );
+}
+
+export function SparseComboboxRegistry({ appleRegistered = false }: { appleRegistered?: boolean }) {
+  const store = useComboboxRootContext();
+  useLayoutEffect(() => {
+    store.context.labelsRef.current[0] = "apple";
+    if (appleRegistered) store.context.valuesRef.current[0] = "apple";
+    else Reflect.deleteProperty(store.context.valuesRef.current, 0);
+    store.context.labelsRef.current[1] = "banana";
+    store.context.valuesRef.current[1] = "banana";
+  }, [store, appleRegistered]);
+  return null;
 }

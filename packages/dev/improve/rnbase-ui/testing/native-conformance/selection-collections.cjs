@@ -1779,10 +1779,6 @@ const comboboxPointerBoundaryCases = {
     "<Combobox.Input /> › interaction behavior › treats a null selectionStart as the beginning of a custom input":
       "The native numeric TextInput has no selection notification before ArrowLeft. The renderer observes focus moving to the chip. DOM selectionStart and physical key or focus delivery remain unverified.",
   },
-  "combobox/trigger/ComboboxTrigger.test.tsx": {
-    "<Combobox.Trigger /> › does not select when closed typeahead matches a sparse label without a value":
-      "The pinned sparse registry is seeded in the same public package's live context. The renderer observes the missing match and the next valid selection. Physical key and focus delivery remain unverified.",
-  },
 };
 
 const comboboxRootRetainedStateCases = {
@@ -2425,9 +2421,20 @@ const dedicatedCases = {
     "combobox-trigger-anchor.native.test.tsx": comboboxAnchorCases,
   },
   "combobox/trigger/ComboboxTrigger.test.tsx": {
-    "combobox-pointer-boundaries.native.test.tsx": Object.keys(
-      comboboxPointerBoundaryCases["combobox/trigger/ComboboxTrigger.test.tsx"],
-    ),
+    "combobox-pointer-boundaries.native.test.tsx": [
+      {
+        line: 202,
+        title:
+          "<Combobox.Trigger /> › does not select when closed typeahead matches a sparse label without a value",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "combobox-closed-trigger-window.native.test.tsx",
+          receipt: "android-focus-scope/combobox-closed-trigger.md",
+          scene: "202-sparse",
+        },
+      },
+    ],
     "combobox-trigger-anchor.native.test.tsx": Object.keys(
       comboboxTriggerAnchorCases["combobox/trigger/ComboboxTrigger.test.tsx"],
     ),
@@ -2859,7 +2866,16 @@ const nativeContracts = {
   }),
   ...(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_EXCHANGE && {
     "combobox-closed-trigger-window.native.test.tsx": Object.fromEntries(
-      ["1058-false", "1058-true", "1100", "reorder-three-matches", "read-only", "outside"]
+      [
+        "202-sparse",
+        "202-registered",
+        "1058-false",
+        "1058-true",
+        "1100",
+        "reorder-three-matches",
+        "read-only",
+        "outside",
+      ]
         .filter((id) =>
           new RegExp(process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_FILTER ?? ".").test(id),
         )
