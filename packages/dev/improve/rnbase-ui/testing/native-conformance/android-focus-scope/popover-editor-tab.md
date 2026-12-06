@@ -92,3 +92,11 @@ On the parent package, Tab still landed on the accessible trigger with `tabIndex
 Removing only the package's trigger exclusion made the opted-out trigger take Tab again in the hosted, inline and rerender cases. Allowing a hover-opened popup to dismiss on accepted underlay focus closed it as Tab moved in either direction from the trigger. Each case reads the resulting Window focus and expanded state after the key event settles.
 
 These results cover the mounted Android Window and the public Fabric renderer. Browser DOM focus, literal HTML attributes and installed mouse and keyboard delivery remain open.
+
+## Clicking before the hover delay expires
+
+PopoverPopup line 152 sets a 300 ms hover delay. A mouse move reaches Open, 100 ms elapse, and a primary mouse click opens the popup with one `trigger-press` request. After another 1,000 ms the same popup is still open. Clicking Close issues one `close-press` request, removes the popup and returns Window focus to the original trigger. The clock advances the package's JavaScript timers while Android processes the actual motion events. A hover-only control checks the boundary at 299 and 300 ms. [Pinned interaction](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/popup/PopoverPopup.test.tsx#L152) · [Window fixture](../popover-tab-window.native.test.tsx)
+
+With pointer dispatch enabled, React Native reports the mouse contact to Fabric. With it disabled, the public trigger receives no hover event, and Pressability delivers the click as a responder release. Before the repair, Close dismissed the popup in that configuration but Window focus was empty. The native mouse module identifies a primary release by its surface, target, pointer and timestamp. Popup close metadata uses that identity to recover the mouse close type. A finger release after the mouse opening retains touch behavior. A caller can cancel dismissal or return `false` from the final-focus callback, which receives `"mouse"` in both pointer configurations.
+
+The API 35 replay uses the packed native components and stock Android views. The older bridge without the matching release query retains its previous focus behavior with pointer dispatch disabled. Installed mouse delivery remains open.

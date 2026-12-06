@@ -1,6 +1,8 @@
 import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { performance as wallClock } from "node:perf_hooks";
+import { setTimeout as wait } from "node:timers/promises";
 import type { PopupTabContent } from "#popover-button-tab-fixture";
 import {
   createPopupWindowHarness,
@@ -13,7 +15,21 @@ const fabric = createPopupWindowHarness({
   getBoundingClientRect: () => [24, 48, 144, 48],
   viewFocus: false,
 });
-const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
+const { NativeModules, Text, TextInput, View } =
+  require("react-native") as typeof import("react-native");
+let mouseRelease: readonly number[] | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    consumeReleaseModifiers: () => -1,
+    ...(process.env.RNBASE_POPOVER_CLICK_LEGACY !== "1" && {
+      isPrimaryResponderClick: (...identity: number[]) =>
+        mouseRelease !== undefined &&
+        identity.length === mouseRelease.length &&
+        identity.every((value, index) => value === mouseRelease?.[index]),
+    }),
+  },
+});
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
@@ -42,6 +58,9 @@ const cases = [
         arrangement: "contained",
         control,
       }) as const,
+  ),
+  ...["152-press", "152-hover-delay", "152-close-veto", "152-finger-close", "152-final-focus"].map(
+    (control) => ({ line: 152, arrangement: "contained", control }) as const,
   ),
   ...[
     "460-forward",
@@ -93,6 +112,41 @@ function Fixture({
 }) {
   const handle = React.useMemo(() => Popover.createHandle(), []);
   const { arrangement, line, control } = scenario;
+  if (line === 152) {
+    return (
+      <View testID="surface" collapsable={false}>
+        <PortalHost>
+          <Popover.Root
+            onOpenChange={(open, details) => {
+              onChange(`popover:${open}:${details.reason}`);
+              if (!open && control === "152-close-veto") details.cancel();
+            }}
+          >
+            <Popover.Trigger testID="trigger" openOnHover delay={300}>
+              Open
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup
+                  testID="popup"
+                  finalFocus={
+                    control === "152-final-focus"
+                      ? (type) => {
+                          onChange(`final:${type}`);
+                          return false;
+                        }
+                      : undefined
+                  }
+                >
+                  <Popover.Close testID="close">Close</Popover.Close>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        </PortalHost>
+      </View>
+    );
+  }
   if (line === 460 || line === 474) {
     const Host = control === "474-inline" ? React.Fragment : PortalHost;
     return (
@@ -248,7 +302,7 @@ const filter = new RegExp(process.env.RNBASE_POPOVER_TAB_FILTER ?? ".");
 const selected = cases.filter(({ id }) => filter.test(id));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor", "inner"];
+const observed = ["popup", "combo-popup", "list", "a", "b", "trigger", "editor", "inner", "close"];
 
 function write(name: string, value: unknown) {
   const file = join(exchange!, name + ".json");
@@ -257,6 +311,7 @@ function write(name: string, value: unknown) {
 }
 
 type Result = {
+  observedHosts?: Record<number, { identity: number }>;
   focus: number;
   hit: number;
   pointerEvents?: boolean;
@@ -265,10 +320,22 @@ type Result = {
   targetFocusable?: boolean;
   visibleTags: number[];
   rejectedCommands: unknown[];
-  events: { tag: number; type: string; payload: { key?: string } }[];
+  events: {
+    tag: number;
+    type: string;
+    primaryResponderClick?: boolean;
+    payload: {
+      key?: string;
+      targetSurface?: number;
+      target?: number;
+      identifier?: number;
+      timestamp?: number;
+    };
+  }[];
 };
 
 type Checkpoint = {
+  triggerIdentity?: number;
   label: string;
   focus: string | number;
   hit: string | number;
@@ -290,9 +357,9 @@ type Checkpoint = {
 
 async function read(name: string): Promise<Result> {
   const file = join(exchange!, name + ".json");
-  const deadline = Date.now() + 160_000;
-  while (!existsSync(file) && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 10));
+  const deadline = wallClock.now() + 160_000;
+  while (!existsSync(file) && wallClock.now() < deadline) {
+    await wait(10);
   }
   return JSON.parse(readFileSync(file, "utf8"));
 }
@@ -309,6 +376,17 @@ afterEach(async () => {
   "$title",
   async (scenario) => {
     const { id, line, control } = scenario;
+    if (line === 152) {
+      jest.useFakeTimers({
+        doNotFake: [
+          "nextTick",
+          "setImmediate",
+          "queueMicrotask",
+          "requestAnimationFrame",
+          "cancelAnimationFrame",
+        ],
+      });
+    }
     const focusChanges: string[] = [];
     const frames = new Map<number, FrameRequestCallback>();
     let frame = 0;
@@ -342,9 +420,16 @@ afterEach(async () => {
         action,
         key,
         target: target && find(target)?.tag,
+        ...(line === 152 && { observeHosts: [find("trigger")!.tag] }),
         observeTags: observed.flatMap((part) => find(part)?.tag ?? []),
       });
       const result = await read(file + "-receive");
+      const end = result.events.find(
+        (event) => event.type === "topTouchEnd" && event.primaryResponderClick,
+      )?.payload;
+      mouseRelease = end
+        ? [end.targetSurface!, end.target!, end.identifier!, end.timestamp!]
+        : undefined;
       await fabric.dispatchBatch(
         result.events.flatMap(({ tag, type, payload }) => {
           const node = nodes.get(tag) ?? previous.get(tag);
@@ -355,6 +440,9 @@ afterEach(async () => {
       const trigger = find("trigger")?.props as Record<string, unknown> | undefined;
       const checkpoint: Checkpoint = {
         label,
+        ...(line === 152 && {
+          triggerIdentity: result.observedHosts![find("trigger")!.tag]!.identity,
+        }),
         focus: name(result.focus),
         hit: name(result.hit),
         pointerEvents: result.pointerEvents,
@@ -395,7 +483,9 @@ afterEach(async () => {
 
     write(id + "-plan", {
       initialFocusReplay: true,
-      tracePopupFocus: line === 460 || line === 474 || line === 488,
+      tracePopupClick: line === 152,
+      tracePopupPressRoute: line === 152,
+      tracePopupFocus: line === 152 || line === 460 || line === 474 || line === 488,
     });
     try {
       async function renderFixture(content?: PopupTabContent, triggerTabIndex?: -1 | 0) {
@@ -414,6 +504,69 @@ afterEach(async () => {
         );
       }
       await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 152) {
+        const pointer = process.env.RNBASE_POPOVER_TAB_POINTER_EVENTS !== "false";
+        const trigger = find("trigger")!.tag;
+        const mounted = await settle("mounted");
+        expect(mounted.triggerIdentity).toBeTruthy();
+        const hover = await packet("hover trigger", "mouse-hover", "trigger");
+        expect(hover).toMatchObject({
+          hit: "trigger",
+          pointerEvents: pointer,
+          open: false,
+          changes: [],
+        });
+        expect(
+          hover.events.some(([id, type]) => id === "trigger" && type === "topPointerEnter"),
+        ).toBe(pointer);
+        async function advance(ms: number) {
+          await React.act(async () => jest.advanceTimersByTimeAsync(ms));
+          return settle(`after ${ms} ms`);
+        }
+        if (control === "152-hover-delay") {
+          expect(await advance(299)).toMatchObject({ open: false, popupHost: null, changes: [] });
+          const delayed = await advance(1);
+          expect(delayed).toMatchObject({
+            open: pointer,
+            changes: pointer ? ["popover:true:trigger-hover"] : [],
+          });
+          expect(delayed.shown.includes("close")).toBe(pointer);
+          return;
+        }
+        expect(await advance(100)).toMatchObject({ open: false, popupHost: null, changes: [] });
+        async function click(target: string, tool = "mouse") {
+          for (const action of [tool + "-down", tool + "-up"]) {
+            expect((await packet(`${target} ${action}`, action, target)).hit).toBe(target);
+          }
+          return settle(`${target} click`);
+        }
+        const opened = await click("trigger");
+        expect(opened).toMatchObject({ open: true, changes: ["popover:true:trigger-press"] });
+        expect(opened.shown).toContain("close");
+        const held = await advance(1000);
+        expect(held).toMatchObject({
+          open: true,
+          popupHost: opened.popupHost,
+          changes: opened.changes,
+        });
+        const closed = await click("close", control === "152-finger-close" ? "touch" : "mouse");
+        expect(find("trigger")!.tag).toBe(trigger);
+        expect(closed.changes).toEqual([
+          "popover:true:trigger-press",
+          "popover:false:close-press",
+          ...(control === "152-final-focus" ? ["final:mouse"] : []),
+        ]);
+        if (control === "152-close-veto") {
+          expect(closed).toMatchObject({ open: true, popupHost: opened.popupHost });
+        } else if (control === "152-finger-close" || control === "152-final-focus") {
+          expect(closed).toMatchObject({ open: false, popupHost: null });
+          expect(closed.focus).not.toBe("trigger");
+        } else {
+          expect(closed).toMatchObject({ open: false, popupHost: null, focus: "trigger" });
+          expect(closed.focusIdentity).toBe(mounted.triggerIdentity);
+        }
+        return;
+      }
       if (line === 460 || line === 474) {
         await settle("mounted");
         const hovered = await packet("hover trigger", "mouse-hover", "trigger");
@@ -693,6 +846,7 @@ afterEach(async () => {
     } finally {
       write(`${id}-${index}-send`, { action: "done" });
       write(id + "-summary", trace);
+      if (line === 152) jest.useRealTimers();
     }
   },
   180_000,

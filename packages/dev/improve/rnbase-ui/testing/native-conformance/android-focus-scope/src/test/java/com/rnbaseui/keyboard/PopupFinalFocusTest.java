@@ -280,7 +280,8 @@ public class PopupFinalFocusTest {
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean filterOpeningContact = scenario.optBoolean("filterOpeningContact");
     boolean tracePopupPressRoute = scenario.optBoolean("tracePopupPressRoute");
-    boolean observeMousePress = filterOpeningContact || tracePopupPressRoute;
+    boolean tracePopupClick = scenario.optBoolean("tracePopupClick");
+    boolean observeMousePress = filterOpeningContact || tracePopupPressRoute || tracePopupClick;
     boolean invalidSubmitReplay = scenario.optBoolean("invalidSubmitReplay");
     boolean retainedFilterEditor = scenario.optBoolean("retainedFilterEditor");
     boolean popoverToolbar = scenario.optBoolean("popoverToolbar");
@@ -323,6 +324,7 @@ public class PopupFinalFocusTest {
       }
       mouseObserver = observeMousePress ? new RnbaseMouseModifiers(react) : null;
       var pressProbe = observeMousePress ? ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute") : null;
+      var clickProbe = tracePopupClick ? ContextMenuReleaseTest.mousePressProbe("isPrimaryResponderClick") : null;
       if (mouseObserver != null) mouseObserver.initialize();
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       projection.reconcileChildOrder = scenario.optBoolean("reconcileChildOrder");
@@ -664,6 +666,10 @@ public class PopupFinalFocusTest {
           if (target instanceof ViewGroup group) {
             result.put("targetDescendantFocusability", group.getDescendantFocusability());
           }
+        }
+        if (clickProbe != null) {
+          ContextMenuReleaseTest.recordOwnership(result, mouseObserver, clickProbe, "topTouchEnd",
+              "primaryResponderClick", false);
         }
         if (pressProbe != null) {
           ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);

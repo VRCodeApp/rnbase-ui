@@ -5,6 +5,7 @@ export default createModule(
   `import * as React from "react";
 import { Platform } from "react-native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
+import { getNativeMouseModifiers, isNativePrimaryResponderClick } from "../../../internals/nativeMouseModifiers.native";
 import { hasAndroidViewClickPayload, isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 
@@ -20,6 +21,7 @@ export const nativePopupItemPressType = new WeakMap<Event, InteractionType>();
 export const nativePopupClosePressType = new WeakMap<Event, InteractionType>();
 
 export function useNativePopupClosePressProps(androidViewKeyboardClick = false) {
+  const mouse = Platform.OS === "android" ? getNativeMouseModifiers() : null;
   const contact = React.useRef<Pick<PointerEvent, "pointerId" | "pointerType"> | null>(null);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     const { pointerId, pointerType, button, isPrimary } = event.nativeEvent;
@@ -38,7 +40,8 @@ export function useNativePopupClosePressProps(androidViewKeyboardClick = false) 
     const keyboard = isNativeKeyboardActivation(native) ||
       (androidViewKeyboardClick && Platform.OS === "android" && hasAndroidViewClickPayload(native));
     const type = keyboard ? "keyboard" :
-      pointer === "mouse" || pointer === "pen" ? pointer : "touch";
+      pointer === "mouse" || pointer === "pen" ? pointer :
+      isNativePrimaryResponderClick(mouse, event) ? "mouse" : "touch";
     nativePopupClosePressType.set(native, type);
   });
   return React.useMemo(() => ({ onPointerDown, onPointerCancel, onClick }), [

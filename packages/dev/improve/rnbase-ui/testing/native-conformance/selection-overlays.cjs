@@ -2917,8 +2917,16 @@ behaviorResiduals.push(
     file: "src/popover/popup/PopoverPopup.test.tsx",
     title:
       "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
+    line: 152,
     remaining:
-      "The native focus request reaches the pressed trigger after the real hover timer and popup close. Verify actual focus and pointer delivery to the trigger on device.",
+      "The mounted Android Window returns focus to the pressed trigger after Close. With pointer events enabled, the click wins before the hover delay expires. Stock pointer dispatch supplies no public hover event. Installed mouse delivery remains unverified.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-tab-window.native.test.tsx",
+      receipt: "android-focus-scope/popover-editor-tab.md",
+      scene: "152-press",
+    },
   },
 );
 

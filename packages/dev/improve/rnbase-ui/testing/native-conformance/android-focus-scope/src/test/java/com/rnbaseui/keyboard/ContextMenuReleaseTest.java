@@ -286,10 +286,15 @@ public class ContextMenuReleaseTest {
 
   static void recordPressOwnership(JSONObject result, RnbaseMouseModifiers mouse,
       Method probe, String field, Object noPress) throws Exception {
+    recordOwnership(result, mouse, probe, "topTouchStart", field, noPress);
+  }
+
+  static void recordOwnership(JSONObject result, RnbaseMouseModifiers mouse,
+      Method probe, String eventType, String field, Object noPress) throws Exception {
     JSONArray events = result.getJSONArray("events");
     for (int i = 0; i < events.length(); i++) {
       var event = events.getJSONObject(i);
-      if (!event.getString("type").equals("topTouchStart")) continue;
+      if (!event.getString("type").equals(eventType)) continue;
       var data = event.getJSONObject("payload");
       double surface = data.getInt("targetSurface");
       double target = data.getInt("target");
