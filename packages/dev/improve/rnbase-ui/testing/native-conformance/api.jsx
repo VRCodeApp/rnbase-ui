@@ -375,8 +375,18 @@ export function describeNativeConformance(element, options) {
             expect(closest(mountedRef, `[class="${replacement}"]`) === mountedRef).toBe(true);
           else expect(root().props.className).toBe(replacement);
 
+          // A nonbreaking space is part of a class name, even between two ASCII words.
+          const joined = "Left\u00a0Right";
+          await update({ ...props, className: joined + "\tend" });
+          checkTokens([joined, "end"], ["Left", "Right", "not-test-class", "second-class"]);
+          if (fabric) {
+            const compound = ':is([class~="left\\a0 right" i]):not(.Left)';
+            expect(closest(mountedRef, compound) === mountedRef).toBe(true);
+            expect(closest(mountedRef, ".Left\\a0 Right") === mountedRef).toBe(true);
+          }
+
           await update({ ...props, className: undefined });
-          checkTokens([], ["not-test-class", "second-class"]);
+          checkTokens([], [joined, "end"]);
           if (fabric) expect(closest(mountedRef, "[class]") === mountedRef).toBe(false);
           await unmount();
         });

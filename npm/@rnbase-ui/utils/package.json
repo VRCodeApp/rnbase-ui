@@ -1530,6 +1530,7 @@
     "@babel/runtime": "^7.29.7",
     "@floating-ui/utils": "^0.2.12",
     "css-select": "catalog:",
+    "css-what": "catalog:",
     "reselect": "^5.3.0",
     "use-sync-external-store": "^1.7.0"
   },

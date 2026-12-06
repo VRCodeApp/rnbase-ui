@@ -43,6 +43,12 @@ node "$fixture/__audit-shared-class-membership.cjs" \
   "$run/jest.json" "$browser/results.json" "$browser/vitest-outcome.json"
 ```
 
+## Nonbreaking spaces in native class names
+
+A stock Fabric Separator with `className={"Left\u00a0Right end"}` carries two class tokens. On `4d1486f6`, the exact class attribute retained the nonbreaking space, but native `closest` matched `.Left` and `.Right` independently and missed the full token. A standards-mode browser matched the full token. The native selector now uses ASCII whitespace for class membership and preserves non-ASCII characters in literal and escaped selectors. The regression runs through each of the 218 default roots. [Native selector](../../../configs/patching/com/github/mui/base-ui/files/packages/utils/src/native/closest.native.ts/+.ts) · [Fabric assertions](../../native-conformance/api.jsx)
+
+All 684 mounted class cases passed with the repaired pair. The parent failed the 218 default-root cases and passed the 466 merge cases. A separate comparison ran 186 selectors on a mounted Separator and a standards-mode Firefox element, including raw and escaped identifiers, ASCII case-insensitive matching, nested selectors, and the five ASCII whitespace delimiters. The parent differed on 97 results. The repaired pair agreed on all 186. The React archive SHA-256 was `23af0dba1af1c47df74d39adeec69d929b8f38b692981c9e88f712b4c6daef3a` and Utils was `dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3`. The installed iPhone measurements below apply to their recorded source.
+
 ## iPhone Fabric replay
 
 An iPhone 17e simulator running RN 0.88.1 and Hermes loaded the compiled packages from branch base `66c4905c5b42172a51c03e1c92e8a592a1196d6a`, which contains `367f6767`. Metro matched 116 React and 25 utils native modules by byte content to each archive pair. The app exercised Separator, Button, Input, Progress.Label, Avatar.Image and ScrollArea.Viewport, with six default roots, six literal render overrides and six resolved render overrides. Two custom render paths supplied a component as JSX and as a callback. Each archive ran four phases on the same refs, totaling 80 observations per archive. [Compiled fixture](App.jsx.template) · [Saved device observations](observations.json)

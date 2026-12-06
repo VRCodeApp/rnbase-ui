@@ -201,6 +201,9 @@ catalogs:
     css-select:
       specifier: ^6.0.0
       version: 6.0.0
+    css-what:
+      specifier: 7.0.0
+      version: 7.0.0
     eslint-plugin-flatcap:
       specifier: 0.1.0
       version: 0.1.0
@@ -333,6 +336,9 @@ importers:
       css-select:
         specifier: 'catalog:'
         version: 6.0.0
+      css-what:
+        specifier: 'catalog:'
+        version: 7.0.0
       reselect:
         specifier: ^5.3.0
         version: 5.3.0

@@ -1,6 +1,6 @@
 import * as React from "react";
 import type { Text, View } from "react-native";
-import { closest } from "@rnbase-ui/utils/shadowDom";
+import { closest, registerNativeHostSelectors } from "@rnbase-ui/utils/shadowDom";
 import { createFabricHarness, type FabricHost, type FabricDocument } from "#fabric-renderer";
 
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
@@ -191,6 +191,28 @@ it("matches native IDs and tag names through connected Fabric text ancestry", as
     document,
   ]);
   expect(() => closest(child, "[")).toThrow(SyntaxError);
+});
+
+it("matches whole native class tokens through nested selectors and escaped identifiers", async () => {
+  const { parent, child, paragraph } = await mount();
+  registerNativeHostSelectors(parent, "div", new Map([["class", "Left"]]));
+  registerNativeHostSelectors(child, "div", new Map([["class", "Left\u00a0Right É 雪😀"]]));
+  const target = paragraph.firstChild!;
+  expect(closest(target, ".Left")).toBe(parent);
+  expect(closest(target, ".Right")).toBeNull();
+  expect(closest(target, "div.Left:has(> .Left\\a0 Right)")).toBe(parent);
+  expect(closest(target, '.missing, :is([CLASS~="left\u00a0right" i]):not(.Left)')).toBe(child);
+  expect(closest(target, '[class~="left\u00a0right" s]')).toBeNull();
+  expect(closest(target, '[class~="é" i]')).toBeNull();
+  expect(closest(target, ".雪😀")).toBe(child);
+  expect(closest(target, ".\\96ea\\1f600")).toBe(child);
+  expect(() => closest(target, ":nativeClass(Left)")).toThrow(SyntaxError);
+
+  registerNativeHostSelectors(child, "div", new Map([["class", "a\tb\nc\fd\re f mid\u2003word"]]));
+  for (const token of ["a", "b", "c", "d", "e", "f", "mid\u2003word"]) {
+    expect(closest(target, "." + token)).toBe(child);
+  }
+  expect(closest(target, ".word")).toBeNull();
 });
 
 it("ends the traversal at a detached Fabric host while its document still contains other nodes", async () => {

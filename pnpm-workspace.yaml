@@ -19,6 +19,7 @@ catalog:
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
   css-select: ^6.0.0
+  css-what: 7.0.0
   eslint-plugin-flatcap: 0.1.0
   magic-string: 0.30.21
   pixelmatch: 7.1.0
