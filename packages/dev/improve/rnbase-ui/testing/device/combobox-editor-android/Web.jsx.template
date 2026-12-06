@@ -1,0 +1,41 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import { Combobox } from "@rnbase-ui/react/combobox";
+const items = Array.from({ length: 12 }, (_, i) => "Item " + i);
+window.calls = [];
+function log(kind, value) {
+  window.calls.push([kind, value]);
+  document.body.dataset.calls = JSON.stringify(window.calls);
+}
+function App() {
+  return (
+    <Combobox.Root
+      items={items}
+      onValueChange={(v) => log("commit", v)}
+      onOpenChange={(open, d) => log(open ? "open" : "close", d.reason)}
+    >
+      <Combobox.Input aria-label="Choices" />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup>
+            <Combobox.List
+              style={{ height: 100, maxHeight: "none", overflowY: "auto", padding: 0 }}
+            >
+              {(v) => (
+                <Combobox.Item
+                  key={v}
+                  value={v}
+                  style={{ height: 30, boxSizing: "border-box", margin: 0 }}
+                  onClick={() => log("activate", v)}
+                >
+                  <span>{v}</span>
+                </Combobox.Item>
+              )}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+createRoot(document.getElementById("app")).render(<App />);

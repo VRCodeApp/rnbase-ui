@@ -1,0 +1,188 @@
+{
+  "sourceCommit": "0b1136332c56c3c999afed82a91f72bea3e70a93",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "registration": "ComboboxRoot.test.tsx:275",
+  "androidApi": 36,
+  "apkSha256": "20c8c7f9228a364ea2307fbef40491b9653b8909363107f7ba1e80fd9211c1ae",
+  "archiveSha256": {
+    "react": "60fb43bc3b35e888e5147590cea7bccfbbcaeee028f1aff4b70177890639a9f9",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "staleReact": "6eb1e8249f5a831342c46648de8ea4ffa1d5ce7bb88710c790991fdf010fb633"
+  },
+  "changedArchiveMember": "package/dist/native/combobox/input/ComboboxInput.native.js",
+  "fixtureSha256": "e0f00bedb087244c3d6a4921d7a99d25bc0b00bf0d844e23809016a98b260b5a",
+  "editor": {
+    "id": "combo-editor",
+    "name": "Choices",
+    "editable": true,
+    "focused": true
+  },
+  "requiredEvent": {
+    "type": 2048,
+    "contentChangeMask": 64
+  },
+  "scenes": {
+    "Enter": {
+      "helperLine": 629,
+      "editorEvents": {
+        "open": "Item 0",
+        "before-key": "Item 1",
+        "after-key": null
+      },
+      "browserActiveOptionIds": ["base-ui-_r_0_-0", "base-ui-_r_0_-1", null],
+      "publicCallbacks": [
+        ["open", "list-navigation"],
+        ["activate", "Item 1"],
+        ["commit", "Item 1"],
+        ["close", "item-press"]
+      ],
+      "staleControlFinalDescription": "Item 1",
+      "talkback": [
+        {
+          "eventTime": 216633,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 218052,
+          "requestedSpeech": "Item 1",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 219629,
+          "requestedSpeech": null,
+          "completedSpeech": []
+        }
+      ]
+    },
+    "Space": {
+      "helperLine": 629,
+      "editorEvents": {
+        "open": "Item 0",
+        "before-key": "Item 1",
+        "after-key": null
+      },
+      "browserActiveOptionIds": ["base-ui-_r_0_-0", "base-ui-_r_0_-1", null],
+      "publicCallbacks": [
+        ["open", "list-navigation"],
+        ["activate", "Item 1"],
+        ["commit", "Item 1"],
+        ["close", "item-press"]
+      ],
+      "staleControlFinalDescription": "Item 1",
+      "talkback": [
+        {
+          "eventTime": 225904,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 227348,
+          "requestedSpeech": "Item 1",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 229100,
+          "requestedSpeech": null,
+          "completedSpeech": []
+        }
+      ]
+    },
+    "Escape": {
+      "helperLine": 958,
+      "editorEvents": {
+        "open": "Item 0",
+        "before-key": "Item 1",
+        "after-key": null
+      },
+      "browserActiveOptionIds": ["base-ui-_r_0_-0", "base-ui-_r_0_-1", null],
+      "publicCallbacks": [
+        ["open", "list-navigation"],
+        ["close", "escape-key"]
+      ],
+      "staleControlFinalDescription": "Item 1",
+      "talkback": [
+        {
+          "eventTime": 234817,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 236215,
+          "requestedSpeech": "Item 1",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 237767,
+          "requestedSpeech": null,
+          "completedSpeech": []
+        }
+      ]
+    },
+    "FirstEdge": {
+      "helperLine": 841,
+      "editorEvents": {
+        "open": "Item 0",
+        "edge": null
+      },
+      "browserActiveOptionIds": ["base-ui-_r_0_-0", null],
+      "publicCallbacks": [["open", "list-navigation"]],
+      "staleControlFinalDescription": "Item 0",
+      "talkback": [
+        {
+          "eventTime": 244300,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 245732,
+          "requestedSpeech": null,
+          "completedSpeech": []
+        }
+      ]
+    },
+    "LastEdge": {
+      "helperLine": 859,
+      "editorEvents": {
+        "open": "Item 11",
+        "edge": null
+      },
+      "browserActiveOptionIds": ["base-ui-_r_0_-11", null],
+      "publicCallbacks": [["open", "list-navigation"]],
+      "staleControlFinalDescription": "Item 11",
+      "talkback": [
+        {
+          "eventTime": 252383,
+          "requestedSpeech": "Item 11",
+          "completedSpeech": []
+        },
+        {
+          "eventTime": 253817,
+          "requestedSpeech": null,
+          "completedSpeech": []
+        }
+      ]
+    },
+    "MoveBack": {
+      "helperLine": 617,
+      "browserActiveOptionIds": ["base-ui-_r_0_-0", "base-ui-_r_0_-1", "base-ui-_r_0_-0"],
+      "talkback": [
+        {
+          "eventTime": 273200,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": ["Item 0"]
+        },
+        {
+          "eventTime": 276132,
+          "requestedSpeech": "Item 1",
+          "completedSpeech": ["Item 1"]
+        },
+        {
+          "eventTime": 279165,
+          "requestedSpeech": "Item 0",
+          "completedSpeech": ["Item 0"]
+        }
+      ]
+    }
+  }
+}

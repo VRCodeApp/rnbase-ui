@@ -541,6 +541,19 @@ for (const [file, fixtureTitle] of focusInvocations) {
   );
 }
 
+const comboboxOptionIdentity =
+  "On installed Android, the focused editor exposes the option label and TalkBack receives its state changes. Fabric and the packed web input identify the highlighted option by ID. The Android service trace cannot distinguish two option nodes with the same label.";
+
+function comboboxEditorEvidence(...scenes) {
+  return {
+    platform: "android-emulator-api-36",
+    status: "passed",
+    nativeFile: "../device/combobox-editor-android/ActiveOptionTest.java",
+    receipt: "../device/combobox-editor-android/terminal-keys.json",
+    scenes,
+  };
+}
+
 for (const part of ["Combobox", "Menu", "Select"]) {
   const outsideMouseScene = part.toLowerCase();
   const outsideMouse = popupListOutsideMouse.runs.baseline.scenes[outsideMouseScene];
@@ -677,16 +690,19 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "activates the hovered item with Enter",
     "lets the pointer take the highlight back after keyboard navigation",
   ]);
-  const keyboardItemFocus =
-    part === "Combobox"
+  function keyboardItemFocus(scene) {
+    return part === "Combobox"
       ? {
           ...registration,
-          remaining:
-            "An accessibility client on the installed Android 16 app reads the highlighted label from the same focused editor on ArrowDown and ArrowUp, and reads a null state description after Escape. The browser active-descendant ID, accessibility-focus following and speech remain open. See testing/device/combobox-editor-android.",
+          platformEvidence: comboboxEditorEvidence(scene),
+          remaining: comboboxOptionIdentity,
         }
       : registration;
-  addCases(keyboardItemFocus, "Popup list conformance › opening", [
+  }
+  addCases(keyboardItemFocus("FirstEdge"), "Popup list conformance › opening", [
     "opens on the first item with ArrowDown",
+  ]);
+  addCases(keyboardItemFocus("LastEdge"), "Popup list conformance › opening", [
     "opens on the last item with ArrowUp",
   ]);
   addCases(measuredItemFocus, "Popup list conformance › opening", [
@@ -694,7 +710,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "starts fresh when reopened after Escape",
   ]);
   addCases(registration, "Popup list conformance › opening", ["opens past a disabled first item"]);
-  addCases(keyboardItemFocus, "Popup list conformance › keyboard", [
+  addCases(keyboardItemFocus("MoveBack"), "Popup list conformance › keyboard", [
     "moves focus along with the highlight",
   ]);
   addCases(registration, "Popup list conformance › keyboard", [
@@ -714,22 +730,24 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "opens and handles keys without losing focus when the list is empty",
     "does not activate anything when every item is disabled",
   ]);
-  addCases(
-    {
-      ...registration,
-      resolveFixtureTitle: (title) =>
-        title.replace(
-          "$pastEndVerb",
-          { Combobox: "leaves the list", Menu: "wraps", Select: "stops" }[part],
-        ),
-      ...(part === "Combobox" && {
-        remaining:
-          "The mounted Android editor keeps input focus and its accessibility state description clears when the highlight leaves either edge. The browser ID relation, installed accessibility-service delivery and speech remain open. See android-focus-scope/combobox-active-option.md.",
-      }),
-    },
-    "Popup list conformance › list boundaries",
-    ["$pastEndVerb past the first item", "$pastEndVerb past the last item"],
-  );
+  for (const [edge, scene] of [
+    ["first", "FirstEdge"],
+    ["last", "LastEdge"],
+  ]) {
+    addCases(
+      {
+        ...registration,
+        resolveFixtureTitle: (title) =>
+          title.replace(
+            "$pastEndVerb",
+            { Combobox: "leaves the list", Menu: "wraps", Select: "stops" }[part],
+          ),
+        ...(part === "Combobox" && { platformEvidence: comboboxEditorEvidence(scene) }),
+      },
+      "Popup list conformance › list boundaries",
+      [`$pastEndVerb past the ${edge} item`],
+    );
+  }
   addCases(
     {
       ...registration,
@@ -810,8 +828,8 @@ for (const part of ["Combobox", "Menu", "Select"]) {
       ? {
           ...registration,
           nativeFile: "floating-focus-combobox.native.test.tsx",
-          remaining:
-            "Android hardware Enter and Space each activate Item 1 once while the stock editor keeps focus. Fabric points at that option before activation. Accessibility-service delivery of the active descendant remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+          platformEvidence: comboboxEditorEvidence("Enter", "Space"),
+          remaining: comboboxOptionIdentity,
         }
       : registration,
     "Popup list conformance › keyboard",
@@ -825,8 +843,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     part === "Combobox"
       ? {
           ...registration,
-          remaining:
-            "Android Escape closes the popup and returns to the stock editor with no committed value. Fabric clears the active descendant. Screen-reader delivery of that change remains open. See android-focus-scope/popup-list-pointer-keys.md.",
+          platformEvidence: comboboxEditorEvidence("Escape"),
         }
       : registration,
     "Popup list conformance › dismissal",

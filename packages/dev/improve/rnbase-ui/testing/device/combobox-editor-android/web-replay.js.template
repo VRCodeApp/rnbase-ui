@@ -1,0 +1,48 @@
+async (page) => {
+  const captures = {};
+  for (const [name, keys] of Object.entries({
+    Enter: ["ArrowDown", "ArrowDown", "Enter"],
+    Space: ["ArrowDown", "ArrowDown", "Space"],
+    Escape: ["ArrowDown", "ArrowDown", "Escape"],
+    FirstEdge: ["ArrowDown", "ArrowUp"],
+    LastEdge: ["ArrowUp", "ArrowDown"],
+    MoveBack: ["ArrowDown", "ArrowDown", "ArrowUp"],
+  })) {
+    await page.reload();
+    await page.getByRole("combobox").focus();
+    await page.evaluate(() => {
+      window.originalEditor = document.activeElement;
+    });
+    const snapshots = [];
+    for (const key of keys) {
+      await page.keyboard.press(key);
+      if (!snapshots.length) await page.getByRole("option").first().waitFor({ state: "visible" });
+      await page.evaluate(
+        () =>
+          new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))),
+          ),
+      );
+      snapshots.push(
+        await page.evaluate(() => {
+          const editor = window.originalEditor;
+          const id = editor.getAttribute("aria-activedescendant");
+          return {
+            focus: document.activeElement === editor,
+            expanded: editor.getAttribute("aria-expanded"),
+            id,
+            option: id && document.getElementById(id)?.textContent,
+            highlighted: Array.from(
+              document.querySelectorAll('[role="option"][data-highlighted]'),
+              (o) => o.textContent,
+            ),
+            calls: JSON.parse(document.body.dataset.calls || "[]"),
+            value: editor.value,
+          };
+        }),
+      );
+    }
+    captures[name] = snapshots;
+  }
+  return captures;
+};
