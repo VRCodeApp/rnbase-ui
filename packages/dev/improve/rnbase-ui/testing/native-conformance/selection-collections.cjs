@@ -1493,12 +1493,13 @@ const comboboxInlineRegistrationCases = [
   "does not restore the initial highlight after pointer navigation is cleared (items prop)",
 ].map((title) => `<Combobox.Root /> › selection behavior › single › ${title}`);
 
+const deferredComboboxCloseTitle =
+  "<Combobox.Root /> › prop: open › keeps filtered content stable when a controlled close is deferred";
 const comboboxRootRegistrationCases = [
   "selection behavior › single › clears selectedIndex when the value is cleared externally while closed (no items prop)",
   "selection behavior › single › clears selectedIndex when the value is set to an unmatched value while closed (no items prop)",
   "selection behavior › single › does not highlight the previous item after the value changes while open (no items prop)",
   "prop: limit › keeps the selected index unset when the selected item is outside the rendered limit",
-  "prop: open › keeps filtered content stable when a controlled close is deferred",
 ].map((title) => `<Combobox.Root /> › ${title}`);
 
 const inactiveNonNativeChipTitle =
@@ -2577,6 +2578,7 @@ const dedicatedCases = {
     ),
     "combobox-root-registration.native.test.tsx": [
       ...comboboxRootRegistrationCases,
+      deferredComboboxCloseTitle,
       controlledQueryRestoreTitle,
     ],
     "combobox-retained-filter.native.test.tsx": comboboxRetainedFilterCases,
@@ -3769,15 +3771,12 @@ behaviorResiduals.push({
     scenes: ["365-ArrowDown", "365-ArrowUp"],
   },
 });
-behaviorResiduals.push(
-  ...comboboxRootRegistrationCases.map((title) => ({
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
-    remaining: title.includes("controlled close is deferred")
-      ? "The native close event retains the ending phase while the parent defers the controlled update. Browser animation timing remains unverified."
-      : "The renderer verifies mounted options, active-descendant relations, and emitted highlight indices. The original also observes the internal selectedIndex while the popup is closed or transitioning.",
-  })),
-);
+behaviorResiduals.push({
+  file: "src/combobox/root/ComboboxRoot.test.tsx",
+  title: deferredComboboxCloseTitle,
+  remaining:
+    "The native close event retains the ending phase while the parent defers the controlled update. Browser animation timing remains unverified.",
+});
 behaviorResiduals.push(
   {
     file: "src/combobox/root/ComboboxRoot.test.tsx",

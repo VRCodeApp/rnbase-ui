@@ -1,3 +1,4 @@
+import { ComboboxRestorationProbe } from "#combobox-restoration-probe";
 import { Combobox } from "@rnbase-ui/react/combobox";
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { dirname, resolve } from "node:path";
@@ -67,6 +68,7 @@ function DirectItems({
     <>
       <Combobox.Root value={value} onValueChange={setValue} onItemHighlighted={onItemHighlighted}>
         <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+        <ComboboxRestorationProbe />
         <Items values={choices} />
       </Combobox.Root>
       <Pressable testID="external-set" onPress={() => setValue(replacement)}>
@@ -74,6 +76,10 @@ function DirectItems({
       </Pressable>
     </>
   );
+}
+
+function expectSelectedIndex(index: number | null) {
+  expect(screen.getByTestId("selected-index")).toHaveTextContent(new RegExp(`^${index}$`));
 }
 
 function expectActive(name: string) {
@@ -170,6 +176,7 @@ describe("<Combobox.Root />", () => {
         );
         await user.press(inputHost());
         await waitFor(() => expectActive("banana"));
+        expectSelectedIndex(1);
         expect(onItemHighlighted).toHaveBeenLastCalledWith(
           "banana",
           expect.objectContaining({ index: 1, reason: "none" }),
@@ -178,6 +185,7 @@ describe("<Combobox.Root />", () => {
 
         onItemHighlighted.mockClear();
         await user.press(screen.getByTestId("external-set"));
+        await waitFor(() => expectSelectedIndex(null));
         expect(queryNativeRole("queryByRole", "list")).toBeNull();
         await user.press(inputHost());
 
@@ -203,6 +211,7 @@ describe("<Combobox.Root />", () => {
         );
         await user.press(inputHost());
         await waitFor(() => expectActive("banana"));
+        expectSelectedIndex(1);
         expect(onItemHighlighted).toHaveBeenLastCalledWith(
           "banana",
           expect.objectContaining({ index: 1, reason: "none" }),
@@ -211,6 +220,7 @@ describe("<Combobox.Root />", () => {
         await fireEvent.press(screen.getByTestId("external-set"));
         expect(list()).toBeOnTheScreen();
         await closeUsingEscape();
+        expectSelectedIndex(2);
         onItemHighlighted.mockClear();
         await user.press(inputHost());
 
@@ -237,15 +247,18 @@ describe("<Combobox.Root />", () => {
           onItemHighlighted={onItemHighlighted}
         >
           <Combobox.Input testID="input" ref={comboboxEditingRef("input", true)} />
+          <ComboboxRestorationProbe />
           <Items />
         </Combobox.Root>,
       );
+      expectSelectedIndex(null);
       expect(inputHost()).not.toHaveProp("aria-activedescendant");
       expect(onItemHighlighted).not.toHaveBeenCalled();
 
       await user.press(inputHost());
 
       expect(screen.getAllByRole("option")).toHaveLength(2);
+      expectSelectedIndex(null);
       expect(screen.getByRole("option", { name: "apple" })).not.toHaveProp("data-highlighted");
       expect(screen.getByRole("option", { name: "banana" })).not.toHaveProp("data-highlighted");
       expect(inputHost()).not.toHaveProp("aria-activedescendant");
