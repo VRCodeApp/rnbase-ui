@@ -565,8 +565,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(
     {
       ...scrollList,
+      platformEvidence: {
+        platform: "android-emulator-api-36",
+        status: "passed",
+        nativeFile: "../device/popup-list-resting-mouse-android/replay.py",
+        receipt: "../device/popup-list-resting-mouse-android/observations.json",
+        scene: part,
+      },
       remaining:
-        "A mounted stock Android ScrollView moves under the held mouse coordinates, and the packed Fabric highlight survives the resulting boundary events. An Android mouse move then changes the highlight. Installed mouse and key delivery and the Chromium and WebKit pointer behavior remain open. See android-focus-scope/popup-list-scroll.md.",
+        "On installed Android with pointer dispatch enabled, eight Down arrows scroll Item 8 under the stationary mouse while Item 9 stays highlighted. Moving the mouse then highlights Item 8. Stock Android delivers the keys but no idle pointer moves. Chromium and WebKit event sequences remain open. See android-focus-scope/popup-list-scroll.md.",
     },
     "Popup list conformance › pointer",
     ["keeps the keyboard highlight while the list scrolls under a resting pointer"],

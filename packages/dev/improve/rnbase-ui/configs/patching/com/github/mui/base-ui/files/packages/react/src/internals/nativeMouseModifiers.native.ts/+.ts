@@ -67,7 +67,7 @@ export function isNativePrimaryResponderClick(mouse: MouseModifiers | null, even
 }
 
 // With the pointer dispatcher off, Pressability delivers a mouse click as a responder release.
-export function useFilterMousePress(enabled: boolean) {
+export function useResponderMousePress(enabled = true) {
   const mouse = enabled && Platform.OS === "android" ? getNativeMouseModifiers() : null;
   const press = React.useRef<ReturnType<typeof responderIdentity>>(undefined);
   const onTouchStart = React.useCallback((event: React.SyntheticEvent) => {

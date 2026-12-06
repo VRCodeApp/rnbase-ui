@@ -12,7 +12,7 @@ export default definePatch({
     );
     replace(
       "const { openMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);",
-      `const { openMethod: interactionOpenMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open, virtualFocus);
+      `const { openMethod: interactionOpenMethod, triggerProps: interactionTypeProps } = useOpenInteractionType(open);
   const openMethod =
     open && isNativeMenuPrimaryPress(store.context.openEvent) ? 'mouse' : interactionOpenMethod;`,
     );

@@ -1,0 +1,75 @@
+import * as React from "react";
+import { Pressable, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { closest } from "@rnbase-ui/utils/shadowDom";
+
+const components = { Menu, Select, Combobox };
+const items = Array.from({ length: 12 }, (_, i) => "Item " + i);
+const triggerStyle = { width: 180, height: 44, backgroundColor: "white" };
+
+function Scene({ name }) {
+  const Part = components[name];
+  const rows = React.useRef([]);
+  const [open, setOpen] = React.useState(false);
+  const offset = React.useRef(0);
+  function record(event, data) {
+    console.info("RESTING_MOUSE " + JSON.stringify({ name, event, data }));
+  }
+  React.useEffect(() => {
+    if (!open) return;
+    let last;
+    const timer = setInterval(() => {
+      const highlighted = rows.current.flatMap((row, i) =>
+        row && closest(row, "[data-highlighted]") === row ? [i] : []);
+      const sample = { highlighted, offset: offset.current };
+      const key = JSON.stringify(sample);
+      if (key !== last) record("state", sample);
+      last = key;
+    }, 30);
+    return () => clearInterval(timer);
+  }, [open]);
+
+  function renderItem(value) {
+    const i = items.indexOf(value);
+    return <Part.Item key={value} ref={node => { rows.current[i] = node; }}
+      testID={"row-" + i} {...(name === "Menu" ? {} : { value })}
+      style={{ height: 30 }}
+      onPointerMove={event => record("move", { i, x: event.nativeEvent.clientX, y: event.nativeEvent.clientY })}
+      onClick={() => record("activate", i)}>
+      {name === "Select" ? <Select.ItemText>{value}</Select.ItemText> : <Text>{value}</Text>}
+    </Part.Item>;
+  }
+
+  return <Part.Root {...(name === "Combobox" ? { items } : {})}
+    onOpenChange={(next, details) => { record("open", { next, reason: details.reason }); setOpen(next); }}>
+    {name === "Combobox"
+      ? <Combobox.Input testID="trigger" showSoftInputOnFocus={false} style={triggerStyle} />
+      : <Part.Trigger testID="trigger" style={triggerStyle}>
+          {name === "Select" ? <Select.Value placeholder="Choose" /> : <Text>Open menu</Text>}
+        </Part.Trigger>}
+    <Part.Portal><Part.Positioner {...(name === "Select" ? { alignItemWithTrigger: false } : {})}>
+      <Part.Popup testID="popup" style={{ width: 180, backgroundColor: "white" }}>
+        <Part.List testID="scroller" style={{ width: 180, height: 100, padding: 0 }}
+          scrollEventThrottle={16} onScroll={event => { offset.current = event.nativeEvent.contentOffset.y; }}>
+          {name === "Combobox" ? renderItem : items.map(renderItem)}
+        </Part.List>
+      </Part.Popup>
+    </Part.Positioner></Part.Portal>
+  </Part.Root>;
+}
+
+export default function App() {
+  const [name, setName] = React.useState(null);
+  return <PortalHost><View style={{ flex: 1, padding: 20, paddingTop: 50 }}>
+    <View style={{ flexDirection: "row" }}>
+      {Object.keys(components).map(key => <Pressable key={key} testID={"choose-" + key}
+        style={{ padding: 10 }} onPress={() => setName(key)}><Text>{key}</Text></Pressable>)}
+    </View>
+    <Pressable accessibilityRole="button"><Text>Before</Text></Pressable>
+    {name && <Scene key={name} name={name} />}
+    <Pressable accessibilityRole="button"><Text>After</Text></Pressable>
+  </View></PortalHost>;
+}

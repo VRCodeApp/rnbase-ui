@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Track native Menu press modality and held primary mouse activation.",
   `import * as React from "react";
-import { getNativeMouseModifiers, responderIdentity, useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, responderIdentity, useResponderMousePress } from "../../internals/nativeMouseModifiers.native";
 import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
 import { nativeMenuItems } from "./nativeMenuHardware.native";
 import { Platform } from "react-native";
@@ -326,8 +326,8 @@ export function useNativeMenuPressCancellation(
   return { trackPointerPress, allowsClick };
 }
 
-export function useNativeMenuOpenMethod(open: boolean, filterable: boolean) {
-  const mouse = useFilterMousePress(filterable);
+export function useNativeMenuOpenMethod(open: boolean) {
+  const mouse = useResponderMousePress();
   const [openMethod, setOpenMethod] = React.useState<InteractionType | null>(null);
   const pointerType = React.useRef<string | undefined>(undefined);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {

@@ -1,0 +1,172 @@
+{
+  "source": {
+    "base": "569768db71241d1ea5106d55b859273477e595b1",
+    "baseUi": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+    "emulatorApi": 36,
+    "reactNative": "0.88.1",
+    "reactSha256": "99cef339d3ead72a7e8c7a37a207c0605d3cc571f001fcaaaaaec2e5a8f1c2b0",
+    "utilsSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "stockApkSha256": "445884e5e4cb409702a36b6099a276999e8835554dbca3595e6fe1bff5b945ac",
+    "pointerApkSha256": "ab0e7ca02881d38c163a3900446a9e32c35b4d88f5737cd8501e04c77c570607"
+  },
+  "sharedHelperLine": 417,
+  "scenes": {
+    "Menu": {
+      "rootRegistrationLine": 427,
+      "stock": {
+        "keyDownPresses": 10,
+        "highlightSequence": [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 544],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 530,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 544],
+        "publicItemMoveEvents": 0,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "rawTraceSha256": "4b823d16bde49abeeb0a15babce5607de9f34dbd19e7920ca63c184f14151217"
+      },
+      "pointerEnabled": {
+        "keyDownPresses": 8,
+        "highlightSequence": [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 544],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 530,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 544],
+        "publicItemMoveEvents": 2,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "rawTraceSha256": "03f5f01a7f3678d23c0ce0210ff09c487ccec49cb891d3ded11e647629ec8c0c"
+      }
+    },
+    "Select": {
+      "rootRegistrationLine": 464,
+      "stock": {
+        "keyDownPresses": 10,
+        "highlightSequence": [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 544],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 530,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 544],
+        "publicItemMoveEvents": 0,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "rawTraceSha256": "ea0ccbdd5def016cc039c1601d15a095ff8f8c40b358d22efacae9cffe22cfa8"
+      },
+      "pointerEnabled": {
+        "keyDownPresses": 8,
+        "highlightSequence": [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 544],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 530,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 544],
+        "publicItemMoveEvents": 2,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "trigger-press"
+          }
+        ],
+        "rawTraceSha256": "2246cee22f8248b81ef0f3f11db6bb72524775ee486561cad91bd5f34164486d"
+      }
+    },
+    "Combobox": {
+      "rootRegistrationLine": 275,
+      "stock": {
+        "keyDownPresses": 10,
+        "highlightSequence": [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 543],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 529,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 543],
+        "publicItemMoveEvents": 0,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "input-press"
+          }
+        ],
+        "rawTraceSha256": "5c2df6955e1fad1dc6ea127e441b1384d42793086415b734627543052ef4233a"
+      },
+      "pointerEnabled": {
+        "keyDownPresses": 8,
+        "highlightSequence": [null, 1, 2, 3, 4, 5, 6, 7, 8, 9, 8],
+        "offsetAtItem9": 200,
+        "stationaryPointPx": [302, 543],
+        "item8BoundsPx": {
+          "x": 55,
+          "y": 529,
+          "width": 495,
+          "height": 83
+        },
+        "displacedPointPx": [306, 543],
+        "publicItemMoveEvents": 2,
+        "itemActivations": 0,
+        "openRequests": [
+          {
+            "next": true,
+            "reason": "input-press"
+          }
+        ],
+        "rawTraceSha256": "10e1c4c9de5b309b6160fbe4474ef6678e456e984236d1017cf4606fc95c1d61"
+      }
+    }
+  },
+  "negativeControls": {
+    "Menu": {
+      "member": "menu/utils/useNativeMenuOpenMethod.native.js",
+      "change": "disable responder mouse recognition for this component only",
+      "observed": "Mouse opening highlighted [0] before the first key",
+      "otherComponentPassed": "Select",
+      "rawTraceSha256": "419cae30b91afb5780b481c5de4c5f371c20bd408a4e621df12424c2f582d200"
+    },
+    "Select": {
+      "member": "select/utils/nativeSelect.native.js",
+      "change": "disable responder mouse recognition for this component only",
+      "observed": "Expected Item 0 at offset >= 0, observed [{'highlighted': [], 'offset': 0}]",
+      "otherComponentPassed": "Menu",
+      "rawTraceSha256": "b8c71dedf794d6d7b05c590d405b99a81ec4f7ff1b1ba7873ec1304b83dca105"
+    }
+  }
+}

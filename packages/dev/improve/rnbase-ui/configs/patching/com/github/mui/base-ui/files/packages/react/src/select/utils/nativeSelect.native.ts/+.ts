@@ -23,7 +23,7 @@ import { NativeOverlayFocusContext } from "../../utils/popups/focus/NativeOverla
 import { getNativeDismissalStore, nativeOverlayDescendantContains, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import { SelectItemIndicator } from "../item-indicator/SelectItemIndicator";
-import { getNativeMouseModifiers, responderIdentity, useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, responderIdentity, useResponderMousePress } from "../../internals/nativeMouseModifiers.native";
 import { useSelectRootContext, useSelectSelectionContext } from "../root/SelectRootContext";
 import type { SelectStore } from "../store";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
@@ -708,7 +708,7 @@ export function useSettledNativeSelectHighlight(
 
 export function useNativeSelectOpenMethod(store: SelectStore, open: boolean, onDragHover: DragHover) {
   const hover = useStableCallback(onDragHover);
-  const mouse = useFilterMousePress(store.context.filterable);
+  const mouse = useResponderMousePress();
   const [openMethod, setOpenMethod] = React.useState<InteractionType | null>(null);
   const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     if (isNativeSelectOpeningMouse(store, event.nativeEvent)) setOpenMethod("mouse");
@@ -736,7 +736,7 @@ export function useNativeSelectOpenMethod(store: SelectStore, open: boolean, onD
   });
   return React.useMemo(() => ({ openMethod, triggerProps: {
     ...mouse.touchProps,
-    ...(mouse.touchProps.onTouchStart && {
+    ...(store.context.filterable && mouse.touchProps.onTouchStart && {
       onTouchStart,
       onTouchMove(event: React.TouchEvent<HTMLElement>) {
         updateNativeSelectResponderDrag(store, event, "move", hover);

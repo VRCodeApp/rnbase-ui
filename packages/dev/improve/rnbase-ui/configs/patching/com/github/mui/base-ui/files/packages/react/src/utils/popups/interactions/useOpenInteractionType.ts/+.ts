@@ -9,7 +9,7 @@ export default definePatch({
       );
       module.after(
         "import from react",
-        'import { useFilterMousePress } from "../../../internals/nativeMouseModifiers.native";',
+        'import { useResponderMousePress } from "../../../internals/nativeMouseModifiers.native";',
       );
       module.signature(
         "export function useOpenMethodTriggerProps",
@@ -26,7 +26,7 @@ export default definePatch({
         body.replace(
           "const handleTriggerClick",
           `const pointerType = React.useRef<string | undefined>(undefined);
-const responderMouse = useFilterMousePress(trackResponderMouse);
+const responderMouse = useResponderMousePress(trackResponderMouse);
 
 const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     pointerType.current = event.nativeEvent.pointerType;

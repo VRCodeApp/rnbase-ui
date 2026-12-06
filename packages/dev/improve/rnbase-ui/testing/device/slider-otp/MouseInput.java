@@ -4,11 +4,11 @@ import android.view.InputEvent;
 import android.view.MotionEvent;
 import java.lang.reflect.Method;
 
-/** Injects one mouse-button press into the owned Android emulator from its shell. */
+/** Injects a mouse-button press or hover move into the owned Android emulator from its shell. */
 public final class MouseInput {
   public static void main(String[] args) throws Exception {
-    if (args.length != 3 || !("primary".equals(args[0]) || "secondary".equals(args[0]))) {
-      throw new IllegalArgumentException("Use MouseInput primary|secondary x y");
+    if (args.length != 3 || !("primary".equals(args[0]) || "secondary".equals(args[0]) || "hover".equals(args[0]))) {
+      throw new IllegalArgumentException("Use MouseInput primary|secondary|hover x y");
     }
     Class<?> type = Class.forName("android.hardware.input.InputManagerGlobal");
     Object input = type.getMethod("getInstance").invoke(null);
@@ -20,6 +20,10 @@ public final class MouseInput {
     MotionEvent.PointerCoords coords = new MotionEvent.PointerCoords();
     coords.x = Float.parseFloat(args[1]);
     coords.y = Float.parseFloat(args[2]);
+    if ("hover".equals(args[0])) {
+      deliver(input, inject, pointer, coords, SystemClock.uptimeMillis(), MotionEvent.ACTION_HOVER_MOVE, 0);
+      return;
+    }
     int button = "primary".equals(args[0]) ? MotionEvent.BUTTON_PRIMARY : MotionEvent.BUTTON_SECONDARY;
     long started = SystemClock.uptimeMillis();
     deliver(input, inject, pointer, coords, started, MotionEvent.ACTION_DOWN, button);
