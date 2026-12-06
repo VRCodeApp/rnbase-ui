@@ -392,6 +392,14 @@ public class TextPopupFieldWindowTest {
           }
           result.put("visible", visible);
         }
+        if (request.has("inspectContainment")) {
+          var pair = request.getJSONObject("inspectContainment");
+          View container = root.findViewById(pair.getInt("container"));
+          View child = root.findViewById(pair.getInt("child"));
+          assertNotNull(packet + " container mounted", container);
+          assertNotNull(packet + " child mounted", child);
+          result.put("insideContainer", container.findViewById(child.getId()) == child);
+        }
         if (request.has("observeHosts")) {
           var tags = request.getJSONArray("observeHosts");
           var hosts = new JSONObject();

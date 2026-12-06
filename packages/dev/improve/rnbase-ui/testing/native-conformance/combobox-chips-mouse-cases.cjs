@@ -39,7 +39,20 @@ const chipCases = [
     title: "transfers focus from an outside editor to the read-only chip editor",
   },
 ];
+const containerCases = [
+  { id: "chips-68", container: "chips", portalled: true },
+  { id: "input-group-80", container: "group", portalled: true },
+  { id: "chips-contained", container: "chips", portalled: false },
+  { id: "input-group-contained", container: "group", portalled: false },
+];
 const cases = [
+  { id: "chips-42", title: "chips-42", mode: "chips-area", target: "chips", outside: true },
+  ...containerCases.map((entry) => ({
+    ...entry,
+    outside: true,
+    target: "content",
+    title: entry.id,
+  })),
   ...(pointerEvents ? pointerCases.map((entry) => ({ ...entry, title: entry.id })) : []),
   ...chipCases.map((entry) => ({ ...entry, target: "chip" })),
 ].filter(({ id }) => filter.test(id));

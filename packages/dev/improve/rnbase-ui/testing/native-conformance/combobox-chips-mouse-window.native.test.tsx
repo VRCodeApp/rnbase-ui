@@ -18,16 +18,19 @@ const fabric = createPopupWindowHarness({
 const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
 const exchange = process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE!;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-type ChipMode = "enabled" | "disabled" | "disabled-no-input" | "read-only";
+type ChipMode = "enabled" | "disabled" | "disabled-no-input" | "read-only" | "chips-area";
 type Scenario = {
   id: string;
   title: string;
-  target: "chip" | "chips" | "input" | "remove";
+  target: "chip" | "chips" | "input" | "remove" | "content";
+  container?: "chips" | "group";
+  portalled?: boolean;
   veto?: boolean;
   cancel?: boolean;
   mode?: ChipMode;
@@ -45,16 +48,68 @@ function ChipPress({ mode }: { mode: ChipMode }) {
       multiple
       disabled={mode === "disabled" || mode === "disabled-no-input"}
       readOnly={mode === "read-only"}
-      defaultValue={mode === "read-only" ? ["apple"] : undefined}
+      defaultValue={mode === "read-only" || mode === "chips-area" ? ["apple"] : undefined}
     >
       {(mode === "enabled" || mode === "disabled") && input}
-      <Combobox.Chips testID="chips">
+      <Combobox.Chips
+        testID="chips"
+        style={mode === "chips-area" ? { paddingBottom: 160 } : undefined}
+      >
         <Combobox.Chip testID="chip">apple</Combobox.Chip>
-        {mode === "read-only" && input}
+        {(mode === "read-only" || mode === "chips-area") && input}
       </Combobox.Chips>
     </Combobox.Root>
   );
 }
+function ContainerContent({
+  container,
+  portalled,
+  opens,
+  contacts,
+}: {
+  container: "chips" | "group";
+  portalled: boolean;
+  opens: NonNullable<React.ComponentProps<typeof Combobox.Root>["onOpenChange"]>;
+  contacts: (phase: string) => void;
+}) {
+  const chips = container === "chips";
+  const Container = chips ? Combobox.Chips : Combobox.InputGroup;
+  const value = chips ? "apple" : "a";
+  const content = (
+    <View
+      testID="content"
+      collapsable={false}
+      onTouchStart={() => contacts("start")}
+      onTouchEnd={() => contacts("end")}
+    />
+  );
+  return (
+    <Combobox.Root items={[value]} multiple={chips} onOpenChange={opens}>
+      <Container testID="container">
+        <Combobox.Input testID="input" showSoftInputOnFocus={false} />
+        {portalled ? (
+          <Dialog.Root open modal={false}>
+            <Dialog.Portal>{content}</Dialog.Portal>
+          </Dialog.Root>
+        ) : (
+          content
+        )}
+      </Container>
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup>
+            <Combobox.List testID="list">
+              <Combobox.Item value={value}>
+                <Text>{value}</Text>
+              </Combobox.Item>
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
 type PointerCallback = NonNullable<React.ComponentProps<typeof Combobox.Chips>["onPointerDown"]>;
 type PointerEvent = Parameters<PointerCallback>[0];
 type NativeEvent = {
@@ -71,6 +126,7 @@ type Frame = {
   heldTarget: number;
   listVisible: boolean;
   editorEditable?: boolean;
+  insideContainer?: boolean;
   observedHosts?: Record<number, { identity: number; shown: boolean }>;
   bounds: Bounds;
   events: NativeEvent[];
@@ -108,6 +164,7 @@ test.each(cases)("$title", async (scenario) => {
   const clicks = jest.fn();
   const opens = jest.fn();
   const changes = jest.fn();
+  const contacts = jest.fn<void, [string]>();
   function down(host: string, event: PointerEvent) {
     const before = event.baseUIHandlerPrevented === true;
     if (veto && host === target) event.preventBaseUIHandler();
@@ -118,7 +175,14 @@ test.each(cases)("$title", async (scenario) => {
       <View testID="surface">
         <PortalHost>
           {startOutside && <TextInput testID="outside" showSoftInputOnFocus={false} />}
-          {mode ? (
+          {scenario.container ? (
+            <ContainerContent
+              container={scenario.container}
+              portalled={Boolean(scenario.portalled)}
+              opens={opens}
+              contacts={contacts}
+            />
+          ) : mode ? (
             <ChipPress mode={mode} />
           ) : (
             <>
@@ -194,7 +258,12 @@ test.each(cases)("$title", async (scenario) => {
       input,
       list: find("list")?.tag,
       traceMouse: true,
-      ...(mode && { observeHosts: input == null ? [targetTag] : [targetTag, input] }),
+      ...(scenario.container && {
+        inspectContainment: { container: find("container")!.tag, child: targetTag },
+      }),
+      ...((mode || scenario.container) && {
+        observeHosts: input == null ? [targetTag] : [targetTag, input],
+      }),
       tree,
       commands,
     });
@@ -219,6 +288,7 @@ test.each(cases)("$title", async (scenario) => {
         after,
       })),
       clicks: clicks.mock.calls.map(([native]) => native),
+      contacts: contacts.mock.calls.map(([phase]) => phase),
       changes: changes.mock.calls.map(([value]) => value),
       opens: opens.mock.calls.map(([open, details]) => ({
         open,
@@ -232,13 +302,78 @@ test.each(cases)("$title", async (scenario) => {
   }
 
   const initial = outside == null ? await packet() : await packet("focus", outside);
-  const start = await packet("mouse-down", targetTag);
-  const held = await packet("mouse-move");
-  const released = await packet(cancel ? "mouse-cancel" : "mouse-up");
-  const settled = await packet();
+  async function press(tag: number) {
+    const start = await packet("mouse-down", tag);
+    const held = await packet("mouse-move");
+    const released = await packet(cancel ? "mouse-cancel" : "mouse-up");
+    const settled = await packet();
+    return { start, held, released, settled };
+  }
+  const { start, held, released, settled } = await press(targetTag);
+  const second =
+    mode === "chips-area"
+      ? {
+          blurred: await packet("focus", outside),
+          press: await press(find("chip")!.tag),
+        }
+      : undefined;
   write(`${id}-${index}-send`, { action: "done" });
   write(`${id}-trace`, trace);
 
+  if (scenario.container) {
+    const portalled = Boolean(scenario.portalled);
+    expect(initial.frame.focus).toBe(outside);
+    expect(initial.frame.listVisible).toBe(false);
+    expect(input).toBeDefined();
+    for (const sample of [start, held, released]) expect(sample.frame.hit).toBe(targetTag);
+    expect(start.contacts).toEqual(["start"]);
+    expect(released.contacts).toEqual(["start", "end"]);
+    expect(settled.frame.observedHosts).toEqual(initial.frame.observedHosts);
+    if (portalled) {
+      for (const sample of [start, held, released, settled]) {
+        expect(sample.frame.focus).toBe(outside);
+        expect(sample.frame.listVisible).toBe(false);
+        expect(sample.opens).toEqual([]);
+        expect(sample.commands.some(({ tag, name }) => tag === input && name === "focus")).toBe(
+          false,
+        );
+      }
+    } else {
+      expect(settled.frame.focus).toBe(input);
+      expect(settled.frame.listVisible).toBe(true);
+      expect(settled.opens).toEqual([
+        expect.objectContaining({ open: true, reason: "input-press" }),
+      ]);
+      const opensDuringDown = pointerEvents && scenario.container === "chips";
+      expect(held.frame.focus).toBe(opensDuringDown ? input : outside);
+      expect(held.frame.listVisible).toBe(opensDuringDown);
+    }
+    for (const sample of [initial, start, held, released, settled]) {
+      expect(sample.frame.insideContainer).toBe(!portalled);
+    }
+    return;
+  }
+  if (second) {
+    if (input === undefined) throw new Error("Missing Chips editor");
+    expect(initial.frame.focus).toBe(outside);
+    expect(second.blurred.frame.focus).toBe(outside);
+    expect(second.blurred.frame.events).toContainEqual(
+      expect.objectContaining({ tag: input, type: "topBlur" }),
+    );
+    for (const [target, phases] of [
+      [targetTag, { start, held, released, settled }],
+      [find("chip")!.tag, second.press],
+    ] as const) {
+      for (const sample of [phases.start, phases.held, phases.released])
+        expect(sample.frame.hit).toBe(target);
+      expect(phases.held.frame.focus).toBe(pointerEvents ? input : outside);
+      expect(phases.settled.frame.focus).toBe(input);
+      expect(phases.settled.frame.observedHosts?.[input]).toEqual(
+        initial.frame.observedHosts?.[input],
+      );
+    }
+    return;
+  }
   if (mode) {
     expect(initial.frame.focus).not.toBe(targetTag);
     expect(start.frame.heldTarget).toBe(targetTag);

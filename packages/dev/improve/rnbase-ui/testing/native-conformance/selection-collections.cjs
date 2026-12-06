@@ -1755,10 +1755,6 @@ const comboboxChipsMouseCases = [
 ];
 const comboboxPointerBoundaryCases = {
   "combobox/chips/ComboboxChips.test.tsx": {
-    "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area":
-      "The renderer observes focus through mounted native hosts and dispatches a press. DOM mousedown and physical focus delivery remain unverified.",
-    "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal":
-      "The renderer dispatches an actual press in the native portal tree and observes editor focus and list state. Physical pointer delivery remains unverified.",
     "<Combobox.Chips /> › lets nested chip onContextMenu call preventBaseUIHandler":
       "The mounted native host handler makes the callback event preventable. Physical context-menu delivery remains unverified.",
     "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed":
@@ -2031,8 +2027,15 @@ const comboboxRootResidualCases = {
   },
 };
 
-const inputGroupNestedPortalTitle =
-  "<Combobox.InputGroup /> › does not focus the input when pressing content in a nested React portal";
+const chipAreaFocusTitle =
+  "<Combobox.Chips /> › focuses the input when clicking anywhere in the Chips area";
+const chipContainerEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "combobox-chips-mouse-window.native.test.tsx",
+  receipt: "android-focus-scope/combobox-chips-mouse.md",
+  scene,
+});
 const multilineEditorAccessibilityTitle =
   "<Combobox.Input /> › rendering as a different element › applies combobox aria attributes to a <textarea> only while the popup is open";
 
@@ -2305,7 +2308,14 @@ const dedicatedCases = {
     ),
   },
   "combobox/input-group/ComboboxInputGroup.test.tsx": {
-    "combobox-pointer-boundaries.native.test.tsx": [inputGroupNestedPortalTitle],
+    "combobox-pointer-boundaries.native.test.tsx": [
+      {
+        title:
+          "<Combobox.InputGroup /> › does not focus the input when pressing content in a nested React portal",
+        line: 80,
+        platformEvidence: chipContainerEvidence("input-group-80"),
+      },
+    ],
   },
   "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
   "menu/root/MenuRoot.test.tsx": {
@@ -2392,6 +2402,13 @@ const dedicatedCases = {
   ),
   "combobox/chips/ComboboxChips.test.tsx": {
     "combobox-pointer-boundaries.native.test.tsx": [
+      { title: chipAreaFocusTitle, line: 42, platformEvidence: chipContainerEvidence("chips-42") },
+      {
+        title:
+          "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal",
+        line: 68,
+        platformEvidence: chipContainerEvidence("chips-68"),
+      },
       ...Object.keys(comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"]),
       ...comboboxChipsMouseCases.map(([, title]) => title),
     ],
@@ -4014,10 +4031,12 @@ behaviorResiduals.push(
     remaining,
   })),
   {
-    file: "src/combobox/input-group/ComboboxInputGroup.test.tsx",
-    title: inputGroupNestedPortalTitle,
+    file: "src/combobox/chips/ComboboxChips.test.tsx",
+    line: 42,
+    title: chipAreaFocusTitle,
+    platformEvidence: chipContainerEvidence("chips-42"),
     remaining:
-      "The native screen dispatches a press in a portal outside the group's host ancestry and verifies that the editor stays unfocused and closed. Physical pointer delivery remains unverified.",
+      "Android hits the Chips padding, then the nested chip after a separate editor blur. With pointer dispatch enabled both presses focus the same input during the hold. With pointer dispatch disabled the responder transfers focus on release. The original tests focus immediately after mouse down.",
   },
   {
     file: "src/combobox/input/ComboboxInput.test.tsx",

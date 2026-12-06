@@ -43,6 +43,20 @@ At `854581e8`, the React archive had SHA-256 `642098dd8ad7ec337490986bd84d9b4d15
 
 Set `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS=false` to run the five chip focus cases with responder delivery. Set `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER` to select case IDs.
 
+## Portal content and repeated Chips presses
+
+Two pinned tests render a portal from inside a Combobox container and press its content. The Android replay mounts a plain View in a public nonmodal Dialog portal and measures which native container owns the View. The two controls render that same View directly under the same Combobox container. The Activity sends a primary mouse press, a held move and a release at the View's measured center. The child receives a touch start and end in both pointer configurations. [Chips line 68](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L68) · [InputGroup line 80](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/input-group/ComboboxInputGroup.test.tsx#L80)
+
+| Arrangement                                | Native result                                                                                                                                                                                                          |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Portal declared inside Chips or InputGroup | The target was outside the container's native subtree. Focus stayed in the outside editor throughout the gesture. The Combobox editor received no focus command, the list stayed closed and no opening callback fired. |
+| Same child directly inside Chips           | Android hit a descendant of Chips. The list opened once with reason `input-press` and the editor gained focus during the hold with pointer dispatch enabled, or after release with it disabled.                        |
+| Same child directly inside InputGroup      | Android hit a descendant of InputGroup. The editor gained focus and the list opened once on release in both configurations.                                                                                            |
+
+Forcing the packed nonmodal Dialog portal to render at its declaration moved both portalled targets back under their Combobox containers. Both portal originals then failed while both in-place controls passed. The React archive SHA-256 was `be522fb6412b3c12aedbcbd0cd20d4424d80d2bbe8dc228a07df9d803310428a` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
+Chips line 42 first hits the padding, moves focus back to an outside editor and records the Combobox editor's blur, then hits the selected chip. Both presses restore focus to the same mounted Combobox input. With pointer dispatch enabled, focus arrives during the hold. With it disabled, the responder transfers focus on release. The latter timing keeps this row partial. Use `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER='^(chips-(42|68|contained)|input-group-)'` and run the Window exchange with `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS` set to each boolean. [Chips line 42](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L42)
+
 ## Reproduce
 
 Use the [Android dependency paths](README.md) and [packed resolver](../README.md#native-useclick-phases). Give Jest and Gradle the same fresh exchange directory and matching React archive.
