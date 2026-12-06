@@ -52,4 +52,15 @@ const selected = groups.flatMap(([suite, titles]) =>
     .map(([id, title]) => ({ id, suite, title })),
 );
 
-module.exports = { nestedSuite, nested, selected };
+const submenuTabTitle = "closes submenus when focus is lost by shift-tabbing from a nested menu";
+const submenuTabRows = [
+  { id: "1307-contained", name: "contained triggers", scenario: "original" },
+  { id: "1307-detached", name: "detached triggers", scenario: "original" },
+  { id: "outside-focus", name: "contained triggers", scenario: "outside" },
+  { id: "cancel-close", name: "detached triggers", scenario: "cancel" },
+];
+const submenuTabCases = submenuTabRows.filter(({ id }) =>
+  new RegExp(process.env.RNBASE_MENU_SUBMENU_TAB_FILTER ?? ".").test(id),
+);
+
+module.exports = { nestedSuite, nested, selected, submenuTabCases, submenuTabTitle };

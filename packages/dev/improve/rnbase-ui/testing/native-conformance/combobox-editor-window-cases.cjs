@@ -28,4 +28,23 @@ const inlineSelectionScenes = [
   ["late-hover-delivery", "native"],
 ];
 
-module.exports = { restorationLines, compositionCases, inlineSelectionScenes };
+const selectionFilter = new RegExp(process.env.RNBASE_SELECTION_FILTER_CASES ?? ".");
+const selectionFilterCases = [
+  "select-158",
+  "select-158-explicit-label",
+  "select-158-native-label",
+  "select-252",
+  "select-252-inline",
+  "combobox-435",
+  "combobox-471",
+  "combobox-471-plain",
+  "combobox-471-bare-editor",
+  "combobox-471-single-line",
+].filter((id) => selectionFilter.test(id));
+
+module.exports = {
+  selectionFilterCases,
+  restorationLines,
+  compositionCases,
+  inlineSelectionScenes,
+};

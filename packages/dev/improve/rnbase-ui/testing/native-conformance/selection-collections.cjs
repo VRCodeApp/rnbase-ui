@@ -2832,7 +2832,21 @@ for (const { file, title, variants } of menuHeldPointerCases) {
   });
 }
 
+const { submenuTabCases, submenuTabTitle } = require("#menu-focus-window-cases");
 const nativeContracts = {
+  ...(process.env.RNBASE_MENU_SUBMENU_TAB_EXCHANGE && {
+    "menu-submenu-tab-window.native.test.tsx": Object.fromEntries(
+      submenuTabCases.map(({ id }) => [`${id} ${submenuTabTitle}`, 1]),
+    ),
+  }),
+  ...(process.env.RNBASE_SELECTION_FILTER_EXCHANGE && {
+    "selection-filter-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-editor-window-cases").selectionFilterCases.map((id) => [
+        `Android selection semantics ${id}`,
+        1,
+      ]),
+    ),
+  }),
   ...(process.env.RNBASE_POPUP_SCROLL_EXCHANGE && {
     "popup-list-scroll-window.native.test.tsx": Object.fromEntries(
       require("#combobox-editor-window-cases")

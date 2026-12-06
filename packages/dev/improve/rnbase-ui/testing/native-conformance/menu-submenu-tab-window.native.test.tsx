@@ -13,16 +13,16 @@ const exchange = process.env.RNBASE_MENU_SUBMENU_TAB_EXCHANGE;
 const stockFlags = process.env.RNBASE_MENU_SUBMENU_TAB_STOCK_FLAGS === "1";
 const genericKeys = !stockFlags && process.env.RNBASE_MENU_SUBMENU_TAB_GENERIC_KEYS === "1";
 const viewFocus = !stockFlags && process.env.RNBASE_MENU_SUBMENU_TAB_VIEW_FOCUS !== "false";
-const title = "closes submenus when focus is lost by shift-tabbing from a nested menu";
-const rows = [
-  { id: "1307-contained", name: "contained triggers", scenario: "original" },
-  { id: "1307-detached", name: "detached triggers", scenario: "original" },
-  { id: "outside-focus", name: "contained triggers", scenario: "outside" },
-  { id: "cancel-close", name: "detached triggers", scenario: "cancel" },
-] as const;
-const selected = rows.filter(({ id }) =>
-  new RegExp(process.env.RNBASE_MENU_SUBMENU_TAB_FILTER ?? ".").test(id),
-);
+type Row = {
+  id: string;
+  name: "contained triggers" | "detached triggers";
+  scenario: "original" | "outside" | "cancel";
+};
+const { submenuTabCases: selected, submenuTabTitle: title } =
+  require("#menu-focus-window-cases") as {
+    submenuTabCases: Row[];
+    submenuTabTitle: string;
+  };
 const surface = 1;
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ props }) =>
@@ -34,7 +34,6 @@ const { View, TextInput } = require("react-native") as typeof import("react-nati
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 
-type Row = (typeof rows)[number];
 type MenuItem = React.ComponentRef<typeof Menu.Item>;
 type Change = [owner: "parent" | "child", open: boolean, reason: string, canceled: boolean];
 
