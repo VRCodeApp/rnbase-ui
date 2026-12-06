@@ -634,25 +634,6 @@ const behaviorResiduals = [
     [skipsTab],
     "The packed Android 35 default Slider.Control leaves input focus empty after Tab in the original sole-thumb fixture. The public adjustable View still reports focusable=false in Fabric and accepts explicit focus on Android. The older stock bridge focuses the same thumb on Tab. The HTML range input, custom Control hosts, installed Android transport, and iOS traversal remain outside this replay.",
   ),
-  {
-    file: `src/${thumbPath}`,
-    line: 135,
-    title: unhandledKey,
-    remaining:
-      "With imperative focus disabled, Android Tab focuses the thumb and Enter reaches its public handler once. The original direct focus request leaves focus on the preceding View in both keyboard modes. With imperative focus enabled the original sequence passes. Installed keyboard delivery remains unverified.",
-    platformEvidence: {
-      platform: "android-jvm-api-35",
-      status: "passed",
-      nativeFile: keyboardFixture,
-      receipt: "android-focus-scope/slider-enter.md",
-      scenes: [unhandledKey, tabEnter],
-    },
-  },
-  ...residual(
-    thumbPath,
-    [inputRef],
-    "Checks that inputRef exposes the registered adjustable host and can issue focus through it. Physical focus and browser activeElement remain unverified.",
-  ),
   ...residual(
     thumbPath,
     children,
@@ -672,11 +653,6 @@ const behaviorResiduals = [
     rootPath,
     [path(root, "events", "should not override the event.target on touch events")],
     "Checks the original native target observed by an ancestor capture responder and the cloned target sent to onValueChange. DOM document and React touch-listener propagation are browser-specific.",
-  ),
-  ...residual(
-    rootPath,
-    [invalidSubmitFocus],
-    "The renderer spies on the actual adjustable host's focus command. Browser document.activeElement and device focus delivery remain platform checks.",
   ),
   ...residual(
     rootPath,

@@ -158,24 +158,27 @@ export const NativePopupReturnExclusionContext = React.createContext<
   ((popupTag: number, referenceTag: number) => () => void) | null
 >(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean) => boolean) | null>(null);
-// Stock Android View refs expose focus() even when RN disables its imperative focus command.
-// NavigationMenu forwards the same host and can focus it through its enclosing PortalHost.
+// Android's stock View refs expose focus() even when RN disables its imperative View command.
+// Keep the public host identity and restore its method when the registration ends.
+function installNativeHostFocus(host: HTMLElement, request: (target: HTMLElement) => boolean) {
+  if (typeof host.focus !== "function" || Object.prototype.hasOwnProperty.call(host, "focus") ||
+      !Object.isExtensible(host)) return undefined;
+  const previous = host.focus;
+  const focus = (...args: Parameters<typeof previous>) => {
+    if (!request(host)) previous.apply(host, args);
+  };
+  Object.defineProperty(host, "focus", { configurable: true, writable: true, value: focus });
+  return () => {
+    if (host.focus === focus) Reflect.deleteProperty(host, "focus");
+  };
+}
+
 export function useNavigationMenuFocusRef(stockHost: boolean) {
   const request = React.useContext(NativePopupViewFocusContext);
-  const detach = React.useRef<(() => void) | null>(null);
+  const detach = React.useRef<(() => void) | undefined>(undefined);
   return React.useCallback((host: HTMLElement | null) => {
     detach.current?.();
-    detach.current = null;
-    if (!stockHost || !request || !host || typeof host.focus !== "function" ||
-        Object.prototype.hasOwnProperty.call(host, "focus") || !Object.isExtensible(host)) return;
-    const previous = host.focus;
-    const focus = (...args: Parameters<typeof previous>) => {
-      if (!request(host)) previous.apply(host, args);
-    };
-    Object.defineProperty(host, "focus", { configurable: true, writable: true, value: focus });
-    detach.current = () => {
-      if (host.focus === focus) Reflect.deleteProperty(host, "focus");
-    };
+    detach.current = stockHost && request && host ? installNativeHostFocus(host, request) : undefined;
   }, [request, stockHost]);
 }
 export const NativeContextMenuFocusContext = React.createContext<{
@@ -835,6 +838,7 @@ export function useNativeSliderThumbRegistration(
   targetRef: React.RefObject<HTMLElement | null>,
   enabled: boolean,
   excludeFromTab: boolean,
+  stockHost: boolean,
 ) {
   const scopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const [tag, setTag] = React.useState<number | null>(null);
@@ -851,10 +855,12 @@ export function useNativeSliderThumbRegistration(
     const scope = scopeRef.current;
     if (!keys || !sliderContactCommands || !target || !scope) return undefined;
     sliderContactScopes.set(target, scope);
+    const restoreFocus = stockHost ? installNativeHostFocus(target, focusNativeSliderThumb) : undefined;
     return () => {
+      restoreFocus?.();
       if (sliderContactScopes.get(target) === scope) sliderContactScopes.delete(target);
     };
-  });
+  }, [keys, stockHost, tag, targetRef]);
   return active && HardwareScope && tag != null ? (
     <HardwareScope
       ref={scopeRef}

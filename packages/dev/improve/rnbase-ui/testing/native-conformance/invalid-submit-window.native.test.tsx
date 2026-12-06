@@ -12,7 +12,7 @@ jest.setTimeout(180_000);
 
 const genericKeys = process.env.RNBASE_INVALID_SUBMIT_GENERIC_KEYS === "1";
 const fabric = createPopupWindowHarness({ viewFocus: genericKeys, imperativeEvents: genericKeys });
-const { View } = require("react-native") as typeof import("react-native");
+const { View, findNodeHandle } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Checkbox } =
   require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
@@ -29,7 +29,20 @@ const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui
 const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
 
+const { Slider } = require("@rnbase-ui/react/slider") as typeof import("@rnbase-ui/react/slider");
 const cases = [
+  [
+    "slider-135",
+    "<Slider.Thumb /> › prop: onKeyDown › forwards key events that the slider does not handle",
+  ],
+  ["slider-596", "<Slider.Thumb /> › prop: inputRef › can focus the input element"],
+  [
+    "slider-3579",
+    "<Slider.Root /> › Field › prop: validate › moves focus to the range input on invalid submit",
+  ],
+  ["slider-disabled", "a disabled slider thumb ignores a focus request from the outside button"],
+  ["slider-range", "the second inputRef focuses its own adjustable host after a click"],
+  ["slider-valid", "a valid slider does not take focus on submit"],
   [
     "radios-2307",
     "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
@@ -151,6 +164,8 @@ function Fixture({ id, calls }: { id: Scenario; calls: Calls }) {
 
 type AndroidFrame = {
   focus: number;
+  focusIdentity?: number;
+  observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
   before: number;
   beforeCommands: number;
   touchMode: boolean;
@@ -209,6 +224,7 @@ afterEach(async () => {
 });
 
 test.each(selectedCases)("%s %s", async (id, title) => {
+  const slider = id.startsWith("slider-");
   const disconnected = id === "form-96";
   const reorder = id === "form-151";
   const find = (name: string) =>
@@ -233,11 +249,18 @@ test.each(selectedCases)("%s %s", async (id, title) => {
   let nodes = new Map<number, PopupWindowNode>();
   let original: Record<string, number | undefined> = {};
 
-  async function exchangePacket(label: string, action?: string, target?: string) {
+  async function exchangePacket(label: string, action?: string, target?: string, key?: string) {
     const prefix = `${id}-${index++}`;
     const previous = nodes;
     nodes = new Map();
-    const source = projectPopupWindow(find("surface")!, nodes, ["skipKeyboardTab"]);
+    const source = projectPopupWindow(
+      find("surface")!,
+      nodes,
+      slider
+        ? ["skipKeyboardTab", "sliderThumb", "sliderContactFocus", "accessibilityValue"]
+        : ["skipKeyboardTab"],
+      slider ? ["RnbaseSliderControl"] : [],
+    );
     const tree = disconnected
       ? {
           tag: 0x7fffff00,
@@ -251,7 +274,7 @@ test.each(selectedCases)("%s %s", async (id, title) => {
           ],
         }
       : source;
-    const commands = takePopupFocusCommands(fabric);
+    const commands = takePopupFocusCommands(fabric, slider ? ["focusSliderThumb"] : []);
     const suppressed = withhold && label === "submit committed";
     const tag = (name: string) => find(name)?.tag;
     const name = (id: number) =>
@@ -262,7 +285,9 @@ test.each(selectedCases)("%s %s", async (id, title) => {
         ? commands.filter((command) => !command.name.startsWith("focus"))
         : commands,
       action,
+      key,
       target: target && tag(target),
+      observeHosts: slider && tag("thumb") != null ? [tag("thumb")] : undefined,
       orderHost: disconnected ? tree.tag : tag("order"),
       observeTags: disconnected
         ? [...portalTags, original.a, original.b]
@@ -285,6 +310,10 @@ test.each(selectedCases)("%s %s", async (id, title) => {
       focusAncestors: frame.focusAncestors.map(name),
       beforeCommands: name(frame.beforeCommands),
       focusClass: frame.focusClass,
+      ...(slider && {
+        focusIdentity: frame.focusIdentity,
+        thumb: frame.observedHosts?.[tag("thumb")!],
+      }),
       touchMode: frame.touchMode,
       genericKeys: frame.genericKeys,
       focusTimeline: frame.focusTimeline.map(([phase, from, to]) => [phase, name(from), name(to)]),
@@ -324,6 +353,117 @@ test.each(selectedCases)("%s %s", async (id, title) => {
   }
 
   try {
+    if (slider) {
+      const thumb = React.createRef<React.ComponentRef<typeof View>>();
+      const forwarded = React.createRef<React.ComponentRef<typeof Slider.Thumb>>();
+      const onKeyDown = jest.fn();
+      const onChange = jest.fn();
+      const submit = id === "slider-3579" || id === "slider-valid";
+      const disabled = id === "slider-disabled";
+      const range = id === "slider-range";
+      const control = (
+        <Slider.Root
+          defaultValue={range ? [20, 50] : 50}
+          onValueChange={onChange}
+          disabled={disabled}
+        >
+          <Slider.Control testID="control">
+            {range && <Slider.Thumb index={0} testID="first" />}
+            <Slider.Thumb
+              index={range ? 1 : undefined}
+              ref={forwarded}
+              inputRef={thumb}
+              testID="thumb"
+              onKeyDown={onKeyDown}
+            />
+          </Slider.Control>
+        </Slider.Root>
+      );
+      await React.act(async () =>
+        fabric.renderer.render(
+          <View testID="surface">
+            {submit ? (
+              <Form onSubmit={() => calls.submit(true)} onFormSubmit={calls.values}>
+                <Field.Root name="amount" validate={() => (id === "slider-3579" ? "error" : null)}>
+                  {control}
+                  <Field.Error testID="error" />
+                </Field.Root>
+                <Button type="submit" testID="submit" onClick={calls.clicks}>
+                  Submit
+                </Button>
+              </Form>
+            ) : (
+              <>
+                {control}
+                <Button
+                  testID="request"
+                  onClick={() => {
+                    calls.clicks();
+                    thumb.current?.focus();
+                  }}
+                >
+                  Focus thumb
+                </Button>
+              </>
+            )}
+          </View>,
+          surface,
+          null,
+          true,
+        ),
+      );
+      const handle = thumb.current;
+      expect(handle).toBe(forwarded.current);
+      expect(findNodeHandle(handle)).toBe(find("thumb")?.tag);
+      original = { thumb: find("thumb")?.tag };
+      const initial = await packet("before request");
+      expect(initial.thumb).toMatchObject({
+        identity: expect.any(Number),
+        attached: true,
+        shown: true,
+      });
+      expect(initial.focus).not.toBe("thumb");
+      if (id === "slider-135") {
+        await React.act(async () => forwarded.current!.focus());
+      } else {
+        await click(submit ? "submit" : "request");
+        expect(calls.clicks).toHaveBeenCalledTimes(1);
+      }
+      const result = await packet("submit committed");
+      const stable = await packet("after focus request");
+      expect(result.rejectedCommands).toEqual([]);
+      expect(thumb.current).toBe(handle);
+      expect(find("thumb")?.props).toMatchObject({ accessibilityValue: { now: 50 } });
+      if (id === "slider-valid" || disabled) {
+        expect(stable.focus).not.toBe("thumb");
+        if (submit) expect(calls.values).toHaveBeenCalledWith({ amount: 50 }, expect.anything());
+      } else {
+        expect(stable.focus).toBe("thumb");
+        expect(stable.focusIdentity).toBe(initial.thumb?.identity);
+        expect(result.events).toContainEqual(["thumb", "topFocus"]);
+        expect(result.focusClass).toBe("ReactViewGroup");
+        expect(result.commands.filter(({ command }) => command.startsWith("focus"))).toHaveLength(
+          1,
+        );
+        if (range) {
+          expect(find("first")?.props).toMatchObject({ accessibilityValue: { now: 20 } });
+          expect(result.events).not.toContainEqual(["first", "topFocus"]);
+        }
+        if (submit) {
+          expect(stable.error).toBe("error");
+          expect(calls.submit).not.toHaveBeenCalled();
+          expect(calls.values).not.toHaveBeenCalled();
+        } else if (id === "slider-135") {
+          await packet("Enter down", "key-down", undefined, "Enter");
+          expect(onKeyDown).toHaveBeenCalledTimes(1);
+          expect(onKeyDown.mock.lastCall?.[0].nativeEvent.key).toBe("Enter");
+          await packet("Enter up", "key-up", undefined, "Enter");
+          expect(onKeyDown).toHaveBeenCalledTimes(1);
+        }
+      }
+      expect(onChange).not.toHaveBeenCalled();
+      return;
+    }
     if (disconnected) {
       const destinations = portalNames.map(() =>
         React.createRef<React.ComponentRef<typeof PortalHost>>(),

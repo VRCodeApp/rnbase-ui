@@ -30,6 +30,10 @@ jest.mock("react-native", () => {
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1"),
   );
   const props = {
+    ...(process.env.RNBASE_INVALID_SUBMIT_EXCHANGE && {
+      sliderThumb: "boolean",
+      sliderContactFocus: "boolean",
+    }),
     ...(hasDisabledFocus && { focusDisabledRadio: "boolean" }),
     ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
       choiceActivation: "boolean",
@@ -205,14 +209,15 @@ jest.mock("react-native", () => {
     process.env.RNBASE_INVALID_SUBMIT_EXCHANGE || process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE,
   );
   const slider = "RnbaseSliderControl";
-  const SliderControl = process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE
-    ? registry.get(slider, () => ({
-        ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
-          "RCTView",
-        ),
-        uiViewClassName: slider,
-      }))
-    : undefined;
+  const SliderControl =
+    process.env.RNBASE_SLIDER_BUTTONS_EXCHANGE || process.env.RNBASE_INVALID_SUBMIT_EXCHANGE
+      ? registry.get(slider, () => ({
+          ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(
+            "RCTView",
+          ),
+          uiViewClassName: slider,
+        }))
+      : undefined;
   const Group = hasRadioGroup
     ? registry.get(radioGroup, () => ({
         ...require("react-native/Libraries/Renderer/shims/ReactNativeViewConfigRegistry").get(

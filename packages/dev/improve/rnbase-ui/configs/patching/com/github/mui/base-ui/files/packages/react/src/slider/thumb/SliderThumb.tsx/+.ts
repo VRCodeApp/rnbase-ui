@@ -376,6 +376,7 @@ const state: SliderThumbState = {
     !disabled && value != null,
     hasNativeSliderControl && !disabled &&
       (value == null || (elementProps.tabIndex != null && elementProps.tabIndex < 0)),
+    !render,
   );
 
 const element = useRenderElement("div", componentProps, {
