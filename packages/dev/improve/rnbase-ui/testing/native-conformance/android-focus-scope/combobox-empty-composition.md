@@ -11,6 +11,12 @@ Each callback above receives the same native event object seen by the public inp
 
 `setComposingRegion(0, 1)` marks the existing `x` without a JavaScript event. `setComposingText("", 1)` removes the text and leaves the stock editor's composing span at `[-1, -1]`. The mounted editor publishes one coalesced `topChange` with empty text, collapsed selection at zero, target and event count. The exchange adds Fabric's timestamp. It observes no composition metadata or separate key notification for this edit. A second empty replacement on the same connection, then two `finishComposingText()` calls, generate no additional events or public callbacks. Each original was also rerun in a fresh Activity with the other generic-key setting.
 
+## Highlighting after composition
+
+ComboboxRoot line 9734 starts closed with an empty external editor, `autoHighlight` enabled and `openOnInputClick={false}`. The Android API 35 input connection wrote `ch` with a composing span at offsets 0–2. The change opened the list once and filtered the three original options to cherry. After `finishComposingText`, the span was gone, the editor still had focus and its active descendant resolved to the mounted, visibly highlighted cherry option. Finishing emitted no second text change or selection. Both Android key profiles passed the case. [Upstream test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/root/ComboboxRoot.test.tsx#L9734-L9760)
+
+The public packages from `487aa59b` had React SHA-256 `2d894c13457a73dbbf8d2d8f1980706c5d2adae1395be31d395b7d1cb01f5c0d` and Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Disabling input-change highlighting in the packed Combobox root preserved the edited text and open list but removed the active descendant. The other three composing-edit cases passed with that control. The exchange measures Android's stock editor and input connection. Input from an installed keyboard remains outside this run.
+
 ## Archive comparison
 
 The shipped implementations in the starting trunk archive at `96908efb` and the rebased trunk archive at `595f54c7` pass both originals and the nonempty control with generic key events disabled and enabled.

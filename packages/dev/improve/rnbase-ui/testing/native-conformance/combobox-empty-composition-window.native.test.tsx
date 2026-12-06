@@ -21,14 +21,9 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 const exchange = process.env.RNBASE_EMPTY_COMPOSITION_EXCHANGE!;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const cases = [
-  [
-    "combobox-input-974",
-    "closes on an empty composition update when input clicks do not open the popup",
-  ],
-  ["combobox-input-1009", "clears the highlight on an empty composition update while staying open"],
-  ["nonempty-control", "publishes marked Japanese edits before finish on the same input path"],
-] as const;
+const { compositionCases: cases } = require("#combobox-editor-window-cases") as {
+  compositionCases: [string, string][];
+};
 
 type Frame = {
   focus: number;
@@ -73,6 +68,8 @@ afterEach(async () => {
 test.each(cases)("%s %s", async (id) => {
   const staysOpen = id === "combobox-input-1009";
   const nonempty = id === "nonempty-control";
+  const autoHighlight = id === "combobox-root-9734";
+  const expectedOption = autoHighlight ? "cherry" : "apple";
   const input = jest.fn();
   const open = jest.fn();
   const highlight = jest.fn();
@@ -83,11 +80,12 @@ test.each(cases)("%s %s", async (id) => {
       <View testID="surface">
         <PortalHost>
           <Combobox.Root
-            defaultOpen
-            defaultInputValue="x"
+            defaultOpen={!autoHighlight}
+            defaultInputValue={autoHighlight ? undefined : "x"}
+            autoHighlight={autoHighlight}
             openOnInputClick={staysOpen ? undefined : false}
-            filter={null}
-            items={["apple"]}
+            filter={autoHighlight ? undefined : null}
+            items={autoHighlight ? ["apple", "banana", "cherry"] : ["apple"]}
             onInputValueChange={input}
             onOpenChange={open}
             onItemHighlighted={highlight}
@@ -102,11 +100,11 @@ test.each(cases)("%s %s", async (id) => {
                       <Combobox.Item
                         key={item}
                         value={item}
-                        testID="apple"
+                        testID={item}
                         render={(props, state) => (
                           <View
                             {...props}
-                            accessibilityLabel={state.highlighted ? "Highlighted apple" : "apple"}
+                            accessibilityLabel={state.highlighted ? `Highlighted ${item}` : item}
                           />
                         )}
                       >
@@ -128,7 +126,6 @@ test.each(cases)("%s %s", async (id) => {
   await settle();
 
   const editorTag = find("input")!.tag;
-  const listTag = find("list")!.tag;
   let index = 0;
   const trace: unknown[] = [];
 
@@ -150,8 +147,8 @@ test.each(cases)("%s %s", async (id) => {
       traceComposition: true,
       target: editorTag,
       input: editorTag,
-      list: listTag,
-      observe: find("apple")?.tag,
+      list: find("list")?.tag,
+      observe: find(expectedOption)?.tag,
     });
     const frame = await read(prefix + "-receive", index === 1 ? 300_000 : 45_000);
     const events = frame.events.filter((event) => !event.projectedInitialText);
@@ -182,7 +179,7 @@ test.each(cases)("%s %s", async (id) => {
       query: editor.props?.text,
       list: Boolean(find("list")),
       active: handle.stateNode.canonical.currentProps["aria-activedescendant"],
-      editorOption: find("apple")?.props?.nativeID,
+      editorOption: find(expectedOption)?.props?.nativeID,
       input: calls(input),
       open: calls(open),
       highlight: calls(highlight),
@@ -195,6 +192,46 @@ test.each(cases)("%s %s", async (id) => {
   }
 
   const focused = await packet("focus");
+  if (autoHighlight) {
+    const composing = await packet("compose-text", { text: "ch" });
+    const finish = await packet("finish-composition");
+    const settled = await packet();
+    write(`${id}-${index}-send`, { action: "done" });
+    write(`${id}-trace`, trace);
+
+    expect(focused).toMatchObject({
+      frame: { focus: editorTag, text: "", listVisible: false, composingSpan: [-1, -1] },
+      list: false,
+      open: [],
+      input: [],
+      highlight: [],
+    });
+    expect(composing.frame.composingSpan).toEqual([0, 2]);
+    expect(composing.changes).toHaveLength(1);
+    expect(composing.input).toEqual([{ value: "ch", reason: "input-change", fromEdit: true }]);
+    expect(composing.open).toEqual([{ value: true, reason: "input-change", fromEdit: true }]);
+    for (const sample of [finish, settled]) {
+      expect(sample.frame).toMatchObject({
+        focus: editorTag,
+        text: "ch",
+        composingSpan: [-1, -1],
+        listVisible: true,
+      });
+      expect(sample.active).toBe(sample.editorOption);
+      expect(sample.active).toEqual(expect.any(String));
+      expect(sample.frame.observed).toMatchObject({
+        nativeID: sample.active,
+        visible: true,
+        accessibilityLabel: "Highlighted cherry",
+      });
+      expect(sample.highlight).toMatchObject([{ value: "cherry", reason: "none" }]);
+      expect(sample.changes).toEqual([]);
+      expect(sample.value).toEqual([]);
+    }
+    expect(find("apple")).toBeUndefined();
+    expect(find("banana")).toBeUndefined();
+    return;
+  }
   const arrowDown = staysOpen ? await packet("key-down", { key: "ArrowDown" }) : undefined;
   const arrowUp = staysOpen ? await packet("key-up", { key: "ArrowDown" }) : undefined;
   const region = await packet("compose-region");

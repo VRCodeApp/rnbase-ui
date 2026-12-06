@@ -28,13 +28,9 @@ const find = (id: string) => fabric.find(surface, id);
 const lower = ["apple", "banana", "cherry"];
 const queryItems = ["apple", "banana", "blueberry", "cherry"];
 const capital = ["Apple", "Banana"];
-const lines = [
-  1876, 2055, 3124, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221,
-] as const;
-const selected = lines.filter((line) =>
-  new RegExp(process.env.RNBASE_COMBOBOX_RESTORATION_FILTER ?? ".").test(String(line)),
-);
-type Line = (typeof lines)[number];
+const { restorationLines: selected } = require("#combobox-editor-window-cases") as {
+  restorationLines: number[];
+};
 type Store = Parameters<NonNullable<React.ComponentProps<typeof StoreProbe>["report"]>>[0];
 type Detail = { reason: string; index?: number };
 type Receipt = {
@@ -100,7 +96,7 @@ function Fixture({
   inputChange,
   highlight,
 }: {
-  line: Line;
+  line: number;
   report: (store: Store) => void;
   stateChange: (open: boolean, detail: Detail) => void;
   valueChange: (value: string | string[] | null, detail: Detail) => void;

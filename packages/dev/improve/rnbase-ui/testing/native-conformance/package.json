@@ -33,6 +33,7 @@
     "#combobox-dialog-async-fixture": "./combobox-dialog-async-fixture.tsx",
     "#combobox-dialog-pattern-observations": "./android-focus-scope/combobox-dialog-pattern-observations.json",
     "#combobox-item-mouse-focus-observations": "./android-focus-scope/combobox-item-mouse-focus-observations.json",
+    "#combobox-editor-window-cases": "./combobox-editor-window-cases.cjs",
     "#combobox-editing-fixture": "./combobox-editing-fixture.jsx",
     "#combobox-restoration-probe": "./combobox-restoration-probe.tsx",
     "#combobox-native-text-command": "./combobox-native-text-command.ts",

@@ -1950,12 +1950,12 @@ const comboboxEmptyCompositionCases = [
     "An Android window ArrowDown highlights the mounted apple option. The stock editor replaces marked x with empty text before finish. The public Combobox clears the query, selection, and active option with the same edit while the mounted list and apple remain visible. Duplicate empty edits and finishes produce no additional callbacks. Installed Fabric, keyboard IME, iOS, and browser composition event delivery remain unverified.",
   ],
 ];
+const imeAutoHighlightTitle =
+  "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition";
 const comboboxEditorMountCases = {
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › IME composition › does not move the highlight with arrow keys that pick an IME candidate":
       "The renderer verifies composition-marked key payloads preserve the active option and leave the event default available. Physical IME key and composition delivery remain unverified.",
-    "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition":
-      "The renderer delivers the native committed text notification and verifies its open callback and matching active descendant. The OS composition session remains unverified.",
   },
   "combobox/chip/ComboboxChip.test.tsx": {
     [disabledChipNavigationTitle]:
@@ -2556,9 +2556,20 @@ const dedicatedCases = {
         .map(({ title }) => title),
     ],
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
-    "combobox-editor-mounts.native.test.tsx": Object.keys(
-      comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"],
-    ),
+    "combobox-editor-mounts.native.test.tsx": [
+      ...Object.keys(comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"]),
+      {
+        title: imeAutoHighlightTitle,
+        line: 9734,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "combobox-empty-composition-window.native.test.tsx",
+          receipt: "android-focus-scope/combobox-empty-composition.md",
+          scene: "combobox-root-9734",
+        },
+      },
+    ],
     "combobox-dialog-retention.native.test.tsx": comboboxDialogRetentionTitles,
     "combobox-root-retained-state.native.test.tsx": Object.keys(
       comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
@@ -2764,6 +2775,22 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE && {
+    "combobox-restoration-index-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-editor-window-cases").restorationLines.map((line) => [
+        `ComboboxRoot ${line} observes the live indexes and stock Android input`,
+        1,
+      ]),
+    ),
+  }),
+  ...(process.env.RNBASE_EMPTY_COMPOSITION_EXCHANGE && {
+    "combobox-empty-composition-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-editor-window-cases").compositionCases.map(([id, title]) => [
+        `${id} ${title}`,
+        1,
+      ]),
+    ),
+  }),
   ...(process.env.RNBASE_COMBOBOX_POPUP_INSTANT_EXCHANGE && {
     [comboboxPopupInstantWindow]: Object.fromEntries(
       ["linked", "generic"].flatMap((profile) =>

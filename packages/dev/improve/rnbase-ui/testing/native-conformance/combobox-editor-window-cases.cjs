@@ -1,0 +1,17 @@
+const restorationLines = [
+  1876, 2055, 3124, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221,
+].filter((line) =>
+  new RegExp(process.env.RNBASE_COMBOBOX_RESTORATION_FILTER ?? ".").test(String(line)),
+);
+
+const compositionCases = [
+  [
+    "combobox-input-974",
+    "closes on an empty composition update when input clicks do not open the popup",
+  ],
+  ["combobox-input-1009", "clears the highlight on an empty composition update while staying open"],
+  ["combobox-root-9734", "highlights the first matching item after IME composition"],
+  ["nonempty-control", "publishes marked Japanese edits before finish on the same input path"],
+];
+
+module.exports = { restorationLines, compositionCases };
