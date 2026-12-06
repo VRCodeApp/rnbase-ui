@@ -23,6 +23,7 @@ import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -93,8 +94,9 @@ public class PopupListScrollTest {
   }
 
   private static void replay(Path directory, String id) throws Exception {
+    boolean lateSelection = id.startsWith("combobox-late-");
     boolean trailingSpace = id.equals("select-typeahead-trailing-space");
-    boolean pointerEvents = !trailingSpace || Boolean.parseBoolean(
+    boolean pointerEvents = !(trailingSpace || lateSelection) || Boolean.parseBoolean(
         System.getProperty("rnbase.popupScrollPointerEvents", "true"));
     boolean navigationDefault = id.contains("-navigation-default");
     boolean rovingMenu = id.startsWith("menu-roving-") || id.startsWith("menu-forward-tab-");
@@ -118,21 +120,27 @@ public class PopupListScrollTest {
     }
     assertEquals(enableGenericKeys, ReactNativeFeatureFlags.enableKeyEvents());
     assertEquals(!useDefaultFlags, ReactNativeFeatureFlags.enableImperativeFocus());
+    boolean previousPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
+    if (lateSelection) ReactFeatureFlags.dispatchPointerEvents = pointerEvents;
+    RnbaseMouseModifiers mouseObserver = null;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
-      var react = new BridgeReactContext(activity) {
+      var react = lateSelection ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "PopupListScroll", 1);
+      mouseObserver = lateSelection ? new RnbaseMouseModifiers(react) : null;
+      if (mouseObserver != null) mouseObserver.initialize();
+      var clickProbe = lateSelection ? ContextMenuReleaseTest.mousePressProbe("isPrimaryResponderClick") : null;
       var keys = new JSKeyDispatcher();
       var accessibilityEvents = new ArrayList<JSONArray>();
       EventDispatcher transport = ToolbarFocusTest.EventBoundary.getEventDispatcher(context);
       // Select's Pressable receives real mouse clicks through the stock responder stream.
-      var root = trailingSpace
+      var root = trailingSpace || lateSelection
           ? PopupFinalFocusTest.inputRoot(context, enableGenericKeys, pointerEvents)
           : new FrameLayout(activity) {
         final JSPointerDispatcher pointer = new JSPointerDispatcher(this);
@@ -217,14 +225,14 @@ public class PopupListScrollTest {
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, event));
             if (name.equals("up")) held = null;
           }
-          case "hover", "mouse-down", "mouse-up" -> {
+          case "hover", "mouse-down", "mouse-up", "finger-down", "finger-up" -> {
             long time = SystemClock.uptimeMillis();
-            if (name.equals("mouse-down")) mouseDownTime = time;
-            long downTime = name.equals("mouse-up") && mouseDownTime != 0 ? mouseDownTime : time;
-            var motion = mouse(name, action.getInt("x"), action.getInt("y"), downTime, time);
-            if (name.equals("mouse-up")) mouseDownTime = 0;
+            if (name.endsWith("-down")) mouseDownTime = time;
+            long downTime = name.endsWith("-up") && mouseDownTime != 0 ? mouseDownTime : time;
+            var motion = motion(name, action.getInt("x"), action.getInt("y"), downTime, time);
+            if (name.endsWith("-up")) mouseDownTime = 0;
             hit = TouchTargetHelper.findTargetTagForTouch(motion.getX(), motion.getY(), root);
-            if (observeFocus && !name.equals("hover")) {
+            if (observeFocus && (lateSelection || !name.equals("hover"))) {
               int[] origin = new int[2];
               root.getLocationInWindow(origin);
               motion.offsetLocation(origin[0], origin[1]);
@@ -247,8 +255,14 @@ public class PopupListScrollTest {
             .put("imperativeFocus", ReactNativeFeatureFlags.enableImperativeFocus())
             .put("accessibilityEvents", new JSONArray(accessibilityEvents));
         if (ancestor != null) result.put("navigation", ancestor.observation(focusBefore));
+        if (clickProbe != null) {
+          ContextMenuReleaseTest.recordOwnership(result, mouseObserver, clickProbe, "topTouchEnd", "primaryResponderClick", false);
+        }
         write(directory.resolve(prefix + "-result.json"), result);
       }
+    } finally {
+      if (mouseObserver != null) mouseObserver.invalidate();
+      if (lateSelection) ReactFeatureFlags.dispatchPointerEvents = previousPointerEvents;
     }
   }
 
@@ -351,22 +365,23 @@ public class PopupListScrollTest {
     @Override public boolean isPrintingKey() { return true; }
   }
 
-  private static MotionEvent mouse(String name, int x, int y, long downTime, long time) {
+  private static MotionEvent motion(String name, int x, int y, long downTime, long time) {
     var properties = new MotionEvent.PointerProperties();
     properties.id = 0;
-    properties.toolType = MotionEvent.TOOL_TYPE_MOUSE;
+    boolean finger = name.startsWith("finger-");
+    properties.toolType = finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
     var coordinates = new MotionEvent.PointerCoords();
     coordinates.x = x;
     coordinates.y = y;
     int action = switch (name) {
       case "hover" -> MotionEvent.ACTION_HOVER_MOVE;
-      case "mouse-down" -> MotionEvent.ACTION_DOWN;
+      case "mouse-down", "finger-down" -> MotionEvent.ACTION_DOWN;
       default -> MotionEvent.ACTION_UP;
     };
     return MotionEvent.obtain(downTime, time, action, 1,
         new MotionEvent.PointerProperties[]{properties}, new MotionEvent.PointerCoords[]{coordinates},
         0, name.equals("mouse-down") ? MotionEvent.BUTTON_PRIMARY : 0, 1, 1, 0, 0,
-        InputDevice.SOURCE_MOUSE, 0);
+        finger ? InputDevice.SOURCE_TOUCHSCREEN : InputDevice.SOURCE_MOUSE, 0);
   }
 
   static class Projection {

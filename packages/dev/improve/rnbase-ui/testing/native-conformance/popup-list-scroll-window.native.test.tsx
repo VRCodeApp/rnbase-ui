@@ -82,7 +82,12 @@ jest.mock("react-native", () => {
 jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
 
 type Rect = [number, number, number, number];
-type AndroidEvent = { tag: number; type: string; payload: Record<string, unknown> };
+type AndroidEvent = {
+  tag: number;
+  type: string;
+  payload: Record<string, unknown>;
+  primaryResponderClick?: boolean;
+};
 type Reading = {
   genericKeys: boolean;
   pointerEvents: boolean;
@@ -126,8 +131,19 @@ const fabric = createFabricHarness({
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Text, TextInput, Pressable, findNodeHandle } =
+const { NativeModules, View, Text, TextInput, Pressable, findNodeHandle } =
   require("react-native") as typeof import("react-native");
+let primaryRelease: number[] | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    consumeReleaseModifiers: () => -1,
+    isPrimaryResponderClick: (...identity: number[]) =>
+      primaryRelease !== undefined &&
+      identity.length === primaryRelease.length &&
+      identity.every((part, index) => part === primaryRelease?.[index]),
+  },
+});
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Form } = require("@rnbase-ui/react/form") as typeof import("@rnbase-ui/react/form");
@@ -158,6 +174,9 @@ const selectSearchOptions: Record<string, readonly (readonly [string, string])[]
     ["b", "Finland"],
     ["c", "France"],
   ],
+};
+const { inlineSelectionScenes } = require("#combobox-editor-window-cases") as {
+  inlineSelectionScenes: [string, number | "native"][];
 };
 const activeOptionEvidence = process.env.RNBASE_POPUP_ACTIVE_OPTION;
 const listStyle = { height: 100, padding: 0 };
@@ -386,6 +405,83 @@ type ObserveSubmission = (
   form: React.ComponentRef<typeof Form> | null,
   submitter: React.ComponentRef<typeof Button> | null,
 ) => void;
+
+const fruitOptions = ["apple", "banana", "cherry"];
+const multipleFruitOptions = [...fruitOptions, "date", "elderberry"];
+
+function LateSelectionList({
+  scenario,
+  resolved,
+  onValueChange,
+  onHighlight,
+}: {
+  scenario: string;
+  resolved: boolean;
+  onValueChange: (values: string[]) => void;
+  onHighlight: (value: string | undefined, details: { reason: string }) => void;
+}) {
+  const [value, setValue] = React.useState<string | null>(null);
+  const afterBlur = scenario.startsWith("late-blur");
+  const multiple = scenario.startsWith("late-multiple");
+  const options = multiple
+    ? multipleFruitOptions
+    : afterBlur || resolved
+      ? fruitOptions
+      : ["apple", "cherry"];
+  const list = (
+    <Combobox.List testID="scroller" style={{ height: 40 }}>
+      {(option: string) => (
+        <Combobox.Item
+          value={option}
+          key={option}
+          testID={`row-${multipleFruitOptions.indexOf(option)}`}
+          style={row}
+        >
+          <Text>{option}</Text>
+        </Combobox.Item>
+      )}
+    </Combobox.List>
+  );
+  const children = (
+    <>
+      <Combobox.Input testID="trigger" />
+      {list}
+    </>
+  );
+  return (
+    <View testID="surface">
+      {multiple ? (
+        <Combobox.Root
+          inline
+          open
+          multiple
+          items={options}
+          defaultValue={["apple", "date"]}
+          highlightItemOnHover={scenario !== "late-multiple-optout"}
+          onValueChange={onValueChange}
+          onItemHighlighted={onHighlight}
+        >
+          {children}
+        </Combobox.Root>
+      ) : (
+        <Combobox.Root
+          inline
+          open
+          items={options}
+          {...(afterBlur ? { value, onValueChange: setValue } : { defaultValue: "banana" })}
+        >
+          {children}
+        </Combobox.Root>
+      )}
+      <Button testID="after">Blur target</Button>
+      {afterBlur && (
+        <Button testID="submit" onClick={() => setValue("banana")}>
+          Resolve selection
+        </Button>
+      )}
+    </View>
+  );
+}
 
 function Fixture({
   firstOptionRef,
@@ -879,6 +975,9 @@ const scenarios = families
       ["minimal", 754],
       ["dialog-escape", 1054],
     ];
+    if (family === "combobox") {
+      cases.push(...inlineSelectionScenes);
+    }
     if (family !== "menu") {
       cases.push(
         ["selected-down", 567],
@@ -1032,6 +1131,7 @@ afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
   bounds = {};
+  primaryRelease = undefined;
   jest.useRealTimers();
 });
 
@@ -1077,6 +1177,7 @@ type Action = {
     const activations: string[] = [];
     const closeReasons: string[] = [];
     const selections: (string | null)[] = [];
+    const multipleChanges = jest.fn<void, [string[]]>();
     const onHighlight = jest.fn();
     const arrowVeto = jest.fn();
     const submit = jest.fn((...args: Parameters<ObserveSubmission>) => {
@@ -1106,7 +1207,9 @@ type Action = {
     const openAttempt = jest.fn();
     const popupCommands: { tag: number; name: string; args: unknown[] }[] = [];
     const isOpen = () => find("trigger")?.props?.accessibilityState?.expanded === true;
+    const lateSelection = name.startsWith("late-");
     const observeFocus =
+      lateSelection ||
       Boolean(roving || forwardTab) ||
       name === "pointer-opening" ||
       name === "disabled-first" ||
@@ -1129,10 +1232,17 @@ type Action = {
       testsSearchTimeout;
     fabric.dispatchCommand.mockClear();
     const firstOptionRef = React.createRef<React.ComponentRef<typeof Select.Item>>();
-    const render = (removeActive = false) =>
+    const render = (updateItems = false) =>
       React.act(async () =>
         fabric.renderer.render(
-          roving ? (
+          lateSelection ? (
+            <LateSelectionList
+              scenario={name}
+              onValueChange={(values) => multipleChanges(values)}
+              onHighlight={onHighlight}
+              resolved={updateItems || name === "late-initial"}
+            />
+          ) : roving ? (
             <RovingMenu {...roving} onActivate={(item) => activations.push(item)} />
           ) : forwardTab ? (
             <ForwardTabMenu {...forwardTab} onClose={(reason) => closeReasons.push(reason)} />
@@ -1148,7 +1258,7 @@ type Action = {
               onNavigation={observesNavigation ? observeNavigation : undefined}
               onSubmit={submit}
               onOpenAttempt={openAttempt}
-              removeActive={removeActive}
+              removeActive={updateItems}
             />
           ),
           surface,
@@ -1206,6 +1316,12 @@ type Action = {
         }
       }
       for (const event of current.events) {
+        if (lateSelection) {
+          const { targetSurface, target, identifier, timestamp } = event.payload;
+          primaryRelease = event.primaryResponderClick
+            ? [targetSurface, target, identifier, timestamp].map(Number)
+            : undefined;
+        }
         const target = nodes.get(event.tag);
         if (!target) continue;
         if (observesNavigation && ["topHardwareKey", "topKeyDown"].includes(event.type)) {
@@ -1446,6 +1562,17 @@ type Action = {
       expect(nativeIdentity(owner).focused).toBe(true);
     }
 
+    async function pressHost(id: string, finger = false) {
+      const tag = find(id)!.tag;
+      const [left, top] = current.bounds[tag]!;
+      const contact = finger ? "finger" : "mouse";
+      const down = await request({ name: contact + "-down", x: left + 8, y: top + 8 });
+      expect(down.hit).toBe(tag);
+      const release = await request({ name: contact + "-up", x: left + 8, y: top + 8 });
+      await settle();
+      return release;
+    }
+
     async function clickRovingTrigger() {
       const trigger = find("trigger")!;
       const [x, y] = current.bounds[trigger.tag]!;
@@ -1631,7 +1758,108 @@ type Action = {
       }
     }
 
+    async function verifyLateSelection() {
+      await settle();
+      const scroller = find("scroller")!.tag;
+      if (name.startsWith("late-multiple")) {
+        const apple = find("row-0")!;
+        const date = find("row-3")!;
+        expect(highlight()).toEqual([0]);
+        expect(activeDescendant()).toBe(nativeIdentity(apple).nativeID);
+        expect(nativeIdentity(date).selected).toBe(true);
+        await request({ name: "user-scroll", y: 90 });
+        await settle();
+        expect(current.offset).toBe(90);
+        onHighlight.mockClear();
+        const finger = name === "late-multiple-finger";
+        const supportsHighlight = !finger && name !== "late-multiple-optout";
+        if (!finger) await hover(8, current.pointerEvents && supportsHighlight ? 3 : undefined);
+        const release = await pressHost("row-3", finger);
+        expect(
+          release.events.find(({ type }) => type === "topTouchEnd")?.primaryResponderClick,
+        ).toBe(!finger && !current.pointerEvents);
+        expect(multipleChanges.mock.calls).toEqual([[["apple"]]]);
+        expect(onHighlight.mock.calls.map(([value, details]) => [value, details.reason])).toEqual(
+          supportsHighlight ? [["date", "pointer"]] : [],
+        );
+        expect(nativeIdentity(date).selected).toBe(false);
+        expect(nativeIdentity(apple).selected).toBe(true);
+        const activeRow = supportsHighlight ? date : apple;
+        expect(highlight()).toEqual([supportsHighlight ? 3 : 0]);
+        expect(activeDescendant()).toBe(nativeIdentity(activeRow).nativeID);
+        expect(current.offset).toBe(90);
+        return;
+      }
+      if (name === "late-initial") {
+        const selected = find("row-1")!;
+        expect(highlight()).toEqual([1]);
+        expect(activeDescendant()).toBe(nativeIdentity(selected).nativeID);
+        expect(nativeIdentity(selected).selected).toBe(true);
+        expect(current.offset).toBe(20);
+        expect(popupCommands).toContainEqual({
+          tag: scroller,
+          name: "scrollTo",
+          args: [0, 20, false],
+        });
+        return;
+      }
+      await request({ name: "user-scroll", y: 12 });
+      await settle();
+      expect(current.offset).toBe(12);
+      if (name.startsWith("late-blur")) {
+        await pressHost("trigger");
+        expectOwner("trigger");
+        await pressHost("after");
+        if (name === "late-blur-tab") {
+          if (current.focus === find("trigger")!.tag) await sendKey("Tab");
+          expect(current.focus).not.toBe(find("trigger")!.tag);
+          expect(trace.flatMap(({ reading }) => reading.events)).toContainEqual(
+            expect.objectContaining({ type: "topBlur", tag: find("trigger")!.tag }),
+          );
+        }
+      } else {
+        const moved = await hover(8, current.pointerEvents ? 0 : undefined);
+        expect(moved.hit).toBe(find("row-0")!.tag);
+        const pointerTargets = moved.events
+          .filter(({ type }) => type === "topPointerMove")
+          .map(({ tag }) => tag);
+        expect(pointerTargets).toEqual(current.pointerEvents ? [find("row-0")!.tag] : []);
+        if (name === "late-hover-delivery") {
+          expect(highlight()).toEqual(current.pointerEvents ? [0] : []);
+          return;
+        }
+        expect(highlight()).toEqual([0]);
+        if (name === "late-leave") {
+          const after = find("after")!.tag;
+          const [left, top] = current.bounds[after]!;
+          expect((await request({ name: "hover", x: left + 8, y: top + 8 })).hit).toBe(after);
+          await settle();
+          expect(highlight()).toEqual([]);
+        }
+      }
+      if (name !== "late-leave") expect(popupCommands).toEqual([]);
+      const priorCommands = popupCommands.length;
+      const offset = current.offset;
+      if (name.startsWith("late-blur")) await pressHost("submit");
+      else await render(true);
+      await settle();
+      expect(find("scroller")!.tag).toBe(scroller);
+      const banana = find("row-1")!;
+      expect(nativeIdentity(banana).selected).toBe(true);
+      const active = name === "late-hover" ? 0 : undefined;
+      expect(highlight()).toEqual(active === undefined ? [] : [active]);
+      expect(activeDescendant()).toBe(
+        active === undefined ? undefined : nativeIdentity(find(`row-${active}`)!).nativeID,
+      );
+      expect(popupCommands.slice(priorCommands)).toEqual([]);
+      expect(current.offset).toBe(offset);
+    }
+
     try {
+      if (lateSelection) {
+        await verifyLateSelection();
+        return;
+      }
       if (forwardTab) {
         await verifyForwardTab(forwardTab);
         return;

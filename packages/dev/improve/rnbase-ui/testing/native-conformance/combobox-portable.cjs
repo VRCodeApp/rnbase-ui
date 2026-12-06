@@ -244,13 +244,6 @@ const comboboxEditorResiduals = [
   remaining:
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
-comboboxEditorResiduals.push({
-  file: "src/combobox/root/ComboboxRoot.test.tsx",
-  title:
-    "<Combobox.Root /> › selection behavior › single › highlights the first selected item on mount and keeps the highlight when toggling in a multiple inline list (items prop)",
-  remaining:
-    "The native renderer delivers mouse movement before the press and verifies the active option and deselection. Physical mouse delivery remains unverified.",
-});
 comboboxEditorResiduals.push(
   ...comboboxPortableCases["combobox/root/ComboboxRoot.test.tsx"]
     .filter((title) => title.includes(" › prop: grid › ") && !title.includes("sets grid roles"))

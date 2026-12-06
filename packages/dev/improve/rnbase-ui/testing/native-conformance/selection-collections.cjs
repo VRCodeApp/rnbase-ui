@@ -1487,6 +1487,13 @@ const comboboxFilteredExitResidual = {
 
 const inlineFocusExitTitle =
   "<Combobox.Root /> › selection behavior › single › does not restore the initial highlight after focus leaves an inline input (items prop)";
+const inlineSelectionEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "popup-list-scroll-window.native.test.tsx",
+  receipt: "android-focus-scope/popup-list-scroll.md",
+  scene: `combobox-${scene}`,
+});
 const comboboxInlineRegistrationCases = [
   "does not apply the initial highlight when a selection resolves after blur (items prop)",
   "does not replace a pointer highlight when the initial selection resolves after mount (items prop)",
@@ -2642,7 +2649,12 @@ const dedicatedCases = {
       inlineFocusExitTitle,
       ...comboboxInlineRegistrationCases,
       "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on first open (no items prop)",
-      "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on mount when inline (items prop)",
+      {
+        title:
+          "<Combobox.Root /> › selection behavior › single › highlights and scrolls the selected item into view on mount when inline (items prop)",
+        line: 1842,
+        platformEvidence: inlineSelectionEvidence("late-initial"),
+      },
       "<Combobox.Root /> › selection behavior › single › restores the highlight and scroll to the selected item when the query is cleared",
       "<Combobox.Root /> › selection behavior › single › restores the selected direct item after its registration index changes",
       "<Combobox.Root /> › selection behavior › single › scrolls to programmatic highlights after the filtered list changes",
@@ -2793,6 +2805,15 @@ for (const { file, title, variants } of menuHeldPointerCases) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_POPUP_SCROLL_EXCHANGE && {
+    "popup-list-scroll-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-editor-window-cases")
+        .inlineSelectionScenes.filter(([name]) =>
+          new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? ".").test(`combobox-${name}`),
+        )
+        .map(([name, line]) => [`Android popup list — combobox-${name} (upstream ${line})`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE && {
     "text-popup-field-window.native.test.tsx": Object.fromEntries(
       require("#text-popup-field-window-cases")
@@ -3521,6 +3542,7 @@ const comboboxRootBehavior = behaviorCases["combobox/root/ComboboxRoot.test.tsx"
 comboboxRootBehavior.platformEvidenceByLine = {
   ...comboboxRootBehavior.platformEvidenceByLine,
   314: compositionKeyEvidence(314),
+  2109: inlineSelectionEvidence("late-multiple"),
 };
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {
@@ -4020,11 +4042,24 @@ behaviorResiduals.push(
   })),
 );
 behaviorResiduals.push(
-  ...comboboxInlineRegistrationCases.map((title) => ({
+  {
     file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title,
+    line: 1925,
+    title: comboboxInlineRegistrationCases[0],
+    platformEvidence: inlineSelectionEvidence("late-blur"),
     remaining:
-      "The renderer delivers native focus or pointer events to the mounted hosts and asserts the active option and applicable ScrollView commands. Physical event arrival and scroll position remain unverified.",
+      "The outside mouse press reaches its button while the Android editor keeps focus. A real Tab blurs the editor. Both routes resolve banana with no active descendant, highlight or scroll command, and the stock ScrollView holds offset 12. Click-induced blur remains open.",
+  },
+  ...[
+    [2190, comboboxInlineRegistrationCases[1], "late-hover"],
+    [2233, comboboxInlineRegistrationCases[2], "late-leave"],
+  ].map(([line, title, scene]) => ({
+    file: "src/combobox/root/ComboboxRoot.test.tsx",
+    line,
+    title,
+    platformEvidence: inlineSelectionEvidence(scene),
+    remaining:
+      "With Android pointer dispatch enabled, a Window mouse move reaches apple. The editor tracks the highlighted row by its mounted native ID. Resolving banana preserves the prior hover or leave state, issues no scroll command and keeps the measured offset at 12. With pointer dispatch disabled the Window hit reaches apple but no idle move reaches Fabric.",
   })),
 );
 behaviorResiduals.push(

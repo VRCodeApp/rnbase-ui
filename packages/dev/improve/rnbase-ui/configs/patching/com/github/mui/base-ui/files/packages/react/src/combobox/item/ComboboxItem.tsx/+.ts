@@ -9,7 +9,8 @@ export default definePatch({
     after(
       from("react"),
       `
-import type { GestureResponderEvent } from 'react-native';
+import { Platform, type GestureResponderEvent } from 'react-native';
+import { getNativeMouseModifiers, isNativePrimaryResponderClick } from '../../internals/nativeMouseModifiers.native';
 import { nativePopupItemMetadata, nativePopupItemPressType } from '../../utils/popups/interactions/nativePopupItemMetadata.native';
 import { isNativeKeyboardActivation } from '../../internals/nativeKeyboardEvent.native';
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
@@ -19,7 +20,7 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
-      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();",
+      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();\n  const mouse = selectionMode === 'multiple' && store.state.inline && Platform.OS === 'android' ? getNativeMouseModifiers() : null;",
     );
     replace(
       "[buttonRef, forwardedRef, listItem.ref, itemRef]",
@@ -47,6 +48,11 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
     } else if (!nativePopupItemPressType.has(native) &&
       (pointer === 'mouse' || pointer === 'pen' || pointer === 'touch')) {
       nativePopupItemPressType.set(native, pointer);
+    }
+    // Stock Android can deliver the primary mouse release through Pressability without a hover event.
+    if (mouse && itemProps.onPointerMove && hasRegistered && !highlighted &&
+        isNativePrimaryResponderClick(mouse, event)) {
+      store.context.setIndices({ activeIndex: index, type: 'pointer', event: native });
     }
     store.context.handleSelection(native, itemValue);
     if (store.state.submitOnItemClick) {

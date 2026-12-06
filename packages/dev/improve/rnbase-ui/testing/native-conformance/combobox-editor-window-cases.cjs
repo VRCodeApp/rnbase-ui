@@ -16,4 +16,16 @@ const compositionCases = [
   ["nonempty-control", "publishes marked Japanese edits before finish on the same input path"],
 ];
 
-module.exports = { restorationLines, compositionCases };
+const inlineSelectionScenes = [
+  ["late-blur", 1925],
+  ["late-hover", 2190],
+  ["late-leave", 2233],
+  ["late-blur-tab", "native"],
+  ["late-initial", 1842],
+  ["late-multiple", 2109],
+  ["late-multiple-finger", "native"],
+  ["late-multiple-optout", "native"],
+  ["late-hover-delivery", "native"],
+];
+
+module.exports = { restorationLines, compositionCases, inlineSelectionScenes };
