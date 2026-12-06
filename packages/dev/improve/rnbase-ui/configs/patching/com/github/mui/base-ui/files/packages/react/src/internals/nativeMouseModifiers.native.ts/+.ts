@@ -9,6 +9,8 @@ interface MouseModifiers extends TurboModule {
   consumeReleaseModifiers(surface: number, target: number, pointer: number, time: number): number;
   isNonPrimaryPress?(surface: number, target: number, pointer: number, time: number): boolean;
   getPrimaryPressRoute?(surface: number, target: number, pointer: number, time: number): number;
+  beginMenuMouseDrag?(surface: number, target: number, pointer: number, time: number): boolean;
+  getMenuMouseReleasePath?(surface: number, target: number, pointer: number, time: number): number[];
   isPrimaryResponderClick?(surface: number, target: number, pointer: number, time: number): boolean;
   isNonPrimaryRelease?(surface: number, target: number, pointer: number, time: number): boolean;
 }
@@ -33,8 +35,9 @@ type MouseEventData = {
   shiftKey?: boolean;
 };
 
-function responderIdentity(native: MouseEventData) {
-  if (!native.changedTouches?.length ||
+export function responderIdentity(value: unknown) {
+  const native = value as MouseEventData | null;
+  if (!native?.changedTouches?.length ||
       typeof native.targetSurface !== "number" || typeof native.target !== "number" ||
       typeof native.identifier !== "number" || typeof native.timestamp !== "number") return undefined;
   return [native.targetSurface, native.target, native.identifier, native.timestamp] as const;

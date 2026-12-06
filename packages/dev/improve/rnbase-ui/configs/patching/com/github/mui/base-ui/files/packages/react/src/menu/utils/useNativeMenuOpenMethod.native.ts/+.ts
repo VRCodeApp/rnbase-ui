@@ -3,7 +3,9 @@ import { createModule } from "#patch";
 export default createModule(
   "Track native Menu press modality and held primary mouse activation.",
   `import * as React from "react";
-import { useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, responderIdentity, useFilterMousePress } from "../../internals/nativeMouseModifiers.native";
+import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
+import { nativeMenuItems } from "./nativeMenuHardware.native";
 import { Platform } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
@@ -214,6 +216,7 @@ export function useNativeMenuPressCancellation(
   const virtualMouseDown = React.useRef(false);
   const openingClick = React.useRef<PointerEvent | undefined>(undefined);
   const latestTouchStart = React.useRef<TouchSample | undefined>(undefined);
+  const responderOpening = React.useRef<{ start: TouchSample; trigger: HTMLElement; released: boolean } | undefined>(undefined);
   const opening = React.useRef<OpeningMouse | undefined>(undefined);
   React.useEffect(() => () => {
     const key = store.context.allowMouseUpTriggerRef;
@@ -224,8 +227,49 @@ export function useNativeMenuPressCancellation(
   const trackPointerPress = React.useCallback((props: React.HTMLAttributes<HTMLElement>) => ({
     ...props,
     onTouchStart(event: React.TouchEvent<HTMLElement>) {
-      latestTouchStart.current = event.nativeEvent as unknown as TouchSample;
+      const start = event.nativeEvent as unknown as TouchSample;
+      latestTouchStart.current = start;
+      responderOpening.current = undefined;
       props.onTouchStart?.(event);
+      if (Platform.OS !== "android" || !enableHeldMouse || disabled || store.select("open") ||
+          !store.context.virtualFocusRef || isNativeEventPrevented(event)) return;
+      const mouse = getNativeMouseModifiers();
+      const identity = responderIdentity(start);
+      if (!identity || !mouse?.getMenuMouseReleasePath || !mouse.beginMenuMouseDrag?.(...identity)) return;
+      const trigger = event.currentTarget;
+      responderOpening.current = { start, trigger, released: false };
+      store.setOpen(true, createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, trigger));
+    },
+    onTouchCancel(event: React.TouchEvent<HTMLElement>) {
+      responderOpening.current = undefined;
+      props.onTouchCancel?.(event);
+    },
+    onTouchEnd(event: React.TouchEvent<HTMLElement>) {
+      props.onTouchEnd?.(event);
+      const held = responderOpening.current;
+      if (!held || held.released) return;
+      held.released = true;
+      const end = event.nativeEvent as unknown as TouchSample;
+      const identity = responderIdentity(end);
+      if (!identity || end.identifier !== held.start.identifier || end.target !== held.start.target ||
+          end.timestamp - held.start.timestamp < HELD_MOUSE_DELAY || isNativeEventPrevented(event) ||
+          !store.select("open") || store.context.openEvent !== (held.start as unknown as Event) ||
+          store.select("activeTriggerElement") !== held.trigger) return;
+      const path = getNativeMouseModifiers()?.getMenuMouseReleasePath?.(...identity);
+      if (!path?.length) return;
+      const rows = new Map<number, HTMLElement>();
+      for (const row of store.context.itemDomElements.current) {
+        if (!row) continue;
+        const tag = nativeHardwareMenuTag(row);
+        if (tag != null) rows.set(tag, row);
+      }
+      for (const tag of path) {
+        const row = rows.get(tag);
+        if (!row) continue;
+        const item = nativeMenuItems.get(row);
+        if (item && !item.opensSubmenu && !item.nativeDisabled) item.activate(event, "mouse");
+        break;
+      }
     },
     onPointerDown(event: React.PointerEvent<HTMLElement>) {
       canceledMousePress.current = false;
@@ -261,6 +305,11 @@ export function useNativeMenuPressCancellation(
     virtualMouseDown.current = false;
     const sample = openingClick.current;
     const native = event.nativeEvent;
+    const responder = responderOpening.current;
+    const end = native as unknown as Partial<TouchSample>;
+    if (responder && end.touches?.length === 0 && end.changedTouches?.length === 1 &&
+        end.identifier === responder.start.identifier && end.target === responder.start.target &&
+        typeof end.timestamp === "number" && end.timestamp >= responder.start.timestamp) return false;
     // Android can end the compatibility responder and then send a pointer click for the same press.
     if (sample && matchesOpeningMouseResponder(opening.current?.sample, latestTouchStart.current, native)) {
       return false;

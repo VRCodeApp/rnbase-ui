@@ -3,11 +3,19 @@ package com.rnbaseui.keyboard;
 import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.bridge.ReactContextBaseJavaModule;
 import com.facebook.react.bridge.ReactMethod;
+import com.facebook.react.bridge.UiThreadUtil;
+import com.facebook.react.bridge.WritableArray;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.uimanager.PixelUtil;
+import com.facebook.react.uimanager.IllegalViewOperationException;
+import com.facebook.react.uimanager.RootViewUtil;
+import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.uimanager.events.BlackHoleEventDispatcher;
 import com.facebook.react.uimanager.events.Event;
 import com.facebook.react.uimanager.events.EventDispatcher;
@@ -27,17 +35,39 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
   private final ArrayDeque<Press> primaryPresses = new ArrayDeque<>();
   private final ArrayDeque<Release> releases = new ArrayDeque<>();
   private final Map<MouseDevice, Long> nonPrimaryDowns = new HashMap<>();
-  private final Map<MouseDevice, ClickDown> responderDowns = new HashMap<>();
+  private final Map<MouseDevice, MouseDown> responderDowns = new HashMap<>();
   private EventDispatcher dispatcher;
 
   private record MouseDevice(int surface, int deviceId) {}
   private record Press(int surface, int target, int pointer, long time, boolean pointerEvents) {}
-  private record ClickDown(int target, int pointer, long downTime, float x, float y) {}
+  private static final class MouseDown {
+    final int target, pointer;
+    final long downTime, timestamp;
+    final float x, y;
+    boolean withinClickSlop = true;
+    boolean trackMenu;
+
+    MouseDown(TouchEvent touch, MotionEvent motion) {
+      target = touch.getViewTag();
+      pointer = motion.getPointerId(0);
+      downTime = motion.getDownTime();
+      timestamp = touch.getTimestampMs();
+      x = motion.getX();
+      y = motion.getY();
+    }
+
+    boolean matches(TouchEvent touch, MotionEvent motion) {
+      return target == touch.getViewTag() && downTime == motion.getDownTime()
+          && motion.getPointerCount() == 1 && pointer == motion.getPointerId(0)
+          && motion.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE;
+    }
+  }
 
   private static final class Release {
     final int surface, target, pointer, modifiers;
     final long time;
     final boolean nonPrimary, primaryResponderClick;
+    int[] menuHitPath;
 
     Release(TouchEvent event, MotionEvent motion, boolean nonPrimary, boolean primaryResponderClick) {
       surface = event.getSurfaceId();
@@ -95,8 +125,7 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
         if (!ReactFeatureFlags.dispatchPointerEvents && buttons == MotionEvent.BUTTON_PRIMARY
             && motion.getPointerCount() == 1 && motion.getToolType(0) == MotionEvent.TOOL_TYPE_MOUSE) {
           if (responderDowns.size() >= MAX_PENDING_CONTACTS) responderDowns.clear();
-          responderDowns.put(device, new ClickDown(touch.getViewTag(), motion.getPointerId(0),
-              motion.getDownTime(), motion.getX(), motion.getY()));
+          responderDowns.put(device, new MouseDown(touch, motion));
         }
         boolean primary = (buttons & MotionEvent.BUTTON_PRIMARY) != 0;
         boolean nonPrimary = buttons != 0 && !primary;
@@ -122,8 +151,13 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
       }
       if (touch.getTouchEventType() == TouchEventType.MOVE) {
         var down = responderDowns.get(device);
-        if (down != null && (motion.getButtonState() != MotionEvent.BUTTON_PRIMARY
-            || !matchesClick(down, touch, motion))) responderDowns.remove(device);
+        if (down != null) {
+          if (motion.getButtonState() != MotionEvent.BUTTON_PRIMARY || !down.matches(touch, motion)) {
+            responderDowns.remove(device);
+          } else {
+            down.withinClickSlop &= withinClickSlop(down, motion);
+          }
+        }
         return;
       }
       if (motion.getPointerCount() > 1) {
@@ -134,25 +168,71 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
       // An Android UP has already cleared buttonState. Match it to its own DOWN.
       boolean nonPrimary = nonPrimaryDowns.remove(device, motion.getDownTime());
       var down = responderDowns.remove(device);
-      boolean primaryResponderClick = !ReactFeatureFlags.dispatchPointerEvents && down != null
-          && motion.getButtonState() == 0 && matchesClick(down, touch, motion);
+      boolean matchingRelease = !ReactFeatureFlags.dispatchPointerEvents && down != null
+          && motion.getButtonState() == 0 && !nonPrimary && down.matches(touch, motion);
+      boolean primaryResponderClick = matchingRelease && down.withinClickSlop && withinClickSlop(down, motion);
       // The JS responder can run several releases behind the Android dispatcher.
       if (releases.size() == MAX_PENDING_CONTACTS) releases.removeLast();
-      releases.addFirst(new Release(touch, motion, nonPrimary, primaryResponderClick));
+      var release = new Release(touch, motion, nonPrimary, primaryResponderClick);
+      if (matchingRelease && down.trackMenu) release.menuHitPath = menuHitPath(touch.getViewTag(), motion);
+      releases.addFirst(release);
     }
   }
 
-  private static boolean matchesClick(ClickDown down, TouchEvent touch, MotionEvent motion) {
-    if (down.target() != touch.getViewTag() || down.downTime() != motion.getDownTime()
-        || motion.getPointerCount() != 1 || down.pointer() != motion.getPointerId(0)
-        || motion.getToolType(0) != MotionEvent.TOOL_TYPE_MOUSE) return false;
+  // RN's responder END targets the original trigger, even after moving over the new popup.
+  // Take the hit at dispatch time so a later mount cannot change the selected row.
+  private int[] menuHitPath(int origin, MotionEvent motion) {
+    if (!UiThreadUtil.isOnUiThread()) return null;
+    var manager = getReactApplicationContext().getFabricUIManager();
+    if (manager == null) return null;
+    View view;
+    try {
+      view = manager.resolveView(origin);
+    } catch (IllegalViewOperationException removed) {
+      return null;
+    }
+    if (view == null || !view.isAttachedToWindow()
+        || !(RootViewUtil.getRootView(view) instanceof ViewGroup root)) return null;
+    var path = TouchTargetHelper.findTargetPathAndCoordinatesForTouch(
+        motion.getX(), motion.getY(), root, new float[2]);
+    int[] tags = new int[path.size()];
+    for (int i = 0; i < tags.length; i++) tags[i] = path.get(i).getViewId();
+    return tags;
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized boolean beginMenuMouseDrag(double surface, double target, double pointer, double time) {
+    for (var entry : responderDowns.entrySet()) {
+      var down = entry.getValue();
+      if (entry.getKey().surface() == surface && down.target == target
+          && down.pointer == pointer && down.timestamp == time) {
+        down.trackMenu = true;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized WritableArray getMenuMouseReleasePath(double surface, double target, double pointer, double time) {
+    var tags = Arguments.createArray();
+    for (Release release : releases) {
+      if (release.surface == surface && release.target == target && release.pointer == pointer && release.time == time) {
+        if (release.menuHitPath != null) for (int tag : release.menuHitPath) tags.pushInt(tag);
+        break;
+      }
+    }
+    return tags;
+  }
+
+  private static boolean withinClickSlop(MouseDown down, MotionEvent motion) {
     float slop = PixelUtil.toPixelFromDIP(8);
     for (int i = 0; i < motion.getHistorySize(); i++) {
-      if (Math.hypot(motion.getHistoricalX(i) - down.x(), motion.getHistoricalY(i) - down.y()) > slop) {
+      if (Math.hypot(motion.getHistoricalX(i) - down.x, motion.getHistoricalY(i) - down.y) > slop) {
         return false;
       }
     }
-    return Math.hypot(motion.getX() - down.x(), motion.getY() - down.y()) <= slop;
+    return Math.hypot(motion.getX() - down.x, motion.getY() - down.y) <= slop;
   }
 
   @ReactMethod(isBlockingSynchronousMethod = true)

@@ -15,18 +15,33 @@ import { derivePopupYogaLayout, popupYogaStyles } from "#popup-yoga-fixture";
 const fabric = createPopupWindowHarness({ viewFocus: false, imperativeEvents: false });
 const { NativeModules, TextInput, View } = require("react-native") as typeof import("react-native");
 let mouseStart: Frame["events"][number] | undefined;
+let mouseEnd: Frame["events"][number] | undefined;
+type MouseIdentity = [surface: number, target: number, pointer: number, timestamp: number];
+function sameContact(
+  event: Frame["events"][number] | undefined,
+  [surface, target, pointer, timestamp]: MouseIdentity,
+) {
+  return (
+    event?.payload.targetSurface === surface &&
+    event.payload.target === target &&
+    event.payload.identifier === pointer &&
+    event.payload.timestamp === timestamp
+  );
+}
+const menuDragBridge = process.env.RNBASE_MENU_FILTER_RETURN_LEGACY_MOUSE !== "true";
 Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
   get: () => ({
-    getPrimaryPressRoute(surface: number, target: number, pointer: number, timestamp: number) {
-      const start = mouseStart?.payload;
-      return start &&
-        surface === start.targetSurface &&
-        target === start.target &&
-        pointer === start.identifier &&
-        timestamp === start.timestamp
-        ? (mouseStart?.primaryPressRoute ?? 0)
-        : 0;
+    getPrimaryPressRoute(...identity: MouseIdentity) {
+      return sameContact(mouseStart, identity) ? (mouseStart?.primaryPressRoute ?? 0) : 0;
     },
+    ...(menuDragBridge && {
+      beginMenuMouseDrag(...identity: MouseIdentity) {
+        return sameContact(mouseStart, identity) && mouseStart?.menuDrag === true;
+      },
+      getMenuMouseReleasePath(...identity: MouseIdentity) {
+        return sameContact(mouseEnd, identity) ? (mouseEnd?.menuReleasePath ?? []) : [];
+      },
+    }),
   }),
 });
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
@@ -39,11 +54,20 @@ const generic = process.env.RNBASE_MENU_FILTER_RETURN_GENERIC_KEYS === "true";
 const pointers = process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false";
 const find = (id: string) => fabric.find(1, id);
 const tag = (id: string) => find(id)?.tag;
+const wallTime = Date.now;
 type Frame = {
   focus: number;
   focusIdentity?: number;
   genericKeys: boolean;
   hit: number;
+  tapInput?: {
+    action: number;
+    source: number;
+    tool: number;
+    buttons: number;
+    downTime: number;
+    eventTime: number;
+  };
   text?: string;
   nodes?: {
     tag: number;
@@ -52,6 +76,7 @@ type Frame = {
     ignoredAncestor: boolean;
     important: number;
     shown: boolean;
+    checked: boolean;
   }[];
   editorConnection?: { accepted: boolean };
   visible: number[];
@@ -62,6 +87,8 @@ type Frame = {
     payload: Record<string, unknown>;
     projectedInitialText?: boolean;
     primaryPressRoute?: number;
+    menuDrag?: boolean;
+    menuReleasePath?: number[];
   }[];
 };
 
@@ -73,8 +100,8 @@ function write(name: string, value: unknown) {
 
 async function read(name: string): Promise<Frame> {
   const path = join(exchange, name + ".json");
-  const deadline = Date.now() + 120_000;
-  while (!existsSync(path) && Date.now() < deadline) await wait(10);
+  const deadline = wallTime() + 120_000;
+  while (!existsSync(path) && wallTime() < deadline) await wait(10);
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
@@ -258,6 +285,8 @@ test.each(returnCases)(
     const independent = kind.startsWith("independent-");
     const linkActivation = kind.startsWith("link-");
     const itemDown = kind === "item-down";
+    const drag = kind.startsWith("drag-");
+    const checkboxChange = jest.fn();
     const linkClick = jest.fn<void, Parameters<NonNullable<MenuTypes.LinkItem.Props["onClick"]>>>(
       (event) => event.preventDefault(),
     );
@@ -266,6 +295,7 @@ test.each(returnCases)(
     const submenuInput = kind.startsWith("submenu-");
     const measured =
       submenuInput ||
+      drag ||
       linkActivation ||
       itemDown ||
       independent ||
@@ -290,6 +320,7 @@ test.each(returnCases)(
       "independent",
       "outer-popup",
       "downloads",
+      "checkbox",
       "parent",
       "child",
       "more",
@@ -315,6 +346,9 @@ test.each(returnCases)(
         text?: string;
         target?: number;
         finger?: boolean;
+        mouse?: boolean;
+        point?: [number, number];
+        elapsed?: number;
       } = {},
     ) {
       const nodes = new Map<number, PopupWindowNode>();
@@ -354,11 +388,13 @@ test.each(returnCases)(
         traceInputKey: true,
         traceFocusIdentity: true,
         probeInputConnection: true,
+        probeMenuDrag: menuDragBridge,
         coalesceTextChanges: true,
         observeVisible: [...observed.values()],
       });
       const frame = await read(prefix + "-receive");
       mouseStart = frame.events.find(({ type }) => type === "topTouchStart");
+      mouseEnd = frame.events.find(({ type }) => type === "topTouchEnd");
       await fabric.dispatchBatch(
         frame.events.flatMap(({ tag: target, type, payload, projectedInitialText }) => {
           const node = nodes.get(target) ?? previous.get(target);
@@ -422,12 +458,14 @@ test.each(returnCases)(
       const target = tag(id);
       expect(target).toEqual(expect.any(Number));
       const down = await packet("mouse-down", { target });
+      const openedOnDown =
+        pointers || (menuDragBridge && down.events.some((event) => event.menuDrag));
       const up = await packet("mouse-up", { target });
       expect(down.hit).toBe(target);
       expect(down.events.find(({ type }) => type === "topTouchStart")?.primaryPressRoute).toBe(
         pointers ? 2 : 1,
       );
-      if (clickFilter && pointers && id === "trigger") {
+      if (clickFilter && openedOnDown && id === "trigger") {
         // The modal backdrop mounts over Actions before the mouse button is released.
         expect(previous.get(up.hit)?.props).toMatchObject({ accessible: false });
         expect(rootChanges).toEqual([[true, "trigger-press"]]);
@@ -594,11 +632,13 @@ test.each(returnCases)(
               )}
               <Menu.FilterProvider defaultValue={clear ? "re" : undefined}>
                 <Menu.Root
-                  defaultOpen={!pointer}
+                  defaultOpen={!pointer && !drag}
+                  highlightItemOnHover={drag ? false : undefined}
                   actionsRef={rootActions}
                   modal={(externalTab && !scopedModal) || clickVeto ? false : undefined}
                   onOpenChange={(next, details) => {
                     rootChanges.push([next, details.reason]);
+                    if (kind === "drag-veto" && rootChanges.length === 1) details.cancel();
                     if (!next) retainExit(details, rootActions);
                     if (!next && kind === "veto") details.cancel();
                   }}
@@ -615,7 +655,7 @@ test.each(returnCases)(
                           testID="parent"
                           style={measured ? { height: 36 } : undefined}
                           aria-label="Filter actions"
-                          onBlur={itemDown ? inputBlur : undefined}
+                          onBlur={itemDown || drag ? inputBlur : undefined}
                           onKeyDown={(event) => {
                             callerKeys.push(event.nativeEvent.key);
                             if (kind === "link-veto" && event.nativeEvent.key === "Enter")
@@ -722,8 +762,17 @@ test.each(returnCases)(
                                 forwardRoot ? { height: 10 } : itemDown ? { height: 36 } : undefined
                               }
                             >
-                              Rename
+                              {drag ? "One" : "Rename"}
                             </Menu.Item>
+                          )}
+                          {drag && (
+                            <Menu.CheckboxItem
+                              testID="checkbox"
+                              onCheckedChange={checkboxChange}
+                              style={{ height: 36 }}
+                            >
+                              Two
+                            </Menu.CheckboxItem>
                           )}
                           {(clickFilter || clear) && <Menu.Item testID="delete">Delete</Menu.Item>}
                           {forwardRoot && (
@@ -748,6 +797,89 @@ test.each(returnCases)(
         ),
       );
       let mounted = await settle();
+      if (drag) {
+        jest.useFakeTimers({ doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
+        function center(frame: Frame, id: string): [number, number] {
+          const bounds = frame.nodes?.find((node) => node.tag === tag(id))?.bounds;
+          if (!bounds) throw new Error("Missing Android bounds for " + id);
+          const [x, y, width, height] = bounds;
+          expect(width).toBeGreaterThan(0);
+          expect(height).toBeGreaterThan(0);
+          return [x + width / 2, y + height / 2];
+        }
+        const origin = center(mounted, "trigger");
+        if (kind === "drag-veto") {
+          await packet("tap-down", { point: origin, mouse: true });
+          expect(rootChanges).toEqual([[true, "trigger-press"]]);
+          expect(tag("parent")).toBeUndefined();
+          await packet("tap-up", { point: origin, mouse: true });
+          await settle();
+          expect(rootChanges).toHaveLength(1);
+          expect(tag("parent")).toBeUndefined();
+        }
+        const started = Date.now();
+        const down = await packet("tap-down", { point: origin, mouse: true });
+        expect(down.hit).toBe(tag("trigger"));
+        expect(down.tapInput).toMatchObject({ source: 8194, tool: 3, buttons: 1, action: 0 });
+        const held = await settle();
+        if (kind === "drag-legacy") {
+          expect(rootChanges).toEqual([]);
+          expect(tag("parent")).toBeUndefined();
+          await packet("tap-up", { point: origin, mouse: true });
+          const clicked = await settle();
+          expect(rootChanges).toEqual([[true, "trigger-press"]]);
+          expect(clicked).toMatchObject({
+            focus: tag("parent"),
+            editorConnection: { accepted: true },
+          });
+          expect(checkboxChange).not.toHaveBeenCalled();
+          return;
+        }
+        const expectedRequests = kind === "drag-veto" ? 2 : 1;
+        expect(rootChanges).toEqual(
+          Array.from({ length: expectedRequests }, () => [true, "trigger-press"]),
+        );
+        const input = tag("parent");
+        const checkbox = tag("checkbox");
+        expect(input).toEqual(expect.any(Number));
+        expect(held).toMatchObject({ focus: input, editorConnection: { accepted: true } });
+        expect(held.nodes?.find((node) => node.tag === checkbox)?.checked).toBe(false);
+        const destination = kind === "drag-other" ? "parent" : "checkbox";
+        const point = center(held, destination);
+        await React.act(async () => jest.advanceTimersByTime(150 - (Date.now() - started)));
+        const moved = await packet("tap-move", { point, mouse: true, elapsed: 150 });
+        expect(moved.hit).toBe(tag(destination));
+        expect(moved.tapInput).toMatchObject({
+          action: 2,
+          buttons: 1,
+          downTime: down.tapInput!.downTime,
+        });
+        const elapsed = kind === "drag-early" ? 199 : 200;
+        const cancel = kind === "drag-cancel";
+        await React.act(async () => jest.advanceTimersByTime(elapsed - (Date.now() - started)));
+        const up = await packet(cancel ? "tap-cancel" : "tap-up", { point, mouse: true, elapsed });
+        expect(up.hit).toBe(tag(destination));
+        expect(up.tapInput).toMatchObject({
+          action: cancel ? 3 : 1,
+          buttons: 0,
+          downTime: down.tapInput!.downTime,
+        });
+        expect(up.tapInput!.eventTime - down.tapInput!.eventTime).toBe(elapsed);
+        const result = await settle();
+        const changed = kind === "drag-checkbox" || kind === "drag-veto";
+        expect(checkboxChange.mock.calls.map(([checked]) => checked)).toEqual(
+          changed ? [true] : [],
+        );
+        expect(result.nodes?.find((node) => node.tag === checkbox)?.checked).toBe(changed);
+        expect(result).toMatchObject({
+          focus: input,
+          focusIdentity: held.focusIdentity,
+          editorConnection: { accepted: true },
+        });
+        expect(rootChanges).toHaveLength(expectedRequests);
+        expect(inputBlur).not.toHaveBeenCalled();
+        return;
+      }
       if (pointer) mounted = await click("trigger");
       const parent = tag("parent")!;
       const trigger = tag("trigger")!;

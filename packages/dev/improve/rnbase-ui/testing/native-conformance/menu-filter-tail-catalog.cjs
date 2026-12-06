@@ -16,6 +16,12 @@ const allReturnCases = [
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
   { id: "1962-keyboard-and-hover", kind: "submenu-pointer", close: "" },
+  { id: "52-checkbox-drag-release", kind: "drag-checkbox", close: "" },
+  { id: "checkbox-drag-early", kind: "drag-early", close: "" },
+  { id: "checkbox-drag-cancel", kind: "drag-cancel", close: "" },
+  { id: "checkbox-drag-other-target", kind: "drag-other", close: "" },
+  { id: "checkbox-drag-open-veto", kind: "drag-veto", close: "" },
+  { id: "checkbox-legacy-click", kind: "drag-legacy", close: "" },
   { id: "submenu-without-pointer-events", kind: "submenu-stock", close: "" },
   { id: "3955-link-control-enter", kind: "link-control", close: "" },
   { id: "link-meta-shift-enter", kind: "link-meta-shift", close: "" },
@@ -50,6 +56,10 @@ const returnCaseFilter = new RegExp(process.env.RNBASE_MENU_FILTER_RETURN_FILTER
 const returnCases = allReturnCases.filter(
   ({ id, kind }) =>
     returnCaseFilter.test(id) &&
+    (!kind.startsWith("drag-") ||
+      (kind === "drag-legacy") ===
+        (process.env.RNBASE_MENU_FILTER_RETURN_LEGACY_MOUSE === "true" &&
+          process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false")) &&
     (kind !== "submenu-pointer" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
     (kind !== "submenu-stock" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
     (kind !== "method-hover" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
@@ -61,6 +71,7 @@ const returnCases = allReturnCases.filter(
       kind.startsWith("method-") ||
       kind.startsWith("independent-") ||
       kind.startsWith("submenu-") ||
+      kind.startsWith("drag-") ||
       kind.startsWith("link-") ||
       kind === "item-down"
     ) ||
@@ -82,8 +93,9 @@ const cases = {
     [
       52,
       withProvider("keeps input focus after selecting an item by drag release"),
-      "The renderer opens with a native press, holds the original delay, activates the checkbox, and verifies checked state and retained input focus. Browser trigger mousedown followed by a mouseup on a different host remains unverified.",
+      undefined,
       withProvider("keeps input focus after a delayed native checkbox press"),
+      returnEvidence(52),
     ],
     [
       861,
@@ -231,7 +243,7 @@ const dedicatedCases = Object.fromEntries(
     {
       [fixture]: rows.map(([line, title, remaining, nativeTitle, platformEvidence]) =>
         platformEvidence && !remaining
-          ? { line, title, platformEvidence }
+          ? { line, title, ...(nativeTitle && { nativeTitle }), platformEvidence }
           : nativeTitle
             ? { title, nativeTitle }
             : title,

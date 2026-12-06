@@ -93,7 +93,7 @@ public class ContextMenuReleaseTest {
     }
   }
 
-  static final class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {
+  static class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {
     ReleaseContext(Activity activity) { super(activity); }
     @Override public boolean hasActiveReactInstance() { return true; }
     @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }

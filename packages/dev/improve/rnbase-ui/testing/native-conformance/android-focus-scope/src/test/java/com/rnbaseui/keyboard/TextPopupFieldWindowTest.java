@@ -129,7 +129,17 @@ public class TextPopupFieldWindowTest {
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = observeMouse ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
+      var react = observeMouse ? new ContextMenuReleaseTest.ReleaseContext(activity) {
+        // The projection owns tag lookup. Android and RN perform the actual release hit test.
+        @Override public UIManager getFabricUIManager() {
+          return (UIManager) java.lang.reflect.Proxy.newProxyInstance(UIManager.class.getClassLoader(),
+              new Class<?>[]{UIManager.class}, (proxy, method, args) -> {
+                if (method.getName().equals("resolveView")) return activity.findViewById((int) args[0]);
+                if (method.getReturnType() == boolean.class) return false;
+                return null;
+              });
+        }
+      } : new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         // Stock ScrollView can query Fabric during editor focus search. There is no JNI tree here.
@@ -249,19 +259,30 @@ public class TextPopupFieldWindowTest {
             PopupFinalFocusTest.pointer(window, mouseTarget, phase, mouseDown, heldTool);
             if (phase != MotionEvent.ACTION_MOVE) mouseTarget = null;
           }
-          case "tap-down", "tap-up" -> {
+          case "tap-down", "tap-move", "tap-up", "tap-cancel" -> {
             boolean down = action.equals("tap-down");
             assertTrue(packet + " matched tap phase", down == (tapDown == 0));
             if (down) tapDown = SystemClock.uptimeMillis();
+            if (request.has("elapsed")) {
+              long remaining = tapDown + request.getLong("elapsed") - SystemClock.uptimeMillis();
+              assertTrue(packet + " monotonic contact clock", remaining >= 0);
+              shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(remaining));
+            }
             var point = point(request.getJSONArray("point"));
             hit = hit(root, point.x, point.y);
             int tool = request.optBoolean("mouse") ? MotionEvent.TOOL_TYPE_MOUSE : MotionEvent.TOOL_TYPE_FINGER;
-            var event = PopupFinalFocusTest.pointer(window, point,
-                down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, tapDown, tool);
+            int phase = switch (action) {
+              case "tap-down" -> MotionEvent.ACTION_DOWN;
+              case "tap-move" -> MotionEvent.ACTION_MOVE;
+              case "tap-cancel" -> MotionEvent.ACTION_CANCEL;
+              default -> MotionEvent.ACTION_UP;
+            };
+            var event = PopupFinalFocusTest.pointer(window, point, phase, tapDown, tool);
             tapInput = new JSONObject().put("point", new JSONArray().put(event.getX()).put(event.getY()))
                 .put("source", event.getSource()).put("tool", event.getToolType(0))
-                .put("action", event.getActionMasked()).put("downTime", event.getDownTime());
-            if (!down) tapDown = 0;
+                .put("action", event.getActionMasked()).put("downTime", event.getDownTime())
+                .put("eventTime", event.getEventTime()).put("buttons", event.getButtonState());
+            if (phase == MotionEvent.ACTION_UP || phase == MotionEvent.ACTION_CANCEL) tapDown = 0;
           }
           case "key-down" -> {
             if (request.optBoolean("freshKeyClock")) {
@@ -343,6 +364,22 @@ public class TextPopupFieldWindowTest {
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         if (pressProbe != null) {
           ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);
+          if (request.optBoolean("probeMenuDrag")) {
+            var begin = ContextMenuReleaseTest.mousePressProbe("beginMenuMouseDrag");
+            if (begin != null) {
+              ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, begin, "menuDrag", false);
+              var release = ContextMenuReleaseTest.mousePressProbe("getMenuMouseReleasePath");
+              for (int i = 0; i < events.length(); i++) {
+                var event = events.getJSONObject(i);
+                if (!event.getString("type").equals("topTouchEnd")) continue;
+                var payload = event.getJSONObject("payload");
+                var path = (com.facebook.react.bridge.ReadableArray) release.invoke(mouseObserver,
+                    payload.getDouble("targetSurface"), payload.getDouble("target"),
+                    payload.getDouble("identifier"), payload.getDouble("timestamp"));
+                event.put("menuReleasePath", new JSONArray(path.toArrayList()));
+              }
+            }
+          }
         }
         if (request.has("radioTabGroup")) {
           View group = root.findViewById(request.getInt("radioTabGroup"));

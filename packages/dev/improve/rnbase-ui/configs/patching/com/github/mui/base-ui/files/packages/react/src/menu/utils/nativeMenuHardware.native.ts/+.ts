@@ -31,7 +31,7 @@ import type { MenuStore } from "../store/MenuStore";
 interface MenuItemRegistration {
   nativeDisabled: boolean;
   opensSubmenu: boolean;
-  activate(event: React.KeyboardEvent): void;
+  activate(event: React.SyntheticEvent, pressType?: "mouse" | "keyboard"): void;
   keyDown(event: React.KeyboardEvent): boolean;
 }
 
