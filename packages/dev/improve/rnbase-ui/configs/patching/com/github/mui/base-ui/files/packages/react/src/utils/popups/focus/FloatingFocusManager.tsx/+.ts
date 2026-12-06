@@ -345,6 +345,7 @@ export default definePatch({
   NativePopoverFocusContext,
   NativeContextMenuFocusContext,
   NativeModalTabContext,
+  NativePopupEscapeRootsContext,
   NativePopupReturnExclusionContext,
   NativePopupViewFocusContext,
   nativeHardwareMenuTag,
@@ -811,30 +812,28 @@ const runInitialFocus = useStableCallback((
     const modalFromMenu = Platform.OS === "android" && modal && restoreItemTrigger &&
       hasNativeHardwareMenuTarget(anchor);
     const opening = store.context.openEvent;
-    // Private nonmodal popups do not register candidates for their stock editors.
-    const discoverEditor = Platform.OS === "android" && !modal && initialFocus === undefined &&
-      initialFocusCandidates === undefined && store instanceof FloatingRootStore && opening &&
-      (opening.type === "click" || "changedTouches" in opening ||
+    const clicked = opening &&
+      (hasAndroidViewClickPayload(opening) || opening.type === "click" || "changedTouches" in opening ||
         ("pointerType" in opening && opening.pointerType === "mouse" &&
           "button" in opening && opening.button === 0));
     // Standalone private managers receive the popup ref without a public component's candidate set.
-    const discoverModal = Platform.OS === "android" && privateManager && modal &&
-      initialFocusCandidates === undefined;
-    const candidates = initialFocusCandidates ?? (discoverModal && popup && focusScope
+    const discoverPrivate = Platform.OS === "android" && privateManager && initialFocusCandidates === undefined &&
+      (modal || (initialFocus === undefined && clicked));
+    const candidates = initialFocusCandidates ?? (discoverPrivate && popup && focusScope
       ? new Set(getNativeTabbableChildren(focusScope.current, popup))
-      : discoverModal || discoverEditor ? noRegisteredCandidates : undefined);
+      : discoverPrivate ? noRegisteredCandidates : undefined);
     if (candidates && resolved !== false && resolved !== undefined) {
       const current = getNativeFocusTarget(
         TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
       );
       if (current && (candidates.has(current) || popup?.contains?.(current))) return;
     }
-    if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverEditor || discoverModal)))) {
+    if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverPrivate)))) {
       const owner = getNativeDismissalStore();
       if (owner && owner !== store) return;
       // A registered Menu item remains the native key owner until focus reaches
       // the Dialog. Include stock Pressables which have no Base UI registration.
-      const first = firstNativePopupInitialFocus(candidates, popup, modalFromMenu || discoverModal);
+      const first = firstNativePopupInitialFocus(candidates, popup, modalFromMenu || discoverPrivate);
       if (popup && first && !candidates.has(first) &&
           typeof (first as React.ComponentRef<typeof TextInput>).clear === "function" && deferStockEditor) {
         deferStockEditor(popup, first, candidates);
@@ -866,7 +865,7 @@ const runInitialFocus = useStableCallback((
       const modalFallback = menuModalFocusFallback !== undefined && modalFromMenu && target === popup &&
         defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
           !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
-      const privateChild = discoverModal && target !== popup && popup?.contains?.(target as unknown as Node);
+      const privateChild = discoverPrivate && target !== popup && popup?.contains?.(target as unknown as Node);
       const scopeInitialFocus = privateChild || (emptyModalView != null && target === element) || initialFocusViaScope === true ||
         ((initialFocusViaScope === "descendant" || initialFocusViaScope === "popover") && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
@@ -943,10 +942,10 @@ const restore = useStableCallback(
       }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
-        // A private modal can close through setOpen(false) without a closing
-        // interaction on its store. Its reference can still need scoped View focus.
+        // A private modal can close programmatically. A kept-mounted nonmodal can
+        // close through Escape. Their reference Views need scoped focus on stock Android.
         const privateReferenceReturn = Platform.OS === "android" && store instanceof FloatingRootStore &&
-          wasModal.current && (option === undefined || option === true) && target === reference &&
+          (wasModal.current || closingFromEscape.current) && (option === undefined || option === true) && target === reference &&
           typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         if (explicitReturnFocus === false || privateReferenceReturn) {
           const focused = getNativeFocusTarget(currentInput ?? focusScope?.current.focused);
@@ -1085,6 +1084,14 @@ const restoreAfterClose = useStableCallback(
 const popupKeyDown = React.isValidElement<{ onKeyDown?: React.KeyboardEventHandler }>(children)
     ? children.props.onKeyDown
     : undefined;
+
+const registerPopupEscape = React.useContext(NativePopupEscapeRootsContext);
+const privatePopupHandlesEscape = privateManager && !modal && !!popupKeyDown;
+React.useLayoutEffect(() => {
+  if (!registerPopupEscape || !privatePopupHandlesEscape || !open || disabled) return;
+  const tag = nativeHardwareMenuTag(element);
+  if (tag != null) return registerPopupEscape(tag);
+}, [disabled, element, open, privatePopupHandlesEscape, registerPopupEscape]);
 
 const onHardwareEscape = useStableCallback((event: React.KeyboardEvent) => {
     const focusedInput = TextInput.State.currentlyFocusedInput() as unknown as Element | null;

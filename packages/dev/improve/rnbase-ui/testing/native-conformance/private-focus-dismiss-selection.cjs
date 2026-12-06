@@ -157,11 +157,6 @@ const focusCases = new Map(
     ],
     [
       "disabled",
-      "supports keepMounted behavior",
-      "The same native host stays mounted, restores the reference after Escape, and receives initial focus on reopen. Physical focus delivery and DOM visibility attributes remain unverified.",
-    ],
-    [
-      "disabled",
       "treats a returnFocus resolver returning true as explicit",
       "The resolver returns true and the native renderer observes the resulting request to the reference after outside close. Physical focus delivery remains device-only.",
     ],
@@ -170,6 +165,14 @@ const focusCases = new Map(
     { remaining },
   ]),
 );
+
+const keptMountedTitle =
+  "FloatingFocusManager › JSDOM-only coverage › prop: disabled › supports keepMounted behavior";
+focusCases.set(keptMountedTitle, {
+  title: keptMountedTitle,
+  line: 1534,
+  platformEvidence: focusReplay.nonmodalFocusWindowEvidence(1534),
+});
 
 focusCases.set(
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › returns focus to last connected element",

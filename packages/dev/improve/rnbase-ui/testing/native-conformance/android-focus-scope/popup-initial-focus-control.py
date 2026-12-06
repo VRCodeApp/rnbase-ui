@@ -18,6 +18,16 @@ CONTROLS = {
         r"return registerModalTab\(tag\);",
         "return undefined;",
     ),
+    "skip-standalone-view-click": (
+        FOCUS,
+        r"hasAndroidViewClickPayload\(opening\) \|\| opening.type",
+        "opening.type",
+    ),
+    "skip-popup-descendant-escape": (
+        FOCUS,
+        r"return registerPopupEscape\(tag\);",
+        "return undefined;",
+    ),
     "require-explicit-nonmodal-focus-out": (
         FOCUS,
         r"closeOnFocusOut \?\? privateManager",
@@ -100,7 +110,7 @@ CONTROLS = {
     ),
     "skip-private-modal-child-discovery": (
         FOCUS,
-        r"modalFromMenu \|\| discoverModal\);",
+        r"modalFromMenu \|\| discover(?:Modal|Private)\);",
         "modalFromMenu);",
     ),
     "skip-private-initial-view-command": (

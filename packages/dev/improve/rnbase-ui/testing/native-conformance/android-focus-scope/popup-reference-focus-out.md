@@ -15,6 +15,25 @@ The four new scenarios passed in each profile. In each control profile, two pass
 
 This evidence covers the native adaptation of the upstream open state, focus destination and callback assertions. Browser `data-open` and DOM active-element behavior, installed Fabric transport, and other platforms remain outside the replay. The harness uses stock Android and React Native managers with an API 35 Robolectric Window and a separate React Fabric host projection.
 
+## Standalone nonmodal popup focus
+
+FloatingFocusManager line 1048 opens from a mouse click, then receives a second mouse click on a nested trigger. That trigger stays closed, as in the original arrangement. Android Tab moves from its mounted View to the outside button. The outer manager sends one focus-out request, unmounts the popup and leaves focus on the outside button. [Upstream line 1048](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1048)
+
+Line 1534 keeps the manager and its child mounted while closed. The stock Android View click opens the popup and focuses its first button. Tab closes it and focuses After. Shift+Tab reaches the original child. A second click reopens the same popup, and Escape restores the reference. A child handler can cancel the first Escape and accept the second. Both key profiles pass all seven scenes. [Upstream line 1534](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1534)
+
+The original packages missed initial focus on both profiles. With only initial focus repaired, the stock configuration delivered no Escape at the child. The matched bridge registers the mounted nonmodal popup with the nearest native keyboard scope and dispatches a matched hardware Escape to the focused descendant on release. Generic React Native key events already deliver Escape. The parent bridge with the new JavaScript still misses stock Escape and passes the generic replay.
+
+The matched archive SHA-256 values are `b3229402c783b46a107db197ee14fcb9179fb611946d3b89dd88524e85e84224` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. These measurements use a mounted API 35 Android Window under Robolectric, a React Fabric host projection and exchanged native events. Installed Android and iOS delivery remain unmeasured for these arrangements.
+
+| Isolated change to the packed focus manager                 | Stock key events                                             | Generic key events       |
+| ----------------------------------------------------------- | ------------------------------------------------------------ | ------------------------ |
+| Omit recognition of Android's stock View click              | Both kept-mounted scenes lose initial focus                  | Both lose initial focus  |
+| Omit the popup's Escape registration                        | Both kept-mounted scenes stay open on Escape                 | All seven pass           |
+| Omit the scoped return to the reference                     | Both kept-mounted scenes close with focus still on the child | All seven pass           |
+| Require an explicit focus-out option on the private manager | All three new scenes retain the outer popup on Tab           | The same three retain it |
+
+The four corresponding archive controls are `skip-standalone-view-click`, `skip-popup-descendant-escape`, `omit-private-reference-command` and `require-explicit-nonmodal-focus-out`. They each replace one JavaScript member and run against the same compiled Android classes. [Control archive script](popup-initial-focus-control.py)
+
 ## Reproduce
 
 Build and stage the public React and Utils archives using the isolated package recipe. Run the two commands together using a fresh exchange directory. Set `stock=true` for React Native defaults and `stock=false` for opt-in generic key and imperative View events. [Isolated package recipe](../composite-form-space.md#reproduce-with-isolated-package-archives) · [API 35 setup](README.md)

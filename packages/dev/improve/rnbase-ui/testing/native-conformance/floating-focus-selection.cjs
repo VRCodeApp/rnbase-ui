@@ -35,6 +35,16 @@ function privateInitialFocusWindowEvidence(scene) {
   };
 }
 
+function nonmodalFocusWindowEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-reference-focus-out-window.native.test.tsx",
+    receipt: "android-focus-scope/popup-reference-focus-out.md",
+    scene: String(line),
+  };
+}
+
 for (const [line, title] of [
   [208, "default behavior focuses first tabbable element"],
   [217, "default behavior focuses the checked radio in a named group"],
@@ -148,12 +158,18 @@ record(fallbacks, "prop: restoreFocus › ", [
   ],
 ]);
 
+cases.set(
+  prefix +
+    jsdom +
+    "prop: modal › clicking a nested click trigger does not suppress the next focus-out close",
+  {
+    nativeFile: boundaries,
+    line: 1048,
+    platformEvidence: nonmodalFocusWindowEvidence(1048),
+  },
+);
+
 record(boundaries, jsdom + "prop: modal › ", [
-  [
-    "clicking a nested click trigger does not suppress the next focus-out close",
-    "A real nested native trigger opens its popup, then a delivered outside focus closes the outer nonmodal popup with the original event. " +
-      traversal,
-  ],
   [
     "false - comboboxes do not hide all other nodes",
     "The focused native editor, its popup and both outside controls remain accessible. The DOM inert attributes are a browser assertion.",
@@ -412,4 +428,5 @@ module.exports = {
   disposition,
   nativeContracts,
   privateInitialFocusWindowEvidence,
+  nonmodalFocusWindowEvidence,
 };

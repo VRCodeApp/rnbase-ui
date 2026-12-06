@@ -109,6 +109,7 @@ jest.mock("react-native", () => {
     ...((process.env.RNBASE_HOVER_POPUP_ESCAPE_EXCHANGE ||
       process.env.RNBASE_HOVER_TRIGGER_WINDOW_RETURN_EXCHANGE) && { hoverEscapeId: "number" }),
     dialogKeyboardMode: "String",
+    ...(process.env.RNBASE_PRIVATE_POPUP_ESCAPE_LEGACY !== "1" && { popupEscapeRoots: "Array" }),
     ...(process.env.RNBASE_PRIVATE_MODAL_TAB_LEGACY !== "1" && { modalTabRoots: "Array" }),
     menuTabAnchor: "Map",
     popoverFocusTag: "number",
@@ -315,6 +316,7 @@ const projectedProps = [
   "unfocusedEscapeId",
   "dialogKeyboardMode",
   "modalTabRoots",
+  "popupEscapeRoots",
   "menuTabAnchor",
   "popoverFocusTag",
   "popupViewFocus",

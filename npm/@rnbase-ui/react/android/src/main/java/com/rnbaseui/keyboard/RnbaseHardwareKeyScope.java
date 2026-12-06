@@ -62,6 +62,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
   private int filterListTag = View.NO_ID;
+  private final Set<Integer> popupEscapeRoots = new HashSet<>();
+  private int popupEscapeTarget = View.NO_ID;
+  private final Map<Long, Long> popupEscapePresses = new HashMap<>();
   private final Set<Integer> compositeEndpointTags = new HashSet<>();
   private String compositeTabOrientation;
   private boolean compositeCaptureAllArrows;
@@ -158,6 +161,15 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setComboboxActiveOption(String label) {
     comboboxActiveOption = label;
+  }
+
+  void setPopupEscapeRoots(ReadableArray tags) {
+    popupEscapePresses.clear();
+    popupEscapeRoots.clear();
+    popupEscapeTarget = View.NO_ID;
+    if (tags != null) {
+      for (int i = 0; i < tags.size(); i++) popupEscapeRoots.add(tags.getInt(i));
+    }
   }
 
   void setCompositeEndpointTags(ReadableArray tags) {
@@ -1000,19 +1012,38 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
     RnbaseHardwareKeyScope trigger = registeredInput(popupTriggers, focused);
     if (trigger == null || !focused.isFocused() || !focused.hasWindowFocus()) return false;
+    return trigger.dispatchViewEscape(event, focused, trigger.pressed);
+  }
+
+  private boolean dispatchViewEscape(KeyEvent event, View focused, Map<Long, Long> presses) {
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
-    boolean tracked = Long.valueOf(event.getDownTime()).equals(trigger.pressed.get(id));
+    boolean tracked = Long.valueOf(event.getDownTime()).equals(presses.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
-      trigger.pressed.remove(id);
-      // Match popup-scope Escape timing and use the real trigger's React event path.
+      presses.remove(id);
+      // Match popup-scope Escape timing and use the focused View's React event path.
       // User handlers can cancel or stop the event before dismissal.
-      return event.isCanceled() || trigger.emitStockKeyPhase(
+      return event.isCanceled() || emitStockKeyPhase(
           KeyEvent.changeAction(event, KeyEvent.ACTION_DOWN), focused);
     }
     if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || !event.hasNoModifiers()
         || (event.getRepeatCount() != 0 && !tracked)) return false;
-    trigger.pressed.put(id, event.getDownTime());
+    presses.put(id, event.getDownTime());
     return true;
+  }
+
+  private boolean handlePopupDescendantEscape(KeyEvent event, View focused) {
+    if (popupEscapeRoots.isEmpty() || focused instanceof EditText || !focused.hasWindowFocus()
+        || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+        || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    if (event.getAction() == KeyEvent.ACTION_UP && focused.getId() != popupEscapeTarget) return false;
+    for (View node = focused; node != this && node != null;
+        node = node.getParent() instanceof View parent ? parent : null) {
+      if (!popupEscapeRoots.contains(node.getId())) continue;
+      if (!dispatchViewEscape(event, focused, popupEscapePresses)) return false;
+      popupEscapeTarget = event.getAction() == KeyEvent.ACTION_DOWN ? focused.getId() : View.NO_ID;
+      return true;
+    }
+    return false;
   }
 
   static boolean captureRegisteredKey(KeyEvent event, View focused) {
@@ -1229,7 +1260,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.getAction() != KeyEvent.ACTION_UP && RnbaseFilterKeyboard.key(event) == null))) {
       return false;
     }
-    boolean toastDescendantEscape = event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
+    boolean stockEscape = event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE
         && !ReactNativeFeatureFlags.enableKeyEvents();
     for (ViewParent parent = focused.getParent(); parent instanceof View; parent = parent.getParent()) {
       if (parent instanceof RnbaseHardwareKeyScope) {
@@ -1253,10 +1284,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
             : scope.handle(event, focused, preIme) || scope.toastKeyboard.handle(event, focused)) {
           return true;
         }
+        if (stockEscape && scope.handlePopupDescendantEscape(event, focused)) return true;
       }
       // Use the mounted ancestry, so a control rendered into a portal keeps Escape.
       // Inner keyboard scopes get the first chance to handle the press.
-      if (toastDescendantEscape) {
+      if (stockEscape) {
         RnbaseHardwareKeyScope toast = registeredInput((View) parent);
         if (toast != null && toast.bindings.contains("ToastDescendantEscape")
             && toast.handle(event, focused, preIme, true)) {

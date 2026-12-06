@@ -136,7 +136,8 @@ export const NativePopoverFocusContext = React.createContext<{
   recoverHiddenPress: (popupTag: number, targetTag: number) => void;
 } | null>(null);
 export const NativeModalTabContext = React.createContext<((tag: number) => () => void) | null>(null);
-function useModalTabBindings() {
+export const NativePopupEscapeRootsContext = React.createContext<((tag: number) => () => void) | null>(null);
+function usePopupRootBindings(enabled: boolean) {
   const [tags, setTags] = React.useState<number[]>([]);
   const register = React.useCallback((tag: number) => {
     setTags((current) => [...current, tag]);
@@ -145,7 +146,7 @@ function useModalTabBindings() {
       return index === -1 ? current : [...current.slice(0, index), ...current.slice(index + 1)];
     });
   }, []);
-  return { register: hasNativeModalTabs ? register : null, tags: hasNativeModalTabs && tags.length ? tags : undefined };
+  return { register: enabled ? register : null, tags: enabled && tags.length ? tags : undefined };
 }
 
 interface PopupReturnExclusion {
@@ -194,6 +195,7 @@ interface ScopeProps extends ViewProps {
   toolbarDialogTriggerTag?: number | undefined;
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
+  popupEscapeRoots?: readonly number[] | undefined;
   modalTabRoots?: readonly number[] | undefined;
   popupReturnExclusions?: readonly PopupReturnExclusion[] | undefined;
   popupViewFocus?: boolean | undefined;
@@ -311,6 +313,7 @@ const popoverFocusCommands = scopeProps?.popoverFocusTag != null
       ) => void;
     }>({ supportedCommands: ["focusPopoverTarget", "recoverHiddenPopoverFocus"] })
   : null;
+const hasNativePopupEscapeRoots = scopeProps?.popupEscapeRoots != null;
 const hasNativeModalTabs = scopeProps?.modalTabRoots != null;
 const hasPopupReturnExclusions = scopeProps?.popupReturnExclusions != null;
 const popupViewFocusCommands = scopeProps?.popupViewFocus != null
@@ -1126,7 +1129,8 @@ export function NativeHardwarePopup({
   }, []);
   const [retainedExitTabAnchor, setRetainedExitTabAnchor] = React.useState<number>();
   useMenuFocusRegistration(scopeRef, open ? menuTargets : noTargets);
-  const modalTabs = useModalTabBindings();
+  const modalTabs = usePopupRootBindings(hasNativeModalTabs);
+  const popupEscape = usePopupRootBindings(hasNativePopupEscapeRoots);
   const activeDialogMode = dialogCommands && open ? dialogKeyboardMode : undefined;
   React.useLayoutEffect(() => {
     if (!dialogCommands || !activeDialogMode || !dialogFocusStore) return;
@@ -1170,6 +1174,7 @@ export function NativeHardwarePopup({
       } : undefined}
       retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       modalTabRoots={modalTabs.tags}
+      popupEscapeRoots={popupEscape.tags}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}
       toolbarDialogTriggerTag={open && toolbarDialogCommands ? toolbarDialogTriggerTag : undefined}
@@ -1187,11 +1192,13 @@ export function NativeHardwarePopup({
       }}
     >
       <NativeModalTabContext.Provider value={modalTabs.register}>
-      <NativePopoverFocusContext.Provider value={popoverFocus}>
-        <NativeRetainedEscapeTabContext.Provider value={hasNativeRetainedEscapeTab ? setRetainedExitTabAnchor : null}>
-          {children}
-        </NativeRetainedEscapeTabContext.Provider>
-      </NativePopoverFocusContext.Provider>
+        <NativePopupEscapeRootsContext.Provider value={popupEscape.register}>
+        <NativePopoverFocusContext.Provider value={popoverFocus}>
+          <NativeRetainedEscapeTabContext.Provider value={hasNativeRetainedEscapeTab ? setRetainedExitTabAnchor : null}>
+            {children}
+          </NativeRetainedEscapeTabContext.Provider>
+        </NativePopoverFocusContext.Provider>
+        </NativePopupEscapeRootsContext.Provider>
       </NativeModalTabContext.Provider>
     </HardwareScope>
   );
@@ -1229,7 +1236,8 @@ export function NativeToastKeyboardHost({
       },
     };
   }, []);
-  const modalTabs = useModalTabBindings();
+  const modalTabs = usePopupRootBindings(hasNativeModalTabs);
+  const popupEscape = usePopupRootBindings(hasNativePopupEscapeRoots);
   const [returnExclusions, setReturnExclusions] = React.useState<PopupReturnExclusion[]>([]);
   const excludePopupReturn = React.useCallback((popupTag: number, referenceTag: number) => {
     const entry = { popupTag, referenceTag };
@@ -1374,51 +1382,54 @@ export function NativeToastKeyboardHost({
   return (
     <NativeContextMenuFocusContext.Provider value={contextMenuFocus}>
     <NativeModalTabContext.Provider value={modalTabs.register}>
-    <NativePopupReturnExclusionContext.Provider value={hasPopupReturnExclusions ? excludePopupReturn : null}>
-    <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
-    <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
-    <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
-      <NativeToastKeyboardContext.Provider value={registry}>
-        <NativePopupTabContext.Provider value={toastShortcutsEnabled ? popupTabRegistry : null}>
-        <HardwareScope
-          {...props}
-          ref={currentHost}
-          keyBindings={none}
-          contextMenuTab={contextMenuFocus != null || undefined}
-          hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
-          unfocusedEscapeId={hasNativeUnfocusedEscape ? unfocusedEscapeId : undefined}
-          modalTabRoots={modalTabs.tags}
-          popupReturnExclusions={hasPopupReturnExclusions && returnExclusions.length ? returnExclusions : undefined}
-          popupViewFocus={popupViewFocusCommands != null || undefined}
-          toastViewports={toastViewports}
-          popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}
-          popupTabBindings={toastShortcutsEnabled ? popupTabBindings : undefined}
-          controlledPopupTabBindings={toastShortcutsEnabled ? controlledPopupTabBindings : undefined}
-          comboboxTabBindings={hasNativeComboboxTab && toastShortcutsEnabled ? comboboxTabBindings : undefined}
-          navigationMenuTabBindings={hasNativeNavigationMenuTab ? navigationMenuTabBindings : undefined}
-          onHardwareKey={popupTabRegistry ? handlePopupTab : undefined}
-          onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
-            if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
-            entries.get(viewport)?.onFocusChange(focusedTag);
-          }}
-          onKeyDown={(event: KeyDownEvent) => {
-            props.onKeyDown?.(event);
-            const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
-              rnbaseToastKey?: boolean;
-              target?: number;
-            };
-            if (native.rnbaseToastKey && native.target && currentHost.current &&
-                !isNativeEventPrevented(event)) {
-              toastCommands?.applyToastShortcut(currentHost.current, native.target, native.key, native.shiftKey);
-            }
-          }}
-        />
-        </NativePopupTabContext.Provider>
-      </NativeToastKeyboardContext.Provider>
-    </NativeComboboxTabContext.Provider>
-    </NativeNavigationMenuTabContext.Provider>
-    </NativePopupViewFocusContext.Provider>
-    </NativePopupReturnExclusionContext.Provider>
+      <NativePopupEscapeRootsContext.Provider value={popupEscape.register}>
+      <NativePopupReturnExclusionContext.Provider value={hasPopupReturnExclusions ? excludePopupReturn : null}>
+      <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
+      <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
+      <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
+        <NativeToastKeyboardContext.Provider value={registry}>
+          <NativePopupTabContext.Provider value={toastShortcutsEnabled ? popupTabRegistry : null}>
+          <HardwareScope
+            {...props}
+            ref={currentHost}
+            keyBindings={none}
+            contextMenuTab={contextMenuFocus != null || undefined}
+            hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
+            unfocusedEscapeId={hasNativeUnfocusedEscape ? unfocusedEscapeId : undefined}
+            modalTabRoots={modalTabs.tags}
+            popupEscapeRoots={popupEscape.tags}
+            popupReturnExclusions={hasPopupReturnExclusions && returnExclusions.length ? returnExclusions : undefined}
+            popupViewFocus={popupViewFocusCommands != null || undefined}
+            toastViewports={toastViewports}
+            popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}
+            popupTabBindings={toastShortcutsEnabled ? popupTabBindings : undefined}
+            controlledPopupTabBindings={toastShortcutsEnabled ? controlledPopupTabBindings : undefined}
+            comboboxTabBindings={hasNativeComboboxTab && toastShortcutsEnabled ? comboboxTabBindings : undefined}
+            navigationMenuTabBindings={hasNativeNavigationMenuTab ? navigationMenuTabBindings : undefined}
+            onHardwareKey={popupTabRegistry ? handlePopupTab : undefined}
+            onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
+              if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
+              entries.get(viewport)?.onFocusChange(focusedTag);
+            }}
+            onKeyDown={(event: KeyDownEvent) => {
+              props.onKeyDown?.(event);
+              const native = event.nativeEvent as KeyDownEvent["nativeEvent"] & {
+                rnbaseToastKey?: boolean;
+                target?: number;
+              };
+              if (native.rnbaseToastKey && native.target && currentHost.current &&
+                  !isNativeEventPrevented(event)) {
+                toastCommands?.applyToastShortcut(currentHost.current, native.target, native.key, native.shiftKey);
+              }
+            }}
+          />
+          </NativePopupTabContext.Provider>
+        </NativeToastKeyboardContext.Provider>
+      </NativeComboboxTabContext.Provider>
+      </NativeNavigationMenuTabContext.Provider>
+      </NativePopupViewFocusContext.Provider>
+      </NativePopupReturnExclusionContext.Provider>
+      </NativePopupEscapeRootsContext.Provider>
     </NativeModalTabContext.Provider>
     </NativeContextMenuFocusContext.Provider>
   );
