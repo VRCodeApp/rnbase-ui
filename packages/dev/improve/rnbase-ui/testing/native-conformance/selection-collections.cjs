@@ -2049,8 +2049,6 @@ const comboboxRootResidualCases = {
   "combobox-reopen-composite.native.test.tsx": {
     "<Combobox.Root /> › prop: autoHighlight › asynchronous items › discards the request when a controlled close is interrupted":
       "The renderer retains the mounted host through an interrupted Escape close using preventUnmountOnClose, supplies late options and verifies the preserved query without a highlight on reopen. CSS exit animation and physical key delivery remain unverified.",
-    "<Combobox.Root /> › within Composite › should navigate between combobox and composite items":
-      "The public native Composite and stock editor receive the original two arrow keys, and the renderer verifies each focus destination, source host and default cancellation. Physical keyboard and focus delivery remain unverified.",
   },
 };
 
@@ -2672,12 +2670,24 @@ const dedicatedCases = {
     "combobox-dialog-single.native.test.tsx": comboboxDialogPattern.declarations
       .filter(({ mode }) => mode === "single")
       .map(({ title }) => title),
-    ...Object.fromEntries(
-      Object.entries(comboboxRootResidualCases).map(([fixture, cases]) => [
-        fixture,
-        Object.keys(cases),
-      ]),
+    "combobox-dismiss-topology.native.test.tsx": Object.keys(
+      comboboxRootResidualCases["combobox-dismiss-topology.native.test.tsx"],
     ),
+    "combobox-reopen-composite.native.test.tsx": [
+      ...Object.keys(comboboxRootResidualCases["combobox-reopen-composite.native.test.tsx"]),
+      {
+        title:
+          "<Combobox.Root /> › within Composite › should navigate between combobox and composite items",
+        line: 14526,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "toolbar-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/composite-editor-origin.md",
+          scene: "combobox-14526",
+        },
+      },
+    ],
     "combobox-native-text-origin.native.test.tsx": [
       {
         title: comboboxPasteInputTitle,

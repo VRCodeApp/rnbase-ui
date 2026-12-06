@@ -126,7 +126,7 @@ public class ToolbarFocusTest {
     JSONObject plan = read(directory.resolve(id + "-plan.json"));
     boolean pointerInput = plan.optBoolean("pointerInput");
     boolean previousPointerEvents = ReactFeatureFlags.dispatchPointerEvents;
-    if (pointerInput) ReactFeatureFlags.dispatchPointerEvents = true;
+    if (pointerInput) ReactFeatureFlags.dispatchPointerEvents = plan.optBoolean("pointerEvents", true);
     try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
       Activity activity = controller.get();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
@@ -230,12 +230,15 @@ public class ToolbarFocusTest {
     }
     if (traceEditor) {
       View focused = decor.findFocus();
-      assertTrue("the scenario retains native focus", focused != null);
       assertSame("Window focus agrees with the decor", focused, activity.getWindow().getCurrentFocus());
-      assertSame("the committed native host holds focus", projection.mounted.get(focused.getId()), focused);
-      frame.put("focusClass", focused.getClass().getSimpleName())
-          .put("focusIdentity", System.identityHashCode(focused))
-          .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+      frame.put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+      if (focused != null) {
+        assertSame("the committed native host holds focus", projection.mounted.get(focused.getId()), focused);
+        frame.put("focusClass", focused.getClass().getSimpleName())
+            .put("focusIdentity", System.identityHashCode(focused));
+      } else {
+        assertTrue("only a pointer sequence can transiently clear focus", pointerInput);
+      }
     }
     if (trackedHosts != null) {
       var hosts = new JSONObject();
@@ -504,7 +507,7 @@ public class ToolbarFocusTest {
         return 0;
       }
       boolean horizontal = inToolbar && !vertical;
-      boolean beginsToolbar = id.equals("toolbar") || (!inToolbar && id.equals("toggle-group"));
+      boolean beginsToolbar = id.equals("toolbar") || id.equals("composite") || (!inToolbar && id.equals("toggle-group"));
       int size = 0;
       if (view instanceof ViewGroup group && !view.isFocusable()) {
         for (int index = 0; index < group.getChildCount(); index++) {

@@ -917,11 +917,22 @@ module.exports = {
   nativeContracts: {
     ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE && {
       "toolbar-focus-window.native.test.tsx": Object.fromEntries(
-        [
-          ...toggleStateCases.map(([, , id]) => id),
-          ...Object.values(toolbarTraversalScenes.root).flat(),
-          ...Object.values(toolbarTraversalScenes.input).flat(),
-        ]
+        (process.env.RNBASE_COMPOSITE_EDITOR_WINDOW === "1"
+          ? [
+              "combobox-14526",
+              "combobox-14526-caret",
+              "combobox-14526-veto",
+              "composite-editor-registered",
+              "composite-editor-plain",
+              "composite-editor-veto",
+              "composite-editor-buttons",
+            ]
+          : [
+              ...toggleStateCases.map(([, , id]) => id),
+              ...Object.values(toolbarTraversalScenes.root).flat(),
+              ...Object.values(toolbarTraversalScenes.input).flat(),
+            ]
+        )
           .filter((id) => new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".").test(id))
           .map((id) => [`mounted Android Toolbar: ${id}`, 1]),
       ),

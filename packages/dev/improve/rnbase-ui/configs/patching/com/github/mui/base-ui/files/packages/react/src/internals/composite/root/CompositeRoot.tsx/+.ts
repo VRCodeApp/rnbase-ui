@@ -31,12 +31,17 @@ const nativeTabs = nativeEndpoints && nativeRovingTabs && hasNativeCompositeTabs
 const nativeTabOnly = nativeRovingTabs && !nativeEndpointKeys && hasNativeCompositeTabOnly;
 const registersItems = nativeEndpoints || nativeTabOnly;
 const nativeRootRef = React.useRef<HTMLElement | null>(null);
-const rootRef = providedRootRef ?? (nativeTabs ? nativeRootRef : undefined);
+const rootRef = providedRootRef ?? (nativeTabs || nativeTabOnly ? nativeRootRef : undefined);
+const [hasEditor, setHasEditor] = React.useState(false);
+const editorArrows = nativeTabOnly && orientation === "horizontal" && hasEditor &&
+  nativeHardwareScopeProps?.compositeEditorDirection != null;
 const [endpointTags, setEndpointTags] = React.useState<number[]>([]);
 
 function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
   if (!registersItems) return;
-  const tags = Array.from(map.keys(), (node) =>
+  const nodes = Array.from(map.keys());
+  if (nativeTabOnly) setHasEditor(nodes.some((node) => "setSelection" in node));
+  const tags = nodes.map((node) =>
     findNodeHandle(node as unknown as React.Component),
   ).filter((tag) => tag != null);
   setEndpointTags((previous) =>
@@ -81,6 +86,7 @@ function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
         `const highlightedTab = nativeTabs || nativeTabOnly ? elementsRef.current[highlightedIndex] : null;
 const nativeProps = registersItems ? {
   compositeEndpointTags: endpointTags,
+  ...(editorArrows && { compositeEditorDirection: direction }),
   ...((nativeTabs || nativeTabOnly) && {
     compositeTabOrientation: nativeTabs ? orientation : undefined,
     compositeCaptureAllArrows:
@@ -92,10 +98,23 @@ const nativeProps = registersItems ? {
       : 0,
   }),
 } : {};
+const keyProps = editorArrows ? {
+  ...defaultProps,
+  onKeyDown(event: React.KeyboardEvent<HTMLElement>) {
+    const key = event.nativeEvent.key;
+    const native = event.nativeEvent as KeyboardEvent & { rnbaseCompositeKey?: boolean };
+    // Android has already decided whether this editor key belongs to the caret.
+    if ((key === "ArrowLeft" || key === "ArrowRight") && !native.rnbaseCompositeKey &&
+        typeof native.target === "number" && elementsRef.current.some((item) =>
+          item && "setSelection" in item &&
+          findNodeHandle(item as unknown as React.Component) === native.target)) return;
+    defaultProps.onKeyDown?.(event);
+  },
+} : defaultProps;
 const element = useRenderElement(tag, componentProps, {
     state,
     ref: refs,
-    props: [defaultProps, ...props, elementProps, nativeProps],
+    props: [keyProps, ...props, elementProps, nativeProps],
     stateAttributesMapping,
   });`,
       );

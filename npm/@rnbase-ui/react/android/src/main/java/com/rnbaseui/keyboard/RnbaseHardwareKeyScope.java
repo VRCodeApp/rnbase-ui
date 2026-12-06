@@ -69,6 +69,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private String compositeTabOrientation;
   private boolean compositeCaptureAllArrows;
   private boolean compositeTabOnly;
+  String compositeEditorDirection;
   private int compositeTabStop;
   int retainedExitTabAnchor;
   private final Map<Long, Long> composingCandidateKeys = new HashMap<>();
@@ -247,9 +248,26 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return false;
   }
 
+  static boolean atEditorBoundary(ReactEditText editor, boolean backward) {
+    var text = editor.getText();
+    int start = editor.getSelectionStart();
+    if (text == null || start < 0 || start != editor.getSelectionEnd()
+        || BaseInputConnection.getComposingSpanStart(text) >= 0) return false;
+    return backward ? start == 0 : start == text.length();
+  }
+
   void focusCompositeTab(int sourceTag, int targetTag) {
     if (!managesTabs() || !compositeEndpointTags.contains(targetTag)) return;
     View target = findViewById(targetTag);
+    if (sourceTag != View.NO_ID && compositeEditorDirection != null) {
+      View source = findFocus();
+      if (isCompositeTarget(source) && source.getId() == sourceTag && target != null
+          && target.isShown() && target.isEnabled()) {
+        // A captured first arrow after a click reaches JS before Android leaves touch mode.
+        RnbaseDialogKeyboard.requestFocus(target, !source.isInTouchMode());
+      }
+      return;
+    }
     if (target instanceof ReactViewGroup && target != this && target.isShown()
         && target.isEnabled() && target.isFocusable()) {
       if (sourceTag == View.NO_ID) {
@@ -1101,7 +1119,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean dispatchCompositeKey(KeyEvent event) {
     int code = event.getKeyCode();
-    if (compositeTabOnly || compositeEndpointTags.isEmpty() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+    boolean editorArrow = compositeEditorDirection != null &&
+        (code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT);
+    if ((compositeTabOnly && !editorArrow) || compositeEndpointTags.isEmpty() || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) {
       return false;
     }
@@ -1109,7 +1129,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (!isCompositeTarget(focused)) return false;
     boolean arrow = switch (code) {
       case KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT ->
-          compositeCaptureAllArrows || "horizontal".equals(compositeTabOrientation);
+          editorArrow || compositeCaptureAllArrows || "horizontal".equals(compositeTabOrientation);
       case KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN ->
           compositeCaptureAllArrows || "vertical".equals(compositeTabOrientation);
       default -> false;
@@ -1137,6 +1157,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         || (event.getRepeatCount() > 0 && !tracked)) {
       return false;
     }
+    if (editorArrow) {
+      if (!event.hasNoModifiers()) return false;
+      if (focused instanceof ReactEditText editor) {
+        RnbaseHardwareKeyScope owner = registeredInput(editor);
+        if (owner != null && (owner.bindings.contains(key) || key.equals(owner.comboboxChipStartKey))) return false;
+        boolean backward = code == ("rtl".equals(compositeEditorDirection)
+            ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
+        if (!atEditorBoundary(editor, backward)) return false;
+      }
+    }
     WritableMap data = viewKeyPayload(event, focused, key);
     if (managesTabs()) data.putBoolean("rnbaseCompositeKey", true);
     if (!emitOnView(focused, "topKeyDown", data)) return false;
@@ -1145,7 +1175,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean isCompositeTarget(View view) {
-    return view != null && view != this && !(view instanceof EditText) && view.isFocused()
+    return view != null && view != this && (!(view instanceof EditText) || compositeEditorDirection != null) && view.isFocused()
         && view.hasWindowFocus() && view.isEnabled() && view.isShown()
         && compositeEndpointTags.contains(view.getId());
   }

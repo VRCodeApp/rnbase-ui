@@ -38,6 +38,8 @@ jest.mock("react-native", () => {
       ...(process.env.RNBASE_TOGGLE_TRANSITIONS_MANAGER !== "legacy" && {
         compositeEndpointTags: "Array",
         compositeTabOrientation: "String",
+        compositeTabOnly: "boolean",
+        compositeEditorDirection: "String",
         compositeTabStop: "number",
         compositeCaptureAllArrows: "boolean",
       }),
@@ -104,6 +106,10 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { View, Pressable, TextInput } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
+const { Combobox } =
+  require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
+const { CompositeRoot, CompositeItem } =
+  require("@rnbase-ui/react/internals/composite") as typeof import("@rnbase-ui/react/internals/composite");
 const { Checkbox } =
   require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
 const { Toolbar } =
@@ -154,7 +160,7 @@ type Step = (
   disabledMiddle?: boolean;
   value?: string;
   text?: string;
-  keyRoute?: "stock-editor" | "toolbar";
+  keyRoute?: "stock-editor" | "toolbar" | "composite";
   editable?: boolean;
   checked?: boolean;
   enabled?: boolean;
@@ -172,6 +178,7 @@ type Scenario = {
     | "enabled"
     | "skip-editor"
     | "editor"
+    | "combobox-composite"
     | "composite-editor"
     | "stock-editor"
     | "disabled-pointer"
@@ -205,6 +212,44 @@ const route = (
 ): Scenario => ({ id, family, steps: sequence, ...options });
 
 const compositeEditorCases: Scenario[] = [
+  route(
+    "combobox-14526",
+    "combobox-composite",
+    [
+      { pointer: "mouse", target: "editor", focus: "editor" },
+      { key: left, from: "editor", focus: "two", keyRoute: "composite" },
+      { key: right, from: "two", focus: "editor", keyRoute: "composite" },
+    ],
+    { traceFocusPath: true },
+  ),
+  route(
+    "combobox-14526-caret",
+    "combobox-composite",
+    [
+      { pointer: "mouse", target: "editor", focus: "editor" },
+      {
+        key: left,
+        from: "editor",
+        focus: "editor",
+        selection: [2, 2],
+        caret: [1, 1],
+        keyRoute: "stock-editor",
+      },
+      { key: left, from: "editor", focus: "editor", caret: [0, 0], keyRoute: "stock-editor" },
+      { key: left, from: "editor", focus: "two", keyRoute: "composite" },
+      { key: right, from: "two", focus: "editor", keyRoute: "composite" },
+    ],
+    { mode: "text", traceFocusPath: true },
+  ),
+  route(
+    "combobox-14526-veto",
+    "combobox-composite",
+    [
+      { pointer: "mouse", target: "editor", focus: "editor" },
+      { key: left, from: "editor", focus: "editor", keyRoute: "composite", changes: ["veto"] },
+    ],
+    { mode: "veto", traceFocusPath: true },
+  ),
   route("composite-editor-registered", "composite-editor", [
     { key: "Tab", focus: "one" },
     { key: "ArrowRight", from: "one", focus: "editor", keyRoute: "toolbar", caret: [0, 4] },
@@ -923,6 +968,8 @@ const projectedProps = [
   "textInputMode",
   "compositeEndpointTags",
   "compositeTabOrientation",
+  "compositeTabOnly",
+  "compositeEditorDirection",
   "compositeTabStop",
   "compositeCaptureAllArrows",
   "onPointerDown",
@@ -1158,6 +1205,37 @@ function Fixture({
   const { disabled, excluded, family, mode } = scenario;
   if (family === "standalone-button")
     return <StandaloneButton scenario={scenario} changed={changed} />;
+  if (family === "combobox-composite") {
+    return (
+      <View testID="surface">
+        <Pressable testID="outside-before" onPress={() => {}} />
+        <CompositeRoot orientation="horizontal" data-testid="composite">
+          <CompositeItem tag="button" data-testid="one">
+            Item 1
+          </CompositeItem>
+          <CompositeItem tag="button" data-testid="two">
+            Item 2
+          </CompositeItem>
+          <Combobox.Root defaultInputValue={mode === "text" ? "abcd" : undefined}>
+            <Combobox.Input
+              testID="editor"
+              onKeyDown={
+                mode === "veto"
+                  ? (event) => {
+                      if (event.nativeEvent.key === left) {
+                        event.preventDefault();
+                        changed("veto");
+                      }
+                    }
+                  : undefined
+              }
+              render={(props) => <CompositeItem tag="input" props={[props]} />}
+            />
+          </Combobox.Root>
+        </CompositeRoot>
+      </View>
+    );
+  }
   if (family === "stock-editor") {
     return (
       <View testID="surface">
@@ -1547,11 +1625,13 @@ afterEach(async () => {
   const standaloneTag = scenario.family === "standalone-button" ? find("one")!.tag : undefined;
   const tree = () => project(find("surface")!);
   const pointerInput = scenario.steps.some((step) => step.pointer !== undefined);
+  const pointerEvents = process.env.RNBASE_COMPOSITE_EDITOR_POINTER_EVENTS !== "0";
   write(scenario.id + "-plan", {
     tree: tree(),
     start: find(compositeEditor && scenario.mode === "plain" ? "editor" : "outside-before")!.tag,
     button: standaloneTag,
     pointerInput,
+    pointerEvents,
     vertical: scenario.vertical,
     traceEditor: compositeEditor || Boolean(focusPath),
     traceHostDetails: stateHosts.length > 0,
@@ -1628,18 +1708,24 @@ afterEach(async () => {
           }),
         );
         if (step.pointer !== undefined && (phase === "down" || (phase === "up" && !step.hover))) {
-          const type = step.hover
-            ? "topPointerMove"
-            : phase === "down"
-              ? "topPointerDown"
-              : "topPointerUp";
+          const type = !pointerEvents
+            ? phase === "down"
+              ? "topTouchStart"
+              : "topTouchEnd"
+            : step.hover
+              ? "topPointerMove"
+              : phase === "down"
+                ? "topPointerDown"
+                : "topPointerUp";
           const eventTag = deliveredTag(frame);
           if (
             !frame.events.some(
               (event) =>
                 event.tag === eventTag &&
                 event.type === type &&
-                event.payload.pointerType === step.pointer &&
+                (pointerEvents
+                  ? event.payload.pointerType === step.pointer
+                  : event.payload.target === eventTag) &&
                 (!tracePointer ||
                   (frame.contact?.tag === targetTag &&
                     event.payload.screenX === frame.contact?.x &&
@@ -1690,8 +1776,9 @@ afterEach(async () => {
         const focusedId = name(current.get(frame.focus));
         const editor = hosts.editor;
         if (
-          !focusedId ||
-          hosts[focusedId]?.identity !== frame.focusIdentity ||
+          (focusedId
+            ? hosts[focusedId]?.identity !== frame.focusIdentity
+            : !(step.pointer && frame.focus === -1 && (phase === "down" || phase === "settled"))) ||
           frame.genericKeys !== genericKeys ||
           (phase === "before" &&
             step.selection &&
@@ -1833,7 +1920,7 @@ afterEach(async () => {
     }
     if (step.keyRoute) {
       const [before, down] = frames;
-      const expectedKeyCount = step.keyRoute === "toolbar" || genericKeys ? 1 : 0;
+      const expectedKeyCount = step.keyRoute !== "stock-editor" || genericKeys ? 1 : 0;
       const downEvents = down!.events.filter(({ type }) => type === "topKeyDown");
       if (
         before!.genericKeys !== genericKeys ||
@@ -1842,7 +1929,8 @@ afterEach(async () => {
           ({ tag, payload }) =>
             tag !== before!.focus ||
             payload.target !== before!.focus ||
-            (payload.rnbaseToolbarKey === true) !== (step.keyRoute === "toolbar"),
+            (payload.rnbaseToolbarKey === true) !== (step.keyRoute === "toolbar") ||
+            (payload.rnbaseCompositeKey === true) !== (step.keyRoute === "composite"),
         ) ||
         (step.keyRoute === "stock-editor" &&
           (before!.focusClass !== "ReactEditText" ||

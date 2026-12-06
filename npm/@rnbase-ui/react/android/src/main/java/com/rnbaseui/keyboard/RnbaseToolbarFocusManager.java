@@ -6,7 +6,6 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
-import android.view.inputmethod.BaseInputConnection;
 import com.facebook.react.R;
 import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
@@ -233,13 +232,9 @@ public final class RnbaseToolbarFocusManager extends ReactViewManager {
     }
 
     private boolean atBoundary(ReactEditText editor, int code) {
-      var text = editor.getText();
-      int start = editor.getSelectionStart();
-      if (text == null || start < 0 || start != editor.getSelectionEnd()
-          || BaseInputConnection.getComposingSpanStart(text) >= 0) return false;
       boolean backward = vertical ? code == KeyEvent.KEYCODE_DPAD_UP
           : code == (rtl ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT);
-      return backward ? start == 0 : start == text.length();
+      return RnbaseHardwareKeyScope.atEditorBoundary(editor, backward);
     }
 
     private boolean emit(View view, KeyEvent event, String key, String name) {
