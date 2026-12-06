@@ -167,7 +167,6 @@ export function useNativeMenuPortalHardware(
     ancestor = rootStore.select("parent");
   }
   const rootAnchor = rootStore.useState("activeTriggerElement");
-  const rootModal = rootStore.useState("modal");
   const menubarOrientation = ancestor.type === "menubar" ? ancestor.context.orientation : undefined;
   const contextMenu = parent.type === "context-menu" && hasNativeContextMenuTab &&
     getContextMenuMouseTime(store.context.openEvent) !== undefined;
@@ -245,7 +244,7 @@ export function useNativeMenuPortalHardware(
     return () => cancelAnimationFrame(frame);
   }, [hardware, state, store, targets]);
 
-  if (virtualFocus && enabled && open && hasNativeMenuTab && ancestor.type === undefined && !rootModal) {
+  if (virtualFocus && enabled && open && hasNativeMenuTab && ancestor.type === undefined) {
     const tag = nativeHardwareMenuTag(rootAnchor);
     if (tag != null && popup) {
       // The editor owns the virtual rows. Other controls in this popup retain their Tab stops.

@@ -6,8 +6,6 @@ const independent = "independent menu focus inside a filterable menu";
 const withProvider = (name) => `${provider} › ${name}`;
 const filtering = (name) => withProvider(`filtering › ${name}`);
 const focusNavigation = (name) => `${independent} › focus navigation › ${name}`;
-const tabTraversal =
-  "The native renderer delivers Tab and the subsequent responder focus change. OS sequential focus traversal remains a device assertion.";
 const keyboardDelivery =
   "The native renderer delivers keys to the public handlers. Physical keyboard delivery remains a device assertion.";
 
@@ -19,6 +17,11 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "1085-scoped-modal", kind: "forward-modal", close: "Tab" },
+  { id: "scoped-clear-render", kind: "forward-clear-render", close: "Tab" },
+  { id: "scoped-clear-opt-in", kind: "forward-clear-opt-in", close: "Tab" },
+  { id: "1103-scoped-clear", kind: "forward-clear", close: "Tab" },
+  { id: "1157-scoped-nonmodal", kind: "forward-nonmodal", close: "Tab" },
   { id: "926-forward-root", kind: "forward-root", close: "Tab" },
   { id: "1288-forward-submenu", kind: "forward-submenu", open: "ArrowRight", close: "Tab" },
   { id: "1347-forward-mouse", kind: "forward-mouse", open: "mouse", close: "Tab" },
@@ -149,13 +152,27 @@ const cases = {
       focusNavigation("does not trap a popup opened by an assistive technology click"),
       "A native View click without pointer metadata leaves the outside host accessible. Actual assistive-technology delivery and the browser compatibility mouse sequence remain separate.",
     ],
-    [1085, focusNavigation("lets Tab leave a modal filterable popup and closes it"), tabTraversal],
+    [
+      1085,
+      focusNavigation("lets Tab leave a modal filterable popup and closes it"),
+      undefined,
+      undefined,
+      returnEvidence(1085),
+    ],
     [
       1103,
       focusNavigation("skips Clear when tabbing out of the popup"),
-      `${tabTraversal} Native focus eligibility replaces the DOM tabindex assertion.`,
+      "With a nonempty filter, the stock Android Window skips Clear on Tab and focuses the next editor. The literal HTML tabindex attribute remains a browser assertion.",
+      undefined,
+      returnEvidence(1103),
     ],
-    [1157, focusNavigation("lets Tab leave the popup with modal={false}"), tabTraversal],
+    [
+      1157,
+      focusNavigation("lets Tab leave the popup with modal={false}"),
+      undefined,
+      undefined,
+      returnEvidence(1157),
+    ],
     [
       1173,
       focusNavigation("does not trap a menu opened by touch"),

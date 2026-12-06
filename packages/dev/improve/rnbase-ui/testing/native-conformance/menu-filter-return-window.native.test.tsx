@@ -45,7 +45,14 @@ type Frame = {
   genericKeys: boolean;
   hit: number;
   text?: string;
-  nodes?: { tag: number; bounds: [number, number, number, number]; viewClass: string }[];
+  nodes?: {
+    tag: number;
+    bounds: [number, number, number, number];
+    viewClass: string;
+    ignoredAncestor: boolean;
+    important: number;
+    shown: boolean;
+  }[];
   editorConnection?: { accepted: boolean };
   visible: number[];
   inputKey?: { keyCode: number; action: number; shift: boolean; source: number };
@@ -96,10 +103,16 @@ test.each(returnCases)(
     const clickVeto = kind === "click-veto";
     const pointer = retainedExit || clickFilter || clickVeto;
     const auxiliary = kind === "forward-auxiliary";
+    const customClear = kind === "forward-clear-render";
+    const clearOptIn = kind === "forward-clear-opt-in" || customClear;
+    const clear = kind === "forward-clear" || clearOptIn;
+    const scopedModal = kind === "forward-modal" || clear;
+    const scopedTraversal = scopedModal || kind === "forward-nonmodal";
     const forwardRoot = kind === "forward-root" || auxiliary;
     const forwardChild = kind === "forward-submenu" || pointer;
-    const externalTab = forwardRoot || kind === "forward-submenu" || retainedExit;
-    const measured = forwardRoot || forwardChild;
+    const externalTab =
+      scopedTraversal || forwardRoot || kind === "forward-submenu" || retainedExit;
+    const measured = externalTab || forwardChild;
     const filtered = kind === "filtered" || forwardChild;
     const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
@@ -126,6 +139,7 @@ test.each(returnCases)(
       "auxiliary",
       "link",
       "delete",
+      "clear",
     ];
     const observed = new Map<string, number>();
     let previous = new Map<number, PopupWindowNode>();
@@ -139,7 +153,7 @@ test.each(returnCases)(
       const tree = projectPopupWindow(
         find("surface")!,
         nodes,
-        measured ? [...popupYogaStyles] : [],
+        measured ? [...popupYogaStyles, "skipKeyboardTab"] : [],
       );
       for (const part of parts) {
         const target = tag(part);
@@ -258,11 +272,11 @@ test.each(returnCases)(
               {externalTab && forwardChild && (
                 <TextInput testID="before" style={{ height: 36 }} showSoftInputOnFocus={false} />
               )}
-              <Menu.FilterProvider>
+              <Menu.FilterProvider defaultValue={clear ? "re" : undefined}>
                 <Menu.Root
                   defaultOpen={!pointer}
                   actionsRef={rootActions}
-                  modal={externalTab || clickVeto ? false : undefined}
+                  modal={(externalTab && !scopedModal) || clickVeto ? false : undefined}
                   onOpenChange={(next, details) => {
                     rootChanges.push([next, details.reason]);
                     if (!next) retainExit(details, rootActions);
@@ -288,6 +302,24 @@ test.each(returnCases)(
                           }}
                           showSoftInputOnFocus={false}
                         />
+                        {clear && (
+                          <Menu.Clear
+                            testID="clear"
+                            aria-label="Clear query"
+                            {...(clearOptIn &&
+                              !customClear && { tabIndex: 0, "aria-hidden": false })}
+                            {...(customClear && {
+                              render: (props) => (
+                                <View
+                                  {...(props as React.ComponentProps<typeof View>)}
+                                  focusable
+                                  importantForAccessibility="yes"
+                                />
+                              ),
+                            })}
+                            style={{ height: 24 }}
+                          />
+                        )}
                         {kind === "forward" && (
                           <TextInput testID="next" showSoftInputOnFocus={false} />
                         )}
@@ -362,7 +394,7 @@ test.each(returnCases)(
                               Rename
                             </Menu.Item>
                           )}
-                          {clickFilter && <Menu.Item testID="delete">Delete</Menu.Item>}
+                          {(clickFilter || clear) && <Menu.Item testID="delete">Delete</Menu.Item>}
                           {forwardRoot && (
                             <Menu.Item testID="duplicate" style={{ height: 10 }}>
                               Duplicate
@@ -394,6 +426,17 @@ test.each(returnCases)(
         editorConnection: { accepted: true },
       });
       expect(mounted.focusIdentity).toEqual(expect.any(Number));
+      if (scopedTraversal) {
+        const outside = mounted.nodes?.find((node) => node.tag === tag("next"));
+        expect(outside).toMatchObject({ ignoredAncestor: false, shown: true });
+        expect(outside?.important).not.toBe(2);
+        expect(outside?.important).not.toBe(4);
+        if (clear) {
+          expect(mounted.text).toBe("re");
+          expect(mounted.visible).toContain(tag("clear"));
+          expect(mounted.visible).toContain(tag("rename"));
+        }
+      }
       if (forwardRoot) {
         for (const [id, height] of [
           ["list", 1],
@@ -447,13 +490,14 @@ test.each(returnCases)(
         }
         return;
       }
-      if (auxiliary) {
-        expect((await press("Tab")).focus).toBe(tag("auxiliary"));
+      if (auxiliary || clearOptIn) {
+        expect((await press("Tab")).focus).toBe(tag(clearOptIn ? "clear" : "auxiliary"));
         expect(rootChanges).toEqual([]);
       }
       const closed = await press(close);
       if (externalTab) {
         expect(closed.focus).toBe(tag("next"));
+        if (scopedTraversal) expect(rootChanges).toEqual([[false, "focus-out"]]);
         expect(closed.visible).not.toContain(parent);
         expect(tag("parent")).toBeUndefined();
         if (forwardChild) expect(tag("child")).toBeUndefined();

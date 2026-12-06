@@ -127,7 +127,9 @@ jest.mock("react-native", () => {
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE && {
       comboboxTabBindings: "Array",
     }),
-    ...((process.env.RNBASE_POPOVER_TAB_EXCHANGE || process.env.RNBASE_INVALID_SUBMIT_EXCHANGE) && {
+    ...((process.env.RNBASE_POPOVER_TAB_EXCHANGE ||
+      process.env.RNBASE_INVALID_SUBMIT_EXCHANGE ||
+      process.env.RNBASE_MENU_FILTER_RETURN_EXCHANGE) && {
       skipKeyboardTab: "boolean",
     }),
   };

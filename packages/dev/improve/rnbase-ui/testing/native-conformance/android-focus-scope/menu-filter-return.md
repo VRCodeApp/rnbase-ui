@@ -25,6 +25,14 @@ The mounted API 35 exchange runs all four originals with generic keys on and off
 
 The one-member control that removes the filter’s Tab anchor breaks all three forward-Tab originals and the auxiliary-editor check. Reversing only the mouse-release identity check breaks the two mouse originals and the veto control with pointer dispatch enabled. The archive SHA-256 values are `4e2b50e5f7ebdae031875102046e1bc2b4cd8def90db0d1c30661e7800a9ced5` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. The Window replay uses Robolectric. Installed Android input delivery and iOS require separate runs.
 
+## Modal scope and the Clear button
+
+At `8a821241`, Android Tab from the default-open modal filter editor selected its list in MenuFilterRoot.scoping line 1085. With the starting query `re` at line 1103, Android selected Clear. Both menus stayed open. The nonmodal example at line 1157 already focused the external editor.
+
+The filtered Menu portal now uses the same Tab traversal for the default modal setting. All three originals move to the field after Actions, close the Menu once with `focus-out`, and accept the next character there. The Android node inspection also verifies that the external field remains visible and has no accessibility-hidden ancestor. The default Clear button stays available to pointer input and out of keyboard traversal. An explicit `tabIndex={0}` or a custom focusable View makes Clear the next Tab stop. A second Tab then exits to the external editor. Line 1103 retains the literal HTML tabindex assertion. [Pinned scoping tests](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/menu/filter-root/MenuFilterRoot.scoping.test.tsx)
+
+Restoring the modal restriction in the packed Menu hardware module reproduces the modal focus failures. Removing only Clear’s Tab exclusion reproduces the default Clear failure and preserves both caller overrides. React SHA-256 is `971d30ddeb876cf4de16d3fb0e5bde5a717fd066a87e22ead0ea7152a6bad34a` and Utils SHA-256 is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
 ## Running the exchange
 
 Use the [Android fixture dependencies](README.md) and [matched public packages](../README.md). Give the two processes one fresh directory per key profile. Set `mode` and `pointers` independently to `false` and `true` for the four combinations. Use the same Yoga fixture executable as the [popup layout exchange](filter-popup-focus.md).
