@@ -134,6 +134,12 @@ With the keyboard command missing from the Toolbar manager, the all-default prof
 
 Use the exchange below with `RNBASE_SELECT_FOCUS_FILTER='^(popup-49$|control-inline-toolbar-|control-ordinary-toolbar$)'` in both profiles. Use `RNBASE_SELECT_TOOLBAR_MANAGER=legacy` to replay without the keyboard focus command. Use `RNBASE_SELECT_INLINE_ESCAPE_MANAGER=legacy` to hide the popup hardware manager and `RNBASE_SELECT_INLINE_WITHHOLD_FOCUS=1` on `popup-49` to isolate selected-host focus. The pinned Select declaration continues to cover ArrowRight while the popup is open. Browser DOM focus and propagation, installed Fabric and physical key delivery, Android Yoga layout, and iOS remain open.
 
+## Keyboard navigation after options disappear
+
+SelectRoot line 4768 focuses the public trigger and opens the list with ArrowDown. The next timer removes the three middle options. In both Android key profiles, Add to Library held Window focus on opening, then three ArrowDown presses focused Favorite, Share and Share. Each key release matched its press, and both focus and highlight stayed on the original Share View at the end. The owner received one opening request and no value changes. With all six options retained, the same presses visited Add to Playlist, Play Next and Play Last. [Pinned declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/root/SelectRoot.test.tsx#L4768)
+
+Both 66-case mounted suites passed on the same public archives as the parent. Changing only `SelectRoot.native.js` to allow looping moved focus from Share back to Add to Library on the final press in both profiles. The retained-options control and the neighboring item keyboard case passed on that archive. Use `RNBASE_SELECT_FOCUS_FILTER='4768|^item-152$'` in each key profile. The exchange measures API 35 Window focus and key delivery through the mounted fixture.
+
 ## Reproduce
 
 Build and pack the pristine and candidate React and Utils in separate staging directories as in the [archive recipe](../composite-form-space.md#reproduce-with-isolated-package-archives). Set `app` to the extracted consumer and `react_archive` to the same React archive. Use a fresh `exchange` directory for each run. Set the API 35 SDK and dependency paths described in the [Gradle setup](README.md).

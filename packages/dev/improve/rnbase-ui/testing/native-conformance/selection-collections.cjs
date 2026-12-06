@@ -1325,7 +1325,10 @@ const selectHighlightReason =
   "<Select.Root /> › prop: onItemHighlighted › reports a typeahead match as a keyboard highlight";
 const selectGroupNavigation =
   "<Select.Root /> › groups › navigates across groups without stopping on labels or separators";
+const selectDynamicNavigation =
+  "<Select.Root /> › dynamic items › skips null items when navigating";
 const measuredSelectFocus = new Set([
+  selectDynamicNavigation,
   selectReopenSelectedItem,
   selectTrailingSpace.upstream.title,
   selectLabelMatch,
@@ -1335,6 +1338,7 @@ const measuredSelectFocus = new Set([
 ]);
 const selectKeyboardCases = {
   "select/root/SelectRoot.test.tsx": [
+    selectDynamicNavigation,
     "<Select.Root /> › manual unmount lifecycle › still unmounts on a later close after `unmount` was called while open",
     selectControlledRemoval,
     "<Select.Root /> › prop: readOnly › opens the popup with $name",
@@ -1366,11 +1370,23 @@ const selectKeyboardCases = {
 };
 
 for (const [path, titles] of Object.entries(selectKeyboardCases)) {
-  registerCollectionCases(path, [...titles, ...(selectFollowup.keyboardCases[path] ?? [])], {
+  registerCollectionCases(path, titles, {
     isolateEarlierCaseEdits: true,
     sourceEdits: selectKeyboardSource,
   });
 }
+
+const selectRootKeyboardCases = behaviorCases["select/root/SelectRoot.test.tsx"];
+selectRootKeyboardCases.platformEvidenceByLine = {
+  ...selectRootKeyboardCases.platformEvidenceByLine,
+  4768: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "select-focus-window.native.test.tsx",
+    scene: "root-4768",
+    receipt: "android-focus-scope/select-focus.md",
+  },
+};
 
 const selectItemCases = behaviorCases["select/item/SelectItem.test.tsx"];
 selectItemCases.platformEvidenceByLine = {

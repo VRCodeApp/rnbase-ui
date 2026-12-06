@@ -154,6 +154,8 @@ const controlledRemovalTitle =
 const cases = [
   ["root-644-single", controlledRemovalTitle.replace("$name", "single")],
   ["root-644-multiple", controlledRemovalTitle.replace("$name", "multiple")],
+  ["root-4768", "<Select.Root /> › dynamic items › skips null items when navigating"],
+  ["control-4768-retained", "navigates through the intermediate options when they remain mounted"],
   ["root-4829", "<Select.Root /> › dynamic items › unselects the selected item if removed"],
   ["control-4829-outside-click", "dismisses on a stock outside activation"],
   ["item-152", "<Select.Item /> › navigating with keyboard should focus item"],
@@ -491,6 +493,65 @@ function ControlledRemoval({ id, calls }: { id: string; calls: ReturnType<typeof
           </Button>
         )}
         <Text testID="controlled-value">{removalOnly ? value : JSON.stringify(value)}</Text>
+      </PortalHost>
+    </View>
+  );
+}
+
+const dynamicItems = [
+  "Add to Library",
+  "Add to Playlist",
+  "Play Next",
+  "Play Last",
+  "Favorite",
+  "Share",
+] as const;
+
+function DynamicItems({
+  filterOnOpen,
+  calls,
+}: {
+  filterOnOpen: boolean;
+  calls: ReturnType<typeof callbacks>;
+}) {
+  const [filtered, setFiltered] = React.useState(false);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Select.Root
+          onOpenChange={(next, details) => {
+            calls.open(next, details);
+            if (next && filterOnOpen) setTimeout(() => setFiltered(true), 0);
+          }}
+          onOpenChangeComplete={(next) => {
+            if (!next) setFiltered(false);
+          }}
+          onValueChange={calls.value}
+        >
+          <Select.Trigger testID="trigger" ref={calls.triggerRef}>
+            Toggle
+          </Select.Trigger>
+          <Select.Portal>
+            <Select.Positioner testID="positioner">
+              <Select.Popup testID="popup">
+                {dynamicItems.map((label, index) =>
+                  filtered && index >= 1 && index <= 3 ? null : (
+                    <Select.Item
+                      key={label}
+                      testID={label}
+                      className={(state) => {
+                        calls.itemState.set(label, state);
+                        return undefined;
+                      }}
+                    >
+                      {label}
+                    </Select.Item>
+                  ),
+                )}
+              </Select.Popup>
+            </Select.Positioner>
+          </Select.Portal>
+        </Select.Root>
       </PortalHost>
     </View>
   );
@@ -944,6 +1005,7 @@ afterEach(async () => {
   const inlineToolbar = inlineToolbarCase(id);
   const toolbarControl = inlineToolbar || id === "control-ordinary-toolbar";
   const fieldCase = id.replace(/-form$/, "");
+  const dynamic = id.includes("4768");
   const tracedField =
     fieldCases.some(([caseId]) => caseId === fieldCase) || id === "control-field-closed-blur";
   const itemKeyboard = [
@@ -954,6 +1016,7 @@ afterEach(async () => {
     "control-trigger-public-focus",
   ].includes(id);
   const traceIdentities =
+    dynamic ||
     itemKeyboard ||
     multipleAnchor ||
     controlledRemoval ||
@@ -961,15 +1024,17 @@ afterEach(async () => {
     toolbarControl ||
     tracedField;
   const traceMouse = multipleAnchor || popupInstant || id.includes("item-956") || tracedField;
-  const observedIds = controlledRemoval
-    ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
-    : toolbarControl
-      ? ["toolbar", "trigger", "popup", "a", "b", "next"]
-      : tracedField
-        ? ["trigger", "popup", "1", "2", "outside"]
-        : itemKeyboard
-          ? ["before", "trigger", "popup", "one", "two", "three"]
-          : ["trigger", "popup", "a", "b", "c", "d"];
+  const observedIds = dynamic
+    ? ["trigger", "popup", ...dynamicItems]
+    : controlledRemoval
+      ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
+      : toolbarControl
+        ? ["toolbar", "trigger", "popup", "a", "b", "next"]
+        : tracedField
+          ? ["trigger", "popup", "1", "2", "outside"]
+          : itemKeyboard
+            ? ["before", "trigger", "popup", "one", "two", "three"]
+            : ["trigger", "popup", "a", "b", "c", "d"];
   let step = 0;
   let nodes = new Map<number, Node>();
   const observedTags = new Set<number>();
@@ -1222,12 +1287,14 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: toolbarControl,
     selectReplay: true,
-    tracePopupFocus: itemKeyboard || traceMouse || controlledRemoval || toolbarControl,
+    tracePopupFocus: dynamic || itemKeyboard || traceMouse || controlledRemoval || toolbarControl,
     traceSelectSelection: traceIdentities,
     traceSelectFieldFocus: tracedField,
   });
   try {
-    const tree = popupInstant ? (
+    const tree = dynamic ? (
+      <DynamicItems filterOnOpen={id === "root-4768"} calls={calls} />
+    ) : popupInstant ? (
       <PopupInstant id={id} calls={calls} />
     ) : controlledRemoval ? (
       <ControlledRemoval id={id} calls={calls} />
@@ -1237,7 +1304,42 @@ afterEach(async () => {
     await React.act(async () => fabric.renderer.render(tree, surface, null, true));
     await packet();
 
-    if (popupInstant) {
+    if (dynamic) {
+      await React.act(async () => calls.triggerRef.current!.focus());
+      expectFocus(await packet(), "trigger");
+      check(() => expect(opened()).toEqual([]));
+      const opening = await key("ArrowDown");
+      const first = opening.after;
+      expectFocus(first, "Add to Library");
+      const filtered = id === "root-4768";
+      const expected = filtered
+        ? ["Favorite", "Share", "Share"]
+        : ["Add to Playlist", "Play Next", "Play Last"];
+      check(() => {
+        expect(opened()).toEqual([[true, "list-navigation"]]);
+        expect(dynamicItems.filter((label) => find(label))).toEqual(
+          filtered ? ["Add to Library", "Favorite", "Share"] : dynamicItems,
+        );
+      });
+      let source = "Add to Library";
+      for (const label of expected) {
+        const arrow = await key("ArrowDown");
+        check(() => {
+          expect(arrow.down.before).toBe(source);
+          expect(arrow.down.keyInput).toMatchObject({ action: 0, keyCode: 20, source: 257 });
+          expect(arrow.up.keyInput).toMatchObject({
+            action: 1,
+            keyCode: 20,
+            downTime: arrow.down.keyInput?.downTime,
+          });
+          expect(arrow.after.focus).toBe(label);
+          expect(arrow.after.focusIdentity).toBe(first.observedHosts?.[label]?.identity);
+          expect(arrow.after.highlighted).toEqual([label]);
+        });
+        source = label;
+      }
+      check(() => expect(calls.value).not.toHaveBeenCalled());
+    } else if (popupInstant) {
       const firstOpenRender = (start: number) =>
         calls.lifecycle.slice(start).find((event) => event.type === "popup" && event.open);
       const mouse = async (target: string) => {

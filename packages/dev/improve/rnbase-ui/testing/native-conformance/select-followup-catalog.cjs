@@ -127,10 +127,6 @@ const triggerSides = [
   "sets data-popup-side to the resolved side when alignItemWithTrigger is active",
 ].map((title) => `<Select.Trigger /> › style hooks › ${title}`);
 
-const keyboardCases = {
-  [rootPath]: ["<Select.Root /> › dynamic items › skips null items when navigating"],
-};
-
 const filterPath = "select/filter-root/SelectFilterRoot.test.tsx";
 const screenReaderPath = "select/filter-root/SelectFilterRoot.screenReaderPress.test.tsx";
 const labelPath = "select/label/SelectLabel.test.tsx";
@@ -673,17 +669,6 @@ const behaviorResiduals = [
   ),
 ];
 
-for (const [file, titles] of Object.entries(keyboardCases)) {
-  behaviorResiduals.push(
-    ...titles.map((title) => ({
-      file: `src/${file}`,
-      title,
-      remaining:
-        "Checks the requested native focus host, public highlight state or callback sequence after renderer replay. Physical keyboard or mouse delivery and platform focus remain unverified.",
-    })),
-  );
-}
-
 const triggerReleaseContracts = {
   "ignores disjoint releases before the opening contact reaches the background": 1,
   "honors a veto and consumes the release without requesting another close": 1,
@@ -710,7 +695,6 @@ const nativeContracts = {
 module.exports = {
   dedicatedCases,
   behaviorResiduals,
-  keyboardCases,
   storeBehavior,
   nativeContracts,
 };
