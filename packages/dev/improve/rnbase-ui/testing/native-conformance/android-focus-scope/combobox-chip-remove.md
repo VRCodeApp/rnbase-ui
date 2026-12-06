@@ -23,6 +23,14 @@ The exact base `2b5f1ce3` and the fresh final pair both passed ten cases per poi
 
 The mounted API 35 replay projects ReactFabric hosts and uses substituted JNI transport. Browser focus, listbox lookup and the literal `aria-selected` attribute remain distinct from the measured Android focus and selection state. Installed Fabric delivery, TalkBack traversal and iOS remain open.
 
+## Mouse opening with default Android focus
+
+At `5cb7911d`, with RN pointer events and imperative View focus both disabled, a primary mouse click reached the trigger through the Android touch responder. The opening callback reported `touch`, and the popup opened with no focused editor. The native interaction tracker now matches the responder release to the observed primary mouse press. The opening callback reports `mouse` for the mouse and `touch` for a finger. An older bridge without the mouse route continues to report `touch` in the responder-only profile.
+
+Line 235 now starts with the popup editor focused by the trigger click. The same editor retains window focus through removal and reselection. The two removal cases, two value vetoes and two outside presses all exercise that opening precondition. Restoring the previous emitted interaction tracker loses focus in those six cases and reports the wrong method in the independent mouse callback test. The matching finger callback passes. The evidence comes from the mounted API 35 window. The earlier iPhone captures record the touch route. [Mounted cases](../combobox-chip-remove-window.native.test.tsx) · [iPhone replay](../../device/combobox-chip-remove-ios/README.md)
+
+The React archive has SHA-256 `b3d82251ee3e7dfd82d1e3f8ced9af8c2839d5cfc13a4a37b8802b421d93d985`. The matching Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
+
 ## Reproduce
 
-Use the packed [TextPopupField exchange](text-popup-field.md) with `RNBASE_COMBOBOX_CHIP_REMOVE_EXCHANGE="$exchange"` and select `combobox-chip-remove-window.native.test.tsx`. Use `RNBASE_COMBOBOX_CHIP_REMOVE_POINTER_EVENTS=0` for the stock touch-only dispatch profile. The one-member packer accepts `focus`, `selection`, `boundary`, or `outside`, the repaired React archive, and an output path. Pair each control with the matching Utils archive. [Control packer](mutate-combobox-chip-remove.py) · [Receipt verifier](verify-combobox-chip-remove.py)
+Use the packed [TextPopupField exchange](text-popup-field.md) with `RNBASE_COMBOBOX_CHIP_REMOVE_EXCHANGE="$exchange"` and select `combobox-chip-remove-window.native.test.tsx`. Use `RNBASE_COMBOBOX_CHIP_REMOVE_POINTER_EVENTS=0` for the stock touch-only dispatch profile. The one-member packer accepts `focus`, `selection`, `boundary`, `outside`, or `responder-mouse`, the repaired React archive, and an output path. Pair each control with the matching Utils archive. [Control packer](mutate-combobox-chip-remove.py) · [Receipt verifier](verify-combobox-chip-remove.py)

@@ -342,7 +342,7 @@ comboboxEditorResiduals.push(
     title:
       "<Combobox.ChipRemove /> › interaction behavior › keeps a popup input focused when removing a chip rendered outside the popup",
     remaining:
-      "With actual focus established by an independent editor tap after the iPhone touch opener, external removal preserves that UIKit responder and the same popup and list. The value-derived chip unmounts and Apple loses native selection, then a separate option tap reselects it. A stock trigger touch leaves the popup editor unfocused at open and removal subsequently focuses it. The original mouse-open focus chronology and literal aria-selected remain browser assertions.",
+      "With actual focus established by an independent editor tap after the iPhone touch opener, external removal preserves that UIKit responder and the same popup and list. The value-derived chip unmounts and Apple loses native selection, then a separate option tap reselects it. A stock trigger touch leaves the popup editor unfocused at open and removal subsequently focuses it. On stock Android a primary mouse release opens directly onto the same editor, including when RN pointer dispatch is off. The literal aria-selected assertion retains its browser scope.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",

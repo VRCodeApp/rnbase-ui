@@ -37,20 +37,23 @@ const fabric = createPopupWindowHarness({
 });
 const { NativeModules, Pressable, TextInput, View, findNodeHandle } =
   require("react-native") as typeof import("react-native");
+const legacyMouse = process.env.RNBASE_COMBOBOX_CHIP_REMOVE_LEGACY_MOUSE === "1";
 let mouseStart: Frame["events"][number] | undefined;
 Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
   configurable: true,
-  value: {
-    getPrimaryPressRoute(surface: number, target: number, pointer: number, time: number) {
-      const payload = mouseStart?.payload;
-      return payload?.targetSurface === surface &&
-        payload.target === target &&
-        payload.identifier === pointer &&
-        payload.timestamp === time
-        ? (mouseStart?.primaryPressRoute ?? 0)
-        : 0;
-    },
-  },
+  value: legacyMouse
+    ? {}
+    : {
+        getPrimaryPressRoute(surface: number, target: number, pointer: number, time: number) {
+          const payload = mouseStart?.payload;
+          return payload?.targetSurface === surface &&
+            payload.target === target &&
+            payload.identifier === pointer &&
+            payload.timestamp === time
+            ? (mouseStart?.primaryPressRoute ?? 0)
+            : 0;
+        },
+      },
 });
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
@@ -75,6 +78,7 @@ function collectCalls() {
     value: [] as { value: string[]; reason: string; canceled: boolean; event: unknown }[],
     remove: [] as unknown[],
     keys: [] as string[],
+    initial: [] as (string | null)[],
     inputFocus: [] as unknown[],
     inputBlur: [] as unknown[],
   };
@@ -144,7 +148,17 @@ function Fixture({
           {scene.editor !== "standalone" && (
             <Combobox.Portal>
               <Combobox.Positioner>
-                <Combobox.Popup testID="popup">
+                <Combobox.Popup
+                  testID="popup"
+                  initialFocus={
+                    scene.action === "opening-method"
+                      ? (method) => {
+                          calls.initial.push(method);
+                          return false;
+                        }
+                      : undefined
+                  }
+                >
                   {scene.editor === "inside" && editor}
                   <Combobox.List testID="list">
                     {scene.editor === "inside" ? option : [option("apple"), option("banana")]}
@@ -425,6 +439,14 @@ it.each(cases)(
           expect(values()).toEqual([]);
           if (scene.id === "caller-veto") expect(calls.keys).toEqual(["Enter"]);
         }
+        return;
+      }
+      if (scene.action === "opening-method") {
+        const { after } = await tap("trigger");
+        const pointerEvents = process.env.RNBASE_COMBOBOX_CHIP_REMOVE_POINTER_EVENTS !== "0";
+        expect(calls.initial).toEqual([legacyMouse && !pointerEvents ? "touch" : source]);
+        expect(after.frame.popupVisible && after.frame.listVisible).toBe(true);
+        expect(opens()).toEqual([[true, "trigger-press"]]);
         return;
       }
       if (scene.editor !== "standalone") {

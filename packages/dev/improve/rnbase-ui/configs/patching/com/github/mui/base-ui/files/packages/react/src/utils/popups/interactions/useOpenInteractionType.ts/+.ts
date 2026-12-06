@@ -73,7 +73,7 @@ const onClick = useStableCallback((event: React.MouseEvent) => {
         const body = module.body("export function useOpenInteractionType");
         body.replace(
           "const triggerProps",
-          "const triggerProps = useOpenMethodTriggerProps(open, setOpenMethod, trackPointerType);",
+          "const triggerProps = useOpenMethodTriggerProps(open, setOpenMethod, trackPointerType, false, trackPointerType);",
         );
         body.replace(
           "useValueChanged ( open ,",

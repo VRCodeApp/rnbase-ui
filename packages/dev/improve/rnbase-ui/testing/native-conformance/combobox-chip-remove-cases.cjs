@@ -16,4 +16,14 @@ const keyCases = ["124", "124-selected", "editable", "369", "caller-veto"].map((
   name: id + (id === "369" ? "-space" : "-enter"),
 }));
 
-module.exports = [...contactCases, ...keyCases].filter(({ name }) => filter.test(name));
+const openingCases = ["touch", "mouse"].map((source) => ({
+  id: "opening-method",
+  editor: "inside",
+  action: "opening-method",
+  source,
+  name: "opening-method-" + source,
+}));
+
+module.exports = [...contactCases, ...keyCases, ...openingCases].filter(({ name }) =>
+  filter.test(name),
+);

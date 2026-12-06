@@ -8,6 +8,10 @@ import tarfile
 
 
 faults = {
+    "responder-mouse": (
+        "package/dist/native/utils/popups/interactions/useOpenInteractionType.native.js",
+        b", false, trackPointerType",
+    ),
     "outside": (
         "package/dist/native/combobox/root/AriaCombobox.native.js",
         b"                !nativeComboboxContains(chipsContainerRef.current, target) &&\n",
