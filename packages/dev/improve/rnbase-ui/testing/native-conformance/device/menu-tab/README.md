@@ -13,7 +13,7 @@ python3 "$FIXTURE/installed-replay.py" --app "$PWD" --metro metro.json \
   --bundle-id "$APP_ID" --serial "$EMULATOR_SERIAL" --evidence "$EVIDENCE"
 ```
 
-The driver creates the evidence directory, compiles a temporary UI Automator observer, and removes it from the emulator on exit. It saves Android input-focus checks and the public Menu callbacks for five scenarios. Pass `ignored` explicitly to reproduce the separate controlled-opening diagnostic. [Installed results and controls](observations.md#installed-android-api-36)
+The driver creates the evidence directory, compiles a temporary UI Automator observer, and removes it from the emulator on exit. It saves Android input focus and public Menu callbacks for eight scenarios. To exercise immediate remounts, append case names such as `ignored ignored trigger-modal trigger-modal trigger-nonmodal trigger-nonmodal`. Each run saves its own result. [Installed results and controls](observations.md#installed-popup-focus-during-fabric-mounting)
 
 ## Earlier device matrix
 

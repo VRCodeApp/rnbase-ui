@@ -4,7 +4,7 @@
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 114,
     "title": "<Menu.Root /> › returns focus on Escape after a controlled root ignores a Shift+Tab close",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["open", "ignored-exit", "item-after-arrow", "escape-closed"]
   },
   {
@@ -115,7 +115,7 @@
     "line": 41,
     "title": "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
     "parameter": true,
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["open", "refocused-trigger", "tab-out"]
   },
   {
@@ -124,7 +124,7 @@
     "line": 41,
     "title": "<Menu.Trigger /> › tabbing backward from the open trigger › focuses the preceding element when modal=%s",
     "parameter": false,
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["open", "refocused-trigger", "tab-out"]
   }
 ]

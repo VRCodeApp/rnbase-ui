@@ -10,6 +10,7 @@ import android.app.Activity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewTreeObserver;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -179,6 +180,79 @@ public class AndroidMenuTabBridgeTest {
     trigger.setNextFocusForwardId(before.getId());
     assertTrue(popup.dispatchKeyEvent(tab(202, KeyEvent.ACTION_DOWN, false)));
     assertTarget(item, before, false);
+  }
+
+  @Test
+  public void popupFocusResolvesTheRequestedDescendantAtDraw() {
+    LinearLayout root = column();
+    Button trigger = button(21);
+    RnbaseHardwareKeyScope host = scope(23);
+    root.addView(trigger);
+    root.addView(host);
+    manager.setPopupViewFocus(host, true);
+    mount(root, trigger);
+
+    Button popup = button(25);
+    manager.receiveCommand(host, "focusPopupView", JavaOnlyArray.of(popup.getId()));
+    assertSame(trigger, root.findFocus());
+    host.addView(popup);
+    popup.layout(0, 0, 100, 48);
+    host.getViewTreeObserver().dispatchOnPreDraw();
+    assertSame(popup, root.findFocus());
+  }
+
+  @Test
+  public void obsoletePopupCommandsLeaveFocusWithTheCaller() {
+    for (String change : new String[] { "outside focus", "new request", "disabled", "detached", "lost window", "superseded at draw" }) {
+      LinearLayout root = column();
+      Button trigger = button(21);
+      Button outside = button(23);
+      RnbaseHardwareKeyScope host = scope(25);
+      root.addView(trigger);
+      root.addView(outside);
+      root.addView(host);
+      manager.setPopupViewFocus(host, true);
+      mount(root, trigger);
+      Button popup = button(27);
+      if (change.equals("superseded at draw")) {
+        host.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+          @Override public boolean onPreDraw() {
+            host.getViewTreeObserver().removeOnPreDrawListener(this);
+            manager.receiveCommand(host, "focusPopupView", JavaOnlyArray.of(29));
+            return true;
+          }
+        });
+      }
+      manager.receiveCommand(host, "focusPopupView", JavaOnlyArray.of(popup.getId()));
+      View expected = trigger;
+      switch (change) {
+        case "outside focus":
+          assertTrue(outside.requestFocusFromTouch());
+          expected = outside;
+          break;
+        case "new request":
+          manager.receiveCommand(host, "focusPopupView", JavaOnlyArray.of(29));
+          break;
+        case "disabled":
+          manager.setPopupViewFocus(host, false);
+          manager.setPopupViewFocus(host, true);
+          break;
+        case "detached":
+          root.removeView(host);
+          root.addView(host);
+          break;
+        case "lost window":
+          controller.windowFocusChanged(false);
+          controller.windowFocusChanged(true);
+          break;
+        case "superseded at draw": break;
+        default: throw new AssertionError(change);
+      }
+      host.addView(popup);
+      popup.layout(0, 0, 100, 48);
+      host.getViewTreeObserver().dispatchOnPreDraw();
+      assertSame(change, expected, root.findFocus());
+    }
   }
 
   @Test

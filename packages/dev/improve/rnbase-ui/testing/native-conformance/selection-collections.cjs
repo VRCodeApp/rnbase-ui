@@ -2138,14 +2138,10 @@ const menuTabOriginals = Object.values(
   Object.groupBy(menuTabRows, ({ file, line }) => `${file}:${line}`),
 );
 const menuTabLimits = {
-  ignored:
-    "On installed Android API 36, a primary mouse click focused the popup and the full Shift+Tab, ArrowDown and Escape sequence passed. When the same fixture was remounted and immediately opened again, the popup appeared without native input focus. The mounted API 35 profiles also pass the sequence. See device/menu-tab/observations.md.",
   "nested-contained":
     "Both contained and detached rows mouse-hover their submenu trigger in a stock Android API 35 Window and focus Item 4.1. Shift+Tab closes only the child and returns input focus to the same submenu trigger before release. The parent remains open through release in both key modes. Cancellation preserves the focused item, and a caller-directed move to a sibling editor keeps that editor focused. The retained APK predates this repair. Installed Fabric delivery and browser DOM focus remain open.",
   "dialog-contained": menuDialogWindowCases.find(({ line }) => line === 1506).remaining,
   kept: "The mounted detached menu opens with Enter and focuses the highlighted native item. The Menu bridge's first forward Tab moves to the next editor. The subsequent imperative close leaves the retained row unfocusable and the editor focused. The retained APK missed the first-Tab destination. Physical delivery and the original browser tabindex and data-open serialization remain residual.",
-  "trigger-modal":
-    "Both API 35 key profiles give the popup Window focus after a primary mouse click. The same trigger regains focus while its native accessibility node offers Collapse. Shift+Tab focuses Before and dismisses once in both modal variants. The earlier installed APK focused the item and its snapshot omitted expanded state. Browser DOM assertions and current installed Fabric delivery remain open.",
 };
 
 const menuHeldPointerFixture = "menu-held-pointer.native.test.tsx";
@@ -3958,28 +3954,7 @@ behaviorResiduals.push({
 });
 behaviorResiduals.push(
   ...menuTabOriginals.flatMap(([{ id, file, line, title, status }]) =>
-    status === "dedicated-partial"
-      ? [
-          {
-            file,
-            line,
-            title,
-            remaining: menuTabLimits[id],
-            ...(id === "ignored" && {
-              platformEvidence: menuMountedFocusEvidence(id),
-            }),
-            ...(id === "trigger-modal" && {
-              platformEvidence: {
-                ...menuMountedFocus,
-                variants: [
-                  { scene: "trigger-modal", title: title.replace("%s", "true") },
-                  { scene: "trigger-nonmodal", title: title.replace("%s", "false") },
-                ],
-              },
-            }),
-          },
-        ]
-      : [],
+    status === "dedicated-partial" ? [{ file, line, title, remaining: menuTabLimits[id] }] : [],
   ),
 );
 behaviorResiduals.push(

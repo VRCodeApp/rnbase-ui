@@ -114,7 +114,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private int excludedTabTarget = View.NO_ID;
   boolean filterTrigger;
   private RnbasePopupReturnFocus popupReturnFocus;
-  boolean popupViewFocus;
+  private boolean popupViewFocus;
+  private ViewTreeObserver.OnPreDrawListener pendingPopupFocus;
   boolean scriptedPopupFocus;
   boolean focusNonTabStop;
   boolean focusDisabledRadio;
@@ -493,9 +494,43 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     focusMenuTarget(tag, getRootView().findFocus(), 3);
   }
 
+  void setPopupViewFocus(boolean enabled) {
+    popupViewFocus = enabled;
+    if (!enabled) cancelPopupFocus();
+  }
+
+  private void cancelPopupFocus() {
+    if (pendingPopupFocus == null) return;
+    getViewTreeObserver().removeOnPreDrawListener(pendingPopupFocus);
+    pendingPopupFocus = null;
+  }
+
   void focusPopupView(int tag, boolean emptyModal) {
-    if (!popupViewFocus) return;
+    cancelPopupFocus();
+    if (!popupViewFocus || tag <= 0) return;
     View target = findViewById(tag);
+    if (target != null) {
+      focusMountedPopup(target, emptyModal);
+    } else if (isAttachedToWindow() && hasWindowFocus()) {
+      // Fabric dispatches commands before inserting this batch's children. Resolve the
+      // requested tag after layout, while the original window and focus still own the request.
+      View previousFocus = getRootView().findFocus();
+      pendingPopupFocus = new ViewTreeObserver.OnPreDrawListener() {
+        @Override public boolean onPreDraw() {
+          if (pendingPopupFocus == this) {
+            cancelPopupFocus();
+            if (hasWindowFocus() && getRootView().findFocus() == previousFocus) {
+              focusMountedPopup(findViewById(tag), emptyModal);
+            }
+          }
+          return true;
+        }
+      };
+      getViewTreeObserver().addOnPreDrawListener(pendingPopupFocus);
+    }
+  }
+
+  private void focusMountedPopup(View target, boolean emptyModal) {
     if (target != null && target != this && target.isAttachedToWindow()
         && target.isShown() && target.isEnabled()) {
       if (emptyModal && !target.isFocusable()) dialogKeyboard.focusEmptyPrivateModal(target);
@@ -730,6 +765,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     detachInput();
     pendingFocus = false;
     cancelMenuFocus();
+    cancelPopupFocus();
     composingEscapes.clear();
     if (composingKeyCapture != null) {
       composingKeyCapture.detach();
@@ -760,7 +796,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   @Override
   public void onWindowFocusChanged(boolean focused) {
     super.onWindowFocusChanged(focused);
-    if (!focused) unfocusedEscapeDown = -1;
+    if (!focused) {
+      unfocusedEscapeDown = -1;
+      cancelPopupFocus();
+    }
   }
 
   private void attachUnfocusedEscape() {

@@ -16,6 +16,8 @@ CASES = {
     "forward-detached": "Forward",
     "reverse-contained": "Reverse",
     "reverse-detached": "Reverse",
+    "trigger-modal": "OpenTrigger",
+    "trigger-nonmodal": "OpenTrigger",
     "ignored": "Ignored",
     "canceled": "Canceled",
 }
@@ -55,7 +57,7 @@ def observer(serial):
             subprocess.run([*adb, "shell", "rm", "-f", remote], check=True)
 
 
-def replay(args, scene, port, observer_jar):
+def replay(args, scene, name, port, observer_jar):
     events = args.app / "menu-tab.ndjson"
     offset = events.stat().st_size if events.exists() else 0
     sequence = time.time_ns() // 1000
@@ -64,7 +66,11 @@ def replay(args, scene, port, observer_jar):
     with urlopen(Request(url, data=json.dumps(command).encode(), method="POST"), timeout=5) as response:
         assert response.status == 204
     deadline = time.monotonic() + 12
-    while not any(e["event"] == "fixture-ready" and e["detail"] == sequence for e in read_events(events, offset)):
+    while True:
+        ready = next((e for e in read_events(events, offset)
+                      if e["event"] == "fixture-ready" and e["detail"] == sequence), None)
+        if ready:
+            break
         if time.monotonic() > deadline:
             raise AssertionError(f"Fixture did not commit {scene}")
         time.sleep(.1)
@@ -75,7 +81,7 @@ def replay(args, scene, port, observer_jar):
         observer_jar, "-e", "app", args.bundle_id,
         "-c", "rnbase.audit.InstalledMenuTabTest#test" + CASES[scene],
     ], text=True, capture_output=True, timeout=55)
-    (args.evidence / (scene + ".txt")).write_text(result.stdout + result.stderr)
+    (args.evidence / (name + ".txt")).write_text(result.stdout + result.stderr)
     assert "OK (1 test)" in result.stdout and result.returncode == 0, result.stdout[-2400:] + result.stderr
     observed = re.findall(r"^INSTRUMENTATION_STATUS: inputFocus=(.+)$", result.stdout, flags=re.MULTILINE)
     expected = ([] if scene == "canceled" else [(True, "trigger-press", False)])
@@ -84,7 +90,7 @@ def replay(args, scene, port, observer_jar):
         expected.append((False, "escape-key", False))
     deadline = time.monotonic() + 4
     while True:
-        records = sorted((e for e in read_events(events, offset) if e["case"] == scene),
+        records = sorted((e for e in read_events(events, offset) if e["case"] == scene and e["seq"] > ready["seq"]),
                          key=lambda e: e["seq"])
         changes = [(e["detail"]["open"], e["detail"]["reason"], e["detail"]["canceled"])
                    for e in records if e["event"] == "menu-change"]
@@ -113,7 +119,8 @@ if __name__ == "__main__":
     report = {}
     port = json.loads(args.metro.read_text())["port"]
     with observer(args.serial) as observer_jar:
-        for case in args.cases or [case for case in CASES if case != "ignored"]:
-            report[case] = replay(args, case, port, observer_jar)
+        for index, case in enumerate(args.cases or CASES, start=1):
+            name = case if case not in report else f"{case}-{index}"
+            report[name] = replay(args, case, name, port, observer_jar)
             (args.evidence / "checks.json").write_text(json.dumps(report, indent=2) + "\n")
-            print(case, report[case]["focus"], flush=True)
+            print(name, report[name]["focus"], flush=True)

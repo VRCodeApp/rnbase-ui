@@ -97,6 +97,26 @@ public class InstalledMenuTabTest extends UiAutomatorTestCase {
     public void testForward() throws Exception { exit(false); }
     public void testReverse() throws Exception { exit(true); }
 
+    public void testOpenTrigger() throws Exception {
+        Host before = new Host("before");
+        Host trigger = new Host("trigger");
+        Host popup = new Host("menu");
+        AccessibilityNodeInfo previous = before.await(false);
+        AccessibilityNodeInfo original = trigger.await(false);
+        assertTrue("closed trigger offers Expand", original.getActionList().contains(
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_EXPAND));
+        mouseOpen(original);
+        observed("mouse-open", popup);
+        assertTrue("refocus open trigger", trigger.await(false).performAction(AccessibilityNodeInfo.ACTION_FOCUS));
+        observed("refocused", trigger);
+        expanded(trigger);
+        assertEquals("same trigger while expanded", original, trigger.await(true));
+        tab(true);
+        observed("after-tab", before);
+        absent(popup);
+        assertEquals("same preceding control after dismissal", previous, before.await(true));
+    }
+
     public void testCanceled() throws Exception {
         Host popup = new Host("menu");
         Host trigger = new Host("trigger");

@@ -177,7 +177,7 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
 
   @ReactProp(name = "popupViewFocus")
   public void setPopupViewFocus(ReactViewGroup view, boolean enabled) {
-    ((RnbaseHardwareKeyScope) view).popupViewFocus = enabled;
+    ((RnbaseHardwareKeyScope) view).setPopupViewFocus(enabled);
   }
 
   @ReactProp(name = "scriptedPopupFocus")
