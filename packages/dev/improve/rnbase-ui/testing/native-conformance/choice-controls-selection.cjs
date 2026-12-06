@@ -234,10 +234,16 @@ const originalCases = [
     "<Checkbox.Root /> › Field › [data-focused] without a blur event",
     "checkbox-mount-focus.native.test.tsx",
     [
-      [
-        "is kept when the checkbox is focused during mount in StrictMode",
-        "React 19 StrictMode replays both effects and focus commands on the same native View, and the test host delivers its focus events. Generic View.focus delivery depends on the operating system and hardware bridge.",
-      ],
+      {
+        title: "is kept when the checkbox is focused during mount in StrictMode",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "radio-group-field-window.native.test.tsx",
+          receipt: "android-focus-scope/radio-field-focus.md",
+          scene: "checkbox-1477",
+        },
+      },
     ],
   ],
   [
@@ -664,6 +670,13 @@ const behaviorGaps = [
 }));
 
 const nativeContracts = {
+  ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
+    "radio-group-field-window.native.test.tsx": {
+      "RadioGroup Field line %s": 5,
+      "Radio tab traversal %s": 3,
+      "Checkbox Field mount focus %s": 2,
+    },
+  }),
   ...(process.env.RNBASE_CHOICE_LABEL_EXCHANGE &&
     new RegExp(process.env.RNBASE_CHOICE_LABEL_FILTER ?? ".").test("radio-description-1548") && {
       "choice-label-window.native.test.tsx": {

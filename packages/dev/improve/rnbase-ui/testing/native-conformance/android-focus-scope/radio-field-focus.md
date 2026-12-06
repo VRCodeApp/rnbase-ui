@@ -52,3 +52,9 @@ gradle --offline --max-workers=1 -p "$fixture/android-focus-scope" test \
   -PtextPopupFieldExchange="$exchange" -PtextPopupFieldGenericKeys="${generic_keys:-false}"
 wait "$renderer"
 ```
+
+## Checkbox mount focus in Strict Mode
+
+CheckboxRoot line 1477 calls `ref.current.focus()` from a mount effect and expects the containing Field to stay focused after Strict Mode replays that effect. The packed Fabric fixture mounts the default Checkbox and Field under `React.StrictMode`. It observes setup, cleanup and setup on the same public host ref. The API 35 Window focuses the checkbox and delivers one native focus event. The Field's committed `data-focused` prop is the empty string. Omitting the focus call keeps the Window's focus empty and leaves the prop absent. [Original Strict Mode test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/checkbox/root/CheckboxRoot.test.tsx#L1477)
+
+Both cases passed with the Android imperative-focus flag enabled and disabled. In the stock profile, removing the Checkbox's scoped focus command lost Window focus. Independently disabling its Field focus update left the same checkbox focused and the Field prop absent. Each single-member control failed only the positive mount test. The two cases run with the Radio cases above on React SHA-256 `70d1c4f77f826cfa713cd44f63ecb18679a1961d46171bef9697169d4ce06b7f` and Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.

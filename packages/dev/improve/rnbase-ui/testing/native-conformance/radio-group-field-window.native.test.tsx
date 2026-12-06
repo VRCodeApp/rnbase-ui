@@ -17,7 +17,10 @@ const { RadioGroup } =
   require("@rnbase-ui/react/radio-group") as typeof import("@rnbase-ui/react/radio-group");
 const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui/react/radio");
 const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
+const { Checkbox } =
+  require("@rnbase-ui/react/checkbox") as typeof import("@rnbase-ui/react/checkbox");
 const surface = 1;
+const checkboxCases = ["checkbox-1477", "checkbox-1477-unfocused"] as const;
 const tabCases = ["group-233", "group-255", "radio-277"] as const;
 const cases = ["1196", "1254", "1272", "1307", "1356"] as const;
 type Frame = {
@@ -75,7 +78,12 @@ function radioWindow(id: string) {
   return { packet, done };
 }
 
-beforeAll(() => write("scenarios", { ids: [...cases, ...tabCases], imperativeFocus: imperative }));
+beforeAll(() =>
+  write("scenarios", {
+    ids: [...cases, ...tabCases, ...checkboxCases],
+    imperativeFocus: imperative,
+  }),
+);
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
@@ -277,6 +285,72 @@ it.each(tabCases)(
         expect((await key("Tab", true)).focus).toBe(host("before")!.tag);
       }
       expect(onValueChange).not.toHaveBeenCalled();
+    } finally {
+      done();
+    }
+  },
+  150_000,
+);
+
+it.each(checkboxCases)(
+  "Checkbox Field mount focus %s",
+  async (id) => {
+    const { packet, done } = radioWindow(id);
+    const effects: string[] = [];
+    const refs: React.ComponentRef<typeof Checkbox.Root>[] = [];
+    function FocusOnMount() {
+      const ref = React.useRef<React.ComponentRef<typeof Checkbox.Root>>(null);
+      React.useEffect(() => {
+        effects.push("setup");
+        refs.push(ref.current!);
+        if (id === "checkbox-1477") ref.current!.focus();
+        return () => {
+          effects.push("cleanup");
+        };
+      }, []);
+      return (
+        <Field.Root testID="field">
+          <Checkbox.Root ref={ref} testID="first" />
+        </Field.Root>
+      );
+    }
+    try {
+      await React.act(async () =>
+        fabric.renderer.render(
+          <React.StrictMode>
+            <View testID="tree" collapsable={false}>
+              <FocusOnMount />
+            </View>
+          </React.StrictMode>,
+          surface,
+          null,
+          true,
+        ),
+      );
+      expect(effects).toEqual(["setup", "cleanup", "setup"]);
+      expect(refs[0]).toBeTruthy();
+      expect(refs[1]).toBe(refs[0]);
+      const checkbox = host("first")!.tag;
+      const mounted = await packet();
+      const settled = await packet();
+      const requested = id === "checkbox-1477";
+      expect(settled.nodes.find(({ tag }) => tag === checkbox)).toMatchObject({
+        className: "android.widget.CheckBox",
+        focused: requested,
+        checked: false,
+      });
+      expect(settled.focus).toBe(requested ? checkbox : -1);
+      expect(settled.focusIdentity).toBe(mounted.focusIdentity);
+      const focusedEvents = mounted.events.filter(
+        ({ tag, type }) => tag === checkbox && type === "topFocus",
+      );
+      expect(focusedEvents).toHaveLength(requested ? 1 : 0);
+      const handle = host("field")!.handle as {
+        stateNode: { canonical: { currentProps: Record<string, unknown> } };
+      };
+      expect(handle.stateNode.canonical.currentProps["data-focused"]).toBe(
+        requested ? "" : undefined,
+      );
     } finally {
       done();
     }
