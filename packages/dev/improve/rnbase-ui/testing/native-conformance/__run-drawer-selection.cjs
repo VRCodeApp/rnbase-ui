@@ -27,7 +27,7 @@ if (args.length !== (combined ? 4 : 5)) {
 const [androidJar, dependencyJars, robolectricSdk] = args.slice(-3).map((path) => resolve(path));
 const run = mkdtempSync(join(tmpdir(), "rnbase-drawer-selection-"));
 const runId = randomUUID();
-const jestFile = "drawer-android-selection.jest.tsx";
+const jestFile = "drawer-text-selection.native.test.tsx";
 const stdio = ["ignore", 2, 2];
 
 function git(cwd, ...args) {
@@ -73,10 +73,15 @@ function combinedInventory(platform, rendererResults, fabricResults) {
     );
     if (
       matches.length !== 1 ||
-      matches[0].status !== "unported-behavior" ||
-      matches[0].nativeFile
+      matches[0].status !== "dedicated-partial" ||
+      matches[0].nativeFile !== "drawer-text-selection.native.test.tsx" ||
+      matches[0].nativeTitle !== gate.title ||
+      matches[0].nativeResults?.length !== 1 ||
+      matches[0].nativeResults[0].status !== "passed"
     ) {
-      throw new Error(`Expected one renderer gap for ${gate.file}:${gate.line} › ${gate.title}`);
+      throw new Error(
+        `Expected one passing renderer counterpart for ${gate.file}:${gate.line} › ${gate.title}`,
+      );
     }
     matches[0].platformResult = { runId, platform: platform.platform, status: gate.status };
   }
@@ -134,10 +139,12 @@ try {
     execFileSync("vp", ["run", "build:rn"], { cwd: root, stdio });
   }
   const archives = {};
+  let reactTarball;
   for (const [index, name] of ["react", "utils"].entries()) {
     const directory = join(run, name);
     mkdirSync(directory);
     const archive = combined ? pack(root, name, directory) : join(directory, `${name}.tgz`);
+    if (name === "react") reactTarball = archive;
     if (!combined) copyFileSync(resolve(args[index]), archive);
     archives[name] = createHash("sha256").update(readFileSync(archive)).digest("hex");
     const destination = join(run, "node_modules", "@rnbase-ui", name);
@@ -172,6 +179,7 @@ try {
         DRAWER_SELECTION_RUN: run,
         DRAWER_SELECTION_RUN_ID: runId,
         DRAWER_SELECTION_GRADLE_ARGS: JSON.stringify({
+          rnbaseTarball: reactTarball,
           androidJar,
           dependencyJars,
           robolectricSdk,

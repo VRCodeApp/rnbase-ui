@@ -5,12 +5,13 @@ const { test } = require("node:test");
 const { attachDeviceEvidence, isUnportedPublic } = require("#device-evidence");
 const { inventory } = require("#inventory");
 
-void test("accounts for renderer partials and both unported Drawer declarations", () => {
+void test("accounts for renderer and device evidence for both Drawer selection declarations", () => {
   const report = inventory();
   const { cases, upstreamCommit } = report;
-  const rows = cases.filter(isUnportedPublic);
+  assert.deepEqual(cases.filter(isUnportedPublic), []);
+  const rows = cases.filter((row) => row.nativeFile === "drawer-text-selection.native.test.tsx");
   const rendererPartials = cases.filter(
-    ({ status, deviceFixture }) => status === "dedicated-partial" && deviceFixture,
+    (row) => row.status === "dedicated-partial" && row.deviceFixture && !rows.includes(row),
   );
   const portableIndicators = cases.filter(
     ({ status, deviceFixture }) =>
@@ -22,11 +23,9 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   const portalledCombobox = cases.filter(({ deviceFixture }) =>
     deviceFixture?.id.startsWith("ios-combobox-portalled-press-"),
   );
-  assert.deepEqual(report.unportedPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 2, knownRows: 2, unresolvedDeclarations: 0 },
-  });
+  assert.deepEqual(report.unportedPublicDeviceEvidence, {});
   assert.deepEqual(report.rendererPartialPublicDeviceEvidence, {
-    "device-backed-partial": { declarations: 44, knownRows: 64, unresolvedDeclarations: 0 },
+    "device-backed-partial": { declarations: 46, knownRows: 66, unresolvedDeclarations: 0 },
   });
   assert.deepEqual(
     rows.map(({ line, deviceFixture }) => [line, deviceFixture.id]),
@@ -225,15 +224,15 @@ void test("accounts for renderer partials and both unported Drawer declarations"
   );
   assert.throws(
     () => audit(sources.toSpliced(1, 1), drawerCases),
-    /unique unported-behavior public source.*:2150/,
+    /unique dedicated-partial public source.*:2150/,
   );
   assert.throws(
     () => audit(sources.with(1, { ...sources[1], title: sources[0].title }), drawerCases),
-    /unique unported-behavior public source.*:2150/,
+    /unique dedicated-partial public source.*:2150/,
   );
   assert.throws(
     () => audit([...sources, sources[1]], drawerCases),
-    /unique unported-behavior public source.*:2150/,
+    /unique dedicated-partial public source.*:2150/,
   );
   const avatarIndex = rows.length + rendererPartials.indexOf(avatar);
   assert.throws(

@@ -905,7 +905,8 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     const [trial] = entry.deviceSteps;
     if (
       entry.upstreamCommit !== upstreamCommit ||
-      entry.rendererStatus !== "unported-behavior" ||
+      entry.rendererStatus !== "dedicated-partial" ||
+      entry.nativeFile !== "drawer-text-selection.native.test.tsx" ||
       entry.status !== "device-backed-partial" ||
       entry.platform !== "android-api-36" ||
       trials.has(trial) ||
@@ -960,6 +961,8 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
       line: entry.line,
       title: entry.title,
       rendererStatus: entry.rendererStatus,
+      nativeFile: entry.nativeFile,
+      nativeTitle: entry.title,
       fixture: {
         id: entry.id,
         platform: entry.platform,
@@ -1020,7 +1023,11 @@ function attachDeviceEvidence(rows, upstreamCommit, drawerCases = readDrawerCase
     matched.add(row);
     row.deviceFixture = { ...fixture, remaining: fixture.remaining ?? [row.remaining] };
   }
-  const missing = rows.find((row) => isUnportedPublic(row) && !matched.has(row));
+  const missing = rows.find(
+    (row) =>
+      (isUnportedPublic(row) || row.nativeFile === "drawer-text-selection.native.test.tsx") &&
+      !matched.has(row),
+  );
   if (missing) {
     throw new Error(
       `Missing device evidence for ${missing.file}:${missing.line} › ${missing.title}`,

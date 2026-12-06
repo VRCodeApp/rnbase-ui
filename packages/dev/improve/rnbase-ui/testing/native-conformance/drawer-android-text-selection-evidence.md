@@ -1,5 +1,7 @@
 # Android Drawer regular-text selection
 
+The two original titles now run in the ordinary Fabric suite with retained Android inputs. The current API 35 gate measures native selection on each run. A continuing finger drag after a long press on the selected paragraph used to translate Drawer. The fixed Drawer leaves that finger with the text, while the same movement on the surface with a collapsed range still pans. The observations below retain their original package revisions.
+
 The retained React Native 0.88.1 Fabric app on the API 36 `stim-app` emulator rendered stock `<Text selectable>` inside the packed public Drawer. A long press selected `bravo` and showed Android's two selection handles. The fixture uses orange highlight pixels to compare the visible range and the native toolbar's Copy action to verify the selected string. [Public fixture](drawer-android-text-selection-fixture.tsx) · [Device receipts](drawer-android-text-selection-evidence.json)
 
 | Pinned DrawerViewport case                                                        | Native Android result                                                                                                                                                                                                                                                                                                           |
@@ -9,7 +11,7 @@ The retained React Native 0.88.1 Fabric app on the API 36 `stim-app` emulator re
 
 The ordinary-View control produced the same range retention and expanded clipboard string. A fresh 177-pixel downward drag on the Drawer surface with no selection moved the popup 67.01 points and set both swiping states. The editable `TextInput` control separately delivered the native `onSelectionChange` range 6–11. A shorter first pan on a visible paragraph handle left `bravo` selected and does not establish handle adjustment.
 
-The two cases keep their existing renderer inventory status. Stock Android `Text` exposes no renderer-side selection event, and the handle window owns the contact. The pinned browser `Range` and dispatch-return assertions, and iOS regular-text handles, remain outside this replay.
+The ordinary renderer now covers both cases using the retained range measurements and touch events. Stock Android `Text` exposes no renderer-side selection event, and the handle window owns the contact. The pinned browser `Range` and dispatch-return assertions, and iOS regular-text handles, remain outside this replay.
 
 ## Replay
 

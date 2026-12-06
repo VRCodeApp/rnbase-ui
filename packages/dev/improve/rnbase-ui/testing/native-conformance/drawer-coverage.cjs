@@ -1,3 +1,4 @@
+const { readDrawerCases } = require("#device-evidence");
 const ts = require("typescript-js");
 const { callName, findAll, testName } = require("#upstream");
 
@@ -720,8 +721,10 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
     "allows a later pointerless virtual click to dismiss when the release has no click":
       "After a native touch swipe opens and its release delivers no click, a separate pointerless native click traverses PortalHost and dismisses with the original payload. The browser's virtual MouseEvent classification and physical pointerless accessibility activation remain open.",
   };
+  const textSelectionCases = readDrawerCases();
   dedicatedCases[viewport] = {
     ...dedicatedCases[viewport],
+    "drawer-text-selection.native.test.tsx": textSelectionCases.map(({ title }) => title),
     "drawer-scroll-gestures.native.test.tsx": [
       ...scrollTitles,
       ...Object.keys(scrollOwnershipResiduals),
@@ -832,6 +835,12 @@ function registerDrawerCoverage(behaviorCases, behaviorResiduals, dedicatedCases
   };
 
   behaviorResiduals.push(
+    ...textSelectionCases.map(({ file, line, title, remaining }) => ({
+      file,
+      line,
+      title,
+      remaining: remaining.join(" "),
+    })),
     ...keyboardWindowCases.map(({ line, title, remaining }) => ({
       file: `src/${keyboardProvider}`,
       title,

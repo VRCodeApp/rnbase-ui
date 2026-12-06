@@ -334,6 +334,7 @@ React.useLayoutEffect(() => {
   }, [notifyParentSwipeProgressChange, notifyParentSwipingChange, store]);
 
 const pan = useNativeDrawerPan({
+    selectionPopup: open ? popupElement : null,
     direction: swipeDirection,
     enabled: open && popupElement != null && !nestedOpen && !dismissed,
     allowReverse: useSnaps,

@@ -5,7 +5,8 @@ export default createModule(
   `"use client";
 
 import * as React from "react";
-import type { GestureResponderEvent } from "react-native";
+import { findNodeHandle, Platform, TurboModuleRegistry, type GestureResponderEvent, type TurboModule } from "react-native";
+import { responderIdentity } from "../../internals/nativeMouseModifiers.native";
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import type { DrawerSwipeDirection } from "../root/DrawerRootContext";
@@ -100,7 +101,35 @@ function hasNativeScrollOwner(gesture: Drag) {
   return !gesture.attributed && gesture.scrollContacts?.some((contact) => contact.scrolling);
 }
 
+interface DrawerTextSelection extends TurboModule {
+  watchPopup(tag: number, watch: boolean): boolean;
+  ownsTouch(tag: number, surface: number, target: number, pointer: number, time: number): boolean;
+}
+
+function useDrawerTextSelection(popup: Element | null | undefined) {
+  const watch = React.useRef<{ module: DrawerTextSelection; tag: number } | null>(null);
+  React.useLayoutEffect(() => {
+    if (!popup || Platform.OS !== "android") return undefined;
+    const module = TurboModuleRegistry.get<DrawerTextSelection>("RnbaseDrawerTextSelection");
+    if (!module) return undefined;
+    const tag = findNodeHandle(popup as unknown as React.Component);
+    if (tag == null || !module.watchPopup(tag, true)) return undefined;
+    watch.current = { module, tag };
+    return () => {
+      watch.current = null;
+      module.watchPopup(tag, false);
+    };
+  }, [popup]);
+
+  return useStableCallback((event: GestureResponderEvent) => {
+    if (!watch.current) return false;
+    const identity = responderIdentity(event.nativeEvent);
+    return !!identity && watch.current.module.ownsTouch(watch.current.tag, ...identity);
+  });
+}
+
 export function useNativeDrawerPan({
+  selectionPopup,
   direction,
   enabled,
   allowReverse = false,
@@ -109,6 +138,7 @@ export function useNativeDrawerPan({
   onRelease,
   onFinish,
 }: {
+  selectionPopup?: Element | null;
   direction: DrawerSwipeDirection;
   enabled: boolean;
   allowReverse?: boolean | undefined;
@@ -119,6 +149,7 @@ export function useNativeDrawerPan({
 }) {
   const drag = React.useRef<Drag | null>(null);
   const sign = direction === "left" || direction === "up" ? -1 : 1;
+  const textOwnsTouch = useDrawerTextSelection(selectionPopup);
   const horizontal = isHorizontalDrawer(direction);
 
   function point(event: GestureResponderEvent): Gesture {
@@ -173,7 +204,7 @@ export function useNativeDrawerPan({
   }, [enabled, finish]);
   const onTouchStart = useStableCallback((event: GestureResponderEvent) => {
     finish();
-    if (!enabled || isNativeEventPrevented(event) || (event.nativeEvent.touches?.length ?? 1) !== 1) {
+    if (!enabled || textOwnsTouch(event) || isNativeEventPrevented(event) || (event.nativeEvent.touches?.length ?? 1) !== 1) {
       return;
     }
     const start = canStart?.(event);
@@ -196,6 +227,10 @@ export function useNativeDrawerPan({
   });
   const onMoveShouldSetResponder = useStableCallback((event: GestureResponderEvent) => {
     const gesture = drag.current;
+    if (gesture && textOwnsTouch(event)) {
+      finish();
+      return false;
+    }
     if (!gesture || !enabled || (event.nativeEvent.touches?.length ?? 1) > 1 ||
         hasNativeScrollOwner(gesture)) {
       return false;

@@ -24,11 +24,12 @@ require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRun
 );
 const { Drawer } = require("@rnbase-ui/react/drawer") as typeof import("@rnbase-ui/react/drawer");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
-const { Platform, StyleSheet, Text, View } =
+const { Platform, StyleSheet, Text, View, TurboModuleRegistry } =
   require("react-native") as typeof import("react-native");
 
 // The initial JVM run compiles the fixture and starts Robolectric before any gesture is checked.
 const androidSetupTimeout = 5 * 60_000;
+const run = process.env.DRAWER_SELECTION_RUN;
 const surface = 1;
 const paragraph = "alpha bravo charlie delta\necho foxtrot golf hotel\nindia juliet kilo lima";
 const ids = [
@@ -59,10 +60,11 @@ type Layout = { x: number; y: number; width: number; height: number };
 type Range = { owner: number; focused: boolean; start: number; end: number; selected: string };
 type TouchTrial = { before: Range; settled: Range; events: TransportEvent[] };
 type Hold = TouchTrial & { down: Range; held: Range };
+type SelectionPhase = { range: Range; events: TransportEvent[] };
 type MouseDrag = {
   target: number;
   before: Range;
-  phases: Array<{ range: Range; events: TransportEvent[] }>;
+  phases: SelectionPhase[];
   settled: Range;
 };
 type MouseClick = { down: Range; settled: Range; events: TransportEvent[] };
@@ -83,6 +85,8 @@ type NativeTrials = {
   setup: TransportEvent[];
   hold: Hold;
   clearedHold: Hold;
+  paragraphDrag: SelectionPhase[];
+  outsideParagraphDrag: SelectionPhase[];
   handle: TouchTrial & {
     moved: Range;
     endLine: number;
@@ -90,7 +94,9 @@ type NativeTrials = {
     windowY: number[];
   };
   pan: TouchTrial;
-  mouse: Record<"default" | "pointerEnabled", MouseTrials>;
+  clearedPan: TouchTrial;
+  protectedTouches: number[][];
+  mouse?: Record<"default" | "pointerEnabled", MouseTrials>;
 };
 
 const find = (id: ID) => fabric.find(surface, id)!;
@@ -124,11 +130,70 @@ function lastPopupState() {
   return popupStates.at(-1);
 }
 
+// The ordinary renderer replays the single-contact Android samples with the
+// tags allocated by this Fabric mount. The live gate measures the native range
+// and module answers again on each run.
+function readRecordedTrials() {
+  const raw = readFileSync(
+    join(__dirname, "android-drawer-text-selection", "regular-text-touch.json"),
+    "utf8",
+  );
+  const recorded = JSON.parse(raw).trials as NativeTrials;
+  const tags = new Map(ids.map((id) => [recorded.tags[id]!.tag, find(id).tag]));
+  function currentTag(recordedTag: number) {
+    const tag = tags.get(recordedTag);
+    if (tag === undefined) throw new Error(`Unknown recorded Drawer tag ${recordedTag}`);
+    return tag;
+  }
+  const rebound = JSON.parse(raw, (key, value) => {
+    if (key === "target" || key === "owner") return currentTag(value);
+    if (value?.contact) {
+      const { type, contact } = value;
+      return {
+        type,
+        payload: {
+          ...contact,
+          changedTouches: [contact],
+          touches: type === "topTouchEnd" ? [] : [contact],
+        },
+      };
+    }
+    return value;
+  }).trials as NativeTrials;
+  for (const key of rebound.protectedTouches) {
+    key[0] = currentTag(key[0]!);
+    key[2] = currentTag(key[2]!);
+  }
+  return rebound;
+}
+
 beforeAll(async () => {
   expect(Platform.OS).toBe("android");
-  const run = process.env.DRAWER_SELECTION_RUN!;
-  expect(require.resolve("@rnbase-ui/react/drawer")).toContain(join(run, "node_modules"));
-  expect(require.resolve("@rnbase-ui/utils/clamp")).toContain(join(run, "node_modules"));
+  let watchedTag: number | undefined;
+  const nativeGet = TurboModuleRegistry.get;
+  const selection = {
+    watchPopup(tag: number, watch: boolean) {
+      watchedTag = watch ? tag : undefined;
+      return true;
+    },
+    ownsTouch(...key: number[]) {
+      return (
+        key[0] === watchedTag &&
+        trials.protectedTouches.some(
+          (sample) => sample.length === key.length && sample.every((n, i) => n === key[i]),
+        )
+      );
+    },
+  };
+  jest
+    .spyOn(TurboModuleRegistry, "get")
+    .mockImplementation((name) =>
+      name === "RnbaseDrawerTextSelection" ? (selection as never) : nativeGet(name),
+    );
+  if (run) {
+    expect(require.resolve("@rnbase-ui/react/drawer")).toContain(join(run, "node_modules"));
+    expect(require.resolve("@rnbase-ui/utils/clamp")).toContain(join(run, "node_modules"));
+  }
   await React.act(async () => {
     fabric.renderer.render(
       <>
@@ -237,48 +302,54 @@ beforeAll(async () => {
   const outsideText = find("outside-paragraph");
   expect(outsideText.props).toHaveProperty("selectable", true);
   expect(outsideText.children.map((child) => child.props?.text)).toEqual([paragraph]);
-  const contract = {
-    runId: process.env.DRAWER_SELECTION_RUN_ID!,
-    surface,
-    hosts,
-    text: text.children[0]!.props!.text,
-    selectable: textProps?.selectable,
-  };
-  const hostsPath = join(run, "hosts.json");
-  const trialsPath = join(run, "trials.json");
-  writeFileSync(hostsPath, JSON.stringify(contract));
-  const gradleProperties = {
-    ...(JSON.parse(process.env.DRAWER_SELECTION_GRADLE_ARGS!) as Record<string, string>),
-    buildDirectory: join(run, "build"),
-    hosts: hostsPath,
-    trials: trialsPath,
-  };
-  execFileSync(
-    process.env.GRADLE || "gradle",
-    [
-      "--offline",
-      "--project-dir",
-      join(__dirname, "android-drawer-text-selection"),
-      "--project-cache-dir",
-      join(run, "gradle-cache"),
-      "test",
-      ...Object.entries(gradleProperties).map(([key, value]) => `-P${key}=${value}`),
-    ],
-    { stdio: "inherit", timeout: androidSetupTimeout },
-  );
-  trials = JSON.parse(readFileSync(trialsPath, "utf8")) as NativeTrials;
-  expect(contract.runId).toBeTruthy();
-  expect(trials.runId).toBe(contract.runId);
-  expect(trials.surface).toBe(surface);
-  expect(trials.tags).toEqual(
-    Object.fromEntries(
-      hosts.map(({ id, tag, parent }) => [
-        id,
-        { tag, parentTag: parent ? hostsById[parent]!.tag : surface },
-      ]),
-    ),
-  );
-
+  expect(textProps?.selectable).toBe(true);
+  expect(watchedTag).toBe(find("popup").tag);
+  if (!run) {
+    trials = readRecordedTrials();
+  } else {
+    const contract = {
+      runId: process.env.DRAWER_SELECTION_RUN_ID!,
+      surface,
+      hosts,
+      watchedTag,
+      text: text.children[0]!.props!.text,
+      selectable: textProps?.selectable,
+    };
+    const hostsPath = join(run, "hosts.json");
+    const trialsPath = join(run, "trials.json");
+    writeFileSync(hostsPath, JSON.stringify(contract));
+    const gradleProperties = {
+      ...(JSON.parse(process.env.DRAWER_SELECTION_GRADLE_ARGS!) as Record<string, string>),
+      buildDirectory: join(run, "build"),
+      hosts: hostsPath,
+      trials: trialsPath,
+    };
+    execFileSync(
+      process.env.GRADLE || "gradle",
+      [
+        "--offline",
+        "--project-dir",
+        join(__dirname, "android-drawer-text-selection"),
+        "--project-cache-dir",
+        join(run, "gradle-cache"),
+        "test",
+        ...Object.entries(gradleProperties).map(([key, value]) => `-P${key}=${value}`),
+      ],
+      { stdio: "inherit", timeout: androidSetupTimeout },
+    );
+    trials = JSON.parse(readFileSync(trialsPath, "utf8")) as NativeTrials;
+    expect(contract.runId).toBeTruthy();
+    expect(trials.runId).toBe(contract.runId);
+    expect(trials.surface).toBe(surface);
+    expect(trials.tags).toEqual(
+      Object.fromEntries(
+        hosts.map(({ id, tag, parent }) => [
+          id,
+          { tag, parentTag: parent ? hostsById[parent]!.tag : surface },
+        ]),
+      ),
+    );
+  }
   for (const id of ["viewport", "popup"] as const) {
     await fabric.dispatch(surface, id, "topLayout", { layout: trials.layouts[id] });
   }
@@ -325,12 +396,16 @@ function assertStationaryDrawer() {
 describe("<Drawer.Viewport />", () => {
   it("does not clear text selection on touch swipe start", async () => {
     const { hold } = trials;
+    const paragraphTag = find("paragraph").tag;
+    expect(() => assertHeldSelection(trials.clearedHold)).toThrow("held stock Text range");
     assertHeldSelection(hold);
     expect(hold.events.map(({ type }) => type)).toEqual(["topTouchStart", "topTouchEnd"]);
     for (const touch of hold.events) {
       expect(touch.payload.target).toBe(find("surface").tag);
       await dispatch(touch);
       assertStationaryDrawer();
+      expect(find("paragraph").tag).toBe(paragraphTag);
+      expect(find("paragraph").props).toHaveProperty("selectable", true);
     }
     expect(start).toHaveBeenCalledTimes(1);
     expect(start.mock.results[0]?.value).toEqual({ target: find("surface").tag, prevented: false });
@@ -352,22 +427,26 @@ describe("<Drawer.Viewport />", () => {
     expect(handle.settled).toEqual(handle.moved);
     for (const callback of [start, move, end]) expect(callback).not.toHaveBeenCalled();
     assertStationaryDrawer();
+    // Android's separate handle window emits no React touch. Replay the equally
+    // long drag on the app surface while the original paragraph still owns a range.
+    expect(trials.pan.before).toEqual(handle.settled);
+    expect(trials.pan.settled).toEqual(handle.settled);
+    for (const event of trials.pan.events) {
+      await dispatch(event);
+      assertStationaryDrawer();
+    }
+    expect(move).toHaveBeenCalledTimes(2);
+    if (!run) {
+      await checkLongPressDrag();
+      await checkClearedDrag();
+    }
   });
 });
 
-it("rejects a held contact that clears the same stock Text range", () => {
-  const { hold, clearedHold } = trials;
-  expect(
-    clearedHold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]),
-  ).toEqual(hold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]));
-  expect(clearedHold.held).toMatchObject({ owner: find("paragraph").tag, selected: "" });
-  expect(clearedHold.held.start).toBe(clearedHold.held.end);
-  expect(() => assertHeldSelection(clearedHold)).toThrow("held stock Text range");
-});
-
-it("claims the matching application surface and moves Drawer on a downward drag", async () => {
-  const { pan, handle } = trials;
-  expect(pan.before).toEqual(handle.settled);
+async function checkClearedDrag() {
+  const { clearedPan: pan, handle } = trials;
+  expect(pan.before.start).toBe(pan.before.end);
+  expect(pan.before.selected).toBe("");
   expect(pan.settled).toEqual(pan.before);
   expect(() => assertNoAppTouches(pan)).toThrow("application touch events during handle drag");
   expect(pan.events.map(({ type }) => type)).toEqual([
@@ -398,11 +477,36 @@ it("claims the matching application surface and moves Drawer on a downward drag"
   expect(lastPopupState()).toEqual({ y: 0, swiping: false });
   expect(backdropStates.at(-1)).toEqual({ swiping: false, progress: 0 });
   expect(changes).not.toHaveBeenCalled();
-  writeFileSync(
-    join(process.env.DRAWER_SELECTION_RUN!, "surface-control.json"),
-    JSON.stringify({ runId: trials.runId, dragging }),
-  );
-});
+  if (run)
+    writeFileSync(
+      join(run, "surface-control.json"),
+      JSON.stringify({ runId: trials.runId, dragging }),
+    );
+}
+
+async function checkLongPressDrag() {
+  for (const [owner, phases] of [
+    ["outside-paragraph", trials.outsideParagraphDrag],
+    ["paragraph", trials.paragraphDrag],
+  ] as const) {
+    const samples = phases.flatMap((phase) => phase.events);
+    expect(samples.map((e) => e.type)).toEqual([
+      "topTouchStart",
+      "topTouchMove",
+      "topTouchMove",
+      "topTouchMove",
+      "topTouchEnd",
+    ]);
+    for (const { range, events } of phases) {
+      expect(range).toEqual(wordSelection(owner));
+      for (const event of events) {
+        expect(event.payload.target).toEqual(find(owner).tag);
+        await dispatch(event);
+        assertStationaryDrawer();
+      }
+    }
+  }
+}
 
 const mousePhases = ["topTouchStart", "topTouchMove", "topTouchMove", "topTouchEnd"];
 const pointerPhases = ["topPointerDown", "topPointerMove", "topPointerMove", "topPointerUp"];
@@ -465,71 +569,88 @@ async function replayMouseDrag(
   expect(fabric.dispatchCommand).not.toHaveBeenCalled();
 }
 
-it.each([
-  ["default", "inside", "paragraph"],
-  ["default", "outside", "outside-paragraph"],
-  ["pointerEnabled", "inside", "paragraph"],
-  ["pointerEnabled", "outside", "outside-paragraph"],
-] as const)(
-  "%s Android mouse contact on Popup retains the %s Text range",
-  async (mode, trial, owner) => {
-    const enabled = mode === "pointerEnabled";
-    await replayMouseDrag(trials.mouse[mode][trial], owner, "popup", enabled);
-    expect(start).toHaveBeenCalledTimes(1);
-    expect(start.mock.results[0]?.value).toEqual({ target: find("popup").tag, prevented: false });
-    expect(move).toHaveBeenCalledTimes(2);
-    expect(end).toHaveBeenCalledTimes(1);
+if (run) {
+  it(
+    "claims the matching application surface and moves Drawer on a downward drag",
+    checkClearedDrag,
+  );
+  it("leaves a continuing long press on selectable Text with the paragraph", checkLongPressDrag);
+  it("rejects a held contact that clears the same stock Text range", () => {
+    const { hold, clearedHold } = trials;
     expect(
-      fabric.setIsJSResponder.mock.calls.filter(([, claim]) => claim).map(([node]) => node.tag),
-    ).toEqual([find("viewport").tag]);
-    expect(pointer.mock.results.map(({ value }) => value)).toEqual(
-      enabled
-        ? mouseButtons.map(([button, buttons]) => ({
-            target: find("popup").tag,
-            pointerType: "mouse",
-            isPrimary: true,
-            button,
-            buttons,
-          }))
-        : [],
-    );
-  },
-);
+      clearedHold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]),
+    ).toEqual(hold.events.map(({ type, payload }) => [type, payload.target, payload.pageY]));
+    expect(clearedHold.held).toMatchObject({ owner: find("paragraph").tag, selected: "" });
+    expect(clearedHold.held.start).toBe(clearedHold.held.end);
+    expect(() => assertHeldSelection(clearedHold)).toThrow("held stock Text range");
+  });
 
-it.each(["default", "pointerEnabled"] as const)(
-  "%s Android mouse selects and clears on Text and bypasses Drawer on the outside surface",
-  async (mode) => {
-    const mouse = trials.mouse[mode];
-    for (const [owner, select, clear] of [
-      ["paragraph", mouse.selectInside, mouse.clearInside],
-      ["outside-paragraph", mouse.selectOutside, mouse.clearOutside],
-    ] as const) {
+  it.each([
+    ["default", "inside", "paragraph"],
+    ["default", "outside", "outside-paragraph"],
+    ["pointerEnabled", "inside", "paragraph"],
+    ["pointerEnabled", "outside", "outside-paragraph"],
+  ] as const)(
+    "%s Android mouse contact on Popup retains the %s Text range",
+    async (mode, trial, owner) => {
+      const enabled = mode === "pointerEnabled";
+      await replayMouseDrag(trials.mouse![mode][trial], owner, "popup", enabled);
+      expect(start).toHaveBeenCalledTimes(1);
+      expect(start.mock.results[0]?.value).toEqual({ target: find("popup").tag, prevented: false });
+      expect(move).toHaveBeenCalledTimes(2);
+      expect(end).toHaveBeenCalledTimes(1);
       expect(
-        select.filter(({ type }) => type.startsWith("topTouch")).map(({ type }) => type),
-      ).toEqual(mousePhases);
-      expect(clear.down).toEqual(wordSelection(owner));
-      expect(clear.settled).toEqual({
-        owner: find(owner).tag,
-        focused: true,
-        start: 2,
-        end: 2,
-        selected: "",
-      });
-      for (const event of [...select, ...clear.events]) {
-        expect(event.payload.target).toBe(find(owner).tag);
-        await dispatch(event);
-        expect(lastPopupState()).toEqual({ y: 0, swiping: false });
+        fabric.setIsJSResponder.mock.calls.filter(([, claim]) => claim).map(([node]) => node.tag),
+      ).toEqual([find("viewport").tag]);
+      expect(pointer.mock.results.map(({ value }) => value)).toEqual(
+        enabled
+          ? mouseButtons.map(([button, buttons]) => ({
+              target: find("popup").tag,
+              pointerType: "mouse",
+              isPrimary: true,
+              button,
+              buttons,
+            }))
+          : [],
+      );
+    },
+  );
+
+  it.each(["default", "pointerEnabled"] as const)(
+    "%s Android mouse selects and clears on Text and bypasses Drawer on the outside surface",
+    async (mode) => {
+      const mouse = trials.mouse![mode];
+      for (const [owner, select, clear] of [
+        ["paragraph", mouse.selectInside, mouse.clearInside],
+        ["outside-paragraph", mouse.selectOutside, mouse.clearOutside],
+      ] as const) {
+        expect(
+          select.filter(({ type }) => type.startsWith("topTouch")).map(({ type }) => type),
+        ).toEqual(mousePhases);
+        expect(clear.down).toEqual(wordSelection(owner));
+        expect(clear.settled).toEqual({
+          owner: find(owner).tag,
+          focused: true,
+          start: 2,
+          end: 2,
+          selected: "",
+        });
+        for (const event of [...select, ...clear.events]) {
+          expect(event.payload.target).toBe(find(owner).tag);
+          await dispatch(event);
+          expect(lastPopupState()).toEqual({ y: 0, swiping: false });
+        }
       }
-    }
-    for (const callback of [start, move, end, pointer]) callback.mockClear();
-    await replayMouseDrag(
-      mouse.outsideControl,
-      "outside-paragraph",
-      "outside-surface",
-      mode === "pointerEnabled",
-    );
-    for (const callback of [start, move, end, pointer]) expect(callback).not.toHaveBeenCalled();
-    expect(outsidePointerMove).toHaveBeenCalledTimes(mode === "pointerEnabled" ? 2 : 0);
-    expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
-  },
-);
+      for (const callback of [start, move, end, pointer]) callback.mockClear();
+      await replayMouseDrag(
+        mouse.outsideControl,
+        "outside-paragraph",
+        "outside-surface",
+        mode === "pointerEnabled",
+      );
+      for (const callback of [start, move, end, pointer]) expect(callback).not.toHaveBeenCalled();
+      expect(outsidePointerMove).toHaveBeenCalledTimes(mode === "pointerEnabled" ? 2 : 0);
+      expect(fabric.setIsJSResponder).not.toHaveBeenCalled();
+    },
+  );
+}

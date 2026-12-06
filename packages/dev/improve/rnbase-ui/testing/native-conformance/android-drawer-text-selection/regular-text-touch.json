@@ -1,0 +1,683 @@
+{
+  "platform": "android-jvm-api-35",
+  "reactNative": "0.88.1",
+  "archiveSha256": {
+    "react": "60fb43bc3b35e888e5147590cea7bccfbbcaeee028f1aff4b70177890639a9f9",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "trials": {
+    "runId": "45465851-2244-4731-ba38-6371fc1a3ddb",
+    "surface": 1,
+    "tags": {
+      "4": {
+        "tag": 4,
+        "parentTag": 6
+      },
+      "32": {
+        "tag": 32,
+        "parentTag": 4
+      },
+      "portal-host": {
+        "tag": 6,
+        "parentTag": 1
+      },
+      "portal": {
+        "tag": 30,
+        "parentTag": 32
+      },
+      "viewport": {
+        "tag": 28,
+        "parentTag": 30
+      },
+      "popup": {
+        "tag": 26,
+        "parentTag": 28
+      },
+      "content": {
+        "tag": 24,
+        "parentTag": 26
+      },
+      "paragraph": {
+        "tag": 20,
+        "parentTag": 24
+      },
+      "surface": {
+        "tag": 22,
+        "parentTag": 24
+      },
+      "outside-paragraph": {
+        "tag": 10,
+        "parentTag": 1
+      },
+      "outside-surface": {
+        "tag": 12,
+        "parentTag": 1
+      }
+    },
+    "layouts": {
+      "portal-host": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 360
+      },
+      "portal": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 360
+      },
+      "viewport": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 360
+      },
+      "popup": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 360
+      },
+      "content": {
+        "x": 0,
+        "y": 0,
+        "width": 312,
+        "height": 360
+      },
+      "paragraph": {
+        "x": 0,
+        "y": 0,
+        "width": 310,
+        "height": 130
+      },
+      "surface": {
+        "x": 0,
+        "y": 150,
+        "width": 312,
+        "height": 190
+      },
+      "outside-paragraph": {
+        "x": 0,
+        "y": 370,
+        "width": 310,
+        "height": 130
+      },
+      "outside-surface": {
+        "x": 0,
+        "y": 510,
+        "width": 320,
+        "height": 130
+      }
+    },
+    "setup": [
+      {
+        "type": "topTouchStart",
+        "contact": {
+          "locationY": 18,
+          "targetSurface": 1,
+          "identifier": 0,
+          "locationX": 71.609375,
+          "pageY": 18,
+          "pageX": 71.609375,
+          "target": 20,
+          "timestamp": 205
+        }
+      },
+      {
+        "type": "topTouchEnd",
+        "contact": {
+          "locationY": 18,
+          "targetSurface": 1,
+          "identifier": 0,
+          "locationX": 71.609375,
+          "pageY": 18,
+          "pageX": 71.609375,
+          "target": 20,
+          "timestamp": 1005
+        }
+      }
+    ],
+    "hold": {
+      "before": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "down": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "held": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "settled": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "events": [
+        {
+          "type": "topTouchStart",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 1406
+          }
+        },
+        {
+          "type": "topTouchEnd",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 2056
+          }
+        }
+      ]
+    },
+    "handle": {
+      "before": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "moved": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 43,
+        "selected": "bravo charlie delta\necho foxtrot golf"
+      },
+      "settled": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 43,
+        "selected": "bravo charlie delta\necho foxtrot golf"
+      },
+      "endLine": 1,
+      "windowActions": [0, 2, 2, 2, 2, 1],
+      "windowY": [47, 57, 67, 77, 87, 87],
+      "events": []
+    },
+    "pan": {
+      "before": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 43,
+        "selected": "bravo charlie delta\necho foxtrot golf"
+      },
+      "settled": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 43,
+        "selected": "bravo charlie delta\necho foxtrot golf"
+      },
+      "events": [
+        {
+          "type": "topTouchStart",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 2861
+          }
+        },
+        {
+          "type": "topTouchMove",
+          "contact": {
+            "locationY": 52,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 202,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 3081
+          }
+        },
+        {
+          "type": "topTouchMove",
+          "contact": {
+            "locationY": 72,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 222,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 3311
+          }
+        },
+        {
+          "type": "topTouchEnd",
+          "contact": {
+            "locationY": 72,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 222,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 3531
+          }
+        }
+      ]
+    },
+    "clearedHold": {
+      "before": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "down": {
+        "owner": 20,
+        "focused": true,
+        "start": 6,
+        "end": 11,
+        "selected": "bravo"
+      },
+      "held": {
+        "owner": 20,
+        "focused": true,
+        "start": 11,
+        "end": 11,
+        "selected": ""
+      },
+      "settled": {
+        "owner": 20,
+        "focused": true,
+        "start": 11,
+        "end": 11,
+        "selected": ""
+      },
+      "events": [
+        {
+          "type": "topTouchStart",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 5133
+          }
+        },
+        {
+          "type": "topTouchEnd",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 5784
+          }
+        }
+      ]
+    },
+    "clearedPan": {
+      "before": {
+        "owner": 20,
+        "focused": true,
+        "start": 11,
+        "end": 11,
+        "selected": ""
+      },
+      "settled": {
+        "owner": 20,
+        "focused": true,
+        "start": 11,
+        "end": 11,
+        "selected": ""
+      },
+      "events": [
+        {
+          "type": "topTouchStart",
+          "contact": {
+            "locationY": 32,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 220,
+            "pageY": 182,
+            "pageX": 220,
+            "target": 22,
+            "timestamp": 5784
+          }
+        },
+        {
+          "type": "topTouchMove",
+          "contact": {
+            "locationY": 52,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 202,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 6004
+          }
+        },
+        {
+          "type": "topTouchMove",
+          "contact": {
+            "locationY": 72,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 222,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 6224
+          }
+        },
+        {
+          "type": "topTouchEnd",
+          "contact": {
+            "locationY": 72,
+            "targetSurface": 1,
+            "identifier": 0,
+            "locationX": 230,
+            "pageY": 222,
+            "pageX": 230,
+            "target": 22,
+            "timestamp": 6444
+          }
+        }
+      ]
+    },
+    "outsideParagraphDrag": [
+      {
+        "range": {
+          "owner": 10,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchStart",
+            "contact": {
+              "locationY": 18,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 71.609375,
+              "pageY": 388,
+              "pageX": 71.609375,
+              "target": 10,
+              "timestamp": 6944
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 10,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 28,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 398,
+              "pageX": 81.609375,
+              "target": 10,
+              "timestamp": 7844
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 10,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 38,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 408,
+              "pageX": 81.609375,
+              "target": 10,
+              "timestamp": 7944
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 10,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 58,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 428,
+              "pageX": 81.609375,
+              "target": 10,
+              "timestamp": 8044
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 10,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchEnd",
+            "contact": {
+              "locationY": 58,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 428,
+              "pageX": 81.609375,
+              "target": 10,
+              "timestamp": 8044
+            }
+          }
+        ]
+      }
+    ],
+    "paragraphDrag": [
+      {
+        "range": {
+          "owner": 20,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchStart",
+            "contact": {
+              "locationY": 18,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 71.609375,
+              "pageY": 18,
+              "pageX": 71.609375,
+              "target": 20,
+              "timestamp": 8846
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 20,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 28,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 28,
+              "pageX": 81.609375,
+              "target": 20,
+              "timestamp": 9746
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 20,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 38,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 38,
+              "pageX": 81.609375,
+              "target": 20,
+              "timestamp": 9846
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 20,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchMove",
+            "contact": {
+              "locationY": 58,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 58,
+              "pageX": 81.609375,
+              "target": 20,
+              "timestamp": 9946
+            }
+          }
+        ]
+      },
+      {
+        "range": {
+          "owner": 20,
+          "focused": true,
+          "start": 6,
+          "end": 11,
+          "selected": "bravo"
+        },
+        "events": [
+          {
+            "type": "topTouchEnd",
+            "contact": {
+              "locationY": 58,
+              "targetSurface": 1,
+              "identifier": 0,
+              "locationX": 81.609375,
+              "pageY": 58,
+              "pageX": 81.609375,
+              "target": 20,
+              "timestamp": 9946
+            }
+          }
+        ]
+      }
+    ],
+    "protectedTouches": [
+      [26, 1, 20, 0, 1005],
+      [26, 1, 22, 0, 1406],
+      [26, 1, 22, 0, 2056],
+      [26, 1, 22, 0, 2861],
+      [26, 1, 22, 0, 3081],
+      [26, 1, 22, 0, 3311],
+      [26, 1, 22, 0, 3531],
+      [26, 1, 22, 0, 5133],
+      [26, 1, 20, 0, 9746],
+      [26, 1, 20, 0, 9846],
+      [26, 1, 20, 0, 9946],
+      [26, 1, 20, 0, 9946]
+    ]
+  }
+}

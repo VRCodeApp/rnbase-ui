@@ -4,7 +4,7 @@ plugins {
 
 layout.buildDirectory = file(providers.gradleProperty('buildDirectory').get())
 
-if (project.hasProperty('choiceModifierEvents') || project.hasProperty('reactTouchSliderBridge') || project.hasProperty('reactTouchMouseModifiers')) {
+if (project.hasProperty('choiceModifierEvents') || project.hasProperty('reactTouchSliderBridge') || project.hasProperty('reactTouchMouseModifiers') || project.hasProperty('hosts')) {
     def nativeSources = layout.buildDirectory.dir('packed-android')
     tasks.register('unpackChoiceModifiers', Sync) {
         from(tarTree(resources.gzip(providers.gradleProperty('rnbaseTarball').get()))) {

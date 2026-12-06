@@ -8,7 +8,6 @@ function gaps(part, tests) {
 }
 
 const browser = "browser-only";
-const native = "unported-behavior";
 
 const drawerPlatformGaps = [
   ...gaps(["swipe-area", "SwipeArea"], {
@@ -38,10 +37,6 @@ const drawerPlatformGaps = [
       browser,
       "The original checks an external document Range and its selected string. The mounted Android API 35 replay preserves the exact range and focus of stock Text outside Drawer during a real primary mouse drag on Popup. This covers stock Text ownership in the offline replay. The browser document Selection assertion remains browser-only.",
     ],
-    "does not clear text selection on touch swipe start": [
-      native,
-      "The API 36 device replay preserves the highlighted word in stock selectable Text before, during and after a native contact on the Drawer surface, and Android Copy returns that word. Stock Text exposes no renderer selection API. The browser document Range assertion and an iOS regular-text range remain open.",
-    ],
     "does not block touchmove on native range inputs": [
       browser,
       "The original uses the browser's standalone input type=range and its touchmove default action. React Native provides no stock range host. The separately mapped packed Slider test checks actual native drag and value commit.",
@@ -49,10 +44,6 @@ const drawerPlatformGaps = [
     "does not start swiping when adjusting contenteditable selection handles": [
       browser,
       "The original adjusts a selection in a DOM contenteditable host. Native TextInput provides a distinct single-line or multiline control, without the DOM editable region and nested range endpoints under test.",
-    ],
-    "does not start swiping when adjusting regular text selection handles": [
-      native,
-      "The API 36 device replay extends a stock selectable Text range across two lines through Android's native handle window, with zero Drawer translation or swiping. The native window owns the contact and emits no renderer touchmove. The browser dispatch-return assertion and iOS regular-text handle route remain open.",
     ],
     "clears a selection whose endpoints are popup elements": [
       browser,

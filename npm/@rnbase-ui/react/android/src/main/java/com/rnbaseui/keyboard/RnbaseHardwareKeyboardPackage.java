@@ -5,13 +5,12 @@ import com.facebook.react.bridge.NativeModule;
 import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.uimanager.ViewManager;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 public final class RnbaseHardwareKeyboardPackage implements ReactPackage {
   @Override
   public List<NativeModule> createNativeModules(ReactApplicationContext context) {
-    return Collections.singletonList(new RnbaseMouseModifiers(context));
+    return Arrays.asList(new RnbaseMouseModifiers(context), new RnbaseDrawerTextSelection(context));
   }
 
   @Override

@@ -1,0 +1,33 @@
+{
+  "platform": "Android API 36 emulator, RN 0.88.1, stock touch dispatch",
+  "archiveSha256": {
+    "react": "60fb43bc3b35e888e5147590cea7bccfbbcaeee028f1aff4b70177890639a9f9",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "candidateApkSha256": "20c8c7f9228a364ea2307fbef40491b9653b8909363107f7ba1e80fd9211c1ae",
+  "legacyApkSha256": "445884e5e4cb409702a36b6099a276999e8835554dbca3595e6fe1bff5b945ac",
+  "dragAfterLongPress": {
+    "range": [6, 11],
+    "viewportPhases": ["start", "move", "end"],
+    "maxTranslationY": 0,
+    "swiping": false
+  },
+  "dragSurfaceWhileSelected": {
+    "range": [6, 11],
+    "viewportPhases": ["start", "move", "end"],
+    "maxTranslationY": 0,
+    "swiping": false
+  },
+  "dragSurfaceAfterCollapse": {
+    "range": [2, 2],
+    "viewportPhases": ["start", "move", "end"],
+    "maxTranslationY": 39.43994140625,
+    "swiping": true
+  },
+  "dragAfterLongPressWithoutNativeModule": {
+    "range": [6, 11],
+    "viewportPhases": ["start", "move", "end"],
+    "maxTranslationY": 35.49078369140625,
+    "swiping": true
+  }
+}
