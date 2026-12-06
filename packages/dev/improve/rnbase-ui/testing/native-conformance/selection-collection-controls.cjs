@@ -208,7 +208,15 @@ const behaviorCases = {
       return [[attributes.end, attributes.end, ' data-testid="bubble"']];
     },
   },
-  "tabs/list/TabsList.test.tsx": { portable: true },
+  "tabs/list/TabsList.test.tsx": {
+    portable: true,
+    platformEvidenceByLine: {
+      62: tabRovingEvidence("no-wrap-first-ltr"),
+      85: tabRovingEvidence("no-wrap-last-ltr"),
+      110: tabRovingEvidence("list-110"),
+      132: tabRovingEvidence("list-132"),
+    },
+  },
   "tabs/panel/TabsPanel.test.tsx": { portable: true },
   "tabs/tab/TabsTab.test.tsx": {
     portable: true,
@@ -249,14 +257,6 @@ const disclosureKeyboardResiduals = {
 
 // Mounted Android results and packed Fabric replay in android-focus-scope/composite-focus.md.
 const compositeWindowResiduals = {
-  "<Tabs.List /> › prop: loopFocus › does not wrap focus past the first tab when `loopFocus` is false":
-    "A mounted Android window keeps focus on the first tab through Left down and up. The packed Fabric replay issues no focus command, and enabling loopFocus reaches the last tab. Installed Fabric key and focus transport remains open.",
-  "<Tabs.List /> › prop: loopFocus › does not wrap focus past the last tab when `loopFocus` is false":
-    "A mounted Android window keeps focus on the last tab through Right down and up. The packed Fabric replay issues no focus command, and enabling loopFocus reaches the first tab. Installed Fabric key and focus transport remains open.",
-  "<Tabs.List /> › keyboard navigation › moves focus to a tab disabled with the `disabled` prop":
-    "The packed Fabric replay requests focus through the shipped disabled-focus registration. The mounted Android window focuses the disabled tab, emits its stock RN focus event and keeps that focus on release. Without the registration the stock View refuses focus. Installed Fabric transport and mount batching remain open.",
-  "<Tabs.List /> › keyboard navigation › skips a natively disabled tab in a single keypress":
-    "A mounted Android window reaches the last tab on Right and the first tab on Left by applying the packed Fabric focus commands. Enabling the custom middle host lets Right reach it. Installed Fabric transport and the intrinsic HTML disabled button remain open.",
   "<ToggleGroup /> › prop: multiple transitions › preserves selection and roving focus when %s":
     "Stock Android Tab and Right reach the second Toggle. Mouse clicks and both multiple updates preserve the original native hosts and the expected pressed values in standalone ToggleGroup and Toolbar.Group. The final Left focuses the original first Toggle. The literal HTML data-multiple and aria-pressed attributes, installed Fabric transport, physical input and iOS focus remain open.",
   "<ToggleGroup /> › keyboard interactions › $direction, orientation: $orientation moves focus with arrow keys":
@@ -976,7 +976,7 @@ module.exports = {
           ]),
           ...(process.env.RNBASE_TABS_ROVING_EXCHANGE &&
           ["capture", "verify"].includes(process.env.RNBASE_TABS_ROVING_PHASE)
-            ? tabEndpointScenes
+            ? [...tabEndpointScenes, "list-110", "list-132", "list-custom-enabled"]
             : []),
           "1166-removal",
           "2386-nested",

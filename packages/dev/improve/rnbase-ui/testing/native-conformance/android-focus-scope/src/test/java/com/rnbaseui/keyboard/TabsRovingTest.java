@@ -3,6 +3,7 @@ package com.rnbaseui.keyboard;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -142,6 +143,7 @@ public class TabsRovingTest {
   }
 
   private static final class MountedComposite {
+    private final Map<Integer, JavaOnlyMap> accessibilityStates = new HashMap<>();
     private final JSONObject tree;
     private final boolean vertical;
     private final boolean rtl;
@@ -226,7 +228,7 @@ public class TabsRovingTest {
         }
         int entryFocus = focused(decor);
         assertEquals("initial focus before the first hardware key", start.getId(), entryFocus);
-        result.put("entryFocus", entryFocus).put("setup", takeEvents());
+        result.put("entryFocus", entryFocus).put("setup", takeEvents()).put("entryHosts", tabReadings(decor));
         if (tree.has("update")) updateList(tree.getJSONObject("update"));
         var returned = new JSONArray();
         JSONArray steps = tree.getJSONArray("steps");
@@ -238,11 +240,22 @@ public class TabsRovingTest {
           assertEquals(focused, focused(decor));
           heldModifier = null;
         }
-        return result.put("steps", returned);
+        return result.put("steps", returned).put("finalHosts", tabReadings(decor));
       } finally {
         currentContext = null;
         events.clear();
       }
+    }
+
+    private JSONArray tabReadings(View decor) throws Exception {
+      var readings = new JSONArray();
+      for (var tab : tabs.values()) {
+        assertSame(tab, decor.findViewById(tab.getId()));
+        readings.put(new JSONObject().put("tag", tab.getId())
+            .put("identity", System.identityHashCode(tab)).put("focused", tab.isFocused())
+            .put("selected", tab.isSelected()).put("enabled", tab.isEnabled()));
+      }
+      return readings;
     }
 
     private JSONObject step(View decor, Object window, JSONObject action) throws Exception {
@@ -350,19 +363,25 @@ public class TabsRovingTest {
           view.layout(x, y, x + 80, y + 42);
           if (state.optBoolean("disabled")) {
             assertFalse("The unregistered disabled View is disabled", view.isEnabled());
-            var registration = disabledManager.createView(9001, context,
+          }
+          // Older captures recorded only the disabled state and always used tag 9001.
+          int registrationTag = row.optInt("registrationTag",
+              !row.has("registrationTag") && state.optBoolean("disabled") ? 9001 : View.NO_ID);
+          if (registrationTag != View.NO_ID) {
+            var registration = disabledManager.createView(registrationTag, context,
                 new ReactStylesDiffMap(JavaOnlyMap.of("targetTag", tag)), null, responder);
             scope.addView(registration, 0, 0);
           }
-        } else {
-          // Check the selected value after applying the renderer's accessibility transaction.
+        } else if (!accessibilityState.equals(accessibilityStates.get(tag))) {
           manager.updateProperties(view, new ReactStylesDiffMap(JavaOnlyMap.of(
-              "accessibilityState", JavaOnlyMap.of("selected", selected))));
+              "accessibilityState", accessibilityState)));
         }
+        accessibilityStates.put(tag, accessibilityState);
         assertEquals("stock Android selected state", selected, view.isSelected());
       }
       tabs.entrySet().removeIf(entry -> {
         if (liveTags.contains(entry.getKey())) return false;
+        accessibilityStates.remove(entry.getKey());
         scope.removeView(entry.getValue());
         return true;
       });

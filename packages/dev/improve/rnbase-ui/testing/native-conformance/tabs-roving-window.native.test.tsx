@@ -69,7 +69,7 @@ const exchange = process.env.RNBASE_TABS_ROVING_EXCHANGE;
 const verifyPublicFocus = !!exchange && (phase === "capture" || phase === "verify");
 const imperative = verifyPublicFocus ? process.env.RNBASE_TABS_ROVING_IMPERATIVE === "1" : true;
 const fabric = createFabricHarness({ viewFocus: imperative, imperativeEvents: imperative });
-const { findNodeHandle } = require("react-native") as typeof import("react-native");
+const { findNodeHandle, Pressable } = require("react-native") as typeof import("react-native");
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -108,6 +108,7 @@ type Scenario = {
   steps: Step[];
   activate?: boolean;
   disabled?: Tab;
+  customMiddle?: "enabled" | "disabled";
   publicFocus?: boolean;
   loopFocus?: boolean;
   update?: "remove" | "selection" | "async";
@@ -203,6 +204,32 @@ const cases: Scenario[] = axes.flatMap(({ layout, orientation, direction, previo
   return rows;
 });
 if (verifyPublicFocus) {
+  cases.push(
+    {
+      id: "list-110",
+      start: "first",
+      publicFocus: true,
+      disabled: "middle",
+      steps: [{ key: "ArrowRight", to: "middle" }],
+    },
+    {
+      id: "list-132",
+      start: "first",
+      publicFocus: true,
+      customMiddle: "disabled",
+      steps: [
+        { key: "ArrowRight", to: "last" },
+        { key: "ArrowLeft", to: "first" },
+      ],
+    },
+    {
+      id: "list-custom-enabled",
+      start: "first",
+      publicFocus: true,
+      customMiddle: "enabled",
+      steps: [{ key: "ArrowRight", to: "middle" }],
+    },
+  );
   for (const [key, start, to, manual, automatic, disabled] of [
     ["Home", "last", "first", 1798, 1826, 1855],
     ["End", "first", "last", 1888, 1916, 1945],
@@ -372,7 +399,16 @@ type StepResult = {
   focus: Record[];
   up: Record[];
 };
+type TabReading = {
+  tag: number;
+  identity: number;
+  enabled: boolean;
+  focused: boolean;
+  selected: boolean;
+};
 type Result = {
+  entryHosts: TabReading[];
+  finalHosts: TabReading[];
   cleanup?: Record[];
   entryOrigin?: number;
   entryFocus: number;
@@ -399,6 +435,19 @@ type ChangeDetails = Parameters<
 
 test.each(cases)("Android Tabs roving focus: $id", replay);
 test.each(toggleCases)("Android ToggleGroup roving focus: $id", replay);
+
+function disabledRegistrations(list: ReturnType<typeof node>) {
+  const targets = new Map<number, number>();
+  function visit(child: typeof list) {
+    if (child.name === "RnbaseDisabledFocusRegistration") {
+      const { targetTag } = child.props as { targetTag: number };
+      targets.set(targetTag, child.tag);
+    }
+    child.children.forEach(visit);
+  }
+  visit(list);
+  return targets;
+}
 
 async function replay(scenario: Scenario) {
   const { toggle } = scenario;
@@ -461,6 +510,11 @@ async function replay(scenario: Scenario) {
                   data-testid={id}
                   value={index}
                   disabled={scenario.disabled === id}
+                  render={
+                    id === "middle" && scenario.customMiddle ? (
+                      <Pressable disabled={scenario.customMiddle === "disabled"} />
+                    ) : undefined
+                  }
                   onKeyDownCapture={(event) => tabKey(event.nativeEvent)}
                   onClickCapture={(event) =>
                     tabClick(
@@ -582,17 +636,21 @@ async function replay(scenario: Scenario) {
     };
   const selected = (id: Tab) => (node(id).props as ViewProps).accessibilityState?.selected;
   const mounted = () => values.filter((id) => fabric.find(surface, id));
-  const exportList = () => ({
-    tag: tag("list"),
-    ...listProps(),
-    tabs: mounted().map((id) => ({
-      id,
-      tag: tag(id),
-      state: (node(id).props as ViewProps).accessibilityState ?? {},
-      focusable: (node(id).props as ViewProps).focusable,
-      accessible: (node(id).props as ViewProps).accessible,
-    })),
-  });
+  const exportList = () => {
+    const registrations = disabledRegistrations(node("list"));
+    return {
+      tag: tag("list"),
+      ...listProps(),
+      tabs: mounted().map((id) => ({
+        id,
+        tag: tag(id),
+        registrationTag: registrations.get(tag(id)) ?? null,
+        state: (node(id).props as ViewProps).accessibilityState ?? {},
+        focusable: (node(id).props as ViewProps).focusable,
+        accessible: (node(id).props as ViewProps).accessible,
+      })),
+    };
+  };
   const checkState = () => {
     if (toggle) {
       for (const id of mounted()) {
@@ -613,6 +671,15 @@ async function replay(scenario: Scenario) {
   expect(listProps().compositeCaptureAllArrows).toBe(toggle && hasNativeRoving ? true : undefined);
   checkState();
   const initial = exportList();
+  if (scenario.id.startsWith("list-")) {
+    const [first, middle, last] = initial.tabs;
+    expect(first!.registrationTag).toBeNull();
+    expect(last!.registrationTag).toBeNull();
+    expect(middle!.state.disabled ?? false).toBe(scenario.customMiddle !== "enabled");
+    expect(middle!.focusable).toBe(scenario.customMiddle !== "disabled");
+    if (scenario.disabled) expect(middle!.registrationTag).toBeGreaterThan(0);
+    else expect(middle!.registrationTag).toBeNull();
+  }
   let source = scenario.start;
 
   const captured =
@@ -830,6 +897,21 @@ async function replay(scenario: Scenario) {
   }
   if (captured) {
     expect(captured.steps).toHaveLength(steps.length);
+    if (scenario.id.startsWith("list-") || scenario.id.startsWith("no-wrap-")) {
+      for (const id of values) {
+        const nativeTag = recordedHosts.get(id);
+        const entry = captured.entryHosts.find((host) => host.tag === nativeTag)!;
+        const final = captured.finalHosts.find((host) => host.tag === nativeTag)!;
+        expect(entry.focused).toBe(id === scenario.start);
+        expect(final.focused).toBe(id === source);
+        expect(final.identity).toBe(entry.identity);
+        expect(final.selected).toBe(id === scenario.start);
+        if (scenario.customMiddle === "disabled" && id === "middle") {
+          expect(entry.enabled).toBe(false);
+          expect(final.enabled).toBe(false);
+        }
+      }
+    }
     if (scenario.line === 1750) {
       expect(
         captured.cleanup?.map(({ type, tag: target, payload }) => [type, target, payload.key]),

@@ -2,6 +2,23 @@
 
 The paired replay covers the 19 Tabs.Root declarations that previously recorded key dispatch and the composite highlight alone. It uses Base UI `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601` and the Tabs.Root test blob `991f80daee5590c0de4f09adf5ca926ce7fd410d`. The existing exact-title generated cases remain in the inventory. The Android fixture adds 62 supplemental cases. [Pinned Tabs.Root tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/tabs/root/TabsRoot.test.tsx) · [Coverage mappings](../selection-collection-controls.cjs)
 
+## Tabs.List endpoints and disabled render hosts
+
+The four Tabs.List originals start by calling the public ref on the first or last tab of a controlled list. In the API 35 Window the request moves focus from the preceding button to that tab before the first arrow arrives. Each replay compares the focused View and selected state before and after the key sequence, and checks the identities of all three mounted tabs. [Pinned Tabs.List tests](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/tabs/list/TabsList.test.tsx#L62)
+
+| Line | Starting tab             | Key and observed focus                                                                                                                                                                                                                   |
+| ---- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 62   | First, with wrapping off | Left keeps focus on the first tab.                                                                                                                                                                                                       |
+| 85   | Last, with wrapping off  | Right keeps focus on the last tab.                                                                                                                                                                                                       |
+| 110  | First                    | Right focuses the disabled middle Tabs.Tab through its mounted disabled-focus registration. The first tab remains selected.                                                                                                              |
+| 132  | First                    | Right skips the middle tab rendered with a disabled stock RN Pressable. Left returns from the last tab to the first. The same Pressable remains natively disabled throughout. Enabling that Pressable allows a single Right to reach it. |
+
+The Window installs each disabled-focus registration from the target tag and registration tag emitted by the packed component. An early fixture sent a selection-only accessibility update on every key. Android then re-enabled the disabled Pressable even though selection had stayed on the first tab. The fixture now sends the committed accessibility state only when it changes.
+
+All five routes passed in the four combinations of stock or imperative focus and stock or generic key delivery. Forcing wrapping broke both endpoint cases. Disallowing focus on a disabled Tabs.Tab broke line 110, while making a disabled render host eligible broke line 132. Suppressing the public ref's focus command left the Window on the preceding button in all five stock routes before any arrow was dispatched.
+
+React and Utils rebuilt byte-identically to `5e83de4c`, with SHA-256 digests `0830a5223324c10bd2759f462282a2fb0f4696fe4c5300c1b693d63b19fb4c75` and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The evidence covers RN focus behavior on a mounted Android Window. The browser's intrinsic button implementation, installed input transport and UIKit are outside this run.
+
 ## What the replay checks
 
 - The 12 arrow declarations at lines 1331–1710 run in all three layouts. An arrow wraps or advances to the expected stock Android View. Disabled tabs can hold focus but stay unselected. A second press from the disabled tab advances to the next tab.
