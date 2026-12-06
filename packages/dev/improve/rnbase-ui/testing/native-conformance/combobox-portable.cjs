@@ -246,13 +246,17 @@ const comboboxEditorResiduals = [
 }));
 comboboxEditorResiduals.push(
   ...comboboxPortableCases["combobox/root/ComboboxRoot.test.tsx"]
-    .filter((title) => title.includes(" › prop: grid › ") && !title.includes("sets grid roles"))
+    .filter(
+      (title) =>
+        title.includes(" › prop: grid › ") &&
+        !title.includes("sets grid roles") &&
+        !title.includes("input caret"),
+    )
     .map((title) => ({
       file: "src/combobox/root/ComboboxRoot.test.tsx",
       title,
-      remaining: title.includes("input caret")
-        ? "The API 35 window dispatches both horizontal keys to the mounted editor and observes stock selection movement with no active descendant or highlight callback. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID and iOS remain separate."
-        : "The packed API 35 window replay verifies the exact key sequence, callback sequence, focused editor and active descendant IDs on the registered grid. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID, iOS and browser DOM behavior remain separate.",
+      remaining:
+        "The packed API 35 window replay verifies the exact key sequence, callback sequence, focused editor and active descendant IDs on the registered grid. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID, iOS and browser DOM behavior remain separate.",
     })),
 );
 comboboxEditorResiduals.push(

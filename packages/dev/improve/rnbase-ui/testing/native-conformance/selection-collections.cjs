@@ -2009,13 +2009,24 @@ const comboboxEditorMountCases = {
   },
 };
 
+const gridTypeaheadTitle =
+  "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting";
+function gridKeyEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "combobox-grid-window.native.test.tsx",
+    receipt: "android-focus-scope/combobox-grid-window.md",
+    scene: String(line),
+  };
+}
 const comboboxSelectionOwnershipCases = {
   "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
     "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
   "<Combobox.Root /> › prop: multiple › keeps the filter text when a drag-select release commits the selection":
     "The renderer delivers a held trigger gesture. In both Android API 35 pointer profiles, one held gesture from trigger to highlighted Apple commits one item-press. Canceling the item-owned input clear leaves app in the same focused editor. The default-open DOM mouseup, literal DOM attributes, and installed mouse delivery remain outside this replay.",
-  "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting":
-    "The renderer delivers the key and native text change, verifying the highlighted cell and trailing space without a selection. Physical keyboard editing remains unverified.",
+  [gridTypeaheadTitle]:
+    "The mounted Android editor accepts a trailing space, keeps the same highlighted gridcell and commits no value. The literal HTML highlight attribute and browser active-descendant reflection remain unverified.",
   "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item":
     "The renderer verifies the exact option relationship, native press payload and re-focused editor after removing the highlighted item. Physical keyboard, pointer and focus delivery remain unverified.",
 };
@@ -2948,6 +2959,13 @@ const {
   ordinaryReleaseCases,
 } = require("#menu-focus-window-cases");
 const nativeContracts = {
+  ...(process.env.RNBASE_COMBOBOX_GRID_EXCHANGE && {
+    "combobox-grid-window.native.test.tsx": Object.fromEntries(
+      Object.entries(require("#combobox-editor-window-cases").gridWindowTitles)
+        .filter(([id]) => new RegExp(process.env.RNBASE_COMBOBOX_GRID_FILTER ?? ".").test(id))
+        .map(([id, title]) => [`${id} ${title}`, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_ORDINARY_MENU_RELEASE_EXCHANGE && {
     "ordinary-menu-release-window.native.test.tsx": Object.fromEntries(
       ordinaryReleaseCases.map(({ title }) => [title, 1]),
@@ -3739,6 +3757,8 @@ comboboxRootBehavior.platformEvidenceByLine = {
   ...comboboxRootBehavior.platformEvidenceByLine,
   314: compositionKeyEvidence(314),
   2109: inlineSelectionEvidence("late-multiple"),
+  7039: gridKeyEvidence(7039),
+  7076: gridKeyEvidence(7076),
   ...Object.fromEntries(
     [3319, 3338, 7668].map((line) => [
       line,
@@ -4130,6 +4150,7 @@ behaviorResiduals.push(
     file: "src/combobox/root/ComboboxRoot.test.tsx",
     title,
     remaining,
+    ...(title === gridTypeaheadTitle && { line: 9794, platformEvidence: gridKeyEvidence(9794) }),
   })),
   ...Object.entries(comboboxFieldBoundaryCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",

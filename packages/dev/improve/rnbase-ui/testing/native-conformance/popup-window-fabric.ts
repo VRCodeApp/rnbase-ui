@@ -65,7 +65,8 @@ jest.mock("react-native", () => {
       readOnlyText: "String",
     }),
     ...((process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE ||
-      process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE) && { comboboxActiveOption: "String" }),
+      process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE ||
+      process.env.RNBASE_COMBOBOX_GRID_EXCHANGE) && { comboboxActiveOption: "String" }),
     ...(process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE &&
       process.env.RNBASE_FILTER_ACTIVE_OPTION_LEGACY !== "1" && { comboboxActiveOption: "String" }),
     ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE && { textInputMode: "String" }),

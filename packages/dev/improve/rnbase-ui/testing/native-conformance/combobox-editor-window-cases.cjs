@@ -68,7 +68,22 @@ const popupEditorVariants = popupEditorCases
   )
   .filter(({ name }) => popupEditorFilter.test(name));
 
+const gridWindowTitles = {
+  9794: "keeps gridcell typeahead active across Space in row mode without selecting",
+  6946: "arrow keys navigate across rows and columns in grid mode",
+  6995: "does not re-report the highlight on keys the grid does not handle",
+  7113: "keeps grid navigation when autoHighlight surfaces an item before typing arrow keys",
+  7144: "mirrors horizontal grid navigation in RTL mode",
+  7189: "supports uneven rows navigation",
+  7257: "supports uneven rows navigation within groups",
+  "editor-no-highlight": "unclaimed horizontal keys and endpoints edit the stock selection",
+  "editor-highlight": "shift selection and endpoints stay in an editor with an active cell",
+  7039: "moves the input caret on ArrowLeft when no item is highlighted in grid mode",
+  7076: "moves the input caret on ArrowRight when no item is highlighted in grid mode",
+};
+
 module.exports = {
+  gridWindowTitles,
   popupEditorVariants,
   selectionFilterCases,
   restorationLines,

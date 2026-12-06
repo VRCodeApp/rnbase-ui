@@ -21,6 +21,10 @@ const keyCodes = {
   a: 29,
   b: 30,
   c: 31,
+  n: 42,
+  e: 33,
+  w: 51,
+  " ": 62,
   ArrowDown: 20,
   ArrowUp: 19,
   ArrowLeft: 21,
@@ -32,15 +36,21 @@ const keyCodes = {
   End: 123,
 } as const;
 type Key = keyof typeof keyCodes;
-type Step = [key: Key, active: number | null, selection?: [number, number], text?: string];
+type Step = [
+  key: Key,
+  active: number | null | undefined,
+  selection?: [number, number],
+  text?: string,
+  startingCaret?: number,
+];
 type Scenario = {
   id: string;
-  title: string;
   rows: number[][];
   steps: Step[];
   autoHighlight?: boolean;
   rtl?: boolean;
   grouped?: boolean;
+  options?: { value: string; label: string }[];
 };
 const evenRows = [
   [1, 2, 3],
@@ -60,10 +70,32 @@ const unevenMoves: Step[] = [
   ["ArrowDown", 5],
   ["ArrowDown", 7],
 ];
+const { gridWindowTitles } = require("#combobox-editor-window-cases") as {
+  gridWindowTitles: Record<string, string>;
+};
 const scenarios: Scenario[] = [
   {
+    id: "9794",
+    rows: [
+      [1, 2],
+      [3, 4],
+    ],
+    autoHighlight: true,
+    options: [
+      { value: "new-york", label: "new york" },
+      { value: "new-jersey", label: "new jersey" },
+      { value: "old-town", label: "old town" },
+      { value: "other", label: "other" },
+    ],
+    steps: [
+      ["n", undefined, [1, 1], "n"],
+      ["e", undefined, [2, 2], "ne"],
+      ["w", 1, [3, 3], "new"],
+      [" ", 1, [4, 4], "new "],
+    ],
+  },
+  {
     id: "6946",
-    title: "arrow keys navigate across rows and columns in grid mode",
     rows: evenRows,
     steps: [
       ["ArrowDown", 1],
@@ -76,7 +108,6 @@ const scenarios: Scenario[] = [
   },
   {
     id: "6995",
-    title: "does not re-report the highlight on keys the grid does not handle",
     rows: [
       [1, 2],
       [3, 4],
@@ -89,7 +120,6 @@ const scenarios: Scenario[] = [
   },
   {
     id: "7113",
-    title: "keeps grid navigation when autoHighlight surfaces an item before typing arrow keys",
     rows: [[1, 2]],
     autoHighlight: true,
     steps: [
@@ -99,7 +129,6 @@ const scenarios: Scenario[] = [
   },
   {
     id: "7144",
-    title: "mirrors horizontal grid navigation in RTL mode",
     rows: evenRows,
     rtl: true,
     steps: [
@@ -111,20 +140,27 @@ const scenarios: Scenario[] = [
   },
   {
     id: "7189",
-    title: "supports uneven rows navigation",
     rows: unevenRows,
     steps: [...unevenMoves, ["ArrowLeft", 6], ["ArrowUp", 4]],
   },
   {
     id: "7257",
-    title: "supports uneven rows navigation within groups",
     rows: unevenRows,
     grouped: true,
     steps: unevenMoves,
   },
+  ...(["ArrowLeft", "ArrowRight"] as const).map((key): Scenario => ({
+    id: key === "ArrowLeft" ? "7039" : "7076",
+    rows: [[1, 2]],
+    steps: [
+      ["a", null, [1, 1], "a"],
+      ["b", null, [2, 2], "ab"],
+      ["c", null, [3, 3], "abc"],
+      [key, null, [2, 2], "abc", key === "ArrowRight" ? 1 : undefined],
+    ],
+  })),
   {
     id: "editor-no-highlight",
-    title: "unclaimed horizontal keys and endpoints edit the stock selection",
     rows: [[1, 2]],
     steps: [
       ["a", null, [1, 1], "a"],
@@ -140,7 +176,6 @@ const scenarios: Scenario[] = [
   },
   {
     id: "editor-highlight",
-    title: "shift selection and endpoints stay in an editor with an active cell",
     rows: [
       [1, 2],
       [3, 4],
@@ -160,15 +195,22 @@ const scenarios: Scenario[] = [
 const exchange = process.env.RNBASE_COMBOBOX_GRID_EXCHANGE;
 const genericKeys = process.env.RNBASE_COMBOBOX_GRID_GENERIC_KEYS !== "false";
 const filter = new RegExp(process.env.RNBASE_COMBOBOX_GRID_FILTER ?? ".");
-const selected = scenarios.filter(({ id }) => filter.test(id));
+const selected = scenarios
+  .filter(({ id }) => filter.test(id))
+  .map((scenario) => ({
+    ...scenario,
+    title: gridWindowTitles[scenario.id],
+  }));
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
 function Fixture({
   scenario,
   highlight,
+  onValueChange,
 }: {
   scenario: Scenario;
+  onValueChange: (value: string | null) => void;
   highlight: (value: string | undefined, reason: string) => void;
 }) {
   return (
@@ -177,7 +219,8 @@ function Fixture({
         <DirectionProvider direction={scenario.rtl ? "rtl" : "ltr"}>
           <Combobox.Root<string>
             grid
-            defaultOpen
+            defaultOpen={scenario.id !== "9794"}
+            onValueChange={onValueChange}
             autoHighlight={scenario.autoHighlight}
             onItemHighlighted={(value, details) => highlight(value, details.reason)}
           >
@@ -193,13 +236,13 @@ function Fixture({
                           {cells.map((value) => (
                             <Combobox.Item
                               key={value}
-                              value={String(value)}
+                              value={scenario.options?.[value - 1]?.value ?? String(value)}
                               testID={`cell-${value}`}
                               style={({ highlighted }) => ({
                                 borderBottomWidth: highlighted ? 2 : 0,
                               })}
                             >
-                              <Text>{value}</Text>
+                              <Text>{scenario.options?.[value - 1]?.label ?? value}</Text>
                             </Combobox.Item>
                           ))}
                         </Combobox.Row>
@@ -236,6 +279,7 @@ type Android = {
   before: number;
   focus: number;
   editorWindowFocus: boolean;
+  stateDescription?: string;
   text: string;
   selection: [number, number];
   identities: Record<number, Identity>;
@@ -274,11 +318,13 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(selected)("$id $title", async (scenario) => {
   const { id, steps, rows } = scenario;
   const callbacks: { value: string | undefined; reason: string }[] = [];
+  const onValueChange = jest.fn();
   let step = 0;
   await React.act(async () =>
     fabric.renderer.render(
       <Fixture
         scenario={scenario}
+        onValueChange={onValueChange}
         highlight={(value, reason) => callbacks.push({ value, reason })}
       />,
       surface,
@@ -288,15 +334,24 @@ afterEach(async () => {
   );
   await idle();
   const editor = find("editor")!.tag;
-  const grid = find("grid")!.tag;
-  const rowTags = rows.map((_, index) => find(`row-${index}`)!.tag);
-  const groupTags = rows.flatMap((_, index) => find(`group-${index}`)?.tag ?? []);
-  const cells = Object.fromEntries(rows.flat().map((value) => [value, find(`cell-${value}`)!.tag]));
+  function mountedGrid() {
+    const grid = find("grid")?.tag;
+    const rowTags = rows.flatMap((_, index) => find(`row-${index}`)?.tag ?? []);
+    const groupTags = rows.flatMap((_, index) => find(`group-${index}`)?.tag ?? []);
+    const cells = Object.fromEntries(
+      rows.flat().flatMap((value) => {
+        const cell = find(`cell-${value}`);
+        return cell ? [[value, cell.tag] as const] : [];
+      }),
+    );
+    return { grid, rowTags, groupTags, cells };
+  }
 
-  async function packet(action: string, key?: string) {
+  async function packet(action: string, key?: string, caret?: number) {
+    const { grid, rowTags, groupTags, cells } = mountedGrid();
     const prefix = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
-    const tree = projectPopupWindow(find("surface")!, nodes);
+    const tree = projectPopupWindow(find("surface")!, nodes, ["comboboxActiveOption"]);
     const commands = fabric.dispatchCommand.mock.calls
       .filter(([, name]) =>
         ["focus", "blur", "setTextAndSelection", "focusPopupView"].includes(name),
@@ -306,12 +361,19 @@ afterEach(async () => {
     write(prefix + "-send", {
       action,
       key,
+      caret,
       tree,
       commands,
       editor,
       rtl: !!scenario.rtl,
       rows: rowTags,
-      observe: [grid, editor, ...rowTags, ...groupTags, ...Object.values(cells)],
+      observe: [
+        editor,
+        ...(grid === undefined ? [] : [grid]),
+        ...rowTags,
+        ...groupTags,
+        ...Object.values(cells),
+      ],
     });
     const native = await read(prefix + "-receive", step === 1 ? 150_000 : 45_000);
     await fabric.dispatchBatch(
@@ -335,13 +397,28 @@ afterEach(async () => {
 
   const initial = await packet("focus");
   const checkpoints = [];
-  for (const [key, active, selection, text] of steps) {
+  for (const [key, active, selection, text, startingCaret] of steps) {
+    const positioned =
+      startingCaret === undefined
+        ? undefined
+        : await packet("position-caret", undefined, startingCaret);
     const down = await packet("down", key);
     const up = await packet("up", key);
     const settled = await packet("settle");
-    checkpoints.push({ key, active, selection, text, down, up, settled });
+    checkpoints.push({
+      key,
+      active,
+      selection,
+      text,
+      startingCaret,
+      positioned,
+      down,
+      up,
+      settled,
+    });
   }
   write(`${id}-${step}-send`, { action: "done" });
+  const { grid, rowTags, groupTags, cells } = mountedGrid();
   write(`${id}-summary`, {
     id,
     title: scenario.title,
@@ -352,14 +429,17 @@ afterEach(async () => {
     cells,
     initial,
     checkpoints,
+    selectedValues: onValueChange.mock.calls,
   });
 
-  const identities = initial.native.identities;
-  const actualGrid = identities[grid];
+  const opened = id === "9794" ? checkpoints[0]!.settled : initial;
+  const identities = opened.native.identities;
+  expect(grid).toEqual(expect.any(Number));
+  const actualGrid = identities[grid!];
   expect(actualGrid).toEqual(
     expect.objectContaining({ role: "GRID", resolves: true, shown: true }),
   );
-  expect(initial.controls).toBe(actualGrid!.nativeID);
+  expect(opened.controls).toBe(actualGrid!.nativeID);
   expect(initial.native.focus).toBe(editor);
   expect(initial.highlighted).toEqual([]);
   expect(initial.descendant).toBeUndefined();
@@ -384,7 +464,21 @@ afterEach(async () => {
 
   let lastActive: number | null = null;
   const expectedCallbacks: typeof callbacks = [];
-  for (const { key, active, selection, text, down, up, settled } of checkpoints) {
+  for (const {
+    key,
+    active,
+    selection,
+    text,
+    startingCaret,
+    positioned,
+    down,
+    up,
+    settled,
+  } of checkpoints) {
+    if (positioned) {
+      expect(positioned.native.focus).toBe(editor);
+      expect(positioned.native.selection).toEqual([startingCaret, startingCaret]);
+    }
     expect(down.native.dispatched).toMatchObject({ action: 0, source: 257, code: keyCodes[key] });
     expect(up.native.dispatched).toMatchObject({ action: 1, source: 257, code: keyCodes[key] });
     const scoped =
@@ -413,8 +507,19 @@ afterEach(async () => {
       expect(phase.native.focus).toBe(editor);
       expect(phase.native.editorWindowFocus).toBe(true);
     }
+    if (selection) expect(settled.native.selection).toEqual(selection);
+    if (text !== undefined) expect(settled.native.text).toBe(text);
+    if (id === "9794" && active === 1) {
+      expect(settled.native.stateDescription).toBe("new york");
+    }
+    if (active === null) expect(settled.native.stateDescription).toBeUndefined();
+    if (active === undefined) continue;
     if (active !== lastActive)
-      expectedCallbacks.push({ value: String(active), reason: key === "a" ? "none" : "keyboard" });
+      expectedCallbacks.push({
+        value:
+          active === null ? undefined : (scenario.options?.[active - 1]?.value ?? String(active)),
+        reason: /^[a-z]$/.test(key) ? "none" : "keyboard",
+      });
     lastActive = active;
     expect(settled.callbacks).toEqual(expectedCallbacks);
     expect(settled.highlighted).toEqual(active == null ? [] : [active]);
@@ -422,7 +527,6 @@ afterEach(async () => {
     const activeCell = active == null ? undefined : settled.native.identities[cells[active]!];
     if (active != null) expect(activeCell).toMatchObject({ resolves: true, shown: true });
     expect(settled.descendant).toBe(activeCell?.nativeID);
-    if (selection) expect(settled.native.selection).toEqual(selection);
-    if (text) expect(settled.native.text).toBe(text);
   }
+  expect(onValueChange).not.toHaveBeenCalled();
 });

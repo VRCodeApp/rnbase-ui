@@ -99,6 +99,7 @@ public class ComboboxGridWindowTest {
         JSONObject dispatched = null;
         switch (action) {
           case "focus" -> assertTrue(editor.hasFocus() || editor.requestFocus());
+          case "position-caret" -> editor.setSelection(request.getInt("caret"));
           case "down", "up" -> {
             if (action.equals("down")) {
               String name = request.getString("key");
@@ -127,6 +128,7 @@ public class ComboboxGridWindowTest {
         var result = new JSONObject().put("before", before).put("focus", focusTag(decor))
             .put("events", PopupFinalFocusTest.collectEvents(true)).put("dispatched", dispatched)
             .put("editorWindowFocus", editor.hasWindowFocus())
+            .put("stateDescription", editor.getStateDescription())
             .put("text", editor.getText().toString())
             .put("selection", new JSONArray().put(editor.getSelectionStart()).put(editor.getSelectionEnd()));
         var identities = new JSONObject();
@@ -188,6 +190,10 @@ public class ComboboxGridWindowTest {
       case "a" -> KeyEvent.KEYCODE_A;
       case "b" -> KeyEvent.KEYCODE_B;
       case "c" -> KeyEvent.KEYCODE_C;
+      case "n" -> KeyEvent.KEYCODE_N;
+      case "e" -> KeyEvent.KEYCODE_E;
+      case "w" -> KeyEvent.KEYCODE_W;
+      case " " -> KeyEvent.KEYCODE_SPACE;
       default -> throw new AssertionError(name);
     };
     int modifiers = name.startsWith("Shift") ? KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON : 0;
