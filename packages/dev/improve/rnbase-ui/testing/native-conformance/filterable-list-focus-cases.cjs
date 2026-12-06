@@ -14,8 +14,22 @@ const originalsByFamily = families.flatMap((family) => {
     title: `src/${name.toLowerCase()}/filter-root/${name}FilterRoot.test.tsx › <${name}.FilterProvider><${name}.Root/></${name}.FilterProvider> › filterable popup conformance › list focus › ${title}`,
   }));
 });
+const listKeys = [
+  [1428, "moves the highlight in place and points the list at it"],
+  [1446, "selects the highlighted option with Enter"],
+  [1455, "jumps to the first and last options with Home and End"],
+  [1471, "selects the highlighted option with Space"],
+  [1480, "moves a typed character into the input"],
+  [1492, "moves a character typed on a focused option into the input"],
+  [1504, "returns focus to the input when the highlight steps out past the first option"],
+].map(([line, title]) => ({ id: "select-list-key-" + line, family: "Select", line, title }));
 const cases = [
   ...originalsByFamily,
+  ...listKeys,
+  ...[
+    ["list-veto", "honors a caller canceling list navigation"],
+    ["option-veto", "honors a caller canceling typing on an option"],
+  ].map(([id, title]) => ({ id: "select-list-key-" + id, family: "Select", line: null, title })),
   ...["Menu", "Select"].flatMap((family) =>
     ["mouse", "touch", "pen"].map((tool) => ({
       family,
@@ -42,5 +56,20 @@ const cases = [
 const filter = new RegExp(process.env.RNBASE_FILTER_LIST_FOCUS_FILTER ?? ".");
 module.exports = cases.filter(
   ({ id, line }) =>
-    filter.test(id) && (process.env.RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS !== "1" || line === 80),
+    filter.test(id) &&
+    (process.env.RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS !== "1" ||
+      line === 80 ||
+      id.startsWith("select-list-key-")),
 );
+
+module.exports.selectListKeyRegistrations = listKeys.map(({ line, id, title }) => ({
+  line,
+  title: `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "filterable-list-focus-window.native.test.tsx",
+    receipt: "android-focus-scope/filterable-list-focus.md",
+    scene: id,
+  },
+}));

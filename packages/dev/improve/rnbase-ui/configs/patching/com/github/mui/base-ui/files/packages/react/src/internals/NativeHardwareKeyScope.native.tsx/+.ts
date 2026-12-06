@@ -33,6 +33,7 @@ export type NativeHardwareKey =
   | "Home"
   | "End"
   | "Escape"
+  | "FilterListNavigation"
   | "ToastDescendantEscape"
   | "Tab"
   | "Shift+Tab"

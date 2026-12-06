@@ -280,6 +280,7 @@ public class PopupFinalFocusTest {
     boolean initialFocusReplay = scenario.optBoolean("initialFocusReplay");
     boolean menuFocusOwnershipReplay = scenario.optBoolean("menuFocusOwnershipReplay");
     boolean pressFocusReplay = scenario.optBoolean("pressFocusReplay");
+    boolean filterListKeys = scenario.optBoolean("filterListKeys");
     boolean filterListReplay = scenario.optBoolean("filterListReplay");
     boolean filterOpeningContact = scenario.optBoolean("filterOpeningContact");
     boolean tracePopupPressRoute = scenario.optBoolean("tracePopupPressRoute");
@@ -537,7 +538,7 @@ public class PopupFinalFocusTest {
               .put("imperativeEvents", ReactNativeFeatureFlags.enableImperativeEvents())
               .put("pointerEvents", ReactFeatureFlags.dispatchPointerEvents);
         }
-        if (menuFocusOwnershipReplay || tracePopupFocus) {
+        if (menuFocusOwnershipReplay || tracePopupFocus || filterListKeys) {
           result.put("focusIdentity", focused == null ? 0 : System.identityHashCode(focused));
           if (keyboardInput != null) {
             result.put("keyInput", new JSONObject().put("action", keyboardInput.getAction())
@@ -642,7 +643,7 @@ public class PopupFinalFocusTest {
           result.put("focusAccepted", focusAccepted);
           if (target != null) result.put("targetClass", target.getClass().getSimpleName());
         }
-        if (retainedFilterEditor || filterOpeningContact) {
+        if (retainedFilterEditor || filterOpeningContact || filterListKeys) {
           var editor = root.findViewById(command.optInt("editor", View.NO_ID));
           if (editor instanceof ReactEditText input) {
             var node = input.createAccessibilityNodeInfo();
@@ -750,6 +751,8 @@ public class PopupFinalFocusTest {
       case "ArrowLeft" -> KeyEvent.KEYCODE_DPAD_LEFT;
       case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
       case "End" -> KeyEvent.KEYCODE_MOVE_END;
+      case "Home" -> KeyEvent.KEYCODE_MOVE_HOME;
+      case "g" -> KeyEvent.KEYCODE_G;
       case "b" -> KeyEvent.KEYCODE_B;
       case "m" -> KeyEvent.KEYCODE_M;
       case "x" -> KeyEvent.KEYCODE_X;

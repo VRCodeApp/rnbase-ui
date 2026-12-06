@@ -334,7 +334,16 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   const index = store.useState("activeIndex");
   const list = store.useState("listElement");
   const popup = store.useState("popupElement");
-  if (!hasNativeMenuTab || !open || store.context.filterable || !anchor) return undefined;
+  if (!hasNativeMenuTab || !open) return undefined;
+  if (store.context.filterable) {
+    const listTag = nativeHardwareMenuTag(list);
+    if (!list || listTag == null || Platform.OS !== "android") return undefined;
+    return {
+      targets: [{ element: list, tag: listTag, keys: ["FilterListNavigation"] }],
+      onKeyDown: (event) => event,
+    };
+  }
+  if (!anchor) return undefined;
   const viewport = Platform.OS === "android" ? list ?? popup : null;
   const viewportTag = nativeHardwareMenuTag(viewport);
   const item = index == null ? null : store.context.listRef.current[index];

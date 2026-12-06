@@ -70,3 +70,24 @@ Each family also exercises two separate mouse presses. The caller refuses every 
 Use the replay commands above with `RNBASE_FILTER_LIST_FOCUS_FILTER='-open-'` to run the eight opening scenes. Pair `RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS=1` on the renderer with `-PfilterListFocusDefaultFlags=true` on Gradle for the default responder route. Add `RNBASE_FILTER_LIST_FOCUS_LEGACY=1` on the renderer to withhold the optional mouse query. Each control archive replaces only `const responderMouse = mouse.takeMouse(event);` with `const responderMouse = undefined;` in the indicated family's native open-method module. Both registrations retain the qualification for the browser's synthetic compatibility-event sequence. Installed Fabric transport, physical contact delivery and UIKit opening focus remain unmeasured here.
 
 The default profile passed eight opening cases. The pointer-enabled profile passed the same eight plus the 15 list-focus cases above. Restoring the old classification in either family failed only that family’s default mouse-open and mouse-after-veto checks. The four finger and stylus originals passed both controls.
+
+## Select keys when the list receives focus
+
+The seven SelectFilterRoot cases open a public filtered Select with Australia, France, Germany and Japan. The named search editor first has Android input focus. An explicit focus request then moves focus to the list, as in the pinned test setup. The replay sends paired Android keyboard down and up events through the Activity and records the focused View, editor contents, public callbacks and mounted option IDs. [Upstream scripts](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/filter-root/SelectFilterRoot.test.tsx#L1414)
+
+| SelectFilterRoot line | Observed result on Android API 35                                                                              |
+| --------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 1428                  | Two Down presses keep the same list View focused and point its active descendant at Australia, then France.    |
+| 1446, 1471            | Down, Down and Enter or Space call `onValueChange` once with `fr` and reason `item-press`.                     |
+| 1455                  | End highlights Japan and Home highlights Australia while the list retains focus.                               |
+| 1480                  | Typing `g` on the list focuses the editor, sets its text to `g` and leaves Germany as the only visible option. |
+| 1492                  | Typing `g` while France has focus transfers the character and focus to the editor.                             |
+| 1504                  | Up from the first highlight returns focus to the editor and clears its active descendant.                      |
+
+On the previous packages at `1c201799`, the first Down moved Android focus into Australia. The stock route lost all seven original behaviors. With generic keys enabled, the printable and selection scripts passed, but list focus and the two endpoint scripts still failed. The repair registers the open filter list with its portal's keyboard scope. The scope delivers navigation to the focused list before Android searches its children for a focus target. Stock printable keys bubble from the focused option or list to the existing filter handler. A caller canceling a list arrow or an option character receives one event and prevents the corresponding change.
+
+The stock profile passed 17 mounted cases and the generic profile passed 32, including the seven originals and both cancellation controls in each. Removing the list registration alone lost all nine stock checks. Restricting printable delivery to the list itself lost only the two checks starting on a focused option. Linking the candidate JavaScript to the previous Java bridge reproduced the stock baseline. The 95 adjacent renderer checks passed with exact catalog accounting.
+
+Use the replay commands above with `RNBASE_FILTER_LIST_FOCUS_FILTER=select-list-key`. Run once with the default flag pair above and once with generic keys and pointer events enabled. Matched SHA-256 digests are `027ad02d0cf6010c9dc241577f976ad08cfe31b6081b5a91073aabd158cea8e8` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. The parent React digest was `f4cb974c39a2748d3c0ea3e2ba6d8e0e13efa631323f8156d4d14ff71476de6e`.
+
+The active-descendant comparisons at 1428, 1455 and 1504 read React Native host props. Those rows retain their qualification for literal HTML attributes. The Window replay exercises keyboard input after an explicit focus request. TalkBack, VoiceOver and installed hardware delivery remain unmeasured.

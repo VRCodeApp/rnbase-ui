@@ -61,6 +61,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private final Set<String> bindings = new HashSet<>();
   private final Map<Integer, Set<String>> menuBindings = new HashMap<>();
+  private int filterListTag = View.NO_ID;
   private final Set<Integer> compositeEndpointTags = new HashSet<>();
   private String compositeTabOrientation;
   private boolean compositeCaptureAllArrows;
@@ -358,13 +359,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   void setMenuBindings(ReadableArray targets) {
     menuBindings.clear();
+    filterListTag = View.NO_ID;
     if (targets == null) return;
     for (int i = 0; i < targets.size(); i++) {
       ReadableMap target = targets.getMap(i);
       ReadableArray keys = target.getArray("keys");
       Set<String> registered = new HashSet<>();
       for (int j = 0; j < keys.size(); j++) registered.add(keys.getString(j));
-      menuBindings.put(target.getInt("tag"), registered);
+      int tag = target.getInt("tag");
+      menuBindings.put(tag, registered);
+      if (registered.contains("FilterListNavigation")) filterListTag = tag;
     }
   }
 
@@ -1259,7 +1263,19 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     Set<String> keys = menuBindings.get(focused.getId());
     boolean registered = (focused == input && menuTrigger && bindings.contains("Typeahead"))
         || (keys != null && keys.contains("Typeahead"));
-    return handleStockKeyPhase(event, focused, registered);
+    // A focused option bubbles printable keys to its filter list, just as it does
+    // when React Native publishes hardware keys itself.
+    return handleStockKeyPhase(event, focused, registered || insideFilterList(focused));
+  }
+
+  private boolean insideFilterList(View focused) {
+    if (filterListTag == View.NO_ID) return false;
+    for (View node = focused; node != this; ) {
+      if (node.getId() == filterListTag) return true;
+      if (!(node.getParent() instanceof View parent) || parent instanceof RnbaseHardwareKeyScope) break;
+      node = parent;
+    }
+    return false;
   }
 
   private boolean handleStockKeyPhase(KeyEvent event, View focused, boolean registered) {
@@ -1318,6 +1334,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           && !ReactNativeFeatureFlags.enableKeyEvents()
           && (event.getAction() == KeyEvent.ACTION_UP || RnbaseFilterKeyboard.key(event) != null)
           && handleTypeaheadKey(event, focused);
+    }
+    // A focused filter list owns its virtual cursor. Deliver to its actual host
+    // before ScrollView moves Android input focus to a child.
+    if (filterListTag != View.NO_ID && focused.getId() == filterListTag && event.hasNoModifiers() &&
+        ("ArrowDown".equals(key) || "ArrowUp".equals(key) || "Home".equals(key) ||
+         "End".equals(key) || "Enter".equals(key) || " ".equals(key))) {
+      return handleTargetNavigation(event, focused, key, true, true);
     }
     if (focusNonTabStop && focused == input) return handleTargetNavigation(event, focused, key, true);
     if (navigationMenuTrigger && focused == input) {
@@ -1491,6 +1514,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean handleTargetNavigation(KeyEvent event, View focused, String key, boolean dispatch) {
+    return handleTargetNavigation(event, focused, key, dispatch, key != null && bindings.contains(key));
+  }
+
+  private boolean handleTargetNavigation(KeyEvent event, View focused, String key, boolean dispatch, boolean registered) {
     if (!event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
     // The focused chip's public handler owns the transfer. With generic keys enabled
@@ -1508,7 +1535,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       if (dispatch && !event.isCanceled()) emitViewKey(event, focused, key, "topKeyUp");
       return true;
     }
-    if (event.getAction() != KeyEvent.ACTION_DOWN || !bindings.contains(key) || !focused.isFocused()
+    if (event.getAction() != KeyEvent.ACTION_DOWN || !registered || !focused.isFocused()
         || !focused.isEnabled() || !focused.isShown() || event.isCanceled()
         || (event.getRepeatCount() > 0 && !tracked)) return false;
     // Keep the actual host as the event target and stop Android's directional focus search.

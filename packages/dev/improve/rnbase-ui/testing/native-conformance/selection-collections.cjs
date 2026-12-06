@@ -531,15 +531,9 @@ const selectClosedTypeaheadCases = [
   "does not jump matches after a closed-state value reset",
 ].map((title) => `<Select.Root /> › typeahead › ${title}`);
 const selectFilterListPath = "select/filter-root/SelectFilterRoot.test.tsx";
-const selectFilterListFocusCases = [
-  "moves the highlight in place and points the list at it",
-  "selects the highlighted option with Enter",
-  "jumps to the first and last options with Home and End",
-  "selects the highlighted option with Space",
-  "returns focus to the input when the highlight steps out past the first option",
-].map(
-  (title) =>
-    `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
+const { selectListKeyRegistrations } = require("#filterable-list-focus-cases");
+const generatedListKeys = selectListKeyRegistrations.filter(
+  ({ line }) => line !== 1480 && line !== 1492,
 );
 const collectionCaseOptions = {
   "menu/filter-root/MenuFilterParts.test.tsx": {
@@ -1184,7 +1178,7 @@ const additionalCollectionCases = {
     "<Menubar /> › when using $name › correctly opens new menu on hover after clicking on its trigger and entering from hover (#2222)",
   ],
   [selectFilterListPath]: [
-    ...selectFilterListFocusCases,
+    ...generatedListKeys.map(({ title }) => title),
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and returns focus to the trigger on Shift+Tab from the input",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › keeps focus on the input when the Shift+Tab close is canceled",
     "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › typing on the closed trigger › selects the matching item without opening, like a plain select",
@@ -4412,13 +4406,23 @@ behaviorResiduals.push(
       "The renderer dispatches a native Shift+Tab and checks cancellation and the resulting focus request. Physical key delivery and focus traversal still need device verification.",
   })),
 );
+const selectFilterBehavior = behaviorCases[selectFilterListPath];
+selectFilterBehavior.platformEvidenceByLine = {
+  ...selectFilterBehavior.platformEvidenceByLine,
+  ...Object.fromEntries(
+    generatedListKeys.map(({ line, platformEvidence }) => [line, platformEvidence]),
+  ),
+};
 behaviorResiduals.push(
-  ...selectFilterListFocusCases.map((title) => ({
-    file: `src/${selectFilterListPath}`,
-    title,
-    remaining:
-      "The renderer delivers native focus and keyboard events and verifies the resulting highlight, selection, or focus request. Physical screen-reader focus and key delivery still need device verification.",
-  })),
+  ...generatedListKeys
+    .filter(({ line }) => [1428, 1455, 1504].includes(line))
+    .map(({ line, title }) => ({
+      file: `src/${selectFilterListPath}`,
+      line,
+      title,
+      remaining:
+        "On Android the focused list moves its highlight between identified options, and stepping above the first returns focus to the editor. The active descendant is read from the mounted React Native host props. The literal HTML attribute and screen-reader announcement remain unmeasured.",
+    })),
 );
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",

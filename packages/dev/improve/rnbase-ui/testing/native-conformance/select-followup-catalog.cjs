@@ -209,12 +209,8 @@ const screenReader = [
 ].map((title) => `<Select.FilterProvider /> with a screen reader press › ${title}`);
 const screenReaderOpen =
   "<Select.FilterProvider /> with a screen reader press › opens the popup, focuses the input, and highlights the first option";
-const filteredFocus = [
-  "moves a typed character into the input",
-  "moves a character typed on a focused option into the input",
-].map(
-  (title) =>
-    `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
+const filteredFocus = require("#filterable-list-focus-cases").selectListKeyRegistrations.filter(
+  ({ line }) => line === 1480 || line === 1492,
 );
 const filteredTab =
   "<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › closes and moves focus past the popup on Tab from a $name select";
@@ -555,11 +551,6 @@ const behaviorResiduals = [
     screenReaderPath,
     [screenReaderOpen],
     "Activation of the native accessibility host opens the popup, moves focus to the filter and exposes the first option's ID. Delivery from platform assistive technology remains unverified.",
-  ),
-  ...residual(
-    filterPath,
-    filteredFocus,
-    "Replays a printable key at the native list or option, verifies the input focus request and committed query, and checks the original results where asserted. Actual screen-reader keyboard routing remains unverified.",
   ),
   ...residual(
     filterPath,

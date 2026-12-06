@@ -126,11 +126,69 @@ function Fixture({
   );
 }
 
+const countries = [
+  { value: "au", label: "Australia" },
+  { value: "fr", label: "France" },
+  { value: "de", label: "Germany" },
+  { value: "jp", label: "Japan" },
+];
+
+function CountrySelect({
+  onListKeyDown,
+  onOptionKeyDown,
+  onValueChange,
+}: {
+  onListKeyDown: React.ComponentProps<typeof Select.List>["onKeyDown"];
+  onOptionKeyDown: React.ComponentProps<typeof Select.Item>["onKeyDown"];
+  onValueChange: NonNullable<React.ComponentProps<typeof Select.Root<string>>["onValueChange"]>;
+}) {
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Select.FilterProvider>
+          <Select.Root<string> defaultOpen items={countries} onValueChange={onValueChange}>
+            <Select.Label>Country</Select.Label>
+            <Select.Trigger testID="trigger">
+              <Select.Value testID="value" />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner>
+                <Select.Popup testID="popup">
+                  <Select.Input
+                    testID="editor"
+                    aria-label="Filter countries"
+                    showSoftInputOnFocus={false}
+                  />
+                  <Select.Clear aria-label="Clear filter" />
+                  <Select.Empty>No matches</Select.Empty>
+                  <Select.List testID="list" onKeyDown={onListKeyDown}>
+                    {countries.map(({ value, label }) => (
+                      <Select.Item
+                        key={value}
+                        testID={value}
+                        value={value}
+                        onKeyDown={onOptionKeyDown}
+                      >
+                        <Select.ItemText>{label}</Select.ItemText>
+                      </Select.Item>
+                    ))}
+                  </Select.List>
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+        </Select.FilterProvider>
+      </PortalHost>
+    </View>
+  );
+}
+
 type NativeEvent = {
   tag: number;
   type: string;
   primaryPressRoute?: number;
   payload: {
+    key?: string;
     pointerType?: string;
     targetSurface?: number;
     target?: number;
@@ -142,6 +200,9 @@ type Frame = {
   uptimeMs: number;
   focus: number;
   editorName?: string;
+  editorText?: string;
+  focusIdentity?: number;
+  keyInput?: { action: number; keyCode: number; downTime: number; source: number };
   editorStateDescription?: string | null;
   pointerEvents: boolean;
   before: number;
@@ -181,25 +242,51 @@ afterEach(async () => {
   "$id › $title",
   async ({ id, family, line, title }) => {
     const opens: [boolean, string][] = [];
+    const listKeyboard = id.startsWith("select-list-key-");
+    const vetoedKeys: string[] = [];
+    const values: { value: string | null; reason: string }[] = [];
     let inputFocuses = 0;
     let vetoOpen = id.endsWith("-veto");
     write(id + "-plan", {
       filterListReplay: true,
       reportFeatureFlags: true,
       filterOpeningContact: line === 80,
+      filterListKeys: listKeyboard,
     });
     await React.act(async () =>
       fabric.renderer.render(
-        <Fixture
-          family={family}
-          onInputFocus={() => {
-            inputFocuses++;
-          }}
-          onOpen={(open, details) => {
-            opens.push([open, details.reason]);
-            if (vetoOpen) details.cancel();
-          }}
-        />,
+        listKeyboard ? (
+          <CountrySelect
+            onListKeyDown={
+              id.endsWith("list-veto")
+                ? (event) => {
+                    vetoedKeys.push(event.nativeEvent.key);
+                    event.preventBaseUIHandler();
+                  }
+                : undefined
+            }
+            onOptionKeyDown={
+              id.endsWith("option-veto")
+                ? (event) => {
+                    vetoedKeys.push(event.nativeEvent.key);
+                    event.preventBaseUIHandler();
+                  }
+                : undefined
+            }
+            onValueChange={(value, details) => values.push({ value, reason: details.reason })}
+          />
+        ) : (
+          <Fixture
+            family={family}
+            onInputFocus={() => {
+              inputFocuses++;
+            }}
+            onOpen={(open, details) => {
+              opens.push([open, details.reason]);
+              if (vetoOpen) details.cancel();
+            }}
+          />
+        ),
         surface,
         null,
         true,
@@ -228,16 +315,17 @@ afterEach(async () => {
           ...(primaryPressRoute === undefined ? {} : { primaryPressRoute }),
           target: name(tag),
           type,
+          ...(payload.key ? { key: payload.key } : {}),
           pointerType: payload.pointerType,
         })),
       };
     }
-    async function packet(action?: string, targetId?: string, delayMs?: number) {
+    async function packet(action?: string, targetId?: string, delayMs?: number, key?: string) {
       const prefix = id + "-" + index++;
       const previous = nodes;
       nodes = new Map();
       const tree = projectPopupWindow(find("surface")!, nodes, ["accessibilityLabel"]);
-      const commands = takePopupFocusCommands(fabric);
+      const commands = takePopupFocusCommands(fabric, listKeyboard ? ["setTextAndSelection"] : []);
       const target = targetId ? find(targetId) : undefined;
       if (targetId) expect(target).toBeDefined();
       write(prefix + "-send", {
@@ -245,6 +333,7 @@ afterEach(async () => {
         commands,
         action,
         delayMs,
+        key,
         target: target?.tag,
         editor: find("editor")?.tag,
       });
@@ -289,6 +378,93 @@ afterEach(async () => {
     const opening = line === 335 ? "touch" : "mouse";
     const rawScrollRequest = id.endsWith("-scroll-request");
     try {
+      if (listKeyboard) {
+        const active = (id: string) => {
+          const handle = find(id)?.handle as
+            | { stateNode: { canonical: { currentProps: Record<string, unknown> } } }
+            | undefined;
+          return handle?.stateNode.canonical.currentProps["aria-activedescendant"];
+        };
+        async function press(key: string) {
+          const down = await packet("key-down", undefined, undefined, key);
+          const up = await packet("key-up");
+          expect(down.keyInput).toMatchObject({ action: 0, source: 257 });
+          expect(up.keyInput).toMatchObject({
+            action: 1,
+            downTime: down.keyInput!.downTime,
+            keyCode: down.keyInput!.keyCode,
+          });
+          return packet();
+        }
+        await packet();
+        const mounted = await packet();
+        expect(mounted.editorName).toBe("Filter countries");
+        expect(mounted.focus).toBe("editor");
+        const requested = await packet("focus-list", "list");
+        expect(requested).toMatchObject({ focus: "list", focusAccepted: true });
+        const settled = await packet();
+        expect(settled.focus).toBe("list");
+        expect(active("list")).toBeUndefined();
+        if (id.endsWith("list-veto")) {
+          expect((await press("ArrowDown")).focusIdentity).toBe(settled.focusIdentity);
+          expect(vetoedKeys).toEqual(["ArrowDown"]);
+          expect(active("list")).toBeUndefined();
+          return;
+        }
+        if (id.endsWith("option-veto")) {
+          const focused = await packet("focus-list", "fr");
+          expect(focused.focus).toBe("fr");
+          expect((await press("g")).focusIdentity).toBe(focused.focusIdentity);
+          expect(vetoedKeys).toEqual(["g"]);
+          expect(find("editor")?.props?.text ?? "").toBe("");
+          return;
+        }
+        if (line === 1446 || line === 1471) {
+          await press("ArrowDown");
+          await press("ArrowDown");
+          await press(line === 1446 ? "Enter" : " ");
+          expect(values).toEqual([{ value: "fr", reason: "item-press" }]);
+          return;
+        }
+        if (line === 1480 || line === 1492) {
+          if (line === 1492) {
+            const option = await packet("focus-list", "fr");
+            expect(option.focus).toBe("fr");
+          }
+          const typed = await press("g");
+          expect(typed.focus).toBe("editor");
+          expect(typed.editorText).toBe("g");
+          if (line === 1480)
+            expect(
+              countries.flatMap(({ value }) => {
+                const option = find(value);
+                return option
+                  ? [(option.props as React.ComponentProps<typeof View>).accessibilityLabel]
+                  : [];
+              }),
+            ).toEqual(["Germany"]);
+          return;
+        }
+        const down = await press("ArrowDown");
+        expect(down.focus).toBe("list");
+        const australia = find("au")?.props?.nativeID;
+        expect(australia).toEqual(expect.any(String));
+        expect(active("list")).toBe(australia);
+        if (line === 1504) {
+          expect((await press("ArrowUp")).focus).toBe("editor");
+          expect(active("editor")).toBeUndefined();
+        } else if (line === 1455) {
+          expect((await press("End")).focusIdentity).toBe(settled.focusIdentity);
+          expect(active("list")).toBe(find("jp")!.props?.nativeID);
+          expect((await press("Home")).focusIdentity).toBe(settled.focusIdentity);
+          expect(active("list")).toBe(australia);
+        } else {
+          expect((await press("ArrowDown")).focusIdentity).toBe(settled.focusIdentity);
+          expect(active("list")).toBe(find("fr")!.props?.nativeID);
+          expect(values).toEqual([]);
+        }
+        return;
+      }
       if (line === 80) {
         const veto = id.endsWith("-veto");
         const inputTool = veto ? "mouse" : id.split("-").at(-1)!;
@@ -392,7 +568,16 @@ afterEach(async () => {
       }
     } finally {
       write(id + "-" + index + "-send", { action: "done" });
-      write(id + "-summary", { opens, inputFocuses, title, family, line, trace });
+      write(id + "-summary", {
+        opens,
+        inputFocuses,
+        values,
+        vetoedKeys,
+        title,
+        family,
+        line,
+        trace,
+      });
     }
   },
 );
