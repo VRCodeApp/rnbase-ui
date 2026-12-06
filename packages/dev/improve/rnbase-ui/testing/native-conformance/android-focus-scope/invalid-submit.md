@@ -22,6 +22,8 @@ The pinned Form test reorders two required Checkbox fields from `a, b` to `b, a`
 
 The control changes only the packaged `useNativeFormSubmit.native.js` to take the first invalid control in registration order. The same reorder still preserves the tags and produces `b, a` in the mounted tree. This time the window focuses `a` on the first submit. The new case fails and the preceding six scenes still pass. The baseline required no runtime change. Installed Android Fabric delivery of this scene remains open. The earlier iOS probe did not move input focus to a generic checkbox or deliver its focus event.
 
+The subsequent installed API 36 replay verified those same checkbox identities and ordering, both RadioGroup focus cases, and the server-error NumberField editor. It also repeated the registration-order fault against the installed app. [Installed Form results and controls](../../device/invalid-submit-android/README.md)
+
 ## Registration order across portal destinations
 
 Form 96 places required fields `a` and `b` in separate open browser shadow roots. The native replay uses two explicit public `PortalHost` destinations on independent Fabric surfaces. The source Form lives on a third surface. It registers `a` before adding `b`, and both public checkbox refs report a disconnected document position even while connected to their respective surfaces. The Activity mounts the projected destinations as separate branches in one window, with B's branch ahead of A's. The original shadow-root `activeElement` and browser form semantics remain browser assertions. [Pinned Form source](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/form/Form.test.tsx#L96-L149)

@@ -1,0 +1,143 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { Field } from "@rnbase-ui/react/field";
+import { Fieldset } from "@rnbase-ui/react/fieldset";
+import { Form } from "@rnbase-ui/react/form";
+import { NumberField } from "@rnbase-ui/react/number-field";
+import { Radio } from "@rnbase-ui/react/radio";
+import { RadioGroup } from "@rnbase-ui/react/radio-group";
+
+const targets = ["ordered", "radios", "fieldset", "number", "second-radio", "no-error"];
+const hit = { width: 180, height: 42, margin: 2, backgroundColor: "#ddd" };
+function report(scene, event, fields = {}) {
+  console.log("FORM_FOCUS " + JSON.stringify({ scene, event, ...fields }));
+}
+
+function Trial({ scene }) {
+  const [order, setOrder] = React.useState(["a", "b"]);
+  const [enabled, enable] = React.useState(false);
+  const [errors, setErrors] = React.useState({});
+  const a = React.useRef(null);
+  const b = React.useRef(null);
+  const num = React.useRef(null);
+  const ordered = scene === "ordered";
+  const numeric = scene === "number" || scene === "no-error";
+  const fieldset = scene === "fieldset";
+  React.useLayoutEffect(() => {
+    report(scene, "commit", {
+      order,
+      enabled,
+      errors,
+      tags: {
+        a: findNodeHandle(a.current),
+        b: findNodeHandle(b.current),
+        number: findNodeHandle(num.current),
+      },
+      bundle: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: !!globalThis.nativeFabricUIManager,
+      hermes: !!globalThis.HermesInternal,
+    });
+  }, [scene, order, enabled, errors]);
+
+  const radios = (
+    <Field.Root name="test">
+      <RadioGroup name={fieldset ? undefined : "group"} required>
+        {["a", "b"].map((name) => (
+          <Radio.Root
+            key={name}
+            value={name}
+            ref={name === "a" ? a : b}
+            testID={name}
+            accessibilityLabel={"Radio " + name}
+            style={hit}
+            disabled={fieldset ? undefined : !enabled || (name === "a" && scene === "second-radio")}
+          />
+        ))}
+      </RadioGroup>
+      {fieldset && (
+        <Field.Error match="valueMissing" testID="error">
+          required
+        </Field.Error>
+      )}
+    </Field.Root>
+  );
+  return (
+    <View testID={"trial-" + scene} accessible={false}>
+      {ordered && (
+        <Button testID="reorder" style={hit} onClick={() => setOrder(["b", "a"])}>
+          Reorder
+        </Button>
+      )}
+      <Form
+        errors={errors}
+        onSubmit={(event) => {
+          report(scene, "submit");
+          if (numeric) {
+            event.preventDefault();
+            if (scene === "number") setErrors({ quantity: "server error" });
+          }
+        }}
+        onFormSubmit={numeric ? undefined : (values) => report(scene, "values", { values })}
+      >
+        {ordered ? (
+          order.map((name) => (
+            <Field.Root key={name} name={name}>
+              <Checkbox.Root
+                required
+                testID={name}
+                ref={name === "a" ? a : b}
+                accessibilityLabel={"Checkbox " + name}
+                style={hit}
+              />
+            </Field.Root>
+          ))
+        ) : numeric ? (
+          <Field.Root name="quantity">
+            <NumberField.Root defaultValue={1}>
+              <NumberField.Input
+                ref={num}
+                testID="number"
+                style={hit}
+                showSoftInputOnFocus={false}
+              />
+            </NumberField.Root>
+            <Field.Error testID="error" />
+          </Field.Root>
+        ) : fieldset ? (
+          <Fieldset.Root disabled={!enabled}>{radios}</Fieldset.Root>
+        ) : (
+          radios
+        )}
+        {!numeric && !ordered && (
+          <Button testID="enable" style={hit} onClick={() => enable(true)}>
+            Enable
+          </Button>
+        )}
+        <Button
+          testID="submit"
+          type="submit"
+          style={hit}
+          onClick={() => report(scene, "submit-click")}
+        >
+          Submit
+        </Button>
+      </Form>
+    </View>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  return (
+    <View style={{ flex: 1, paddingHorizontal: 20, paddingTop: 48 }}>
+      {targets.map((name) => (
+        <Button key={name} testID={"open-" + name} style={hit} onClick={() => setScene(name)}>
+          <Text>{name}</Text>
+        </Button>
+      ))}
+      {scene && <Trial key={scene} scene={scene} />}
+    </View>
+  );
+}

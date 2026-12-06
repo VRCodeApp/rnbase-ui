@@ -268,6 +268,8 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 ## Remaining coverage
 
+The current inventory records complete native equivalents for 7,301 of 9,650 applicable React declarations, with 2,349 partial. The installed Android Form replay completed two RadioGroup declarations by measuring the original radio's input focus and the visible required error after re-enabling the group. The same replay verified keyed checkbox order and server-error focus on NumberField. [Form focus observations and controls](../device/invalid-submit-android/README.md)
+
 An upstream declaration is a test defined by the pinned Base UI source. One declaration can run several times with different inputs. At this pin the original browser suite registers 11,475 cases. [Browser case counts](../web/ordinary-case-populations.json)
 
 The combined audit at `4e4e0204` covered all 9,650 applicable upstream declarations. The renderer covered 9,648 and the mounted Android text-selection tests covered two Drawer declarations. The inventory recorded complete native equivalents for 7,299 declarations, partial coverage for 2,351, and 234 additional product declarations specific to browsers. [Combined audit and reproduction](android-drawer-text-selection/README.md)

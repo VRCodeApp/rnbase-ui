@@ -1645,8 +1645,30 @@ const dedicatedCases = {
       "<RadioGroup /> › Fieldset › keeps inputRef available after an ancestor fieldset is enabled",
       "<RadioGroup /> › Form › submits to an external form when `form` is provided",
       "<RadioGroup /> › Form › omits a radio associated to another form via the `form` prop",
-      "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
-      "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
+      {
+        line: 2307,
+        title:
+          "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
+        platformEvidence: {
+          platform: "android-emulator-api-36",
+          status: "passed",
+          nativeFile: "../device/invalid-submit-android/run.py",
+          receipt: "../device/invalid-submit-android/observations.json",
+          scene: "radios",
+        },
+      },
+      {
+        line: 2338,
+        title:
+          "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
+        platformEvidence: {
+          platform: "android-emulator-api-36",
+          status: "passed",
+          nativeFile: "../device/invalid-submit-android/run.py",
+          receipt: "../device/invalid-submit-android/observations.json",
+          scene: "fieldset",
+        },
+      },
       "<RadioGroup /> › allows reading inputRef.current in an effect",
       "<RadioGroup /> › keeps inputRef pointing to the first radio when the value is cleared",
       "<RadioGroup /> › detaches inputRef when its current radio unmounts",
@@ -2716,41 +2738,20 @@ const behaviorResiduals = [
     title: "<OTPField.Root /> › " + title,
     remaining,
   })),
-  ...[
-    [
-      "src/radio-group/RadioGroup.test.tsx",
-      2307,
-      "<RadioGroup /> › Form › focuses the first enabled radio when all radios start disabled",
-      "radios-2307",
-      "After Enable and Submit, the mounted Android Activity focuses the original first radio. The required form blocks submission with both radios unchecked. Installed Fabric transport and browser activeElement remain open.",
-    ],
-    [
-      "src/radio-group/RadioGroup.test.tsx",
-      2338,
-      "<RadioGroup /> › Form › validates and focuses the first radio after its ancestor fieldset is enabled",
-      "radios-2338",
-      "After enabling Fieldset.Root, the mounted Android Activity focuses the original first radio and the packed Field.Error exposes required. Installed Fabric transport and the browser's HTML fieldset constraint behavior remain open.",
-    ],
-    [
-      "src/number-field/root/NumberFieldRoot.test.tsx",
-      1825,
-      "<NumberField /> › Form › focuses the input when the field receives an error from Form",
-      "number-1825",
-      "The native Submit button supplies the error through Form.errors. The packed Field becomes invalid, the error is shown, and the original stock Android editor takes window focus while retaining 1. Installed Fabric transport and the literal browser aria-invalid attribute remain open.",
-    ],
-  ].map(([file, line, title, scene, remaining]) => ({
-    file,
-    line,
-    title,
-    remaining,
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    line: 1825,
+    title: "<NumberField /> › Form › focuses the input when the field receives an error from Form",
+    remaining:
+      "Installed Android Fabric focuses the original editor when the Form supplies a server error. The visible Field.Error contains the message and the editor still holds 1. The renderer checks its invalid prop. The original literal HTML aria-invalid attribute remains browser-specific. See ../device/invalid-submit-android/README.md.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "invalid-submit-window.native.test.tsx",
       receipt: "android-focus-scope/invalid-submit-observations.json",
-      scene,
+      scene: "number-1825",
     },
-  })),
+  },
   {
     file: "src/number-field/scrub-area/NumberFieldScrubArea.test.tsx",
     title:
@@ -3133,7 +3134,7 @@ const behaviorResiduals = [
     title:
       "<Form /> › focuses the first invalid field in document order when keyed fields are reordered",
     remaining:
-      "A mounted Android API 35 Activity confirms that both original checkbox hosts survive the keyed reorder. Invalid submit focuses the original b, then a after b is checked. The registration-order control focuses a on the first submit. Installed Fabric delivery remains open. On iOS a request to a generic checkbox did not move keyboard focus or dispatch a focus event.",
+      "On installed Android Fabric the two original checkboxes survive the keyed reorder. Invalid submit focuses the original b, then a after b is checked. The isolated registration-order control focuses a on the first submit. On iOS a request to a generic checkbox did not move keyboard focus or dispatch a focus event. See ../device/invalid-submit-android/README.md.",
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",

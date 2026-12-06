@@ -1,0 +1,707 @@
+{
+  "sourceCommit": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "packages": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "cases": {
+    "ordered": {
+      "initial": {
+        "controls": {
+          "a": {
+            "tag": 54,
+            "identity": "b5f5aba",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          },
+          "b": {
+            "tag": 58,
+            "identity": "b1a7d6b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 1098,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "reordered": {
+        "controls": {
+          "a": {
+            "tag": 54,
+            "identity": "b5f5aba",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 1098,
+            "value": null
+          },
+          "b": {
+            "tag": 58,
+            "identity": "b1a7d6b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "both-invalid": {
+        "controls": {
+          "a": {
+            "tag": 54,
+            "identity": "b5f5aba",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 1098,
+            "value": null
+          },
+          "b": {
+            "tag": 58,
+            "identity": "b1a7d6b",
+            "class": "ReactViewGroup",
+            "focused": true,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "only-a-invalid": {
+        "controls": {
+          "a": {
+            "tag": 54,
+            "identity": "b5f5aba",
+            "class": "ReactViewGroup",
+            "focused": true,
+            "enabled": true,
+            "checked": false,
+            "top": 1098,
+            "value": null
+          },
+          "b": {
+            "tag": 58,
+            "identity": "b1a7d6b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": true,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit-click"
+          }
+        ]
+      }
+    },
+    "radios": {
+      "initial": {
+        "controls": {
+          "a": {
+            "tag": 76,
+            "identity": "857877d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 78,
+            "identity": "3af672",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "enabled": {
+        "controls": {
+          "a": {
+            "tag": 76,
+            "identity": "857877d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 78,
+            "identity": "3af672",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "invalid": {
+        "controls": {
+          "a": {
+            "tag": 76,
+            "identity": "857877d",
+            "class": "ReactViewGroup",
+            "focused": true,
+            "enabled": true,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 78,
+            "identity": "3af672",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "valid": {
+        "controls": {
+          "a": {
+            "tag": 76,
+            "identity": "857877d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": true,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 78,
+            "identity": "3af672",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          },
+          {
+            "event": "values",
+            "values": {
+              "test": "a"
+            }
+          }
+        ]
+      }
+    },
+    "fieldset": {
+      "initial": {
+        "controls": {
+          "a": {
+            "tag": 108,
+            "identity": "3c10d2b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 110,
+            "identity": "577e588",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "enabled": {
+        "controls": {
+          "a": {
+            "tag": 108,
+            "identity": "3c10d2b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 110,
+            "identity": "577e588",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "invalid": {
+        "controls": {
+          "a": {
+            "tag": 108,
+            "identity": "3c10d2b",
+            "class": "ReactViewGroup",
+            "focused": true,
+            "enabled": true,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 110,
+            "identity": "577e588",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": ["required"],
+        "actions": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "valid": {
+        "controls": {
+          "a": {
+            "tag": 108,
+            "identity": "3c10d2b",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": true,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 110,
+            "identity": "577e588",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          },
+          {
+            "event": "values",
+            "values": {
+              "test": "a"
+            }
+          }
+        ]
+      }
+    },
+    "number": {
+      "initial": {
+        "controls": {
+          "number": {
+            "tag": 148,
+            "identity": "c4ee124",
+            "class": "ReactEditText",
+            "focused": false,
+            "enabled": true,
+            "checked": null,
+            "top": 856,
+            "value": "1"
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "submitted": {
+        "controls": {
+          "number": {
+            "tag": 148,
+            "identity": "c4ee124",
+            "class": "ReactEditText",
+            "focused": true,
+            "enabled": true,
+            "checked": null,
+            "top": 856,
+            "value": "1"
+          }
+        },
+        "error": ["server error"],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          }
+        ]
+      }
+    },
+    "second-radio": {
+      "initial": {
+        "controls": {
+          "a": {
+            "tag": 172,
+            "identity": "41a864d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 174,
+            "identity": "c4d502",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "enabled": {
+        "controls": {
+          "a": {
+            "tag": 172,
+            "identity": "41a864d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 174,
+            "identity": "c4d502",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "invalid": {
+        "controls": {
+          "a": {
+            "tag": 172,
+            "identity": "41a864d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 174,
+            "identity": "c4d502",
+            "class": "ReactViewGroup",
+            "focused": true,
+            "enabled": true,
+            "checked": false,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "valid": {
+        "controls": {
+          "a": {
+            "tag": 172,
+            "identity": "41a864d",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": false,
+            "checked": false,
+            "top": 856,
+            "value": null
+          },
+          "b": {
+            "tag": 174,
+            "identity": "c4d502",
+            "class": "ReactViewGroup",
+            "focused": false,
+            "enabled": true,
+            "checked": true,
+            "top": 977,
+            "value": null
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          },
+          {
+            "event": "values",
+            "values": {
+              "test": "b"
+            }
+          }
+        ]
+      }
+    },
+    "no-error": {
+      "initial": {
+        "controls": {
+          "number": {
+            "tag": 204,
+            "identity": "5dd016a",
+            "class": "ReactEditText",
+            "focused": false,
+            "enabled": true,
+            "checked": null,
+            "top": 856,
+            "value": "1"
+          }
+        },
+        "error": [],
+        "actions": []
+      },
+      "submitted": {
+        "controls": {
+          "number": {
+            "tag": 204,
+            "identity": "5dd016a",
+            "class": "ReactEditText",
+            "focused": false,
+            "enabled": true,
+            "checked": null,
+            "top": 856,
+            "value": "1"
+          }
+        },
+        "error": [],
+        "actions": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          }
+        ]
+      }
+    }
+  },
+  "systemImage": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "metro": {
+    "bundle": "http://10.0.2.2:8082/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/form/index.js": "8d67b754a1477e38e3ac8beca829feb76bb2195970ab1327a15786ba3c3a1c81",
+      "form/Form.native.js": "2c819bd918befa8bd306c1d87c35a260dd0648234117b03f8326ec6cbe35bc11",
+      "form/useNativeFormSubmit.native.js": "b0adfd2c25a5ab9b5a3cbb663abeeaa766aa999857672e9f1d3cedd3c6f1765c",
+      "radio/root/RadioRoot.native.js": "61fc1443d94921135ad7ae98d185524ea2f0d3de665425384e35fe3c2a9a19c7",
+      "number-field/input/NumberFieldInput.native.js": "faecd332057684a010be8156287502d3fa90596311794eae3e47edd726dd7b7e",
+      "internals/composite/list/compareNativeOrder.native.js": "cedc264359f6a313c88f1e93b6f53e214468aa88102bcfd53982a97d268fb7a2"
+    },
+    "fixtureSha256": "40cdfc48f6bdba611d4549bb27e50e71ea275a82c336f13d9cb0b8bd13c2c7ac"
+  },
+  "controls": {
+    "registration-order": {
+      "reactSha256": "6d62c8ad01d2d5f9281d022149177bf868f1c060f3c43cafb379ecf228dbf8da",
+      "submitModuleSha256": "4fcd6b5d12a2c1176045a78468e79f8d478c5e254431cc8af07a95ff1054ea50",
+      "ordered": {
+        "views": {
+          "a": "ReactViewGroup@9552935#94",
+          "b": "ReactViewGroup@fcee1ca#98"
+        },
+        "focused": ["a"],
+        "enabled": ["a", "b"],
+        "checked": [],
+        "error": [],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "fieldset": {
+        "views": {
+          "a": "ReactViewGroup@b1a7d6b#48",
+          "b": "ReactViewGroup@84030c8#50"
+        },
+        "focused": ["a"],
+        "enabled": ["a", "b"],
+        "checked": [],
+        "error": ["required"],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      }
+    },
+    "withheld-invalid-focus": {
+      "reactSha256": "fd9547c1492d4ff8003e3ed03f9fdb463bdb3f6746462e3b4977f0e3d7f25620",
+      "submitModuleSha256": "3ea597ff09001cc4de17cf918371ed452541cd72b29a1b9adfbf70f1c769fb32",
+      "radios": {
+        "views": {
+          "a": "ReactViewGroup@b914e91#66",
+          "b": "ReactViewGroup@7f4d1f6#68"
+        },
+        "focused": [],
+        "enabled": ["a", "b"],
+        "checked": [],
+        "error": [],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "fieldset": {
+        "views": {
+          "a": "ReactViewGroup@90f6c39#98",
+          "b": "ReactViewGroup@ba0a27e#100"
+        },
+        "focused": [],
+        "enabled": ["a", "b"],
+        "checked": [],
+        "error": ["required"],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          }
+        ]
+      },
+      "number": {
+        "views": {
+          "number": "ReactEditText@ba879f9#138"
+        },
+        "focused": [],
+        "enabled": ["number"],
+        "checked": [],
+        "editorValue": "1",
+        "error": ["server error"],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          }
+        ]
+      },
+      "no-error": {
+        "views": {
+          "number": "ReactEditText@9b196d3#48"
+        },
+        "focused": [],
+        "enabled": ["number"],
+        "checked": [],
+        "editorValue": "1",
+        "error": [],
+        "callbacks": [
+          {
+            "event": "submit-click"
+          },
+          {
+            "event": "submit"
+          }
+        ]
+      }
+    }
+  }
+}
