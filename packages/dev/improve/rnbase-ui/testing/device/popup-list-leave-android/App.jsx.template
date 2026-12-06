@@ -1,0 +1,176 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { closest } from "@rnbase-ui/utils/shadowDom";
+
+const components = { Menu, Select, Combobox };
+const items = Array.from({ length: 12 }, (_, i) => "Item " + i);
+const button = { width: 170, height: 44, backgroundColor: "white" };
+
+function Scene({ family, layout }) {
+  const Part = components[family];
+  const hosts = React.useRef({});
+  const callbacks = React.useMemo(
+    () =>
+      Object.fromEntries(
+        ["trigger", "popup", "scroller", "after", ...items].map((id) => [
+          id,
+          (host) => {
+            if (host) hosts.current[id] = host;
+          },
+        ]),
+      ),
+    [],
+  );
+  function log(event, data) {
+    console.info("POPUP_LEAVE " + JSON.stringify({ family, event, data }));
+  }
+  React.useEffect(() => {
+    log("ready", {
+      bundle: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: !!global.nativeFabricUIManager,
+      hermes: !!global.HermesInternal,
+    });
+    let last;
+    const timer = setInterval(() => {
+      const nodes = hosts.current;
+      const tags = Object.fromEntries(
+        Object.entries(nodes)
+          .filter(([, host]) => host.isConnected)
+          .map(([key, host]) => [key, findNodeHandle(host)]),
+      );
+      const highlighted = items.filter(
+        (item) => tags[item] && closest(nodes[item], "[data-highlighted]") === nodes[item],
+      );
+      const sample = { tags, highlighted };
+      const signature = JSON.stringify(sample);
+      if (signature !== last) log("state", sample);
+      last = signature;
+    }, 30);
+    return () => clearInterval(timer);
+  }, [family]);
+  function mouse(event, e, id) {
+    const { pointerType, clientX, clientY, target } = e.nativeEvent;
+    log(event, { id, pointerType, x: clientX, y: clientY, target });
+  }
+  const options = layout === "scroller" ? items : items.slice(0, 3);
+  function row(item) {
+    return (
+      <Part.Item
+        key={item}
+        testID={"row-" + items.indexOf(item)}
+        ref={callbacks[item]}
+        {...(family === "Menu" ? {} : { value: item })}
+        style={{ height: 30 }}
+        onPointerMove={(e) => mouse("move", e, item)}
+        onPointerLeave={(e) => mouse("leave", e, item)}
+        onClick={() => log("item", item)}
+      >
+        {family === "Select" ? <Select.ItemText>{item}</Select.ItemText> : <Text>{item}</Text>}
+      </Part.Item>
+    );
+  }
+  return (
+    <>
+      <Pressable accessibilityRole="button" testID="before">
+        <Text>Before</Text>
+      </Pressable>
+      <Part.Root
+        {...(family === "Combobox" && { items })}
+        {...(family !== "Menu" && { onValueChange: (value) => log("value", value) })}
+        onOpenChange={(open, details) => log("open", { open, reason: details.reason })}
+      >
+        {family === "Combobox" ? (
+          <Combobox.Input
+            ref={callbacks.trigger}
+            testID="trigger"
+            style={button}
+            showSoftInputOnFocus={false}
+          />
+        ) : (
+          <Part.Trigger ref={callbacks.trigger} testID="trigger" style={button}>
+            {family === "Select" ? <Select.Value placeholder="Choose" /> : "Open menu"}
+          </Part.Trigger>
+        )}
+        <Part.Portal>
+          <Part.Positioner {...(family === "Select" && { alignItemWithTrigger: false })}>
+            <Part.Popup
+              ref={callbacks.popup}
+              testID="popup"
+              style={{ width: 170, backgroundColor: "white" }}
+            >
+              {layout === "popup" ? (
+                options.map(row)
+              ) : (
+                <Part.List
+                  ref={callbacks.scroller}
+                  testID="scroller"
+                  style={layout === "scroller" ? { height: 100, padding: 0 } : undefined}
+                >
+                  {family === "Combobox" ? row : options.map(row)}
+                </Part.List>
+              )}
+            </Part.Popup>
+          </Part.Positioner>
+        </Part.Portal>
+      </Part.Root>
+      <Pressable
+        accessibilityRole="button"
+        testID="after"
+        ref={callbacks.after}
+        onPointerMove={(e) => mouse("move", e, "after")}
+        onPress={() => log("outside", true)}
+        style={{ ...button, marginTop: 220 }}
+      >
+        <Text>After</Text>
+      </Pressable>
+    </>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState({ family: null, run: 0 });
+  const [layout, setLayout] = React.useState("scroller");
+  return (
+    <PortalHost>
+      <View style={{ flex: 1, padding: 20, paddingTop: 50 }}>
+        <View style={{ flexDirection: "row" }}>
+          {Object.keys(components).map((family) => (
+            <Pressable
+              key={family}
+              testID={"choose-" + family}
+              style={{ padding: 10 }}
+              onPress={() => setScene((old) => ({ family, run: old.run + 1 }))}
+            >
+              <Text>{family}</Text>
+            </Pressable>
+          ))}
+        </View>
+        {scene.family === "Menu" && (
+          <View style={{ flexDirection: "row" }}>
+            {["scroller", "flat", "popup"].map((mode) => (
+              <Pressable
+                key={mode}
+                testID={"layout-" + mode}
+                style={{ padding: 8 }}
+                onPress={() => setLayout(mode)}
+              >
+                <Text>{mode}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {scene.family && (
+          <Scene
+            key={scene.run + layout}
+            family={scene.family}
+            layout={scene.family === "Menu" ? layout : "scroller"}
+          />
+        )}
+      </View>
+    </PortalHost>
+  );
+}

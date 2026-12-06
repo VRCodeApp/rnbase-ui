@@ -641,10 +641,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
   addCases(
     {
       ...registration,
+      platformEvidence: {
+        platform: "android-emulator-api-36",
+        status: "passed",
+        nativeFile: "../device/popup-list-leave-android/capture.py",
+        receipt: "../device/popup-list-leave-android/observations.json",
+        scene: `${part}-scroller-leave`,
+      },
       remaining:
-        part === "Combobox"
-          ? "A mounted Android window hit-tests the outside control, clears the highlight and focused editor’s accessibility state description, and verifies Enter commits nothing. The hovered-item control activates once. Installed pointer and accessibility service delivery and the browser focus assertion remain open. See android-focus-scope/popup-list-mouse-leave.md and android-focus-scope/combobox-active-option.md."
-          : "A mounted Android window hit-tests the outside control, clears the Fabric highlight, and checks the actual focus owner and zero item/value commits on Enter. A hovered-item control activates once. Installed pointer delivery and the browser focus assertion remain open. See android-focus-scope/popup-list-mouse-leave.md.",
+        "The installed Android popup clears the highlight on mouse leave and Enter commits nothing. The focused Combobox editor also clears its accessibility state description. These checks require React Native pointer dispatch. Stock Android mouse hover remains open. The pinned browser focus and callback assertions pass in JSDOM.",
     },
     "Popup list conformance › pointer",
     ["clears the highlight when the pointer leaves the list without leaving focus on an item"],

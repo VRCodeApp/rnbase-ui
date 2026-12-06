@@ -1,0 +1,930 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "helper": "packages/react/test/popupListConformanceTests.tsx",
+  "helperLine": 243,
+  "registrations": {
+    "MenuRoot": 427,
+    "SelectRoot": 464,
+    "ComboboxRoot": 275
+  },
+  "android": {
+    "api": 36,
+    "reactNative": "0.88.1",
+    "fabric": true,
+    "hermes": true,
+    "pointerDispatch": true,
+    "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "fixtureSha256": "7eaf1797748597b4399e7e342edb5f411f8706292d16b4fe17009a4eeb2bc742"
+  },
+  "parent": {
+    "sourceCommit": "e640a7b0f9cbb5c0c4e00b7337e37d9a34f3516c",
+    "packages": {
+      "react": "b15c90c5ac4282ef45e9f01af4b8bf9caf3ef271632e48163ca5c0c5bd0ac793",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "moduleSha256": {
+      "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+      "@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+      "@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+      "menu/root/MenuRoot.native.js": "52f8ce1368a2b06bce34e0895449a07a48458014310939888fea41dfac8a4f7f",
+      "menu/list/MenuList.native.js": "d91dcdeef2de7c05086d8c483a7e5bef27535ecc3c0826e3f9d0fcd0c25f14d2",
+      "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+      "combobox/input/ComboboxInput.native.js": "171c279e649298d7a9f571b72f157cfbe0c822b51dd6a7563207f217e6f89ed5",
+      "utils/popups/interactions/useListNavigation.native.js": "3b31339d211e952afde1354666500dcbe20f9ca406aa21447bb0c50cd14e7560",
+      "internals/NativeHardwareKeyScope.native.js": "7bebc852355a61d85ccc82e927d29680e1c0ce754be2ff7679540bb776d1429f",
+      "utils/shadowDom.js": "9c100fb05aee757a07fa781cb02d08c192ada3cb7dd88a91d7c1e8d0c7b5b9b7"
+    },
+    "cases": {
+      "Menu-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "be15096",
+            "tag": 90,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "be15096",
+            "tag": 90,
+            "host": "Item 1"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": false
+      },
+      "Menu-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "ed9e022",
+            "tag": 90,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-flat-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "15afab3",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "15afab3",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": false
+      },
+      "Menu-flat-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "1ddf3b",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-popup-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "8ac6004",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "8ac6004",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": false
+      },
+      "Menu-popup-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "84297e9",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Select-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "1ddf3b",
+            "tag": 74,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactScrollView",
+            "identity": "35a1e79",
+            "tag": 158,
+            "host": "scroller"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Select-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "dbabe1a",
+            "tag": 74,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          ["value", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Combobox-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "1e18547",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": ["Item 1"],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": "Item 1"
+          }
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "1e18547",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": [],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": null
+          }
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": true,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "input-press"
+            }
+          ],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "none"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Combobox-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "f8b9174",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": ["Item 1"],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": "Item 1"
+          }
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "input-press"
+            }
+          ],
+          ["item", "Item 1"],
+          ["value", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      }
+    }
+  },
+  "candidate": {
+    "sourceCommit": "0466d47b3f27a023ebc77558cff4a9c6a7c1b556",
+    "packages": {
+      "react": "5b9f3907416c8bd72eef61d23cb677757e827b335ff4941703baa75972dd3e79",
+      "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+    },
+    "moduleSha256": {
+      "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+      "@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+      "@exports/combobox/index.js": "f3ee1071e17820845b8427797cf177c6cc108a322c33e7f743e0f72c8b77a7c7",
+      "menu/root/MenuRoot.native.js": "2b7bd4130341e4ec944dfa76d2068a6df9388b422ffe0e0984e29dbc395d0732",
+      "menu/list/MenuList.native.js": "ad700bada42b3754e5aa65cf50d074f71519f2c5a0ceff5c2e9594563f358656",
+      "select/item/SelectItem.native.js": "fd55bb8142eeb18619f292957d80d2fedaea6a32fceb7b8d9401ce3761d040ee",
+      "combobox/input/ComboboxInput.native.js": "171c279e649298d7a9f571b72f157cfbe0c822b51dd6a7563207f217e6f89ed5",
+      "utils/popups/interactions/useListNavigation.native.js": "3b31339d211e952afde1354666500dcbe20f9ca406aa21447bb0c50cd14e7560",
+      "internals/NativeHardwareKeyScope.native.js": "7bebc852355a61d85ccc82e927d29680e1c0ce754be2ff7679540bb776d1429f",
+      "utils/shadowDom.js": "9c100fb05aee757a07fa781cb02d08c192ada3cb7dd88a91d7c1e8d0c7b5b9b7"
+    },
+    "cases": {
+      "Menu-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "f813417",
+            "tag": 90,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactScrollView",
+            "identity": "5318f6c",
+            "tag": 154,
+            "host": "scroller"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "be15096",
+            "tag": 90,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-flat-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "5318f6c",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "7084c5",
+            "tag": 118,
+            "host": "scroller"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-flat-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "3af672",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-popup-leave": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "5917870",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "be15096",
+            "tag": 118,
+            "host": "popup"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Menu-popup-stay": {
+        "coordinates": {
+          "trigger": [276, 436],
+          "item": [276, 612],
+          "after": [276, 1130]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "dbe49ed",
+            "tag": 110,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Select-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "dbabe1a",
+            "tag": 74,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactScrollView",
+            "identity": "6c3b210",
+            "tag": 158,
+            "host": "scroller"
+          },
+          "highlighted": []
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Select-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactViewGroup",
+            "identity": "dbabe1a",
+            "tag": 74,
+            "host": "Item 1"
+          },
+          "highlighted": ["Item 1"]
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "trigger-press"
+            }
+          ],
+          ["item", "Item 1"],
+          ["value", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Combobox-scroller-leave": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "1e18547",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": ["Item 1"],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": "Item 1"
+          }
+        },
+        "leave": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "1e18547",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": [],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": null
+          }
+        },
+        "itemReceivedMouseLeave": true,
+        "afterReceivedMouseMove": true,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "input-press"
+            }
+          ],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "none"
+            }
+          ]
+        ],
+        "passed": true
+      },
+      "Combobox-scroller-stay": {
+        "coordinates": {
+          "trigger": [276, 344],
+          "item": [276, 520],
+          "after": [276, 1036]
+        },
+        "hover": {
+          "focus": {
+            "class": "ReactEditText",
+            "identity": "bf03fa4",
+            "tag": 44,
+            "host": "trigger"
+          },
+          "highlighted": ["Item 1"],
+          "editor": {
+            "focused": true,
+            "editable": true,
+            "id": "trigger",
+            "stateDescription": "Item 1"
+          }
+        },
+        "itemReceivedMouseLeave": false,
+        "afterReceivedMouseMove": false,
+        "callbacks": [
+          [
+            "open",
+            {
+              "open": true,
+              "reason": "input-press"
+            }
+          ],
+          ["item", "Item 1"],
+          ["value", "Item 1"],
+          [
+            "open",
+            {
+              "open": false,
+              "reason": "item-press"
+            }
+          ]
+        ],
+        "passed": true
+      }
+    }
+  },
+  "webJSDOM": {
+    "upstream": [
+      [
+        "src/combobox/root/ComboboxRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/combobox/root/ComboboxRoot.test.tsx", "activates the hovered item with Enter"],
+      [
+        "src/menu/root/MenuRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/menu/root/MenuRoot.test.tsx", "activates the hovered item with Enter"],
+      [
+        "src/select/root/SelectRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/select/root/SelectRoot.test.tsx", "activates the hovered item with Enter"]
+    ],
+    "packages": [
+      [
+        "src/combobox/root/ComboboxRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/combobox/root/ComboboxRoot.test.tsx", "activates the hovered item with Enter"],
+      [
+        "src/menu/root/MenuRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/menu/root/MenuRoot.test.tsx", "activates the hovered item with Enter"],
+      [
+        "src/select/root/SelectRoot.test.tsx",
+        "clears the highlight when the pointer leaves the list without leaving focus on an item"
+      ],
+      ["src/select/root/SelectRoot.test.tsx", "activates the hovered item with Enter"]
+    ]
+  },
+  "mountedAndroid35": {
+    "passed": 15,
+    "controls": {
+      "drop-menu-focus": {
+        "member": "menu/root/MenuRoot.native.js",
+        "sha256": "61da6290fdf00e7a5631ae8f391ed6b981b3054fc906c2dbfef3a2d544224d00",
+        "failures": [
+          "mounted Android popup mouse: menu-outside",
+          "mounted Android popup mouse: menu-exit"
+        ]
+      },
+      "drop-clear": {
+        "member": "utils/popups/interactions/useListNavigation.native.js",
+        "sha256": "47e9ed40d1a481cb3de07517bff6c8715f36eb30a49160792d3dbda22d0851bf",
+        "failures": [
+          "mounted Android popup mouse: menu-outside",
+          "mounted Android popup mouse: menu-exit",
+          "mounted Android popup mouse: select-outside",
+          "mounted Android popup mouse: select-exit",
+          "mounted Android popup mouse: combobox-outside",
+          "mounted Android popup mouse: combobox-exit"
+        ]
+      }
+    }
+  }
+}
