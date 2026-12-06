@@ -159,7 +159,7 @@ public class ToolbarFocusTest {
       int button = plan.optInt("button", View.NO_ID);
       boolean traceEditor = plan.optBoolean("traceEditor");
       boolean tracePointer = plan.optBoolean("tracePointer");
-      boolean traceHostDetails = tracePointer || plan.optBoolean("traceToggleState");
+      boolean traceHostDetails = tracePointer || plan.optBoolean("traceHostDetails");
       var trackedHosts = plan.optJSONObject("trackedHosts");
       for (int index = 0; index < steps.length(); index++) {
         var step = steps.getJSONObject(index);
@@ -220,11 +220,11 @@ public class ToolbarFocusTest {
   }
 
   private static JSONObject frame(View decor, int button, boolean pointerInput, boolean traceEditor,
-      boolean tracePointer, Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
-    var events = pointerInput || tracePointer ? PopupFinalFocusTest.collectEvents(false, tracePointer) : null;
+      boolean traceHostDetails, Projection projection, Activity activity, JSONObject trackedHosts) throws Exception {
+    var events = pointerInput || traceHostDetails ? PopupFinalFocusTest.collectEvents(false, traceHostDetails) : null;
     var frame = result(decor, button);
     if (events != null) frame.put("events", events);
-    if (tracePointer) {
+    if (traceHostDetails) {
       assertSame("Window focus agrees with the decor", decor.findFocus(), activity.getWindow().getCurrentFocus());
       frame.put("touchMode", decor.isInTouchMode());
     }
@@ -245,13 +245,17 @@ public class ToolbarFocusTest {
         View view = decor.findViewById(tag);
         assertSame("the original native host is attached", projection.mounted.get(tag), view);
         assertTrue("the projected host is attached", view != null && view.isAttachedToWindow());
-        var info = view.createAccessibilityNodeInfo();
-        var state = new JSONObject().put("identity", System.identityHashCode(view))
-            .put("checked", info.isChecked());
-        if (tracePointer) {
-          state.put("enabled", info.isEnabled()).put("viewEnabled", view.isEnabled())
-              .put("accessibilityClass", info.getClassName()).put("checkable", info.isCheckable())
-              .put("focusable", view.isFocusable())
+        var state = new JSONObject().put("identity", System.identityHashCode(view));
+        if (!traceEditor || traceHostDetails) {
+          var info = view.createAccessibilityNodeInfo();
+          state.put("checked", info.isChecked());
+          if (traceHostDetails) {
+            state.put("enabled", info.isEnabled()).put("viewEnabled", view.isEnabled())
+                .put("accessibilityClass", info.getClassName()).put("checkable", info.isCheckable());
+          }
+        }
+        if (traceEditor || traceHostDetails) {
+          state.put("focusable", view.isFocusable())
               .put("touchFocusable", view.isFocusableInTouchMode())
               .put("className", view.getClass().getSimpleName());
           if (view instanceof ReactEditText editor) {

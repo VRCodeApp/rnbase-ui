@@ -182,6 +182,7 @@ type Scenario = {
     | "activation";
   steps: Step[];
   initialPressed?: readonly boolean[];
+  traceFocusPath?: boolean;
   disabled?: boolean;
   excluded?: boolean;
   rtl?: boolean;
@@ -587,11 +588,13 @@ const cases: Scenario[] = [
           [tab, "outside"],
           [tab, "three"],
         ).map((step, index) => (index === 9 ? { ...step, shift: true } : step)),
-        { rtl, vertical },
+        { rtl, vertical, traceFocusPath: true },
       );
     }),
   ),
-  route("no-wrap", "loop", steps([tab, "one"], [left, "one"], [right, "three"], [right, "three"])),
+  route("no-wrap", "loop", steps([tab, "one"], [left, "one"], [right, "three"], [right, "three"]), {
+    traceFocusPath: true,
+  }),
   ...[false, true].map((excluded) =>
     route(
       excluded ? "disabled-exclusion" : "disabled-default",
@@ -612,7 +615,9 @@ const cases: Scenario[] = [
   ),
   route("initial-disabled", "initial", steps([tab, "two"], [right, "three"], [right, "two"])),
   route("enabled-opt-out", "enabled", steps([tab, "one"], [right, "two"], [right, "three"])),
-  route("disabled-editor-exclusion", "skip-editor", steps([tab, "one"], [right, "three"])),
+  route("disabled-editor-exclusion", "skip-editor", steps([tab, "one"], [right, "three"]), {
+    traceFocusPath: true,
+  }),
   ...[false, true].map((rtl) => {
     const next = rtl ? left : right;
     const previous = rtl ? right : left;
@@ -628,7 +633,7 @@ const cases: Scenario[] = [
         { key: previous, focus: "editor" },
         { key: previous, focus: "one", selection: [0, 0] },
       ],
-      { rtl },
+      { rtl, traceFocusPath: true },
     );
   }),
   ...[false, true].map((vertical) => {
@@ -673,6 +678,12 @@ const cases: Scenario[] = [
     { key: left, from: "editor", focus: "editor", selection: [0, 4], caret: [0, 0] },
     { key: tab, from: "editor", focus: "outside" },
   ]),
+  route(
+    "disabled-editor-roving-vertical",
+    "editor",
+    steps([tab, "one"], [down, "editor"], [down, "three"], [up, "editor"], [up, "one"]),
+    { mode: "uncontrolled", disabled: true, vertical: true, traceFocusPath: true },
+  ),
   route(
     "disabled-editor-vertical",
     "editor",
@@ -860,7 +871,7 @@ type Node = NonNullable<ReturnType<typeof find>>;
 type NativeRecord = { type: string; tag: number; payload: Record<string, unknown> };
 type TrackedHost = {
   identity: number;
-  checked: boolean;
+  checked?: boolean;
   enabled?: boolean;
   viewEnabled?: boolean;
   checkable?: boolean;
@@ -1192,13 +1203,13 @@ function Fixture({
       </>
     );
   } else if (family === "editor" || family === "skip-editor") {
-    const controlledEditor = disabled && mode !== "disabled-tab";
+    const controlledEditor = disabled && mode !== "disabled-tab" && mode !== "uncontrolled";
     content = (
       <>
         <Toolbar.Button testID="one" />
         <Toolbar.Input
           testID="editor"
-          defaultValue={controlledEditor ? undefined : "abcd"}
+          defaultValue={controlledEditor ? undefined : family === "skip-editor" ? "" : "abcd"}
           value={controlledEditor ? (value ?? "abcd") : undefined}
           disabled={disabled || family === "skip-editor"}
           focusableWhenDisabled={family !== "skip-editor"}
@@ -1338,7 +1349,7 @@ function Fixture({
         <Toolbar.Button
           testID="one"
           disabled={family === "initial"}
-          focusableWhenDisabled={false}
+          focusableWhenDisabled={family === "loop" ? undefined : false}
         />
         {family !== "loop" && (
           <Toolbar.Button
@@ -1370,7 +1381,11 @@ function Fixture({
       <DirectionProvider direction={direction}>
         <Toolbar.Root
           testID="toolbar"
-          dir={direction}
+          dir={
+            family === "editor" || family === "loop" || family === "skip-editor"
+              ? undefined
+              : direction
+          }
           orientation={scenario.vertical ? "vertical" : "horizontal"}
           loopFocus={family === "loop" ? false : undefined}
           onKeyDown={
@@ -1503,16 +1518,25 @@ afterEach(async () => {
   const stateHosts = scenario.initialPressed
     ? ["one", "two", "three"].slice(0, scenario.initialPressed.length)
     : [];
-  const trackedHosts = stateHosts.length
-    ? Object.fromEntries(stateHosts.map((id) => [id, find(id)!.tag]))
-    : tracePointer
-      ? Object.fromEntries(
-          ["one", "two", "editor", "outside"].flatMap((id) => {
-            const node = find(id);
-            return node ? [[id, node.tag]] : [];
-          }),
-        )
-      : toggleTags;
+  const focusPath = scenario.traceFocusPath
+    ? new Set([
+        "outside-before",
+        ...scenario.steps.flatMap(({ focus }) => (focus ? [focus] : [])),
+        ...(scenario.family === "skip-editor" ? ["editor"] : []),
+      ])
+    : undefined;
+  const trackedHosts = focusPath
+    ? Object.fromEntries(Array.from(focusPath, (id) => [id, find(id)!.tag]))
+    : stateHosts.length
+      ? Object.fromEntries(stateHosts.map((id) => [id, find(id)!.tag]))
+      : tracePointer
+        ? Object.fromEntries(
+            ["one", "two", "editor", "outside"].flatMap((id) => {
+              const node = find(id);
+              return node ? [[id, node.tag]] : [];
+            }),
+          )
+        : toggleTags;
   const checked = () => ["one", "two"].map((id) => find(id)?.props?.accessibilityState?.checked);
   if (toggleTransitions) {
     expect(initialRefs.size).toBe(toggleHosts.length);
@@ -1529,8 +1553,8 @@ afterEach(async () => {
     button: standaloneTag,
     pointerInput,
     vertical: scenario.vertical,
-    traceEditor: compositeEditor,
-    traceToggleState: stateHosts.length > 0,
+    traceEditor: compositeEditor || Boolean(focusPath),
+    traceHostDetails: stateHosts.length > 0,
     tracePointer,
     trackedHosts,
     steps: scenario.steps,
@@ -1649,7 +1673,7 @@ afterEach(async () => {
       ) {
         await render(step.disabledMiddle, step.value);
       }
-      if (tracePointer || stateHosts.length) {
+      if (tracePointer || stateHosts.length || focusPath) {
         const identities = Object.fromEntries(
           Object.entries(frame.trackedHosts!).map(([id, host]) => [id, host.identity]),
         );
@@ -1659,6 +1683,25 @@ afterEach(async () => {
           Object.entries(trackedHosts!).some(([id, tag]) => find(id)?.tag !== tag)
         ) {
           issues.push({ step, phase, identities, nativeIdentities, trackedHosts });
+        }
+      }
+      if (focusPath) {
+        const hosts = frame.trackedHosts!;
+        const focusedId = name(current.get(frame.focus));
+        const editor = hosts.editor;
+        if (
+          !focusedId ||
+          hosts[focusedId]?.identity !== frame.focusIdentity ||
+          frame.genericKeys !== genericKeys ||
+          (phase === "before" &&
+            step.selection &&
+            (focusedId !== "editor" ||
+              JSON.stringify(frame.selection) !== JSON.stringify(step.selection))) ||
+          (editor &&
+            (editor.className !== "ReactEditText" ||
+              editor.editable !== !(scenario.disabled || scenario.family === "skip-editor")))
+        ) {
+          issues.push({ step, phase, focusedId, frame });
         }
       }
       if (stateHosts.length) {

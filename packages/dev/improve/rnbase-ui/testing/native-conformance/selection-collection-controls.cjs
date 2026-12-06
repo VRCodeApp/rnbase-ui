@@ -13,6 +13,8 @@ const { selectedNames } = require("#behavior-planning");
 const { collectionControlsEdits } = require("#collection-controls-source");
 const {
   toolbarFocusResiduals,
+  toolbarTraversalCoverage,
+  toolbarTraversalScenes,
   toggleStateCases,
   toolbarOverlayKeyboard,
   toolbarPointerCases,
@@ -41,6 +43,7 @@ const tabRovingEvidence = (scene) => ({
 });
 const behaviorCases = {
   "toolbar/root/ToolbarRoot.test.tsx": {
+    ...toolbarTraversalCoverage("root"),
     importReplacements: {
       "./ToolbarRootContext": "#private-toolbar-root-context",
     },
@@ -314,7 +317,9 @@ function register(path, predicates, options = {}) {
     const remaining = [];
     if (
       options.keyboard &&
-      !matching.every((test) => prior?.platformEvidenceByLine?.[lineOf(test, source)]) &&
+      !matching.every(
+        (test) => behaviorCases[path].platformEvidenceByLine?.[lineOf(test, source)],
+      ) &&
       (matching.some((node) => node.getText(source).includes(".toHaveFocus()")) ||
         title.includes("focusableWhenDisabled") ||
         title.includes("toolbar items can"))
@@ -506,6 +511,7 @@ register(
     /› rendering NumberField ›/,
   ],
   {
+    ...toolbarTraversalCoverage("input"),
     keyboard: true,
     textInputValueNames: ["input"],
     omitDeclarations: ["testCompositeContext", "testToolbarContext"],
@@ -911,9 +917,13 @@ module.exports = {
   nativeContracts: {
     ...(process.env.RNBASE_TOOLBAR_FOCUS_EXCHANGE && {
       "toolbar-focus-window.native.test.tsx": Object.fromEntries(
-        toggleStateCases
-          .filter(([, , id]) => new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".").test(id))
-          .map(([, , id]) => [`mounted Android Toolbar: ${id}`, 1]),
+        [
+          ...toggleStateCases.map(([, , id]) => id),
+          ...Object.values(toolbarTraversalScenes.root).flat(),
+          ...Object.values(toolbarTraversalScenes.input).flat(),
+        ]
+          .filter((id) => new RegExp(process.env.RNBASE_TOOLBAR_FOCUS_FILTER ?? ".").test(id))
+          .map((id) => [`mounted Android Toolbar: ${id}`, 1]),
       ),
     }),
     ...(process.env.RNBASE_TABS_POINTER_EXCHANGE && {

@@ -243,7 +243,53 @@ const toggleStateCases = toolbarFocus.filter(
   ([line, title]) => title.startsWith(group) && [881, 986, 1057, 1087, 1151].includes(line),
 );
 
+const directions = ["ltr", "rtl"];
+const layouts = directions.flatMap((direction) =>
+  ["horizontal", "vertical"].map((orientation) => ({ direction, orientation })),
+);
+const toolbarTraversalScenes = {
+  root: {
+    48: layouts.map(({ direction, orientation }) => `mixed-${direction}-${orientation}`),
+    105: ["no-wrap"],
+    302: ["disabled-editor-exclusion"],
+  },
+  input: {
+    90: directions.map((direction) => `editor-${direction}`),
+    211: ["disabled-editor-roving-vertical"],
+  },
+};
+function toolbarTraversalCoverage(part) {
+  const evidence = Object.entries(toolbarTraversalScenes[part]).map(([line, scenarios]) => [
+    line,
+    {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toolbar-focus-window.native.test.tsx",
+      receipt: "android-focus-scope/toolbar-focus.md",
+      scenarios,
+    },
+  ]);
+  return {
+    platformEvidenceByLine: Object.fromEntries(evidence),
+    exactParameterTitles(_node, title) {
+      if (title === `${root} › keyboard navigation › $direction, orientation: $orientation`) {
+        return layouts.map(({ direction, orientation }) =>
+          title.replace("$direction", direction).replace("$orientation", orientation),
+        );
+      }
+      if (
+        title ===
+        `${input} › keyboard navigation › respects caret and selection boundaries in horizontal %s toolbars`
+      ) {
+        return directions.map((direction) => title.replace("%s", direction));
+      }
+    },
+  };
+}
+
 module.exports = {
+  toolbarTraversalCoverage,
+  toolbarTraversalScenes,
   toolbarFocus,
   toggleStateCases,
   toolbarOverlayKeyboard,

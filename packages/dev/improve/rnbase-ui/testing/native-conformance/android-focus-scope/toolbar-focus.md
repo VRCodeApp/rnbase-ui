@@ -41,6 +41,20 @@ All five passed with stock flags, with imperative View focus enabled, and with b
 
 The evidence-only change reproduced the public archives from `e82fa40c` byte for byte. React SHA-256 was `0830a5223324c10bd2759f462282a2fb0f4696fe4c5300c1b693d63b19fb4c75` and Utils SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. These results cover the mounted API 35 Window. Installed keyboard delivery, assistive speech, and UIKit remain unmeasured for these five cases.
 
+## Traversal and editor selection
+
+The mounted Window covers five upstream declarations in nine arrangements. The renderer records the tag of each original button, link and editor. The Android harness checks the focused View against the Window after each key and checks its identity against the original View. When the source sets a text selection, the harness reads both endpoints from the focused ReactEditText before dispatching the next key.
+
+| Original          | Mounted arrangements                    | Result                                                                                                                                                                                               |
+| ----------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Toolbar.Root 48   | `mixed-{ltr,rtl}-{horizontal,vertical}` | Tab enters on the first button. The next key visits the link, both grouped buttons, and the editor before wrapping. Two previous-key presses return through the editor to the second grouped button. |
+| Toolbar.Root 105  | `no-wrap`                               | Left keeps the first button focused. Right reaches the last button, which retains focus on another Right.                                                                                            |
+| Toolbar.Root 302  | `disabled-editor-exclusion`             | Right moves directly between the buttons surrounding the disabled editor with `focusableWhenDisabled={false}`. The same editor stays attached and noneditable.                                       |
+| Toolbar.Input 90  | `editor-ltr`, `editor-rtl`              | A range of 1–3 and Shift plus an arrow at offset 2 retain editor focus. A forward arrow at offset 4 and a backward arrow at offset 0 move to the appropriate neighboring button for each direction.  |
+| Toolbar.Input 211 | `disabled-editor-roving-vertical`       | With the uncontrolled disabled editor between two buttons, Down enters and leaves the editor. Up visits the same editor and returns to the first button.                                             |
+
+The nine arrangements passed with stock flags, with imperative View focus, and with imperative focus and generic keys. Three single-member package changes checked the sensitivity of the exchange. Ignoring `loopFocus={false}` broke the no-wrap case. Blocking navigation out of an enabled editor broke the four mixed layouts and both horizontal caret cases. Ignoring the editor's disabled prop broke both disabled-editor cases. The React and Utils archives had the same digests as the toggle replay above. Physical input delivery and UIKit remain unmeasured here. [Toolbar.Root scripts](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/toolbar/root/ToolbarRoot.test.tsx#L48) · [Toolbar.Input scripts](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/toolbar/input/ToolbarInput.test.tsx#L90)
+
 ## Standalone Button
 
 Nine additional scenarios use the public Button and the same API 35 Activity. With generic React Native key events enabled and disabled, Tab skipped a disabled stock or custom Button and reached either Button when `focusableWhenDisabled` was set. The focused disabled accessibility node stayed disabled through Space and Enter. Each key activated an enabled stock Button once.
