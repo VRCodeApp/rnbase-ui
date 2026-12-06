@@ -2584,15 +2584,35 @@ const behaviorResiduals = [
       scenes: ["default/34-release", "pointer/34-release"],
     },
   },
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    line: 938,
+    title: "<NumberField /> › prop: readOnly › keeps focus state in sync on a readOnly field",
+    remaining:
+      "Android reports focus and blur on the original read-only editor, forwards the callbacks, updates public focused state, and rejects keyboard editing. The retained iPhone editor did not take focus on tap.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-paste-window.native.test.tsx",
+      receipt: "android-focus-scope/number-field-caret-window.md",
+      scene: "938-read-only",
+    },
+  },
+  {
+    file: "src/number-field/root/NumberFieldRoot.test.tsx",
+    line: 3014,
+    title: "<NumberField /> › should allow navigation keys and not prevent their default behavior",
+    remaining:
+      "All six native key pairs match a stock Android editor. The generic profile reports forward Delete as Unidentified and stock key flags omit generic callbacks. The browser keydown return value and installed Android input delivery remain open.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "number-field-caret-window.native.test.tsx",
+      receipt: "android-focus-scope/number-field-caret-window.md",
+      scene: "root-3014",
+    },
+  },
   ...[
-    [
-      "prop: readOnly › keeps focus state in sync on a readOnly field",
-      "The renderer checks NumberField state after focus and blur are delivered. On iPhone the stock read-only UITextField remained unfocused after a tap and Command+A.",
-    ],
-    [
-      "should allow navigation keys and not prevent their default behavior",
-      "Checks that delivered native navigation keys reach the consumer without changing, committing, or canceling. Native navigation and key delivery remain unverified.",
-    ],
     [
       "does not prevent native caret movement for Home/End without min/max",
       "The Android API 35 window replay moves the stock editor caret to both endpoints without a value change. The bounded control takes the NumberField keyboard path. Installed Fabric and the DOM cancellation assertion remain unverified by this replay.",

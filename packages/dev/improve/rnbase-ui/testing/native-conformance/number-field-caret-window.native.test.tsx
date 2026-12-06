@@ -24,6 +24,8 @@ const scenarios = (
     "increment-carry",
     "scrub-128",
     "scrub-without-consumer",
+    "root-3014",
+    "stock-navigation",
     "root-3027",
     "root-3039",
     "stock-editor",
@@ -88,7 +90,8 @@ afterEach(async () => {
 (exchange ? test : test.skip).each(scenarios)("%s through the Android window", async (scenario) => {
   const increment = scenario.startsWith("increment");
   const scrub = scenario.startsWith("scrub");
-  const stock = scenario === "stock-editor";
+  const stock = scenario === "stock-editor" || scenario === "stock-navigation";
+  const navigation = scenario === "root-3014" || scenario === "stock-navigation";
   const bounded = scenario === "bounded-editor";
   const composing = scenario.startsWith("root-352");
   const initialValue = scenario === "increment-carry" ? 99 : increment || scrub ? 100 : 5;
@@ -130,7 +133,7 @@ afterEach(async () => {
   }
   async function packet(
     action: string,
-    options: { target?: string; selection?: Range; key?: Key; text?: string } = {},
+    options: { target?: string; selection?: Range; key?: Key; code?: number; text?: string } = {},
   ) {
     const prefix = scenario + "-" + step++;
     const previous = nodes;
@@ -149,7 +152,7 @@ afterEach(async () => {
       target: options.target ? find(options.target).tag : undefined,
       selection: options.selection,
       text: options.text,
-      code: options.key ? keys[options.key].code : undefined,
+      code: options.key ? keys[options.key].code : options.code,
     });
     const frame = await read(prefix + "-receive", step === 1 ? 300_000 : 45_000);
     const keyOffset = consumerKeys.length;
@@ -222,10 +225,13 @@ afterEach(async () => {
         <View testID="surface">
           <View testID="outside" focusable />
           {stock ? (
-            <TextInput {...editorProps} defaultValue={String(initialValue)} />
+            <TextInput
+              {...editorProps}
+              defaultValue={navigation ? undefined : String(initialValue)}
+            />
           ) : (
             <NumberField.Root
-              defaultValue={composing ? undefined : initialValue}
+              defaultValue={composing || navigation ? undefined : initialValue}
               min={bounded ? 0 : undefined}
               max={bounded ? 9 : undefined}
               onValueChange={(value, details) => changes.push([value, details.reason])}
@@ -284,6 +290,55 @@ afterEach(async () => {
           expect(afterRelease.commits).toEqual(afterPress.changes);
         }
       });
+    } else if (navigation) {
+      await packet("focus", { target: "input" });
+      await packet("ime", { text: "123" });
+      expect(await packet("")).toMatchObject({ text: "123", focus: "input", selection: [3, 3] });
+      // The same sequence also runs on a plain React Native TextInput. A request for
+      // the native editor again after Tab matches the original event target for Enter.
+      for (const [keyName, code, handlesDown] of [
+        ["Backspace", 67, true],
+        ["Delete", 112, false],
+        ["ArrowLeft", 21, true],
+        ["ArrowRight", 22, true],
+        ["Tab", 61, false],
+        ["Enter", 66, true],
+      ] as const) {
+        if (keyName === "Delete") await packet("select", { selection: [0, 0] });
+        if (keyName === "ArrowLeft") await packet("select", { selection: [1, 1] });
+        if (keyName === "Enter") await packet("focus", { target: "input" });
+        const down = await packet("key-down", { code });
+        const up = await packet("key-up", { code });
+        const settled = await packet("");
+        check(() => {
+          const exits = keyName === "Tab" || keyName === "Enter";
+          const nativeKey = keyName === "Delete" ? "Unidentified" : keyName;
+          expect(down.before).toBe("input");
+          expect(down.activityKeys).toEqual([[0, code, 257, handlesDown]]);
+          expect(up.activityKeys).toEqual([[1, code, 257, false]]);
+          expect([...down.events, ...up.events].map(({ type }) => type)).not.toContain(
+            "topHardwareKey",
+          );
+          expect(down.consumerKeys).toEqual(
+            genericKeys ? [["down", nativeKey, nativeKey, false]] : [],
+          );
+          expect(up.consumerKeys).toEqual(
+            genericKeys && !exits ? [["up", nativeKey, nativeKey, false]] : [],
+          );
+          expect(settled).toMatchObject({
+            focus: exits ? "outside" : "input",
+            text: "12",
+            selection: keyName === "Backspace" ? [2, 2] : [0, 0],
+          });
+        });
+      }
+      if (!stock) {
+        expect(changes).toEqual([
+          [123, "input-change"],
+          [12, "input-change"],
+        ]);
+        expect(commits).toEqual([[12, "input-blur"]]);
+      }
     } else if (composing) {
       await packet("focus", { target: "input" });
       for (const text of ["n", "ni"]) {

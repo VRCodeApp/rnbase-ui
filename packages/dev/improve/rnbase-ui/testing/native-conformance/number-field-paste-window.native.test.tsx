@@ -15,6 +15,7 @@ const fabric = createPopupWindowHarness({
   getInnerSize: () => viewportSize,
 });
 const { TextInput, View } = require("react-native") as typeof import("react-native");
+const { Field } = require("@rnbase-ui/react/field") as typeof import("@rnbase-ui/react/field");
 const { NumberField } =
   require("@rnbase-ui/react/number-field") as typeof import("@rnbase-ui/react/number-field");
 
@@ -70,6 +71,9 @@ const scenarios = [
   "2705-invalid",
   "2952-invalid",
   "2965-read-only",
+  "938-read-only",
+  "938-enabled",
+  "938-disabled",
   "2976-at-caret",
   "2989-selection",
   "3000-caret",
@@ -168,6 +172,7 @@ afterEach(async () => {
   const commits: [number | null, string][] = [];
   const consumerChanges: { text: string; eventCount: number }[] = [];
   const attempts: Frame[] = [];
+  const fieldFocusEvents: string[] = [];
   const renderedValues: (number | null)[] = [];
   let renderedValue: number | null = initial;
   const paste = legacy || readOnly || outside ? "input-change" : "input-paste";
@@ -261,7 +266,87 @@ afterEach(async () => {
     return down;
   }
 
+  async function checkFieldFocus() {
+    const locked = id === "938-read-only";
+    const disabled = id === "938-disabled";
+    await React.act(async () =>
+      fabric.renderer.render(
+        <View testID="surface">
+          <View testID="outside" focusable />
+          <Field.Root>
+            <NumberField.Root
+              readOnly={locked}
+              disabled={disabled}
+              onValueChange={(value, details) => changes.push([value, details.reason])}
+            >
+              <NumberField.Input
+                testID="input"
+                ref={editorRef}
+                onFocus={() => fieldFocusEvents.push("focus")}
+                onBlur={() => fieldFocusEvents.push("blur")}
+                style={({ focused }) => ({ opacity: focused ? 1 : 0.75 })}
+              />
+            </NumberField.Root>
+          </Field.Root>
+        </View>,
+        surface,
+        null,
+        true,
+      ),
+    );
+    const input = find("input").tag;
+    const initial = await packet("focus", { target: "outside" });
+    const opacity = () => (find("input").props as { opacity?: number }).opacity;
+    expect(initial.focus).toBe(find("outside").tag);
+    expect(opacity()).toBe(0.75);
+    const openingEvents = fieldFocusEvents.length;
+    const sinceSetup = () => fieldFocusEvents.slice(openingEvents);
+
+    await React.act(async () => editorRef.current!.focus());
+    await packet("");
+    const focused = await packet("");
+    expect(focused.editorIdentity).toBe(initial.editorIdentity);
+    expect(focused.editorClass).toBe("ReactEditText");
+    expect(focused.focus).toBe(disabled ? find("outside").tag : input);
+    expect(sinceSetup()).toEqual(disabled ? [] : ["focus"]);
+    expect(opacity()).toBe(disabled ? 0.75 : 1);
+    if (!disabled) {
+      await React.act(async () => editorRef.current!.blur());
+      await packet("");
+      expect((await packet("")).focus).not.toBe(input);
+      expect(sinceSetup()).toEqual(["focus", "blur"]);
+      expect(opacity()).toBe(0.75);
+    }
+
+    await packet("mouse-down", { target: "input" });
+    const up = await packet("mouse-up");
+    if (!disabled) {
+      expect(up.events).toContainEqual(
+        expect.objectContaining({ tag: input, type: "topTouchEnd" }),
+      );
+    }
+    const clicked = await packet("");
+    expect(clicked.editorIdentity).toBe(initial.editorIdentity);
+    if (disabled) {
+      expect(clicked.focus).not.toBe(input);
+      expect(sinceSetup()).toEqual([]);
+    } else {
+      expect(clicked.focus).toBe(input);
+      expect(sinceSetup()).toEqual(["focus", "blur", "focus"]);
+    }
+    expect(opacity()).toBe(disabled ? 0.75 : 1);
+    await packet("key-down", { code: 11 });
+    await packet("key-up");
+    const afterKey = await packet("");
+    expect(afterKey.text).toBe(locked || disabled ? "" : "4");
+    expect(changes).toEqual(locked || disabled ? [] : [[4, "input-change"]]);
+  }
+
   try {
+    if (id.startsWith("938-")) {
+      await checkFieldFocus();
+      return;
+    }
     await React.act(async () =>
       fabric.renderer.render(
         <View testID="surface">
@@ -571,6 +656,7 @@ afterEach(async () => {
       consumerChanges,
       renderedValues,
       attempts,
+      ...(id.startsWith("938-") && { fieldFocusEvents }),
     });
   }
 });
