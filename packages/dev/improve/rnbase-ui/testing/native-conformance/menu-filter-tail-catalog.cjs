@@ -6,8 +6,6 @@ const independent = "independent menu focus inside a filterable menu";
 const withProvider = (name) => `${provider} › ${name}`;
 const filtering = (name) => withProvider(`filtering › ${name}`);
 const focusNavigation = (name) => `${independent} › focus navigation › ${name}`;
-const keyboardDelivery =
-  "The native renderer delivers keys to the public handlers. Physical keyboard delivery remains a device assertion.";
 
 const allReturnCases = [
   ...["plain", "filtered"].flatMap((kind) =>
@@ -17,6 +15,8 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "1962-keyboard-and-hover", kind: "submenu-pointer", close: "" },
+  { id: "submenu-without-pointer-events", kind: "submenu-stock", close: "" },
   { id: "3955-link-control-enter", kind: "link-control", close: "" },
   { id: "link-meta-shift-enter", kind: "link-meta-shift", close: "" },
   { id: "link-without-highlight", kind: "link-no-highlight", close: "" },
@@ -50,6 +50,8 @@ const returnCaseFilter = new RegExp(process.env.RNBASE_MENU_FILTER_RETURN_FILTER
 const returnCases = allReturnCases.filter(
   ({ id, kind }) =>
     returnCaseFilter.test(id) &&
+    (kind !== "submenu-pointer" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
+    (kind !== "submenu-stock" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
     (kind !== "method-hover" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
     (kind !== "method-hover-disabled" ||
       process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
@@ -58,6 +60,7 @@ const returnCases = allReturnCases.filter(
       kind.startsWith("click-") ||
       kind.startsWith("method-") ||
       kind.startsWith("independent-") ||
+      kind.startsWith("submenu-") ||
       kind.startsWith("link-") ||
       kind === "item-down"
     ) ||
@@ -113,7 +116,9 @@ const cases = {
     [
       1962,
       filtering("focuses the input when a filterable submenu opens with the keyboard"),
-      `${keyboardDelivery} Physical pointer travel and OS focus delivery also remain separate.`,
+      "API 35 opens the submenu with hardware key events and retains the focused editor and input connection through mouse hover and keyboard navigation. Idle hover requires RN pointer dispatch. Literal browser active-descendant and highlighted attributes remain unverified.",
+      undefined,
+      returnEvidence(1962),
     ],
     [
       3682,

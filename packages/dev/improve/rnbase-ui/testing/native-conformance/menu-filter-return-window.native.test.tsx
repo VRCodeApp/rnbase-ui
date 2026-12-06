@@ -78,6 +78,59 @@ async function read(name: string): Promise<Frame> {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+function MenuWithFilteredSubmenu() {
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Menu.Root defaultOpen>
+          <Menu.Trigger testID="trigger" style={{ height: 36 }}>
+            Actions
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner style={{ left: 12, top: 68, width: 152 }}>
+              <Menu.Popup testID="outer-popup">
+                <Menu.Item testID="rename" style={{ height: 30 }}>
+                  Rename
+                </Menu.Item>
+                <Menu.FilterProvider>
+                  <Menu.SubmenuRoot>
+                    <Menu.SubmenuTrigger testID="more" delay={0} style={{ height: 30 }}>
+                      Move to folder
+                    </Menu.SubmenuTrigger>
+                    <Menu.Portal>
+                      <Menu.Positioner style={{ left: 184, top: 68, width: 184 }}>
+                        <Menu.Popup>
+                          <Menu.Input
+                            testID="child"
+                            aria-label="Filter folders"
+                            showSoftInputOnFocus={false}
+                            style={({ highlighted }) => ({
+                              height: 36,
+                              width: highlighted ? 152 : 164,
+                            })}
+                          />
+                          <Menu.List>
+                            <Menu.Item testID="action" style={{ height: 32 }}>
+                              Documents
+                            </Menu.Item>
+                            <Menu.Item testID="downloads" style={{ height: 32 }}>
+                              Downloads
+                            </Menu.Item>
+                          </Menu.List>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.SubmenuRoot>
+                </Menu.FilterProvider>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
 function IndependentMenu({
   parentInput,
   onParentChange,
@@ -210,8 +263,15 @@ test.each(returnCases)(
     );
     const itemClick = jest.fn();
     const inputBlur = jest.fn();
+    const submenuInput = kind.startsWith("submenu-");
     const measured =
-      linkActivation || itemDown || independent || opening || externalTab || forwardChild;
+      submenuInput ||
+      linkActivation ||
+      itemDown ||
+      independent ||
+      opening ||
+      externalTab ||
+      forwardChild;
     const filtered = kind === "filtered" || forwardChild;
     const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
@@ -228,6 +288,8 @@ test.each(returnCases)(
     const parts = [
       "trigger",
       "independent",
+      "outer-popup",
+      "downloads",
       "parent",
       "child",
       "more",
@@ -324,6 +386,7 @@ test.each(returnCases)(
       return packet();
     }
     const keyCodes: Record<string, number> = {
+      ArrowUp: 19,
       ArrowDown: 20,
       ArrowRight: 22,
       ArrowLeft: 21,
@@ -374,6 +437,52 @@ test.each(returnCases)(
       return settle();
     }
     try {
+      if (submenuInput) {
+        await React.act(async () =>
+          fabric.renderer.render(<MenuWithFilteredSubmenu />, 1, null, true),
+        );
+        const outer = await settle();
+        expect(outer.focus).toBe(tag("outer-popup"));
+        expect((await press("ArrowDown")).focus).toBe(tag("rename"));
+        expect((await press("ArrowDown")).focus).toBe(tag("more"));
+        const opened = await press("ArrowRight");
+        expect(opened.focusIdentity).toEqual(expect.any(Number));
+        const input = tag("child");
+        const documents = tag("action");
+        expect(input).toEqual(expect.any(Number));
+        expect(documents).toEqual(expect.any(Number));
+        const documentId = find("action")?.props?.nativeID;
+        expect(documentId).toEqual(expect.any(String));
+        function expectHighlight(frame: Frame, active: string | undefined, highlighted: boolean) {
+          const editor = find("child")?.handle as
+            | { stateNode: { canonical: { currentProps: React.AriaAttributes } } }
+            | undefined;
+          expect(editor?.stateNode.canonical.currentProps["aria-activedescendant"]).toBe(active);
+          expect(frame).toMatchObject({
+            focus: input,
+            focusIdentity: opened.focusIdentity,
+            editorConnection: { accepted: true },
+          });
+          expect(frame.nodes?.find((node) => node.tag === input)?.bounds[2]).toBe(
+            highlighted ? 152 : 164,
+          );
+        }
+        expectHighlight(opened, documentId, false);
+        const itemHover = await packet("mouse-hover", { target: documents });
+        expect(itemHover.hit).toBe(documents);
+        expect(itemHover.events.some(({ type }) => type === "topPointerEnter")).toBe(pointers);
+        expectHighlight(await settle(), documentId, pointers);
+        const editorHover = await packet("mouse-hover", { target: input });
+        expect(editorHover.hit).toBe(input);
+        if (!pointers) {
+          expectHighlight(await settle(), documentId, false);
+          return;
+        }
+        expectHighlight(await settle(), undefined, true);
+        expectHighlight(await press("ArrowDown"), documentId, false);
+        expectHighlight(await press("ArrowUp"), undefined, true);
+        return;
+      }
       if (independent) {
         const veto = kind === "independent-veto";
         const redirect = kind === "independent-redirect";
