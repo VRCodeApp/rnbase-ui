@@ -2344,7 +2344,16 @@ const dedicatedCases = {
       },
     ],
   },
-  "menu/popup/MenuPopup.test.tsx": { "menu-modal-focus.native.test.tsx": menuModalFocus },
+  "menu/popup/MenuPopup.test.tsx": {
+    "menu-modal-focus.native.test.tsx": [
+      menuModalFocus[0],
+      {
+        line: 248,
+        title: menuModalFocus[1],
+        platformEvidence: menuMountedFocusEvidence("autofocus"),
+      },
+    ],
+  },
   "menu/root/MenuRoot.test.tsx": {
     "menu-opening-focus-window.native.test.tsx": [
       ...menuOpeningFocusCases.map((title) => ({
@@ -3799,17 +3808,11 @@ behaviorResiduals.push({
 behaviorResiduals.push(
   {
     file: "src/menu/popup/MenuPopup.test.tsx",
+    line: 200,
     title: menuModalFocus[0],
     remaining:
-      "The renderer verifies focus stays off the external dialog trigger in both ordinary and live-region cases. Physical modal focus and live-region exposure to assistive technology remain device checks.",
-  },
-  {
-    file: "src/menu/popup/MenuPopup.test.tsx",
-    line: 248,
-    title: menuModalFocus[1],
-    remaining:
-      "In both mounted API 35 key profiles, the Name editor autofocuses on native attachment before any focus command and retains the same ReactEditText after the Actions trigger is hidden. The editor stays unfocused when autoFocus is omitted. Installed Fabric mounting and delivery remain unverified.",
-    platformEvidence: menuMountedFocusEvidence("autofocus"),
+      "The mounted Android Window keeps focus off the external Dialog trigger after the Menu hides Template, including when the trigger is in a polite live region. The modal accessibility underlay hides the live region's subtree. Exposure and announcements to assistive technology remain partial.",
+    platformEvidence: { ...menuMountedFocus, scenes: ["hidden-trigger", "hidden-trigger-live"] },
   },
   ...menuNestedDialogFocus.map(({ line, title, remaining }) => ({
     file: "src/menu/root/MenuRoot.test.tsx",

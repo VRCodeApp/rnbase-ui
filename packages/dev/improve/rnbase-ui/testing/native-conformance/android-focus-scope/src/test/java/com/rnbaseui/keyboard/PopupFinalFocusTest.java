@@ -575,6 +575,16 @@ public class PopupFinalFocusTest {
                   .put("attached", host.isAttachedToWindow())
                   .put("shown", host.isShown())
                   .put("visibility", host.getVisibility());
+              if (command.optBoolean("observeHostLiveRegion")) {
+                observedHost.put("liveRegion", host.getAccessibilityLiveRegion());
+                for (View ancestor = host; ancestor != null;
+                    ancestor = ancestor.getParent() instanceof View parent ? parent : null) {
+                  if (ancestor.getImportantForAccessibility() == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) {
+                    observedHost.put("accessibilityHiddenBy", ancestor.getId());
+                    break;
+                  }
+                }
+              }
               if (command.optBoolean("observeHostOpacity")) observedHost.put("alpha", host.getAlpha());
               if (traceSelectSelection) observedHost.put("selected", host.isSelected());
               hosts.put(String.valueOf(tag), observedHost);

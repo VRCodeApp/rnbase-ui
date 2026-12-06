@@ -20,6 +20,7 @@ const fabric = createPopupWindowHarness({
 });
 const { Pressable, Text, TextInput, View } =
   require("react-native") as typeof import("react-native");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Menu } = require("@rnbase-ui/react/menu") as typeof import("@rnbase-ui/react/menu");
 const { Popover } =
   require("@rnbase-ui/react/popover") as typeof import("@rnbase-ui/react/popover");
@@ -34,6 +35,8 @@ type Scenario =
   | "trigger-modal"
   | "trigger-nonmodal"
   | typeof triggerControl
+  | "hidden-trigger"
+  | "hidden-trigger-live"
   | "autofocus"
   | "no-autofocus"
   | "ignored"
@@ -78,6 +81,40 @@ function NestedMenu({ onParentChange }: { onParentChange: () => void }) {
         )}
       </Menu.Root>
     </Popover.Root>
+  );
+}
+
+function DialogWithMenu({ live, onMenuChange }: { live: boolean; onMenuChange: Change }) {
+  const [showTemplate, setShowTemplate] = React.useState(true);
+  const trigger = <Dialog.Trigger testID="create">Create</Dialog.Trigger>;
+  return (
+    <Dialog.Root>
+      {live ? (
+        <View accessibilityLiveRegion="polite" testID="live">
+          {trigger}
+        </View>
+      ) : (
+        trigger
+      )}
+      <Dialog.Portal>
+        <Dialog.Popup testID="dialog">
+          <View testID="step" style={showTemplate ? undefined : { display: "none" }}>
+            <Menu.Root onOpenChange={onMenuChange}>
+              <Menu.Trigger testID="trigger">Template</Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner>
+                  <Menu.Popup testID="popup">
+                    <Menu.Item testID="item" onClick={() => setShowTemplate(false)}>
+                      Blank
+                    </Menu.Item>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          </View>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -239,7 +276,16 @@ type Frame = {
       expandedTag: boolean | null;
     }
   >;
-  observedHosts?: Record<string, { identity: number; attached: boolean; shown: boolean }>;
+  observedHosts?: Record<
+    string,
+    {
+      identity: number;
+      attached: boolean;
+      shown: boolean;
+      accessibilityHiddenBy?: number;
+      liveRegion?: number;
+    }
+  >;
   hit: number;
   visibleTags: number[];
   genericKeys: boolean;
@@ -306,6 +352,7 @@ async function replay(id: Scenario) {
   jest.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((handle) => {
     if (handle != null) pending.delete(handle);
   });
+  const hidesTrigger = id === "hidden-trigger" || id === "hidden-trigger-live";
   const renameCase = id === "autofocus" || id === "no-autofocus";
   const nested = id === "nested-switch" || id === "nested-escape";
   const parentChange = jest.fn();
@@ -315,7 +362,9 @@ async function replay(id: Scenario) {
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
-          {nested ? (
+          {hidesTrigger ? (
+            <DialogWithMenu live={id === "hidden-trigger-live"} onMenuChange={change} />
+          ) : nested ? (
             <NestedMenu onParentChange={parentChange} />
           ) : renameCase ? (
             <RenameFixture
@@ -357,7 +406,10 @@ async function replay(id: Scenario) {
     const prefix = id + "-" + index++;
     const previous = nodes;
     nodes = new Map();
-    const tree = projectPopupWindow(node("surface")!, nodes, ["autoFocus"]);
+    const tree = projectPopupWindow(node("surface")!, nodes, [
+      "autoFocus",
+      "accessibilityLiveRegion",
+    ]);
     for (const [tag, view] of nodes) {
       if (typeof view.props?.testID === "string") names.set(tag, view.props.testID);
     }
@@ -376,7 +428,8 @@ async function replay(id: Scenario) {
         triggerTag != null && {
           observeAccessibility: secondTag == null ? [triggerTag] : [triggerTag, secondTag],
         }),
-      ...(triggerCase && { observeHosts: [...names.keys()] }),
+      ...((triggerCase || hidesTrigger) && { observeHosts: [...names.keys()] }),
+      ...(hidesTrigger && { observeHostLiveRegion: true }),
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
     await fabric.dispatchBatch(
@@ -475,6 +528,34 @@ async function replay(id: Scenario) {
   }
 
   const initial = await record("initial commit");
+  if (hidesTrigger) {
+    await click("create");
+    const dialog = await settle("Dialog opened");
+    await click("trigger");
+    const menu = await settle("Menu opened");
+    await click("item");
+    const closed = await settle("Menu closed and Template hidden");
+    expect(dialog.visible).toEqual(expect.arrayContaining(["dialog", "trigger"]));
+    expect(menu.visible).toContain("item");
+    expect(closed.callbacks).toEqual([
+      [true, "trigger-press", false],
+      [false, "item-press", false],
+    ]);
+    expect(closed.popup).toBe(false);
+    expect(closed.hosts.item).toMatchObject({ attached: false, shown: false });
+    expect(closed.hosts.trigger).toMatchObject({ attached: true, shown: false });
+    expect(closed.hosts.dialog).toMatchObject({
+      identity: dialog.hosts.dialog.identity,
+      shown: true,
+    });
+    expect(closed.owner).not.toBe("create");
+    if (id === "hidden-trigger-live") {
+      expect(initial.hosts.live).toMatchObject({ liveRegion: 1, shown: true });
+      expect(initial.hosts.live?.accessibilityHiddenBy).toBeUndefined();
+      expect(closed.hosts.live).toMatchObject({ liveRegion: 1, shown: true });
+    }
+    return;
+  }
   if (nested) {
     const before = await settle("Parent open");
     const closed = { expandedTag: false, expand: true, collapse: false };

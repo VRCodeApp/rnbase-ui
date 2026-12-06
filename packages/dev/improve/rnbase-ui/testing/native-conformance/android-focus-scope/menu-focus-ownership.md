@@ -18,6 +18,14 @@ The packed baseline eagerly requests the initial item during standalone default 
 
 The three exact source mappings retain their ordinary renderer fixtures and now identify the mounted Android evidence. The local `final/exact-title-mapping.json` compares each mapping against its passing ordinary result and the identical title in both mounted profiles. Installed Fabric input and mounting are outside this replay.
 
+## Hiding a Menu trigger while a Dialog stays open
+
+MenuPopup line 200 clicks Create, Template and Blank. The last click hides the Template step and closes its Menu. The Menu item detached and the original Dialog stayed visible. The Window had no focused View after the close in either arrangement. In the live-region variant, the stock parent of Create reported Android's polite live-region mode before and after opening. While the modal was open, that View had an ancestor marked `IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS`. The focus assertion passes, but the live-region exposure described in the original is still partial. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/popup/MenuPopup.test.tsx#L200-L310)
+
+Line 248 starts by opening Other and dismissing it with Escape. Clicking Rename in Actions then hides Actions and mounts the Name editor on close completion. Name took focus during attachment and kept it. Omitting autofocus left Name unfocused. Both source sequences passed with generic keys and pointer dispatch switched on and off independently. A single Android manager change that redirected a hidden focus target to the first visible clickable View moved focus to Create in both line 200 arrangements and to Other in the Rename case.
+
+Use `RNBASE_MENU_FOCUS_OWNERSHIP_FILTER='hidden-trigger|autofocus'` to replay the four scenes. Both public archives matched `b43fffe6` byte for byte. These measurements cover mounted API 35 input focus and native View properties. TalkBack announcements and installed input delivery were outside this run.
+
 ## Backward Tab from the open standard trigger
 
 Both variants of [MenuTrigger line 41](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/trigger/MenuTrigger.test.tsx#L41-L79) mount an ordinary Before button followed by the public Menu with Toggle, a Portal, Positioner, Popup and Item. Both React Native key profiles send primary mouse down and up to Toggle at the same measured window point. The Java receipts identify the popup, trigger and Before by committed tag and View identity.

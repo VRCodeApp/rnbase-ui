@@ -28,6 +28,10 @@ const groups = [
   [
     "<Menu.Popup />",
     {
+      "hidden-trigger":
+        "does not move focus behind a modal dialog to its trigger when an item hides the menu trigger",
+      "hidden-trigger-live":
+        "does not move focus behind a modal dialog to its trigger in a live region when an item hides the menu trigger",
       autofocus:
         "keeps focus on an input that autofocuses when the trigger is hidden as the menu closes",
       "no-autofocus": "does not focus the newly mounted editor without autofocus",
