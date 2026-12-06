@@ -45,6 +45,36 @@ const dragCases = [
   },
 ];
 
+const boundaryCases = [
+  {
+    line: 172,
+    id: "unmount",
+    title: "<Combobox.Trigger /> › ignores a pending mouseup after the trigger unmounts",
+  },
+  {
+    line: 764,
+    id: "far",
+    title:
+      "<Combobox.Trigger /> › cancel-open › closes the popup when mouseup occurs outside the trigger bounds",
+  },
+  {
+    line: 797,
+    id: "near",
+    title:
+      "<Combobox.Trigger /> › cancel-open › keeps the popup open when mouseup remains near the trigger bounds",
+  },
+  {
+    line: 839,
+    id: "six",
+    title:
+      "<Combobox.Trigger /> › cancel-open › closes the popup when the release is more than 5px outside the trigger bounds",
+  },
+];
+const boundaryControls = [
+  { id: "new-click", title: "a fresh trigger click can close after a near release" },
+  { id: "five", title: "a release five points outside the trigger keeps the same popup open" },
+  { id: "veto-close", title: "the caller can cancel an outside drag dismissal" },
+];
 const windowDragCases = legacyBridge ? [] : dragCases;
 const responderControls = legacyBridge
   ? [{ id: "legacy", title: "the older mouse bridge opens and focuses the editor on release" }]
@@ -68,6 +98,10 @@ const responderControls = legacyBridge
 module.exports = {
   cases: cases.filter(({ mode }) => filter.test("7793-" + mode)),
   dragCases,
+  boundaryCases,
+  windowBoundaryCases: legacyBridge
+    ? []
+    : [...boundaryCases, ...boundaryControls].filter(({ id }) => filter.test("boundary-" + id)),
   windowDragCases: windowDragCases.filter(({ line }) => filter.test(String(line))),
   pointerEvents,
   legacyBridge,

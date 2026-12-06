@@ -1628,12 +1628,6 @@ const comboboxTriggerAnchorCases = {
 
 const comboboxTriggerMultilineTitle =
   "<Combobox.Trigger /> › interaction behavior › does not open on ArrowDown/ArrowUp when reference is a textarea";
-const comboboxOutsideReleaseCases = [
-  "<Combobox.Trigger /> › ignores a pending mouseup after the trigger unmounts",
-  "<Combobox.Trigger /> › cancel-open › closes the popup when mouseup occurs outside the trigger bounds",
-  "<Combobox.Trigger /> › cancel-open › keeps the popup open when mouseup remains near the trigger bounds",
-  "<Combobox.Trigger /> › cancel-open › closes the popup when the release is more than 5px outside the trigger bounds",
-];
 const comboboxTriggerDragCases = {
   "<Combobox.Trigger /> › drag selection › does not double-commit when a non-primary touch lands on another item":
     "Replays distinct primary and secondary touch IDs after a held mouse open and observes a single Pressability selection. Actual multi-touch and browser compatibility-event delivery remain unverified.",
@@ -2490,7 +2484,19 @@ const dedicatedCases = {
         },
       })),
     ],
-    "combobox-trigger-outside-release.native.test.tsx": comboboxOutsideReleaseCases,
+    "combobox-trigger-outside-release.native.test.tsx": comboboxHeldRelease.boundaryCases.map(
+      ({ line, id, title }) => ({
+        line,
+        title,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "combobox-held-release-window.native.test.tsx",
+          receipt: "android-focus-scope/combobox-held-release.md",
+          scene: `combobox-trigger-boundary-${id}`,
+        },
+      }),
+    ),
   },
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": [
@@ -4129,12 +4135,6 @@ behaviorResiduals.push(
     remaining:
       "The Android window sends both arrow phases to the focused multiline ReactEditText without opening the list. A bare multiline editor reports the same selection checkpoints, and ArrowDown opens from a real trigger and a single-line editor. The original button and bare textarea scene also sends real keys with no list mounted. Installed Fabric, iOS and literal HTML textarea behavior remain separate. See android-focus-scope/selection-filter-window.md.",
   },
-  ...comboboxOutsideReleaseCases.map((title) => ({
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    title,
-    remaining:
-      "A mounted PortalHost routes the paired mouse release from another native host. The renderer supplies window measurements and pointer phases. Physical delivery and the browser's document mouseup listener remain open.",
-  })),
   ...comboboxHeldRelease.dragCases
     .filter(({ hover }) => hover)
     .map(({ line, title }) => ({
@@ -4645,6 +4645,7 @@ if (process.env.RNBASE_COMBOBOX_HELD_RELEASE_EXCHANGE) {
       ...comboboxHeldRelease.cases,
       ...comboboxHeldRelease.windowDragCases,
       ...comboboxHeldRelease.responderControls,
+      ...comboboxHeldRelease.windowBoundaryCases,
     ].map(({ title }) => [title, 1]),
   );
 }

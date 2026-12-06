@@ -173,6 +173,12 @@ public class PopupListOutsideMouseTest {
           }
           if (props.optString("testID").equals("popup")) height = 160;
           if (comboboxRelease && testID.equals("editor")) height = 40;
+          if (comboboxRelease && testID.equals("trigger-edge")) {
+            left = 68;
+            top = 0;
+            width = 24;
+            height = 40;
+          }
           if (props.optString("testID").equals("outside-surface")) {
             top = 400;
             height = 40;

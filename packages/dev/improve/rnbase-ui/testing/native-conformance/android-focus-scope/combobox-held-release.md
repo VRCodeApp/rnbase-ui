@@ -31,9 +31,25 @@ An Android `ACTION_CANCEL` after hovering Beta closes the popup once with reason
 
 The fresh public archives were React `e32f0f86f1bd96f2da9de8dad209b2510c9ab9fb9b474304378cdd97833fd83e` and Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` (SHA-256). Disabling responder drag tracking in the packed React module reproduces the missed opening. Skipping the hover and active-option checks selects an option on a direct release or after moving over a different row. These checks use an API 35 JVM Window. Installed Fabric input delivery remains unmeasured.
 
+## Releasing near the trigger
+
+The mounted Android tests follow ComboboxTrigger 172, 764, 797 and 839. Each starts a mouse press on the trigger. Android measures the trigger at `(80, 0, 200, 40)` and a neighboring View at `(68, 0, 24, 40)`. The neighbor overlaps the first 12 points of the trigger, so a release can hit another native host even within the trigger rectangle. [Pinned boundary cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/trigger/ComboboxTrigger.test.tsx#L763)
+
+| Release or change while held                                 | Result in both Android pointer profiles                                                                     |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| Trigger removed before release on the outside View (172)     | The trigger View detached. The Window delivered the release and the caller received no further open change. |
+| Release on the outside View at `(190, 420)` (764)            | The popup closed once with reason `cancel-open`. Vetoing the request kept the same popup visible.           |
+| Neighbor at `(81, 1)`, one point inside the trigger (797)    | The same popup stayed attached and visible. A fresh click on the trigger could still close it.              |
+| Neighbor at `(75, 20)`, five points left of the trigger      | The same popup stayed open.                                                                                 |
+| Neighbor at `(74, 20)`, six points left of the trigger (839) | The popup closed once. Its callback carried the target and timestamp of the release.                        |
+
+On `3dbed9af` with pointer events enabled, Pressability delivered a trigger activation before the pointer-up reached the neighbor. The near release closed the popup, and vetoing the far release received two close requests. Matching the trigger’s touch and mouse down by target, pointer ID and Android timestamp prevents that second activation. The stock responder uses its native release hit path. The upstream tests dispatch on the browser document body. The renderer and mounted checks use a neighboring native host, and the mounted releases stay within one Android Window.
+
+The repaired React archive has SHA-256 `f4cb974c39a2748d3c0ea3e2ba6d8e0e13efa631323f8156d4d14ff71476de6e`. The Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Removing the touch and mouse match reproduced all five pointer-profile failures. Changing the tolerance to zero closed the five-point case. Changing it to six kept the six-point case open. All three controls changed one packed module.
+
 ## Replay
 
-Extract a fresh matched React and Utils archive pair into `packed_app`. Use JDK 17 and the [Android dependency paths](README.md). The shared coordinate exchange uses `-PpopupOutsideMouseExchange`. Use the same fresh exchange directory for the paired commands. Set `RNBASE_COMBOBOX_HELD_RELEASE_POINTER_EVENTS=false` for the stock responder and `true` for the pointer dispatcher before starting Jest. With the older Android mouse module, also set `RNBASE_COMBOBOX_HELD_RELEASE_LEGACY=1` in the stock run.
+Extract a fresh matched React and Utils archive pair into `packed_app`. Use JDK 17 and the [Android dependency paths](README.md). The shared coordinate exchange uses `-PpopupOutsideMouseExchange`. Use the same fresh exchange directory for the paired commands. Set `RNBASE_COMBOBOX_HELD_RELEASE_POINTER_EVENTS=false` for the stock responder and `true` for the pointer dispatcher before starting Jest. Set `RNBASE_COMBOBOX_HELD_RELEASE_FILTER=^boundary-` to run just the boundary cases. With the older Android mouse module, also set `RNBASE_COMBOBOX_HELD_RELEASE_LEGACY=1` in the stock run.
 
 ```sh
 repo="$PWD"

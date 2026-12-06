@@ -31,7 +31,7 @@ const openingDrags = new WeakMap<ComboboxStore, OpeningDrag>();
 const consumedReleases = new WeakMap<ComboboxStore, { target: HTMLElement; event: PointerEvent }>();
 
 type ResponderIdentity = NonNullable<ReturnType<typeof responderIdentity>>;
-type ResponderDrag = { trigger: HTMLElement; start: ResponderIdentity; released: boolean; hovered?: HTMLElement };
+type ResponderDrag = { trigger: HTMLElement; start: ResponderIdentity; ownsPress: boolean; released: boolean; hovered?: HTMLElement };
 const responderDrags = new WeakMap<ComboboxStore, ResponderDrag>();
 // Pressability can deliver the trigger press after selection has already closed the popup.
 const responderPresses = new WeakMap<ComboboxStore, ResponderDrag>();
@@ -61,12 +61,13 @@ export function beginNativeComboboxResponderDrag(store: ComboboxStore, event: Re
   responderDrags.delete(store);
   const mouse = getNativeMouseModifiers();
   const identity = responderIdentity(event.nativeEvent);
-  if (disabled || store.select("open") || store.state.inline || isNativeEventPrevented(event) ||
-      !identity || !mouse?.getPrimaryMouseDragPath || !mouse.beginPrimaryMouseDrag?.(...identity)) return false;
-  clearNativeComboboxOpeningDrag(store);
-  const drag = { trigger: event.currentTarget, start: identity, released: false };
-  responderDrags.set(store, drag);
+  if (disabled || store.select("open") || store.state.inline || isNativeEventPrevented(event) || !identity) return false;
+  const drag = { trigger: event.currentTarget, start: identity, released: false, ownsPress: false };
   responderPresses.set(store, drag);
+  if (!mouse?.getPrimaryMouseDragPath || !mouse.beginPrimaryMouseDrag?.(...identity)) return false;
+  clearNativeComboboxOpeningDrag(store);
+  drag.ownsPress = true;
+  responderDrags.set(store, drag);
   return true;
 }
 
@@ -159,6 +160,13 @@ export function beginNativeComboboxOpeningDrag(
     return false;
   }
   const trigger = event.currentTarget;
+  // On Android the responder release can activate the trigger before pointer-up reaches the hit View.
+  const press = responderPresses.get(store);
+  const sample = native as unknown as { target?: number; timestamp?: number };
+  if (press?.trigger === trigger && press.start[1] === sample.target && press.start[2] === native.pointerId &&
+      press.start[3] === sample.timestamp) {
+    press.ownsPress = true;
+  }
   const drag: OpeningDrag = { pointerId: native.pointerId, held: true };
   openingDrags.set(store, drag);
   if (destination) {
@@ -223,7 +231,7 @@ export function releaseNativeComboboxDragTrigger(store: ComboboxStore, event: Na
 export function suppressNativeComboboxDragPress(store: ComboboxStore, event: React.MouseEvent) {
   const responder = responderPresses.get(store);
   const identity = responderIdentity(event.nativeEvent);
-  if (responder && responder.trigger === event.currentTarget && identity && matchesResponder(responder, identity)) return true;
+  if (responder?.ownsPress && responder.trigger === event.currentTarget && identity && matchesResponder(responder, identity)) return true;
   const release = consumedReleases.get(store);
   const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string };
   if (!release || release.target !== event.currentTarget || release.event === native || native.actionName || native.key) {

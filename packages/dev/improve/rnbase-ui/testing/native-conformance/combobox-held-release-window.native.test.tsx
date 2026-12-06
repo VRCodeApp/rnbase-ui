@@ -48,6 +48,7 @@ type Mode = "drag" | "click" | "bare";
 const {
   cases,
   windowDragCases: dragCases,
+  windowBoundaryCases,
   pointerEvents,
   legacyBridge,
   responderControls,
@@ -55,6 +56,7 @@ const {
   legacyBridge: boolean;
   pointerEvents: boolean;
   responderControls: { id: string; title: string }[];
+  windowBoundaryCases: { id: string; title: string }[];
   cases: { mode: Mode; title: string }[];
   windowDragCases: { line: number; title: string; inside: boolean; hover: boolean }[];
 };
@@ -220,6 +222,7 @@ beforeAll(async () => {
       ...cases.map(({ mode }) => `combobox-7793-${mode}`),
       ...dragCases.map(({ line }) => `combobox-trigger-${line}`),
       ...responderControls.map(({ id }) => `combobox-trigger-${id}`),
+      ...windowBoundaryCases.map(({ id }) => `combobox-trigger-boundary-${id}`),
     ],
   });
   await read("android-ready");
@@ -746,6 +749,149 @@ if (responderControls.length)
           }
         }
         expect(callbacks.filter((change) => change.name === "value")).toEqual([]);
+      } finally {
+        await finish();
+      }
+    },
+    170_000,
+  );
+
+type BoundaryOpenChange = NonNullable<
+  React.ComponentProps<typeof Combobox.Root<string>>["onOpenChange"]
+>;
+
+function ReleaseBoundary({
+  showTrigger,
+  onOpenChange,
+  id,
+}: {
+  showTrigger: boolean;
+  onOpenChange: BoundaryOpenChange;
+  id: string;
+}) {
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Combobox.Root<string> onOpenChange={onOpenChange}>
+          {showTrigger && <Combobox.Trigger testID="trigger">Open</Combobox.Trigger>}
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup testID="popup">
+                {id === "unmount" ? (
+                  <Combobox.Input testID="editor" />
+                ) : (
+                  <Combobox.List testID="scroller" style={{ height: 104 }}>
+                    {id !== "near" && (
+                      <Combobox.Item value="alpha" testID="alpha" style={{ height: 32 }}>
+                        Alpha
+                      </Combobox.Item>
+                    )}
+                  </Combobox.List>
+                )}
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+        <View testID="trigger-edge" />
+        <View testID="outside-surface" />
+      </PortalHost>
+    </View>
+  );
+}
+
+if (windowBoundaryCases.length)
+  it.each(windowBoundaryCases)(
+    "$title",
+    async ({ id }) => {
+      const { request, settle, finish, callbacks } = createExchange(
+        `combobox-trigger-boundary-${id}`,
+      );
+      const changes: { open: boolean; reason: string }[] = [];
+      const onOpenChange: BoundaryOpenChange = (open, details) => {
+        changes.push({ open, reason: details.reason });
+        callbacks.push({ name: "open", open, reason: details.reason, event: details.event });
+        if (!open && id === "veto-close") details.cancel();
+      };
+      async function renderTrigger(showTrigger: boolean) {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <ReleaseBoundary showTrigger={showTrigger} id={id} onOpenChange={onOpenChange} />,
+            surface,
+            null,
+            true,
+          ),
+        );
+      }
+      try {
+        await renderTrigger(true);
+        await settle("closed");
+        const trigger = tag("trigger");
+        const down = await request({ name: "down", point: center("trigger") }, "open and hold");
+        expect(down.hit).toBe(trigger);
+        const opened = await settle("popup open");
+        const popup = tag("popup");
+        expect(opened.identities[popup]?.shown).toBe(true);
+        expect(changes).toEqual([{ open: true, reason: "trigger-press" }]);
+        const [left, top, , height] = opened.bounds[trigger];
+        const atEdge = id === "near" || id === "five" || id === "six" || id === "new-click";
+        const point: Point = atEdge
+          ? [
+              left + (id === "six" ? -6 : id === "five" ? -5 : 1),
+              top + (id === "near" ? 1 : height / 2),
+            ]
+          : center("outside-surface");
+        if (id === "unmount") {
+          await renderTrigger(false);
+          const removed = await settle("trigger removed before release");
+          expect(removed.identities[trigger]).toBeUndefined();
+        }
+        const up = await request({ name: "up", point }, "release on the neighboring View");
+        expect(up.input).toMatchObject({
+          buttons: 0,
+          heldBefore: true,
+          downTime: down.input?.downTime,
+        });
+        expect(up.hit).toBe(tag(atEdge ? "trigger-edge" : "outside-surface"));
+        expect(up.events).toContainEqual(
+          expect.objectContaining({ type: "topTouchEnd", tag: trigger }),
+        );
+        if (pointerEvents) {
+          expect(up.events).toContainEqual(
+            expect.objectContaining({ type: "topPointerUp", tag: up.hit }),
+          );
+        }
+        const final = await settle("after release");
+        const closes = id === "far" || id === "six" || id === "veto-close";
+        expect(changes).toEqual([
+          { open: true, reason: "trigger-press" },
+          ...(closes ? [{ open: false, reason: "cancel-open" }] : []),
+        ]);
+        if (closes) {
+          const release = up.events.find(
+            ({ type }) => type === (pointerEvents ? "topPointerUp" : "topTouchEnd"),
+          )!;
+          expect(callbacks.at(-1)).toMatchObject({
+            name: "open",
+            open: false,
+            reason: "cancel-open",
+            event: { target: release.tag, timestamp: release.payload.timestamp },
+          });
+        }
+        if (id !== "unmount") {
+          const staysOpen = !closes || id === "veto-close";
+          expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(staysOpen);
+          expect(final.identities[popup]?.shown === true).toBe(staysOpen);
+        }
+        if (id === "new-click") {
+          await request({ name: "down", point: center("trigger") }, "fresh trigger press");
+          await request({ name: "up", point: center("trigger") }, "fresh trigger release");
+          const closed = await settle("after second click");
+          expect(changes).toEqual([
+            { open: true, reason: "trigger-press" },
+            { open: false, reason: "trigger-press" },
+          ]);
+          expect(closed.identities[popup]?.shown === true).toBe(false);
+        }
       } finally {
         await finish();
       }
