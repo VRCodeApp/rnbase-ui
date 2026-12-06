@@ -1,0 +1,161 @@
+import * as React from "react";
+import { BackHandler, Linking, Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import {
+  Link,
+  NativeRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useNavigationType,
+} from "react-router-native";
+import { Menu } from "@rnbase-ui/react/menu";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const scenarios = {
+  stock: ["/e2e-fixtures/menu/LinkItemNavigation", "Menu with Link Items"],
+  custom: ["/e2e-fixtures/menu/ReactRouterLinkItemNavigation", "Menu with React Router Link Items"],
+};
+const pages = [
+  ["link-one", "/e2e-fixtures/menu/PageOne", "Page one"],
+  ["link-two", "/e2e-fixtures/menu/PageTwo", "Page two"],
+];
+const box = { padding: 12, backgroundColor: "#e5e7eb" };
+
+function log(event, details) {
+  console.info("MENU_ROUTER " + JSON.stringify({ event, ...details }));
+}
+
+function pointer(target) {
+  return {
+    onPointerDown({ nativeEvent }) {
+      log("down", { target, pointerType: nativeEvent.pointerType, buttons: nativeEvent.buttons });
+    },
+    onPointerUp({ nativeEvent }) {
+      log("up", { target, pointerType: nativeEvent.pointerType, buttons: nativeEvent.buttons });
+    },
+  };
+}
+
+function Links({ scenario }) {
+  return (
+    <View style={{ alignItems: "flex-start" }}>
+      <Text testID="page-heading">{scenarios[scenario][1]}</Text>
+      <Menu.Root onOpenChange={(open, details) => log("menu", { open, reason: details.reason })}>
+        <Menu.Trigger testID="menu-trigger" style={box} {...pointer("menu-trigger")}>
+          Open Menu
+        </Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner sideOffset={4}>
+            <Menu.Popup style={{ backgroundColor: "white" }}>
+              {pages.map(([id, path, label]) => (
+                <Menu.LinkItem
+                  key={id}
+                  testID={id}
+                  href={scenario === "stock" ? "rnbasee2e://" + path : path}
+                  render={
+                    scenario === "custom" ? (
+                      <Link to={path} onPress={() => log("link-press", { target: id })} />
+                    ) : undefined
+                  }
+                  style={box}
+                  {...pointer(id)}
+                >
+                  <Text>{label}</Text>
+                </Menu.LinkItem>
+              ))}
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+    </View>
+  );
+}
+
+function DeviceLinks() {
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    const listener = Linking.addEventListener("url", ({ url }) => {
+      const prefix = "rnbasee2e://";
+      if (url.startsWith(prefix + "/")) {
+        log("android-url", { url });
+        navigate(url.slice(prefix.length));
+      }
+    });
+    return () => listener.remove();
+  }, [navigate]);
+  return null;
+}
+
+function Screens({ scenario }) {
+  const start = scenarios[scenario][0];
+  const location = useLocation();
+  const navigate = useNavigate();
+  const action = useNavigationType();
+  React.useEffect(() => {
+    log("route", { pathname: location.pathname, key: location.key, action });
+    if (location.pathname === start) return;
+    const listener = BackHandler.addEventListener("hardwareBackPress", () => {
+      log("back", { from: location.pathname });
+      navigate(-1);
+      return true;
+    });
+    return () => listener.remove();
+  }, [action, location, navigate, start]);
+
+  return (
+    <View
+      onPointerDownCapture={({ nativeEvent }) =>
+        log("screen-down", {
+          pointerType: nativeEvent.pointerType,
+          buttons: nativeEvent.buttons,
+          pageX: nativeEvent.pageX,
+          pageY: nativeEvent.pageY,
+        })
+      }
+      style={{ flex: 1, paddingTop: 72, paddingLeft: 24, backgroundColor: "white" }}
+    >
+      {scenario === "stock" && <DeviceLinks />}
+      <Text testID="location">{location.pathname}</Text>
+      <Routes>
+        <Route
+          path={start}
+          element={
+            <PortalHost>
+              <Links scenario={scenario} />
+            </PortalHost>
+          }
+        />
+        {pages.map(([id, path, label]) => (
+          <Route key={id} path={path} element={<Text testID="test-page">{label}</Text>} />
+        ))}
+      </Routes>
+    </View>
+  );
+}
+
+export default function App() {
+  const [scenario, setScenario] = React.useState(null);
+  React.useEffect(() => {
+    log("ready", {
+      fabric: !!global.nativeFabricUIManager,
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+    });
+  }, []);
+  if (!scenario) {
+    return (
+      <View style={{ paddingTop: 80 }}>
+        {Object.keys(scenarios).map((key) => (
+          <Pressable key={key} testID={"case-" + key} onPress={() => setScenario(key)}>
+            <Text>{key}</Text>
+          </Pressable>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <NativeRouter initialEntries={[scenarios[scenario][0]]}>
+      <Screens scenario={scenario} />
+    </NativeRouter>
+  );
+}

@@ -1,0 +1,241 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamSourceSha256": {
+    "test/e2e/index.test.ts": "0c4006a83627c6abb9447b7143970ab4f657bd05ced06c1c9b3445d1b04727a9",
+    "test/e2e/fixtures/menu/LinkItemNavigation.tsx": "ca902a1245d1f8760a1c0227f2334b4c4fb916c4a001c8b872e9a8e1a0dfad3d",
+    "test/e2e/fixtures/menu/LinkItemNavigation.module.css": "631eff1acc1859102bf87ceaf9e451687fbc3c30f1a9b318091030546d5ce931",
+    "test/e2e/fixtures/menu/ReactRouterLinkItemNavigation.tsx": "9696189a9bf9b5c4ff53ddad00e1f65dd68c12cb57e6db0837012e54d4abd533",
+    "test/e2e/fixtures/menu/PageOne.tsx": "5b556b8277673ede89801141495e36913fb52c6021efc12d84d873bb466fabd7",
+    "test/e2e/fixtures/menu/PageTwo.tsx": "43d019679eedc5a40ef4af46f5a8ae11b0cfdaa34e2bf1d24e732b397a0a29b6"
+  },
+  "sourceCommit": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "archivesSha256": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "host": {
+    "platform": "Android API 36",
+    "model": "Pixel 6 emulator",
+    "app": "com.rnbaseui.hoveraudit",
+    "debugApkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "reactNative": "0.88.1",
+    "renderer": "Fabric",
+    "dispatchPointerEvents": true,
+    "uriScheme": "rnbasee2e",
+    "input": "QEMU Virtio primary mouse, Android KEYCODE_BACK"
+  },
+  "fixtureSha256": "730832fc94e8ce582c72386bebfb9c7a50fd5e92eafa8ce009660889e15d7a37",
+  "publicMetroModules": {
+    "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+    "menu/link-item/MenuLinkItem.native.js": "a3b5eb359858d62216e80920e0b72366c56c2bf387997752854133b563da7fc2",
+    "menu/trigger/MenuTrigger.native.js": "1ea4314d39a986e88cc87d927bb242e03aee54924931621ab2f981b042fa3e60",
+    "rn-host.native.js": "7b3dd40b5be9dd9d9f494ab8ce68ff47a7d8682ea3dd39d042015503b00ebd15",
+    "utils/useStableCallback.js": "7f54d1ad14915bae11ed5c0e8bb75dc8f24a90e9da6ba4150278f0f63ad62c80"
+  },
+  "router": {
+    "version": "6.30.6",
+    "archiveSha256": "ea9a2eca1cdd2b5ca506b88840034941228d6d9c6e4b024b57be10a116119bce",
+    "moduleSha256": "90313a56b3a0993d6444b07da02fe7a967ca0a04268b431fe26463eed88c2f32"
+  },
+  "dependencyArchives": {
+    "react-router-6.30.6.tgz": "3ae19d702c95656b46dcadc5a64f3df61be559cf2e14c176b04d5d233c13c0b8",
+    "react-router-native-6.30.6.tgz": "ea9a2eca1cdd2b5ca506b88840034941228d6d9c6e4b024b57be10a116119bce",
+    "remix-run-router-1.23.4.tgz": "ae1833409d89597238c9fdbea03add5a419ff2aa9657e29265134231c1a00bc7",
+    "ungap-url-search-params-0.2.2.tgz": "c665b34d78d2281f514aab3d68f06c5287e6b0326d259907a117bd8e9a6a9304"
+  },
+  "cases": [
+    {
+      "line": 235,
+      "title": "e2e › <Menu /> › <Menu.LinkItem /> › navigates on click",
+      "scenario": "stock",
+      "passed": true,
+      "clicks": [
+        {
+          "target": "menu-trigger",
+          "screenPx": [187.827, 347.072]
+        },
+        {
+          "target": "link-one",
+          "screenPx": [187.827, 475.693]
+        },
+        {
+          "target": "menu-trigger",
+          "screenPx": [187.827, 345.031]
+        },
+        {
+          "target": "link-two",
+          "screenPx": [187.827, 585.939]
+        }
+      ],
+      "screenDown": [
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 132.21800231933594,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 181.21652221679688,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 131.4404754638672,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 223.21502685546875,
+          "pointerType": "mouse",
+          "buttons": 1
+        }
+      ],
+      "history": [
+        {
+          "path": "/e2e-fixtures/menu/LinkItemNavigation",
+          "key": "default",
+          "action": "POP"
+        },
+        {
+          "path": "/e2e-fixtures/menu/PageOne",
+          "key": "th2ncwd1",
+          "action": "PUSH"
+        },
+        {
+          "path": "/e2e-fixtures/menu/LinkItemNavigation",
+          "key": "default",
+          "action": "POP"
+        },
+        {
+          "path": "/e2e-fixtures/menu/PageTwo",
+          "key": "qqzzlv0w",
+          "action": "PUSH"
+        }
+      ],
+      "navigationEvents": [
+        {
+          "event": "android-url",
+          "url": "rnbasee2e:///e2e-fixtures/menu/PageOne"
+        },
+        {
+          "event": "back",
+          "from": "/e2e-fixtures/menu/PageOne"
+        },
+        {
+          "event": "android-url",
+          "url": "rnbasee2e:///e2e-fixtures/menu/PageTwo"
+        }
+      ],
+      "visibleText": ["Menu with Link Items", "Page one", "Menu with Link Items", "Page two"],
+      "control": {
+        "edit": "Second href points to PageOne",
+        "fixtureSha256": "c9d5a69f03d5f1bc7c5f0f12d8b842c3301e39b3e2938abb7d47f979b93dbb08",
+        "actualLastPage": "/e2e-fixtures/menu/PageOne",
+        "expectedLastPage": "/e2e-fixtures/menu/PageTwo",
+        "otherScenarioPassed": true
+      }
+    },
+    {
+      "line": 283,
+      "title": "e2e › <Menu /> › <Menu.LinkItem /> › navigates when rendering React Router Link component",
+      "scenario": "custom",
+      "passed": true,
+      "clicks": [
+        {
+          "target": "menu-trigger",
+          "screenPx": [187.827, 347.072]
+        },
+        {
+          "target": "link-one",
+          "screenPx": [187.827, 475.693]
+        },
+        {
+          "target": "menu-trigger",
+          "screenPx": [187.827, 345.031]
+        },
+        {
+          "target": "link-two",
+          "screenPx": [187.827, 585.939]
+        }
+      ],
+      "screenDown": [
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 132.21800231933594,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 181.21652221679688,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 131.4404754638672,
+          "pointerType": "mouse",
+          "buttons": 1
+        },
+        {
+          "pageX": 71.5531997680664,
+          "pageY": 223.21502685546875,
+          "pointerType": "mouse",
+          "buttons": 1
+        }
+      ],
+      "history": [
+        {
+          "path": "/e2e-fixtures/menu/ReactRouterLinkItemNavigation",
+          "key": "default",
+          "action": "POP"
+        },
+        {
+          "path": "/e2e-fixtures/menu/PageOne",
+          "key": "40rjd4af",
+          "action": "PUSH"
+        },
+        {
+          "path": "/e2e-fixtures/menu/ReactRouterLinkItemNavigation",
+          "key": "default",
+          "action": "POP"
+        },
+        {
+          "path": "/e2e-fixtures/menu/PageTwo",
+          "key": "1zn4zh69",
+          "action": "PUSH"
+        }
+      ],
+      "navigationEvents": [
+        {
+          "event": "link-press",
+          "target": "link-one"
+        },
+        {
+          "event": "back",
+          "from": "/e2e-fixtures/menu/PageOne"
+        },
+        {
+          "event": "link-press",
+          "target": "link-two"
+        }
+      ],
+      "visibleText": [
+        "Menu with React Router Link Items",
+        "Page one",
+        "Menu with React Router Link Items",
+        "Page two"
+      ],
+      "control": {
+        "edit": "Second Link to points to PageOne",
+        "fixtureSha256": "24d4ac098c7fa26341406fb6d65e7e28a1b41db7b5a7abd906a7b245e2b35d64",
+        "actualLastPage": "/e2e-fixtures/menu/PageOne",
+        "expectedLastPage": "/e2e-fixtures/menu/PageTwo",
+        "otherScenarioPassed": true
+      }
+    }
+  ]
+}

@@ -9,9 +9,9 @@ The fixtures import the public `@rnbase-ui/react` entry points under the React N
 | Field text and Select validation  |            2 |                    2 |                 0 |                 2 |                   0 |
 | Radio focus loop                  |            1 |                    0 |                 1 |                 1 |                   0 |
 | Slider measured overlap and inset |            3 |                    0 |                 3 |                 3 |                   0 |
-| Menu link activation              |            3 |                    0 |                 3 |                 1 |                   2 |
+| Menu link activation              |            3 |                    0 |                 3 |                 3 |                   0 |
 | NavigationMenu inline branch      |            1 |                    0 |                 1 |                 1 |                   0 |
-| Total                             |           10 |                    2 |                 8 |                 8 |                   2 |
+| Total                             |           10 |                    2 |                 8 |                10 |                   0 |
 
 The Field cases replay the upstream values, option choices, and error visibility. The Radio case observes focus commands and delivers native focus events in order. The Slider cases use the original dimensions, contact coordinates, and status text through the native responder handlers. The Menu cases exercise the compiled default link handler and a consumer-rendered link, with URI handoff observed at Linking and a local fixture router for destination text and Back. The NavigationMenu case computes the submenu gap from the supplied layout and the actual positioner style and delivers 24 pointer positions. The scenario list records the residuals for each declaration.
 
@@ -21,7 +21,7 @@ The same iPhone simulator replayed the two original Field validation cases on th
 
 On the Android emulator, Tab focused the first radio. Right, Left and Left then moved focus and selection to the second, first and third radios. Android’s focused and checked states agreed with the app’s focus callbacks at each step. [Android Radio observations](../device/upstream-e2e/radio-android.md)
 
-On the Android emulator, Tab established native trigger focus. Enter, ArrowDown, and Enter then focused `link-one`, focused `link-two`, and displayed Page two at the original path in Android's URL handler. The iPhone touch trials still cover both links and the system return in Safari, plus a custom link that used a fixture Back action. Browser history, React Router integration, and iOS keyboard delivery remain open. [Android Enter observations](../device/upstream-e2e/menu-android-enter-observations.json) · [iPhone Menu observations](../device/upstream-e2e/menu-navigation-observations.json)
+On Android, the two mouse cases open both original paths and use hardware Back to restore the menu heading and its history entry. The stock link invokes the app's registered URI handler. The consumer-rendered link uses React Router Native. In the keyboard case, Tab, Enter, ArrowDown and Enter focus the trigger and both links in order and open Page two in the Android URL handler. The iPhone external-Safari click still needs an extra close after returning. [Android mouse replay](../device/upstream-e2e/menu-router-android.md) · [Android keyboard replay](../device/upstream-e2e/menu-android-enter-observations.json) · [iPhone observations](../device/upstream-e2e/menu-navigation-observations.json)
 
 On a pointer-enabled Android Fabric host, button-free hover opened Product and Composition. The mouse then traversed the measured 9.90 dp gap in 24 moves, entered the portaled viewport and left all three panels visible. Disabling the trigger-to-popup hover path closed the menus on the same route. The earlier stock host verified press-opened crossing with pointer dispatch disabled. [Android NavigationMenu replay](../device/upstream-e2e/navigation-hover-android.md)
 

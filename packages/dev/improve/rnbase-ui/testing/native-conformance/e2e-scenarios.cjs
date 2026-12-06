@@ -62,10 +62,11 @@ module.exports = [
   {
     title: "e2e › <Menu /> › <Menu.LinkItem /> › navigates on click",
     renderer: "partial",
-    partialDeviceRuns: 1,
-    partialDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/menu-router-android-observations.json",
+    relatedDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "iOS touch opened both original paths in Safari through an absolute fixture origin and returned via the system status bar. The native popup retained its open state and needed an extra close before reopening. Relative browser navigation and browser history Back remain outside this replay.",
+      "On Android the stock LinkItem delivers both application URIs to the installed handler, renders both original pages and returns to the same menu entry with Android Back. The earlier external-Safari return retains the open popup.",
   },
   {
     title: "e2e › <Menu /> › <Menu.LinkItem /> › navigates on Enter key press",
@@ -80,10 +81,11 @@ module.exports = [
     title:
       "e2e › <Menu /> › <Menu.LinkItem /> › navigates when rendering React Router Link component",
     renderer: "partial",
-    partialDeviceRuns: 1,
-    partialDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
+    exactDeviceRuns: 1,
+    exactDeviceEvidence: "../device/upstream-e2e/menu-router-android-observations.json",
+    relatedDeviceEvidence: "../device/upstream-e2e/menu-navigation-observations.json",
     residual:
-      "Delivered iOS touches activated both original paths through a consumer-rendered native Pressable, including the fixture's Back route. The local router response is simulated. React Router's browser Link, page URLs, and browser history remain outside this replay.",
+      "The published React Router Native Link pushes both original routes and Android Back pops to the same menu entry. The renderer uses a local router stub. The native run covers in-app history and the browser fixture uses the web Link.",
   },
   {
     title:
