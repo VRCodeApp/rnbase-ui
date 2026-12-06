@@ -32,6 +32,7 @@ jest.mock("react-native", () => {
       popupViewFocus: "boolean",
       textInputMode: "String",
       comboboxActiveOption: "String",
+      comboboxTabBindings: "Array",
     },
   };
   const managers = Object.fromEntries(
@@ -886,6 +887,7 @@ const nativeProps = [
   "menuTrigger",
   "textInputMode",
   "comboboxActiveOption",
+  "comboboxTabBindings",
   "submitBehavior",
   "returnKeyType",
   "multiline",
@@ -908,7 +910,7 @@ type Projection = {
 function project(node: Node, nodes: Map<number, Node>, observeFocus = false): Projection {
   nodes.set(node.tag, node);
   const projectedProps = observeFocus
-    ? [...nativeProps, "nativeID", "accessibilityState"]
+    ? [...nativeProps, "nativeID", "role", "accessibilityRole", "accessibilityState"]
     : nativeProps;
   return {
     tag: node.tag,
@@ -936,6 +938,9 @@ type Scenario = {
   roving?: RovingFixture;
   forwardTab?: ForwardTabFixture;
 };
+const { cases: popupListTabCases } = require("#popup-list-tab-cases") as {
+  cases: { name: string; line: number }[];
+};
 const menuSpaceScenarios = [
   "space-activation",
   "space-no-generic",
@@ -951,6 +956,7 @@ const scenarios = families
       ["commit-enter", 629],
       ["commit-space", 629],
       ["commit-escape", 958],
+      ...popupListTabCases.map(({ name, line }): [string, number] => [name, line]),
       ["commit-form", 649],
       ["boundary-first", 841],
       ["boundary-last", 859],
@@ -1735,6 +1741,45 @@ type Action = {
       await open("ArrowDown");
       await press("ArrowDown");
       focusOnItem(1);
+      if (name === "commit-tab" || name === "commit-shift-tab") {
+        const backward = name === "commit-shift-tab";
+        const destination = backward ? (family === "combobox" ? "before" : "trigger") : "after";
+        const target = find(destination)!;
+        const initialIdentity = nativeIdentity(target).nodeId;
+        const source = current.focus;
+        const down = await request({
+          name: "down",
+          key: "Tab",
+          modifier: backward ? "Shift" : undefined,
+        });
+        if (family === "combobox") {
+          expect(down.focus).toBe(target.tag);
+          expect(down.events).toContainEqual(
+            expect.objectContaining({ tag: source, type: "topBlur" }),
+          );
+        } else {
+          expect(down.events).toContainEqual(
+            expect.objectContaining({
+              type: "topHardwareKey",
+              payload: expect.objectContaining({
+                key: "Tab",
+                focusedTag: source,
+                menuTabTarget: target.tag,
+                shiftKey: backward,
+              }),
+            }),
+          );
+        }
+        await request({ name: "up", key: "Tab" });
+        await settle();
+        expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+        expectOwner(destination);
+        expect(find(destination)?.tag).toBe(target.tag);
+        expect(nativeIdentity(target).nodeId).toBe(initialIdentity);
+        expect(activations).toEqual([]);
+        expect(selections).toEqual([]);
+        return;
+      }
       const cancel = name === "commit-escape";
       await sendKey(cancel ? "Escape" : name === "commit-space" ? " " : "Enter");
       expect(isOpen()).toBe(false);

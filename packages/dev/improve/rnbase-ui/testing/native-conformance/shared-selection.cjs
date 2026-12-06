@@ -601,19 +601,23 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     `The upstream ${part} fixture sets listEnd to ${part === "Combobox" ? "escape" : "stop"}. This test requires wrap.`,
   );
   addCases(registration, "Popup list conformance › pointer", ["does not activate a disabled item"]);
-  addCases(
-    {
-      ...registration,
-      nativeFile: "popup-list-tab.native.test.tsx",
-      remaining:
-        "A mounted Android Activity replays Tab and Shift+Tab against the renderer’s registered hosts. The original checks popup closure, focus and selection. Installed Fabric keyboard delivery, iOS traversal and browser focus guards remain open.",
-    },
-    "Popup list conformance › dismissal",
-    [
-      "closes on Tab without committing, and moves focus past the trigger",
-      "closes on Shift+Tab without committing, and moves focus to the element before the popup",
-    ],
-  );
+  for (const { name, title } of require("#popup-list-tab-cases").cases) {
+    addCases(
+      {
+        ...registration,
+        nativeFile: "popup-list-tab.native.test.tsx",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "popup-list-scroll-window.native.test.tsx",
+          scene: `${part.toLowerCase()}-${name}`,
+          receipt: "android-focus-scope/README.md",
+        },
+      },
+      "Popup list conformance › dismissal",
+      [title],
+    );
+  }
   addCases(
     {
       ...registration,

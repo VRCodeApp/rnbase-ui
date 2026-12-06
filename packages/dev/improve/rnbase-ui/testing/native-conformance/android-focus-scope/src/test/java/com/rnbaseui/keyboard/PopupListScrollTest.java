@@ -71,7 +71,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
     ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class,
-    PopupListScrollTest.MouseCursor.class,
+    PopupListScrollTest.MouseCursor.class, TextPopupFieldWindowTest.ReactStrings.class,
 })
 public class PopupListScrollTest {
   @Implements(MotionEvent.class)

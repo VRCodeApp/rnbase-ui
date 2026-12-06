@@ -78,6 +78,7 @@
     "#menu-dialog-window-cases": "./menu-dialog-window-cases.json",
     "#menu-tab-cases": "./device/menu-tab/cases.json",
     "#menu-transition-cases": "./menu-transition-cases.cjs",
+    "#popup-list-tab-cases": "./popup-list-tab-cases.cjs",
     "#popup-list-tab-routes": "./android-focus-scope/popup-list-tab-routes.json",
     "#popup-list-outside-mouse-observations": "./android-focus-scope/popup-list-outside-mouse-observations.json",
     "#navigation-focus-observations": "./android-focus-scope/navigation-focus-observations.json",

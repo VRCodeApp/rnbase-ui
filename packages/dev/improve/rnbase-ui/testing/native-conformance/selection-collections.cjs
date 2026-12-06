@@ -2976,11 +2976,20 @@ const nativeContracts = {
   }),
   ...(process.env.RNBASE_POPUP_SCROLL_EXCHANGE && {
     "popup-list-scroll-window.native.test.tsx": Object.fromEntries(
-      require("#combobox-editor-window-cases")
-        .inlineSelectionScenes.filter(([name]) =>
-          new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? ".").test(`combobox-${name}`),
-        )
-        .map(([name, line]) => [`Android popup list — combobox-${name} (upstream ${line})`, 1]),
+      [
+        ...require("#combobox-editor-window-cases").inlineSelectionScenes.map(([name, line]) => ({
+          id: `combobox-${name}`,
+          line,
+        })),
+        ...["combobox", "menu", "select"].flatMap((family) =>
+          require("#popup-list-tab-cases").cases.map(({ name, line }) => ({
+            id: `${family}-${name}`,
+            line,
+          })),
+        ),
+      ]
+        .filter(({ id }) => new RegExp(process.env.RNBASE_POPUP_SCROLL_FILTER ?? ".").test(id))
+        .map(({ id, line }) => [`Android popup list — ${id} (upstream ${line})`, 1]),
     ),
   }),
   ...(process.env.RNBASE_TEXT_POPUP_FIELD_EXCHANGE && {
