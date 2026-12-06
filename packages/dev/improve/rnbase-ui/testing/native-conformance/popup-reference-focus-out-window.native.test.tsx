@@ -27,9 +27,18 @@ const { useClick } = privateNative<Pick<typeof import("#popup-focus-dismiss-fixt
 const { useDismiss } = privateNative<
   Pick<typeof import("#popup-focus-dismiss-fixture"), "useDismiss">
 >("utils/popups/interactions/useDismiss.native.js");
-const { FloatingPortal } = require("#private-floating-portal");
+const { PrivatePortalPopup } =
+  require("#private-portal-tab-fixture") as typeof import("#private-portal-tab-fixture");
 const portalCases = [
   { id: "1993", title: "focuses inside element, tabbing out focuses last document element" },
+  {
+    id: "2036-next",
+    title: "falls back to the outside focus guard when nextFocusableElement is an empty ref",
+  },
+  {
+    id: "2036-previous",
+    title: "falls back to the outside focus guard when previousFocusableElement is an empty ref",
+  },
   { id: "2217", title: "shift+tab" },
   { id: "no-neighbor", title: "closes once when forward Tab exhausts the outside order" },
   {
@@ -521,55 +530,6 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
   );
 });
 
-function PrivatePortalPopup({
-  id,
-  change,
-}: {
-  id: (typeof portalCases)[number]["id"];
-  change: OnChange;
-}) {
-  const hasNeighbors = !id.startsWith("no-neighbor");
-  const [open, setOpen] = React.useState(false);
-  const store = useFloatingRootStore({
-    open,
-    onOpenChange(next, details) {
-      if (id === "veto-portal-exit") details.cancel();
-      change(next, details);
-      if (!details.isCanceled) setOpen(next);
-    },
-  });
-  const reference = React.useCallback(
-    (host: Host | null) => store.update({ anchorElement: host }),
-    [store],
-  );
-  const popup = React.useCallback(
-    (host: Host | null) => store.update({ positionerElement: host }),
-    [store],
-  );
-  return (
-    <>
-      {hasNeighbors && <View testID="first" tabIndex={0} />}
-      <Button testID="reference" ref={reference} onClick={() => setOpen(true)}>
-        Open
-      </Button>
-      <FloatingPortal>
-        {open && (
-          <FloatingFocusManager
-            store={store}
-            modal={false}
-            closeOnFocusOut={id === "no-neighbor-keep" ? false : undefined}
-          >
-            <View testID="floating" ref={popup} collapsable={false}>
-              <View testID="inside" tabIndex={0} />
-            </View>
-          </FloatingFocusManager>
-        )}
-      </FloatingPortal>
-      {hasNeighbors && <View testID="last" tabIndex={0} />}
-    </>
-  );
-}
-
 describe("FloatingFocusManager › JSDOM-only coverage › non-modal + FloatingPortal", () => {
   (exchange ? test : test.skip).each(portalCases)(
     "$title",
@@ -605,7 +565,16 @@ describe("FloatingFocusManager › JSDOM-only coverage › non-modal + FloatingP
             <View testID="surface" collapsable={false}>
               <PortalHost>
                 <PrivatePortalPopup
-                  id={id}
+                  hasNeighbors={!id.startsWith("no-neighbor")}
+                  keepOpen={id === "no-neighbor-keep"}
+                  veto={id === "veto-portal-exit"}
+                  emptyRef={
+                    id === "2036-next"
+                      ? "nextFocusableElement"
+                      : id === "2036-previous"
+                        ? "previousFocusableElement"
+                        : undefined
+                  }
                   change={(next, details) => changes.push([next, details.reason])}
                 />
               </PortalHost>
@@ -627,10 +596,11 @@ describe("FloatingFocusManager › JSDOM-only coverage › non-modal + FloatingP
         await packet();
         await frames.next();
         expect((await packet()).focus).toBe(find("inside").tag);
-        if (id === "2217") {
+        if (id === "2217" || id === "2036-previous") {
           expect((await tab(true)).focus).toBe(trigger);
           expect(find("floating")).toBeDefined();
           expect(changes).toEqual([]);
+          if (id === "2036-previous") return;
         }
         const outside = id.startsWith("no-neighbor")
           ? trigger

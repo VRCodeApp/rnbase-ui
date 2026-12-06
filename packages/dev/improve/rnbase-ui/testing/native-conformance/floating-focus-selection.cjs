@@ -212,6 +212,25 @@ for (const [line, title] of [
   });
 }
 
+const emptyPortalRef =
+  prefix +
+  jsdom +
+  "non-modal + FloatingPortal › falls back to the outside focus guard when $name is an empty ref";
+cases.set(emptyPortalRef, {
+  nativeFile: boundaries,
+  line: 2036,
+  variants: ["nextFocusableElement", "previousFocusableElement"].map((name) =>
+    emptyPortalRef.replace("$name", name),
+  ),
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-reference-focus-out-window.native.test.tsx",
+    receipt: "android-focus-scope/popup-reference-focus-out.md",
+    scenes: ["2036-next", "2036-previous"],
+  },
+});
+
 cases.set(
   prefix + comboboxAndHover + "standard tabbing back and forth of a non-modal floating element",
   {

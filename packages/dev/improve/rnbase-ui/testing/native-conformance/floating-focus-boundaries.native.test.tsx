@@ -26,6 +26,7 @@ import {
   nativePublicHost,
   placeNestedFixturePopover,
 } from "#overlay-fixture";
+import { PrivatePortalPopup } from "#private-portal-tab-fixture";
 import { PopoverButtonTabFixture } from "#popover-button-tab-fixture";
 
 const hidden = { includeHiddenElements: true };
@@ -340,6 +341,33 @@ describe("FloatingFocusManager", () => {
         await flushOverlayCloseFocus();
         expect(requests).not.toHaveBeenCalled();
       });
+
+      it.each([
+        { name: "nextFocusableElement", shift: false, expected: "last" },
+        { name: "previousFocusableElement", shift: true, expected: "reference" },
+      ] as const)(
+        "falls back to the outside focus guard when $name is an empty ref",
+        async ({ name, shift, expected }) => {
+          jest.replaceProperty(Platform, "OS", "android");
+          const changed = jest.fn();
+          await render(
+            <PortalHost>
+              <PrivatePortalPopup emptyRef={name} change={changed} />
+            </PortalHost>,
+          );
+          await fireEvent.press(node("reference"), {
+            nativeEvent: { type: "click", pointerType: "mouse", detail: 1, button: 0 },
+            currentTarget: nativePublicHost(node("reference")),
+          });
+          const inside = nativePublicHost(node("inside"));
+          await deliverFocus(node("inside"));
+          const event = await moveTab("inside", expected, shift);
+          expect(getPreviousNativeOverlayFocus({ nativeEvent: event }) === inside).toBe(true);
+          const outside = nativePublicHost(node(expected));
+          const following = await deliverFocus(node("first"));
+          expect(getPreviousNativeOverlayFocus({ nativeEvent: following }) === outside).toBe(true);
+        },
+      );
 
       it("shift+tab", async () => {
         const { changed } = await openNonModal();

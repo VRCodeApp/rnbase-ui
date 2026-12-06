@@ -32,6 +32,8 @@ export const { FloatingFocusManager, useRestoreNativePopupFocusOnRemoval } = pri
     explicitReturnFocus?: boolean;
     modal?: boolean;
     closeOnFocusOut?: boolean;
+    nextFocusableElement?: Host | React.RefObject<Host | null> | null;
+    previousFocusableElement?: Host | React.RefObject<Host | null> | null;
     restoreFocus?: boolean | "popup";
     openInteractionType?: Interaction;
     children: React.ReactNode;
