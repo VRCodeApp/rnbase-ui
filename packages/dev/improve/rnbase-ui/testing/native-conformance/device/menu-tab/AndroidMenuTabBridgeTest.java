@@ -152,6 +152,36 @@ public class AndroidMenuTabBridgeTest {
   }
 
   @Test
+  public void forwardTabRespectsTriggerOrderWithAnOverlappingPortalAndExplicitFocusLink() {
+    LinearLayout root = column();
+    Button before = button(21);
+    Button trigger = button(23);
+    Button after = button(25);
+    RnbaseHardwareKeyScope popup = scope(27);
+    Button item = button(29);
+    root.addView(before);
+    root.addView(trigger);
+    root.addView(after);
+    root.addView(popup);
+    popup.addView(item);
+    arm(popup, trigger, false, item);
+    mount(root, item);
+    before.layout(0, 80, 128, 120);
+    trigger.layout(0, 120, 64, 160);
+    after.layout(0, 160, 128, 200);
+    popup.layout(0, 0, 360, 640);
+    item.layout(0, 200, 128, 240);
+
+    assertTrue(popup.dispatchKeyEvent(tab(201, KeyEvent.ACTION_DOWN, false)));
+    assertTarget(item, after, false);
+    assertTrue(popup.dispatchKeyEvent(tab(201, KeyEvent.ACTION_UP, false)));
+    EventBridge.events.clear();
+    trigger.setNextFocusForwardId(before.getId());
+    assertTrue(popup.dispatchKeyEvent(tab(202, KeyEvent.ACTION_DOWN, false)));
+    assertTarget(item, before, false);
+  }
+
+  @Test
   public void backwardSubmenuStopsAtItsOwnTriggerAndDefersForwardTab() {
     LinearLayout root = column();
     Button mainTrigger = button(23);

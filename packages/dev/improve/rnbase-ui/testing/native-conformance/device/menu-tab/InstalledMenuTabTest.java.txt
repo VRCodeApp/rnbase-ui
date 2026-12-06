@@ -1,0 +1,126 @@
+package rnbase.audit;
+
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.graphics.Rect;
+import com.android.uiautomator.core.UiObject;
+import com.android.uiautomator.core.UiSelector;
+import com.android.uiautomator.testrunner.UiAutomatorTestCase;
+
+/** Drive the installed Menu through the OS, using input focus to observe each key destination. */
+public class InstalledMenuTabTest extends UiAutomatorTestCase {
+    private final class Host extends UiObject {
+        final String id;
+
+        Host(String id) {
+            super(new UiSelector().packageName(getParams().getString("app")).resourceId(id));
+            this.id = id;
+        }
+
+        AccessibilityNodeInfo read() {
+            return findAccessibilityNodeInfo(200);
+        }
+
+        AccessibilityNodeInfo await(boolean focused) {
+            long deadline = SystemClock.uptimeMillis() + 5000;
+            do {
+                AccessibilityNodeInfo node = read();
+                if (node != null && (!focused || node.isFocused())) return node;
+                SystemClock.sleep(60);
+            } while (SystemClock.uptimeMillis() < deadline);
+            throw new AssertionError("Expected " + id + (focused ? " to hold input focus" : " to be visible"));
+        }
+    }
+
+    private void input(String... args) throws Exception {
+        String[] command = new String[args.length + 2];
+        command[0] = "/system/bin/cmd";
+        command[1] = "input";
+        System.arraycopy(args, 0, command, 2, args.length);
+        assertEquals("Android input command", 0, new ProcessBuilder(command).start().waitFor());
+    }
+
+    private void key(String code) throws Exception {
+        input("keyboard", "keyevent", code);
+    }
+
+    private void tab(boolean reverse) throws Exception {
+        if (reverse) input("keyboard", "keycombination", "KEYCODE_SHIFT_LEFT", "KEYCODE_TAB");
+        else key("KEYCODE_TAB");
+    }
+
+    private void mouseOpen(AccessibilityNodeInfo trigger) throws Exception {
+        Rect rect = new Rect();
+        trigger.getBoundsInScreen(rect);
+        assertFalse("trigger bounds", rect.isEmpty());
+        input("mouse", "tap", Integer.toString(rect.centerX()), Integer.toString(rect.centerY()));
+    }
+
+    private void observed(String step, Host host) {
+        AccessibilityNodeInfo node = host.await(true);
+        Bundle message = new Bundle();
+        message.putString("inputFocus", step + "=" + node.getViewIdResourceName());
+        getAutomationSupport().sendStatus(0, message);
+    }
+
+    private void absent(Host host) {
+        assertTrue("Expected " + host.id + " to disappear", host.waitUntilGone(5000));
+    }
+
+    private void expanded(Host trigger) {
+        AccessibilityNodeInfo node = trigger.await(false);
+        assertTrue("expanded trigger offers Collapse", node.getActionList().contains(
+                AccessibilityNodeInfo.AccessibilityAction.ACTION_COLLAPSE));
+    }
+
+    private void exit(boolean reverse) throws Exception {
+        Host trigger = new Host("trigger");
+        Host popup = new Host("menu");
+        Host first = new Host("item-1");
+        Host destination = reverse ? trigger : new Host("after");
+        AccessibilityNodeInfo original = destination.await(false);
+        mouseOpen(trigger.await(false));
+        popup.await(false);
+        AccessibilityNodeInfo item = first.await(false);
+        if (!item.isFocused()) {
+            assertTrue("focus first item", item.performAction(AccessibilityNodeInfo.ACTION_FOCUS));
+        }
+        observed("before-tab", first);
+        tab(reverse);
+        observed("after-tab", destination);
+        absent(popup);
+        absent(first);
+        assertEquals("original destination remains focused after dismissal", original, destination.await(true));
+    }
+
+    public void testForward() throws Exception { exit(false); }
+    public void testReverse() throws Exception { exit(true); }
+
+    public void testCanceled() throws Exception {
+        Host popup = new Host("menu");
+        Host trigger = new Host("trigger");
+        AccessibilityNodeInfo original = popup.await(true);
+        tab(true);
+        observed("after-canceled-tab", popup);
+        expanded(trigger);
+        assertEquals("same open popup", original, popup.await(true));
+    }
+
+    public void testIgnored() throws Exception {
+        Host trigger = new Host("trigger");
+        Host popup = new Host("menu");
+        AccessibilityNodeInfo original = trigger.await(false);
+        mouseOpen(original);
+        observed("mouse-open", popup);
+        tab(true);
+        observed("ignored-tab", trigger);
+        expanded(trigger);
+        key("KEYCODE_DPAD_DOWN");
+        observed("arrow-down", new Host("item-1"));
+        key("KEYCODE_ESCAPE");
+        absent(popup);
+        observed("escape", trigger);
+        assertEquals("same trigger receives final focus", original, trigger.await(true));
+    }
+}

@@ -1,5 +1,31 @@
 # Android Menu Tab evidence
 
+## Installed Android API 36
+
+A React Native 0.88.1 Fabric debug app ran the original Menu focus sequences on an API 36 arm64 emulator. Android supplied the mouse press, Tab, and Shift+Tab. A UI Automator observer read input focus from the accessibility nodes, checked host identity, and waited for the popup and its first item to disappear. For 1877 and 1904 it first focused Item 1 with Android's input-focus action, matching the upstream setup. The app recorded the public open-change callbacks separately.
+
+| MenuRoot line | Installed result                                                                                                                                                                                                                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1877          | Forward Tab from Item 1 focused the original editor after the trigger. Both the contained and detached nonmodal menus closed once with `focus-out`.                                                                                                                                                                                               |
+| 1904          | Shift+Tab from Item 1 returned focus to the same trigger in both modal menus. Both popups closed once with `focus-out`.                                                                                                                                                                                                                           |
+| 163           | The default-open popup held input focus before Shift+Tab. The caller canceled the single close request. The same popup still held input focus and the trigger's native accessibility node offered Collapse.                                                                                                                                       |
+| 114           | On a controlled root, Shift+Tab focused the expanded trigger, ArrowDown focused Item, and Escape closed the popup and returned focus to the original trigger. On an immediate repeat after remount, the mouse click opened the popup and requested accessibility focus, but the popup never gained input focus. This declaration remains partial. |
+
+On the parent build the open portal covered the three controls. Android enumerated the narrow trigger first, followed by the editors before and after it. Both forward runs dismissed to the preceding editor. The repair selects the next eligible control from the trigger's mounted sibling order. Explicit Android forward-focus links still take precedence. The API 35 regression with a full-height portal selected native ID 21 (Before) on the parent and ID 25 (After) with the repair. An explicit link to Before selected ID 21 with the repair.
+
+Disabling only the Menu's native Tab dispatch in the candidate broke all five installed checks. Both forward runs missed After, both reverse runs missed the trigger, and the canceled case lost popup focus after the key. Restoring the candidate passed all five. The packed renderer passed 26 Menu cases. The API 35 JVM passed eight Menu bridge tests and four retained-exit tests. These observations cover Android emulator input and the native accessibility representation of expanded state.
+
+| Artifact                 | SHA-256                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| React package            | `e089e7157356e142a5bed7812298ca39bb27c133eb1c70734b29febebf7aa032` |
+| Utils package            | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+| Matched debug APK        | `ecde9f832bc9774bc44d25f284ac9f93ded06c703c836b646031d6d9f9d6499a` |
+| Tab-dispatch control APK | `bcc8584a5ee03bfdfe2d64d6a692095eba763ad423e126b9378c0e1369613647` |
+
+Compared with the packed native runtime on the parent, the only changed archive member was `RnbaseMenuKeyboard.java`. [Observer and reproduction instructions](README.md#installed-menu-tab-checks)
+
+## Earlier device observations
+
 The eight declarations and 13 rows in [cases.json](cases.json) match the pinned Base UI source at `ecd391a1e65ed44f4dc837ae8d5ddba03fb08601`. The tested device was the retained Pixel 6 AVD `stim-app`, `emulator-5556`, Android 16 API 36 ARM64. Its fingerprint was `google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys`. The installed `com.helloworld` Debug APK used React Native 0.88.1 Fabric and matched SHA-256 `54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae` throughout the replay.
 
 The baseline was `41268a3ca7a63272ec08adc7c18bb8fec900a998`. The trigger ref fix `5365df1ff127e2238b41cc8881dce2f4ab5b484d` was tested alone on that baseline and with the shared portal focus repair `d4dfc5542d005ed199e4dd67d5f0f200ddac1ec7`. The combined source checkout was `72b32e632607c7ed94beab1832360ce0f52966af`. Its packed React archive SHA-256 was `263cc9584f86f7b78b2294b0a525b0ea72b8506917eb4f787cc82b9f708cbf7d`. Metro resolved the packed native entry points in the disposable app. The staged PortalHost, OverlayLayer, MenuRoot, and MenuPopup matched the shared candidate byte-for-byte, and MenuTrigger matched the standalone trigger repair.

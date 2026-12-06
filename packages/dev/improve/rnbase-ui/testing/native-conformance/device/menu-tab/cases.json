@@ -12,7 +12,7 @@
     "file": "src/menu/root/MenuRoot.test.tsx",
     "line": 163,
     "title": "<Menu.Root /> › keeps focus in the menu when a Shift+Tab close is canceled",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "rendererFixture": "menu-accepted-focus.native.test.tsx",
     "deviceSteps": ["default-open", "canceled-exit"]
   },
@@ -60,7 +60,7 @@
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
     "parameter": "contained triggers",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"],
     "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
@@ -70,7 +70,7 @@
     "line": 1877,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the next element when tabbing forward from the open menu",
     "parameter": "detached triggers",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["focused-first-item", "tab-out", "stock-underlay-control"],
     "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
@@ -80,7 +80,7 @@
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
     "parameter": "contained triggers",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["focused-first-item", "tab-out"],
     "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },
@@ -90,7 +90,7 @@
     "line": 1904,
     "title": "<Menu.Root /> › when using $name › focus guards › closes the menu and moves focus to the trigger when shift-tabbing from the open menu",
     "parameter": "detached triggers",
-    "status": "dedicated-partial",
+    "status": "dedicated",
     "deviceSteps": ["focused-first-item", "tab-out"],
     "rendererFixture": "menu-tab-boundary.native.test.tsx"
   },

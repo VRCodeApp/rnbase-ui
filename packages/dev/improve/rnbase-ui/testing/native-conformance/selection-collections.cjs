@@ -2139,16 +2139,10 @@ const menuTabOriginals = Object.values(
 );
 const menuTabLimits = {
   ignored:
-    "In both mounted API 35 key profiles, primary mouse opening focuses the popup. Shift+Tab issues one ignored close and moves focus to the expanded trigger. ArrowDown focuses the item and Escape closes the Menu and restores the same native trigger. Installed Fabric delivery remains unverified.",
-  canceled:
-    "In both mounted API 35 key profiles, default opening focuses the popup. Shift+Tab issues one canceled close and retains the same popup View and expanded trigger through key release. Installed Fabric delivery remains unverified.",
+    "On installed Android API 36, a primary mouse click focused the popup and the full Shift+Tab, ArrowDown and Escape sequence passed. When the same fixture was remounted and immediately opened again, the popup appeared without native input focus. The mounted API 35 profiles also pass the sequence. See device/menu-tab/observations.md.",
   "nested-contained":
     "Both contained and detached rows mouse-hover their submenu trigger in a stock Android API 35 Window and focus Item 4.1. Shift+Tab closes only the child and returns input focus to the same submenu trigger before release. The parent remains open through release in both key modes. Cancellation preserves the focused item, and a caller-directed move to a sibling editor keeps that editor focused. The retained APK predates this repair. Installed Fabric delivery and browser DOM focus remain open.",
   "dialog-contained": menuDialogWindowCases.find(({ line }) => line === 1506).remaining,
-  "forward-contained":
-    "Both mounted nonmodal rows deliver forward Tab from Item 1, close once with focus-out, and focus the next stock TextInput through release and popup unmount. Companion controls preserve caller focus and vetoes. The retained APK predates the bridge, so installed Android transport and browser coverage remain open.",
-  "reverse-contained":
-    "Both mounted modal rows deliver the native backward Tab from a focused item and verify focus returns to the active trigger after exactly one close. The retained APK still focused the open popup. Physical delivery and dismissal with the new bridge remain unverified.",
   kept: "The mounted detached menu opens with Enter and focuses the highlighted native item. The Menu bridge's first forward Tab moves to the next editor. The subsequent imperative close leaves the retained row unfocusable and the editor focused. The retained APK missed the first-Tab destination. Physical delivery and the original browser tabindex and data-open serialization remain residual.",
   "trigger-modal":
     "Both API 35 key profiles give the popup Window focus after a primary mouse click. The same trigger regains focus while its native accessibility node offers Collapse. Shift+Tab focuses Before and dismisses once in both modal variants. The earlier installed APK focused the item and its snapshot omitted expanded state. Browser DOM assertions and current installed Fabric delivery remain open.",
@@ -2936,7 +2930,7 @@ for (const [file, cases] of Object.entries(menuNativeParts)) {
 
 for (const rows of menuTabOriginals) {
   const [{ file, title, status, rendererFixture = menuTabFixture }] = rows;
-  if (status !== "dedicated-partial") continue;
+  if (status !== "dedicated" && status !== "dedicated-partial") continue;
   const fixtures = dedicatedCases[file.slice(4)];
   (fixtures[rendererFixture] ??= []).push({
     title,
@@ -3971,7 +3965,7 @@ behaviorResiduals.push(
             line,
             title,
             remaining: menuTabLimits[id],
-            ...((id === "ignored" || id === "canceled") && {
+            ...(id === "ignored" && {
               platformEvidence: menuMountedFocusEvidence(id),
             }),
             ...(id === "trigger-modal" && {

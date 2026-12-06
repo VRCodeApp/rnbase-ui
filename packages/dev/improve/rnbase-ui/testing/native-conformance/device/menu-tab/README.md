@@ -2,6 +2,21 @@
 
 The matrix lists the eight pinned MenuRoot and MenuTrigger originals and all 13 parameter rows. The contained and detached dialog rows use the same inline contained Menu.Root, as in the upstream source. The fixtures use public Menu, Dialog and PortalHost components and put the outside inputs in the original order.
 
+## Installed Menu Tab checks
+
+Build a debug version of the RN 0.88.1 fixture against the React and Utils packages being tested. The measured build enabled Android Fabric pointer dispatch. Use the same packages for Metro. Copy `AndroidMenuTabApp.tsx.txt` to the app's entry component and `metro.config.js.txt` to its Metro configuration. Start Metro with Stim, set the app's `connection.json` origin to `http://10.0.2.2:<port>`, and open the app with agent-device on a dedicated emulator using that port.
+
+Run the observer from the staged app. Set `ANDROID_HOME` to an SDK with platform 36 and build-tools 36.0.0, and put JDK 17 on `PATH`. If the agent-device snapshot helper has an active accessibility session on this emulator, release it before starting UI Automator.
+
+```sh
+python3 "$FIXTURE/installed-replay.py" --app "$PWD" --metro metro.json \
+  --bundle-id "$APP_ID" --serial "$EMULATOR_SERIAL" --evidence "$EVIDENCE"
+```
+
+The driver creates the evidence directory, compiles a temporary UI Automator observer, and removes it from the emulator on exit. It saves Android input-focus checks and the public Menu callbacks for five scenarios. Pass `ignored` explicitly to reproduce the separate controlled-opening diagnostic. [Installed results and controls](observations.md#installed-android-api-36)
+
+## Earlier device matrix
+
 Use the retained RN 0.88.1 Fabric Debug APK for `com.helloworld`. Its known SHA-256 is `54b7e3c8800101878fe3e4244c020b379be6290a8725472d5017d380e65fa2ae`. Stage a disposable copy of its compatible React Native app, unpack the public React and utils tarballs under its `node_modules/@rnbase-ui`, and copy the fixture to `App.tsx` and the Metro configuration to `metro.config.js`. Set `connection.json` to `{"origin":"http://10.0.2.2:8084"}`, adjusting the port to match `stim start --json`.
 
 ```sh
