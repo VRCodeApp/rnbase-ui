@@ -67,6 +67,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean compositeTabOnly;
   private int compositeTabStop;
   int retainedExitTabAnchor;
+  private final Map<Long, Long> composingCandidateKeys = new HashMap<>();
   private final SparseLongArray composingEscapes = new SparseLongArray();
   private final Map<Long, Long> pressed = new HashMap<>();
   private final ThemedReactContext reactContext;
@@ -117,7 +118,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private CharSequence previousInputStateDescription;
   private ViewTreeObserver inputObserver;
   private RnbaseViewKeyCapture viewKeyCapture;
-  private RnbaseViewKeyCapture composingEscapeCapture;
+  private RnbaseViewKeyCapture composingKeyCapture;
   private String textInputMode;
   private String readOnlyText;
   private RnbaseReadOnlyInput readOnlyInput;
@@ -143,7 +144,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         bindings.add(keys.getString(i));
       }
     }
-    updateComposingEscapeCapture();
+    updateComposingKeyCapture();
   }
 
   void setInputTag(int tag) {
@@ -626,7 +627,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     super.onAttachedToWindow();
     if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
-    updateComposingEscapeCapture();
+    updateComposingKeyCapture();
     attachUnfocusedEscape();
     toastKeyboard.attach();
     if (hoverEscapeId != 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -658,9 +659,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     pendingFocus = false;
     cancelMenuFocus();
     composingEscapes.clear();
-    if (composingEscapeCapture != null) {
-      composingEscapeCapture.detach();
-      composingEscapeCapture = null;
+    if (composingKeyCapture != null) {
+      composingKeyCapture.detach();
+      composingKeyCapture = null;
     }
     pressed.clear();
     super.onDetachedFromWindow();
@@ -843,14 +844,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
-  private void updateComposingEscapeCapture() {
+  private void updateComposingKeyCapture() {
     boolean capture = isAttachedToWindow() && ReactNativeFeatureFlags.enableKeyEvents()
-        && bindings.contains("Escape");
-    if (capture && composingEscapeCapture == null) {
-      composingEscapeCapture = RnbaseViewKeyCapture.attach(this, reactContext.getCurrentActivity());
-    } else if (!capture && composingEscapeCapture != null) {
-      composingEscapeCapture.detach();
-      composingEscapeCapture = null;
+        && (bindings.contains("Escape") || bindings.contains("ComboboxIme"));
+    if (capture && composingKeyCapture == null) {
+      composingKeyCapture = RnbaseViewKeyCapture.attach(this, reactContext.getCurrentActivity());
+    } else if (!capture && composingKeyCapture != null) {
+      composingKeyCapture.detach();
+      composingKeyCapture = null;
     }
   }
 
@@ -919,6 +920,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private void detachInput() {
+    composingCandidateKeys.clear();
     releaseMenuTargetFocusability();
     updateComboboxOption(null);
     if (viewKeyCapture != null) {
@@ -998,6 +1000,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   static boolean captureRegisteredKey(KeyEvent event, View focused) {
     if (focused == null || !focused.hasWindowFocus()) return false;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
+    String key = keyName(event);
+    if (owner != null && owner.isComposingCandidatePress(event, focused, key)) {
+      return owner.dispatchComposingCandidate(event, focused, key);
+    }
     if (event.getKeyCode() == KeyEvent.KEYCODE_ESCAPE && focused instanceof EditText editor
         && ReactNativeFeatureFlags.enableKeyEvents()) {
       // The IME has already had pre-IME dispatch. Stop a forwarded composing press
@@ -1011,9 +1017,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
     if (owner == null) return false;
     if (owner.focusNonTabStop || owner.navigationMenuTrigger) {
-      return owner.handleTargetNavigation(event, focused, keyName(event), true);
+      return owner.handleTargetNavigation(event, focused, key, true);
     }
-    if (owner.handleComboboxChipStart(event, focused, keyName(event))) return true;
+    if (owner.handleComboboxChipStart(event, focused, key)) return true;
     if (owner.sliderThumb) {
       // Capture adjustment keys before RN emits an unidentified key or Android
       // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
@@ -1021,7 +1027,6 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0
           && owner.handle(event, focused, false);
     }
-    String key = keyName(event);
     // With an ancestor scope, pre-IME dispatch can handle the choice before the window callback.
     // Otherwise publish the linked phase here, before the root can publish a stock copy.
     if (owner.choiceActivation && focused.isFocused() && isChoiceKey(key)) {
@@ -1186,6 +1191,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     // Start at the actual focused view so an inner popup or input can own its keys.
     if (dispatchPopupTriggerEscape(event, focused)) return true;
     RnbaseHardwareKeyScope owner = registeredInput(focused);
+    if (owner != null && owner.isComposingCandidatePress(event, focused, keyName(event))) {
+      // Leave pre-IME dispatch available to the editor, including inside a parent popup.
+      // Only handle candidate keys that reach the application after the IME.
+      return !preIme && owner.dispatchComposingCandidate(event, focused, keyName(event));
+    }
     if (owner != null && owner.handle(event, focused, preIme)) {
       return true;
     }
@@ -1553,6 +1563,29 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean isButtonKey(String key) {
     return buttonActivation && ("Enter".equals(key) || " ".equals(key));
+  }
+
+  private boolean isComposingCandidatePress(KeyEvent event, View focused, String key) {
+    if (focused != input || !(focused instanceof EditText editor) || key == null
+        || !bindings.contains("ComboboxIme")) return false;
+    long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
+    if (Long.valueOf(event.getDownTime()).equals(composingCandidateKeys.get(id))) return true;
+    if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || !event.hasNoModifiers()
+        || !("Enter".equals(key) || (key.startsWith("Arrow") && bindings.contains(key)))
+        || !RnbaseOtpComposition.hasMark(editor.getText())) return false;
+    composingCandidateKeys.put(id, event.getDownTime());
+    return true;
+  }
+
+  private boolean dispatchComposingCandidate(KeyEvent event, View focused, String key) {
+    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+      WritableMap data = keyboardPayload(event, focused, key);
+      data.putBoolean("isComposing", true);
+      emitOnView(this, KEY_EVENT, data);
+    } else if (event.getAction() == KeyEvent.ACTION_UP) {
+      composingCandidateKeys.remove(((long) event.getDeviceId() << 32) | event.getKeyCode());
+    }
+    return true;
   }
 
   private boolean isComposingEscapePress(KeyEvent event, EditText editor, long id) {

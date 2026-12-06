@@ -17,6 +17,12 @@ ComboboxRoot line 9734 starts closed with an empty external editor, `autoHighlig
 
 The public packages from `487aa59b` had React SHA-256 `2d894c13457a73dbbf8d2d8f1980706c5d2adae1395be31d395b7d1cb01f5c0d` and Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Disabling input-change highlighting in the packed Combobox root preserved the edited text and open list but removed the active descendant. The other three composing-edit cases passed with that control. The exchange measures Android's stock editor and input connection. Input from an installed keyboard remains outside this run.
 
+## Enter and arrow keys during composition
+
+ComboboxRoot lines 314 and 353 open the list with ArrowDown and highlight `a`. The Android replay marks one space in the focused editor with `setComposingRegion(0, 1)`, which leaves all three options visible. Before the repair, an Enter forwarded to the app submitted the editor, selected `a` and closed the list. A forwarded ArrowDown moved the highlight to `b`. Both failures occurred with generic key events disabled and enabled. [Upstream tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/root/ComboboxRoot.test.tsx#L314-L389)
+
+The registered editable single-line input now reports one composing keydown to the caller. The focused editor, open list and highlighted `a` survive that down, an unchanged composition finish, and the matching release. No selection callback fires. A new unmarked ArrowDown then highlights `b`, and Enter selects it once. The React archive had SHA-256 `1fe909860dc233b0dabced12773f3ca766f26e044982a88c0c28e5301896b2a0` and Utils had `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Reverting the Android key scope alone, or omitting the editor’s composing-key registration alone, restored the two failures. The four neighboring input-connection scenarios still passed. The Android Window replay covers keys forwarded to the app. Delivery and consumption inside an installed IME remain unmeasured.
+
 ## Archive comparison
 
 The shipped implementations in the starting trunk archive at `96908efb` and the rebased trunk archive at `595f54c7` pass both originals and the nonempty control with generic key events disabled and enabled.
@@ -33,7 +39,7 @@ All 56 tests in the six neighboring packed Combobox and MenuFilter suites pass. 
 
 ## MenuFilter and remaining evidence
 
-[MenuFilterRoot:4912](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx#L4912) expects the editor to display `にほ` while `Rename` remains visible and the public query callback stays silent. On composition end the original filters to `日本語` and reports `日本` once. The nonempty control uses those two drafts on the same stock editor path and demonstrates that each marked edit arrives immediately and unchanged finish has no event. The native `FilterDropdownInput` adapter commits the text of each ordinary change. This path cannot distinguish marked drafts from committed text or detect unchanged finish, so the existing committed-edit Menu test stays partial. A composition-aware transport would be needed to replay the missing phase. [Native input adapter](../../../configs/patching/com/github/mui/base-ui/files/packages/react/src/filter-dropdown/input/FilterDropdownInput.tsx/+.ts) · [MenuFilter test](../menu-filter-tail.native.test.tsx)
+The separate MenuFilterRoot line 4912 replay uses the Menu editor's composition observer. It verifies that marked drafts stay in the editor, the public query updates once on finish, and the list filters on the committed text. [Menu.Filter composition and rollback](menu-filter-composition.md)
 
 Installed Fabric transport, installed Android keyboard IME behavior, iOS, and browser composition event delivery remain unverified.
 

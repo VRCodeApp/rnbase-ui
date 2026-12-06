@@ -43,6 +43,7 @@ export type NativeHardwareKey =
   | "Shift+ArrowRight"
   | "ChipEditorTransfer"
   | "EmptyEditor+Space"
+  | "ComboboxIme"
   | "MenuItem+Space"
   | "Typeahead"
   | "Mod+ArrowLeft"

@@ -261,7 +261,10 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
     ? getChipNavigationKeys(direction)[0] : undefined;
   const hardwareKeys: NativeHardwareKey[] = [];
   if (!disabled && (!readOnly || readOnlyEditor)) {
-    if (!multiline) hardwareKeys.push('ArrowUp', 'ArrowDown');
+    if (!multiline) {
+      hardwareKeys.push('ArrowUp', 'ArrowDown');
+      if (!readOnly) hardwareKeys.push('ComboboxIme');
+    }
     if (grid && open && activeIndex != null) {
       hardwareKeys.push('ArrowLeft', 'ArrowRight');
     }

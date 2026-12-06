@@ -10,6 +10,8 @@ const compositionCases = [
     "closes on an empty composition update when input clicks do not open the popup",
   ],
   ["combobox-input-1009", "clears the highlight on an empty composition update while staying open"],
+  ["combobox-root-314", "retains the highlighted item for an Enter that commits marked text"],
+  ["combobox-root-353", "retains the active option for a marked candidate arrow"],
   ["combobox-root-9734", "highlights the first matching item after IME composition"],
   ["nonempty-control", "publishes marked Japanese edits before finish on the same input path"],
 ];

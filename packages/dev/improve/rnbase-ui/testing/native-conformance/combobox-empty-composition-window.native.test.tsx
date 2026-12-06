@@ -69,29 +69,41 @@ test.each(cases)("%s %s", async (id) => {
   const staysOpen = id === "combobox-input-1009";
   const nonempty = id === "nonempty-control";
   const autoHighlight = id === "combobox-root-9734";
-  const expectedOption = autoHighlight ? "cherry" : "apple";
+  const candidate = id === "combobox-root-353" || id === "combobox-root-314";
+  const expectedOption = candidate ? "a" : autoHighlight ? "cherry" : "apple";
   const input = jest.fn();
   const open = jest.fn();
   const highlight = jest.fn();
   const value = jest.fn();
   const editorChange = jest.fn();
+  const editorKey = jest.fn();
   await React.act(async () =>
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
           <Combobox.Root
-            defaultOpen={!autoHighlight}
-            defaultInputValue={autoHighlight ? undefined : "x"}
+            defaultOpen={!autoHighlight && !candidate}
+            defaultInputValue={candidate ? " " : autoHighlight ? undefined : "x"}
             autoHighlight={autoHighlight}
-            openOnInputClick={staysOpen ? undefined : false}
-            filter={autoHighlight ? undefined : null}
-            items={autoHighlight ? ["apple", "banana", "cherry"] : ["apple"]}
+            openOnInputClick={staysOpen || candidate ? undefined : false}
+            filter={autoHighlight || candidate ? undefined : null}
+            items={
+              candidate
+                ? ["a", "b", "c"]
+                : autoHighlight
+                  ? ["apple", "banana", "cherry"]
+                  : ["apple"]
+            }
             onInputValueChange={input}
             onOpenChange={open}
             onItemHighlighted={highlight}
             onValueChange={value}
           >
-            <Combobox.Input testID="input" onChange={(event) => editorChange(event.nativeEvent)} />
+            <Combobox.Input
+              testID="input"
+              onChange={(event) => editorChange(event.nativeEvent)}
+              onKeyDown={(event) => editorKey(event)}
+            />
             <Combobox.Portal>
               <Combobox.Positioner>
                 <Combobox.Popup>
@@ -145,6 +157,8 @@ test.each(cases)("%s %s", async (id) => {
       commands: takePopupFocusCommands(fabric, ["setTextAndSelection"]),
       coalesceTextChanges: true,
       traceComposition: true,
+      freshKeyClock: candidate,
+      traceInputKey: candidate,
       target: editorTag,
       input: editorTag,
       list: find("list")?.tag,
@@ -154,6 +168,7 @@ test.each(cases)("%s %s", async (id) => {
     const events = frame.events.filter((event) => !event.projectedInitialText);
     const changes = events.filter((event) => event.type === "topChange" && event.tag === editorTag);
     editorChange.mockClear();
+    editorKey.mockClear();
     await fabric.dispatchBatch(
       events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag);
@@ -185,6 +200,11 @@ test.each(cases)("%s %s", async (id) => {
       highlight: calls(highlight),
       value: calls(value),
       editorChanges: editorChange.mock.calls.map(([event]) => event),
+      keys: editorKey.mock.calls.map(([event]) => ({
+        key: event.nativeEvent.key,
+        composing: event.nativeEvent.isComposing === true,
+        prevented: event.defaultPrevented === true,
+      })),
       changes: changes.map(({ payload }) => payload),
     };
     trace.push(result);
@@ -192,6 +212,51 @@ test.each(cases)("%s %s", async (id) => {
   }
 
   const focused = await packet("focus");
+  if (candidate) {
+    await packet("key-down", { key: "ArrowDown" });
+    await packet("key-up", { key: "ArrowDown" });
+    const initial = await packet();
+    const region = await packet("compose-region");
+    const key = id === "combobox-root-353" ? "ArrowDown" : "Enter";
+    const held = await packet("key-down", { key });
+    const finish = await packet("finish-composition");
+    const release = await packet("key-up", { key });
+    await packet("key-down", { key: "ArrowDown" });
+    await packet("key-up", { key: "ArrowDown" });
+    const unmarked = await packet();
+    const optionB = find("b")?.props?.nativeID;
+    await packet("key-down", { key: "Enter" });
+    await packet("key-up", { key: "Enter" });
+    const selected = await packet();
+    write(`${id}-${index}-send`, { action: "done" });
+    write(`${id}-trace`, trace);
+    expect(initial.frame.listVisible).toBe(true);
+    expect(initial.active).toBe(initial.editorOption);
+    expect(initial.active).toEqual(expect.any(String));
+    expect(region.frame.composingSpan).toEqual([0, 1]);
+    for (const sample of [held, finish, release]) {
+      expect(sample.frame.observed).toMatchObject({
+        nativeID: initial.active,
+        accessibilityLabel: "Highlighted a",
+        visible: true,
+      });
+      expect(sample.list).toBe(true);
+      expect(sample.active).toBe(initial.active);
+      expect(sample.frame.focus).toBe(editorTag);
+      expect(sample.value).toEqual([]);
+    }
+    expect(finish.frame.composingSpan).toEqual([-1, -1]);
+    expect(held.frame.events).toMatchObject([
+      { type: "topHardwareKey", payload: { focusedTag: editorTag, key, isComposing: true } },
+    ]);
+    expect(held.keys).toEqual([{ key, composing: true, prevented: false }]);
+    expect(release.frame.events).toEqual([]);
+    expect(unmarked.active).toBe(optionB);
+    expect(unmarked.active).toEqual(expect.any(String));
+    expect(selected.list).toBe(false);
+    expect(selected.value).toMatchObject([{ value: "b", reason: "item-press" }]);
+    return;
+  }
   if (autoHighlight) {
     const composing = await packet("compose-text", { text: "ch" });
     const finish = await packet("finish-composition");

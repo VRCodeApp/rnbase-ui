@@ -1950,13 +1950,17 @@ const comboboxEmptyCompositionCases = [
     "An Android window ArrowDown highlights the mounted apple option. The stock editor replaces marked x with empty text before finish. The public Combobox clears the query, selection, and active option with the same edit while the mounted list and apple remain visible. Duplicate empty edits and finishes produce no additional callbacks. Installed Fabric, keyboard IME, iOS, and browser composition event delivery remain unverified.",
   ],
 ];
-const imeAutoHighlightTitle =
-  "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition";
+function compositionKeyEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "combobox-empty-composition-window.native.test.tsx",
+    receipt: "android-focus-scope/combobox-empty-composition.md",
+    scene: `combobox-root-${line}`,
+  };
+}
+
 const comboboxEditorMountCases = {
-  "combobox/root/ComboboxRoot.test.tsx": {
-    "<Combobox.Root /> › IME composition › does not move the highlight with arrow keys that pick an IME candidate":
-      "The renderer verifies composition-marked key payloads preserve the active option and leave the event default available. Physical IME key and composition delivery remain unverified.",
-  },
   "combobox/chip/ComboboxChip.test.tsx": {
     [disabledChipNavigationTitle]:
       "The Android Window observes the same disabled Apple chip before and after ArrowRight from its public ref. The node stays disabled and the click is excluded. Installed keyboard delivery and iOS chip ref focus remain unverified.",
@@ -2557,17 +2561,17 @@ const dedicatedCases = {
     ],
     "combobox-selection-ownership.native.test.tsx": Object.keys(comboboxSelectionOwnershipCases),
     "combobox-editor-mounts.native.test.tsx": [
-      ...Object.keys(comboboxEditorMountCases["combobox/root/ComboboxRoot.test.tsx"]),
       {
-        title: imeAutoHighlightTitle,
+        title:
+          "<Combobox.Root /> › IME composition › does not move the highlight with arrow keys that pick an IME candidate",
+        line: 353,
+        platformEvidence: compositionKeyEvidence(353),
+      },
+      {
+        title:
+          "<Combobox.Root /> › prop: autoHighlight › highlights the first matching item after IME composition",
         line: 9734,
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "combobox-empty-composition-window.native.test.tsx",
-          receipt: "android-focus-scope/combobox-empty-composition.md",
-          scene: "combobox-root-9734",
-        },
+        platformEvidence: compositionKeyEvidence(9734),
       },
     ],
     "combobox-dialog-retention.native.test.tsx": comboboxDialogRetentionTitles,
@@ -3477,6 +3481,11 @@ behaviorResiduals.push({
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
 });
+const comboboxRootBehavior = behaviorCases["combobox/root/ComboboxRoot.test.tsx"];
+comboboxRootBehavior.platformEvidenceByLine = {
+  ...comboboxRootBehavior.platformEvidenceByLine,
+  314: compositionKeyEvidence(314),
+};
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {
   ...chipBehavior.platformEvidenceByLine,
