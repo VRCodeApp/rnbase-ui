@@ -21,7 +21,22 @@ const outsideBubbleCases = [
   [821, "when false"],
   [844, "mixed"],
 ];
+const intentionalMouseCases = [
+  [1361, "mouse click whose press started before open does not close"],
+  [
+    1376,
+    "compatibility events whose pointerdown opened the floating element do not count as a new press",
+  ],
+  [1472, "press seen before a same-batch close and reopen does not leak into the new session"],
+  [1519, "press survives a redundant open dispatch while already open"],
+  [1557, "press survives listener re-attachment while open"],
+  [1571, "pointerdown-only press while open allows the outside click to close"],
+];
 const referenceWindowScenes = new Map([
+  ...intentionalMouseCases.map(([line, title]) => [
+    "useDismiss › outsidePressEvent: intentional › " + title,
+    line,
+  ]),
   ...referenceWindowCases.map(([line, title]) => [
     "useDismiss › " + (line < 649 ? "default options" : "options set to false") + " › " + title,
     line,
@@ -360,11 +375,9 @@ const dismissLayerCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press seen before a same-batch close and reopen does not leak into the new session",
-    "A public Dialog handle accepts close and reopen in one batch without replacing its native popup host. The old contact is rejected and a fresh contact dismisses. The browser's intentional mouse mode remains separate.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press survives a redundant open dispatch while already open",
-    "The controlled native Dialog keeps the pending outside contact after a redundant handle open. The browser's intentional mouse mode remains separate.",
   ],
 ]);
 
@@ -387,7 +400,6 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › pointerdown-only press while open allows the outside click to close",
-    "The native pointer-down establishes ownership and the stock pointer-backed click closes once without compatibility mousedown. OS event delivery remains unobserved.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › non-primary-button press does not count as an outside press",
@@ -408,11 +420,10 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › mouse click whose press started before open does not close",
-    "A native touch starts while the public Dialog is closed, then releases after it opens. That release is ignored and a fresh outside contact closes it. Browser mouse compatibility dispatch remains separate.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › compatibility events whose pointerdown opened the floating element do not count as a new press",
-    "The delivered native touch start opens the Dialog and its release cannot dismiss the new layer. A new outside press still closes. The mouse compatibility event sequence remains separate.",
+    "An actual Android mouse down on a separate Button opens the inline popup. Releasing over the outside ancestor keeps the same popup. A fresh press closes it. Android supplies a responder release or a pointer-backed click. The browser also dispatches a compatibility mousedown on the opener.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press seen in a previous open session does not leak into a reopen",
@@ -420,7 +431,7 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press survives listener re-attachment while open",
-    "A pending outside contact survives updating escapeKey while the private native hook stays open. The test confirms Escape is disabled before delivering the release. The browser's document listener re-attachment remains separate.",
+    "A mounted Android mouse press survives changing escapeKey while the popup is open, then closes the same popup on release in both dispatch modes. The native hook uses stable callbacks. Document listener re-attachment is specific to the browser.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › inside click after drag does not cause immediate close on first outside click",
@@ -522,6 +533,7 @@ const nativeContracts = {
       [
         ...referenceWindowCases,
         ...outsideBubbleCases,
+        ...intentionalMouseCases,
         ["outside-other-tree", "keeps dismissal inside an independent nested popup tree"],
         ["outside-finger", "defers a nested finger press until release"],
         ["outside-intentional", "waits for intentional mouse activation"],

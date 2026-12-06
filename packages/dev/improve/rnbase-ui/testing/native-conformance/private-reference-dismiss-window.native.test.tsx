@@ -2,6 +2,7 @@ import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import type { DismissDetails } from "#popup-focus-dismiss-fixture";
 import type { GestureResponderEvent, ViewProps } from "react-native";
 import {
   createPopupWindowHarness,
@@ -86,10 +87,22 @@ const {
   PopupTreeNode,
   usePopupNodeId,
 } = require("#popup-focus-dismiss-fixture") as typeof import("#popup-focus-dismiss-fixture");
+const { createChangeEventDetails } = jest.requireActual<{
+  createChangeEventDetails: (reason: "none") => DismissDetails;
+}>("../../../../../../npm/@rnbase-ui/react/dist/native/internals/createBaseUIEventDetails.js");
 const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
 const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
 const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
 const scenarios = [
+  ["1361", "mouse click whose press started before open does not close"],
+  [
+    "1376",
+    "compatibility events whose pointerdown opened the floating element do not count as a new press",
+  ],
+  ["1472", "press seen before a same-batch close and reopen does not leak into the new session"],
+  ["1519", "press survives a redundant open dispatch while already open"],
+  ["1557", "press survives listener re-attachment while open"],
+  ["1571", "pointerdown-only press while open allows the outside click to close"],
   ["803", "when true"],
   ["821", "when false"],
   ["844", "mixed"],
@@ -268,22 +281,36 @@ describe("useDismiss reference and portal in an Android Window", () => {
       const gesture = id.startsWith("button-") ? id.slice("button-".length) : id;
       let veto = gesture === "veto" || gesture === "canceled";
       let callerPrevents = gesture.startsWith("prevented-");
+      const startsClosed = id === "1361" || id === "1376";
+      const changesOpenSession = id === "1472";
+      const repeatsOpen = id === "1519";
+      const intentionalMouse =
+        startsClosed || changesOpenSession || repeatsOpen || id === "1557" || id === "1571";
+      let openFromOwner: () => void;
+      let disableEscape: () => void;
+      let requestOpen: (next: boolean) => void;
       let referenceChecks = 0;
       let childClicks = 0;
       let handler = "";
       let handledEvent: object | undefined;
       let popupTag: number | undefined;
       const changes: Change[] = [];
+      const closeEvents: string[] = [];
+      let currentNativeEvent: string | undefined;
       const handlers: { name: string; prevented: boolean; payload: object }[] = [];
       const trace: unknown[] = [];
 
       function Fixture() {
-        const [open, setOpen] = React.useState(true);
+        const [open, setOpen] = React.useState(!startsClosed);
+        const [escapeKey, setEscapeKey] = React.useState(true);
+        openFromOwner = () => setOpen(true);
+        disableEscape = () => setEscapeKey(false);
         const [enabled, setEnabled] = React.useState(id !== "late-reference");
         enableReference = () => setEnabled(true);
         const store = useFloatingRootStore({
           open,
           onOpenChange(next, details) {
+            if (intentionalMouse && currentNativeEvent) closeEvents.push(currentNativeEvent);
             if (veto) details.cancel();
             changes.push({
               reason: details.reason,
@@ -295,8 +322,11 @@ describe("useDismiss reference and portal in an Android Window", () => {
             if (!details.isCanceled) setOpen(next);
           },
         });
+        requestOpen = (next) => store.setOpen(next, createChangeEventDetails("none"));
         let options: DismissOptions;
-        if (id === "656") {
+        if (intentionalMouse) {
+          options = { outsidePressEvent: "intentional", escapeKey };
+        } else if (id === "656") {
           options = { outsidePress: false };
         } else if (id === "415" || id === "704") {
           options = {
@@ -405,6 +435,14 @@ describe("useDismiss reference and portal in an Android Window", () => {
                   )}
                 </View>
               )}
+              {id === "1376" && (
+                <Button
+                  data-testid="opener"
+                  style={childStyle}
+                  onPointerDown={pointerEvents ? openFromOwner : undefined}
+                  onTouchStart={pointerEvents ? undefined : openFromOwner}
+                />
+              )}
               {id === "sibling-portal" ? (
                 <FloatingPortal>
                   <View testID="outside" style={outsideStyle} />
@@ -450,7 +488,9 @@ describe("useDismiss reference and portal in an Android Window", () => {
               ],
             };
           }
+          currentNativeEvent = type;
           await fabric.dispatchBatch([{ node, type, payload }]);
+          currentNativeEvent = undefined;
           mouseSample = undefined;
         }
         trace.push({
@@ -460,6 +500,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
           changes: [...changes],
           referenceChecks,
           childClicks,
+          ...(intentionalMouse && { closeEvents: [...closeEvents] }),
           popup: Boolean(find("popup")),
         });
         return frame;
@@ -692,6 +733,81 @@ describe("useDismiss reference and portal in an Android Window", () => {
           return;
         }
         await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
+        if (intentionalMouse) {
+          const outside: Point = [245, 230];
+          popupTag = tag("popup");
+          await request({ name: "settle" });
+          expect(Boolean(popupTag)).toBe(!startsClosed);
+          const startPoint = id === "1376" ? center("opener") : outside;
+          const down = await request({
+            name: "down",
+            device: "primary",
+            point: startPoint,
+            elapsed: 0,
+          });
+          expect(down.input).toMatchObject({ source: 8194, tool: 3, action: 0, buttons: 1 });
+          expect(
+            down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute,
+          ).toBe(pointerEvents ? 2 : 1);
+          expect(down.events.some(({ type }) => type === "topPointerDown")).toBe(pointerEvents);
+          if (id === "1361") {
+            expect(tag("popup")).toBeUndefined();
+            await React.act(async () => openFromOwner());
+          }
+          if (id === "1376") expect(down.hit).toBe(tag("opener"));
+          popupTag = tag("popup");
+          expect(popupTag).toBeDefined();
+          const mounted = await request({ name: "settle" });
+          expect(mounted.observed).toMatchObject({ tag: popupTag, shown: true });
+          const ownerChanges: Pick<Change, "next" | "reason" | "canceled">[] = [];
+          if (changesOpenSession || repeatsOpen) {
+            await React.act(async () => {
+              if (changesOpenSession) requestOpen(false);
+              requestOpen(true);
+            });
+            if (changesOpenSession)
+              ownerChanges.push({ next: false, reason: "none", canceled: false });
+            ownerChanges.push({ next: true, reason: "none", canceled: false });
+            expect((await request({ name: "settle" })).observed).toEqual(mounted.observed);
+          }
+          if (id === "1557") {
+            await React.act(async () => disableEscape());
+            expect((await request({ name: "settle" })).observed).toEqual(mounted.observed);
+          }
+          expect(changes).toMatchObject(ownerChanges);
+          const up = await request({ name: "up", device: "primary", point: outside, elapsed: 40 });
+          expect(up.input).toMatchObject({ action: 1, buttons: 0, downTime: down.input!.downTime });
+          expect(up.hitPath).not.toContain(popupTag);
+          const pointerDown = down.events.find(({ type }) => type === "topPointerDown");
+          if (pointerEvents) {
+            expect(pointerDown?.payload).toMatchObject({ pointerType: "mouse", button: 0 });
+            expect(up.events.find(({ type }) => type === "topClick")?.payload).toMatchObject({
+              pointerType: "mouse",
+              pointerId: pointerDown!.payload.pointerId,
+              button: 0,
+            });
+          }
+          if (startsClosed || changesOpenSession) {
+            expect(changes).toMatchObject(ownerChanges);
+            expect((await request({ name: "settle" })).observed).toEqual(mounted.observed);
+            const fresh = await request({
+              name: "down",
+              device: "primary",
+              point: outside,
+              elapsed: 0,
+            });
+            expect(fresh.hit).toBe(up.hit);
+            expect(changes).toMatchObject(ownerChanges);
+            await request({ name: "up", device: "primary", point: outside, elapsed: 40 });
+          }
+          expect(closeEvents).toEqual([pointerEvents ? "topClick" : "topTouchEnd"]);
+          expect(changes).toMatchObject([
+            ...ownerChanges,
+            { next: false, reason: "outside-press", canceled: false },
+          ]);
+          await expectClosed();
+          return;
+        }
         popupTag = tag("popup");
         const initial = await request({ name: "settle" });
         expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });

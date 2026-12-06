@@ -51,6 +51,21 @@ On `537a3e16`, the stock mouse missed all three down assertions. With pointer di
 
 The matched React archive has SHA-256 `e5ac248ae5b2ac4da8aed52e3f39531f9fd3db367a57a108f47925bd6ac89db9`. The Utils archive matches the reference press repair. Both profiles passed all 37 mounted cases. Restoring the previous portal host reproduced the late down on stock Android. Restoring the previous layer registry lost the parent callback in both profiles. Ignoring tree identity closed the independent parent. Treating unsigned contacts as mouse input closed on finger down, and forcing propagation broke the false and mixed options. With only the older release method available, stock mouse dismissal still waits for release. Installed input delivery remains unmeasured.
 
+## Outside mouse clicks across an open change
+
+The API 35 Window dispatches a primary mouse down and its release separately. The responder profile closes on `topTouchEnd`. With pointer events enabled, the same contact delivers `topTouchEnd`, `topPointerUp` and a pointer-backed `topClick` in order. The test records which event reaches the close callback, the original down time and the identity of the mounted popup. [Upstream intentional mouse cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L1361)
+
+| Upstream line | What the mounted replay checks                                                                                                                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1361          | The owner opens the popup after mouse down. Release over empty space preserves the same popup, and the next complete click closes it once.                                                                               |
+| 1376          | Mouse down on a separate Button opens the popup. Release over the outside ancestor leaves it open. A fresh click closes it. The browser also sends a compatibility mousedown to the opener.                              |
+| 1472          | While the mouse is held, the store dispatches close and open within one React batch. Android keeps the original View. Its previous press expires, and one fresh click closes it.                                         |
+| 1519          | Requesting open again while the mouse is held preserves the pending click. Release closes the same View once.                                                                                                            |
+| 1557          | Changing `escapeKey` during the press keeps the View and its pending click. The browser reattaches document listeners here. The native hook keeps its callback identities stable.                                        |
+| 1571          | A mouse pointer down followed by its native click closes the popup once. The enabled pointer stream delivers both events with the same pointer ID and button. The stock responder stream closes on the matching release. |
+
+The unchanged React archive from `124c173a` has SHA-256 `fcdf78353490750a383925928595a836d380f58e8bc23f2d8de1095f49342f96`. Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Both profiles passed all 43 mounted cases. Accepting a release that had no popup at press time broke 1361 and 1376. Reregistering the layer when `escapeKey` changed broke 1557. Keeping the old layer identity after close broke 1472. Replacing it on every open request broke 1519. Forcing intentional clicks to close on down broke the timing assertions. Installed mouse delivery remains unmeasured for these cases.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.
