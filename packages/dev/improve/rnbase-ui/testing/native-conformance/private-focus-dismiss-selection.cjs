@@ -151,18 +151,6 @@ const staleContactTitle =
 const focusCases = new Map(
   [
     [
-      "initialFocus",
-      "ref",
-      "In both API 35 key profiles the stock window keeps the reference focused before frame one, then focuses the supplied second Button ref with one request. Browser activeElement and installed React Native delivery remain separate.",
-      "226",
-    ],
-    [
-      "returnFocus",
-      "does not return focus while open when the reference changes",
-      "In both API 35 key profiles the same mounted child keeps stock window focus with zero requests while the same callback binds to the other mounted Button. A native mouse Close unmounts the private manager and popup and restores focus to the new reference exactly once. Browser pointer and focus sequencing and installed React Native delivery remain separate.",
-      "705",
-    ],
-    [
       "disabled",
       "resets close modality between keep-mounted open sessions",
       "The kept-mounted native manager returns focus with keyboard, touch after a programmatic close, and keyboard after a new Escape in successive sessions. DOM pointerdown and click detail classification, HTMLElement.focus options, and physical focus remain separate.",
@@ -177,12 +165,9 @@ const focusCases = new Map(
       "treats a returnFocus resolver returning true as explicit",
       "The resolver returns true and the native renderer observes the resulting request to the reference after outside close. Physical focus delivery remains device-only.",
     ],
-  ].map(([suite, title, remaining, scene]) => [
+  ].map(([suite, title, remaining]) => [
     "FloatingFocusManager › JSDOM-only coverage › prop: " + suite + " › " + title,
-    {
-      remaining,
-      ...(scene && { platformEvidence: focusReplay.privateInitialFocusWindowEvidence(scene) }),
-    },
+    { remaining },
   ]),
 );
 
@@ -194,13 +179,15 @@ focusCases.set(
   },
 );
 
-for (const [line, name] of [
-  [270, "when true"],
-  [289, "when false"],
-  [302, "ref"],
-  [325, "always returns to the reference for nested elements"],
+for (const [line, suite, name] of [
+  [226, "initialFocus", "ref"],
+  [270, "returnFocus", "when true"],
+  [289, "returnFocus", "when false"],
+  [302, "returnFocus", "ref"],
+  [325, "returnFocus", "always returns to the reference for nested elements"],
+  [705, "returnFocus", "does not return focus while open when the reference changes"],
 ]) {
-  const title = "FloatingFocusManager › JSDOM-only coverage › prop: returnFocus › " + name;
+  const title = "FloatingFocusManager › JSDOM-only coverage › prop: " + suite + " › " + name;
   focusCases.set(title, {
     title,
     line,

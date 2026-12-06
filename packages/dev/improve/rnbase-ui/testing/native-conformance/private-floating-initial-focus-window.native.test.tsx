@@ -8,12 +8,12 @@ import {
   takePopupFocusCommands,
   type PopupWindowNode,
 } from "#popup-window-fabric";
-import type { DismissDetails, Host, Interaction } from "#popup-focus-dismiss-fixture";
+import type { Host, Interaction } from "#popup-focus-dismiss-fixture";
 
 const exchange = process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_EXCHANGE;
 const stockFlags = process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_STOCK_FLAGS === "1";
 const fabric = createPopupWindowHarness({ viewFocus: !stockFlags, imperativeEvents: !stockFlags });
-const { View } = require("react-native") as typeof import("react-native");
+const { Pressable, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Input } = require("@rnbase-ui/react/input") as typeof import("@rnbase-ui/react/input");
 const { Radio } = require("@rnbase-ui/react/radio") as typeof import("@rnbase-ui/react/radio");
@@ -42,16 +42,6 @@ type ClosePressProps = Pick<
   React.ComponentProps<typeof Button>,
   "onClick" | "onPointerDown" | "onPointerCancel"
 >;
-const { useNativePopupClosePressProps } = privateNative<{
-  useNativePopupClosePressProps: () => Required<ClosePressProps>;
-}>("utils/popups/interactions/nativePopupItemMetadata.native.js");
-const { createChangeEventDetails } = privateNative<{
-  createChangeEventDetails: (
-    reason: "close-press",
-    event: Parameters<Required<ClosePressProps>["onClick"]>[0]["nativeEvent"],
-  ) => DismissDetails;
-}>("internals/createBaseUIEventDetails.js");
-
 const { useOpenMethodTriggerProps } = privateNative<{
   useOpenMethodTriggerProps: (
     open: boolean,
@@ -69,6 +59,11 @@ const initialFocusCases = [
     target: "radio-two",
   },
   { line: 226, title: "ref", target: "two" },
+  {
+    line: "first-eligible",
+    title: "skips a disabled Button and focuses the first stock Pressable",
+    target: "one",
+  },
   { line: 234, title: "respects autoFocus", target: "input" },
 ] as const;
 const returnFocusCase = {
@@ -450,10 +445,9 @@ function ButtonPopupFixture({
 
 function Fixture({ scenario, useSecond }: { scenario: Scenario; useSecond: boolean }) {
   const [open, setOpen] = React.useState(false);
-  const [candidates] = React.useState(() => new Set<Host>());
   const explicit = React.useRef<Host>(null);
   const store = useFloatingRootStore({ open, onOpenChange: setOpen });
-  const closePress = useNativePopupClosePressProps();
+  const click = useClick(store);
   useNativeOverlayFocusOwner(store, open);
   const anchor = React.useCallback(
     (host: Host | null) => store.update({ anchorElement: host }),
@@ -467,11 +461,7 @@ function Fixture({ scenario, useSecond }: { scenario: Scenario; useSecond: boole
     <View testID="state" nativeID={String(open)} collapsable={false}>
       {scenario.line === 705 ? (
         <>
-          <Button
-            ref={useSecond ? undefined : anchor}
-            testID="reference"
-            onClick={() => setOpen(true)}
-          >
+          <Button ref={useSecond ? undefined : anchor} testID="reference" {...click.reference}>
             First
           </Button>
           <Button ref={useSecond ? anchor : undefined} testID="second-reference">
@@ -479,55 +469,51 @@ function Fixture({ scenario, useSecond }: { scenario: Scenario; useSecond: boole
           </Button>
         </>
       ) : (
-        <View ref={anchor} testID="reference" focusable onClick={() => setOpen(true)} />
+        <Button ref={anchor} testID="reference" onClick={() => setOpen(true)}>
+          Open
+        </Button>
       )}
       {open && (
-        <NativeInitialFocusContext.Provider value={candidates}>
-          <FloatingFocusManager
-            store={store}
-            initialFocus={scenario.line === 226 ? explicit : undefined}
-            initialFocusCandidates={candidates}
-            initialFocusViaScope
-            openInteractionType="keyboard"
-          >
-            <View ref={floating} testID="floating" collapsable={false}>
-              {scenario.line === 217 ? (
-                <>
-                  <RadioGroup defaultValue="checked" name="group">
-                    <Radio.Root value="unchecked" testID="radio-one" />
-                    <Radio.Root value="checked" testID="radio-two" />
-                  </RadioGroup>
-                  <Button testID="after-radio">After</Button>
-                </>
-              ) : (
-                <>
-                  <Button testID="one">One</Button>
-                  {scenario.line !== 705 && (
-                    <Button ref={explicit} testID="two">
-                      Two
+        <FloatingFocusManager
+          store={store}
+          initialFocus={scenario.line === 226 ? explicit : undefined}
+        >
+          <View ref={floating} testID="floating" collapsable={false}>
+            {scenario.line === 217 ? (
+              <>
+                <RadioGroup defaultValue="checked" name="group">
+                  <Radio.Root value="unchecked" testID="radio-one" />
+                  <Radio.Root value="checked" testID="radio-two" />
+                </RadioGroup>
+                <Button testID="after-radio">After</Button>
+              </>
+            ) : (
+              <>
+                {scenario.line === "first-eligible" ? (
+                  <>
+                    <Button testID="disabled-first" disabled>
+                      Unavailable
                     </Button>
-                  )}
-                  <Button
-                    {...closePress}
-                    testID="close"
-                    onClick={(event) => {
-                      closePress.onClick(event);
-                      store.setOpen(
-                        false,
-                        createChangeEventDetails("close-press", event.nativeEvent),
-                      );
-                    }}
-                  >
-                    Close
+                    <Pressable testID="one" focusable onPress={() => {}} />
+                  </>
+                ) : (
+                  <Button testID="one">One</Button>
+                )}
+                {scenario.line !== 705 && (
+                  <Button ref={explicit} testID="two">
+                    Two
                   </Button>
-                  {scenario.line === 234 && (
-                    <Input autoFocus testID="input" showSoftInputOnFocus={false} />
-                  )}
-                </>
-              )}
-            </View>
-          </FloatingFocusManager>
-        </NativeInitialFocusContext.Provider>
+                )}
+                <Button testID="close" onClick={() => setOpen(false)}>
+                  Close
+                </Button>
+                {scenario.line === 234 && (
+                  <Input autoFocus testID="input" showSoftInputOnFocus={false} />
+                )}
+              </>
+            )}
+          </View>
+        </FloatingFocusManager>
       )}
     </View>
   );
@@ -853,8 +839,18 @@ async function verify(
       }
       return;
     }
-    const clicked = await packet("stock opening click", "view-click", reference);
-    expect(clicked).toMatchObject({ focus: reference, open: "true", commands: [] });
+    if (line === 705) {
+      await packet("mouse down on the first trigger", "mouse-down", reference);
+    }
+    const clicked =
+      line === 705
+        ? await packet("release opens the first trigger", "mouse-up", reference)
+        : await packet("stock opening click", "view-click", reference);
+    expect(clicked).toMatchObject({
+      focus: line === 705 ? -1 : reference,
+      open: "true",
+      commands: [],
+    });
     expect(clicked.events).toContainEqual(
       expect.objectContaining({ tag: reference, type: "topClick" }),
     );
@@ -903,20 +899,11 @@ async function verify(
     }
     if (line === 234) expect(find(target)?.props).toMatchObject({ autoFocus: true });
     const held = await packet("mount popup before the first frame");
-    expect(held).toMatchObject({ focus: line === 234 ? selected : reference, commands: [] });
+    expect(held).toMatchObject({ focus: line === 234 ? selected : clicked.focus, commands: [] });
     expect(held.focusTimeline).toEqual(line === 234 ? [["mount", reference, selected]] : []);
 
     await frames.next();
     const focused = await packet("apply the first frame's focus policy");
-    expect(focused).toMatchObject({
-      focus: selected,
-      focusClass: line === 234 ? "ReactEditText" : "ReactViewGroup",
-    });
-    expect(focused.commands).toEqual(
-      line === 234 ? [] : [{ tag: expect.any(Number), name: "focusPopupView", args: [selected] }],
-    );
-    expect(focused.focusTimeline).toEqual(line === 234 ? [] : [["commands", reference, selected]]);
-
     if (line === 705) {
       const second = find("second-reference")!.tag;
       expect(await packet("focus the inside child", "focus-from-touch", selected)).toMatchObject({
@@ -937,13 +924,12 @@ async function verify(
       expect(find("floating")?.tag).toBe(popup);
       expect(find(target)?.tag).toBe(selected);
       const close = find("close")!.tag;
-      expect((await packet("focus the inside Close", "focus-from-touch", close)).focus).toBe(close);
       const down = await packet("mouse down on the inside Close", "mouse-down", close);
       expect(down).toMatchObject({
         focus: -1,
         open: "true",
         commands: [],
-        focusTimeline: [["action", close, -1]],
+        focusTimeline: [["action", selected, -1]],
       });
       expect(down.events).toContainEqual(
         expect.objectContaining({ tag: close, type: "topPointerDown" }),
@@ -971,6 +957,25 @@ async function verify(
         focusTimeline: [],
       });
     } else {
+      expect(focused).toMatchObject({
+        focus: selected,
+        focusClass: line === 234 ? "ReactEditText" : "ReactViewGroup",
+      });
+      if (line === 234) {
+        expect(focused.commands).toEqual([]);
+      } else {
+        const [command] = focused.commands;
+        expect(focused.commands).toHaveLength(1);
+        expect(command).toEqual(
+          command?.name === "focus"
+            ? { tag: selected, name: "focus", args: [] }
+            : { tag: expect.any(Number), name: "focusPopupView", args: [selected] },
+        );
+      }
+      expect(focused.focusTimeline).toEqual(
+        line === 234 ? [] : [["commands", held.focus, selected]],
+      );
+
       await frames.next();
       await frames.next();
       expect(await packet("after initial focus settles")).toMatchObject({

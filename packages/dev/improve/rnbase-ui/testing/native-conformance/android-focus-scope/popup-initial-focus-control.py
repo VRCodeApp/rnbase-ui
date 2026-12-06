@@ -93,6 +93,21 @@ CONTROLS = {
         r"\|\| privateReferenceReturn \|\| keyboardReturnToRef",
         "|| keyboardReturnToRef",
     ),
+    "ignore-private-explicit-initial-ref": (
+        FOCUS,
+        r"const resolved = resolveFocus\(initialFocus, type, null\);",
+        "const resolved = resolveFocus(privateManager && initialFocus?.current ? true : initialFocus, type, null);",
+    ),
+    "skip-private-modal-child-discovery": (
+        FOCUS,
+        r"modalFromMenu \|\| discoverModal\);",
+        "modalFromMenu);",
+    ),
+    "skip-private-initial-view-command": (
+        FOCUS,
+        r"const scopeInitialFocus = privateChild \|\| ",
+        "const scopeInitialFocus = ",
+    ),
     "ignore-checked-radio": (
         POPUPS + "focus/NativeOverlayFocusContext.native.js",
         r"if \(group && selectedGroups\.has\(group\)\)",
@@ -100,7 +115,7 @@ CONTROLS = {
     ),
     "ignore-mounted-editor-autofocus": (
         FOCUS,
-        r"if \(current && \(initialFocusCandidates\.has\(current\) \|\| popup\?\.contains\?\.\(current\)\)\)",
+        r"if \(current && \((?:initialFocusCandidates|candidates)\.has\(current\) \|\| popup\?\.contains\?\.\(current\)\)\)",
         "if (false)",
     ),
     "stale-floating-reference": (

@@ -423,7 +423,7 @@ export type FloatingFocusManagerProps = Omit<
 
 const previousTriggerByStore = new WeakMap<object, NativeFocusTarget>();
 const nativeContextMenuOrigin = Symbol();
-const unregisteredEditors: ReadonlySet<NativeFocusTarget> = new Set();
+const noRegisteredCandidates: ReadonlySet<NativeFocusTarget> = new Set();
 
 function resolveFocus(
   option: NativeOverlayFocus | undefined,
@@ -817,19 +817,24 @@ const runInitialFocus = useStableCallback((
       (opening.type === "click" || "changedTouches" in opening ||
         ("pointerType" in opening && opening.pointerType === "mouse" &&
           "button" in opening && opening.button === 0));
-    const candidates = initialFocusCandidates ?? (discoverEditor ? unregisteredEditors : undefined);
+    // Standalone private managers receive the popup ref without a public component's candidate set.
+    const discoverModal = Platform.OS === "android" && privateManager && modal &&
+      initialFocusCandidates === undefined;
+    const candidates = initialFocusCandidates ?? (discoverModal && popup && focusScope
+      ? new Set(getNativeTabbableChildren(focusScope.current, popup))
+      : discoverModal || discoverEditor ? noRegisteredCandidates : undefined);
     if (candidates && resolved !== false && resolved !== undefined) {
       const current = getNativeFocusTarget(
         TextInput.State.currentlyFocusedInput() ?? focusScope?.current.focused,
       );
       if (current && (candidates.has(current) || popup?.contains?.(current))) return;
     }
-    if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverEditor)))) {
+    if (candidates && (selectInitial || (resolved === null && (type !== "touch" || discoverEditor || discoverModal)))) {
       const owner = getNativeDismissalStore();
       if (owner && owner !== store) return;
       // A registered Menu item remains the native key owner until focus reaches
       // the Dialog. Include stock Pressables which have no Base UI registration.
-      const first = firstNativePopupInitialFocus(candidates, popup, modalFromMenu);
+      const first = firstNativePopupInitialFocus(candidates, popup, modalFromMenu || discoverModal);
       if (popup && first && !candidates.has(first) &&
           typeof (first as React.ComponentRef<typeof TextInput>).clear === "function" && deferStockEditor) {
         deferStockEditor(popup, first, candidates);
@@ -861,7 +866,8 @@ const runInitialFocus = useStableCallback((
       const modalFallback = menuModalFocusFallback !== undefined && modalFromMenu && target === popup &&
         defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
           !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
-      const scopeInitialFocus = (emptyModalView != null && target === element) || initialFocusViaScope === true ||
+      const privateChild = discoverModal && target !== popup && popup?.contains?.(target as unknown as Node);
+      const scopeInitialFocus = privateChild || (emptyModalView != null && target === element) || initialFocusViaScope === true ||
         ((initialFocusViaScope === "descendant" || initialFocusViaScope === "popover") && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
