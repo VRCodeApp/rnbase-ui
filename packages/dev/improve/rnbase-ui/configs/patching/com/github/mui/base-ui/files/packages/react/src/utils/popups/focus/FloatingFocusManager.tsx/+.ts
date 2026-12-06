@@ -344,6 +344,7 @@ export default definePatch({
   hasNativeHardwareMenuTarget,
   NativePopoverFocusContext,
   NativeContextMenuFocusContext,
+  NativePopupReturnExclusionContext,
   NativePopupViewFocusContext,
   nativeHardwareMenuTag,
   NativeRetainedEscapeTabContext,
@@ -673,6 +674,14 @@ const setRetainedEscapeTab = React.useContext(NativeRetainedEscapeTabContext);
 const cancelRetainedEscape = React.useRef<(() => void) | null>(null);
 const recoveryPopup = restoreFocus === "popup" ? getNativeFocusTarget(hiddenFocusPopup) : null;
 const popoverFocus = React.useContext(NativePopoverFocusContext);
+const excludePopupReturn = React.useContext(NativePopupReturnExclusionContext);
+React.useLayoutEffect(() => {
+  if (!excludePopupReturn || !open || disabled || !modal || returnFocus !== false ||
+      !(store instanceof FloatingRootStore)) return;
+  const popupTag = nativeHardwareMenuTag(element);
+  const referenceTag = nativeHardwareMenuTag(anchor);
+  if (popupTag != null && referenceTag != null) return excludePopupReturn(popupTag, referenceTag);
+}, [anchor, disabled, element, excludePopupReturn, modal, open, returnFocus, store]);
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
 // An empty native View has no keyboard target until the active modal makes it focusable.
 const emptyModalView = open && !disabled && modal && focusPopupView &&
@@ -917,7 +926,12 @@ const restore = useStableCallback(
       }
       const target = resolveFocus(option, closeType.current, fallback);
       if (target) {
-        if (explicitReturnFocus === false) {
+        // A private modal can close through setOpen(false) without a closing
+        // interaction on its store. Its reference can still need scoped View focus.
+        const privateReferenceReturn = Platform.OS === "android" && store instanceof FloatingRootStore &&
+          wasModal.current && (option === undefined || option === true) && target === reference &&
+          typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
+        if (explicitReturnFocus === false || privateReferenceReturn) {
           const focused = getNativeFocusTarget(currentInput ?? focusScope?.current.focused);
           const popup = returnPopup.current;
           // An internal return target should only take focus from inside the popup tree.
@@ -955,7 +969,7 @@ const restore = useStableCallback(
         const keyboardReturnToRef = closeType.current === "keyboard" && option != null &&
           typeof option === "object" && typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         const scopeFocused = !alreadyFocused &&
-          (closeType.current === "mouse" || keyboardReturnToRef || programmaticKeyboardReturn || toolbarDialogReturn) &&
+          (closeType.current === "mouse" || privateReferenceReturn || keyboardReturnToRef || programmaticKeyboardReturn || toolbarDialogReturn) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,
@@ -1032,10 +1046,16 @@ const restoreAfterClose = useStableCallback(
       // Waiting for the modal frames allows Android to focus an unrelated editor when the popup unmounts.
       const mouseCloseToTrigger = wasModal.current && focusPopupView && returnFocus === undefined &&
         mouseClosePress.current && !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
-      if (!mouseCloseToTrigger && (wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
+      // When a private modal with an explicit ref unmounts, Android can pick a
+      // different editor during removal. Submit the caller's ref in that commit.
+      const privateReturnRef = Platform.OS === "android" && unmounting && wasModal.current &&
+        store instanceof FloatingRootStore && returnFocus != null && typeof returnFocus === "object" &&
+        returnFocus.current != null && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
+      const immediateReturn = mouseCloseToTrigger || privateReturnRef;
+      if (!immediateReturn && (wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
         return;
       }
-      if (!unmounting || mouseCloseToTrigger) {
+      if (!unmounting || immediateReturn) {
         queueMicrotask(run);
       }
     },

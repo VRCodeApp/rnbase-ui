@@ -135,6 +135,14 @@ export const NativePopoverFocusContext = React.createContext<{
   focusToolbarDialog?: (popupTag: number) => void;
   recoverHiddenPress: (popupTag: number, targetTag: number) => void;
 } | null>(null);
+interface PopupReturnExclusion {
+  popupTag: number;
+  referenceTag: number;
+}
+
+export const NativePopupReturnExclusionContext = React.createContext<
+  ((popupTag: number, referenceTag: number) => () => void) | null
+>(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement) => boolean) | null>(null);
 export const NativeContextMenuFocusContext = React.createContext<{
   focus: (popupTag: number, targetTag: number, eventTime: number) => void;
@@ -173,6 +181,7 @@ interface ScopeProps extends ViewProps {
   toolbarDialogTriggerTag?: number | undefined;
   popoverFocusTag?: number | undefined;
   popoverTriggerTag?: number | undefined;
+  popupReturnExclusions?: readonly PopupReturnExclusion[] | undefined;
   popupViewFocus?: boolean | undefined;
   scriptedPopupFocus?: boolean | undefined;
   focusNonTabStop?: boolean | undefined;
@@ -288,6 +297,7 @@ const popoverFocusCommands = scopeProps?.popoverFocusTag != null
       ) => void;
     }>({ supportedCommands: ["focusPopoverTarget", "recoverHiddenPopoverFocus"] })
   : null;
+const hasPopupReturnExclusions = scopeProps?.popupReturnExclusions != null;
 const popupViewFocusCommands = scopeProps?.popupViewFocus != null
   ? codegenNativeCommands<{
       focusPopupView: (
@@ -1200,6 +1210,12 @@ export function NativeToastKeyboardHost({
       },
     };
   }, []);
+  const [returnExclusions, setReturnExclusions] = React.useState<PopupReturnExclusion[]>([]);
+  const excludePopupReturn = React.useCallback((popupTag: number, referenceTag: number) => {
+    const entry = { popupTag, referenceTag };
+    setReturnExclusions((entries) => [...entries, entry]);
+    return () => setReturnExclusions((entries) => entries.filter((item) => item !== entry));
+  }, []);
   const focusPopupView = React.useCallback((target: HTMLElement) => {
     const host = currentHost.current;
     const tag = nativeHardwareMenuTag(target);
@@ -1332,11 +1348,12 @@ export function NativeToastKeyboardHost({
       }
     }, controlledExit);
   }
-  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !hasNativeNavigationMenuTab && !popupViewFocusCommands && !contextMenuFocus)) {
+  if (!HardwareScope || (!toastCommands && !popupTabRegistry && !hasNativeComboboxTab && !hasNativeNavigationMenuTab && !popupViewFocusCommands && !hasPopupReturnExclusions && !contextMenuFocus)) {
     return <View {...props} />;
   }
   return (
     <NativeContextMenuFocusContext.Provider value={contextMenuFocus}>
+    <NativePopupReturnExclusionContext.Provider value={hasPopupReturnExclusions ? excludePopupReturn : null}>
     <NativePopupViewFocusContext.Provider value={popupViewFocusCommands ? focusPopupView : null}>
     <NativeNavigationMenuTabContext.Provider value={hasNativeNavigationMenuTab ? registerNavigationMenuTab : null}>
     <NativeComboboxTabContext.Provider value={hasNativeComboboxTab && toastShortcutsEnabled ? registerComboboxTab : null}>
@@ -1349,6 +1366,7 @@ export function NativeToastKeyboardHost({
           contextMenuTab={contextMenuFocus != null || undefined}
           hoverEscapeId={scopeProps?.hoverEscapeId != null ? hoverEscapeId : undefined}
           unfocusedEscapeId={hasNativeUnfocusedEscape ? unfocusedEscapeId : undefined}
+          popupReturnExclusions={hasPopupReturnExclusions && returnExclusions.length ? returnExclusions : undefined}
           popupViewFocus={popupViewFocusCommands != null || undefined}
           toastViewports={toastViewports}
           popoverTabBindings={toastShortcutsEnabled ? legacyPopoverTabBindings : undefined}
@@ -1378,6 +1396,7 @@ export function NativeToastKeyboardHost({
     </NativeComboboxTabContext.Provider>
     </NativeNavigationMenuTabContext.Provider>
     </NativePopupViewFocusContext.Provider>
+    </NativePopupReturnExclusionContext.Provider>
     </NativeContextMenuFocusContext.Provider>
   );
 }

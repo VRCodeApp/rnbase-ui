@@ -53,3 +53,17 @@ Each control changes one generated React module. The remaining 7,594 React membe
 | React with `stale-floating-reference`        | `d39ca9208e3402473377d5585f7d824bc6c6aaad3c5ecca69e6ebc60567bea02` |
 
 The local evidence directory at `~/Library/Caches/rnbase-ui/private-floating-initial-focus-19d0e6ad/` contains the exact Jest titles, traced focus and commands, archive identities, module resolutions and the catalog comparison.
+
+## Modal return focus
+
+The private manager mounts three Buttons inside a popup and an outside tab stop after its reference. The caller closes by setting local open state. The API 35 fixture sends a focus-preserving Android View click and, in a second run, a primary mouse press and release. It records the focused View after native removal and after the two restoration frames. Stock and generic keyboard profiles pass all 20 cases with each activation. [Pinned return-focus cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L270-L323)
+
+| Line | Assertion in the mounted Window                                                                                                                                                              |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 270  | Opening focuses the first Button. The second Button keeps its identity and focus when the caller changes returnFocus to false. Closing leaves the trigger out of the removal focus timeline. |
+| 289  | Starting with returnFocus false still gives initial focus to the first Button. Removing that focused subtree makes no return request and the trigger receives no focus event.                |
+| 302  | Of three outside editors, the middle one receives focus through the supplied ref. The first editor that Android can choose during native removal does not retain focus.                      |
+
+The parent package failed all three View-click originals. During removal Android selected the first eligible outside View. For the explicit ref, that automatic editor change also overtook the deferred return. A real mouse press cleared the inside Button earlier, so the additional enabled-return control exposed a separate loss of trigger focus on mouse close. The repaired native scope omits the opted-out reference from Android's removal search, then resumes ordinary focus search. Re-enabling the policy restores the original trigger. A caller who focuses the trigger while the popup is still attached keeps it, and a caller who focuses an outside editor on close keeps that editor.
+
+The single-member controls reproduce the failures independently. Use the control repacker above with `allow-private-default-refocus` for 270 and 289, `defer-private-return-ref` for 302, and `omit-private-reference-command` for the two enabled-return mouse controls. Set `RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_MOUSE=1` for the mouse run. The preceding Android manager lacks the optional removal-search prop and reproduces the two View-click opt-out failures with the new JavaScript. The API 35 replay uses the matched React archive `4062e58f29ceaf4188a13abc05e41133b1f4758df8aa3d04331b9294f946a48d` and Utils archive `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Installed Fabric input delivery, hardware accessibility activation and UIKit focus remain unmeasured here.

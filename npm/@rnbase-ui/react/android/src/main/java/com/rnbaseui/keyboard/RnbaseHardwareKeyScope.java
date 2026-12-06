@@ -101,6 +101,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean popupTrigger;
   private int excludedTabTarget = View.NO_ID;
   boolean filterTrigger;
+  private RnbasePopupReturnFocus popupReturnFocus;
   boolean popupViewFocus;
   boolean scriptedPopupFocus;
   boolean focusNonTabStop;
@@ -212,15 +213,24 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     }
   }
 
+  void setPopupReturnExclusions(ReadableArray entries) {
+    if (popupReturnFocus == null) {
+      if (entries == null || entries.size() == 0) return;
+      popupReturnFocus = new RnbasePopupReturnFocus(this);
+    }
+    popupReturnFocus.update(entries);
+  }
+
   @Override
   protected boolean onRequestFocusInDescendants(int direction, Rect previous) {
-    if (!managesTabs() || compositeEndpointTags.isEmpty() || direction != View.FOCUS_DOWN
-        || previous != null || getRootView().hasFocus()) {
+    View excluded = popupReturnFocus == null ? null : popupReturnFocus.excludedDefaultTarget();
+    if ((excluded == null && (!managesTabs() || compositeEndpointTags.isEmpty()))
+        || direction != View.FOCUS_DOWN || previous != null || getRootView().hasFocus()) {
       return super.onRequestFocusInDescendants(direction, previous);
     }
     // When no View is focused, Android restores focus in the DOWN direction.
     for (View candidate : getFocusables(View.FOCUS_FORWARD)) {
-      if (candidate != this && candidate.requestFocus(direction, previous)) return true;
+      if (candidate != this && candidate != excluded && candidate.requestFocus(direction, previous)) return true;
     }
     return false;
   }
@@ -631,6 +641,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   @Override
   protected void onAttachedToWindow() {
     super.onAttachedToWindow();
+    if (popupReturnFocus != null) popupReturnFocus.attach();
     if (skipKeyboardTab) excludedFromTab.add(this);
     attachInput();
     updateComposingKeyCapture();
@@ -647,6 +658,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   protected void onDetachedFromWindow() {
     if (sliderAccessibility != null) sliderAccessibility.update(0);
     if (contextMenuFocus != null) contextMenuFocus.detach();
+    if (popupReturnFocus != null) popupReturnFocus.detach();
     popoverFocus.detach();
     excludedFromTab.remove(this);
     toastKeyboard.detach();

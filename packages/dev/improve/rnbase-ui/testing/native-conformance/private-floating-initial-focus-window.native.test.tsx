@@ -8,7 +8,7 @@ import {
   takePopupFocusCommands,
   type PopupWindowNode,
 } from "#popup-window-fabric";
-import type { DismissDetails, Host } from "#popup-focus-dismiss-fixture";
+import type { DismissDetails, Host, Interaction } from "#popup-focus-dismiss-fixture";
 
 const exchange = process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_EXCHANGE;
 const stockFlags = process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_STOCK_FLAGS === "1";
@@ -41,6 +41,15 @@ const { createChangeEventDetails } = privateNative<{
     event: Parameters<Required<ClosePressProps>["onClick"]>[0]["nativeEvent"],
   ) => DismissDetails;
 }>("internals/createBaseUIEventDetails.js");
+
+const { useOpenMethodTriggerProps } = privateNative<{
+  useOpenMethodTriggerProps: (
+    open: boolean,
+    set: (type: Interaction) => void,
+    trackPointer: boolean,
+    trackNonPointer: boolean,
+  ) => Required<ClosePressProps>;
+}>("utils/popups/interactions/useOpenInteractionType.native.js");
 
 const initialFocusCases = [
   { line: 208, title: "default behavior focuses first tabbable element", target: "one" },
@@ -91,7 +100,38 @@ const disabledCases = [
     target: "floating",
   },
 ] as const;
-const scenarios = [...initialFocusCases, returnFocusCase, ...disabledCases] as const;
+const returnOptions = [
+  { line: 270, title: "when true", target: "return-option" },
+  { line: 289, title: "when false", target: "return-option" },
+  { line: 302, title: "ref", target: "return-option" },
+  {
+    line: "return-enabled",
+    title: "returns to the reference when returnFocus stays enabled",
+    target: "return-option",
+  },
+  {
+    line: "return-redirect",
+    title: "preserves the outside editor focused by the closing caller",
+    target: "return-option",
+  },
+  {
+    line: "return-reenabled",
+    title: "restores return focus after the option is re-enabled while open",
+    target: "return-option",
+  },
+  {
+    line: "return-caller-reference",
+    title: "keeps deliberate focus on the reference while automatic return is disabled",
+    target: "return-option",
+  },
+] as const;
+type ReturnOptionCase = (typeof returnOptions)[number];
+const scenarios = [
+  ...initialFocusCases,
+  ...returnOptions,
+  returnFocusCase,
+  ...disabledCases,
+] as const;
 type Scenario = (typeof initialFocusCases)[number] | typeof returnFocusCase;
 type DisabledCase = (typeof disabledCases)[number];
 const { useClick } = privateNative<{
@@ -154,6 +194,79 @@ function DisabledFixture({ scenario }: { scenario: DisabledCase }) {
           />
         </FloatingFocusManager>
       )}
+    </View>
+  );
+}
+
+function ReturnOptionFixture({
+  line,
+  suppress,
+}: {
+  line: ReturnOptionCase["line"];
+  suppress: boolean;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [interaction, setInteraction] = React.useState<Interaction>();
+  const triggerProps = useOpenMethodTriggerProps(open, setInteraction, true, true);
+  const skipReturn = suppress || line === 289 || line === "return-caller-reference";
+  const [candidates] = React.useState(() => new Set<Host>());
+  const editor = React.useRef<React.ComponentRef<typeof Input>>(null);
+  const store = useFloatingRootStore({ open, onOpenChange: setOpen });
+  useNativeOverlayFocusOwner(store, open);
+  const anchor = React.useCallback(
+    (host: Host | null) => store.update({ anchorElement: host }),
+    [store],
+  );
+  const floating = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <View testID="state" nativeID={String(open)} collapsable={false}>
+      {(line === 302 || line === "return-redirect") && (
+        <>
+          <Input testID="before" showSoftInputOnFocus={false} />
+          <Input testID="focus-target" ref={editor} showSoftInputOnFocus={false} />
+          <Input testID="after" showSoftInputOnFocus={false} />
+        </>
+      )}
+      <Button
+        ref={anchor}
+        testID="reference"
+        {...triggerProps}
+        onClick={(event) => {
+          triggerProps.onClick(event);
+          setOpen(!open);
+        }}
+      >
+        Open
+      </Button>
+      {open && (
+        <NativeInitialFocusContext.Provider value={candidates}>
+          <FloatingFocusManager
+            store={store}
+            initialFocusCandidates={candidates}
+            initialFocusViaScope
+            openInteractionType={interaction}
+            returnFocus={line === 302 ? editor : skipReturn ? false : undefined}
+          >
+            <View ref={floating} testID="floating" role="dialog" collapsable={false}>
+              <Button testID="one">close</Button>
+              <Button testID="two">confirm</Button>
+              <Button
+                testID="three"
+                onClick={() => {
+                  if (line === "return-redirect") editor.current?.focus();
+                  setOpen(false);
+                }}
+              >
+                x
+              </Button>
+            </View>
+          </FloatingFocusManager>
+        </NativeInitialFocusContext.Provider>
+      )}
+      <Button testID="last">outside</Button>
     </View>
   );
 }
@@ -279,7 +392,7 @@ afterEach(async () => {
   fabric.reset();
 });
 
-async function verify(scenario: Scenario | DisabledCase) {
+async function verify(scenario: Scenario | DisabledCase | ReturnOptionCase) {
   const { line, target } = scenario;
   const frames = holdFrames();
   const trace: object[] = [];
@@ -293,6 +406,8 @@ async function verify(scenario: Scenario | DisabledCase) {
           <PortalHost>
             {scenario.target === "floating" ? (
               <DisabledFixture scenario={scenario} />
+            ) : scenario.target === "return-option" ? (
+              <ReturnOptionFixture line={scenario.line} suppress={useSecond} />
             ) : (
               <Fixture scenario={scenario} useSecond={useSecond} />
             )}
@@ -346,6 +461,93 @@ async function verify(scenario: Scenario | DisabledCase) {
       open: "false",
       commands: [],
     });
+    if (target === "return-option") {
+      const external = find("focus-target")?.tag;
+      async function click(
+        tag: number,
+        mouse = process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_MOUSE === "1",
+      ) {
+        if (!mouse) {
+          const clicked = await packet("stock click", "view-click", tag);
+          expect(clicked.events).toContainEqual(expect.objectContaining({ tag, type: "topClick" }));
+          return clicked;
+        }
+        const down = await packet("mouse down", "mouse-down", tag);
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ tag, type: "topPointerDown" }),
+        );
+        const up = await packet("mouse release", "mouse-up", tag);
+        expect(up.events).toContainEqual(expect.objectContaining({ tag, type: "topClick" }));
+        return up;
+      }
+      expect((await click(reference)).open).toBe("true");
+      const first = find("one")!.tag;
+      const second = find("two")!.tag;
+      const popup = find("floating")!.tag;
+      await packet("mount popup");
+      await frames.next();
+      expect(await packet("default first focus")).toMatchObject({ focus: first, open: "true" });
+      if (line === 270 || line === "return-reenabled") {
+        expect((await packet("focus second button", "focus-from-touch", second)).focus).toBe(
+          second,
+        );
+        await render(true);
+        await frames.next();
+        expect(await packet("disable the return policy while open")).toMatchObject({
+          focus: second,
+          commands: [],
+          focusTimeline: [],
+          open: "true",
+        });
+        expect(find("floating")?.tag).toBe(popup);
+        if (line === "return-reenabled") {
+          await render(false);
+          await frames.next();
+          expect(await packet("re-enable return while open")).toMatchObject({
+            focus: second,
+            focusTimeline: [],
+            commands: [],
+            open: "true",
+          });
+        }
+      }
+      if (line === "return-caller-reference") {
+        expect(
+          (await packet("focus reference before removal", "focus-from-touch", reference)).focus,
+        ).toBe(reference);
+      }
+      // An activation that preserves focus lets us distinguish the caller's focused
+      // reference from Android's fallback to that reference during removal.
+      const close = find("three")!.tag;
+      const closed =
+        line === "return-caller-reference" ? await click(close, false) : await click(close);
+      expect(closed.open).toBe("false");
+      expect(find("floating")).toBeUndefined();
+      const unmounted = await packet("unmount popup");
+      await frames.next();
+      await frames.next();
+      const after = await packet("settled return");
+      expect(after.open).toBe("false");
+      if (line === 302 || line === "return-redirect") {
+        expect(after).toMatchObject({
+          focus: external,
+          focusClass: "ReactEditText",
+        });
+      } else if (
+        line === "return-enabled" ||
+        line === "return-reenabled" ||
+        line === "return-caller-reference"
+      ) {
+        expect(after.focus).toBe(reference);
+      } else {
+        for (const step of [unmounted, after]) {
+          expect(step.focus).not.toBe(reference);
+          expect(step.focusTimeline.map(([, , to]) => to)).not.toContain(reference);
+          expect(step.commands).toEqual([]);
+        }
+      }
+      return;
+    }
     const clicked = await packet("stock opening click", "view-click", reference);
     expect(clicked).toMatchObject({ focus: reference, open: "true", commands: [] });
     expect(clicked.events).toContainEqual(
@@ -484,6 +686,7 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
     (exchange ? test : test.skip).each(initialFocusCases)("$title", verify, 120_000);
   });
   describe("prop: returnFocus", () => {
+    (exchange ? test : test.skip).each(returnOptions)("$title", verify, 120_000);
     (exchange ? test : test.skip)(returnFocusCase.title, () => verify(returnFocusCase), 120_000);
   });
   describe("prop: disabled", () => {

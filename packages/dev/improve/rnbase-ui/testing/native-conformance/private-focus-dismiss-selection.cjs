@@ -158,21 +158,6 @@ const focusCases = new Map(
     ],
     [
       "returnFocus",
-      "when true",
-      "Changing the active option to false leaves native focus requests alone during the open session and on close. Reopening with true restores the reference. DOM activeElement and physical focus delivery remain unverified.",
-    ],
-    [
-      "returnFocus",
-      "when false",
-      "The native renderer sees the explicit initial request and verifies its absence on close. Physical focus delivery remains device-only.",
-    ],
-    [
-      "returnFocus",
-      "ref",
-      "The native renderer observes the request to the supplied return host rather than the trigger. Physical focus delivery remains device-only.",
-    ],
-    [
-      "returnFocus",
       "always returns to the reference for nested elements",
       "Two delivered outside presses close the nested public Dialogs from the inside out. The renderer observes each return focus request to its own trigger. Physical focus delivery remains device-only.",
     ],
@@ -213,6 +198,19 @@ focusCases.set(
       "The public Popover gives its focused action to a Drawer while closing. Native Escape restores the original Popover trigger after the disconnected action has unmounted. Physical focus remains unverified.",
   },
 );
+
+for (const [line, name] of [
+  [270, "when true"],
+  [289, "when false"],
+  [302, "ref"],
+]) {
+  const title = "FloatingFocusManager › JSDOM-only coverage › prop: returnFocus › " + name;
+  focusCases.set(title, {
+    title,
+    line,
+    platformEvidence: focusReplay.privateInitialFocusWindowEvidence(String(line)),
+  });
+}
 
 for (const [line, name] of [
   [1461, "true -> false"],

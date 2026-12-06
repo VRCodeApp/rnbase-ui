@@ -127,6 +127,10 @@ jest.mock("react-native", () => {
     contextMenuTab: "boolean",
     popoverTabBindings: "Array",
     retainedExitTabAnchor: "number",
+    ...(process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_EXCHANGE &&
+      !process.env.RNBASE_PRIVATE_FLOATING_INITIAL_FOCUS_LEGACY && {
+        popupReturnExclusions: "Array",
+      }),
     popupTabBindings: "Array",
     ...(process.env.RNBASE_POPOVER_TAB_EXCHANGE && {
       comboboxTabBindings: "Array",
@@ -317,6 +321,7 @@ const projectedProps = [
   "toastViewports",
   "popoverTabBindings",
   "retainedExitTabAnchor",
+  "popupReturnExclusions",
   "popupTabBindings",
   "onClick",
   "onPointerDown",

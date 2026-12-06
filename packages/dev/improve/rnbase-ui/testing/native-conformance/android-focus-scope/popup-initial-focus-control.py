@@ -43,6 +43,21 @@ CONTROLS = {
         r"const emptyModalView = open && !disabled && modal && focusPopupView &&",
         "const emptyModalView = open && !disabled && focusPopupView &&",
     ),
+    "allow-private-default-refocus": (
+        FOCUS,
+        r"return excludePopupReturn\(popupTag, referenceTag\);",
+        "return undefined;",
+    ),
+    "defer-private-return-ref": (
+        FOCUS,
+        r"const immediateReturn = mouseCloseToTrigger \|\| privateReturnRef;",
+        "const immediateReturn = mouseCloseToTrigger;",
+    ),
+    "omit-private-reference-command": (
+        FOCUS,
+        r"\|\| privateReferenceReturn \|\| keyboardReturnToRef",
+        "|| keyboardReturnToRef",
+    ),
     "ignore-checked-radio": (
         POPUPS + "focus/NativeOverlayFocusContext.native.js",
         r"if \(group && selectedGroups\.has\(group\)\)",
@@ -117,8 +132,8 @@ CONTROLS = {
     ),
     "ignore-implicit-return-policy": (
         FOCUS,
-        r"if \(explicitReturnFocus === false\) \{",
-        "if (false) {",
+        r"if \(explicitReturnFocus === false( \|\| privateReferenceReturn)?\) \{",
+        r"if (false\1) {",
     ),
     "omit-menu-outside-return-check": (
         "menu/popup/MenuPopup.native.js",
