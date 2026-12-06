@@ -13,7 +13,7 @@ import { Platform } from 'react-native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { markNativePortalEvent } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
-import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
+import { nativeComboboxKeyEvent, propagatedChipReleases } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "chipsRef.current[nextIndex]?.focus();",
@@ -97,6 +97,11 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
       insertedText: `onTouchStart(event) {
           if (!render && !elementProps.onClick && !elementProps.onClickCapture && event.target === event.currentTarget) {
             plainChipPresses.add(event.nativeEvent);
+          }
+        },
+        onTouchEnd(event) {
+          if (propagatedChipReleases.delete(event.nativeEvent)) {
+            elementProps.onClick?.(event as unknown as React.MouseEvent<HTMLDivElement>);
           }
         },
         onPointerDown(event) {

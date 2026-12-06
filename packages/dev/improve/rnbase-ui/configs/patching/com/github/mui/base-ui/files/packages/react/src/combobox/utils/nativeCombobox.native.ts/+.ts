@@ -18,6 +18,9 @@ import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
 
 export const nativeComboboxDialog = new WeakMap<ComboboxStore, DialogStore<unknown>>();
+// A responder release activates only the innermost Pressable. The owning chip
+// can observe that same native event when the touch end bubbles through it.
+export const propagatedChipReleases = new WeakSet<object>();
 
 type NativeComboboxPointerEvent = React.PointerEvent<HTMLElement>;
 type OpeningDrag = { pointerId: number; held: boolean; hovered?: HTMLElement; forgetRelease?: () => void };

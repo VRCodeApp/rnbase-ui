@@ -1524,7 +1524,7 @@ const chipEditorTabTitle =
   "<Combobox.Input /> › interaction behavior › focuses the last chip with ArrowLeft after tabbing from a chip back to the input";
 const disabledChipNavigationTitle =
   "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled";
-const chipRemoveKeyEvidence = (scene) => ({
+const chipRemoveWindowEvidence = (scene) => ({
   platform: "android-jvm-api-35",
   status: "passed",
   nativeFile: "combobox-chip-remove-window.native.test.tsx",
@@ -2439,9 +2439,13 @@ const dedicatedCases = {
       {
         line: 124,
         title: readOnlyRemovalFocusTitle,
-        platformEvidence: chipRemoveKeyEvidence("124-enter"),
+        platformEvidence: chipRemoveWindowEvidence("124-enter"),
       },
-      comboboxChipRemovePropagationTitle,
+      {
+        line: 307,
+        title: comboboxChipRemovePropagationTitle,
+        platformEvidence: chipRemoveWindowEvidence("propagation-allow"),
+      },
     ],
   },
   "combobox/positioner/ComboboxPositioner.test.tsx": {
@@ -3641,7 +3645,8 @@ comboboxRootBehavior.platformEvidenceByLine = {
 const chipRemoveBehavior = behaviorCases["combobox/chip-remove/ComboboxChipRemove.test.tsx"];
 chipRemoveBehavior.platformEvidenceByLine = {
   ...chipRemoveBehavior.platformEvidenceByLine,
-  369: chipRemoveKeyEvidence("369-space"),
+  283: chipRemoveWindowEvidence("propagation-stop"),
+  369: chipRemoveWindowEvidence("369-space"),
 };
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {
@@ -4031,12 +4036,6 @@ behaviorResiduals.push(
     title: comboboxPopupFinalFocusTitle,
     remaining:
       "The renderer checks the mounted external focus destination and its focus notification after the editor delivers Escape. Physical keyboard and focus delivery remain unverified.",
-  },
-  {
-    file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
-    title: comboboxChipRemovePropagationTitle,
-    remaining:
-      "The renderer follows actual native host ancestry, verifies the shared click and Enter payloads reach the owning chip, and checks that one value change occurs per activation. Physical responder and keyboard delivery remain unverified.",
   },
   {
     file: "src/combobox/popup/ComboboxPopup.test.tsx",

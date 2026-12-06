@@ -8,7 +8,9 @@ export default definePatch({
     highlightReason();
     after(
       from("react"),
-      "\nimport { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';",
+      `
+import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
+import { propagatedChipReleases } from '../utils/nativeCombobox.native';`,
     );
     after(
       find("const disabled = comboboxDisabled || disabledProp;"),
@@ -33,6 +35,16 @@ export default definePatch({
       pair("tabIndex", "-1").replace(
         "...(readOnly && !disabled ? { focusable: true, tabIndex: undefined } : { tabIndex: -1 })",
       ),
+    );
+    after(
+      one(
+        method("onClick").findAll({ rule: { pattern: "const eventDetails = removeChip(event);" } }),
+        "chip removal in the click handler",
+      ),
+      `
+          if (eventDetails.isPropagationAllowed && !event.isPropagationStopped() && 'changedTouches' in event.nativeEvent) {
+            propagatedChipReleases.add(event.nativeEvent);
+          }`,
     );
     const removeOnKeyDown = one(
       method("onKeyDown").findAll({ rule: { pattern: "const eventDetails = removeChip(event);" } }),

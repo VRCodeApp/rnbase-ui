@@ -24,6 +24,14 @@ const openingCases = ["touch", "mouse"].map((source) => ({
   name: "opening-method-" + source,
 }));
 
-module.exports = [...contactCases, ...keyCases, ...openingCases].filter(({ name }) =>
-  filter.test(name),
+const propagationCases = ["allow", "stop", "caller-stop"].map((id) => ({
+  id,
+  editor: "standalone",
+  action: "propagation",
+  source: "mouse",
+  name: "propagation-" + id,
+}));
+
+module.exports = [...contactCases, ...keyCases, ...openingCases, ...propagationCases].filter(
+  ({ name }) => filter.test(name),
 );

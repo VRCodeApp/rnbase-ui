@@ -79,6 +79,8 @@ function collectCalls() {
     remove: [] as unknown[],
     keys: [] as string[],
     initial: [] as (string | null)[],
+    chipClicks: [] as { target: ReturnType<typeof findNodeHandle>; event: unknown }[],
+    chipKeys: [] as { target: ReturnType<typeof findNodeHandle>; event: unknown }[],
     inputFocus: [] as unknown[],
     inputBlur: [] as unknown[],
   };
@@ -88,9 +90,11 @@ function Fixture({
   scene,
   calls,
   editorRef,
+  removeRef,
 }: {
   scene: Scene;
   calls: Calls;
+  removeRef: React.RefObject<React.ComponentRef<typeof Combobox.ChipRemove> | null>;
   editorRef: React.RefObject<React.ComponentRef<typeof Combobox.Input> | null>;
 }) {
   const editor = (
@@ -103,11 +107,36 @@ function Fixture({
     />
   );
   const removeChip = (item: string) => (
-    <Combobox.Chip key={item} testID={`chip-${item}`}>
+    <Combobox.Chip
+      key={item}
+      testID={`chip-${item}`}
+      onClick={
+        scene.action === "propagation"
+          ? (event) =>
+              calls.chipClicks.push({
+                target: findNodeHandle(event.currentTarget),
+                event: event.nativeEvent,
+              })
+          : undefined
+      }
+      onKeyDown={
+        scene.action === "propagation"
+          ? (event) =>
+              calls.chipKeys.push({
+                target: findNodeHandle(event.currentTarget),
+                event: event.nativeEvent,
+              })
+          : undefined
+      }
+    >
       {item}
       <Combobox.ChipRemove
+        ref={scene.action === "propagation" ? removeRef : undefined}
         testID={`remove-${item}`}
-        onClick={(event) => calls.remove.push(event.nativeEvent)}
+        onClick={(event) => {
+          calls.remove.push(event.nativeEvent);
+          if (scene.id === "caller-stop") event.stopPropagation();
+        }}
       />
     </Combobox.Chip>
   );
@@ -126,6 +155,7 @@ function Fixture({
           defaultValue={["apple"]}
           onOpenChange={(open, { reason, event }) => calls.open.push({ open, reason, event })}
           onValueChange={(value, details) => {
+            if (scene.action === "propagation" && scene.id !== "stop") details.allowPropagation();
             if (scene.action === "veto" && details.reason === "chip-remove-press") details.cancel();
             calls.value.push({
               value,
@@ -320,7 +350,7 @@ it.each(cases)(
         inspect: [...watched],
         traceMouse: true,
         traceChipRemove: true,
-        traceInputKey: scene.action === "keyboard",
+        traceInputKey: scene.action === "keyboard" || scene.action === "propagation",
         absoluteDismissControls: [...nodes].flatMap(([tag, node]) => {
           const props = node.props as Record<string, unknown> | undefined;
           return props?.position === "absolute" && props.width === 1 && props.height === 1
@@ -389,7 +419,7 @@ it.each(cases)(
           scene.action === "keyboard" ? (
             <RemovalKeyFixture scene={scene} calls={calls} removeRef={removeRef} />
           ) : (
-            <Fixture scene={scene} calls={calls} editorRef={editorRef} />
+            <Fixture scene={scene} calls={calls} editorRef={editorRef} removeRef={removeRef} />
           ),
           surface,
           null,
@@ -439,6 +469,36 @@ it.each(cases)(
           expect(values()).toEqual([]);
           if (scene.id === "caller-veto") expect(calls.keys).toEqual(["Enter"]);
         }
+        return;
+      }
+      if (scene.action === "propagation") {
+        const chipTag = before.tags["chip-apple"];
+        const tag = before.tags["remove-apple"];
+        const { up } = await tap("remove-apple");
+        const release = up.frame.events.find(
+          (event) => event.type === "topTouchEnd" && event.tag === tag,
+        );
+        expect(release).toBeDefined();
+        const remove = removeRef.current!;
+        await React.act(async () => remove.focus());
+        const focused = await packet("focus removal button for Enter");
+        expect(focused.frame.focus).toBe(tag);
+        const down = await packet("Enter down", { action: "key-down", key: "Enter" });
+        await packet("Enter up", { action: "key-up", key: "Enter" });
+        const key = down.frame.events.find(
+          (event) => event.type === "topKeyDown" && event.tag === tag,
+        );
+        expect(key).toBeDefined();
+        expect(calls.remove).toEqual([release!.payload]);
+        expect(calls.value.map(({ event }) => event)).toEqual([release!.payload, key!.payload]);
+        expect(calls.chipKeys.map(({ target }) => target)).toEqual(
+          scene.id === "stop" ? [] : [chipTag],
+        );
+        if (scene.id !== "stop") expect(calls.chipKeys[0].event).toBe(calls.value[1].event);
+        expect(calls.chipClicks.map(({ target }) => target)).toEqual(
+          scene.id === "allow" ? [chipTag] : [],
+        );
+        if (scene.id === "allow") expect(calls.chipClicks[0].event).toBe(calls.value[0].event);
         return;
       }
       if (scene.action === "opening-method") {
