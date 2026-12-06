@@ -83,6 +83,7 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
   }),
 });
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
+const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { FloatingPortal } = require("#private-floating-portal");
 const {
@@ -100,6 +101,7 @@ const exchange = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_EXCHANGE!;
 const pointerEvents = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_POINTER_EVENTS === "1";
 const baseline = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_BASELINE === "1";
 const scenarios = [
+  ["dialog-1407", "does not close on a right-button outside press"],
   ["1361", "mouse click whose press started before open does not close"],
   [
     "1376",
@@ -622,6 +624,80 @@ describe("useDismiss reference and portal in an Android Window", () => {
       }
 
       try {
+        if (id === "dialog-1407") {
+          const onOpenChange = jest.fn();
+          await React.act(async () =>
+            fabric.renderer.render(
+              <View testID="surface">
+                <PortalHost>
+                  <Button testID="outside" style={outsideStyle}>
+                    Outside
+                  </Button>
+                  <Dialog.Root defaultOpen modal="trap-focus" onOpenChange={onOpenChange}>
+                    <Dialog.Portal>
+                      <Dialog.Popup testID="popup" style={popupStyle}>
+                        Dialog
+                      </Dialog.Popup>
+                    </Dialog.Portal>
+                  </Dialog.Root>
+                </PortalHost>
+              </View>,
+              surface,
+              null,
+              true,
+            ),
+          );
+          popupTag = tag("popup");
+          const initial = await request({ name: "settle" });
+          expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+          expect(find("popup")?.props).toMatchObject({ role: "dialog" });
+          const outsideTag = tag("outside");
+          const point = center("outside");
+          for (const device of ["secondary", "primary"] as const) {
+            const down = await request({ name: "down", device, point, elapsed: 0 });
+            expect(down.hit).toBe(outsideTag);
+            expect(down.hitPath).not.toContain(popupTag);
+            expect(down.input).toMatchObject({
+              action: 0,
+              source: 8194,
+              tool: 3,
+              buttons: device === "secondary" ? 2 : 1,
+            });
+            expect(down.events.find(({ type }) => type === "topTouchStart")?.nonPrimaryPress).toBe(
+              device === "secondary",
+            );
+            const pointerDown = down.events.find(({ type }) => type === "topPointerDown");
+            if (pointerEvents) {
+              expect(pointerDown).toMatchObject({
+                tag: outsideTag,
+                payload: { button: device === "secondary" ? 2 : 0, pointerType: "mouse" },
+              });
+            } else {
+              expect(pointerDown).toBeUndefined();
+            }
+            if (device === "secondary") {
+              expect(onOpenChange).not.toHaveBeenCalled();
+              expect(tag("popup")).toBe(popupTag);
+            }
+            const up = await request({ name: "up", device, point, elapsed: 40 });
+            expect(up.input).toMatchObject({
+              action: 1,
+              buttons: 0,
+              downTime: down.input?.downTime,
+            });
+            if (device === "secondary") {
+              expect(onOpenChange).not.toHaveBeenCalled();
+              expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+            }
+          }
+          expect(onOpenChange).toHaveBeenCalledTimes(1);
+          expect(onOpenChange).toHaveBeenCalledWith(
+            false,
+            expect.objectContaining({ reason: "outside-press" }),
+          );
+          await expectClosed();
+          return;
+        }
         if (
           [
             "803",

@@ -2750,10 +2750,19 @@ behaviorResiduals.push(
 
 dedicatedCases["dialog/root/DialogRoot.test.tsx"] = {
   ...dedicatedCases["dialog/root/DialogRoot.test.tsx"],
-  "dialog-interactions.native.test.tsx": cases(
-    "<Dialog.Root />",
-    "does not close on a right-button outside press",
-  ),
+  "dialog-interactions.native.test.tsx": [
+    {
+      line: 1407,
+      title: "<Dialog.Root /> › does not close on a right-button outside press",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "private-reference-dismiss-window.native.test.tsx",
+        receipt: "android-focus-scope/private-reference-dismiss.md",
+        scene: "dialog-1407",
+      },
+    },
+  ],
 };
 dedicatedCases["dialog/trigger/DialogTrigger.test.tsx"] = {
   ...dedicatedCases["dialog/trigger/DialogTrigger.test.tsx"],
@@ -2911,12 +2920,6 @@ behaviorResiduals.push(
       },
     }));
   }),
-  {
-    file: "src/dialog/root/DialogRoot.test.tsx",
-    title: "<Dialog.Root /> › does not close on a right-button outside press",
-    remaining:
-      "Secondary pointer down/up leaves the dialog open without a callback and a genuine native outside tap closes it once. Verify secondary mouse-button delivery on the device.",
-  },
   ...[
     "<Dialog.Root /> › closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
     "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",

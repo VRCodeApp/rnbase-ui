@@ -82,6 +82,14 @@ A primary mouse press on the popup's stock editor focuses it and leaves the same
 
 Both pointer profiles passed all 50 cases on the React archive from `4c908030` (SHA-256 `1e887b4dbf88d47e9a445c566d63762547940eafb0a72bac43f215f4bc72dac6`) and the same Utils archive. Removing the portal's independent click lookup prevented both forms of dismissal. Skipping default prevention broke only the caller cancellation control. Run `RNBASE_PRIVATE_REFERENCE_DISMISS_FILTER='^(1412|1612|outside-click-prevented)$'` to select these three cases. Physical keyboard and installed Fabric delivery remain unmeasured.
 
+## A right-click outside a public Dialog
+
+The line 1407 fixture starts with a `Dialog.Root` open in `trap-focus` mode. A secondary mouse down hits the outside Button. The Dialog retains its native View and makes zero close requests through release. A primary click at the same point makes one `outside-press` request and unmounts the Dialog. [Pinned DialogRoot test](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/root/DialogRoot.test.tsx#L1407)
+
+With RN pointer dispatch off, the stock touch responder reports a secondary mouse press and release through the Android module. With dispatch on, the Button also receives a mouse pointer-down with button 2. Accepting secondary pointer-down in an isolated PortalHost archive closes the Dialog on down in the pointer-enabled profile. Removing the responder's secondary-release check closes it on up in the stock profile.
+
+Set `RNBASE_PRIVATE_REFERENCE_DISMISS_FILTER='^dialog-1407$'` for this case. The two profiles used React SHA-256 `71b2c83806d9e4a61e240f2768e0d8a06b26af3a46a6bc512e053b3664ea3610` and Utils SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The input ran in a mounted API 35 JVM Window. Installed mouse delivery remains unmeasured.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.

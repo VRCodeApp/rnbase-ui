@@ -537,6 +537,7 @@ const nativeContracts = {
         ...referenceWindowCases,
         ...outsideBubbleCases,
         ...intentionalMouseCases,
+        ["dialog-1407", "does not close on a right-button outside press"],
         ["outside-click-prevented", "preserves a prevented independent outside activation"],
         ["finger-drag", "dismisses a drag-enabled popup on a moving finger"],
         ["secondary-drag", "keeps a secondary mouse drag from dismissing a drag-enabled popup"],
