@@ -245,12 +245,12 @@ const behaviorResiduals = [
 ];
 
 const disclosureKeyResult =
-  "In an Android Activity, Tab from the preceding button reached the trigger. Enter and Space each emitted one click on release. Passing those events to the packed component opened and closed its panel. On iPhone with Full Keyboard Access the trigger held UIKit focus after Tab. Enter and Space left it closed. Stock UIKit delivered some Return phases to the controller without a button action. Space delivered neither a window press phase nor a primary action with the Activate binding enabled. Installed Android key delivery and physical Apple keyboard behavior remain open.";
+  "In the installed Android API 36 Fabric app, Tab reached the enabled trigger. Space and Enter each opened and closed its panel with one callback per activation and the same focused native View. The API 35 Window replay also observed individual click events. On iPhone with Full Keyboard Access the trigger held UIKit focus after Tab. Enter and Space left it closed. Stock UIKit delivered some Return phases to the controller without a button action. Space delivered neither a window press phase nor a primary action with the Activate binding enabled. Physical keyboard delivery remains open. See ../device/disclosure-keyboard-android/README.md.";
 const disclosureKeyboardResiduals = {
   "<Accordion.Root /> › keyboard interactions › key: $key toggles the Accordion open state with $triggerKind triggers":
     disclosureKeyResult,
   "<Accordion.Root /> › keyboard activation timing › opens and closes on Space keyup when rendering $triggerKind triggers":
-    "Both stock Android trigger variants emitted zero clicks on Space down and one on release. Each packed item reported true, then false exactly once. Both iPhone variants held UIKit focus and responded to touch. Space produced zero changes and did not reach the stock UIKit window as a press while bound to Activate. Backgrounding during a held Space produced no activation. System keyup and press cancellation on iPhone remain unverified. Installed Android key delivery remains open.",
+    "Both installed Android trigger variants held native focus and the pressed flag while Space was down. Panel state and callbacks changed only on release, first to open and then to closed. The API 35 Window replay observed one click per release. Both iPhone variants held UIKit focus and responded to touch. Space produced zero changes and did not reach the stock UIKit window as a press while bound to Activate. Backgrounding during a held Space produced no activation. System keyup and press cancellation on iPhone remain unverified. See ../device/disclosure-keyboard-android/README.md.",
   "<Collapsible.Root /> › keyboard interactions › key: $key should toggle the Collapsible":
     disclosureKeyResult,
 };
@@ -724,7 +724,7 @@ const disclosureCases = {
     "<Collapsible.Root /> › state callbacks › passes state to className and style callbacks":
       "Native callbacks see the open and closed state and apply their opacity to each host. DOM class membership has no equivalent on a core React Native host.",
     "<Collapsible.Root /> › keyboard interactions › key: $key does not toggle or call onOpenChange when disabled":
-      "A mounted Android window skipped the disabled trigger on Tab and activated the following button on Enter and Space release. The packed Collapsible stayed closed with zero callbacks. On iPhone the disabled trigger kept UIKit focus after Tab and remained closed through keys and touch. Installed Android key delivery remains open.",
+      "A mounted Android window skipped the disabled trigger on Tab and activated the following button on Enter and Space release. On installed Android API 36, Tab skipped the disabled trigger and both keys left the panel closed with zero callbacks. On iPhone the disabled trigger kept UIKit focus after Tab and remained closed through keys and touch. See ../device/disclosure-keyboard-android/README.md.",
   },
   "collapsible/trigger/CollapsibleTrigger.test.tsx": {
     "<Collapsible.Trigger /> › renders the disabled attribute when disabled": null,

@@ -1,0 +1,319 @@
+{
+  "sourceCommit": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "packages": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "cases": {
+    "accordion": {
+      "tab": {
+        "focused": true,
+        "enabled": true,
+        "visiblePanel": false
+      },
+      "view": {
+        "identity": "2254349",
+        "tag": 20,
+        "flags": ".F......"
+      },
+      "keys": [
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [],
+            "mounted": false,
+            "presses": 0
+          },
+          "changes": [true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [true],
+            "mounted": true,
+            "presses": 0
+          },
+          "changes": [true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        }
+      ]
+    },
+    "accordion-view": {
+      "tab": {
+        "focused": true,
+        "enabled": true,
+        "visiblePanel": false
+      },
+      "view": {
+        "identity": "3af672",
+        "tag": 64,
+        "flags": ".F......"
+      },
+      "keys": [
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [],
+            "mounted": false,
+            "presses": 0
+          },
+          "changes": [true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [true],
+            "mounted": true,
+            "presses": 0
+          },
+          "changes": [true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        }
+      ]
+    },
+    "collapsible": {
+      "tab": {
+        "focused": true,
+        "enabled": true,
+        "visiblePanel": false
+      },
+      "view": {
+        "identity": "2bdee7",
+        "tag": 108,
+        "flags": ".F......"
+      },
+      "keys": [
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [],
+            "mounted": false,
+            "presses": 0
+          },
+          "changes": [true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [true],
+            "mounted": true,
+            "presses": 0
+          },
+          "changes": [true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true],
+          "expanded": true,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": true
+        },
+        {
+          "key": "ENTER",
+          "changes": [true, false, true, false],
+          "expanded": false,
+          "presses": 0,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        }
+      ]
+    },
+    "disabled": {
+      "tab": {
+        "focused": false,
+        "enabled": false,
+        "visiblePanel": false
+      },
+      "view": null,
+      "keys": [
+        {
+          "key": "SPACE",
+          "changes": [],
+          "expanded": false,
+          "presses": 0,
+          "focused": false,
+          "enabled": false,
+          "visiblePanel": false
+        },
+        {
+          "key": "SPACE",
+          "changes": [],
+          "expanded": false,
+          "presses": 0,
+          "focused": false,
+          "enabled": false,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [],
+          "expanded": false,
+          "presses": 0,
+          "focused": false,
+          "enabled": false,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [],
+          "expanded": false,
+          "presses": 0,
+          "focused": false,
+          "enabled": false,
+          "visiblePanel": false
+        }
+      ]
+    },
+    "pressable": {
+      "tab": {
+        "focused": true,
+        "enabled": true,
+        "visiblePanel": false
+      },
+      "view": {
+        "identity": "e9ff68f",
+        "tag": 176,
+        "flags": ".F......"
+      },
+      "keys": [
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [],
+            "mounted": false,
+            "presses": 0
+          },
+          "changes": [],
+          "expanded": false,
+          "presses": 1,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "SPACE",
+          "held": {
+            "flags": ".F.P....",
+            "changes": [],
+            "mounted": false,
+            "presses": 1
+          },
+          "changes": [],
+          "expanded": false,
+          "presses": 2,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [],
+          "expanded": false,
+          "presses": 3,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        },
+        {
+          "key": "ENTER",
+          "changes": [],
+          "expanded": false,
+          "presses": 4,
+          "focused": true,
+          "enabled": true,
+          "visiblePanel": false
+        }
+      ]
+    }
+  },
+  "androidApi": "36",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "systemImage": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "metro": {
+    "bundle": "http://10.0.2.2:8082/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/accordion/index.js": "e7951decf118a0590ed977dfc44a105ca58447f563134f6dc6dc84624f483ac4",
+      "@exports/collapsible/index.js": "f1366c8adf5e0c75ec21a90f60bd34886b7a7c1adeac517204b84b5f3bdd888d",
+      "accordion/trigger/AccordionTrigger.js": "52956b49d1b62b668d5eb25ff8847c7845483f902995a1fedfdb14b68256b971",
+      "accordion/panel/AccordionPanel.native.js": "647f9d37647150892fb5868597f1d80164805a23459f71aaa4d280ef203eea18",
+      "collapsible/trigger/CollapsibleTrigger.js": "613e12cdf167a374f3f55c3e5b57b4db8ca1b70e1212b0bddb24a12921564d42",
+      "collapsible/panel/CollapsiblePanel.native.js": "57936a87afef787587a9d27492bb67189af118f921d83c04058cc91f8ed2b43e"
+    },
+    "fixtureSha256": "cc23692ec48689e650392937e6ee76fd716e0108291e31725b86c7183cc4aff0"
+  }
+}
