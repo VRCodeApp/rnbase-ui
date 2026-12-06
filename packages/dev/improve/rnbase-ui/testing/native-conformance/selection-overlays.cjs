@@ -2430,15 +2430,31 @@ extendBehaviorCases(
 );
 
 behaviorResiduals.push(
-  ...Object.entries({
-    "does not move focus to the popover when opened with hover":
-      "Native verifies hover leaves the Close host unfocused across the three original trigger arrangements. Physical pointer delivery and OS focus remain unverified.",
-    "does not change focus when opened with hover and closed":
-      "Native verifies TextInput focus bookkeeping through hover open and close in all three original trigger arrangements. Physical pointer and OS focus retention and the browser CSS exit transition remain unverified.",
-  }).map(([title, remaining]) => ({
+  ...[
+    {
+      line: 1093,
+      title: "does not move focus to the popover when opened with hover",
+      remaining:
+        "With Android pointer events enabled, a mouse hover shows the Close button while the original trigger keeps native focus. Stock pointer dispatch supplies no public hover event. Installed mouse delivery remains unverified.",
+    },
+    {
+      line: 1114,
+      title: "does not change focus when opened with hover and closed",
+      remaining:
+        "With Android pointer events enabled, hovering the trigger and then the first editor opens and closes the popup while the last editor retains native focus. The literal browser CSS exit and installed delivery remain unverified. Stock pointer dispatch supplies no public hover event.",
+    },
+  ].map(({ line, title, remaining }) => ({
     file: "src/popover/root/PopoverRoot.test.tsx",
+    line,
     title: `<Popover.Root /> › when using $name › focus management › ${title}`,
     remaining,
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "popover-tab-window.native.test.tsx",
+      receipt: "android-focus-scope/popover-editor-tab.md",
+      scene: `${line}-contained, ${line}-detached, ${line}-multiple`,
+    },
   })),
   ...["PreviewCard", "Tooltip"].map((family) => ({
     file:

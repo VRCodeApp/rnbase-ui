@@ -47,7 +47,7 @@ const { PopoverButtonTabFixture } =
   require("#popover-button-tab-fixture") as typeof import("#popover-button-tab-fixture");
 
 const arrangements = ["contained", "detached", "multiple"] as const;
-const originals = [1029, 1058, 1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
+const originals = [1029, 1058, 1093, 1114, 1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
 const roundTripTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
 const customTriggerTitle =
@@ -233,10 +233,18 @@ function Fixture({
   const nested = line === 1187 || line === 1238;
   const contentFirst = line === 1458 || line === 1484;
   const retained = line === 1029 || line === 1058;
+  const hoverFocus = line === 1093 || line === 1114;
+  const hoverProps = hoverFocus
+    ? { openOnHover: true, delay: 0, ...(line === 1114 && { closeDelay: 0 }) }
+    : {};
   const hasFollowing = [1058, 1162, 1187, 1351, 1378, 1458].includes(line);
   const triggers = (
     <>
-      <Popover.Trigger testID="trigger" handle={arrangement !== "contained" ? handle : undefined}>
+      <Popover.Trigger
+        testID="trigger"
+        handle={arrangement !== "contained" ? handle : undefined}
+        {...hoverProps}
+      >
         Toggle
       </Popover.Trigger>
       {hasFollowing && <Editor id="following" />}
@@ -250,10 +258,10 @@ function Fixture({
   return (
     <View testID="surface" collapsable={false}>
       <PortalHost>
-        {!nested && <Editor id="before" />}
+        {!nested && line !== 1093 && <Editor id="before" />}
         {arrangement !== "contained" && !contentFirst && triggers}
         <Popover.Root
-          defaultOpen={!retained}
+          defaultOpen={!retained && !hoverFocus}
           handle={arrangement !== "contained" ? handle : undefined}
           onOpenChange={(open, details) => {
             onChange(`popover:${open}:${details.reason}`);
@@ -264,9 +272,9 @@ function Fixture({
           <Popover.Portal keepMounted={nested || retained}>
             <Popover.Positioner>
               <Popover.Popup testID="popup">
-                {line === 1029 ? (
+                {line === 1029 || line === 1093 ? (
                   <Popover.Close testID="close">Close</Popover.Close>
-                ) : line === 1058 ? (
+                ) : line === 1114 ? null : line === 1058 ? (
                   <Button testID="inside">Inside</Button>
                 ) : nested ? (
                   <Combobox.Root
@@ -303,7 +311,7 @@ function Fixture({
           {arrangement === "contained" && contentFirst && triggers}
         </Popover.Root>
         {arrangement !== "contained" && contentFirst && triggers}
-        {!nested && line !== 1058 && <Editor id="trailing" />}
+        {!nested && line !== 1058 && line !== 1093 && <Editor id="trailing" />}
       </PortalHost>
     </View>
   );
@@ -527,6 +535,8 @@ afterEach(async () => {
       tracePopupClick: traceMouse,
       tracePopupPressRoute: traceMouse,
       tracePopupFocus:
+        line === 1093 ||
+        line === 1114 ||
         line === 1029 ||
         line === 1058 ||
         line === 152 ||
@@ -551,6 +561,48 @@ afterEach(async () => {
         );
       }
       await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 1093 || line === 1114) {
+        const origin = line === 1093 ? "trigger" : "trailing";
+        await settle("initially closed");
+        const focused = await packet("focus original host", "focus", origin);
+        expect(focused).toMatchObject({ focus: origin, open: false });
+        expect(focused.focusIdentity).toBeGreaterThan(0);
+        const pointer = process.env.RNBASE_POPOVER_TAB_POINTER_EVENTS !== "false";
+        const hover = await packet("hover trigger", "mouse-hover", "trigger");
+        expect(hover).toMatchObject({ hit: "trigger", pointerEvents: pointer });
+        expect(
+          hover.events.some(([id, type]) => id === "trigger" && type === "topPointerEnter"),
+        ).toBe(pointer);
+        const opened = await settle("hover open");
+        const openChanges = pointer ? ["popover:true:trigger-hover"] : [];
+        expect(opened).toMatchObject({
+          open: pointer,
+          focus: origin,
+          focusIdentity: focused.focusIdentity,
+          changes: openChanges,
+        });
+        expect(opened.shown.includes("popup")).toBe(pointer);
+        if (line === 1093) {
+          expect(opened.shown.includes("close")).toBe(pointer);
+        } else {
+          const moved = await packet("hover first editor", "mouse-hover", "before");
+          expect(moved.hit).toBe("before");
+          expect(
+            moved.events.some(([id, type]) => id === "trigger" && type === "topPointerLeave"),
+          ).toBe(pointer);
+          const closed = await settle("hover close");
+          expect(closed).toMatchObject({
+            open: false,
+            focus: "trailing",
+            focusIdentity: focused.focusIdentity,
+            popupHost: null,
+            changes: pointer ? [...openChanges, "popover:false:trigger-hover"] : [],
+          });
+        }
+        const events = trace.flatMap((step) => step.events);
+        expect(events.some(([id, type]) => id === origin && type === "topBlur")).toBe(false);
+        return;
+      }
       if (line === 1029 || line === 1058) {
         const child = line === 1029 ? "close" : "inside";
         const mounted = await settle("mounted");

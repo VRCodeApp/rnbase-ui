@@ -122,3 +122,16 @@ Both originals passed with all four combinations of generic key events and point
 | Utils in each run                      | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
 
 Use the exchange above with `RNBASE_POPOVER_TAB_FILTER='^(1029|1058)-'`. Match `RNBASE_POPOVER_TAB_POINTER_EVENTS` to the Gradle property `popoverTabPointerEvents`. Line 1058 retains the literal HTML `data-open` assertion. Input delivery through an installed app and UIKit traversal remain unmeasured by this exchange.
+
+## Focus during a hover-opened Popover
+
+At `3d43505c`, the packed Android API 35 Window ran both upstream scripts with the contained, detached and multiple-trigger layouts. With pointer dispatch enabled, all three layouts produced the following observations. [Pinned hover cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/popover/root/PopoverRoot.test.tsx#L1093-L1158)
+
+- **1093.** The Activity focused Toggle. A mouse hover reached Toggle and opened the popup with its visible Close button. The same native Toggle View kept focus throughout.
+- **1114.** The Activity focused the last editor. Hovering Toggle opened the empty popup. Moving the mouse to the first editor delivered a leave to Toggle, closed the popup once with `trigger-hover`, and removed its host. The original editor retained focus and received no blur.
+
+With stock pointer dispatch disabled, the Window recorded the same mouse hit targets. Fabric delivered no trigger enter, and the popups stayed closed. The exact tests retain this delivery qualification. Line 1114 also retains the browser CSS opacity transition. No installed-device input or screen-paint capture was taken.
+
+Assigning click focus behavior to hover opens in the packed PopoverPopup focused Close and failed only the three 1093 layouts. Omitting the trigger's pointer-leave handler left the popup open and failed only the three 1114 layouts. Removing just the focus-manager hover guard still preserved focus. The press interaction type was necessary for the first control to move focus.
+
+Use the retained-Popover archive pair above and `RNBASE_POPOVER_TAB_FILTER='^(1093|1114)-'` with pointer dispatch on and off. The React SHA-256 for the click-focus control was `7c04e12b9bdedf92136182a93a8938d92bcf1bf198d645271730a4de502e0717`. The leave control was `0cce742c8a9aa55081d7a7f5cebeb36334b3d8ba1bf94b88800c27c21021738c`. Each differed from the matched React archive in one member.
