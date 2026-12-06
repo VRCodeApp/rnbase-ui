@@ -155,6 +155,9 @@ module.exports = {
     ...(process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE
       ? []
       : ["/filterable-list-focus-window\\.native\\.test\\.tsx$"]),
+    ...(process.env.RNBASE_FILTER_POPUP_FOCUS_EXCHANGE
+      ? []
+      : ["/filter-popup-focus-window\\.native\\.test\\.tsx$"]),
     ...(process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE
       ? []
       : ["/filter-resting-mouse-window\\.native\\.test\\.tsx$"]),

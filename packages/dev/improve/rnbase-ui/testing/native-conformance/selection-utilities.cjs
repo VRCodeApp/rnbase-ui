@@ -1162,11 +1162,31 @@ const useLabelDestinationCases = [
 ];
 
 const filterRootFocusCases = [
-  "keeps focus on the input when the list or popup background is clicked",
-  "focuses the input when the pointer enters or the popup itself receives focus",
-  "does not focus a parent input when the pointer enters a portalled nested popup",
-  "does not focus a parent input when the pointer enters an inline nested popup",
-];
+  { line: 53, title: "keeps focus on the input when the list or popup background is clicked" },
+  {
+    line: 75,
+    title: "focuses the input when the pointer enters or the popup itself receives focus",
+  },
+  {
+    line: 105,
+    title: "does not focus a parent input when the pointer enters a portalled nested popup",
+  },
+  {
+    line: 133,
+    title: "does not focus a parent input when the pointer enters an inline nested popup",
+  },
+].map(({ line, title }) => ({
+  line,
+  title: `<FilterDropdown.Root /> › ${title}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "filter-popup-focus-window.native.test.tsx",
+    pointerDispatch: line === 53 ? "both" : "enabled for hover",
+    scene: String(line),
+    receipt: "android-focus-scope/filter-popup-focus.md",
+  },
+}));
 
 const behaviorCases = {
   ...temporalBehaviorCases,
@@ -1609,14 +1629,16 @@ const dedicatedCases = {
   [filterRoot]: {
     "utility-filter-dropdown.native.test.tsx": [
       ...filterRootFocusCases,
-      "prop: filter with null › clears a stale highlight when the item set changes",
-      "prop: filter with null › keeps autoHighlight seeding the first item",
-      "clears a stale highlight when items change with an empty query",
-      "renders the expected markup and ARIA relationships",
-      "updates relationships when id props change",
-      "releases id overrides when their props are removed",
-      "keeps the live region in sync with a changing Empty message",
-    ].map((title) => `<FilterDropdown.Root /> › ${title}`),
+      ...[
+        "prop: filter with null › clears a stale highlight when the item set changes",
+        "prop: filter with null › keeps autoHighlight seeding the first item",
+        "clears a stale highlight when items change with an empty query",
+        "renders the expected markup and ARIA relationships",
+        "updates relationships when id props change",
+        "releases id overrides when their props are removed",
+        "keeps the live region in sync with a changing Empty message",
+      ].map((title) => `<FilterDropdown.Root /> › ${title}`),
+    ],
   },
 };
 
@@ -1904,7 +1926,7 @@ function utilityDisposition(file, title) {
   if (file === `src/${filterClear}` || file === `src/${filterRoot}`) {
     const nativeTitles =
       dedicatedCases[file.slice("src/".length)]["utility-filter-dropdown.native.test.tsx"];
-    if (nativeTitles.includes(title))
+    if (nativeTitles.some((entry) => (typeof entry === "string" ? entry : entry.title) === title))
       return { ...classified, publicEntry: "@rnbase-ui/react/menu" };
     return {
       ...classified,
@@ -2212,12 +2234,17 @@ behaviorResiduals.push(
     remaining:
       "Both packed public inputs request editor focus, highlight the first item on ArrowDown and clear its active-descendant ID on ArrowUp. The same registered native editor accepts the next edit. Safari’s popup-to-input focusin sequence and the VoiceOver cursor require browser and assistive-technology observations.",
   },
-  ...filterRootFocusCases.map((title) => ({
-    file: `src/${filterRoot}`,
-    title: `<FilterDropdown.Root /> › ${title}`,
-    remaining:
-      "The native renderer checks the focused input registry and host focus commands. Physical pointer delivery and OS focus retention or transfer remain unverified.",
-  })),
+  ...filterRootFocusCases
+    .filter(({ line }) => line !== 53)
+    .map(({ line, title }) => ({
+      file: `src/${filterRoot}`,
+      line,
+      title,
+      remaining:
+        line === 75
+          ? "The mounted Android Window focuses the editor when the popup itself receives focus in both pointer configurations. Mouse entry also transfers focus with React Native pointer dispatch enabled. With it disabled the Window receives the hover but Fabric delivers no pointer event and focus stays outside."
+          : "The mounted Android Window hits the nested popup and focuses only its editor with React Native pointer dispatch enabled. With it disabled the same physical coordinates produce no Fabric pointer event and the parent editor retains focus.",
+    })),
 );
 
 module.exports = {

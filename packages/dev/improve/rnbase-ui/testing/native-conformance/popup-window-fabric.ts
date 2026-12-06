@@ -48,7 +48,8 @@ jest.mock("react-native", () => {
       readOnlyText: "String",
       ...(!process.env.RNBASE_NUMBER_FIELD_PASTE_LEGACY && { numberFieldPaste: "boolean" }),
     }),
-    ...((process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE ||
+    ...((process.env.RNBASE_FILTER_POPUP_FOCUS_EXCHANGE ||
+      process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE ||
       process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE ||
       process.env.RNBASE_SELECTION_FILTER_EXCHANGE) && {
       filterTrigger: "boolean",
