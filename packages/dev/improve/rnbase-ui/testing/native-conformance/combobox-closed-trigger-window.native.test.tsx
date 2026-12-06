@@ -25,6 +25,9 @@ const generic = process.env.RNBASE_COMBOBOX_CLOSED_TRIGGER_GENERIC_KEYS !== "fal
 const cases = [
   { id: "202-sparse", expected: null },
   { id: "202-registered", expected: "apple" },
+  { id: "early-mouse-escape", keepMounted: false, expected: "apricot" },
+  { id: "early-veto", keepMounted: false, expected: "apricot" },
+  { id: "early-escape", keepMounted: false, expected: "apricot" },
   { id: "1058-false", keepMounted: false, expected: "apricot" },
   { id: "1058-true", keepMounted: true, expected: "apricot" },
   { id: "1100", reordered: ["apricot", "apple", "banana"], expected: "apricot" },
@@ -94,6 +97,11 @@ it.each(selected)(
   async (scenario) => {
     const name = "closed-trigger-" + scenario.id;
     const sparse = scenario.id === "202-sparse" || scenario.id === "202-registered";
+    const keyboardOpening = scenario.id === "early-escape" || scenario.id === "early-veto";
+    const beforeFrame = keyboardOpening || scenario.id === "early-mouse-escape";
+    let holdOpeningFrame = false;
+    let preventKey = scenario.id === "early-veto";
+    let vetoClose = preventKey;
     const initial =
       scenario.id === "reorder-three-matches" ? [...original.slice(0, 2), "avocado"] : original;
     const reordered: readonly string[] | undefined =
@@ -121,13 +129,26 @@ it.each(selected)(
             <Combobox.Root<string>
               defaultValue={sparse ? undefined : "apple"}
               readOnly={"readOnly" in scenario ? scenario.readOnly : undefined}
-              onOpenChange={(value, { reason }) => opens.push([value, reason])}
+              onOpenChange={(value, details) => {
+                opens.push([value, details.reason]);
+                if (vetoClose && details.reason === "escape-key") details.cancel();
+              }}
               onValueChange={(value, { reason }) => selections.push([value, reason])}
             >
               {sparse && (
                 <SparseComboboxRegistry appleRegistered={scenario.id === "202-registered"} />
               )}
-              <Combobox.Trigger testID="trigger">
+              <Combobox.Trigger
+                testID="trigger"
+                onKeyDown={
+                  scenario.id === "early-veto"
+                    ? (event) => {
+                        if (preventKey && event.nativeEvent.key === "Escape")
+                          event.preventDefault();
+                      }
+                    : undefined
+                }
+              >
                 <Text>{sparse ? "Open" : <Combobox.Value />}</Text>
               </Combobox.Trigger>
               <ComboboxRestorationProbe report={report} />
@@ -196,7 +217,7 @@ it.each(selected)(
         }),
       );
       previous = nodes;
-      await React.act(async () => jest.advanceTimersByTime(17));
+      if (!holdOpeningFrame) await React.act(async () => jest.advanceTimersByTime(17));
       trace.push({
         label,
         commands,
@@ -233,12 +254,12 @@ it.each(selected)(
       return settle(id + " committed");
     }
 
-    async function press(key: "Escape" | "a") {
+    async function press(key: "Enter" | "Escape" | "a") {
       const down = await packet(key + " down", "key-down", { key });
       const up = await packet(key + " up", "key-up");
       expect(down.inputKey).toMatchObject({
         action: 0,
-        keyCode: key === "Escape" ? 111 : 29,
+        keyCode: { Enter: 66, Escape: 111, a: 29 }[key],
         source: 257,
       });
       expect(up.inputKey).toMatchObject({
@@ -286,19 +307,42 @@ it.each(selected)(
       }
       expect(text(find("trigger")!)).toBe("apple");
 
-      const opened = await click("trigger");
+      if (beforeFrame) {
+        await packet("focus trigger before opening", "focus", { target: trigger });
+        holdOpeningFrame = true;
+      }
+      const opened = keyboardOpening ? (await press("Enter")).settled : await click("trigger");
       expect(opened.listVisible).toBe(true);
       expect(opened.popupVisible).toBe(true);
-      expect(opened.focus).toBe(tag("popup"));
+      expect(opened.focus).toBe(
+        scenario.id === "early-mouse-escape" ? -1 : holdOpeningFrame ? trigger : tag("popup"),
+      );
       expect(opens).toEqual([[true, "trigger-press"]]);
 
-      const { settled: closed } = await press("Escape");
+      if (scenario.id === "early-veto") {
+        expect((await press("Escape")).settled.focus).toBe(trigger);
+        expect(opens).toEqual([[true, "trigger-press"]]);
+        preventKey = false;
+        const vetoed = await press("Escape");
+        expect(vetoed.settled.focus).toBe(trigger);
+        expect(vetoed.settled.listVisible).toBe(true);
+        expect(opens).toEqual([
+          [true, "trigger-press"],
+          [false, "escape-key"],
+        ]);
+        vetoClose = false;
+      }
+      const escaped = await press("Escape");
+      if (holdOpeningFrame) expect(escaped.down.beforeInput).toBe(opened.focus);
+      holdOpeningFrame = false;
+      const closed = beforeFrame ? await settle("after Escape frames") : escaped.settled;
       expect(closed.listVisible).toBe(false);
       expect(closed.popupVisible).toBe(false);
       expect(closed.focus).toBe(trigger);
       expect(closed.focusIdentity).toBeDefined();
       expect(opens).toEqual([
         [true, "trigger-press"],
+        ...(scenario.id === "early-veto" ? [[false, "escape-key"]] : []),
         [false, "escape-key"],
       ]);
       expect(state).toEqual({ activeIndex: null, selectedIndex: 0, selectedValue: "apple" });
@@ -323,7 +367,7 @@ it.each(selected)(
       expect(printable.down.inputKey?.unicode).toBe(97);
       expect(printable.settled.focus).toBe(owner);
       expect(printable.settled.listVisible).toBe(false);
-      expect(opens).toHaveLength(2);
+      expect(opens).toHaveLength(scenario.id === "early-veto" ? 3 : 2);
       expect(text(find("trigger")!)).toBe(scenario.expected);
       if (reordered) {
         expect(reorderedState).toEqual({

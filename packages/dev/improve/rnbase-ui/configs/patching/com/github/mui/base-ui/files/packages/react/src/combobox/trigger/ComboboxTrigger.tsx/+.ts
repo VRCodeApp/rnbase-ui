@@ -17,6 +17,7 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { useAnimationFrame } from '@base-ui/utils/useAnimationFrame';
 import { NativeHardwareViewTarget, useNativeViewButtonKeyboard, type NativeHardwareKey } from '../../internals/NativeHardwareKeyScope.native';
 import { useNativeLabelAction } from '../../internals/labelable-provider/NativeLabelContext.native';
+import { dismissNativeKeyboardEscape, getNativeDismissalStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
@@ -35,6 +36,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
   const blurFrame = useAnimationFrame();
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
+  const inline = store.useState('inline');
   const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'trigger');
   const focusTrigger = useStableCallback(() => focusNativeOverlayTarget(triggerRef.current));
   const fieldLabel = useNativeLabelAction(id, inputInsidePopup && !disabled, focusTrigger);`,
@@ -111,7 +113,11 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     );
     after(
       method("onKeyDown").field("body").children()[0],
-      "\n          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);",
+      `
+          event = nativeComboboxKeyEvent(event, event.key ?? event.nativeEvent.key);
+          if (open && !disabled && event.key === 'Escape' && getNativeDismissalStore() === store.interactions) {
+            dismissNativeKeyboardEscape(event, store.interactions);
+          }`,
     );
     replace(
       "const { buttonRef, getButtonProps } = useButton({ native: nativeButton, disabled });",
@@ -127,6 +133,8 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     replace(
       "return element;",
       `const keys: NativeHardwareKey[] = [];
+  // Keyboard opening leaves focus on the trigger until the popup's first frame.
+  if (!disabled && open && !inline) keys.push('Escape');
   if (!disabled && !open) {
     if (!inputInsidePopup && inputElement != null) keys.push('ArrowUp', 'ArrowDown');
     if (!readOnly && selectionMode === 'single') keys.push('Typeahead');
