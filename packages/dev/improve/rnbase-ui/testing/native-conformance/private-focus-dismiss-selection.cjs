@@ -31,6 +31,8 @@ const intentionalMouseCases = [
   [1519, "press survives a redundant open dispatch while already open"],
   [1557, "press survives listener re-attachment while open"],
   [1571, "pointerdown-only press while open allows the outside click to close"],
+  [1581, "non-primary-button press does not count as an outside press"],
+  [1596, "cancelled press does not count as an outside press"],
 ];
 const referenceWindowScenes = new Map([
   ...intentionalMouseCases.map(([line, title]) => [
@@ -347,7 +349,7 @@ const dismissHostCases = new Map(
     ],
     [
       "outsidePressEvent: intentional › cancelled press does not count as an outside press",
-      "The native portal ignores a touch end following cancellation, then dismisses on a new completed outside tap. The original uses browser pointer cancellation and a later mouse click.",
+      "An Android finger down followed by ACTION_CANCEL leaves the same popup open. A fresh primary mouse click dismisses it in both pointer profiles. The renderer also checks a trailing release. A standalone browser compatibility click after pointer cancellation remains separate.",
     ],
   ].map(([title, remaining]) => ["useDismiss › " + title, remaining]),
 );
@@ -403,7 +405,7 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › non-primary-button press does not count as an outside press",
-    "The native secondary-button sequence and a click without a matching pointer-down leave the popup open. A fresh primary pointer sequence closes once. Context menu and physical mouse delivery remain separate.",
+    "Android delivers a real secondary mouse contact over the outside ancestor. The popup remains through release, and a new primary press closes it once. The renderer also checks a pointer-backed click without matching down. The browser context menu and compatibility click remain separate.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press start prevented inside suppresses only immediate outside click",
@@ -534,6 +536,8 @@ const nativeContracts = {
         ...referenceWindowCases,
         ...outsideBubbleCases,
         ...intentionalMouseCases,
+        ["finger-drag", "dismisses a drag-enabled popup on a moving finger"],
+        ["secondary-drag", "keeps a secondary mouse drag from dismissing a drag-enabled popup"],
         ["outside-other-tree", "keeps dismissal inside an independent nested popup tree"],
         ["outside-finger", "defers a nested finger press until release"],
         ["outside-intentional", "waits for intentional mouse activation"],

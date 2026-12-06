@@ -66,6 +66,14 @@ The API 35 Window dispatches a primary mouse down and its release separately. Th
 
 The unchanged React archive from `124c173a` has SHA-256 `fcdf78353490750a383925928595a836d380f58e8bc23f2d8de1095f49342f96`. Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Both profiles passed all 43 mounted cases. Accepting a release that had no popup at press time broke 1361 and 1376. Reregistering the layer when `escapeKey` changed broke 1557. Keeping the old layer identity after close broke 1472. Replacing it on every open request broke 1519. Forcing intentional clicks to close on down broke the timing assertions. Installed mouse delivery remains unmeasured for these cases.
 
+## Secondary mouse releases and canceled finger presses
+
+At line 1581, a secondary mouse press over empty space reached the stock responder as a touch. Releasing the button closed the popup on parent `a0babbf1`. With touch-drag dismissal enabled, moving the held button 70 points closed the popup before release. Android reported a secondary mouse at each of those boundaries. Pointer-enabled Android already kept both popups open. [Pinned secondary mouse and cancellation cases](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L1581)
+
+The portal checks Android's mouse classification at the start of a dismissible drag and at the end of a tap. A secondary click or drag leaves the original popup open. A fresh primary click closes it once. A finger drag dismisses on movement, and a finger canceled at line 1596 leaves the popup and its identity intact for the next click. These replays exercise native contacts in the API 35 JVM Window. The catalog retains the standalone browser compatibility click after an invalid press as a separate assertion.
+
+React SHA-256 `081c77397ac6ac72d18ef445e8556c30f46be9b651f4fa6d5d101166ec8ccd05` and the preceding Utils archive passed all 47 cases per pointer profile. Removing the release check broke only the secondary click. Removing the drag check broke only the secondary drag. The older bridge exposing only release classification also distinguishes a secondary click from a completed primary click. Identifying a secondary drag before release requires start classification.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.

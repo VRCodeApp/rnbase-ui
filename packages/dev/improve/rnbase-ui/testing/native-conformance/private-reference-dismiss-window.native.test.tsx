@@ -18,7 +18,7 @@ type Device = "primary" | "secondary" | "touch";
 type Action =
   | { name: "settle" }
   | { name: "view-click" | "accessibility-click"; tag: number }
-  | { name: "down" | "up" | "cancel"; point: Point; elapsed: number; device: Device };
+  | { name: "down" | "move" | "up" | "cancel"; point: Point; elapsed: number; device: Device };
 type Input = {
   source?: number;
   tool?: number;
@@ -34,6 +34,7 @@ type NativeEvent = {
   type: string;
   payload: Record<string, unknown>;
   nonPrimaryMouse?: boolean;
+  nonPrimaryPress?: boolean;
   primaryPressRoute?: number;
 };
 type Frame = {
@@ -59,7 +60,9 @@ const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
 });
 const { NativeModules, View, TextInput } = require("react-native") as typeof import("react-native");
-let mouseSample: { identity: PointerIdentity; nonPrimary?: boolean; route?: number } | undefined;
+let mouseSample:
+  | { identity: PointerIdentity; nonPrimary?: boolean; nonPrimaryPress?: boolean; route?: number }
+  | undefined;
 const pressBridge = process.env.RNBASE_PRIVATE_REFERENCE_DISMISS_PRESS_BRIDGE !== "release-only";
 function matchesSample(identity: PointerIdentity) {
   return mouseSample && identity.every((part, i) => part === mouseSample?.identity[i]);
@@ -71,6 +74,8 @@ Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
   get: () => ({
     isNonPrimaryRelease,
     ...(pressBridge && {
+      isNonPrimaryPress: (...identity: PointerIdentity) =>
+        Boolean(matchesSample(identity) && mouseSample?.nonPrimaryPress),
       getPrimaryPressRoute: (...identity: PointerIdentity) =>
         matchesSample(identity) ? (mouseSample?.route ?? 0) : 0,
     }),
@@ -103,6 +108,10 @@ const scenarios = [
   ["1519", "press survives a redundant open dispatch while already open"],
   ["1557", "press survives listener re-attachment while open"],
   ["1571", "pointerdown-only press while open allows the outside click to close"],
+  ["finger-drag", "dismisses a drag-enabled popup on a moving finger"],
+  ["secondary-drag", "keeps a secondary mouse drag from dismissing a drag-enabled popup"],
+  ["1581", "non-primary-button press does not count as an outside press"],
+  ["1596", "cancelled press does not count as an outside press"],
   ["803", "when true"],
   ["821", "when false"],
   ["844", "mixed"],
@@ -282,6 +291,8 @@ describe("useDismiss reference and portal in an Android Window", () => {
       let veto = gesture === "veto" || gesture === "canceled";
       let callerPrevents = gesture.startsWith("prevented-");
       const startsClosed = id === "1361" || id === "1376";
+      const invalidPress =
+        id === "1581" || id === "1596" || id === "secondary-drag" || id === "finger-drag";
       const changesOpenSession = id === "1472";
       const repeatsOpen = id === "1519";
       const intentionalMouse =
@@ -324,8 +335,12 @@ describe("useDismiss reference and portal in an Android Window", () => {
         });
         requestOpen = (next) => store.setOpen(next, createChangeEventDetails("none"));
         let options: DismissOptions;
-        if (intentionalMouse) {
-          options = { outsidePressEvent: "intentional", escapeKey };
+        if (intentionalMouse || invalidPress) {
+          options = {
+            outsidePressEvent: "intentional",
+            escapeKey,
+            dismissOnTouchDrag: id === "secondary-drag" || id === "finger-drag",
+          };
         } else if (id === "656") {
           options = { outsidePress: false };
         } else if (id === "415" || id === "704") {
@@ -473,13 +488,25 @@ describe("useDismiss reference and portal in an Android Window", () => {
         const frame = await read<Frame>(packet + "-receive");
         expect(frame.pointerEvents).toBe(pointerEvents);
         bounds = frame.bounds;
-        for (const { tag, type, payload, nonPrimaryMouse, primaryPressRoute } of frame.events) {
+        for (const {
+          tag,
+          type,
+          payload,
+          nonPrimaryMouse,
+          nonPrimaryPress,
+          primaryPressRoute,
+        } of frame.events) {
           const node = nodes.get(tag);
           if (!node) continue;
-          if (nonPrimaryMouse !== undefined || primaryPressRoute !== undefined) {
+          if (
+            nonPrimaryMouse !== undefined ||
+            nonPrimaryPress !== undefined ||
+            primaryPressRoute !== undefined
+          ) {
             mouseSample = {
               route: primaryPressRoute,
               nonPrimary: nonPrimaryMouse,
+              nonPrimaryPress,
               identity: [
                 Number(payload.targetSurface),
                 Number(payload.target),
@@ -733,6 +760,71 @@ describe("useDismiss reference and portal in an Android Window", () => {
           return;
         }
         await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
+        if (invalidPress) {
+          popupTag = tag("popup");
+          const initial = await request({ name: "settle" });
+          expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+          const outside: Point = [245, 230];
+          const secondary = id === "1581" || id === "secondary-drag";
+          const drag = id === "secondary-drag" || id === "finger-drag";
+          const device = secondary ? "secondary" : "touch";
+          const down = await request({ name: "down", device, point: outside, elapsed: 0 });
+          expect(down.hitPath).not.toContain(popupTag);
+          expect(down.input).toMatchObject({
+            action: 0,
+            source: secondary ? 8194 : 4098,
+            tool: secondary ? 3 : 1,
+            buttons: secondary ? 2 : 0,
+          });
+          expect(changes).toEqual([]);
+          expect(down.events.find(({ type }) => type === "topTouchStart")?.nonPrimaryPress).toBe(
+            secondary,
+          );
+          const endPoint: Point = drag ? [315, 230] : outside;
+          if (drag) {
+            const move = await request({ name: "move", device, point: endPoint, elapsed: 20 });
+            expect(move.input).toMatchObject({
+              action: 2,
+              buttons: secondary ? 2 : 0,
+              downTime: down.input!.downTime,
+            });
+            if (id === "finger-drag") {
+              expect(changes).toMatchObject([
+                { next: false, reason: "outside-press", canceled: false },
+              ]);
+              await request({ name: "up", device, point: endPoint, elapsed: 40 });
+              expect(changes).toHaveLength(1);
+              await expectClosed();
+              return;
+            }
+            expect(changes).toEqual([]);
+          }
+          const release = await request({
+            name: secondary ? "up" : "cancel",
+            device,
+            point: endPoint,
+            elapsed: 40,
+          });
+          if (secondary) {
+            expect(release.events.find(({ type }) => type === "topTouchEnd")?.nonPrimaryMouse).toBe(
+              true,
+            );
+          }
+          expect(release.input).toMatchObject({
+            action: secondary ? 1 : 3,
+            downTime: down.input!.downTime,
+          });
+          expect(changes).toEqual([]);
+          expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+          await request({ name: "down", device: "primary", point: outside, elapsed: 0 });
+          expect(changes).toEqual([]);
+          await request({ name: "up", device: "primary", point: outside, elapsed: 40 });
+          expect(changes).toMatchObject([
+            { next: false, reason: "outside-press", canceled: false },
+          ]);
+          await expectClosed();
+          return;
+        }
         if (intentionalMouse) {
           const outside: Point = [245, 230];
           popupTag = tag("popup");

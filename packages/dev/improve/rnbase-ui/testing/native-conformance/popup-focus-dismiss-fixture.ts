@@ -21,6 +21,7 @@ export interface DismissOptions {
   escapeKey?: boolean;
   outsidePress?: boolean | ((event: Event) => boolean);
   outsidePressEvent?: "intentional" | "sloppy";
+  dismissOnTouchDrag?: boolean;
   referencePress?: () => boolean;
   bubbles?: boolean | { escapeKey?: boolean; outsidePress?: boolean };
 }

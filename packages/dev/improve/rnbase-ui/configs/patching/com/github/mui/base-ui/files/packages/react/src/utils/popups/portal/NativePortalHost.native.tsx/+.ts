@@ -19,7 +19,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
-import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, getNativePrimaryPressRoute, isNativeNonPrimaryMousePress, isNativeNonPrimaryMouseRelease } from "../../../internals/nativeMouseModifiers.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
@@ -784,7 +784,9 @@ export const PortalHost = React.forwardRef(function PortalHost(
       !layer ||
       !store ||
       isNativeBackdropEvent(event.nativeEvent) ||
-      (touches?.length ?? 1) !== 1
+      (touches?.length ?? 1) !== 1 ||
+      (layer.dismissOnTouchDrag && Platform.OS === "android" &&
+        isNativeNonPrimaryMousePress(getNativeMouseModifiers(), event))
     ) {
       return;
     }
@@ -865,7 +867,8 @@ export const PortalHost = React.forwardRef(function PortalHost(
       (nativeEvent.changedTouches?.length ?? 1) !== 1 ||
       Math.hypot(nativeEvent.pageX - start.x, nativeEvent.pageY - start.y) >
         (start.dismissOnDrag ? DISMISS_TOUCH_DRAG_DISTANCE : TAP_DISTANCE) ||
-      nativeEvent.timestamp - start.timestamp > 600
+      nativeEvent.timestamp - start.timestamp > 600 ||
+      (Platform.OS === "android" && isNativeNonPrimaryMouseRelease(getNativeMouseModifiers(), event))
     ) {
       return;
     }
