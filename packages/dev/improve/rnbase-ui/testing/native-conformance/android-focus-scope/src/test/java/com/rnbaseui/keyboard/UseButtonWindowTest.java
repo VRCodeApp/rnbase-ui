@@ -252,7 +252,7 @@ public class UseButtonWindowTest {
       var props = node.getJSONObject("props");
       var update = new JavaOnlyMap();
       for (String name : new String[] {"focusable", "accessible", "buttonActivation", "choiceActivation",
-        "menuTrigger", "skipKeyboardTab"}) {
+        "menuTrigger", "skipKeyboardTab", "focusDisabledRadio"}) {
         if (props.has(name)) update.putBoolean(name, props.getBoolean(name));
       }
       for (String name : new String[] {"inputTag", "targetTag"}) {

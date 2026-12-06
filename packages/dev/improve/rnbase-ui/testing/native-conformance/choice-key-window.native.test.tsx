@@ -22,6 +22,7 @@ jest.mock("react-native", () => {
     RnbaseHardwareKeyScope: {
       buttonActivation: "boolean",
       choiceActivation: "boolean",
+      focusDisabledRadio: "boolean",
       inputTag: "number",
       keyBindings: "Array",
       menuBindings: "Array",
@@ -114,6 +115,7 @@ type Frame = {
   focused: number;
   events: { tag: number; type: string; nativeClass?: string; payload: Record<string, unknown> }[];
   accessibilityDisabled: boolean;
+  enabled: boolean;
 };
 type ChoiceNode = {
   tag: number;
@@ -131,6 +133,7 @@ type Step = { phase: Phase; key: Key | "Tab" } | { phase: "focus" | "focus-sibli
 type Scenario = {
   id: string;
   choice: Choice;
+  standaloneField?: boolean;
   keys: Key[];
   form?: "owner" | "external" | "nested-external";
   submitter?: "missing" | "disabled";
@@ -147,6 +150,14 @@ type Scenario = {
 };
 
 const cases: Scenario[] = [
+  {
+    id: "radio-field-260-disabled",
+    choice: "radio",
+    keys: [],
+    standaloneField: true,
+    disabled: true,
+  },
+  { id: "radio-field-readonly", choice: "radio", keys: [], standaloneField: true, readOnly: true },
   { id: "checkbox-333-space", choice: "checkbox", keys: [" "] },
   { id: "checkbox-346-enter", choice: "checkbox", keys: ["Enter"] },
   { id: "checkbox-766-submit", choice: "checkbox", keys: ["Enter"], form: "owner", submit: true },
@@ -315,6 +326,7 @@ const projectedProps = [
   "inputTag",
   "buttonActivation",
   "choiceActivation",
+  "focusDisabledRadio",
   "keyBindings",
   "menuTrigger",
   "skipKeyboardTab",
@@ -488,20 +500,27 @@ afterEach(async () => {
     render: nativeButton ? <Pressable /> : undefined,
   };
   const external = form === "external" || form === "nested-external";
-  const element =
-    choice === "radio" ? (
-      <RadioGroup name="test-choice" onValueChange={change}>
-        <Radio.Root value="a" {...props} />
-      </RadioGroup>
-    ) : choice === "checkbox" ? (
-      <Checkbox.Root
-        {...props}
-        onCheckedChange={change}
-        {...(external && { form: "owner", name: "test-choice" })}
-      />
-    ) : (
-      <Switch.Root {...props} name="test-choice" onCheckedChange={change} />
-    );
+  const element = scenario.standaloneField ? (
+    <Field.Root
+      render={(fieldProps, state) => (
+        <View {...fieldProps} testID={state.focused ? "field-focused" : "field-idle"} />
+      )}
+    >
+      <Radio.Root value="a" {...props} />
+    </Field.Root>
+  ) : choice === "radio" ? (
+    <RadioGroup name="test-choice" onValueChange={change}>
+      <Radio.Root value="a" {...props} />
+    </RadioGroup>
+  ) : choice === "checkbox" ? (
+    <Checkbox.Root
+      {...props}
+      onCheckedChange={change}
+      {...(external && { form: "owner", name: "test-choice" })}
+    />
+  ) : (
+    <Switch.Root {...props} name="test-choice" onCheckedChange={change} />
+  );
   const choiceElement =
     choice === "checkbox" && form === "owner" ? (
       <Field.Root name="test-choice">{element}</Field.Root>
@@ -582,18 +601,37 @@ afterEach(async () => {
     ),
   );
 
-  const steps: Step[] =
-    choice === "radio" && !disabled
-      ? [{ phase: "focus" }]
-      : [
-          { phase: "down", key: "Tab" },
-          { phase: "up", key: "Tab" },
-        ];
+  const tab: Step[] = [
+    { phase: "down", key: "Tab" },
+    { phase: "up", key: "Tab" },
+  ];
+  const steps: Step[] = choice === "radio" && !disabled ? [{ phase: "focus" }] : [...tab];
+  if (scenario.standaloneField) {
+    expect(find("field-idle")).toBeDefined();
+    if (disabled) {
+      steps.push(
+        { phase: "focus" },
+        { phase: "focus" },
+        { phase: "down", key: " " },
+        { phase: "up", key: " " },
+        { phase: "down", key: "Enter" },
+        { phase: "up", key: "Enter" },
+      );
+    }
+    steps.push(...tab);
+    // Wrap to Before, then cross the formerly focused disabled radio again.
+    if (disabled) steps.push(...tab, ...tab);
+  }
   for (const key of keys) {
     for (const phase of ["down", "repeat", "up"] as const) steps.push({ phase, key });
   }
+  // A plain stock View only implements ref.focus() when RN's imperative focus flag is on.
+  const siblingEntry: Step = imperative
+    ? { phase: "focus-sibling" }
+    : { phase: "down", key: "Tab" };
   if (scenario.sibling) {
-    steps.push({ phase: "focus-sibling" });
+    steps.push(siblingEntry);
+    if (!imperative) steps.push({ phase: "up", key: "Tab" });
     for (const key of ["Enter", " "] as const) {
       for (const phase of ["down", "repeat", "up"] as const) steps.push({ phase, key });
     }
@@ -640,6 +678,9 @@ afterEach(async () => {
       settled,
       commands,
       checked: state?.checked,
+      ...(scenario.standaloneField && {
+        fieldState: find("field-focused") ? "focused" : find("field-idle") ? "idle" : "missing",
+      }),
       changed: change.mock.calls.length,
       ...(choice === "radio" && {
         radioChanges: change.mock.calls.map(([value, { event, reason, isCanceled }]) => ({
@@ -672,6 +713,28 @@ afterEach(async () => {
     };
     expect(initialNode).toMatchObject({ className: classes[choice], checkable: true });
   }
+  if (scenario.standaloneField) {
+    let expected = "before";
+    for (const { step, received, settled, node, fieldState, checked } of observations) {
+      if (step.phase === "focus") expected = "probe";
+      if (step.phase === "down" && step.key === "Tab")
+        expected = expected === "after" ? "before" : "after";
+      const ownsFocus = expected === "probe";
+      expect(settled.focused).toBe(find(expected).tag);
+      expect(received.events.filter(({ type }) => type === "topClick")).toHaveLength(0);
+      if (disabled && !ownsFocus) expect(settled.enabled).toBe(false);
+      expect(node).toMatchObject({
+        identity: initialNode.identity,
+        focused: ownsFocus,
+        checked: false,
+      });
+      expect(settled.accessibilityDisabled).toBe(Boolean(disabled));
+      expect(fieldState).toBe(ownsFocus && !disabled ? "focused" : "idle");
+      expect(checked).toBe(false);
+    }
+    expect(click).not.toHaveBeenCalled();
+    return;
+  }
   expect(focus).toHaveBeenCalledTimes(disabled ? 0 : 1);
   if (choice === "radio" && !disabled) expect(focus.mock.results[0]?.value).toBe(true);
   let checked = false;
@@ -685,7 +748,7 @@ afterEach(async () => {
   let focused = disabled ? "after" : "probe";
   for (const observation of observations) {
     const { step, received, settled } = observation;
-    if (step.phase === "focus-sibling") focused = "sibling";
+    if (step === siblingEntry) focused = "sibling";
     if (step.phase !== "tap") {
       expect(settled.focused).toBe(find(focused).tag);
     }

@@ -339,6 +339,7 @@ const explicitLabel = resolveNativeChoiceLabel(render, ariaLabel, ownsControlId 
         choiceScopeRef={choiceScopeRef}
         targetRef={controlRef}
         imperativeFocus={!disabled && !hidden}
+        focusDisabledRadio={disabled && !hidden && !nativeButton && !group}
         excludeFromTab={hasNativeRadioGroup && group != null && index >= 0 &&
           (componentProps.tabIndex == null ? index !== composite?.highlightedIndex : componentProps.tabIndex < 0)}
         onKeyDown={(event) => {

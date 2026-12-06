@@ -101,6 +101,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   boolean popupViewFocus;
   boolean scriptedPopupFocus;
   boolean focusNonTabStop;
+  boolean focusDisabledRadio;
   private boolean buttonActivation;
   private boolean choiceActivation;
   private boolean sliderThumb;
@@ -476,7 +477,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     View target = menuTrigger && tag == inputTag ? input
         : menuBindings.containsKey(tag) ? getRootView().findViewById(tag) : null;
     if (target != null && target != this && target.isShown() && !(target instanceof EditText)) {
-      if (target.isFocusable() ? requestMouseFocus(target)
+      if (focusDisabledRadio && target == input && !target.isEnabled()
+          && Boolean.TRUE.equals(target.getTag(com.facebook.react.R.id.accessibility_state_disabled))) {
+        if (focusWithoutTabStop(target, true)) return;
+      } else if (target.isFocusable() ? requestMouseFocus(target)
           : focusNonTabStop && target == input && target.isEnabled() && focusWithoutTabStop(target)) return;
     }
     // Fabric can dispatch a command one frame before the popup's target or bindings mount.
@@ -487,11 +491,31 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean focusWithoutTabStop(View target) {
-    // An ordinary Tab search should only see the View while it already owns focus.
+    return focusWithoutTabStop(target, false);
+  }
+
+  private boolean focusWithoutTabStop(View target, boolean disabledRadio) {
+    // A disabled radio can take an explicit ref request. Restore its native state on blur
+    // so ordinary Tab traversal still skips it. Its accessibility node stays disabled.
+    int tag = target.getId();
+    boolean clickable = target.isClickable();
+    if (disabledRadio) {
+      target.setClickable(false);
+      target.setEnabled(true);
+    }
     int original = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? target.getFocusable() : View.NOT_FOCUSABLE;
+    Runnable restore = () -> {
+      if (target.getId() != tag) return;
+      if (disabledRadio) {
+        if (!Boolean.TRUE.equals(target.getTag(com.facebook.react.R.id.accessibility_state_disabled))) return;
+        target.setEnabled(false);
+        target.setClickable(clickable);
+      }
+      restoreFocusable(target, original);
+    };
     target.setFocusable(true);
     if (!requestMouseFocus(target)) {
-      restoreFocusable(target, original);
+      restore.run();
       return false;
     }
     var observer = target.getViewTreeObserver();
@@ -501,7 +525,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     observer.addOnGlobalFocusChangeListener(listener);
     restoreMenuTargetFocusability = () -> {
       if (observer.isAlive()) observer.removeOnGlobalFocusChangeListener(listener);
-      restoreFocusable(target, original);
+      restore.run();
     };
     return true;
   }

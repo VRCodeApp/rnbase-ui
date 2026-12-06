@@ -147,6 +147,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).scriptedPopupFocus = enabled;
   }
 
+  @ReactProp(name = "focusDisabledRadio")
+  public void setFocusDisabledRadio(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).focusDisabledRadio = enabled;
+  }
+
   @ReactProp(name = "focusNonTabStop")
   public void setFocusNonTabStop(ReactViewGroup view, boolean enabled) {
     ((RnbaseHardwareKeyScope) view).focusNonTabStop = enabled;

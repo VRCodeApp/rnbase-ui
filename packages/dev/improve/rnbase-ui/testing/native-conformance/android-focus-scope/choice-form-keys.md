@@ -78,7 +78,7 @@ The checks use the same Utils archive above. The neighboring packed runs passed 
 
 ## Replay
 
-Stage fresh React and Utils tarballs under `$stage/node_modules/@rnbase-ui`, using the [isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Supply the Android dependency paths described in the [Gradle setup](README.md). Start Jest and Gradle in separate terminals with the same fresh exchange directory. `RNBASE_CHOICE_KEY_FILTER` selects case IDs and configurations. Set `RNBASE_CHOICE_KEY_IMPERATIVE=0` to exercise hardware Tab with both imperative flags off. The Radio focus controls use the imperative profile.
+Stage fresh React and Utils tarballs under `$stage/node_modules/@rnbase-ui`, using the [isolated archive setup](../composite-form-space.md#reproduce-with-isolated-package-archives). Supply the Android dependency paths described in the [Gradle setup](README.md). Start Jest and Gradle in separate terminals with the same fresh exchange directory. `RNBASE_CHOICE_KEY_FILTER` selects case IDs and configurations. Set `RNBASE_CHOICE_KEY_IMPERATIVE=0` to exercise hardware Tab with both imperative flags off. The standalone Field and Radio cases run with imperative focus both on and off.
 
 ```sh
 fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
@@ -94,3 +94,9 @@ gradle --offline -p "$fixture/android-focus-scope" test \
   -PdependencyJars="$dependency_jars" -ProbolectricSdk="$robolectric_sdk" \
   -PchoiceKeyExchange="$exchange"
 ```
+
+## Programmatic focus on a standalone Radio inside Field
+
+RadioRoot line 260 mounts a disabled public Radio inside Field without a group. On the parent package, Tab went from Before to After and calling the Radio ref’s `focus()` left focus on After. In the repaired package, the same ref focuses the original Android RadioButton accessibility node. A second request keeps the same View and Field stays idle. The node reports disabled and unchecked, and Space and Enter produce no click. Tab then moves to After, wraps to Before and skips the radio again. The View is natively disabled after blur. In the line 291 read-only control, focusing the radio sets Field’s focused state and tabbing away clears it.
+
+Use `RNBASE_CHOICE_KEY_FILTER='^radio-field'` with the exchange above. Each case runs with generic keys both off and on. Repeat with `RNBASE_CHOICE_KEY_IMPERATIVE=0` and `1`. Rolling back only the packed RadioRoot loses disabled ref focus. Leaving the native View enabled after blur fails the traversal control. Suppressing the read-only Field focus update fails line 291. These checks observe Android API 35 Window focus, the accessibility node and the committed public Field state. Installed input and assistive speech require separate measurements.

@@ -167,6 +167,7 @@ interface ScopeProps extends ViewProps {
   popupViewFocus?: boolean | undefined;
   scriptedPopupFocus?: boolean | undefined;
   focusNonTabStop?: boolean | undefined;
+  focusDisabledRadio?: boolean | undefined;
   contextMenuTab?: boolean | undefined;
   controlledPopupTabBindings?: readonly PopupTabBinding[] | undefined;
   comboboxTabBindings?: readonly ComboboxTabBinding[] | undefined;
@@ -879,17 +880,19 @@ export function NativeHardwareViewTarget({
   menuFocus = false,
   imperativeFocus = false,
   focusNonTabStop = false,
+  focusDisabledRadio = false,
   filterTrigger = false,
   excludeFromTab = false,
   choiceScopeRef,
   buttonScopeRef,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; focusDisabledRadio?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
   const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const scopeRef = choiceScopeRef ?? buttonScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
   const canFocusNonTabStop = focusNonTabStop && Platform.OS === "android" && scopeProps?.focusNonTabStop != null;
-  const usesNativeFocus = imperativeFocus || canFocusNonTabStop;
+  const canFocusDisabledRadio = focusDisabledRadio && scopeProps?.focusDisabledRadio != null;
+  const usesNativeFocus = imperativeFocus || canFocusNonTabStop || canFocusDisabledRadio;
   const viewKeys = focusNonTabStop && !canFocusNonTabStop
     ? none
     : buttonScopeRef ? [...keys, ...buttonActivationKeys] : keys;
@@ -962,6 +965,7 @@ export function NativeHardwareViewTarget({
         inputTag={target.tag}
         menuTrigger
         focusNonTabStop={canFocusNonTabStop || undefined}
+        focusDisabledRadio={canFocusDisabledRadio || undefined}
         choiceActivation={choiceScopeRef ? true : undefined}
         buttonActivation={buttonScopeRef ? true : undefined}
         skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}

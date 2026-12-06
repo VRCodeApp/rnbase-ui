@@ -1042,6 +1042,21 @@ const behaviorCases = {
     ],
   },
   "radio/root/RadioRoot.test.tsx": {
+    platformEvidenceByLine: Object.fromEntries(
+      [
+        [260, "radio-field-260-disabled"],
+        [291, "radio-field-readonly"],
+      ].map(([line, scene]) => [
+        line,
+        {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "choice-key-window.native.test.tsx",
+          receipt: "android-focus-scope/choice-form-keys.md",
+          scene,
+        },
+      ]),
+    ),
     sourceEdits: choiceRootEdits,
     nativeTextFocus: true,
     preserveTypingFocus: true,
@@ -3126,13 +3141,6 @@ const behaviorResiduals = [
     title: "useCheckboxGroupParent › does not select a child without an identifying value",
     remaining:
       "The native no-value child stays unchecked and keeps its ID on the public control. The sibling hidden input ID assertion is specific to HTML.",
-  },
-  {
-    file: "src/radio/root/RadioRoot.test.tsx",
-    title:
-      "<Radio.Root /> › prop: disabled › does not acquire the field focused state when focused programmatically",
-    remaining:
-      "The disabled radio remains disabled and does not acquire Field focus in response to a dispatched native focus notification. Programmatically focusing a disabled web radio is a distinct HTML behavior.",
   },
   {
     file: "src/radio-group/RadioGroup.test.tsx",
