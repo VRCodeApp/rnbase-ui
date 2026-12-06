@@ -921,19 +921,19 @@ export function NativeHardwareViewTarget({
   menuFocus = false,
   imperativeFocus = false,
   focusNonTabStop = false,
-  focusDisabledRadio = false,
+  focusDisabledTarget = false,
   filterTrigger = false,
   excludeFromTab = false,
   choiceScopeRef,
   buttonScopeRef,
-}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; focusDisabledRadio?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
+}: NativeHardwareInputProps<HTMLElement> & { menuFocus?: boolean; imperativeFocus?: boolean; focusNonTabStop?: boolean; focusDisabledTarget?: boolean; filterTrigger?: boolean; excludeFromTab?: boolean; choiceScopeRef?: HardwareScopeRef | undefined; buttonScopeRef?: HardwareScopeRef | undefined }) {
   const localScopeRef = React.useRef<React.ComponentRef<NonNullable<typeof HardwareScope>>>(null);
   const scopeRef = choiceScopeRef ?? buttonScopeRef ?? localScopeRef;
   const [targets, setTargets] = React.useState<readonly NativeHardwareMenuTarget[]>(noTargets);
   const pendingFocus = React.useRef<HTMLElement | null>(null);
   const canFocusNonTabStop = focusNonTabStop && Platform.OS === "android" && scopeProps?.focusNonTabStop != null;
-  const canFocusDisabledRadio = focusDisabledRadio && scopeProps?.focusDisabledRadio != null;
-  const usesNativeFocus = imperativeFocus || canFocusNonTabStop || canFocusDisabledRadio;
+  const canFocusDisabledTarget = focusDisabledTarget && scopeProps?.focusDisabledRadio != null;
+  const usesNativeFocus = imperativeFocus || canFocusNonTabStop || canFocusDisabledTarget;
   const viewKeys = focusNonTabStop && !canFocusNonTabStop
     ? none
     : buttonScopeRef ? [...keys, ...buttonActivationKeys] : keys;
@@ -974,7 +974,7 @@ export function NativeHardwareViewTarget({
       pendingFocus.current = null;
       menuCommands.focusMenuTarget(scope, target.tag);
     });
-    const restoreBlur = canFocusDisabledRadio && radioBlurCommands && target?.element === element
+    const restoreBlur = canFocusDisabledTarget && radioBlurCommands && target?.element === element
       ? installHostMethod(element, "blur", () => {
           pendingFocus.current = null;
           if (scopeRef.current) radioBlurCommands.blurRadioTarget(scopeRef.current, target.tag);
@@ -994,18 +994,30 @@ export function NativeHardwareViewTarget({
     filterScopes.set(target.element, scopeRef);
     return () => { filterScopes.delete(target.element); };
   }, [filterTrigger, target]);
+  let content = children;
+  if (canFocusDisabledTarget && canFocusNonTabStop && React.isValidElement<ViewProps>(children)) {
+    // The Android focus command temporarily enables the View. Keep TouchTargetHelper's
+    // disabled hit behavior for the chip and preserve the caller's policy for its children.
+    const styledMode = StyleSheet.flatten(children.props.style)?.pointerEvents;
+    const mode = styledMode ?? children.props.pointerEvents;
+    const pointerEvents = mode === "box-only" || mode === "none" ? "none" : "box-none";
+    content = React.cloneElement(children, {
+      pointerEvents,
+      ...(styledMode != null && { style: [children.props.style, { pointerEvents }] }),
+    });
+  }
   if (!hasNativeHardwareMenu || !HardwareScope || !target) {
-    return children;
+    return content;
   }
   return (
     <>
-      {children}
+      {content}
       <HardwareScope
         ref={scopeRef}
         inputTag={target.tag}
         menuTrigger
         focusNonTabStop={canFocusNonTabStop || undefined}
-        focusDisabledRadio={canFocusDisabledRadio || undefined}
+        focusDisabledRadio={canFocusDisabledTarget || undefined}
         choiceActivation={choiceScopeRef ? true : undefined}
         buttonActivation={buttonScopeRef ? true : undefined}
         skipKeyboardTab={(hasNativeKeyboardTabExclusion && excludeFromTab) || undefined}

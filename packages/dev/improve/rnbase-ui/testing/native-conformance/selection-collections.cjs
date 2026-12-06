@@ -1515,6 +1515,8 @@ const comboboxPopupFinalFocusTitle =
   "<Combobox.Popup /> › returns focus to an explicitly provided element when the popup closes";
 const chipEditorTabTitle =
   "<Combobox.Input /> › interaction behavior › focuses the last chip with ArrowLeft after tabbing from a chip back to the input";
+const disabledChipNavigationTitle =
+  "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled";
 const chipFocusWindow = "combobox-chip-focus-window.native.test.tsx";
 const chipFocusEvidence = (scene) => ({
   platform: "android-jvm-api-35",
@@ -1951,8 +1953,8 @@ const comboboxEditorMountCases = {
       "The renderer delivers the native committed text notification and verifies its open callback and matching active descendant. The OS composition session remains unverified.",
   },
   "combobox/chip/ComboboxChip.test.tsx": {
-    "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled":
-      "The renderer issues the fixture focus request directly and delivers a key to the live disabled host. Physical focus and keyboard delivery remain unverified.",
+    [disabledChipNavigationTitle]:
+      "The Android Window observes the same disabled Apple chip before and after ArrowRight from its public ref. The node stays disabled and the click is excluded. Installed keyboard delivery and iOS chip ref focus remain unverified.",
   },
 };
 
@@ -2773,6 +2775,26 @@ const nativeContracts = {
   ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE && {
     [chipFocusWindow]: Object.fromEntries(
       [
+        [
+          "disabled-reenable",
+          "restores traversal when a ref-focused disabled chip becomes enabled",
+        ],
+        ["disabled-child", "preserves child hit testing inside a ref-focused disabled chip"],
+        [
+          "disabled-child-box-only",
+          "preserves box-only hit exclusion on a ref-focused disabled chip",
+        ],
+        [
+          "disabled-ref-release",
+          "keeps a ref-focused disabled chip out of mouse and Tab navigation",
+        ],
+        ["36", "should prevent keyboard navigation when disabled"],
+        ["61", "should prevent deletion when disabled"],
+        ["92", "should prevent mouse interactions when disabled"],
+        ["110", "should prevent focus when disabled"],
+        ["140", "should prevent deletion when readOnly"],
+        ["171", "should prevent navigation when readOnly and also prevent deletion"],
+        ["198", "moves focus to the input when a chip is pressed while readOnly"],
         ["243", "closes the popup when a chip receives focus"],
         ["arrow", "ArrowLeft moves from the open editor to the last chip and closes the popup"],
         ["cancel", "a canceled focus-out leaves the popup open and the chip focused"],
@@ -3417,6 +3439,12 @@ behaviorResiduals.push({
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {
   ...chipBehavior.platformEvidenceByLine,
+  61: chipFocusEvidence("61"),
+  92: chipFocusEvidence("92"),
+  110: chipFocusEvidence("110"),
+  140: chipFocusEvidence("140"),
+  171: chipFocusEvidence("171"),
+  198: chipFocusEvidence("198"),
   405: chipFocusEvidence("405"),
 };
 
@@ -3626,7 +3654,15 @@ behaviorResiduals.push(
     },
   })),
   ...Object.entries(comboboxEditorMountCases).flatMap(([file, cases]) =>
-    Object.entries(cases).map(([title, remaining]) => ({ file: `src/${file}`, title, remaining })),
+    Object.entries(cases).map(([title, remaining]) => ({
+      file: `src/${file}`,
+      title,
+      remaining,
+      ...(title === disabledChipNavigationTitle && {
+        line: 36,
+        platformEvidence: chipFocusEvidence("36"),
+      }),
+    })),
   ),
 );
 behaviorResiduals.push({

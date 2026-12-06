@@ -22,9 +22,14 @@ jest.mock("react-native", () => {
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const scope = "RnbaseHardwareKeyScope";
   const hasScope = process.env.RNBASE_OTP_LABEL_NO_BRIDGE !== "1";
+  const hasDisabledFocus = Boolean(
+    process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE ||
+    (process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
+      process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1"),
+  );
   const props = {
+    ...(hasDisabledFocus && { focusDisabledRadio: "boolean" }),
     ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
-      focusDisabledRadio: "boolean",
       choiceActivation: "boolean",
       skipKeyboardTab: "boolean",
     }),
@@ -217,7 +222,7 @@ jest.mock("react-native", () => {
             hasScope && name === scope
               ? {
                   NativeProps: props,
-                  ...(process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE && {
+                  ...(hasDisabledFocus && {
                     Commands: { blurRadioTarget: 3 },
                   }),
                 }

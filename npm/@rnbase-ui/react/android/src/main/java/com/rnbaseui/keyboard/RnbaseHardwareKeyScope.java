@@ -515,20 +515,25 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return focusWithoutTabStop(target, false);
   }
 
-  private boolean focusWithoutTabStop(View target, boolean disabledRadio) {
-    // A disabled radio can take an explicit ref request. Restore its native state on blur
+  private boolean focusWithoutTabStop(View target, boolean disabledTarget) {
+    // A disabled radio or chip can take an explicit ref request. Restore its native state on blur
     // so ordinary Tab traversal still skips it. Its accessibility node stays disabled.
     int tag = target.getId();
     boolean clickable = target.isClickable();
-    if (disabledRadio) {
+    if (disabledTarget) {
       target.setClickable(false);
       target.setEnabled(true);
     }
     int original = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? target.getFocusable() : View.NOT_FOCUSABLE;
     Runnable restore = () -> {
       if (target.getId() != tag) return;
-      if (disabledRadio) {
-        if (!Boolean.TRUE.equals(target.getTag(com.facebook.react.R.id.accessibility_state_disabled))) return;
+      if (disabledTarget) {
+        if (!Boolean.TRUE.equals(target.getTag(com.facebook.react.R.id.accessibility_state_disabled))) {
+          // A re-enabled stock chip resumes its original non-Tab-stop behavior on blur.
+          // ReactViewManager marks an explicitly focusable View clickable.
+          if (focusNonTabStop && !target.isClickable()) restoreFocusable(target, original);
+          return;
+        }
         target.setEnabled(false);
         target.setClickable(clickable);
       }

@@ -23,7 +23,30 @@ const legacyBridge = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE === "1
 const legacyEditor = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_EDITOR_SCOPE === "1";
 const baseline = process.env.RNBASE_COMBOBOX_CHIP_FOCUS_BASELINE === "1";
 const surface = 1;
+const gatedChipCases = [
+  {
+    id: "disabled-reenable",
+    title: "restores traversal when a ref-focused disabled chip becomes enabled",
+  },
+  { id: "disabled-child", title: "preserves child hit testing inside a ref-focused disabled chip" },
+  {
+    id: "disabled-child-box-only",
+    title: "preserves box-only hit exclusion on a ref-focused disabled chip",
+  },
+  {
+    id: "disabled-ref-release",
+    title: "keeps a ref-focused disabled chip out of mouse and Tab navigation",
+  },
+  { id: "36", title: "should prevent keyboard navigation when disabled" },
+  { id: "61", title: "should prevent deletion when disabled" },
+  { id: "92", title: "should prevent mouse interactions when disabled" },
+  { id: "110", title: "should prevent focus when disabled" },
+  { id: "140", title: "should prevent deletion when readOnly" },
+  { id: "171", title: "should prevent navigation when readOnly and also prevent deletion" },
+  { id: "198", title: "moves focus to the input when a chip is pressed while readOnly" },
+] as const;
 const cases = [
+  ...gatedChipCases,
   { id: "243", title: "closes the popup when a chip receives focus" },
   {
     id: "arrow",
@@ -149,6 +172,62 @@ function ConditionalEditor({ report }: { report: (entry: Observation) => void })
           </Combobox.Portal>
         </Combobox.Root>
       </PortalHost>
+    </View>
+  );
+}
+
+function GatedChips({
+  id,
+  chips,
+  report,
+  disabled,
+}: {
+  id: (typeof gatedChipCases)[number]["id"];
+  disabled: boolean;
+  chips: Map<string, FocusHost>;
+  report: (entry: Observation) => void;
+}) {
+  const readOnly = ["140", "171", "198"].includes(id);
+  const single = ["92", "110", "198"].includes(id);
+  const editor = <Combobox.Input testID="editor" showSoftInputOnFocus={false} />;
+  return (
+    <View testID="surface">
+      <Combobox.Root<string, true>
+        multiple
+        disabled={disabled}
+        readOnly={readOnly}
+        defaultValue={single ? (id === "198" ? ["apple"] : undefined) : ["apple", "banana"]}
+        onValueChange={(values, { reason, event }) =>
+          report({ name: "value", values, reason, event })
+        }
+      >
+        {id !== "110" && id !== "198" && editor}
+        <Combobox.Chips testID="chips">
+          {(single ? ["apple"] : ["apple", "banana"]).map((value) => (
+            <Combobox.Chip
+              key={value}
+              testID={`chip-${value}`}
+              style={id === "disabled-child-box-only" ? { pointerEvents: "box-only" } : undefined}
+              ref={(host) => {
+                if (host) chips.set(value, host);
+                else chips.delete(value);
+              }}
+            >
+              {id.startsWith("disabled-child") && value === "apple" ? (
+                <Pressable testID="child" onPress={() => {}}>
+                  <Text>{value}</Text>
+                </Pressable>
+              ) : (
+                <Text>{value}</Text>
+              )}
+            </Combobox.Chip>
+          ))}
+          {id === "198" && editor}
+        </Combobox.Chips>
+      </Combobox.Root>
+      <Pressable testID="after" onPress={() => {}}>
+        <Text>After</Text>
+      </Pressable>
     </View>
   );
 }
@@ -317,6 +396,7 @@ it.each(selectedCases)(
     const trace: unknown[] = [];
     const calls: Observation[] = [];
     const chips = new Map<string, FocusHost>();
+    const gated = gatedChipCases.find((entry) => entry.id === id);
     let previous = new Map<number, PopupWindowNode>();
     let step = 0;
 
@@ -325,6 +405,7 @@ it.each(selectedCases)(
       const tree = projectPopupWindow(find("surface")!, nodes, [
         "height",
         "focusNonTabStop",
+        "focusDisabledRadio",
         "textInputMode",
         "readOnlyText",
         "comboboxChipStartKey",
@@ -332,6 +413,7 @@ it.each(selectedCases)(
       const commands = takePopupFocusCommands(fabric, [
         "setTextAndSelection",
         "focusReadOnlyInput",
+        "blurRadioTarget",
       ]);
       const tags = Object.fromEntries(inspected.map((part) => [part, tag(part)]));
       const prefix = `${name}-${step++}`;
@@ -344,6 +426,7 @@ it.each(selectedCases)(
         list: tag("list"),
         inspect: Object.values(tags).filter((part) => part != null),
         traceChipFocus: true,
+        traceFocusIdentity: Boolean(gated),
         traceInputKey: true,
         traceComposition: id === "marked",
         ...options,
@@ -432,12 +515,12 @@ it.each(selectedCases)(
       ]);
     }
 
-    async function click(host: string) {
+    async function click(host: string, hitHost = host) {
       const target = tag(host);
       expect(target).toBeDefined();
       const down = await packet(`${host} mouse down`, "mouse-down", { target });
       const up = await packet(`${host} mouse up`, "mouse-up");
-      expect([down.hit, up.hit]).toEqual([target, target]);
+      expect([down.hit, up.hit]).toEqual([tag(hitHost), tag(hitHost)]);
       return settle(`${host} click`);
     }
 
@@ -451,15 +534,20 @@ it.each(selectedCases)(
       expect(result.focusIdentity).toBeDefined();
     }
 
-    try {
-      await React.act(async () =>
-        fabric.renderer.render(
-          <Fixture id={id} report={(entry) => calls.push(entry)} chips={chips} />,
-          surface,
-          null,
-          true,
-        ),
+    async function renderFixture(
+      disabled = ["36", "61", "92", "110"].includes(id) || id.startsWith("disabled-"),
+    ) {
+      const props = { report: (entry: Observation) => calls.push(entry), chips };
+      const element = gated ? (
+        <GatedChips id={gated.id} {...props} disabled={disabled} />
+      ) : (
+        <Fixture id={id} {...props} />
       );
+      await React.act(async () => fabric.renderer.render(element, surface, null, true));
+    }
+
+    try {
+      await renderFixture();
       const mounted = await settle("initial mount");
       expect(mounted.genericKeys).toBe(genericKeys);
       if (id === "243" || id === "legacy-default") {
@@ -469,7 +557,80 @@ it.each(selectedCases)(
           ]),
         );
       }
-      if (opensByDefault.includes(id)) {
+      if (id === "92" || id === "110" || id === "198") {
+        const final = await click("chip-apple", id === "198" ? "chip-apple" : "chips");
+        if (id === "198") expectFocus(final, "editor");
+        else {
+          expect(final.focus).not.toBe(tag("chip-apple"));
+          if (id === "92") expect(final.focus).not.toBe(tag("editor"));
+        }
+        expect(calls.filter((entry) => entry.name === "value")).toEqual([]);
+      } else if (id === "disabled-child" || id === "disabled-child-box-only") {
+        expectFocus(await focusChip("apple"), "chip-apple");
+        await click("child", id === "disabled-child" ? "child" : "chips");
+        expect(calls).toEqual([]);
+      } else if (id === "disabled-reenable") {
+        const before = await focusChip("apple");
+        expectFocus(before, "chip-apple");
+        await renderFixture(false);
+        const enabled = await settle("enabled the focused chip");
+        expectFocus(enabled, "chip-apple");
+        expect(enabled.focusIdentity).toBe(before.focusIdentity);
+        const next = await press("ArrowRight", "chip-apple");
+        expectFocus(next, "chip-banana");
+        expect(next.nodes).toContainEqual(
+          expect.objectContaining({ tag: tag("chip-apple"), enabled: true, focusable: false }),
+        );
+      } else if (id === "disabled-ref-release") {
+        const chip = await focusChip("apple");
+        expectFocus(chip, "chip-apple");
+        expect((await focusChip("apple")).focusIdentity).toBe(chip.focusIdentity);
+        const clicked = await click("chip-apple", "chips");
+        expect(clicked.focus).not.toBe(tag("editor"));
+        expectFocus(await focusChip("apple"), "chip-apple");
+        const after = await press("Tab", "chip-apple", false);
+        expectFocus(after, "after");
+        expect(after.nodes).toContainEqual(
+          expect.objectContaining({ tag: tag("chip-apple"), focusable: false, enabled: false }),
+        );
+        expectFocus(await focusChip("apple"), "chip-apple");
+        await React.act(async () => chips.get("apple")!.blur());
+        const blurred = await settle("public blur on apple");
+        expect(blurred.focus).not.toBe(tag("chip-apple"));
+        expect(blurred.nodes).toContainEqual(
+          expect.objectContaining({ tag: tag("chip-apple"), focusable: false, enabled: false }),
+        );
+        const later = await click("chip-apple", "chips");
+        expect(later.focus).not.toBe(tag("chip-apple"));
+        expect(calls.filter((entry) => entry.name === "value")).toEqual([]);
+      } else if (["36", "61", "140", "171"].includes(id)) {
+        const focused = await focusChip("apple");
+        expectFocus(focused, "chip-apple");
+        if (id === "36" || id === "61") {
+          expect(focused.nodes).toContainEqual(
+            expect.objectContaining({ tag: tag("chip-apple"), enabled: false, clickable: false }),
+          );
+        }
+        const keys =
+          id === "171" ? ["ArrowRight", "Delete"] : [id === "36" ? "ArrowRight" : "Backspace"];
+        for (const key of keys) {
+          const down = await packet(`${key} down`, "key-down", { key });
+          expect(down.beforeInput).toBe(tag("chip-apple"));
+          expect(down.inputKey).toEqual(
+            expect.objectContaining({
+              keyCode: key === "ArrowRight" ? 22 : key === "Backspace" ? 67 : 112,
+              action: 0,
+              source: 257,
+            }),
+          );
+          await packet(`${key} up`, "key-up");
+          const final = await settle(key);
+          expectFocus(final, "chip-apple");
+          expect(final.focusIdentity).toBe(focused.focusIdentity);
+          expect(tag("chip-banana")).toBeDefined();
+          expect(calls.filter((entry) => entry.name === "value")).toEqual([]);
+        }
+      } else if (opensByDefault.includes(id)) {
         expect(mounted.listVisible).toBe(true);
         const editor = await click("editor");
         expectFocus(editor, "editor");

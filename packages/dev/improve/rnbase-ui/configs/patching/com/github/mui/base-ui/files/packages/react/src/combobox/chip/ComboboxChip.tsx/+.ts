@@ -9,6 +9,7 @@ export default definePatch({
     after(
       from("react"),
       `
+import { Platform } from 'react-native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { markNativePortalEvent } from '../../utils/popups/portal/NativePortalHost.native';
 import { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';
@@ -68,6 +69,11 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
     );
     edits.push(
       pair("ref", "[forwardedRef, ref]").field("value").replace("[forwardedRef, ref, chipRef]"),
+      pair("aria-disabled", "disabled || undefined")
+        .field("value")
+        .replace(
+          "disabled || (Platform.OS === 'android' && !render ? elementProps.accessibilityState?.disabled === true : undefined)",
+        ),
     );
     replace(
       "<ComboboxChipContext.Provider value={contextValue}>{element}</ComboboxChipContext.Provider>",
@@ -77,6 +83,7 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
             targetRef={chipRef}
             keys={disabled || readOnly ? [] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'ChipEditorTransfer']}
             focusNonTabStop
+            focusDisabledTarget={disabled}
           >
             {element}
           </NativeHardwareViewTarget>
