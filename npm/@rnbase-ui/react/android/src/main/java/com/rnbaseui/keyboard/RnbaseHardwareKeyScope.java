@@ -1287,12 +1287,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
       return false;
     }
-    if (event.getKeyCode() == KeyEvent.KEYCODE_TAB && focused == input && focused instanceof EditText
-        && bindings.contains("Shift+Tab") && event.hasModifiers(KeyEvent.META_SHIFT_ON)
+    if (focused == input && focused instanceof EditText editor
         && event.isFromSource(InputDevice.SOURCE_KEYBOARD) && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0) {
-      // The open filter editor owns backward Tab, including a canceled close. Let the
-      // root deliver generic events first, or send the stock phases to that same editor.
-      return !preIme && (ReactNativeFeatureFlags.enableKeyEvents() || handleStockKeyPhase(event, focused, true));
+      boolean backwardTab = event.getKeyCode() == KeyEvent.KEYCODE_TAB && bindings.contains("Shift+Tab")
+          && event.hasModifiers(KeyEvent.META_SHIFT_ON);
+      boolean itemEnter = (event.getKeyCode() == KeyEvent.KEYCODE_ENTER || event.getKeyCode() == KeyEvent.KEYCODE_NUMPAD_ENTER)
+          && bindings.contains("MenuInput+Enter") && !RnbaseOtpComposition.hasMark(editor.getText());
+      if (backwardTab || itemEnter) {
+        // The editor's key handler can cancel either action. Consume hardware Enter after
+        // delivery so Android does not also submit the editor and activate the item twice.
+        return !preIme && (ReactNativeFeatureFlags.enableKeyEvents() || handleStockKeyPhase(event, focused, true));
+      }
     }
     if (filterTrigger && focused == input && menuTrigger) {
       String key = RnbaseFilterKeyboard.key(event);

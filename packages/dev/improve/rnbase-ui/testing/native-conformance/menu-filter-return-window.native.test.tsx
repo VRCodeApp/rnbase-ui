@@ -55,7 +55,7 @@ type Frame = {
   }[];
   editorConnection?: { accepted: boolean };
   visible: number[];
-  inputKey?: { keyCode: number; action: number; shift: boolean; source: number };
+  inputKey?: { keyCode: number; action: number; shift: boolean; ctrl: boolean; source: number };
   events: {
     tag: number;
     type: string;
@@ -203,7 +203,15 @@ test.each(returnCases)(
     const externalTab =
       scopedTraversal || forwardRoot || kind === "forward-submenu" || retainedExit;
     const independent = kind.startsWith("independent-");
-    const measured = independent || opening || externalTab || forwardChild;
+    const linkActivation = kind.startsWith("link-");
+    const itemDown = kind === "item-down";
+    const linkClick = jest.fn<void, Parameters<NonNullable<MenuTypes.LinkItem.Props["onClick"]>>>(
+      (event) => event.preventDefault(),
+    );
+    const itemClick = jest.fn();
+    const inputBlur = jest.fn();
+    const measured =
+      linkActivation || itemDown || independent || opening || externalTab || forwardChild;
     const filtered = kind === "filtered" || forwardChild;
     const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
@@ -498,8 +506,11 @@ test.each(returnCases)(
                           testID="parent"
                           style={measured ? { height: 36 } : undefined}
                           aria-label="Filter actions"
+                          onBlur={itemDown ? inputBlur : undefined}
                           onKeyDown={(event) => {
                             callerKeys.push(event.nativeEvent.key);
+                            if (kind === "link-veto" && event.nativeEvent.key === "Enter")
+                              event.preventBaseUIHandler();
                             if (kind === "key-veto" && event.nativeEvent.key === "Tab")
                               event.preventBaseUIHandler();
                           }}
@@ -589,10 +600,18 @@ test.each(returnCases)(
                               </Menu.SubmenuRoot>
                             </Wrapper>
                           )}
-                          {!forwardChild && (
+                          {linkActivation && (
+                            <Menu.LinkItem testID="link" href="#docs" onClick={linkClick}>
+                              Docs
+                            </Menu.LinkItem>
+                          )}
+                          {!forwardChild && !linkActivation && (
                             <Menu.Item
                               testID="rename"
-                              style={forwardRoot ? { height: 10 } : undefined}
+                              onClick={itemDown ? itemClick : undefined}
+                              style={
+                                forwardRoot ? { height: 10 } : itemDown ? { height: 36 } : undefined
+                              }
                             >
                               Rename
                             </Menu.Item>
@@ -629,6 +648,48 @@ test.each(returnCases)(
         editorConnection: { accepted: true },
       });
       expect(mounted.focusIdentity).toEqual(expect.any(Number));
+      if (linkActivation) {
+        const highlight = kind !== "link-no-highlight";
+        if (highlight) await press("ArrowDown");
+        const metaShift = kind === "link-meta-shift";
+        const ctrl = kind !== "link-plain" && !metaShift;
+        const modifiers = metaShift ? 65536 | 1 : ctrl ? 4096 : 0;
+        const down = await packet("key-down", { key: "Enter", keyModifiers: modifiers });
+        expect(down.inputKey).toMatchObject({ action: 0, keyCode: 66, source: 257, ctrl });
+        const up = await packet("key-up");
+        expect(up.inputKey).toMatchObject({ action: 1, keyCode: 66, ctrl });
+        await settle();
+        const activated = highlight && kind !== "link-veto";
+        expect(linkClick).toHaveBeenCalledTimes(activated ? 1 : 0);
+        if (activated)
+          expect(linkClick).toHaveBeenCalledWith(
+            expect.objectContaining({ ctrlKey: ctrl, metaKey: metaShift, shiftKey: metaShift }),
+          );
+        if (highlight) expect(callerKeys.filter((key) => key === "Enter")).toEqual(["Enter"]);
+        return;
+      }
+      if (itemDown) {
+        const target = tag("rename");
+        inputBlur.mockClear();
+        const down = await packet("mouse-down", { target });
+        expect(down.hit).toBe(target);
+        expect(down.events.find(({ type }) => type === "topTouchStart")?.primaryPressRoute).toBe(
+          pointers ? 2 : 1,
+        );
+        const held = await settle();
+        expect(held).toMatchObject({
+          focus: parent,
+          focusIdentity: mounted.focusIdentity,
+          editorConnection: { accepted: true },
+        });
+        expect(rootChanges).toEqual([]);
+        expect(inputBlur).not.toHaveBeenCalled();
+        expect(itemClick).not.toHaveBeenCalled();
+        await packet("mouse-up", { target });
+        await settle();
+        expect(itemClick).toHaveBeenCalledTimes(1);
+        return;
+      }
       if (scopedTraversal) {
         const outside = mounted.nodes?.find((node) => node.tag === tag("next"));
         expect(outside).toMatchObject({ ignoredAncestor: false, shown: true });

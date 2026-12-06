@@ -17,6 +17,12 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "3955-link-control-enter", kind: "link-control", close: "" },
+  { id: "link-meta-shift-enter", kind: "link-meta-shift", close: "" },
+  { id: "link-without-highlight", kind: "link-no-highlight", close: "" },
+  { id: "link-plain-enter", kind: "link-plain", close: "" },
+  { id: "link-caller-key-veto", kind: "link-veto", close: "" },
+  { id: "3682-item-mouse-down", kind: "item-down", close: "" },
   { id: "942-independent-return", kind: "independent-return", close: "Shift+Tab" },
   { id: "independent-focus-redirect", kind: "independent-redirect", close: "Shift+Tab" },
   { id: "independent-close-veto", kind: "independent-veto", close: "Shift+Tab" },
@@ -51,7 +57,9 @@ const returnCases = allReturnCases.filter(
       kind.startsWith("forward-") ||
       kind.startsWith("click-") ||
       kind.startsWith("method-") ||
-      kind.startsWith("independent-")
+      kind.startsWith("independent-") ||
+      kind.startsWith("link-") ||
+      kind === "item-down"
     ) ||
       process.env.RNBASE_MENU_FILTER_RETURN_YOGA),
 );
@@ -110,12 +118,16 @@ const cases = {
     [
       3682,
       withProvider("preserves input focus on item presses"),
-      "The renderer checks the pointer-down focus owner and the compatibility mouse handler's default prevention. OS pointer delivery remains a device assertion.",
+      "A primary Android mouse press leaves the same editor and input connection focused while held, then activates Rename once on release in both pointer configurations. The literal cancelable DOM mousedown flag remains browser-specific.",
+      undefined,
+      returnEvidence(3682),
     ],
     [
       3955,
       withProvider("preserves modifiers when the input activates a link item"),
-      keyboardDelivery,
+      undefined,
+      undefined,
+      returnEvidence(3955),
     ],
     [
       4279,
