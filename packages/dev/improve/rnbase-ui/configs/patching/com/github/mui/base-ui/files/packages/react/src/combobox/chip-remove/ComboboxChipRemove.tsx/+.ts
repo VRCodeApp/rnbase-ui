@@ -3,8 +3,32 @@ import { definePatch } from "#patch";
 import { createComboboxesEdits } from "#comboboxes";
 export default definePatch({
   native: (root, file) => {
-    const { edits, highlightReason, pair, method, one, after } = createComboboxesEdits(root, file);
+    const { edits, highlightReason, pair, method, one, after, from, find, replace } =
+      createComboboxesEdits(root, file);
     highlightReason();
+    after(
+      from("react"),
+      "\nimport { NativeHardwareViewTarget } from '../../internals/NativeHardwareKeyScope.native';",
+    );
+    after(
+      find("const disabled = comboboxDisabled || disabledProp;"),
+      "\n  const removeRef = React.useRef<HTMLButtonElement>(null);",
+    );
+    replace("[forwardedRef, buttonRef]", "[forwardedRef, buttonRef, removeRef]");
+    after(
+      method("onKeyDown").field("body").children()[0],
+      "\n          const key = event.key ?? event.nativeEvent.key;",
+    );
+    replace("event.key === 'Enter' || event.key === ' '", "key === 'Enter' || key === ' '");
+    replace(
+      "return element;",
+      `const captureRemoval = !render && !disabled && !readOnly;
+  return (
+    <NativeHardwareViewTarget targetRef={removeRef} keys={captureRemoval ? ['Enter', ' '] : []} focusNonTabStop={captureRemoval}>
+      {element}
+    </NativeHardwareViewTarget>
+  );`,
+    );
     edits.push(
       pair("tabIndex", "-1").replace(
         "...(readOnly && !disabled ? { focusable: true, tabIndex: undefined } : { tabIndex: -1 })",

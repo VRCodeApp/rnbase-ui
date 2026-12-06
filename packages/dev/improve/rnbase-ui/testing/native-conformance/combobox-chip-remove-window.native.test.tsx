@@ -17,42 +17,55 @@ type Frame = {
   popupVisible: boolean;
   listVisible: boolean;
   nodes: { tag: number; identity: number; selected: boolean; shown: boolean; viewClass: string }[];
+  inputKey?: { keyCode: number; action: number; source: number };
   tapInput?: { point: Point; source: number; tool: number; action: number; downTime: number };
   events: {
     tag: number;
     type: string;
     projectedInitialText?: boolean;
+    primaryPressRoute?: number;
     payload: Record<string, unknown>;
   }[];
 };
 
+const imperativeFocus = process.env.RNBASE_COMBOBOX_CHIP_REMOVE_IMPERATIVE_FOCUS !== "false";
 let bounds: Frame["bounds"] = {};
 const fabric = createPopupWindowHarness({
-  viewFocus: true,
+  viewFocus: imperativeFocus,
+  imperativeEvents: imperativeFocus,
   getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
 });
-const { Pressable, View, findNodeHandle } =
+const { NativeModules, Pressable, TextInput, View, findNodeHandle } =
   require("react-native") as typeof import("react-native");
+let mouseStart: Frame["events"][number] | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    getPrimaryPressRoute(surface: number, target: number, pointer: number, time: number) {
+      const payload = mouseStart?.payload;
+      return payload?.targetSurface === surface &&
+        payload.target === target &&
+        payload.identifier === pointer &&
+        payload.timestamp === time
+        ? (mouseStart?.primaryPressRoute ?? 0)
+        : 0;
+    },
+  },
+});
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
 const exchange = process.env.RNBASE_COMBOBOX_CHIP_REMOVE_EXCHANGE!;
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const scenes = [
-  { id: "235", editor: "inside", action: "remove" },
-  { id: "202", editor: "outside", action: "remove" },
-  { id: "181", editor: "standalone", action: "remove" },
-  { id: "veto", editor: "inside", action: "veto" },
-  { id: "outside", editor: "inside", action: "outside" },
-] as const;
-type Scene = (typeof scenes)[number];
-const filter = new RegExp(process.env.RNBASE_COMBOBOX_CHIP_REMOVE_FILTER ?? ".");
-const cases = scenes
-  .flatMap((scene) =>
-    ["touch", "mouse"].map((source) => ({ ...scene, source, name: `${scene.id}-${source}` })),
-  )
-  .filter(({ name }) => filter.test(name));
+const cases = require("#combobox-chip-remove-cases") as {
+  name: string;
+  id: string;
+  editor: string;
+  action: string;
+  source: string;
+}[];
+type Scene = (typeof cases)[number];
 
 type Calls = ReturnType<typeof collectCalls>;
 
@@ -61,6 +74,7 @@ function collectCalls() {
     open: [] as { open: boolean; reason: string; event: unknown }[],
     value: [] as { value: string[]; reason: string; canceled: boolean; event: unknown }[],
     remove: [] as unknown[],
+    keys: [] as string[],
     inputFocus: [] as unknown[],
     inputBlur: [] as unknown[],
   };
@@ -146,6 +160,58 @@ function Fixture({
   );
 }
 
+function RemovalKeyFixture({
+  scene,
+  calls,
+  removeRef,
+}: {
+  scene: Scene;
+  calls: Calls;
+  removeRef: React.RefObject<React.ComponentRef<typeof Combobox.ChipRemove> | null>;
+}) {
+  const readOnly = scene.id.startsWith("124");
+  const multipleChips = scene.id === "369";
+  return (
+    <View testID="surface">
+      {scene.id === "124-selected" && <TextInput testID="outside" showSoftInputOnFocus={false} />}
+      <Combobox.Root<string, true>
+        multiple
+        readOnly={readOnly}
+        defaultValue={
+          scene.id === "124" ? undefined : multipleChips ? ["apple", "banana"] : ["apple"]
+        }
+        onValueChange={(value, details) =>
+          calls.value.push({
+            value,
+            reason: details.reason,
+            canceled: details.isCanceled,
+            event: details.event,
+          })
+        }
+      >
+        <Combobox.Chips>
+          <Combobox.Chip testID="chip-apple">
+            apple
+            <Combobox.ChipRemove
+              ref={removeRef}
+              testID="remove-apple"
+              onKeyDown={
+                scene.id === "caller-veto"
+                  ? (event) => {
+                      calls.keys.push(event.nativeEvent.key);
+                      event.preventBaseUIHandler();
+                    }
+                  : undefined
+              }
+            />
+          </Combobox.Chip>
+          {multipleChips && <Combobox.Chip>banana</Combobox.Chip>}
+        </Combobox.Chips>
+      </Combobox.Root>
+    </View>
+  );
+}
+
 function write(name: string, data: unknown) {
   const path = join(exchange, name + ".json");
   writeFileSync(path + ".tmp", JSON.stringify(data));
@@ -167,6 +233,8 @@ async function settle() {
 beforeAll(() =>
   write("scenarios", {
     ids: cases.map(({ name }) => name),
+    imperativeFocus,
+    observeMousePress: true,
     pointerEvents: process.env.RNBASE_COMBOBOX_CHIP_REMOVE_POINTER_EVENTS !== "0",
   }),
 );
@@ -183,6 +251,7 @@ it.each(cases)(
     const trace: unknown[] = [];
     const calls = collectCalls();
     const editorRef = React.createRef<React.ComponentRef<typeof Combobox.Input>>();
+    const removeRef = React.createRef<React.ComponentRef<typeof Combobox.ChipRemove>>();
     const parts = [
       "input",
       "popup",
@@ -199,10 +268,21 @@ it.each(cases)(
 
     async function packet(
       label: string,
-      options: { action?: string; point?: Point; target?: number; mouse?: boolean } = {},
+      options: {
+        action?: string;
+        point?: Point;
+        target?: number;
+        mouse?: boolean;
+        key?: string;
+      } = {},
     ) {
       const nodes = new Map<number, PopupWindowNode>();
-      const tree = projectPopupWindow(find("surface")!, nodes);
+      const tree = projectPopupWindow(
+        find("surface")!,
+        nodes,
+        ["targetTag", "targetDisabled", "focusNonTabStop", "focusDisabledRadio"],
+        ["RnbaseDisabledFocusRegistration"],
+      );
       const tags = Object.fromEntries(
         parts.flatMap((part) => {
           const host = find(part);
@@ -211,7 +291,11 @@ it.each(cases)(
       );
       Object.values(tags).forEach((tag) => watched.add(tag));
       const prefix = `${name}-${step++}`;
-      const commands = takePopupFocusCommands(fabric, ["setTextAndSelection"]);
+      const commands = takePopupFocusCommands(fabric, [
+        "setTextAndSelection",
+        "focusTarget",
+        "blurRadioTarget",
+      ]);
       write(prefix + "-send", {
         tree,
         commands,
@@ -222,6 +306,7 @@ it.each(cases)(
         inspect: [...watched],
         traceMouse: true,
         traceChipRemove: true,
+        traceInputKey: scene.action === "keyboard",
         absoluteDismissControls: [...nodes].flatMap(([tag, node]) => {
           const props = node.props as Record<string, unknown> | undefined;
           return props?.position === "absolute" && props.width === 1 && props.height === 1
@@ -231,6 +316,7 @@ it.each(cases)(
       });
       const frame = await read(prefix + "-receive");
       bounds = frame.bounds;
+      mouseStart = frame.events.find(({ type }) => type === "topTouchStart");
       await fabric.dispatchBatch(
         frame.events.flatMap(({ tag, type, payload, projectedInitialText }) => {
           const node = nodes.get(tag);
@@ -286,13 +372,61 @@ it.each(cases)(
     try {
       await React.act(async () =>
         fabric.renderer.render(
-          <Fixture scene={scene} calls={calls} editorRef={editorRef} />,
+          scene.action === "keyboard" ? (
+            <RemovalKeyFixture scene={scene} calls={calls} removeRef={removeRef} />
+          ) : (
+            <Fixture scene={scene} calls={calls} editorRef={editorRef} />
+          ),
           surface,
           null,
           true,
         ),
       );
       let before = await packet("initial");
+      if (scene.action === "keyboard") {
+        const remove = removeRef.current!;
+        const tag = before.tags["remove-apple"];
+        expect(findNodeHandle(remove)).toBe(tag);
+        const identity = node(before.frame, tag)!.identity;
+        if (scene.id === "124-selected") {
+          const outside = await packet("focus the other editor", {
+            action: "focus",
+            target: before.tags.outside,
+          });
+          expect(outside.frame.focus).toBe(before.tags.outside);
+        }
+        await React.act(async () => remove.focus());
+        const focused = await packet("focus removal button through public ref");
+        expect(focused.frame.focus).toBe(tag);
+        if (scene.id === "369") {
+          await packet("ArrowDown down", { action: "key-down", key: "ArrowDown" });
+          const arrow = await packet("ArrowDown up", { action: "key-up", key: "ArrowDown" });
+          expect(values()).toEqual([]);
+          expect(arrow.frame.focus).toBe(tag);
+        }
+        const key = scene.id === "369" ? " " : "Enter";
+        const keyCode = key === " " ? 62 : 66;
+        const down = await packet("activation down", { action: "key-down", key });
+        const up = await packet("activation up", { action: "key-up", key });
+        expect(down.frame.inputKey).toMatchObject({ keyCode, action: 0, source: 257 });
+        expect(up.frame.inputKey).toMatchObject({ keyCode, action: 1, source: 257 });
+        expect(removeRef.current).toBe(remove);
+        expect(node(up.frame, tag)?.identity).toBe(identity);
+        expect(up.frame.focus).toBe(tag);
+        if (scene.id === "editable" || scene.id === "369") {
+          expect(values()).toEqual([
+            [scene.id === "369" ? ["banana"] : [], "chip-remove-press", false],
+          ]);
+          expect(calls.value[0].event).toEqual(
+            down.frame.events.find((event) => event.tag === tag && event.type === "topKeyDown")
+              ?.payload,
+          );
+        } else {
+          expect(values()).toEqual([]);
+          if (scene.id === "caller-veto") expect(calls.keys).toEqual(["Enter"]);
+        }
+        return;
+      }
       if (scene.editor !== "standalone") {
         await tap("trigger", "mouse");
         before = await packet("open before chip interaction");

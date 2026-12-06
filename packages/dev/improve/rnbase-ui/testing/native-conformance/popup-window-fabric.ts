@@ -22,7 +22,9 @@ jest.mock("react-native", () => {
   const registry = require("react-native/Libraries/NativeComponent/NativeComponentRegistry");
   const scope = "RnbaseHardwareKeyScope";
   const hasScope = process.env.RNBASE_OTP_LABEL_NO_BRIDGE !== "1";
+  const chipRemove = Boolean(process.env.RNBASE_COMBOBOX_CHIP_REMOVE_EXCHANGE);
   const hasDisabledFocus = Boolean(
+    chipRemove ||
     process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE ||
     (process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1"),
@@ -33,7 +35,7 @@ jest.mock("react-native", () => {
       choiceActivation: "boolean",
       skipKeyboardTab: "boolean",
     }),
-    ...(process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE &&
+    ...((chipRemove || process.env.RNBASE_COMBOBOX_CHIP_FOCUS_EXCHANGE) &&
       process.env.RNBASE_COMBOBOX_CHIP_FOCUS_LEGACY_BRIDGE !== "1" && {
         focusNonTabStop: "boolean",
         textInputMode: "String",
@@ -156,6 +158,7 @@ jest.mock("react-native", () => {
     }),
   };
   const DisabledRegistration =
+    chipRemove ||
     process.env.RNBASE_RADIO_GROUP_FIELD_EXCHANGE ||
     process.env.RNBASE_TOOLTIP_DISABLED_TARGET_EXCHANGE ||
     process.env.RNBASE_POPOVER_TOOLBAR_EXCHANGE

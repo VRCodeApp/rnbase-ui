@@ -1524,6 +1524,13 @@ const chipEditorTabTitle =
   "<Combobox.Input /> › interaction behavior › focuses the last chip with ArrowLeft after tabbing from a chip back to the input";
 const disabledChipNavigationTitle =
   "<Combobox.Chip /> › prop: disabled › should prevent keyboard navigation when disabled";
+const chipRemoveKeyEvidence = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "combobox-chip-remove-window.native.test.tsx",
+  receipt: "android-focus-scope/combobox-chip-focus.md",
+  scene,
+});
 const chipFocusWindow = "combobox-chip-focus-window.native.test.tsx";
 const chipFocusEvidence = (scene) => ({
   platform: "android-jvm-api-35",
@@ -2429,7 +2436,11 @@ const dedicatedCases = {
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [
       inactiveNonNativeChipTitle,
-      readOnlyRemovalFocusTitle,
+      {
+        line: 124,
+        title: readOnlyRemovalFocusTitle,
+        platformEvidence: chipRemoveKeyEvidence("124-enter"),
+      },
       comboboxChipRemovePropagationTitle,
     ],
   },
@@ -2878,6 +2889,11 @@ const nativeContracts = {
       require("#text-popup-field-window-cases")
         .filter(([id]) => new RegExp(process.env.RNBASE_TEXT_POPUP_FIELD_FILTER ?? ".").test(id))
         .map(([id, title]) => [`${id} ${title}`, 1]),
+    ),
+  }),
+  ...(process.env.RNBASE_COMBOBOX_CHIP_REMOVE_EXCHANGE && {
+    "combobox-chip-remove-window.native.test.tsx": Object.fromEntries(
+      require("#combobox-chip-remove-cases").map(({ name }) => [name, 1]),
     ),
   }),
   ...(process.env.RNBASE_COMBOBOX_ANCHOR_EXCHANGE && {
@@ -3622,6 +3638,11 @@ comboboxRootBehavior.platformEvidenceByLine = {
     ]),
   ),
 };
+const chipRemoveBehavior = behaviorCases["combobox/chip-remove/ComboboxChipRemove.test.tsx"];
+chipRemoveBehavior.platformEvidenceByLine = {
+  ...chipRemoveBehavior.platformEvidenceByLine,
+  369: chipRemoveKeyEvidence("369-space"),
+};
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {
   ...chipBehavior.platformEvidenceByLine,
@@ -3943,21 +3964,13 @@ behaviorResiduals.push({
   remaining:
     "Both original rows deliver a press to a native host without an enabled press handler and route Enter to its mounted keyboard handler. Physical event delivery remains unverified.",
 });
-behaviorResiduals.push(
-  {
-    file: "src/combobox/chip-remove/ComboboxChipRemove.test.tsx",
-    title: readOnlyRemovalFocusTitle,
-    remaining:
-      "The readonly removal button exposes a focusable native host and ignores Enter delivered to its mounted handler. The test observes host focus and proves the same key removes the chip when enabled. Physical focus and keyboard delivery remain unverified.",
-  },
-  {
-    file: "src/combobox/chip/ComboboxChip.test.tsx",
-    line: 450,
-    title: valueDerivedChipFocusTitle,
-    remaining:
-      "The packed API 35 Window replay dispatches Forward Delete to the focused Banana chip, verifies the removal callback, and observes the surviving Cherry host take native focus. On retained iOS 27.2 Fabric, the stock Banana chip cannot take first responder. An editor-backed Banana can take first responder, but physical-style Forward Delete leaves the selection and Cherry's focus unchanged.",
-  },
-);
+behaviorResiduals.push({
+  file: "src/combobox/chip/ComboboxChip.test.tsx",
+  line: 450,
+  title: valueDerivedChipFocusTitle,
+  remaining:
+    "The packed API 35 Window replay dispatches Forward Delete to the focused Banana chip, verifies the removal callback, and observes the surviving Cherry host take native focus. On retained iOS 27.2 Fabric, the stock Banana chip cannot take first responder. An editor-backed Banana can take first responder, but physical-style Forward Delete leaves the selection and Cherry's focus unchanged.",
+});
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
   line: 365,
