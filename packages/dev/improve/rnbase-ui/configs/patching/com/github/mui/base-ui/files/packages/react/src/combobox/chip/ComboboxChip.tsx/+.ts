@@ -75,7 +75,7 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
         {render ? element : (
           <NativeHardwareViewTarget
             targetRef={chipRef}
-            keys={disabled || readOnly ? [] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete']}
+            keys={disabled || readOnly ? [] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Backspace', 'Delete', 'ChipEditorTransfer']}
             focusNonTabStop
           >
             {element}
@@ -91,7 +91,7 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
           markNativePortalEvent(event, store.interactions);
         },
         onFocus(event) {
-          if (event.target === event.currentTarget && store.state.open && !store.state.inline) {
+          if (event.target === event.currentTarget && store.select('open') && !store.state.inline) {
             store.setOpen(false, createChangeEventDetails(REASONS.focusOut, event.nativeEvent));
           }
         },

@@ -37,6 +37,12 @@ const cases = [
     id: "318",
     title: "returns focus to the input for activation, vertical navigation, and text entry",
   },
+  ...(["ArrowDown", "ArrowUp"] as const).map((key) => ({
+    id: `365-${key}` as const,
+    title: `focuses a conditional input when reopening from a chip with ${key}`,
+  })),
+  { id: "veto-chip-editor", title: "allows the chip to veto editor focus transfer" },
+  { id: "405", title: "leaves focus on a chip for modified printable keys" },
   { id: "450", title: "focuses the next chip after removing a chip rendered from the value" },
   { id: "tab", title: "Tab reaches the ordinary outside control without stopping on a chip" },
   { id: "chips-306", title: "clears the highlighted chip when the popup opens" },
@@ -104,6 +110,49 @@ const tag = (id: string) => find(id)?.tag;
 const inspected = ["editor", "chips", "chip-apple", "chip-banana", "chip-cherry", "after"];
 const chipNavigationKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete"];
 
+function ConditionalEditor({ report }: { report: (entry: Observation) => void }) {
+  const [open, setOpen] = React.useState(true);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Combobox.Root<string, true>
+          multiple
+          defaultValue={["apple"]}
+          open={open}
+          onOpenChange={(next, details) => {
+            report({
+              name: "open",
+              open: next,
+              reason: details.reason,
+              event: details.event,
+              canceled: false,
+            });
+            setOpen(next);
+          }}
+        >
+          <Combobox.Chips testID="chips">
+            <Combobox.Chip testID="chip-apple">
+              <Text>apple</Text>
+            </Combobox.Chip>
+            {open && <Combobox.Input testID="editor" showSoftInputOnFocus={false} />}
+          </Combobox.Chips>
+          <Combobox.Portal>
+            <Combobox.Positioner>
+              <Combobox.Popup testID="popup">
+                <Combobox.List testID="list">
+                  <Combobox.Item value="banana">
+                    <Text>banana</Text>
+                  </Combobox.Item>
+                </Combobox.List>
+              </Combobox.Popup>
+            </Combobox.Positioner>
+          </Combobox.Portal>
+        </Combobox.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
 function Fixture({
   id,
   report,
@@ -113,6 +162,7 @@ function Fixture({
   report: (observation: Observation) => void;
   chips: Map<string, FocusHost>;
 }) {
+  if (id.startsWith("365-")) return <ConditionalEditor report={report} />;
   const inChips = ![
     "243",
     "cancel",
@@ -120,6 +170,8 @@ function Fixture({
     "215",
     "276",
     "318",
+    "405",
+    "veto-chip-editor",
     "tab",
     "legacy-default",
     "standalone",
@@ -153,7 +205,7 @@ function Fixture({
             defaultOpen={opensByDefault.includes(id)}
             defaultInputValue={id === "caret" || id === "marked" || id === "modifier" ? "abcd" : ""}
             defaultValue={
-              id === "318"
+              id === "318" || id === "405"
                 ? ["apple"]
                 : id === "276" || id === "450" || id === "input-611" || id === "input-1114"
                   ? ["apple", "banana", "cherry"]
@@ -205,6 +257,14 @@ function Fixture({
                           if (host) chips.set(value, host);
                           else chips.delete(value);
                         }}
+                        onKeyDown={
+                          id === "veto-chip-editor"
+                            ? (event) => {
+                                report({ name: "veto", key: event.nativeEvent.key });
+                                event.preventBaseUIHandler();
+                              }
+                            : undefined
+                        }
                         onFocus={(event) =>
                           report({ name: "chip-focus", host: value, event: event.nativeEvent })
                         }
@@ -488,6 +548,58 @@ it.each(selectedCases)(
             expect(calls.filter(({ name: callback }) => callback === "open")).toHaveLength(1);
           }
         }
+      } else if (id.startsWith("365-")) {
+        expect(mounted.listVisible).toBe(true);
+        const firstEditor = tag("editor");
+        const clicked = await click("editor");
+        expectFocus(clicked, "editor");
+        calls.length = 0;
+        const chip = await press("ArrowLeft", "editor");
+        expectFocus(chip, "chip-apple");
+        expect(chip.listVisible).toBe(false);
+        expect(tag("editor")).toBeUndefined();
+        const direction = id.slice(4);
+        const reopened = await press(direction, "chip-apple");
+        expectFocus(reopened, "editor");
+        expect(reopened.focus).not.toBe(firstEditor);
+        expect(reopened.listVisible).toBe(true);
+        expect(calls.filter((x) => x.name === "open")).toEqual([
+          expect.objectContaining({ open: false, reason: "focus-out" }),
+          expect.objectContaining({
+            open: true,
+            reason: "list-navigation",
+            event: expect.objectContaining({ key: direction, target: tag("chip-apple") }),
+          }),
+        ]);
+      } else if (id === "veto-chip-editor") {
+        const chip = await focusChip("apple");
+        expectFocus(chip, "chip-apple");
+        for (const key of ["Enter", " ", "a"]) {
+          calls.length = 0;
+          const final = await press(key, "chip-apple");
+          expectFocus(final, "chip-apple");
+          expect(final.focusIdentity).toBe(chip.focusIdentity);
+          expect(calls).toEqual([{ name: "veto", key }]);
+          expect(final.listVisible).toBe(false);
+        }
+      } else if (id === "405") {
+        const chip = await focusChip("apple");
+        expectFocus(chip, "chip-apple");
+        calls.length = 0;
+        for (const keyModifiers of [4096, 65536, 2]) {
+          const down = await packet("modified a down", "key-down", { key: "a", keyModifiers });
+          expect(down.inputKey).toMatchObject({
+            keyCode: 29,
+            metaState: keyModifiers,
+            source: 257,
+          });
+          await packet("modified a up", "key-up");
+          const after = await settle("modified printable");
+          expectFocus(after, "chip-apple");
+          expect(after.focusIdentity).toBe(chip.focusIdentity);
+          expect(after.listVisible).toBe(false);
+        }
+        expect(calls).toEqual([]);
       } else if (id === "276") {
         expectFocus(await focusChip("apple"), "chip-apple");
         expectFocus(await press("ArrowRight", "chip-apple"), "chip-banana");
@@ -496,13 +608,12 @@ it.each(selectedCases)(
         expectFocus(await focusChip("apple"), "chip-apple");
         expectFocus(await press("ArrowLeft", "chip-apple"), "editor");
       } else if (id === "318") {
-        for (const key of genericKeys
-          ? ["Enter", " ", "ArrowDown", "ArrowUp", "a"]
-          : ["ArrowDown", "ArrowUp"]) {
+        for (const key of ["Enter", " ", "ArrowDown", "ArrowUp", "a"]) {
           expectFocus(await focusChip("apple"), "chip-apple");
           calls.length = 0;
           const final = await press(key, "chip-apple");
           expectFocus(final, "editor");
+          expect(final.text).toBe("");
           if (key === "ArrowDown" || key === "ArrowUp") {
             expect(final.listVisible).toBe(true);
             expect(calls.filter((call) => call.name === "open")).toEqual([

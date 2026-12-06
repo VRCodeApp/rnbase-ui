@@ -2780,6 +2780,12 @@ const nativeContracts = {
         ["215", "does not dismiss the popup when clicking a chip (outsidePress is blocked)"],
         ["276", "should handle keyboard navigation when enabled"],
         ["318", "returns focus to the input for activation, vertical navigation, and text entry"],
+        ...["ArrowDown", "ArrowUp"].map((key) => [
+          `365-${key}`,
+          `focuses a conditional input when reopening from a chip with ${key}`,
+        ]),
+        ["405", "leaves focus on a chip for modified printable keys"],
+        ["veto-chip-editor", "allows the chip to veto editor focus transfer"],
         ["450", "focuses the next chip after removing a chip rendered from the value"],
         ["tab", "Tab reaches the ordinary outside control without stopping on a chip"],
         ["chips-306", "clears the highlighted chip when the popup opens"],
@@ -3408,6 +3414,12 @@ behaviorResiduals.push({
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
 });
+const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
+chipBehavior.platformEvidenceByLine = {
+  ...chipBehavior.platformEvidenceByLine,
+  405: chipFocusEvidence("405"),
+};
+
 const menuRootBehavior = behaviorCases["menu/root/MenuRoot.test.tsx"];
 menuRootBehavior.platformEvidenceByLine = {
   ...menuRootBehavior.platformEvidenceByLine,
@@ -3709,9 +3721,17 @@ behaviorResiduals.push(
 );
 behaviorResiduals.push({
   file: "src/combobox/chip/ComboboxChip.test.tsx",
+  line: 365,
   title: conditionalChipEditorTitle,
   remaining:
-    "Both original arrow keys verify the native editor focus command after the conditional editor mounts. Physical keyboard and focus delivery remain unverified.",
+    "Both Android keyboard profiles close the controlled popup when the original chip receives focus. ArrowDown and ArrowUp reopen it and focus the newly mounted stock editor. The retained iPhone stock chip cannot take first responder in the related navigation case. Installed input for this arrangement remains unmeasured.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: chipFocusWindow,
+    receipt: "android-focus-scope/combobox-chip-focus.md",
+    scenes: ["365-ArrowDown", "365-ArrowUp"],
+  },
 });
 behaviorResiduals.push(
   ...comboboxRootRegistrationCases.map((title) => ({
@@ -4171,7 +4191,8 @@ behaviorResiduals.push(
     title:
       "<Combobox.Chip /> › interaction behavior › returns focus to the input for activation, vertical navigation, and text entry",
     remaining:
-      "The Android Window replay observes all five transfers to the editor and the two arrow-triggered list opens. On retained iOS 27.2 Fabric, the stock chip cannot become the initial responder. HID Enter, Space, vertical arrows and printable input on an editor-backed chip do not return focus to the Combobox editor or open the list from the vertical arrows.",
+      "Both Android key profiles transfer focus for Enter, Space, ArrowDown, ArrowUp and printable input. Only the two arrows open the list. On retained iOS 27.2 Fabric, the stock chip cannot become the initial responder. HID Enter, Space, vertical arrows and printable input on an editor-backed chip do not return focus to the Combobox editor or open the list from the vertical arrows.",
+    platformEvidence: chipFocusEvidence("318"),
   },
 );
 const [typingScrollCase, inlineScrollCase] =

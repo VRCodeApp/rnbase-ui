@@ -41,6 +41,7 @@ export type NativeHardwareKey =
   | "Shift+ArrowUp"
   | "Shift+ArrowLeft"
   | "Shift+ArrowRight"
+  | "ChipEditorTransfer"
   | "EmptyEditor+Space"
   | "MenuItem+Space"
   | "Typeahead"

@@ -1239,6 +1239,10 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     Set<String> keys = menuBindings.get(focused.getId());
     boolean registered = (focused == input && menuTrigger && bindings.contains("Typeahead"))
         || (keys != null && keys.contains("Typeahead"));
+    return handleStockKeyPhase(event, focused, registered);
+  }
+
+  private boolean handleStockKeyPhase(KeyEvent event, View focused, boolean registered) {
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
@@ -1450,8 +1454,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   private boolean handleTargetNavigation(KeyEvent event, View focused, String key, boolean dispatch) {
-    if (key == null || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
+    if (!event.isFromSource(InputDevice.SOURCE_KEYBOARD)
         || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return false;
+    // The focused chip's public handler owns the transfer. With generic keys enabled
+    // the React root already forwards the original key and its modifiers to that handler.
+    if (focusNonTabStop && bindings.contains("ChipEditorTransfer")
+        && !ReactNativeFeatureFlags.enableKeyEvents() && focused.isEnabled() && focused.isShown()
+        && ("Enter".equals(key) || " ".equals(key) || (key == null && RnbaseFilterKeyboard.key(event) != null))) {
+      return handleStockKeyPhase(event, focused, true);
+    }
+    if (key == null) return false;
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     boolean tracked = Long.valueOf(event.getDownTime()).equals(pressed.get(id));
     if (event.getAction() == KeyEvent.ACTION_UP && tracked) {
