@@ -117,6 +117,16 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
   return typeof node?.focus === "function" && node.isConnected !== false ? node : null;
 }
 
+function getDisplayedFocusTarget(value: unknown): NativeFocusTarget | null {
+  const target = getNativeFocusTarget(value);
+  // A stock View can hide its subtree without changing its children's registered refs.
+  for (let node = target as NativeFocusNode | null; node; node = node.parentElement as NativeFocusNode | null) {
+    const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
+    if (StyleSheet.flatten(props?.style as StyleProp<ViewStyle>)?.display === "none") return null;
+  }
+  return target;
+}
+
 // React Native focus events do not provide a relatedTarget. Associate the preceding
 // captured host with the incoming event without changing the current focus owner.
 const lastCapturedFocus = new WeakMap<NativeOverlayFocusScope, NativeFocusTarget>();
@@ -222,7 +232,7 @@ function compareFocusOrder(a: NativeFocusTarget, b: NativeFocusTarget) {
 
 export function getNativeFocusCandidates(scope: NativeOverlayFocusScope, element: NativeFocusTarget): NativeFocusTarget[] {
   return Array.from(candidatesByScope.get(scope)?.keys() ?? [])
-    .filter((target) => target !== element && getNativeFocusTarget(target) && element.contains?.(target))
+    .filter((target) => target !== element && getDisplayedFocusTarget(target) && element.contains?.(target))
     .sort(compareFocusOrder);
 }
 
@@ -253,7 +263,7 @@ export function getNativeTabbableChildren(scope: NativeOverlayFocusScope, elemen
 }
 
 export function getNativeReferenceFocusTarget(scope: NativeOverlayFocusScope | undefined, value: unknown): NativeFocusTarget | null {
-  const reference = getNativeFocusTarget(value);
+  const reference = getDisplayedFocusTarget(value);
   if (!scope || !reference || candidatesByScope.get(scope)?.has(reference)) return reference;
   const descendants = getNativeTabbableChildren(scope, reference);
   return descendants[0] ?? reference;
@@ -262,7 +272,7 @@ export function getNativeReferenceFocusTarget(scope: NativeOverlayFocusScope | u
 export function firstNativeInitialFocus(candidates: ReadonlySet<NativeFocusTarget>, popup: unknown) {
   const root = getNativeFocusTarget(popup);
   const ordered = Array.from(candidates)
-    .filter((target) => getNativeFocusTarget(target) && (!root?.contains || root.contains(target)))
+    .filter((target) => getDisplayedFocusTarget(target) && (!root?.contains || root.contains(target)))
     .sort(compareFocusOrder);
   return radioTabStops(ordered)[0] ?? null;
 }

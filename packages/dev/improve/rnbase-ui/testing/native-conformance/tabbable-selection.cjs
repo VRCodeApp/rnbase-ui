@@ -3,22 +3,10 @@ const disabledRadio =
   "does not let a disabled radio anchor suppress its peer when checked=%s and direction=%s";
 
 const native = {
-  "includes basic tabbable controls and excludes hidden inputs":
-    "The mounted native registry includes Button and Input and excludes the Input explicitly hidden through native display style. The browser's input type=hidden and platform Tab traversal remain separate.",
-  "excludes disabled controls from the tab order":
-    "The packed popup registry excludes a disabled Button and registers the same host when enabled. System keyboard traversal remains device behavior.",
   "keeps aria-disabled elements in the tab order":
     "The public native host exposes disabled accessibility state and retains focusable=true. Popup focus selection excludes the disabled host. System keyboard traversal remains device behavior.",
-  "keeps descendants of display: contents ancestors in the tab order":
-    "A native display:contents wrapper contains an eligible Button through its nested dialog view. The browser checkVisibility value and physical native traversal remain separate.",
-  "excludes descendants of display: none ancestors from the tab order":
-    "The packed registry excludes the still-mounted Button under a hidden adapter ancestor. On iPhone Fabric both hidden Buttons had zero bounds and left the UIKit window and interactive accessibility snapshot. UIKit moved focus to the visible sibling and the Buttons returned on different UIViews with the same Fabric refs. The registry still included the hidden child of a stock View. The browser's DOM tab query and hardware traversal remain separate.",
   "keeps zero-size elements in the tab order":
-    "On iPhone Fabric the stock Button measured 0 × 0 in Yoga and UIKit and stayed registered. UIKit still reported canBecomeFocused, while the accessibility snapshot omitted it. The browser's focusable zero-size div and a system Tab move to the Button remain unverified by this replay.",
-  "keeps visuallyHidden elements in the tab order":
-    "The packed native visuallyHidden Button remained the first registry candidate on iPhone Fabric. It measured 1 × 1 in Yoga and UIKit and reported canBecomeFocused. The raw and interactive accessibility snapshots omitted it. Browser CSS clipping and a system Tab move to the Button remain unverified.",
-  "keeps visuallyHiddenInput elements in the tab order":
-    "The stock Checkbox styled with the packed native visuallyHiddenInput export remains the first registered target ahead of the next button. Browser checkbox input semantics and system keyboard traversal remain separate.",
+    "The installed Android and iPhone registries include the zero-size Button. Android Tab and Shift+Tab skip it, while a one-point clipped Button receives focus in both directions. UIKit reports canBecomeFocused for the zero-size Button and omits it from the accessibility snapshot. See ../device/tabbable-visibility-android/observations.json.",
   "finds adjacent controls around a disabled anchor":
     "Native focus recovery requests the following host when the focused anchor becomes disabled and the preceding host when the following one is disabled. Explicit bidirectional browser tab-order queries remain separate.",
   "does not choose a destination when the anchor is absent from the composed tree":
@@ -27,21 +15,58 @@ const native = {
     "Both check states and both original layouts retain the radio peer and unrelated button in native registry order. Focus recovery requests the adjacent peer when the anchor becomes disabled. Browser queries in the opposite direction wrap to the unrelated button, which has no matching recovery action here.",
 };
 
-const radioCases = [
+const installedCases = [
+  {
+    line: 10,
+    title: "includes basic tabbable controls and excludes hidden inputs",
+    scene: "basic",
+    directory: "tabbable-visibility-android",
+  },
+  {
+    line: 29,
+    title: "excludes disabled controls from the tab order",
+    scene: "disabled",
+    directory: "tabbable-visibility-android",
+  },
+  {
+    line: 133,
+    title: "keeps descendants of display: contents ancestors in the tab order",
+    scene: "contents",
+    directory: "tabbable-visibility-android",
+  },
+  {
+    line: 224,
+    title: "excludes descendants of display: none ancestors from the tab order",
+    scene: "hidden",
+    directory: "tabbable-visibility-android",
+  },
+  {
+    line: 307,
+    title: "keeps visuallyHidden elements in the tab order",
+    scene: "clipped",
+    directory: "tabbable-visibility-android",
+  },
+  {
+    line: 317,
+    title: "keeps visuallyHiddenInput elements in the tab order",
+    scene: "checkbox",
+    directory: "tabbable-visibility-android",
+  },
+
   { line: 328, title: "keeps only the checked radio in a named group", scene: "checked" },
   {
     line: 348,
     title: "keeps only the first radio when a named group has no checked item",
     scene: "unchecked",
   },
-].map(({ line, title, scene }) => ({
+].map(({ line, title, scene, directory = "tabbable-radio-android" }) => ({
   line,
   title,
   platformEvidence: {
     platform: "android-fabric-api-36",
     status: "passed",
     scene,
-    receipt: "../device/tabbable-radio-android/observations.json",
+    receipt: `../device/${directory}/observations.json`,
   },
 }));
 
@@ -84,7 +109,7 @@ const browser = {
 
 function disposition(file, title) {
   if (file !== `src/${source}`) return undefined;
-  if (Object.hasOwn(native, title) || radioCases.some((entry) => entry.title === title))
+  if (Object.hasOwn(native, title) || installedCases.some((entry) => entry.title === title))
     return { coverageScope: "native-internal" };
   if (!Object.hasOwn(browser, title)) throw new Error(`Review the pinned tabbable case: ${title}`);
   return { status: "browser-only", reason: browser[title] };
@@ -94,7 +119,7 @@ module.exports = {
   dedicatedCases: {
     [source]: {
       "tabbable-registry.native.test.tsx": [
-        ...radioCases,
+        ...installedCases,
         ...Object.keys(native).map((title) =>
           title === disabledRadio
             ? {

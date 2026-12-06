@@ -1,0 +1,607 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "parent": "c22cbe4a",
+  "androidApi": 36,
+  "device": "emulator-5554",
+  "app": "com.rnbaseui.hoveraudit",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "keys": [
+    "initial",
+    "Tab",
+    "Tab",
+    "Tab",
+    "Tab",
+    "Shift+Tab",
+    "Shift+Tab",
+    "Shift+Tab",
+    "Shift+Tab"
+  ],
+  "parentArchives": {
+    "rnbase-ui-react-0.1.0.tgz": "f19e70647bbf725c49461ab0320805a666bf8edd04923330ad7827e1da006a56",
+    "rnbase-ui-utils-0.1.0.tgz": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "candidateArchives": {
+    "rnbase-ui-react-0.1.0.tgz": "1bd0c7ac544ab05bc268ab935124bc577df15362e56b5d7db5a9e9b24ad0e00b",
+    "rnbase-ui-utils-0.1.0.tgz": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "parentLayout": {
+    "fixture": "tabbable-uikit-ios/App.jsx.template",
+    "fixtureSha256": "356195df5be456409d3566d20ac12faeec0680b5c0c48ed02df69aa2d6a815b1",
+    "modules": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "eed6f6a637c5870d2661d12b8779f78859ac9f0f8dde85aa4f305c2492d35364",
+      "utils/visuallyHidden.js": "10328beff953e2374c4279f27455f85bbc857fbe29715cc168bd7c0bcd027109"
+    },
+    "cases": {
+      "visible": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 64],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [40, 240, 220.19049072265625, 64],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [40, 240, 180.1904754638672, 48],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 304, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 18, 26, 10, 26, 18, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "a820b33",
+          "raw-candidate": "2224dd",
+          "sibling": "2c8127f"
+        }
+      },
+      "hidden": {
+        "registry": ["raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 26, 26, 26, 26, 26, 26, 26, 26],
+        "focusedViewIdentities": {
+          "sibling": "2c8127f"
+        }
+      },
+      "shown": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 64],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [40, 240, 220.19049072265625, 64],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [40, 240, 180.1904754638672, 48],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 304, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 18, 26, 10, 26, 18, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "a820b33",
+          "raw-candidate": "2224dd",
+          "sibling": "2c8127f"
+        }
+      },
+      "zero": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 0, 0],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 26, 26, 26, 26, 26, 26, 26, 26],
+        "focusedViewIdentities": {
+          "sibling": "2c8127f"
+        }
+      },
+      "clipped": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 174.85714721679688, 1.1428680419921875, 1.142852783203125],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 26, 10, 26, 10, 26, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "a820b33",
+          "sibling": "2c8127f"
+        }
+      }
+    }
+  },
+  "candidateLayout": {
+    "fixture": "tabbable-uikit-ios/App.jsx.template",
+    "fixtureSha256": "356195df5be456409d3566d20ac12faeec0680b5c0c48ed02df69aa2d6a815b1",
+    "modules": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+      "utils/visuallyHidden.js": "10328beff953e2374c4279f27455f85bbc857fbe29715cc168bd7c0bcd027109"
+    },
+    "cases": {
+      "visible": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 64],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [40, 240, 220.19049072265625, 64],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [40, 240, 180.1904754638672, 48],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 304, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 18, 26, 10, 26, 18, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "7b03550",
+          "raw-candidate": "5d0996f",
+          "sibling": "8f5cb05"
+        }
+      },
+      "hidden": {
+        "registry": ["sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 26, 26, 26, 26, 26, 26, 26, 26],
+        "focusedViewIdentities": {
+          "sibling": "8f5cb05"
+        }
+      },
+      "shown": {
+        "registry": ["candidate", "raw-candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 64],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [40, 240, 220.19049072265625, 64],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [40, 240, 180.1904754638672, 48],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 304, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 18, 26, 10, 26, 18, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "7b03550",
+          "raw-candidate": "5d0996f",
+          "sibling": "8f5cb05"
+        }
+      },
+      "zero": {
+        "registry": ["candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 176, 0, 0],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 26, 26, 26, 26, 26, 26, 26, 26],
+        "focusedViewIdentities": {
+          "sibling": "8f5cb05"
+        }
+      },
+      "clipped": {
+        "registry": ["candidate", "sibling"],
+        "views": {
+          "adapted": {
+            "tag": 12,
+            "bounds": [40, 176, 220.19049072265625, 0],
+            "refIdentity": 2
+          },
+          "raw": {
+            "tag": 20,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 4
+          },
+          "candidate": {
+            "tag": 10,
+            "bounds": [40, 174.85714721679688, 1.1428680419921875, 1.142852783203125],
+            "refIdentity": 1
+          },
+          "raw-candidate": {
+            "tag": 18,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 3
+          },
+          "sibling": {
+            "tag": 26,
+            "bounds": [40, 176, 180.1904754638672, 48],
+            "refIdentity": 5
+          },
+          "hidden-control": {
+            "tag": 32,
+            "bounds": [0, 0, 0, 0],
+            "refIdentity": 6
+          }
+        },
+        "focusTags": [null, 10, 26, 10, 26, 10, 26, 10, 26],
+        "focusedViewIdentities": {
+          "candidate": "7b03550",
+          "sibling": "8f5cb05"
+        }
+      }
+    }
+  },
+  "candidateControls": {
+    "fixture": "tabbable-visibility-android/App.jsx.template",
+    "fixtureSha256": "6e68c680770a078444e014d888dc28798441da04fded582f4ed2378e811b21e3",
+    "modules": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+      "@exports/checkbox/index.js": "1d0950cbce7065496ea04cbb77dc0307813eae270f766b6a1d7f708c19519e3b",
+      "@exports/input/index.js": "69eaf38370467ab7aef22b89b58c05a466f23b6d30c8177fb079da6143472966",
+      "field/control/FieldControl.native.js": "b0fe0c8ec8fea47a57ac5010fabf369f7a002bfd2da442e5984cf1713d4267fe",
+      "checkbox/root/CheckboxRoot.native.js": "39c93e6ff3e65fa7350984e79ef7817c6f2d1ced5af1547cad2fcb449b913f32",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+      "utils/visuallyHidden.js": "10328beff953e2374c4279f27455f85bbc857fbe29715cc168bd7c0bcd027109"
+    },
+    "cases": {
+      "basic": {
+        "registry": ["button", "editor"],
+        "views": {
+          "button": {
+            "tag": 6,
+            "bounds": [40, 160, 180.1904754638672, 48]
+          },
+          "editor": {
+            "tag": 8,
+            "bounds": [40, 208, 180.1904754638672, 48]
+          }
+        },
+        "focusTags": [null, 6, 8, 6, 8, 6, 8, 6, 8],
+        "focusedViewIdentities": {
+          "button": "2254349",
+          "editor": "2d13198"
+        }
+      },
+      "disabled": {
+        "registry": ["button"],
+        "views": {
+          "button": {
+            "tag": 36,
+            "bounds": [40, 160, 180.1904754638672, 48]
+          },
+          "other": {
+            "tag": 42,
+            "bounds": [40, 208, 180.1904754638672, 48]
+          }
+        },
+        "focusTags": [null, 36, 36, 36, 36, 36, 36, 36, 36],
+        "focusedViewIdentities": {
+          "button": "4c15107"
+        }
+      },
+      "enabled": {
+        "registry": ["button", "other"],
+        "views": {
+          "button": {
+            "tag": 36,
+            "bounds": [40, 160, 180.1904754638672, 48]
+          },
+          "other": {
+            "tag": 42,
+            "bounds": [40, 208, 180.1904754638672, 48]
+          }
+        },
+        "focusTags": [null, 36, 42, 36, 42, 36, 42, 36, 42],
+        "focusedViewIdentities": {
+          "button": "4c15107",
+          "other": "ccb517a"
+        }
+      },
+      "contents": {
+        "registry": ["button"],
+        "views": {
+          "button": {
+            "tag": 48,
+            "bounds": [40, 160, 180.1904754638672, 48]
+          },
+          "wrapper": {
+            "tag": 52,
+            "bounds": [40, 160, 0, 0]
+          }
+        },
+        "focusTags": [null, 48, 48, 48, 48, 48, 48, 48, 48],
+        "focusedViewIdentities": {
+          "button": "e78a72e"
+        }
+      },
+      "checkbox": {
+        "registry": ["checkbox", "button"],
+        "views": {
+          "button": {
+            "tag": 60,
+            "bounds": [40, 160, 180.1904754638672, 48]
+          },
+          "checkbox": {
+            "tag": 54,
+            "bounds": [38.857147216796875, 158.85714721679688, 1.142852783203125, 1.142852783203125]
+          }
+        },
+        "focusTags": [null, 54, 60, 54, 60, 54, 60, 54, 60],
+        "focusedViewIdentities": {
+          "checkbox": "27356db",
+          "button": "c4ee124"
+        }
+      }
+    }
+  },
+  "faults": {
+    "rollback": {
+      "member": "package/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js",
+      "archiveSha256": "bfbca8ac90f35a2892f049a7425d34e185d96d95807aaba181dc73f9b74cab50",
+      "oldMemberSha256": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+      "faultMemberSha256": "eed6f6a637c5870d2661d12b8779f78859ac9f0f8dde85aa4f305c2492d35364",
+      "failed": ["excludes descendants of display: none ancestors from the tab order"],
+      "passed": 18
+    },
+    "contents-hidden": {
+      "member": "package/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js",
+      "archiveSha256": "ea9f0c4deb9b9a82b49b722375b9dc0fbea2a30d8a178a09cdbada094c363459",
+      "oldMemberSha256": "c12948369c2f43516887684796e6179f077fdd75c1abeb33b59914118c25728f",
+      "faultMemberSha256": "55dabca16db6a2dcaff04df47ae6d9b04ddd89a306a2b02f94113c797d6c7dba",
+      "failed": ["keeps descendants of display: contents ancestors in the tab order"],
+      "passed": 18
+    },
+    "zero-clip": {
+      "member": "package/dist/native/visuallyHidden.js",
+      "archiveSha256": "b9b64a70303be44664ce9ccb2b94226b74773ffea9bd4b5c276c606e7e09354d",
+      "oldMemberSha256": "10328beff953e2374c4279f27455f85bbc857fbe29715cc168bd7c0bcd027109",
+      "faultMemberSha256": "2a2bf42fe4c00289193e11b7380eacb7f2567ee6d3dcf03074a610837b714b43",
+      "failed": [
+        "keeps visuallyHidden elements in the tab order",
+        "keeps visuallyHiddenInput elements in the tab order"
+      ],
+      "passed": 17,
+      "android": {
+        "clipped": {
+          "registry": ["candidate", "sibling"],
+          "bounds": [40, 174.85714721679688, 0, 0],
+          "viewTags": {
+            "candidate": 10,
+            "sibling": 26
+          },
+          "focusTags": [null, 26, 26, 26, 26, 26, 26, 26, 26]
+        },
+        "checkbox": {
+          "registry": ["checkbox", "button"],
+          "bounds": [38.857147216796875, 158.85714721679688, 0, 0],
+          "viewTags": {
+            "checkbox": 54,
+            "button": 60
+          },
+          "focusTags": [null, 60, 60, 60, 60, 60, 60, 60, 60]
+        }
+      }
+    }
+  }
+}

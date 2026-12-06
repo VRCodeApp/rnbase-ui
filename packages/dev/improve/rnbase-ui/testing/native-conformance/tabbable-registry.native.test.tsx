@@ -26,6 +26,7 @@ import {
   nativePointer,
   nativePublicHost,
   placeNestedFixturePopover,
+  withNativeHostAncestors,
 } from "#overlay-fixture";
 import type { Host } from "#popup-focus-dismiss-fixture";
 
@@ -76,6 +77,23 @@ function modelNativeOrder(rootId: string) {
       },
     });
   }
+}
+
+function exposeFabricProps(id: string) {
+  // The test renderer exposes committed props on its test nodes. Fabric exposes
+  // the same props through the public host's canonical instance handle.
+  Object.defineProperty(host(id), "__internalInstanceHandle", {
+    configurable: true,
+    value: {
+      stateNode: {
+        canonical: {
+          get currentProps() {
+            return node(id).props;
+          },
+        },
+      },
+    },
+  });
 }
 
 function ScopeProbe({ receive }: { receive: (scope: FocusScope) => void }) {
@@ -196,10 +214,12 @@ it("includes basic tabbable controls and excludes hidden inputs", async () => {
     <>
       <Button testID="button">Button</Button>
       <Input testID="input" />
+      <Input testID="hidden-type" type="hidden" />
       <Input testID="hidden-input" hidden />
     </>,
   );
   expect(node("hidden-input")).toHaveStyle({ display: "none" });
+  expect(screen.queryByTestId("hidden-type", hidden)).toBeNull();
   expect(registry.candidates()).toEqual(["button", "input"]);
 });
 
@@ -244,8 +264,11 @@ it("keeps descendants of display: contents ancestors in the tab order", async ()
   );
   modelNativeOrder("contents");
   expect(node("contents")).toHaveStyle({ display: "contents" });
-  expect(registry.candidates()).toEqual(["descendant"]);
-  expect(registry.reference(host("contents")) === host("descendant")).toBe(true);
+  exposeFabricProps("contents");
+  await withNativeHostAncestors(node("descendant"), async () => {
+    expect(registry.candidates()).toEqual(["descendant"]);
+    expect(registry.reference(host("contents")) === host("descendant")).toBe(true);
+  });
 });
 
 const Container = nativeHost("div");
@@ -263,6 +286,11 @@ function VisibilityControls({ concealed }: { concealed: boolean }) {
           <Button testID="descendant">Descendant</Button>
         </View>
       </Container>
+      <View testID="raw-ancestor" style={concealed && visibilityStyles.hidden}>
+        <View>
+          <Button testID="raw-descendant">Raw descendant</Button>
+        </View>
+      </View>
       <Button testID="zero" style={visibilityStyles.zero} />
       <Button testID="other">Other</Button>
     </>
@@ -272,21 +300,32 @@ function VisibilityControls({ concealed }: { concealed: boolean }) {
 it("excludes descendants of display: none ancestors from the tab order", async () => {
   const registry = await renderRegistry(<VisibilityControls concealed={false} />);
   const descendant = host("descendant");
-  expect(registry.candidates()).toEqual(["descendant", "zero", "other"]);
-  expect(registry.first() === descendant).toBe(true);
+  const raw = host("raw-descendant");
+  exposeFabricProps("raw-ancestor");
+  async function checkRaw(concealed: boolean) {
+    await withNativeHostAncestors(node("raw-descendant"), async () => {
+      expect(host("raw-descendant") === raw).toBe(true);
+      expect(registry.candidates()).toEqual(
+        concealed ? ["zero", "other"] : ["descendant", "raw-descendant", "zero", "other"],
+      );
+      expect(registry.first() === (concealed ? host("zero") : descendant)).toBe(true);
+      expect(registry.reference(raw) === (concealed ? null : raw)).toBe(true);
+      const first = firstNativeInitialFocus(new Set([raw, host("other")]), host("scope-root"));
+      expect(first === (concealed ? host("other") : raw)).toBe(true);
+    });
+  }
+  await checkRaw(false);
 
   await registry.rerender(<VisibilityControls concealed />);
   expect(node("ancestor")).toHaveStyle({ display: "none" });
   expect(node("descendant")).not.toBeVisible();
   expect(host("descendant") === descendant).toBe(true);
-  expect(registry.candidates()).toEqual(["zero", "other"]);
-  expect(registry.first() === host("zero")).toBe(true);
+  await checkRaw(true);
 
   await registry.rerender(<VisibilityControls concealed={false} />);
   expect(node("descendant")).toBeVisible();
   expect(host("descendant") === descendant).toBe(true);
-  expect(registry.candidates()).toEqual(["descendant", "zero", "other"]);
-  expect(registry.first() === descendant).toBe(true);
+  await checkRaw(false);
 });
 
 it("recovers from a focused descendant hidden by a native render override", async () => {

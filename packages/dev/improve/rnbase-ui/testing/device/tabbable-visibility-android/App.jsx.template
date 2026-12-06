@@ -1,0 +1,134 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, Pressable, Text, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { Checkbox } from "@rnbase-ui/react/checkbox";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Input } from "@rnbase-ui/react/input";
+import { visuallyHiddenInput } from "@rnbase-ui/utils/visuallyHidden";
+import {
+  getNativeTabbableChildren,
+  NativeOverlayFocusContext,
+} from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js";
+
+const scenes = ["basic", "disabled", "enabled", "contents", "checkbox"];
+const names = ["button", "editor", "hidden-input", "other", "wrapper", "checkbox", "next"];
+const control = { width: 180, height: 48 };
+
+function Fixture() {
+  const [index, setIndex] = React.useState(0);
+  const scene = scenes[index];
+  const root = React.useRef(null);
+  const scope = React.useContext(NativeOverlayFocusContext);
+  const nodes = React.useRef({});
+  const [refs] = React.useState(() =>
+    Object.fromEntries(
+      names.map((name) => [
+        name,
+        (node) => {
+          nodes.current[name] = node;
+        },
+      ]),
+    ),
+  );
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const geometry = Object.fromEntries(
+        names.map((name) => {
+          const node = nodes.current[name];
+          const rect = node?.getBoundingClientRect();
+          return [
+            name,
+            node
+              ? {
+                  tag: findNodeHandle(node),
+                  connected: node.isConnected,
+                  bounds: rect && [rect.x, rect.y, rect.width, rect.height],
+                }
+              : null,
+          ];
+        }),
+      );
+      const registry = getNativeTabbableChildren(scope.current, root.current).map(
+        (target) => names.find((name) => nodes.current[name] === target) ?? "unknown",
+      );
+      console.log(
+        "TABBABLE_CONTROLS " +
+          JSON.stringify({
+            scene,
+            geometry,
+            registry,
+            bundle: NativeModules.SourceCode.getConstants().scriptURL,
+            fabric: !!global.nativeFabricUIManager,
+            hermes: !!global.HermesInternal,
+          }),
+      );
+    }, 125);
+    return () => clearTimeout(timer);
+  }, [scene, scope]);
+
+  const button = (
+    <Button testID="button" ref={refs.button} style={control}>
+      Button
+    </Button>
+  );
+  return (
+    <>
+      <View
+        ref={root}
+        collapsable={false}
+        style={{ position: "absolute", top: 160, left: 40, width: 220 }}
+      >
+        {scene === "basic" && (
+          <>
+            {button}
+            <Input testID="editor" ref={refs.editor} showSoftInputOnFocus={false} style={control} />
+            <Input testID="hidden-input" ref={refs["hidden-input"]} type="hidden" />
+          </>
+        )}
+        {(scene === "disabled" || scene === "enabled") && (
+          <>
+            {button}
+            <Button testID="other" ref={refs.other} disabled={scene === "disabled"} style={control}>
+              Other
+            </Button>
+          </>
+        )}
+        {scene === "contents" && (
+          <View
+            testID="wrapper"
+            ref={refs.wrapper}
+            collapsable={false}
+            style={{ display: "contents" }}
+          >
+            <View role="dialog">{button}</View>
+          </View>
+        )}
+        {scene === "checkbox" && (
+          <>
+            <Checkbox.Root testID="checkbox" ref={refs.checkbox} style={visuallyHiddenInput} />
+            {button}
+          </>
+        )}
+      </View>
+      <Pressable
+        ref={refs.next}
+        testID="next"
+        accessible={false}
+        focusable={false}
+        style={{ position: "absolute", left: 40, top: 600, width: 150, height: 50 }}
+        onPress={() => setIndex((i) => Math.min(i + 1, scenes.length - 1))}
+      >
+        <Text>Next state</Text>
+      </Pressable>
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <PortalHost style={{ flex: 1 }}>
+      <Fixture />
+    </PortalHost>
+  );
+}
