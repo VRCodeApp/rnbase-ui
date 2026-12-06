@@ -1763,8 +1763,6 @@ const comboboxPointerBoundaryCases = {
   "combobox/chips/ComboboxChips.test.tsx": {
     "<Combobox.Chips /> › lets nested chip onContextMenu call preventBaseUIHandler":
       "The mounted native host handler makes the callback event preventable. Physical context-menu delivery remains unverified.",
-    "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed":
-      "The renderer routes a native mouse pointer and press, then observes the focus command on the input mounted inside the dialog. Physical pointer and focus delivery remain unverified.",
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › dismisses the popup when clicking a plain wrapper around the input": null,
@@ -2414,6 +2412,12 @@ const dedicatedCases = {
           "<Combobox.Chips /> › does not focus the input when pressing content in a nested React portal",
         line: 68,
         platformEvidence: chipContainerEvidence("chips-68"),
+      },
+      {
+        title:
+          "<Combobox.Chips /> › opens and focuses an input rendered inside the popup when the chips area is pressed",
+        line: 276,
+        platformEvidence: chipContainerEvidence("chips-276"),
       },
       ...Object.keys(comboboxPointerBoundaryCases["combobox/chips/ComboboxChips.test.tsx"]),
       ...comboboxChipsMouseCases.map(([, title]) => title),

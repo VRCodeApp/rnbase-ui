@@ -46,6 +46,14 @@ const containerCases = [
   { id: "input-group-contained", container: "group", portalled: false },
 ];
 const cases = [
+  { id: "chips-276", title: "chips-276", target: "chips", popupEditor: true },
+  {
+    id: "chips-276-veto",
+    title: "vetoes opening the chips popup editor",
+    target: "chips",
+    popupEditor: true,
+    vetoOpen: true,
+  },
   { id: "chips-42", title: "chips-42", mode: "chips-area", target: "chips", outside: true },
   {
     id: "chips-finger",

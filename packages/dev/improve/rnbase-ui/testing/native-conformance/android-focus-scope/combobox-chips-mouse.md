@@ -61,6 +61,12 @@ On the exact parent `ae4d62ba`, the two mouse-down checks failed with pointer di
 
 Use `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER='^(chips-(42|68|contained)|input-group-)'` and run the Window exchange with `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS` set to each boolean. [Chips line 42](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L42)
 
+## Opening an editor inside the popup
+
+In ComboboxChips line 276, the selected Apple chip sits outside a closed popup. A primary mouse press in the empty Chips padding hit that container on down, move and up. With stock Android pointer settings the release issued one `input-press` request. With pointer events enabled the down issued that request. Both opened a mounted Android View with the `DIALOG` role and moved Window focus to the visible `ReactEditText` inside it. The selected value did not change. Canceling the request kept the popup and editor unmounted in both profiles. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L276)
+
+Run this exchange with `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER='^chips-276'`, `RNBASE_COMBOBOX_CHIPS_MOUSE_IMPERATIVE_FOCUS=false`, and each value of `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS`. The React and Utils archives at `aff812b1` had SHA-256 digests `acee958d83adc0da17b39fcd223c0079a837d91c6c410491f3daaf1edffd131b` and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Removing mouse recognition from the responder opening handler lost editor focus in the stock profile. Disabling default editor focus in the popup lost it in the pointer-enabled profile. Both controls still honored cancellation. These runs used the API 35 JVM Window and packed ReactFabric renderer. Installed input delivery remains unmeasured.
+
 ## Reproduce
 
 Use the [Android dependency paths](README.md) and [packed resolver](../README.md#native-useclick-phases). Give Jest and Gradle the same fresh exchange directory and matching React archive.

@@ -12,7 +12,10 @@ jest.setTimeout(330_000);
 
 type Bounds = Record<number, [number, number, number, number]>;
 let bounds: Bounds = {};
+const imperativeFocus = process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_IMPERATIVE_FOCUS !== "false";
 const fabric = createPopupWindowHarness({
+  viewFocus: imperativeFocus,
+  imperativeEvents: imperativeFocus,
   getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
 });
 const { NativeModules, Text, TextInput, View } =
@@ -56,6 +59,8 @@ type Scenario = {
   outside?: boolean;
   finger?: boolean;
   vetoClick?: boolean;
+  popupEditor?: boolean;
+  vetoOpen?: boolean;
 };
 const { pointerEvents, cases } = require("#combobox-chips-mouse-cases") as {
   pointerEvents: boolean;
@@ -159,6 +164,7 @@ type Frame = {
   hit: number;
   heldTarget: number;
   listVisible: boolean;
+  nodes?: { tag: number; role: string; viewClass: string; focused: boolean; shown: boolean }[];
   editorEditable?: boolean;
   insideContainer?: boolean;
   observedHosts?: Record<number, { identity: number; shown: boolean }>;
@@ -185,7 +191,12 @@ async function read(name: string, timeout: number): Promise<Frame> {
 }
 
 beforeAll(() =>
-  write("scenarios", { ids: cases.map(({ id }) => id), pointerEvents, observeMousePress: true }),
+  write("scenarios", {
+    ids: cases.map(({ id }) => id),
+    pointerEvents,
+    imperativeFocus,
+    observeMousePress: true,
+  }),
 );
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
@@ -215,7 +226,37 @@ test.each(cases)("$title", async (scenario) => {
       <View testID="surface">
         <PortalHost>
           {startOutside && <TextInput testID="outside" showSoftInputOnFocus={false} />}
-          {scenario.container ? (
+          {scenario.popupEditor ? (
+            <Combobox.Root
+              items={["apple", "banana"]}
+              multiple
+              defaultValue={["apple"]}
+              onOpenChange={(open, details) => {
+                opens(open, details);
+                if (scenario.vetoOpen) details.cancel();
+              }}
+              onValueChange={changes}
+            >
+              <Combobox.Chips testID="chips" style={{ paddingBottom: 160 }}>
+                <Combobox.Chip>apple</Combobox.Chip>
+              </Combobox.Chips>
+              <Combobox.Trigger>Open</Combobox.Trigger>
+              <Combobox.Portal>
+                <Combobox.Positioner>
+                  <Combobox.Popup testID="popup">
+                    <Combobox.Input testID="input" showSoftInputOnFocus={false} />
+                    <Combobox.List testID="list">
+                      {(item: string) => (
+                        <Combobox.Item key={item} value={item}>
+                          {item}
+                        </Combobox.Item>
+                      )}
+                    </Combobox.List>
+                  </Combobox.Popup>
+                </Combobox.Positioner>
+              </Combobox.Portal>
+            </Combobox.Root>
+          ) : scenario.container ? (
             <ContainerContent
               container={scenario.container}
               portalled={Boolean(scenario.portalled)}
@@ -299,9 +340,12 @@ test.each(cases)("$title", async (scenario) => {
     write(name + "-send", {
       action,
       target,
-      input,
+      input: find("input")?.tag,
       list: find("list")?.tag,
       traceMouse: true,
+      ...(scenario.popupEditor && {
+        inspect: [find("popup"), find("input")].flatMap((node) => (node ? [node.tag] : [])),
+      }),
       finger: scenario.finger,
       ...(scenario.container && {
         inspectContainment: { container: find("container")!.tag, child: targetTag },
@@ -366,6 +410,43 @@ test.each(cases)("$title", async (scenario) => {
   write(`${id}-${index}-send`, { action: "done" });
   write(`${id}-trace`, trace);
 
+  if (scenario.popupEditor) {
+    expect(input).toBeUndefined();
+    expect(initial.frame.listVisible).toBe(false);
+    for (const sample of [start, held, released]) expect(sample.frame.hit).toBe(targetTag);
+    expect(
+      start.frame.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute,
+    ).toBe(pointerEvents ? 2 : 1);
+    expect(held.frame.listVisible).toBe(pointerEvents && !scenario.vetoOpen);
+    const openingEvent = pointerEvents
+      ? start.frame.events.find((event) => event.type === "topPointerDown")
+      : released.frame.events.find((event) => event.type === "topTouchEnd");
+    expect(openingEvent?.tag).toBe(targetTag);
+    expect(settled.opens).toEqual([
+      expect.objectContaining({ open: true, reason: "input-press", event: openingEvent?.payload }),
+    ]);
+    expect(settled.changes).toEqual([]);
+    if (scenario.vetoOpen) {
+      expect(find("input")).toBeUndefined();
+      expect(settled.frame.listVisible).toBe(false);
+    } else {
+      const editor = find("input")!;
+      const popup = find("popup")!;
+      expect(popup.props).toMatchObject({ role: "dialog" });
+      expect(settled.frame.nodes).toEqual([
+        expect.objectContaining({ tag: popup.tag, role: "DIALOG", shown: true }),
+        expect.objectContaining({
+          tag: editor.tag,
+          viewClass: "ReactEditText",
+          focused: true,
+          shown: true,
+        }),
+      ]);
+      expect(settled.frame.listVisible).toBe(true);
+      expect(settled.frame.focus).toBe(editor.tag);
+    }
+    return;
+  }
   if (scenario.container) {
     const portalled = Boolean(scenario.portalled);
     expect(initial.frame.focus).toBe(outside);
