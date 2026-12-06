@@ -896,8 +896,15 @@ for (const part of ["Menu", "Select"]) {
   const retainedEditor = {
     ...registration,
     nativeFile: "filterable-exit-keys.native.test.tsx",
+    platformEvidence: {
+      platform: "android-emulator-api-36",
+      status: "passed",
+      nativeFile: "../device/filter-retained-android/replay-android.py",
+      receipt: "../device/filter-retained-android/observations.json",
+      scene: folder,
+    },
     remaining:
-      "A mounted Android window replays the scoped and generic key routes through the focused stock editor with packed public Menu and Select. Installed Android and iOS delivery, browser DOM focus and CSS exit timing remain open. See android-focus-scope/retained-filter-editor-keys.md.",
+      "Installed Android Fabric replays the keys and text on the same focused editor during a ten-second native exit animation. The API 35 Window covers individual key phases. Browser DOM focus and CSS exit timing, iOS and physical input remain open. See android-focus-scope/retained-filter-editor-keys.md.",
   };
   addCases(
     retainedEditor,

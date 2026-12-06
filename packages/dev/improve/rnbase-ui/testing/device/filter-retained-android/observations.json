@@ -1,0 +1,423 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "productionSource": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "device": {
+    "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "api": 36,
+    "fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+    "reactNative": "0.88.1",
+    "package": "com.rnbaseui.hoveraudit"
+  },
+  "packages": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "fixtureSha256": "80ac103292c95916d59ef7e6ae1c4ae06b11f0f2d3261bdf00f2641666fe93db",
+  "bundledSourceSha256": {
+    "@exports/menu/index.js": "5880aa3b9c209459376737dea99bc65f2247a1ea57cc50486c3213cf2736c0bf",
+    "@exports/select/index.js": "0502d8b0639a38a1e0426bcc35eeeeef316e808d1254072fa5f836e979a3d6f2",
+    "menu/input/MenuInput.native.js": "b6191fdc19ac75937fd136dc4ac30924aeb452ade002dff5215b06e3e2341d78",
+    "select/input/SelectInput.native.js": "ab1bbd43cd49d5f505888f1061747ccc0a447ec6414762fb37d8f3559aab62e1",
+    "internals/NativeHardwareKeyScope.native.js": "8d4aac107489996fbf2327792d71646ea427466dca3ceb804349446d6b4e30da",
+    "rn-host.native.js": "7b3dd40b5be9dd9d9f494ab8ce68ff47a7d8682ea3dd39d042015503b00ebd15",
+    "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c"
+  },
+  "cases": [
+    {
+      "scenario": "menu-ArrowDown-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "7084c5",
+        "tag": 32
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "menu-ArrowUp-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "9289ca8",
+        "tag": 96
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "menu-Enter-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "d4bb5ba",
+        "tag": 160
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "menu-End-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "5a26585",
+        "tag": 224
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "menu-m-empty",
+      "helperLine": 385,
+      "editor": {
+        "identity": "661dda1",
+        "tag": 288
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": [],
+      "afterRelease": {
+        "observedExitMs": 10143,
+        "editor": {
+          "identity": "d6a955b",
+          "tag": 336
+        },
+        "nativeText": "b",
+        "options": ["Beta"],
+        "events": [
+          {
+            "event": "exit-complete"
+          },
+          {
+            "event": "open",
+            "open": true,
+            "reason": "list-navigation"
+          },
+          {
+            "event": "popup-layout",
+            "width": 220.1904754638672
+          },
+          {
+            "event": "editor-focus",
+            "tag": 336
+          },
+          {
+            "event": "native-text",
+            "text": "b"
+          },
+          {
+            "event": "query",
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "event": "popup-layout",
+            "width": 220.1904754638672
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "menu-m-prefilled",
+      "helperLine": 385,
+      "editor": {
+        "identity": "d976724",
+        "tag": 400
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "al",
+      "optionsAfterKey": ["Alpha"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": [],
+      "highlightedAfterKey": [],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "select-ArrowDown-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "2fc400e",
+        "tag": 468
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "select-ArrowUp-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "c50998d",
+        "tag": 542
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "select-Enter-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "8304147",
+        "tag": 616
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "select-End-empty",
+      "helperLine": 364,
+      "editor": {
+        "identity": "9e7c571",
+        "tag": 690
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    },
+    {
+      "scenario": "select-m-empty",
+      "helperLine": 385,
+      "editor": {
+        "identity": "719180",
+        "tag": 764
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "",
+      "optionsAfterKey": ["Alpha", "Beta", "Gamma"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": [],
+      "afterRelease": {
+        "observedExitMs": 10187,
+        "editor": {
+          "identity": "bdf6b5d",
+          "tag": 816
+        },
+        "nativeText": "b",
+        "options": ["Beta"],
+        "events": [
+          {
+            "event": "exit-complete"
+          },
+          {
+            "event": "open",
+            "open": true,
+            "reason": "list-navigation"
+          },
+          {
+            "event": "popup-layout",
+            "width": 220.1904754638672
+          },
+          {
+            "event": "editor-focus",
+            "tag": 816
+          },
+          {
+            "event": "native-text",
+            "text": "b"
+          },
+          {
+            "event": "query",
+            "value": "b",
+            "reason": "input-change"
+          },
+          {
+            "event": "popup-layout",
+            "width": 220.1904754638672
+          }
+        ]
+      }
+    },
+    {
+      "scenario": "select-m-prefilled",
+      "helperLine": 385,
+      "editor": {
+        "identity": "120ae76",
+        "tag": 890
+      },
+      "openRequests": [
+        [true, "list-navigation"],
+        [false, "escape-key"]
+      ],
+      "popupWidthsDp": [220.1904754638672, 212.1904754638672],
+      "focusedAfterKey": "filter-editor",
+      "textAfterKey": "al",
+      "optionsAfterKey": ["Alpha"],
+      "highlightedAtOpen": ["Alpha"],
+      "highlightedAtClose": ["Alpha"],
+      "highlightedAfterKey": ["Alpha"],
+      "unchangedFocusedView": true,
+      "nativeEditsDuringExit": [],
+      "queryChanges": [],
+      "activations": []
+    }
+  ],
+  "menuReadOnlyControl": {
+    "reactArchiveSha256": "9d52613f5b844fb48f5adfe9e2e9dbeddfcbc95b3102b9f4a8fdbc168ce133c8",
+    "modifiedMember": "dist/native/menu/input/MenuInput.native.js",
+    "modifiedMemberSha256": "dbb3aa522a5d7a85d052751df8d319b6187c4b4e65876e2927c8cded47e40d8f",
+    "cases": [
+      {
+        "scenario": "menu-m-empty",
+        "passed": false,
+        "editor": {
+          "identity": "876769d",
+          "tag": 32
+        },
+        "nativeTextChanges": ["m"],
+        "settledText": "",
+        "filterValues": []
+      },
+      {
+        "scenario": "menu-m-prefilled",
+        "passed": false,
+        "editor": {
+          "identity": "65cd6d",
+          "tag": 96
+        },
+        "nativeTextChanges": ["alm"],
+        "settledText": "al",
+        "filterValues": []
+      },
+      {
+        "scenario": "select-m-prefilled",
+        "passed": true,
+        "editor": {
+          "identity": "9078459",
+          "tag": 164
+        },
+        "nativeTextChanges": [],
+        "settledText": "al",
+        "filterValues": []
+      }
+    ]
+  }
+}

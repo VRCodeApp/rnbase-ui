@@ -1,0 +1,134 @@
+import * as React from "react";
+import {
+  Animated,
+  Easing,
+  Linking,
+  PixelRatio,
+  Text,
+  TurboModuleRegistry,
+  View,
+} from "react-native";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+
+const bundle = TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL;
+const options = ["Alpha", "Beta", "Gamma"];
+
+function log(run, event, fields = {}) {
+  console.info("RETAINED_FILTER " + JSON.stringify({ run, event, ...fields }));
+}
+
+function Filter({ family, query, run }) {
+  const Parts = family === "menu" ? Menu : Select;
+  const actions = React.useRef(null);
+  const opacity = React.useRef(new Animated.Value(1)).current;
+  React.useEffect(() => {
+    log(run, "ready", {
+      family,
+      query,
+      bundle,
+      density: PixelRatio.get(),
+      fabric: !!global.nativeFabricUIManager,
+    });
+    return () => opacity.stopAnimation();
+  }, [family, query, run, opacity]);
+
+  function onOpenChange(open, details) {
+    log(run, "open", { open, reason: details.reason });
+    if (open) {
+      opacity.setValue(1);
+      return;
+    }
+    details.preventUnmountOnClose();
+    Animated.timing(opacity, {
+      toValue: 0,
+      duration: 10000,
+      easing: Easing.linear,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      if (finished) {
+        actions.current?.unmount();
+        log(run, "exit-complete");
+      }
+    });
+  }
+
+  return (
+    <View style={{ flex: 1, padding: 24, paddingTop: 80 }}>
+      <PortalHost>
+        <Parts.FilterProvider
+          defaultValue={query}
+          onValueChange={(value, details) => log(run, "query", { value, reason: details.reason })}
+        >
+          <Parts.Root actionsRef={actions} onOpenChange={onOpenChange}>
+            {family === "select" && <Select.Label>Letter</Select.Label>}
+            <Parts.Trigger
+              testID="filter-trigger"
+              style={({ open }) => ({ width: open ? 220 : 180, height: 48 })}
+            >
+              {family === "menu" ? "Letters" : <Select.Value placeholder="Letters" />}
+            </Parts.Trigger>
+            <Parts.Portal>
+              <Parts.Positioner>
+                <Animated.View style={{ opacity }}>
+                  <Parts.Popup
+                    testID="filter-popup"
+                    onLayout={(e) =>
+                      log(run, "popup-layout", { width: e.nativeEvent.layout.width })
+                    }
+                    style={({ transitionStatus }) => ({
+                      width: transitionStatus === "ending" ? 212 : 220,
+                      backgroundColor: "white",
+                    })}
+                  >
+                    <Parts.Input
+                      testID="filter-editor"
+                      aria-label="Filter"
+                      showSoftInputOnFocus={false}
+                      style={{ height: 48 }}
+                      onChange={(e) => log(run, "native-text", { text: e.nativeEvent.text })}
+                      onFocus={(e) => log(run, "editor-focus", { tag: e.nativeEvent.target })}
+                      onBlur={(e) => log(run, "editor-blur", { tag: e.nativeEvent.target })}
+                    />
+                    <Parts.List>
+                      {options.map((label) => (
+                        <Parts.Item
+                          key={label}
+                          testID={"option-" + label}
+                          {...(family === "select" && { value: label.toLowerCase() })}
+                          onClick={() => log(run, "activate", { label })}
+                          style={({ highlighted }) => ({ height: highlighted ? 48 : 40 })}
+                        >
+                          {label}
+                        </Parts.Item>
+                      ))}
+                    </Parts.List>
+                  </Parts.Popup>
+                </Animated.View>
+              </Parts.Positioner>
+            </Parts.Portal>
+          </Parts.Root>
+        </Parts.FilterProvider>
+      </PortalHost>
+    </View>
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = React.useState(null);
+  React.useEffect(() => {
+    const start = (url) => {
+      const match = /^rnbasee2e:\/\/retained\/(menu|select)\/(empty|prefilled)\/([\w-]+)$/.exec(
+        url ?? "",
+      );
+      if (match)
+        setRoute({ family: match[1], query: match[2] === "empty" ? "" : "al", run: match[3] });
+    };
+    const sub = Linking.addEventListener("url", ({ url }) => start(url));
+    Linking.getInitialURL().then(start);
+    log("fixture", "listening");
+    return () => sub.remove();
+  }, []);
+  return route ? <Filter key={route.run} {...route} /> : <Text>Choose a filter replay</Text>;
+}
