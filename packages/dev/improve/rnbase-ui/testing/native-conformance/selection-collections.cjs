@@ -3579,6 +3579,12 @@ comboboxRootBehavior.platformEvidenceByLine = {
   ...comboboxRootBehavior.platformEvidenceByLine,
   314: compositionKeyEvidence(314),
   2109: inlineSelectionEvidence("late-multiple"),
+  ...Object.fromEntries(
+    [3319, 3338, 7668].map((line) => [
+      line,
+      comboboxRestorationIndexEvidence(line, "android-focus-scope/combobox-restoration-index.md"),
+    ]),
+  ),
 };
 const chipBehavior = behaviorCases["combobox/chip/ComboboxChip.test.tsx"];
 chipBehavior.platformEvidenceByLine = {

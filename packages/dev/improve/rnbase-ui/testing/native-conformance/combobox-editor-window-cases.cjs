@@ -1,5 +1,5 @@
 const restorationLines = [
-  1876, 2055, 3124, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221,
+  1876, 2055, 3124, 3319, 3338, 7668, 3475, 3501, 3537, 3579, 3603, 3626, 2440, 2738, 963, 1221,
 ].filter((line) =>
   new RegExp(process.env.RNBASE_COMBOBOX_RESTORATION_FILTER ?? ".").test(String(line)),
 );

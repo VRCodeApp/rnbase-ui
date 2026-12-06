@@ -352,28 +352,6 @@ comboboxEditorResiduals.push(
       ios: { ...iosChipRemove, scene: "235-focused", controlScene: "235" },
     },
   },
-  ...[
-    [
-      "combobox/root/ComboboxRoot.test.tsx",
-      "<Combobox.Root /> › selection behavior › multiple › continues arrow navigation from the anchor rather than the top of the list",
-    ],
-    [
-      "combobox/root/ComboboxRoot.test.tsx",
-      "<Combobox.Root /> › prop: multiple › still clears the kept filter text once the popup closes",
-    ],
-  ].map(([file, title]) => ({
-    file: `src/${file}`,
-    title,
-    remaining:
-      "The renderer records focus requests and delivers native focus events. Platform focus and physical keyboard delivery still need device verification.",
-  })),
-  {
-    file: "src/combobox/root/ComboboxRoot.test.tsx",
-    title:
-      "<Combobox.Root /> › selection behavior › multiple › anchors to the first selected item when opened with the keyboard",
-    remaining:
-      "The renderer starts by focusing the native trigger ref and sends ArrowDown. Physical Tab traversal and keyboard delivery still need device verification.",
-  },
 );
 
 comboboxEditorResiduals.push(

@@ -28,12 +28,20 @@ const find = (id: string) => fabric.find(surface, id);
 const lower = ["apple", "banana", "cherry"];
 const queryItems = ["apple", "banana", "blueberry", "cherry"];
 const capital = ["Apple", "Banana"];
+const initialMultipleValues: Partial<Record<number, string[]>> = {
+  3319: ["banana", "cherry"],
+  3338: ["banana", "cherry"],
+  3537: ["apple"],
+  3603: ["banana"],
+};
 const { restorationLines: selected } = require("#combobox-editor-window-cases") as {
   restorationLines: number[];
 };
 type Store = Parameters<NonNullable<React.ComponentProps<typeof StoreProbe>["report"]>>[0];
 type Detail = { reason: string; index?: number };
 type Receipt = {
+  beforeInput: number;
+  inputKey?: { source: number; keyCode: number; action: number };
   hit: number;
   focus: number;
   text?: string;
@@ -159,12 +167,33 @@ function Fixture({
       </Combobox.Root>
     );
   }
+  if (line === 7668) {
+    return (
+      <Combobox.Root
+        multiple
+        {...callbacks}
+        onOpenChange={stateChange}
+        onInputValueChange={(value, details) => {
+          if (details.isItemPress) details.cancel();
+          inputChange(value, details);
+        }}
+      >
+        {opening}
+        {probe}
+        <Options>
+          {["apple", "apricot", "banana"].map((value) => (
+            <Item key={value} value={value} />
+          ))}
+        </Options>
+      </Combobox.Root>
+    );
+  }
   if (line >= 3124) {
     return (
       <Combobox.Root
         items={lower}
         multiple
-        defaultValue={line === 3537 ? ["apple"] : line === 3603 ? ["banana"] : ["apple", "banana"]}
+        defaultValue={initialMultipleValues[line] ?? ["apple", "banana"]}
         onOpenChange={stateChange}
         {...callbacks}
       >
@@ -278,7 +307,7 @@ function hostProps(name: string) {
 function renderOrder(node: PopupWindowNode | undefined): string[] {
   if (!node) return [];
   const id = node.props?.testID;
-  return typeof id === "string" && [...queryItems, ...capital].includes(id)
+  return typeof id === "string" && [...queryItems, ...capital, "apricot"].includes(id)
     ? [id]
     : node.children.flatMap(renderOrder);
 }
@@ -342,6 +371,7 @@ test.each(selected)(
         popup: find("popup")?.tag,
         observe: observedTag,
         coalesceTextChanges: true,
+        traceInputKey: [1221, 3319, 3338, 7668].includes(line),
       });
       const receipt = await read(name + "-receive");
       await fabric.dispatchBatch(
@@ -439,19 +469,36 @@ test.each(selected)(
       await packet();
     }
 
-    async function key(key: "ArrowDown" | "Escape", targetId = "input") {
+    async function key(key: "ArrowDown" | "ArrowUp" | "Escape", targetId = "input") {
       const target = find(targetId)!.tag;
       const down = await packet("key-down", { target, key });
       const up = await packet("key-up", { target, key });
       expect(down.focus).toBe(target);
-      const kind = targetId === "portalled-control" ? "topKeyDown" : "topHardwareKey";
-      const phase = key === "Escape" ? up : down;
-      const observed = phase.events.filter((event) => event.type === kind);
-      expect(observed).toHaveLength(1);
-      expect(observed[0]?.payload.key).toBe(key);
-      expect(kind === "topHardwareKey" ? observed[0]?.payload.focusedTag : observed[0]?.tag).toBe(
-        target,
-      );
+      if (targetId === "portalled-control") {
+        for (const [action, phase] of [down, up].entries()) {
+          expect(phase.beforeInput).toBe(target);
+          expect(phase.inputKey).toMatchObject({ source: 257, keyCode: 20, action });
+          const keys = phase.events.filter(({ type }) =>
+            ["topKeyDown", "topKeyUp", "topHardwareKey"].includes(type),
+          );
+          expect(keys).toEqual(
+            genericKeys
+              ? [
+                  expect.objectContaining({
+                    tag: target,
+                    type: action === 0 ? "topKeyDown" : "topKeyUp",
+                    payload: expect.objectContaining({ key }),
+                  }),
+                ]
+              : [],
+          );
+        }
+      } else {
+        const phase = key === "Escape" ? up : down;
+        const observed = phase.events.filter((event) => event.type === "topHardwareKey");
+        expect(observed).toHaveLength(1);
+        expect(observed[0]?.payload).toMatchObject({ key, focusedTag: target });
+      }
       return packet();
     }
 
@@ -565,7 +612,69 @@ test.each(selected)(
         expect(highlight).not.toHaveBeenCalled();
         return;
       }
+      if (line === 3319 || line === 3338) {
+        const trigger = find("trigger")!.tag;
+        if (line === 3319) {
+          const tab = await packet("key-down", { key: "Tab" });
+          expect(tab.inputKey).toMatchObject({ source: 257, keyCode: 61, action: 0 });
+          expect(tab.focus).toBe(trigger);
+          await packet("key-up", { key: "Tab" });
+          const arrow = await packet("key-down", { key: "ArrowDown" });
+          expect(arrow.inputKey).toMatchObject({ source: 257, keyCode: 20, action: 0 });
+          expect(arrow.beforeInput).toBe(trigger);
+          await packet("key-up", { key: "ArrowDown" });
+        } else {
+          await click("trigger");
+        }
+        const opened = await packet();
+        expect(opened.listVisible).toBe(true);
+        expect(opened.focus).toBe(find("input")!.tag);
+        expectSelection(lower, ["banana", "cherry"]);
+        expectActive("banana", 1);
+        if (line === 3338) {
+          await key("ArrowDown");
+          expectActive("cherry", 2);
+          await key("ArrowUp");
+          expectActive("banana", 1);
+        }
+        expect(calls(stateChange)).toEqual([
+          {
+            value: true,
+            reason: line === 3319 ? "list-navigation" : "trigger-press",
+            index: undefined,
+          },
+        ]);
+        expect(valueChange).not.toHaveBeenCalled();
+        return;
+      }
       if (line >= 3124 || line === 963) await click("trigger");
+      if (line === 7668) {
+        const editor = find("input")!.tag;
+        expect((await packet()).focus).toBe(editor);
+        await type("app");
+        await click("apple");
+        const selected = await packet();
+        expect(selected.text).toBe("app");
+        expect(selected.listVisible).toBe(true);
+        expect(find("apple")?.props?.accessibilityState).toMatchObject({ selected: true });
+        expect(storeCommits.at(-1)?.selectedValue).toEqual(["apple"]);
+        expect((await key("Escape")).listVisible).toBe(false);
+        const reopened = await click("trigger");
+        expect(reopened.listVisible).toBe(true);
+        expect(reopened.focus).toBe(find("input")!.tag);
+        expect(reopened.text).toBe("");
+        expectSelection(["apple", "apricot", "banana"], ["apple"]);
+        const clears = inputChange.mock.calls.filter(
+          ([, details]) => details.reason === "input-clear",
+        );
+        expect(clears).toEqual([
+          ["", expect.objectContaining({ isItemPress: true, isCanceled: true })],
+          ["", expect.objectContaining({ isCanceled: false })],
+        ]);
+        expect(clears[1][1]).not.toHaveProperty("isItemPress", true);
+        expectReopen();
+        return;
+      }
       if (line === 1221) {
         const control = find("portalled-control")!.tag;
         const focused = await packet("focus", { target: control });

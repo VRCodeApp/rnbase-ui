@@ -50,3 +50,13 @@ SELECT_PACKAGE_STAGE="$packed" SELECT_PEER_ROOT="$checkout/npm/@rnbase-ui" \
   --config "$fixture/jest.config.cjs" --resolver "$fixture/select-aligned-packed-resolver.cjs" \
   --testPathPattern='combobox-restoration-index-window[.]native[.]test'
 ```
+
+## Opening a multiple selection from its trigger
+
+With banana and cherry selected, Tab focuses the closed trigger and ArrowDown opens the popup. The editor takes focus and identifies banana at index 1 as its active option. Opening with the mouse anchors to the same option. Down and Up from the focused editor move the highlight to cherry and back to banana, with both values still selected. [Keyboard opening at line 3319 and continued navigation at line 3338](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/root/ComboboxRoot.test.tsx#L3319-L3364)
+
+On `192e3ad8`, Android delivered Tab to the right trigger but the subsequent Down arrow never reached Fabric with generic RN key dispatch disabled. The closed trigger now registers its arrow keys when the editor is inside the popup, including before that editor mounts. Both key profiles emit a single opening request with reason `list-navigation`. Restoring the old key registration reproduces the stock failure. Forcing index 0 as the opening anchor breaks both the keyboard and mouse originals in both profiles.
+
+With the popup open, the editor's input connection commits `app` and a mouse click selects apple. The caller cancels the item-triggered clear, so the same editor retains `app`. Escape closes the list. The subsequent cleanup clear succeeds and reopening shows a blank, focused editor with apple still selected. Removing the item's clear flag breaks this case in both profiles. [Retained input at line 7668](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/root/ComboboxRoot.test.tsx#L7668-L7714)
+
+All 16 restoration cases passed in both Android key profiles. For line 1221, both Android key phases in the JVM Window target the focused portaled control. Generic key delivery sends its ordinary View the down and up callbacks. With generic delivery disabled it receives neither callback. In both modes the highlight stays empty until the editor receives its own Down arrow. The React archive SHA-256 is `0f4b400090d2447e2c144712bc9c4d712628d6033744a8f184b2bdd057888156` and Utils is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Filter the restoration fixture with `RNBASE_COMBOBOX_RESTORATION_FILTER='^(3319|3338|7668|1221)$'` to repeat these sequences.

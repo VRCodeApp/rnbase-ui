@@ -136,7 +136,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
   // Keyboard opening leaves focus on the trigger until the popup's first frame.
   if (!disabled && open && !inline) keys.push('Escape');
   if (!disabled && !open) {
-    if (!inputInsidePopup && inputElement != null) keys.push('ArrowUp', 'ArrowDown');
+    if (inputInsidePopup || inputElement != null) keys.push('ArrowUp', 'ArrowDown');
     if (!readOnly && selectionMode === 'single') keys.push('Typeahead');
   }
 
