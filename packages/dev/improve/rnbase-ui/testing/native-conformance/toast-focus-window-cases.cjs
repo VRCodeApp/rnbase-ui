@@ -10,6 +10,14 @@ const groups = {
     "viewport-199": "returns focus to previous element when pressing shift+Tab on first toast",
     "viewport-219": "returns focus to previous element when pressing shift+Tab on last toast",
     "viewport-246": "returns focus to previous element when F6 is pressed from inside the viewport",
+    "viewport-268": "keeps focus where the viewport moves it on F6 and returns it to the F6 origin",
+    "viewport-314":
+      "returns focus to the F6 origin when focusing the viewport closes the last toast",
+    "viewport-314-fallback":
+      "returns past an earlier page button when viewport focus closes the last toast",
+    "viewport-350": "does not restore focus on an F6 press prevented by the consumer",
+    "viewport-550-f6": "returns focus to the page on F6 after F6 with two providers",
+    "viewport-550-tab": "returns focus to the page on shift+Tab after F6 with two providers",
     "viewport-mouse-veto": "keeps focus inside when a mouse-origin return is vetoed",
     "viewport-mouse-empty": "leaves F6 unclaimed after an unrelated click with no toasts",
     "viewport-mouse-unrelated": "does not use a later unrelated click as a Toast origin",

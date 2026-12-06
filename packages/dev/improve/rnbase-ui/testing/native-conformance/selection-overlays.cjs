@@ -3226,16 +3226,8 @@ const scopedToastCases = {
     "After an F6 visit ends, the manually focused Android viewport receives the Shift+Tab chord without a Toast command. Ordinary platform traversal after delegation and DOM dispatch remain open.",
   "real browser input › leaves F6 to the browser when its origin becomes $name":
     "The mounted Android view owns both F6 phases when the original target is hidden, disabled, or beneath an ancestor that blocks descendant focus. The public renderer checks the unavailable editor and retained expansion. HTML inert and real hardware dispatch remain open.",
-  "keeps focus where the viewport moves it on F6 and returns it to the F6 origin":
-    "The real Android viewport focus callback redirects to its toast with two active providers, then Shift+Tab restores the exact origin. The renderer verifies the consumer focus request and that the other viewport remains unexpanded.",
-  "returns focus to the F6 origin when focusing the viewport closes the last toast":
-    "The Android viewport focus callback closes its toast and restores the TextInput while the other provider remains active. The renderer verifies dismissal and the inactive registration before the outside focus notification.",
-  "does not restore focus on an F6 press prevented by the consumer":
-    "A real hardware F6 reaches the consuming Android viewport handler. Its preventDefault keeps the viewport focused. The renderer verifies that cancellation suppresses the native command.",
   "ignores F6 while the viewport is empty":
     "The empty Android providers leave the stock TextInput focused after F6. The renderer verifies inactive bindings and no command for an unscoped key. A browser key event's dispatchEvent return value has no native equivalent.",
-  "returns focus to the page on $name after F6 with two providers":
-    "Both hardware F6 and Shift+Tab return to the actual TextInput in the same Android PortalHost with two providers. The renderer verifies that only the first viewport expands and that the chord reaches the bridge.",
   [disabledToastOriginTimer]:
     "Real Android Tab from the last Action skips the same mounted disabled origin and focuses the original Other button without a Toast focus command. The viewport collapses and consumes exactly the remaining timeout. The separate trailing HTML focus guard and literal data-expanded attribute remain browser coverage.",
   "focus management › returns focus when no toast can receive focus":
@@ -3246,6 +3238,29 @@ dedicatedCases[scopedToastViewportFile] = {
   ...dedicatedCases[scopedToastViewportFile],
   "toast-scoped-keyboard.native.test.tsx": [
     ...Object.keys(scopedToastCases).map((title) => scopedToastViewport + title),
+    ...[
+      [268, "keeps focus where the viewport moves it on F6 and returns it to the F6 origin"],
+      [314, "returns focus to the F6 origin when focusing the viewport closes the last toast"],
+      [350, "does not restore focus on an F6 press prevented by the consumer"],
+      [550, "returns focus to the page on $name after F6 with two providers"],
+    ].map(([line, title]) => ({
+      line,
+      title: scopedToastViewport + title,
+      ...(line === 550 && {
+        parameterTitles: () =>
+          ["F6", "shift+Tab"].map((key) => scopedToastViewport + title.replace("$name", key)),
+      }),
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "toast-focus-window.native.test.tsx",
+        receipt:
+          "android-focus-scope/toast-focus-window.md#viewport-callbacks-and-two-provider-return",
+        ...(line === 550
+          ? { scenes: ["viewport-550-f6", "viewport-550-tab"] }
+          : { scene: `viewport-${line}` }),
+      },
+    })),
     toastTimerTransfer(
       1023,
       "restores focus and resumes timers on shift+Tab out of the focused viewport",

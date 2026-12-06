@@ -71,6 +71,12 @@ type Case =
   | "viewport-199"
   | "viewport-219"
   | "viewport-246"
+  | "viewport-268"
+  | "viewport-314"
+  | "viewport-314-fallback"
+  | "viewport-350"
+  | "viewport-550-f6"
+  | "viewport-550-tab"
   | "viewport-mouse-veto"
   | "viewport-mouse-empty"
   | "viewport-mouse-unrelated"
@@ -139,12 +145,16 @@ function windowCase(
 async function mount(id: Case) {
   const indexKeys = id === "root-648";
   const portaled = id === "root-737";
-  const multipleProviders = id.startsWith("viewport-461-");
+  const closeOnFocus = id.startsWith("viewport-314");
+  const providerCallback = id === "viewport-268" || closeOnFocus;
+  const pageReturn = id.startsWith("viewport-550-");
+  const pageButton = providerCallback || pageReturn;
+  const multipleProviders = pageButton || id.startsWith("viewport-461-");
   const remount = id === "root-326";
   const transaction = /^(viewport-(1734|1975|2017|2063)|close-control)$/.test(id);
   const heldTraversal = id.startsWith("viewport-1643");
   const expandedReplay = /^viewport-(641|666)/.test(id);
-  const mouseViewport = /^viewport-(162|180|199|219|246|mouse-)/.test(id);
+  const mouseViewport = /^viewport-(162|180|199|219|246|350|mouse-)/.test(id);
   const unrelatedMouse = /^viewport-mouse-(empty|unrelated|finger|programmatic)$/.test(id);
   const heldToastIds =
     id === "viewport-1643-between" ? ["oldest", "middle", "newest"] : ["oldest", "newest"];
@@ -156,6 +166,7 @@ async function mount(id: Case) {
   const actionEscapes: number[] = [];
   const closed: number[] = [];
   const vetoes: number[] = [];
+  const callbackTargets: number[] = [];
   const closedToasts: ToastId[] = [];
   const replacementOrder: [string, boolean][] = [];
   const exits = new Map<string, () => void>();
@@ -166,6 +177,7 @@ async function mount(id: Case) {
   let setRootState: React.Dispatch<React.SetStateAction<RootState>>;
   function Fixture() {
     const { add, toasts } = Toast.useToastManager();
+    const rootRef = React.useRef<React.ComponentRef<typeof Toast.Root>>(null);
     const [root, setRoot] = React.useState<RootState>("initial");
     setRootState = setRoot;
     const visibleToasts = root === "hidden" ? [] : toasts;
@@ -189,15 +201,31 @@ async function mount(id: Case) {
     return (
       <>
         {heldTraversal && <Button testID="origin">Origin</Button>}
-        {(indexKeys || multipleProviders) && origin}
-        {!mouseViewport && <Button testID="before">Before</Button>}
+        {(indexKeys || (multipleProviders && !pageButton)) && origin}
+        {!mouseViewport && !pageButton && <Button testID="before">Before</Button>}
         {replacement && <Button testID="origin">Origin</Button>}
         <Toast.Viewport
           testID="viewport"
           render={id === "viewport-461-direct" ? <View focusable /> : undefined}
           style={({ expanded }) => ({ borderTopWidth: expanded ? 2 : 0 })}
+          onFocus={
+            providerCallback
+              ? (event) => {
+                  const target = Number(event.nativeEvent.target);
+                  if (!closeOnFocus && event.target !== event.currentTarget) return;
+                  callbackTargets.push(target);
+                  if (closeOnFocus) primary.close();
+                  else rootRef.current?.focus();
+                }
+              : undefined
+          }
           onKeyDown={(event) => {
             const native = event.nativeEvent as unknown as Record<string, unknown>;
+            if (id === "viewport-350") {
+              vetoes.push(Number(native.target));
+              event.preventDefault();
+              return;
+            }
             if (
               native.rnbaseToastKey &&
               (((id === "veto" || id === "viewport-mouse-veto") &&
@@ -213,6 +241,7 @@ async function mount(id: Case) {
           {visibleToasts.map((toast, index) => (
             <Toast.Root
               key={indexKeys ? index : toast.id}
+              ref={id === "viewport-268" && index === 0 ? rootRef : undefined}
               testID={namedToasts ? toast.id : `root-${index}`}
               nativeID={`toast-${toast.id}`}
               toast={toast}
@@ -286,7 +315,7 @@ async function mount(id: Case) {
             </Toast.Root>
           ))}
         </Toast.Viewport>
-        {!mouseViewport && <Button testID="after">After</Button>}
+        {!mouseViewport && !pageButton && <Button testID="after">After</Button>}
         {!indexKeys && !multipleProviders && !replacement && origin}
         {unrelatedMouse && (
           <Button testID="other" onClick={() => ordinaryClicks++}>
@@ -317,6 +346,9 @@ async function mount(id: Case) {
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
+          {id === "viewport-314-fallback" && <Button testID="fallback">Fallback</Button>}
+          {providerCallback && <Button testID="origin">Origin</Button>}
+          {id === "viewport-268" && <Button testID="other">Other</Button>}
           <Toast.Provider
             timeout={0}
             limit={id === "viewport-1975" ? 2 : undefined}
@@ -329,6 +361,7 @@ async function mount(id: Case) {
               <OtherViewport />
             </Toast.Provider>
           )}
+          {pageReturn && <Button testID="origin">Page</Button>}
         </PortalHost>
       </View>,
       surface,
@@ -384,6 +417,12 @@ async function mount(id: Case) {
     }
     if (id === "viewport-1705" || id === "viewport-1780") {
       for (const name of ["origin", "root-0", "root-1"]) {
+        const node = fabric.find(surface, name);
+        if (node) observedTags.add(node.tag);
+      }
+    }
+    if (pageButton) {
+      for (const name of ["origin", "viewport", "root-0", "other-viewport", "other-root"]) {
         const node = fabric.find(surface, name);
         if (node) observedTags.add(node.tag);
       }
@@ -450,7 +489,7 @@ async function mount(id: Case) {
   async function press(
     key: Key,
     from: string | null,
-    to: string | null,
+    to: string | readonly string[] | null,
     scoped: boolean | "either" = false,
     hold = false,
   ) {
@@ -470,8 +509,8 @@ async function mount(id: Case) {
     );
     evidence.push({ key, from, to, source, destination: settled.focus, expanded: expanded() });
     expect(down.before).toBe(source);
-    const destination = to == null ? -1 : tag(to);
-    expect(settled.focus).toBe(destination);
+    const destinations = to == null ? [-1] : typeof to === "string" ? [tag(to)] : to.map(tag);
+    expect(destinations).toContain(settled.focus);
     if (scoped === true || (scoped === "either" && toastEvents.length > 0)) {
       expect(down.focus).toBe(source);
       expect(up.focus).toBe(source);
@@ -489,7 +528,7 @@ async function mount(id: Case) {
     } else {
       expect(toastEvents).toEqual([]);
       if (key === "Tab" || key === "Shift+Tab") {
-        expect([down.focus, up.focus]).toEqual([destination, destination]);
+        expect([down.focus, up.focus]).toEqual([settled.focus, settled.focus]);
       }
     }
     return { down, up, settled, commands: applied.slice(start) };
@@ -520,6 +559,7 @@ async function mount(id: Case) {
     press,
     closed,
     vetoes,
+    callbackTargets,
     portalKeys,
     actionEscapes,
     closedToasts,
@@ -599,6 +639,13 @@ async function mount(id: Case) {
       await settle();
       expect(find("other-root")).toBeDefined();
     },
+    async addBoth() {
+      await React.act(async () => {
+        primary.add({ title: "First" });
+        secondary.add({ title: "Second" });
+      });
+      await settle();
+    },
     async add() {
       if (!additions) {
         await focus(heldTraversal ? "add" : "origin");
@@ -630,6 +677,7 @@ async function mount(id: Case) {
         closedToasts,
         replacementOrder,
         vetoes,
+        callbackTargets,
         portalKeys,
         actionEscapes,
       });
@@ -902,6 +950,94 @@ describe("<Toast.Viewport />", () => {
   }
 
   windowCase("viewport-162", "gets focused when F6 is pressed", enterFromMouse);
+  windowCase(
+    "viewport-268",
+    "keeps focus where the viewport moves it on F6 and returns it to the F6 origin",
+    async (scene) => {
+      await scene.addProgrammatically();
+      await scene.addSecond();
+      const origin = scene.tag("origin");
+      const start = await scene.focus("origin");
+      const identity = start.hosts?.[origin]?.identity;
+      expect(identity).toBeDefined();
+      const viewport = scene.tag("viewport");
+      const toast = scene.tag("root-0");
+      await scene.press("F6", "origin", "root-0", true);
+      expect(scene.callbackTargets).toEqual([viewport]);
+      expect(scene.focusChanges).toContainEqual([viewport, toast]);
+      expect(scene.expanded("other-viewport")).toBe(false);
+      const returned = await scene.press("Shift+Tab", "root-0", "origin", true);
+      expect(returned.settled.hosts?.[origin]?.identity).toBe(identity);
+    },
+  );
+  for (const [id, title] of [
+    [
+      "viewport-314",
+      "returns focus to the F6 origin when focusing the viewport closes the last toast",
+    ],
+    [
+      "viewport-314-fallback",
+      "returns past an earlier page button when viewport focus closes the last toast",
+    ],
+  ] as const)
+    windowCase(id, title, async (scene) => {
+      await scene.addProgrammatically();
+      await scene.addSecond();
+      const origin = scene.tag("origin");
+      const start = await scene.focus("origin");
+      const identity = start.hosts?.[origin]?.identity;
+      expect(identity).toBeDefined();
+      const viewport = scene.tag("viewport");
+      const other = scene.tag("other-root");
+      const returned = await scene.press("F6", "origin", "origin", true);
+      expect(scene.callbackTargets).toEqual([viewport]);
+      expect(scene.focusChanges).toContainEqual([origin, viewport]);
+      expect(scene.focusChanges.at(-1)?.[1]).toBe(origin);
+      expect(returned.settled.hosts?.[origin]?.identity).toBe(identity);
+      expect(fabric.find(surface, "root-0")).toBeUndefined();
+      expect(scene.tag("other-root")).toBe(other);
+      expect(scene.expanded("other-viewport")).toBe(false);
+    });
+  windowCase(
+    "viewport-350",
+    "does not restore focus on an F6 press prevented by the consumer",
+    async (scene) => {
+      await enterFromMouse(scene);
+      const viewport = scene.tag("viewport");
+      const vetoed = await scene.press("F6", "viewport", "viewport", true);
+      expect(scene.vetoes).toEqual([viewport]);
+      expect(vetoed.commands).toEqual([]);
+      expect(scene.expanded()).toBe(true);
+    },
+  );
+  for (const [id, key, name] of [
+    ["viewport-550-f6", "F6", "F6"],
+    ["viewport-550-tab", "Shift+Tab", "shift+Tab"],
+  ] as const) {
+    windowCase(
+      id,
+      "returns focus to the page on " + name + " after F6 with two providers",
+      async (scene) => {
+        await scene.addBoth();
+        const origin = scene.tag("origin");
+        const start = await scene.focus("origin");
+        const identity = start.hosts?.[origin]?.identity;
+        expect(identity).toBeDefined();
+        const entered = await scene.press("F6", "origin", ["viewport", "other-viewport"], true);
+        const first = entered.settled.focus === scene.tag("viewport");
+        expect([scene.expanded(), scene.expanded("other-viewport")]).toEqual([first, !first]);
+        const returned = await scene.press(
+          key,
+          first ? "viewport" : "other-viewport",
+          "origin",
+          true,
+        );
+        expect(returned.settled.hosts?.[origin]?.identity).toBe(identity);
+        expect(scene.expanded()).toBe(false);
+        expect(scene.expanded("other-viewport")).toBe(false);
+      },
+    );
+  }
   windowCase(
     "viewport-180",
     "focuses first toast upon tab after viewport is focused",

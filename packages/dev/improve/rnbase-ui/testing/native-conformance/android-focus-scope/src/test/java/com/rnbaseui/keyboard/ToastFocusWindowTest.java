@@ -109,7 +109,7 @@ public class ToastFocusWindowTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Toast focus", 1);
-      boolean activityMouse = id.matches("viewport-(162|180|199|219|246|mouse-.*)");
+      boolean activityMouse = id.matches("viewport-(162|180|199|219|246|350|mouse-.*)");
       var root = genericKeys || pointerReplay || id.equals("root-715") || activityMouse
           ? PopupFinalFocusTest.inputRoot(context, genericKeys, pointerReplay)
           : new ReactRootView(context);
