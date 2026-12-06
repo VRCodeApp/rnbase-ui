@@ -50,6 +50,8 @@ export type NativeHardwareKey =
   | "ImeCandidate"
   | "ComboboxIme"
   | "MenuInput+Enter"
+  | "MenuContentVertical"
+  | "MenuContentHorizontal"
   | "MenuItem+Space"
   | "Typeahead"
   | "Mod+ArrowLeft"

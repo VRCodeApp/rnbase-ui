@@ -1366,6 +1366,23 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return handleStockKeyPhase(event, focused, registered || insideFilterList(focused));
   }
 
+  private boolean isMenuContentArrow(View focused, String key) {
+    if (menuBindings.isEmpty() || !(focused instanceof ReactViewGroup)
+        || menuBindings.containsKey(focused.getId())) return false;
+    String binding = switch (key) {
+      case "ArrowDown", "ArrowUp" -> "MenuContentVertical";
+      case "ArrowLeft", "ArrowRight" -> "MenuContentHorizontal";
+      default -> null;
+    };
+    if (binding == null) return false;
+    for (ViewParent parent = focused.getParent(); parent instanceof View view; parent = view.getParent()) {
+      if (view instanceof RnbaseHardwareKeyScope) break;
+      Set<String> keys = menuBindings.get(view.getId());
+      if (keys != null) return keys.contains(binding);
+    }
+    return false;
+  }
+
   private boolean insideFilterList(View focused) {
     if (filterListTag == View.NO_ID) return false;
     for (View node = focused; node != this; ) {
@@ -1432,6 +1449,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
           && !ReactNativeFeatureFlags.enableKeyEvents()
           && (event.getAction() == KeyEvent.ACTION_UP || RnbaseFilterKeyboard.key(event) != null)
           && handleTypeaheadKey(event, focused);
+    }
+    // Deliver from the custom control so its handler can veto entry into the Menu.
+    // The generic root already emits this key before ordinary View dispatch.
+    if (event.hasNoModifiers() && isMenuContentArrow(focused, key)) {
+      return !preIme && handleTargetNavigation(event, focused, key, !ReactNativeFeatureFlags.enableKeyEvents(), true);
     }
     // A focused filter list owns its virtual cursor. Deliver to its actual host
     // before ScrollView moves Android input focus to a child.

@@ -6,7 +6,22 @@ const nested = {
 
 const pointerEvents = process.env.RNBASE_MENU_FOCUS_POINTER_EVENTS !== "false";
 const triggerSuite = "<Menu.Trigger />";
+const popupBoundary = {
+  "boundary-button":
+    "enters the items at the list boundary when an arrow key leaves custom popup content",
+  "boundary-first": "moves focus into the items when the boundary item is already highlighted",
+  "boundary-last": "moves focus into the items when the last item is already highlighted",
+};
 const groups = [
+  [
+    "<Menu.Popup />",
+    {
+      ...popupBoundary,
+      "boundary-veto": "keeps focus on custom content that stops the arrow key",
+      "boundary-list": "enters an explicit Menu list from its sibling control",
+      "boundary-horizontal": "enters the last item from custom content in a horizontal Menu",
+    },
+  ],
   [
     pointerEvents ? triggerSuite + " › tabbing backward from the open trigger" : triggerSuite,
     Object.fromEntries(
@@ -85,6 +100,7 @@ const ordinaryReleaseCases = ordinaryReleaseScenarios
   }));
 
 module.exports = {
+  popupBoundary,
   nestedSuite,
   nested,
   selected,

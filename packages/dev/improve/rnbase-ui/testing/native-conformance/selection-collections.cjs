@@ -3861,12 +3861,19 @@ behaviorResiduals.push(
     remaining,
   })),
 );
+const menuPopupBehavior = behaviorCases["menu/popup/MenuPopup.test.tsx"];
+menuPopupBehavior.platformEvidenceByLine = {
+  ...menuPopupBehavior.platformEvidenceByLine,
+  106: menuMountedFocusEvidence("boundary-button"),
+  136: menuMountedFocusEvidence("boundary-first"),
+  168: menuMountedFocusEvidence("boundary-last"),
+};
 behaviorResiduals.push(
-  ...menuPopupBoundaryCases.map((title) => ({
+  ...menuPopupBoundaryCases.slice(1).map((title) => ({
     file: "src/menu/popup/MenuPopup.test.tsx",
     title,
     remaining:
-      "The renderer verifies boundary entry from a focused native button or link. Physical arrow-key delivery from a custom descendant and browser hyperlink focus remain separate checks.",
+      "The mounted Android Window preserves the item's public highlighted state while the custom link owns focus. Two arrow presses focus the boundary item and then Two. The HTML data-highlighted attribute and browser hyperlink focus remain browser assertions.",
   })),
 );
 behaviorResiduals.push(

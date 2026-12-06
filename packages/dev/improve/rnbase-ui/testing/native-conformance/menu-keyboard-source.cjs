@@ -232,13 +232,10 @@ const menuPopupToolbarCase =
   "<Menu.Popup /> › stops toolbar navigation keys without blocking ordinary key events";
 const menuPopupFinalFocus =
   "<Menu.Popup /> › prop: finalFocus › receives the interaction type of the item press that closed the menu";
-const menuPopupCustomBoundary =
-  "<Menu.Popup /> › enters the items at the list boundary when an arrow key leaves custom popup content";
-const menuPopupBoundaryCases = [
-  menuPopupCustomBoundary,
-  "<Menu.Popup /> › moves focus into the items when the boundary item is already highlighted",
-  "<Menu.Popup /> › moves focus into the items when the last item is already highlighted",
-];
+const menuPopupBoundaryCases = Object.values(require("#menu-focus-window-cases").popupBoundary).map(
+  (title) => `<Menu.Popup /> › ${title}`,
+);
+const menuPopupCustomBoundary = menuPopupBoundaryCases[0];
 const submenuTriggerId = "<Menu.SubmenuTrigger /> › follows a submenu trigger id change";
 const submenuDirectionalOpen =
   "<Menu.SubmenuTrigger /> › opens the submenu with $openKey and highlights a single item in $direction direction";

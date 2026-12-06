@@ -32,6 +32,12 @@ const surface = 1;
 const node = (id: string) => fabric.find(surface, id);
 const triggerControl = "trigger-release-veto";
 type Scenario =
+  | "boundary-veto"
+  | "boundary-list"
+  | "boundary-horizontal"
+  | "boundary-first"
+  | "boundary-last"
+  | "boundary-button"
   | "trigger-modal"
   | "trigger-nonmodal"
   | typeof triggerControl
@@ -352,6 +358,15 @@ async function replay(id: Scenario) {
   jest.spyOn(globalThis, "cancelAnimationFrame").mockImplementation((handle) => {
     if (handle != null) pending.delete(handle);
   });
+  const boundary = id.startsWith("boundary-");
+  const Items = id === "boundary-list" ? Menu.List : React.Fragment;
+  const customDown = jest.fn();
+  const highlights = new Map<string, boolean>();
+  const focusRefs = new Map<string, { focus(): void }>();
+  const bind = (id: string) => (host: { focus(): void } | null) => {
+    if (host) focusRefs.set(id, host);
+    else focusRefs.delete(id);
+  };
   const hidesTrigger = id === "hidden-trigger" || id === "hidden-trigger-live";
   const renameCase = id === "autofocus" || id === "no-autofocus";
   const nested = id === "nested-switch" || id === "nested-escape";
@@ -362,7 +377,49 @@ async function replay(id: Scenario) {
     fabric.renderer.render(
       <View testID="surface">
         <PortalHost>
-          {hidesTrigger ? (
+          {boundary ? (
+            <Menu.Root
+              onOpenChange={change}
+              orientation={id === "boundary-horizontal" ? "horizontal" : "vertical"}
+            >
+              <Menu.Trigger testID="trigger" ref={bind("trigger")}>
+                Open
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Positioner>
+                  <Menu.Popup testID="popup">
+                    <Pressable
+                      testID="custom"
+                      ref={bind("custom")}
+                      accessibilityRole={id === "boundary-button" ? "button" : "link"}
+                      focusable
+                      onKeyDown={(event) => {
+                        customDown(event.nativeEvent.key);
+                        if (id === "boundary-veto") event.stopPropagation();
+                      }}
+                    >
+                      <Text>{id === "boundary-button" ? "Custom" : "Profile"}</Text>
+                    </Pressable>
+                    <Items>
+                      {["One", "Two", "Three"].map((title) => (
+                        <Menu.Item
+                          testID={title}
+                          ref={bind(title)}
+                          key={title}
+                          className={(state) => {
+                            highlights.set(title, state.highlighted);
+                            return undefined;
+                          }}
+                        >
+                          {title}
+                        </Menu.Item>
+                      ))}
+                    </Items>
+                  </Menu.Popup>
+                </Menu.Positioner>
+              </Menu.Portal>
+            </Menu.Root>
+          ) : hidesTrigger ? (
             <DialogWithMenu live={id === "hidden-trigger-live"} onMenuChange={change} />
           ) : nested ? (
             <NestedMenu onParentChange={parentChange} />
@@ -428,7 +485,7 @@ async function replay(id: Scenario) {
         triggerTag != null && {
           observeAccessibility: secondTag == null ? [triggerTag] : [triggerTag, secondTag],
         }),
-      ...((triggerCase || hidesTrigger) && { observeHosts: [...names.keys()] }),
+      ...((triggerCase || hidesTrigger || boundary) && { observeHosts: [...names.keys()] }),
       ...(hidesTrigger && { observeHostLiveRegion: true }),
     });
     const frame = await read(prefix + "-receive", index === 1 ? 150_000 : 45_000);
@@ -465,6 +522,9 @@ async function replay(id: Scenario) {
         Object.entries(frame.observedHosts ?? {}).map(([tag, host]) => [name(Number(tag)), host]),
       ),
       popup: Boolean(node("popup")),
+      ...(boundary && {
+        highlighted: [...highlights].filter(([, active]) => active).map(([title]) => title),
+      }),
       callbacks: change.mock.results.map(({ value }) => value),
       otherCallbacks: other.mock.results.map(({ value }) => value),
       completion: complete.mock.calls.map(([open]) => open),
@@ -528,6 +588,54 @@ async function replay(id: Scenario) {
   }
 
   const initial = await record("initial commit");
+  if (boundary) {
+    const openLast = id === "boundary-last" || id === "boundary-list";
+    const arrow = id === "boundary-horizontal" ? "ArrowLeft" : openLast ? "ArrowUp" : "ArrowDown";
+    const first = arrow === "ArrowDown" ? "One" : "Three";
+    async function focus(target: string) {
+      if (viewFocus) await React.act(async () => focusRefs.get(target)!.focus());
+      const frame = await record(
+        "Focus " + target,
+        viewFocus ? {} : { action: "focus-from-touch", target },
+      );
+      if (!viewFocus) expect(frame.focusAccepted).toBe(true);
+      expect(frame.owner).toBe(target);
+      expect(frame.focusIdentity).toBe(frame.hosts[target]!.identity);
+      return settle(target + " focused");
+    }
+    if (id === "boundary-button") {
+      await click("trigger");
+      await settle("Menu opened");
+      await focus("One");
+      expect((await key("ArrowDown")).settled.owner).toBe("Two");
+    } else {
+      await focus("trigger");
+      const opened = await key(openLast ? "ArrowUp" : "Enter");
+      expect(opened.settled.highlighted).toEqual([id === "boundary-horizontal" ? "One" : first]);
+    }
+    const custom = await focus("custom");
+    expect(custom.owner).toBe("custom");
+    if (id !== "boundary-button") {
+      expect(custom.highlighted).toEqual([id === "boundary-horizontal" ? "One" : first]);
+    }
+    const entry = await key(arrow);
+    expect(entry.down.before).toBe("custom");
+    expect(customDown.mock.calls).toEqual([[arrow]]);
+    if (id === "boundary-veto") {
+      expect(entry.settled.owner).toBe("custom");
+      expect(entry.settled.focusIdentity).toBe(custom.focusIdentity);
+      expect(entry.settled.highlighted).toEqual([first]);
+      return;
+    }
+    expect(entry.settled.owner).toBe(first);
+    expect(entry.settled.focusIdentity).toBe(custom.hosts[first]!.identity);
+    if (id !== "boundary-button") {
+      const next = await key(arrow);
+      expect(next.settled.owner).toBe("Two");
+      expect(next.settled.focusIdentity).toBe(custom.hosts.Two!.identity);
+    }
+    return;
+  }
   if (hidesTrigger) {
     await click("create");
     const dialog = await settle("Dialog opened");

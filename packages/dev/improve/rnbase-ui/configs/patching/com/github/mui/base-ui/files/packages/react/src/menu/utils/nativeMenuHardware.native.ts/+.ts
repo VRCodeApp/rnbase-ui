@@ -206,9 +206,17 @@ export function useNativeMenuPortalHardware(
         },
       ];
     });
-    const boundary = parent.type === undefined || parent.type === "menubar" || contextMenu ? (list ?? popup) : null;
-    const tag = nativeHardwareMenuTag(boundary);
-    if (boundary && tag != null) rows.push({ element: boundary, tag, keys });
+    const contentKeys: NativeHardwareKey[] = [];
+    if (!contextMenu && rows.length > 0) {
+      if (isMainOrientationKey("ArrowUp", orientation)) contentKeys.push("MenuContentVertical");
+      if (isMainOrientationKey("ArrowRight", orientation)) contentKeys.push("MenuContentHorizontal");
+    }
+    const boundary = list ?? popup;
+    for (const element of new Set([boundary, popup])) {
+      const tag = nativeHardwareMenuTag(element);
+      const boundaryKeys = element === boundary && parent.type !== "menu" ? [...keys, ...contentKeys] : contentKeys;
+      if (element && tag != null && boundaryKeys.length) rows.push({ element, tag, keys: boundaryKeys });
+    }
     return rows;
     // The registry updates in batches independently of the root's active index.
     // eslint-disable-next-line react-hooks/exhaustive-deps

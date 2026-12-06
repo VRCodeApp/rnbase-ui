@@ -2,6 +2,22 @@
 
 This replay starts at private cumulative revision `57c9080b147d83aa9c36354deaf47ed3278d1edf` and uses the public Menu and PortalHost from matched React and Utils archives. The Fabric renderer projects committed hosts into a stock Activity under Robolectric. Pointer and keyboard input enter through the window's native input dispatch. The receipt records the window's focused View, Android class, React tag, object identity, focus changes during mount, commands and input, and emitted events. Both React Native 0.88.1 profiles enable the replay's pointer dispatch. The default profile leaves generic keys, imperative focus, and imperative events at their defaults, while the generic key profile enables all three. [Packed fixture](../menu-focus-ownership-window.native.test.tsx) · [Activity replay](src/test/java/com/rnbaseui/keyboard/PopupFinalFocusTest.java)
 
+## Arrow keys from custom popup content
+
+The API 35 Window replays the three pinned MenuPopup cases against the public React and Utils packages. Each arrow enters through Android key dispatch. The checks record the focused View's identity and the key received by the custom Pressable.
+
+| Upstream line | Focus and highlight sequence                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| 106           | A mouse click opens the Menu. ArrowDown moves One to Two. After the custom button takes focus, ArrowDown returns to the original One View. |
+| 136           | Enter opens with One highlighted. Focusing the Profile link preserves that highlight. Successive ArrowDown presses focus One and Two.      |
+| 168           | ArrowUp opens with Three highlighted. Focusing Profile preserves that highlight. Successive ArrowUp presses focus Three and Two.           |
+
+With stock key flags on the parent, Android's geometric focus search happened to reach One for ArrowDown. The custom control received no arrow event, and ArrowUp missed Three. The Menu now registers its navigation axis on the popup and on an explicit list. A custom control receives the key on its own host and can stop propagation to keep focus. Horizontal navigation and a control placed alongside an explicit list have separate checks.
+
+On the repaired archives, all 20 Menu focus scenarios passed in each key profile. The generic profile uses the public host refs to put focus on the trigger, item, and custom content. With RN imperative View focus disabled, the stock profile uses an Android focus request for those setup steps. The six focused scenarios also passed with pointer dispatch disabled. Restoring only the parent’s packaged Menu registration removed the stock arrow event in all six scenarios. The two link cases retain the browser hyperlink and literal HTML highlight assertions. Installed-device input delivery is outside this Window replay.
+
+To run these six cases, apply `RNBASE_MENU_FOCUS_OWNERSHIP_FILTER='^boundary-'` to the reproduction below. The matched archive SHA-256 digests are `b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils.
+
 ## Pinned cases
 
 | Source                                          | Exact window result on the baseline                                                                                                                                                                                                                                          | Result after the repair                                                                                                                                                                                   |
