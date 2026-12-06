@@ -35,3 +35,20 @@ node packages/dev/improve/rnbase-ui/testing/native-conformance/__run-scroll-area
   npm/@rnbase-ui/utils/rnbase-ui-utils-0.1.0.tgz \
   "$ANDROID_HOME/platforms/android-35/android.jar" "$dependency_jars" "$instrumented_sdk_dir"
 ```
+
+## Editor focus and non-primary track presses
+
+The line 494 track cases start by clicking a stock ReactEditText. Primary, middle and secondary track presses and the line 510 primary thumb press each preserved that editor’s Window focus and native identity on down, during the gesture and on release. Clicking a second editor then moved focus to it. The mouse packets entered through Android’s ViewRootImpl in both pointer configurations. These observations cover the result that the browser tests represent with MouseEvent.defaultPrevented.
+
+With RN pointer events disabled on parent `b77d524a`, both middle and secondary track clicks jumped to 435 and settled at 400. The secondary thumb press also suspended snapping. The native compatibility touch lacks the mouse button field. The scrollbar now queries the packed Android mouse module for the original surface, target, pointer and timestamp before claiming the responder or starting the drag. In both pointer configurations, a non-primary contact on the track or thumb keeps offset zero and preserves the snap interval. The primary track click still jumps and settles.
+
+The stock replay passed seven cases across 32 mouse packets. The pointer-enabled suite passed all 15 cases across 71 packets. Replacing only the packed native scrollbar JavaScript with its parent version reproduced four stock failures at Scrollbar 225, the middle and secondary variants of 494, and Thumb 555. The two primary track controls and primary thumb control passed. The same package pair passed 129 ordinary tests, the public declaration checks and both strict fixture compilers. The four declarations retain the browser-specific assertions about DOM default prevention, pointer capture or CSS snapping.
+
+| Archive                     | SHA-256                                                            |
+| --------------------------- | ------------------------------------------------------------------ |
+| Parent React                | `888b26a7ed34957660d813daaf75a0efcbef3c3936ca228c93a02029cabbdd26` |
+| Repaired React              | `31fdd4d3b284300a5bcecd9b9c89dd60f170e79eec409b510d9d9d638b82570c` |
+| React with parent scrollbar | `b085fb93ca803b2f6f02b9b7c5e92a8f6878ea88205acb5d4a0e93659d5a7b02` |
+| Utils for all three runs    | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+For the stock replay, run the archive command above with `RNBASE_SCROLL_AREA_POINTER_EVENTS=0` and `RNBASE_SCROLL_AREA_FILTER='track mouse down|ignores non-primary pointer presses|moves an overflowing'`. The full pointer-enabled run uses the defaults. The JVM loads the mouse module from the supplied React archive. Its recorded answers to responder queries travel with the RN touch events to the packed renderer.

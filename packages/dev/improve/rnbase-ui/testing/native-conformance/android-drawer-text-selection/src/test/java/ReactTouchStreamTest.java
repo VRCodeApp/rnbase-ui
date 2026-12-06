@@ -11,6 +11,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import com.facebook.react.bridge.JavaOnlyArray;
+import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.ReactApplicationContext;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.ChoreographerProvider;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
@@ -60,6 +62,7 @@ public class ReactTouchStreamTest {
   private ReactViewManager sliderControlManager;
   private ReactTextViewManager textManager;
   private ReactTextInputManager inputManager;
+  private NativeModule mouseModifiers;
   private ReactScrollViewManager scrollManager;
   private long downTime;
 
@@ -109,7 +112,13 @@ public class ReactTouchStreamTest {
             });
             choreographerInitialized = true;
           }
+          if (mouseModifiers != null) mouseModifiers.invalidate();
           root = new ReactInputTestRoot(context, 1, fabricTransport ? application : null);
+          if (Boolean.getBoolean("react.touch.mouseModifiers")) {
+            mouseModifiers = (NativeModule) Class.forName("com.rnbaseui.keyboard.RnbaseMouseModifiers")
+                .getConstructor(ReactApplicationContext.class).newInstance(application);
+            mouseModifiers.initialize();
+          }
           responder.clearJSResponder();
           views.clear();
           downTime = 0;
@@ -126,13 +135,14 @@ public class ReactTouchStreamTest {
         var focus = request.optJSONObject("focus");
         var response = focus != null ? focusFrame(activity.getWindow(), root, request, focus)
             : capture != null ? captureFrame(root, capture)
-            : request.has("scrollTag") ? scrollFrame(root, request) : dispatch(root, request);
+            : request.has("scrollTag") ? scrollFrame(activity.getWindow(), root, request) : dispatch(root, request);
         var name = "response-" + step;
         var temporary = directory.resolve(name + ".tmp");
         Files.writeString(temporary, response.toString());
         Files.move(temporary, directory.resolve(name + ".json"), StandardCopyOption.ATOMIC_MOVE);
       }
     } finally {
+      if (mouseModifiers != null) mouseModifiers.invalidate();
       ReactFeatureFlags.dispatchPointerEvents = false;
     }
   }
@@ -360,7 +370,7 @@ public class ReactTouchStreamTest {
     }
   }
 
-  private JSONObject scrollFrame(ReactInputTestRoot root, JSONObject sample) throws Exception {
+  private JSONObject scrollFrame(Window window, ReactInputTestRoot root, JSONObject sample) throws Exception {
     var scroll = (ReactScrollView) views.get(sample.getInt("scrollTag"));
     var responderChanges = sample.getJSONArray("responders");
     for (int i = 0; i < responderChanges.length(); i++) {
@@ -375,13 +385,43 @@ public class ReactTouchStreamTest {
     var commands = sample.getJSONArray("commands");
     for (int i = 0; i < commands.length(); i++) {
       var command = commands.getJSONObject(i);
-      assertEquals(scroll.getId(), command.getInt("tag"));
+      int tag = command.getInt("tag");
+      String name = command.getString("name");
+      if (views.get(tag) instanceof ReactEditText editor) {
+        assertTrue("Expected an editor focus command", name.equals("focus") || name.equals("blur"));
+        inputManager.receiveCommand(editor, name, new JavaOnlyArray());
+        continue;
+      }
+      assertEquals(scroll.getId(), tag);
       var args = command.getJSONArray("args");
-      scrollManager.receiveCommand(scroll, command.getString("name"),
+      scrollManager.receiveCommand(scroll, name,
           JavaOnlyArray.of(args.getDouble(0), args.getDouble(1), args.getBoolean(2)));
     }
-    var result = sample.has("action") ? dispatch(root, sample)
+    boolean observeFocus = sample.optBoolean("observeEditorFocus");
+    Object viewRoot = observeFocus
+        ? ReflectionHelpers.callInstanceMethod(window.getDecorView(), "getViewRootImpl") : null;
+    var result = sample.has("action") ? dispatch(root, sample, viewRoot)
         : new JSONObject().put("events", root.takeEvents());
+    if (mouseModifiers != null) {
+      var events = result.getJSONArray("events");
+      for (int i = 0; i < events.length(); i++) {
+        var event = events.getJSONObject(i);
+        if (!event.getString("type").equals("topTouchStart")) continue;
+        var touch = event.getJSONObject("payload");
+        event.put("nonPrimaryPress", mouseModifiers.getClass()
+            .getMethod("isNonPrimaryPress", double.class, double.class, double.class, double.class)
+            .invoke(mouseModifiers, touch.getDouble("targetSurface"), touch.getDouble("target"),
+                touch.getDouble("identifier"), touch.getDouble("timestamp")));
+      }
+    }
+    if (observeFocus) {
+      assertTrue(root.hasWindowFocus());
+      View focused = window.getCurrentFocus();
+      assertEquals(focused, root.findFocus());
+      result.put("editorFocus", new JSONObject().put("tag", focusedTag(window))
+          .put("identity", System.identityHashCode(focused)).put("isEditor", focused instanceof ReactEditText)
+          .put("pointerEvents", ReactFeatureFlags.dispatchPointerEvents));
+    }
     List<Integer> offsets = ReflectionHelpers.getField(scroll, "snapOffsets");
     int interval = ReflectionHelpers.getField(scroll, "snapInterval");
     boolean paging = ReflectionHelpers.getField(scroll, "pagingEnabled");

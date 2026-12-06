@@ -2882,7 +2882,7 @@ const behaviorResiduals = [
     line: 225,
     title: "<ScrollArea.Scrollbar /> › track pointer down › ignores non-primary pointer presses",
     remaining:
-      "A mounted Android secondary mouse press leaves offset zero and native snapping intact. The provisional stock JS responder clears on up. A primary press on the same track moves the viewport. Literal CSS scroll snap and installed-device delivery remain open.",
+      "With Android pointer events off and on, the mounted scrollbar ignores secondary mouse down, move and up. Offset stays zero and snapping stays enabled. A primary press on the track moves the viewport. Literal CSS scroll snap and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
@@ -2898,7 +2898,7 @@ const behaviorResiduals = [
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
     title: `<ScrollArea.Scrollbar /> › track mouse down › ${title}`,
     remaining:
-      "The packed renderer retains the mounted stock TextInput focus across the delivered mouse button and responder sequence. Native hardware mouse focus transfer and DOM mousedown default prevention remain unverified here.",
+      "API 35 Window mouse down and release retain the identical focused editor on track presses with all three mouse buttons and on a primary thumb press. Clicking a second editor transfers focus. Both pointer configurations pass. Literal DOM mousedown default prevention remains browser-specific. See android-drawer-text-selection/scroll-area-ownership.md.",
   })),
   {
     file: "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx",
@@ -2950,7 +2950,7 @@ const behaviorResiduals = [
     line: 555,
     title: "<ScrollArea.Thumb /> › scroll snap › ignores non-primary pointer presses",
     remaining:
-      "A mounted Android secondary mouse press preserves snap policy and offset zero and never requests Fabric pointer capture. It provisionally grants the stock JS responder in the touch-first sequence, then clears it on up. DOM capture, literal CSS snap and installed-device delivery remain open.",
+      "In both Android pointer configurations the secondary thumb press preserves snap policy and offset zero during movement and on release. The packed registration reports the non-primary contact before the responder starts a drag. DOM capture, literal CSS snap and installed-device delivery remain open.",
   },
   {
     file: "src/scroll-area/thumb/ScrollAreaThumb.test.tsx",

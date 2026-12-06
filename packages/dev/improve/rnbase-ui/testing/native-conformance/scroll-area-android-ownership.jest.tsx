@@ -8,6 +8,7 @@ import { createFabricHarness } from "@-/dev.improve.rnbase-ui.testing.native";
 jest.unmock("react-native/Libraries/Components/View/View");
 jest.unmock("react-native/Libraries/Components/View/ViewNativeComponent");
 jest.unmock("react-native/Libraries/Components/ScrollView/ScrollView");
+jest.unmock("react-native/Libraries/Components/TextInput/TextInput");
 jest.unmock("react-native/Libraries/NativeComponent/NativeComponentRegistry");
 jest.unmock("react-native/Libraries/ReactNative/RendererProxy");
 jest.mock("react-native/Libraries/Utilities/Platform", () =>
@@ -21,12 +22,21 @@ const fabric = createFabricHarness({ getBoundingClientRect: rect });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Platform, StyleSheet } = require("react-native") as typeof import("react-native");
+const { View, TextInput, Platform, StyleSheet, NativeModules } =
+  require("react-native") as typeof import("react-native");
+const nonPrimaryPresses = new Set<string>();
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    isNonPrimaryPress: (...identity: number[]) => nonPrimaryPresses.has(identity.join(":")),
+  },
+});
 const { ScrollArea } =
   require("@rnbase-ui/react/scroll-area") as typeof import("@rnbase-ui/react/scroll-area");
 
 const directory = process.env.RNBASE_SCROLL_AREA_ANDROID_EXCHANGE!;
 const surface = 1;
+const pointerEvents = process.env.RNBASE_SCROLL_AREA_POINTER_EVENTS !== "0";
 const find = (id: string) => fabric.find(surface, id)!;
 const waitForFile = nextRead;
 type Host = ReturnType<typeof find>;
@@ -35,6 +45,8 @@ type Contact = [id: number, x: number, y: number];
 type Payload = {
   target?: number;
   timestamp?: number;
+  targetSurface?: number;
+  identifier?: number;
   pointerId?: number;
   pointerType?: string;
   button?: number;
@@ -53,7 +65,8 @@ type Motion = {
 type Frame = {
   hit?: number;
   eventTime?: number;
-  events: { type: string; payload: Payload }[];
+  events: { type: string; payload: Payload; nonPrimaryPress?: boolean }[];
+  editorFocus?: { tag: number; identity: number; isEditor: boolean; pointerEvents: boolean };
   scroll: {
     x: number;
     y: number;
@@ -85,6 +98,10 @@ function rect(node: Host): Rect {
       return [220, 60, 12, 200];
     case "thumb":
       return [220, 60 + offset / 5, 12, 40];
+    case "editor":
+      return [20, 330, 180, 48];
+    case "next-editor":
+      return [20, 420, 180, 48];
     case "outside":
       return [280, 60, 100, 200];
     case "content":
@@ -138,10 +155,12 @@ async function frame(input?: Motion, newWindow = false) {
   }));
   fabric.dispatchCommand.mockClear();
   fabric.setIsJSResponder.mockClear();
+  const observeEditorFocus = Boolean(find("editor"));
   const eventTime = 1000 + step * 40;
   write("request-" + step, {
     tree: project(find("scene"), nodes),
-    ...(newWindow && { pointerEvents: true, fabricTransport: true }),
+    ...(newWindow && { pointerEvents, fabricTransport: true }),
+    observeEditorFocus,
     scrollTag: viewport.tag,
     commands,
     responders,
@@ -158,6 +177,13 @@ async function frame(input?: Motion, newWindow = false) {
   frames.push(result);
   offset = result.scroll.y;
   if (input) expect(result.eventTime).toBe(eventTime);
+  nonPrimaryPresses.clear();
+  for (const { nonPrimaryPress, payload } of result.events) {
+    if (nonPrimaryPress)
+      nonPrimaryPresses.add(
+        [payload.targetSurface, payload.target, payload.identifier, payload.timestamp].join(":"),
+      );
+  }
   await fabric.dispatchBatch(
     result.events.map(({ type, payload }) => {
       const node = type === "topScroll" ? viewport : nodes.get(payload.target!);
@@ -168,7 +194,7 @@ async function frame(input?: Motion, newWindow = false) {
   return result;
 }
 
-async function layout(thumb = true, overflowing = true) {
+async function layout(thumb = true, overflowing = true, editors = false) {
   contentHeight = overflowing ? 1000 : 200;
   offset = 0;
   const contentSize = jest.fn();
@@ -196,6 +222,8 @@ async function layout(thumb = true, overflowing = true) {
           </ScrollArea.Scrollbar>
         </ScrollArea.Root>
         <View testID="outside" />
+        {editors && <TextInput testID="editor" />}
+        {editors && <TextInput testID="next-editor" />}
       </View>,
       surface,
       null,
@@ -263,6 +291,28 @@ function pointer(result: Frame, type: string, payload: Partial<Payload>) {
   expect(result.events.find((event) => event.type === type)?.payload).toMatchObject(payload);
 }
 
+function checkSecondaryMouse(frame: Frame, phase: "Down" | "Move" | "Up", tag: number) {
+  if (pointerEvents) {
+    pointer(frame, "topPointer" + phase, {
+      target: tag,
+      pointerType: "mouse",
+      button: phase === "Move" ? -1 : 2,
+      buttons: phase === "Up" ? 0 : 2,
+    });
+  } else {
+    expect(frame.events.some((event) => event.type.startsWith("topPointer"))).toBe(false);
+    if (phase === "Down") {
+      expect(frame.events).toContainEqual(
+        expect.objectContaining({
+          type: "topTouchStart",
+          nonPrimaryPress: true,
+          payload: expect.objectContaining({ target: tag }),
+        }),
+      );
+    }
+  }
+}
+
 beforeAll(() => {
   expect(Platform.OS).toBe("android");
   expect(require.resolve("@rnbase-ui/react/scroll-area")).toContain(
@@ -279,6 +329,7 @@ afterEach(async () => {
   observations.push({ test: expect.getState().currentTestName, frames });
   frames = [];
   await React.act(async () => fabric.renderer.stopSurface(surface));
+  fabric.dispatchCommand.mockClear();
   fabric.reset();
   jest.useRealTimers();
 });
@@ -293,16 +344,16 @@ describe("<ScrollArea.Scrollbar /> › track pointer down", () => {
     await layout();
     const track = find("track").tag;
     const down = await sample("down", [at(167)], right);
-    expect(down.hit).toBe(track);
-    pointer(down, "topPointerDown", { target: track, pointerType: "mouse", button: 2, buttons: 2 });
-    expectPolicy(await native(), 0);
+    const held = await native();
     const move = await sample("move", [at(187)], right);
-    pointer(move, "topPointerMove", { button: -1, buttons: 2 });
-    expectPolicy(await native(), 0);
+    const moved = await native();
     const up = await sample("up", [at(187)]);
-    pointer(up, "topPointerUp", { button: 2, buttons: 0 });
     const ended = await native();
-    expectPolicy(ended, 0);
+    expect(down.hit).toBe(track);
+    checkSecondaryMouse(down, "Down", track);
+    checkSecondaryMouse(move, "Move", track);
+    checkSecondaryMouse(up, "Up", track);
+    for (const sample of [held, moved, ended]) expectPolicy(sample, 0);
     expect(ended.owner).toBe(-1);
     scrolling(false);
   });
@@ -326,7 +377,15 @@ describe("<ScrollArea.Scrollbar /> › track pointer down", () => {
     await layout();
     const down = await sample("down", [at(167)], mouse);
     expect(down.hit).toBe(find("track").tag);
-    pointer(down, "topPointerDown", { button: 0, buttons: 1 });
+    if (pointerEvents) pointer(down, "topPointerDown", { button: 0, buttons: 1 });
+    else
+      expect(down.events).toContainEqual(
+        expect.objectContaining({
+          type: "topTouchStart",
+          nonPrimaryPress: false,
+          payload: expect.objectContaining({ target: find("track").tag }),
+        }),
+      );
     const held = await native();
     expect(held.owner).toBe(find("track").tag);
     expect(held.blocksNative).toBe(true);
@@ -336,6 +395,53 @@ describe("<ScrollArea.Scrollbar /> › track pointer down", () => {
     expectPolicy(ended, 400);
     expect(ended.owner).toBe(-1);
   });
+});
+
+describe("<ScrollArea.Scrollbar /> › track mouse down", () => {
+  async function pressWithEditor(part: "track" | "thumb", button: number, buttons: number) {
+    await layout(true, true, true);
+    const editor = find("editor").tag;
+    const next = find("next-editor").tag;
+    const firstContact: Contact = [0, 45, 350];
+    expect((await sample("down", [firstContact], mouse)).hit).toBe(editor);
+    const before = (await sample("up", [firstContact])).editorFocus;
+    expect(before).toMatchObject({
+      tag: editor,
+      identity: expect.any(Number),
+      isEditor: true,
+      pointerEvents,
+    });
+
+    expect((await frame()).editorFocus).toEqual(before);
+    const contact = at(part === "thumb" ? 75 : 167);
+    const down = await sample("down", [contact], { buttons });
+    expect(down.hit).toBe(find(part).tag);
+    expect(down.editorFocus).toEqual(before);
+    if (pointerEvents) pointer(down, "topPointerDown", { target: find(part).tag, button, buttons });
+    const held = await frame();
+    expect(held.editorFocus).toEqual(before);
+    expect((await sample("up", [contact])).editorFocus).toEqual(before);
+    const settled = await frame();
+    expect(settled.editorFocus).toEqual(before);
+    expectPolicy(held.scroll, part === "track" && button === 0 ? 435 : 0, button === 0);
+    expectPolicy(settled.scroll, part === "track" && button === 0 ? 400 : 0);
+
+    const nextContact: Contact = [0, 45, 440];
+    expect((await sample("down", [nextContact], mouse)).hit).toBe(next);
+    const after = (await sample("up", [nextContact])).editorFocus;
+    expect(after).toMatchObject({ tag: next, isEditor: true });
+    expect(after!.identity).not.toBe(before!.identity);
+  }
+  it.each([
+    { name: "primary", button: 0, buttons: 1 },
+    { name: "middle", button: 1, buttons: 4 },
+    { name: "secondary", button: 2, buttons: 2 },
+  ])(
+    "494 cancels a $name press on the track so focus stays on the active element",
+    async ({ button, buttons }) => pressWithEditor("track", button, buttons),
+  );
+  it("510 cancels the press on the thumb so focus stays on the active element", async () =>
+    pressWithEditor("thumb", 0, 1));
 });
 
 describe("<ScrollArea.Thumb />", () => {
@@ -471,16 +577,16 @@ describe("<ScrollArea.Thumb />", () => {
     it("555 ignores non-primary pointer presses", async () => {
       await layout();
       const down = await sample("down", [at(80)], right);
-      expect(down.hit).toBe(find("thumb").tag);
-      pointer(down, "topPointerDown", { button: 2, buttons: 2 });
-      expectPolicy(await native(), 0);
+      const held = await native();
       const move = await sample("move", [at(93)], right);
-      pointer(move, "topPointerMove", { button: -1, buttons: 2 });
-      expectPolicy(await native(), 0);
+      const moved = await native();
       const up = await sample("up", [at(93)]);
-      pointer(up, "topPointerUp", { button: 2, buttons: 0 });
       const ended = await native();
-      expectPolicy(ended, 0);
+      expect(down.hit).toBe(find("thumb").tag);
+      checkSecondaryMouse(down, "Down", find("thumb").tag);
+      checkSecondaryMouse(move, "Move", find("thumb").tag);
+      checkSecondaryMouse(up, "Up", find("thumb").tag);
+      for (const sample of [held, moved, ended]) expectPolicy(sample, 0);
       expect(ended.owner).toBe(-1);
       scrolling(false);
       expect(fabric.pointerCapture.set).not.toHaveBeenCalled();

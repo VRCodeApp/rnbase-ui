@@ -4,7 +4,7 @@ plugins {
 
 layout.buildDirectory = file(providers.gradleProperty('buildDirectory').get())
 
-if (project.hasProperty('choiceModifierEvents') || project.hasProperty('reactTouchSliderBridge')) {
+if (project.hasProperty('choiceModifierEvents') || project.hasProperty('reactTouchSliderBridge') || project.hasProperty('reactTouchMouseModifiers')) {
     def nativeSources = layout.buildDirectory.dir('packed-android')
     tasks.register('unpackChoiceModifiers', Sync) {
         from(tarTree(resources.gzip(providers.gradleProperty('rnbaseTarball').get()))) {
@@ -43,6 +43,7 @@ test {
         include '**/ReactTouchStreamTest.class'
         systemProperty 'react.touch.exchange', file(providers.gradleProperty('reactTouchExchange').get()).absolutePath
         systemProperty 'react.touch.viewFocus', providers.gradleProperty('reactTouchViewFocus').getOrElse('false')
+        systemProperty 'react.touch.mouseModifiers', project.hasProperty('reactTouchMouseModifiers')
         if (project.hasProperty('reactTouchSliderBridge')) {
             systemProperty 'react.touch.sliderBridge', project.property('reactTouchSliderBridge')
         }

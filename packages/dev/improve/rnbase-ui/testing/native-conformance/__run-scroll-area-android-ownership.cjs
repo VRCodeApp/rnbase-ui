@@ -8,7 +8,7 @@ const { join, resolve } = require("node:path");
 const { findAll, isTest, lineOf, readSource, repo, testName, upstreamReact } = require("#upstream");
 
 const sourceLines = {
-  "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx": [225, 261],
+  "src/scroll-area/scrollbar/ScrollAreaScrollbar.test.tsx": [225, 261, 494, 510],
   "src/scroll-area/thumb/ScrollAreaThumb.test.tsx": [235, 305, 503, 517, 535, 555],
 };
 const args = process.argv.slice(2);
@@ -78,6 +78,8 @@ async function main() {
         `-PdependencyJars=${dependencyJars}`,
         `-ProbolectricSdk=${robolectricSdk}`,
         `-PreactTouchExchange=${exchange}`,
+        "-PreactTouchMouseModifiers=true",
+        `-PrnbaseTarball=${react}`,
       ],
       { cwd: join(__dirname, "android-drawer-text-selection") },
     ),
@@ -115,7 +117,12 @@ async function main() {
   );
   for (const { line, title } of originals) {
     const name = title.slice(title.lastIndexOf(" › ") + 3);
-    assert.equal(cases.filter((entry) => entry.title === `${line} ${name}`).length, 1, title);
+    const names = name.includes("$name")
+      ? ["primary", "middle", "secondary"].map((button) => name.replace("$name", button))
+      : [name];
+    for (const expanded of names) {
+      assert.equal(cases.filter((entry) => entry.title === `${line} ${expanded}`).length, 1, title);
+    }
   }
   const frames = readdirSync(exchange)
     .filter((name) => /^response-\d+\.json$/.test(name))

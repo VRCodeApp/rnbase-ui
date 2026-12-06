@@ -9,7 +9,9 @@ export default definePatch({
 
 import { useStableCallback } from "@base-ui/utils/useStableCallback";
 
-import { findNodeHandle, type GestureResponderEvent, type PointerEvent, type View, type ViewProps } from "react-native";
+import { findNodeHandle, Platform, type GestureResponderEvent, type PointerEvent, type View, type ViewProps } from "react-native";
+
+import { getNativeMouseModifiers, isNativeNonPrimaryMousePress } from "../../internals/nativeMouseModifiers.native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 
@@ -79,6 +81,8 @@ type Drag = {
         body.before(
           "const state",
           `const axis = vertical ? "y" : "x";
+
+const mouse = Platform.OS === "android" ? getNativeMouseModifiers() : null;
 
 const metrics = root.metrics[axis];
 
@@ -232,7 +236,7 @@ function start(event: GestureResponderEvent) {
       dragRef.current ||
       !canDrag() ||
       (event.nativeEvent.touches?.length ?? 1) !== 1 ||
-      pointer?.secondary ||
+      pointer?.secondary || isNativeNonPrimaryMousePress(mouse, event) ||
       isNativeEventPrevented(event)
     ) return;
 
@@ -291,7 +295,8 @@ function start(event: GestureResponderEvent) {
     onPointerMoveCapture: onPointerMove,
     onPointerCancelCapture: onPointerCancel,
     onStartShouldSetResponder(event: GestureResponderEvent) {
-      return !event || (canDrag() && (event.nativeEvent.touches?.length ?? 1) === 1 && !getPointerPress(event)?.secondary);
+      return !event || (canDrag() && (event.nativeEvent.touches?.length ?? 1) === 1 &&
+        !getPointerPress(event)?.secondary && !isNativeNonPrimaryMousePress(mouse, event));
     },
     onResponderGrant: start,
     onResponderStart(event: GestureResponderEvent) {
