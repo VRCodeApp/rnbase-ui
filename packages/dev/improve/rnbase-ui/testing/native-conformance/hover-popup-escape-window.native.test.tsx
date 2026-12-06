@@ -1,6 +1,7 @@
 import * as React from "react";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import {
   createPopupWindowHarness,
   projectPopupWindow,
@@ -33,6 +34,18 @@ const originals = [
 ] as const;
 const trials = originals.flatMap(({ family, title }) => [
   { id: family + "-default", title, family, variant: "default" },
+  {
+    id: family + "-retained-cancel",
+    title: family + " cancels delayed hover after Escape retains the popup",
+    family,
+    variant: "retained-cancel",
+  },
+  {
+    id: family + "-retained-reopen",
+    title: family + " reopens the same popup after Escape and a full hover delay",
+    family,
+    variant: "retained-reopen",
+  },
   {
     id: family + "-hover",
     title: family + " closes from its hovered and Tab-focused trigger",
@@ -73,7 +86,7 @@ async function read(name: string): Promise<Frame> {
   const path = join(exchange!, name + ".json");
   const deadline = Date.now() + 120_000;
   while (!existsSync(path) && Date.now() < deadline) {
-    await new Promise((resolve) => setTimeout(resolve, 10));
+    await wait(10);
   }
   return JSON.parse(readFileSync(path, "utf8"));
 }
@@ -85,13 +98,23 @@ beforeAll(() => {
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
+  jest.useRealTimers();
 });
 
 (exchange ? test : test.skip).each(trials)("$title", async ({ id, title, family, variant }) => {
   const Popup = family === "tooltip" ? Tooltip : PreviewCard;
+  const retained = variant === "retained-cancel" || variant === "retained-reopen";
+  if (retained) {
+    jest.useFakeTimers({ doNotFake: ["Date", "nextTick", "setImmediate", "queueMicrotask"] });
+  }
+  const actions = React.createRef<{ close(): void; unmount(): void }>();
   const trigger = React.createRef<React.ComponentRef<typeof Tooltip.Trigger>>();
   const changes: { open: boolean; reason: string; activeTrigger: boolean }[] = [];
-  const changed = (open: boolean, details: { reason: string; trigger?: unknown }) => {
+  const changed = (
+    open: boolean,
+    details: { reason: string; trigger?: unknown; preventUnmountOnClose(): void },
+  ) => {
+    if (retained && !open) details.preventUnmountOnClose();
     changes.push({
       open,
       reason: details.reason,
@@ -99,17 +122,17 @@ afterEach(async () => {
     });
   };
   const triggerKeys: string[] = [];
-  const defaultOpen = variant === "default" || variant === "another-host";
+  const defaultOpen = retained || variant === "default" || variant === "another-host";
   write(id + "-plan", { initialFocusReplay: true });
   await React.act(async () => {
     fabric.renderer.render(
       <View testID="scene">
         <PortalHost>
           {!defaultOpen && <View testID="before" focusable />}
-          <Popup.Root defaultOpen={defaultOpen} onOpenChange={changed}>
+          <Popup.Root defaultOpen={defaultOpen} actionsRef={actions} onOpenChange={changed}>
             <Popup.Trigger
               {...(family === "preview-card" ? { href: "#" } : {})}
-              delay={0}
+              delay={retained ? 100 : 0}
               testID="trigger"
               ref={trigger}
               onKeyDown={(event) => {
@@ -122,7 +145,12 @@ afterEach(async () => {
             </Popup.Trigger>
             <Popup.Portal>
               <Popup.Positioner>
-                <Popup.Popup testID="popup">Content</Popup.Popup>
+                <Popup.Popup
+                  testID="popup"
+                  style={retained ? ({ open }) => ({ opacity: open ? 1 : 0 }) : undefined}
+                >
+                  Content
+                </Popup.Popup>
               </Popup.Positioner>
             </Popup.Portal>
           </Popup.Root>
@@ -197,12 +225,13 @@ afterEach(async () => {
     observedPopupTag = popupTag;
     const open = await dispatch();
     expect(open.visibleTags).toContain(popupTag);
+    if (retained) expect(find("popup")?.props?.opacity).toBe(1);
     expect(open.focus).toBe(expectedFocus);
     const beforeEscape = changes.slice();
     if (defaultOpen) expect(beforeEscape).toEqual([]);
 
     await dispatch("key-down", undefined, "Escape");
-    await dispatch("key-up");
+    const release = await dispatch("key-up");
     const after = await dispatch();
     expect(after.focus).toBe(expectedFocus);
     expect(trace.flatMap(({ frame }) => frame.rejectedCommands)).toEqual([]);
@@ -216,8 +245,39 @@ afterEach(async () => {
         ...beforeEscape,
         { open: false, reason: "escape-key", activeTrigger: true },
       ]);
-      expect(after.visibleTags).not.toContain(popupTag);
-      expect(find("popup")).toBeUndefined();
+      if (retained) {
+        expect(release.events.filter(({ payload }) => payload.key === "Escape")).toEqual([
+          expect.objectContaining({ type: "topKeyDown" }),
+        ]);
+        expect(find("popup")?.tag).toBe(popupTag);
+        expect(find("popup")?.props?.opacity).toBe(0);
+        const hover = await dispatch("hover", "trigger");
+        expect(hover.hit).toBe(triggerTag);
+        expect(hover.events).toContainEqual(
+          expect.objectContaining({
+            type: "topPointerEnter",
+            tag: triggerTag,
+            payload: expect.objectContaining({ pointerType: "mouse" }),
+          }),
+        );
+        await React.act(async () => jest.advanceTimersByTimeAsync(99));
+        expect(changes).toHaveLength(1);
+        expect(find("popup")?.props?.opacity).toBe(0);
+        if (variant === "retained-cancel") await React.act(async () => actions.current!.close());
+        await React.act(async () => jest.advanceTimersByTimeAsync(1));
+        const reopened = variant === "retained-reopen";
+        const expected = [{ open: false, reason: "escape-key", activeTrigger: true }];
+        if (reopened) expected.push({ open: true, reason: "trigger-hover", activeTrigger: true });
+        expect(changes).toEqual(expected);
+        expect(find("popup")?.props?.opacity).toBe(reopened ? 1 : 0);
+        await React.act(async () => jest.advanceTimersByTimeAsync(100));
+        expect(changes).toEqual(expected);
+        expect(find("popup")?.tag).toBe(popupTag);
+        expect(find("popup")?.props?.opacity).toBe(reopened ? 1 : 0);
+      } else {
+        expect(after.visibleTags).not.toContain(popupTag);
+        expect(find("popup")).toBeUndefined();
+      }
     }
   } finally {
     write(id + "-summary", { id, title, variant, changes, triggerKeys, trace });

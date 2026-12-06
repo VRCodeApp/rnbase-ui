@@ -341,7 +341,7 @@ for (const [part, file] of Object.entries(rootInvocations)) {
       {
         ...hover,
         remaining:
-          "The retained host replays Native Back and exposes expanded accessibility state. The original sends keyboard Escape and reads the literal data-open attribute.",
+          "The Android Window replays keyboard Escape and mouse reentry on the retained popup. Its public open state drives native opacity. The literal data-open attribute remains browser-specific. See android-focus-scope/hover-popup-escape.md.",
       },
       changes,
       [

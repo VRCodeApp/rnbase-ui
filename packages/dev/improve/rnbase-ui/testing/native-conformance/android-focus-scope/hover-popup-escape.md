@@ -21,6 +21,14 @@ This exchange covers Android API 35 native input and public React Fabric state. 
 
 The stock baseline passes the separate-host controls. It never delivers Escape to the focused trigger, so it also fails the veto controls' delivery assertion. The opt-in baseline fails only the two no-focused-View originals. Both candidate runs preserve the consumer veto and separate-host controls. The focused renderer also passes 275 tests across 20 suites. Both archives use Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
 
+## Escape followed by delayed hover
+
+The shared popup helper at lines 314 and 346 retains the initially open host using `preventUnmountOnClose()`. For both Tooltip and PreviewCard, the API 35 Window delivered Escape on release with no focused View, then delivered mouse entry to the trigger. The closed popup kept its original Fabric tag. Calling `actionsRef.close()` at 99 ms suppressed reopening through 200 ms. Without that call, the same popup opened at 100 ms and reported exactly one `trigger-hover` request from its trigger. The public `open` state drove the host's opacity across the sequence. The upstream `data-open` assertion remains browser-specific. [Shared hover declarations](../android-drawer-text-selection/popup-hover-delay.md)
+
+The packed production code from `4e4e0204` passed all 12 cases with stock keyboard flags and all 12 with generic keys enabled. Both runs enabled RN pointer dispatch and used the same React archive (`b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5`) and Utils archive (`0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`).
+
+Removing the native hover hook’s `droppedClose` subscription from the packed module made both cancellation cases reopen at the deadline. The other ten stock cases passed with that fault.
+
 ## Reproduce
 
 Pack and extract matching public React and Utils tarballs using the [packed setup](../composite-form-space.md#reproduce-with-isolated-package-archives) and the [API 35 dependency paths](README.md). Start the renderer and Gradle against the same fresh exchange directory.
