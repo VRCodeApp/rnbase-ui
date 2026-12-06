@@ -44,5 +44,16 @@ for (const input of ["mouse", "keyboard"]) {
 for (const variant of ["nonfocusable", "deferred", "finger"]) {
   cases.push({ id: `nested-opener-${variant}`, family: "Popover", input: "mouse" });
 }
+for (const id of [
+  "removed-trigger-ordinary",
+  "removed-trigger-focused",
+  "removed-trigger-second",
+  "removed-trigger-blurred",
+  "removed-trigger-recent-blur",
+  "removed-trigger-finger",
+  "removed-trigger-opt-out",
+]) {
+  cases.push({ id, family: "Popover", input: "mouse" });
+}
 const filter = new RegExp(process.env.RNBASE_DETACHED_ACTIVE_FILTER ?? ".");
 module.exports = cases.filter(({ id }) => filter.test(id));

@@ -3018,8 +3018,16 @@ dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-interactions.native.te
 behaviorResiduals.push({
   file: `src/${popoverDetachedRootFile}`,
   title: detachedFocusTitles[1],
+  line: 580,
   remaining:
-    "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
+    "A stock Android Pressable stays unfocused after the ordinary mouse click that focuses the browser button. When Tab first focuses the previous View, closing after trigger removal restores that same View in both pointer configurations.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "detached-active-window.native.test.tsx",
+    receipt: "android-focus-scope/detached-active-trigger.md",
+    scene: "removed-trigger-focused",
+  },
 });
 
 const nativeDialogExitTitle =

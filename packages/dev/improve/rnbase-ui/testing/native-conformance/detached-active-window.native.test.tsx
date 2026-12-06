@@ -262,6 +262,49 @@ function ProgrammaticPopover({ id }: { id: string }) {
   );
 }
 
+function RemovedTriggerPopover({ id }: { id: string }) {
+  const [open, setOpen] = React.useState(false);
+  const [showTrigger, setShowTrigger] = React.useState(true);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Pressable testID="external" accessibilityRole="button">
+          <Text>Focus fallback</Text>
+        </Pressable>
+        {id === "removed-trigger-second" && (
+          <Pressable testID="opener-2" accessibilityRole="button">
+            <Text>Second fallback</Text>
+          </Pressable>
+        )}
+        <Popover.Root
+          open={open}
+          onOpenChange={(next) => {
+            if (next) setShowTrigger(false);
+            setOpen(next);
+          }}
+        >
+          {showTrigger && (
+            <Popover.Trigger testID="trigger-1" onPointerDown={(event) => event.preventDefault()}>
+              Disappearing trigger
+            </Popover.Trigger>
+          )}
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup
+                testID="popup"
+                finalFocus={id === "removed-trigger-opt-out" ? false : undefined}
+              >
+                <Text testID="content">Content</Text>
+                <Popover.Close testID="close">Close</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
 function NestedProgrammaticPopover({ id }: { id: string }) {
   const [childOpen, setChildOpen] = React.useState(false);
   return (
@@ -618,6 +661,50 @@ beforeAll(() => {
   }
 
   try {
+    if (scene.id.startsWith("removed-trigger-")) {
+      await React.act(async () =>
+        fabric.renderer.render(<RemovedTriggerPopover id={scene.id} />, surface, null, true),
+      );
+      const initial = await settle("initial");
+      const second = scene.id === "removed-trigger-second";
+      const fallback = initial.tags[second ? "opener-2" : "external"]!;
+      await press("external");
+      const clicked = await settle("fallback after primary mouse click");
+      if (scene.id !== "removed-trigger-ordinary") {
+        const focused = await packet("Tab to the fallback", "key-down", undefined, "Tab");
+        await packet("release Tab", "key-up");
+        expect(focused.focus).toBe(initial.tags.external);
+        if (second) {
+          const next = await packet("Tab to the second fallback", "key-down", undefined, "Tab");
+          await packet("release Tab", "key-up");
+          expect(next.focus).toBe(fallback);
+        }
+        if (scene.id === "removed-trigger-blurred" || scene.id === "removed-trigger-recent-blur") {
+          const blurred = await packet("clear focus before opening", "clear-window-focus");
+          expect(blurred.focus).toBe(-1);
+          const neutral =
+            scene.id === "removed-trigger-recent-blur"
+              ? await packet("advance Android time before the next JS frame", "delay")
+              : await settle("neutral before opening");
+          expect(neutral.focus).toBe(-1);
+        }
+      }
+      await press("trigger-1", scene.id === "removed-trigger-finger" ? "touch" : "mouse");
+      const opened = await settle("popup open without its trigger");
+      expect(opened.tags["trigger-1"]).toBeNull();
+      expect(opened.content).toBe("Content");
+      await press("close");
+      const closed = await settle("return after the trigger unmounts");
+      expect(closed.popup).toBeNull();
+      expect(clicked.focus).toBe(-1);
+      if (!second && scene.id !== "removed-trigger-focused") {
+        expect(closed.focus).toBe(-1);
+        return;
+      }
+      expect(closed.focus).toBe(fallback);
+      expect(closed.focusIdentity).toBe(initial.observedHosts[fallback].identity);
+      return;
+    }
     if (scene.id.startsWith("nested-opener-")) {
       await React.act(async () =>
         fabric.renderer.render(<NestedProgrammaticPopover id={scene.id} />, surface, null, true),

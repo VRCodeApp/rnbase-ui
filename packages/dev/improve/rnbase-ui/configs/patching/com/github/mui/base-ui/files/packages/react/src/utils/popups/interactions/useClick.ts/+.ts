@@ -15,9 +15,11 @@ import { useStableCallback } from "@base-ui/utils/useStableCallback";`,
 
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
 
-import { getNativeMouseModifiers, getNativePrimaryPressRoute } from "../../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, getNativePrimaryPressRoute, isNativePrimaryResponderClick } from "../../../internals/nativeMouseModifiers.native";
 
 import { isNativeKeyboardActivation } from "../../../internals/nativeKeyboardEvent.native";
+
+import { NativeOverlayFocusContext, getNativeFocusBeforePress, type NativeFocusTarget } from "../focus/NativeOverlayFocusContext.native";
 
 import { NativePopupViewFocusContext } from "../../../internals/NativeHardwareKeyScope.native";
 
@@ -34,6 +36,7 @@ import { REASONS } from "../../../internals/reasons";`,
 
 export type { UseClickProps } from "./useClick.ts";
 
+export const nativeMouseTriggerFallback = new WeakMap<Event, NativeFocusTarget>();
 export const nativePopupTriggerPressType = new WeakMap<Event, InteractionType>();
 
 type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number };`,
@@ -78,6 +81,8 @@ type NativePopupPress = PointerEvent & { identifier?: number; timestamp?: number
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
 const mouse = enabled && focusTriggerOnMouseDown && focusPopupView ? getNativeMouseModifiers() : null;
 const pointerType = React.useRef<string | undefined>(undefined);
+const focusScope = React.useContext(NativeOverlayFocusContext);
+const mouseOrigin = React.useRef<{ target: NativeFocusTarget; pointer: number } | null>(null);
 const mouseContact = React.useRef<PointerEvent | undefined>(undefined);
 const editorPress = React.useRef<NativePopupPress | undefined>(undefined);
 const activateOnMouseDown = eventOption !== "click";
@@ -101,6 +106,15 @@ const activate = useStableCallback((event: React.MouseEvent, activation?: string
          activation === "pen" || activation === "keyboard")) {
       nativePopupTriggerPressType.set(event.nativeEvent, activation);
     }
+    const origin = mouseOrigin.current;
+    mouseOrigin.current = null;
+    if (nextOpen && origin) {
+      const native = event.nativeEvent as NativePopupPress;
+      if ((native.pointerType === "mouse" && native.button === 0 && native.pointerId === origin.pointer) ||
+          (native.identifier === origin.pointer && (activation === "mouse" || isNativePrimaryResponderClick(mouse, event)))) {
+        nativeMouseTriggerFallback.set(native, origin.target);
+      }
+    }
     const details = createChangeEventDetails(reason, event.nativeEvent, trigger ?? undefined);
     timeout.clear();
     if (nextOpen && activation === "touch" && touchOpenDelay > 0) {
@@ -112,11 +126,15 @@ const activate = useStableCallback((event: React.MouseEvent, activation?: string
 
 // A stock Android mouse enters touch mode through the responder when pointer dispatch is off.
 const focusMouseTrigger = useStableCallback((event: React.SyntheticEvent) => {
-    if (focusTriggerOnMouseDown && !store.select("open") && !isNativeEventPrevented(event)) {
-      focusPopupView?.(event.currentTarget as HTMLElement);
-    }
+    if (!focusTriggerOnMouseDown || store.select("open")) return;
+    const native = event.nativeEvent as NativePopupPress;
+    const target = focusScope && getNativeFocusBeforePress(focusScope.current, native.timeStamp);
+    const pointer = native.pointerId ?? native.identifier;
+    mouseOrigin.current = target && target !== event.currentTarget && typeof pointer === "number" ? { target, pointer } : null;
+    if (!isNativeEventPrevented(event)) focusPopupView?.(event.currentTarget as HTMLElement);
   });
 const onTouchStart = useStableCallback((event: React.TouchEvent) => {
+    mouseOrigin.current = null;
     if (getNativePrimaryPressRoute(mouse, event) === "responder") {
       focusMouseTrigger(event);
     }
@@ -128,6 +146,7 @@ const onPointerDown = useStableCallback((event: React.PointerEvent) => {
     editorPress.current = undefined;
     pointerType.current = native.pointerType;
     mouseContact.current = undefined;
+    mouseOrigin.current = null;
     if (native.pointerType === "mouse" && native.button === 0 && native.isPrimary !== false) {
       focusMouseTrigger(event);
     }
@@ -155,6 +174,7 @@ const onPointerUp = useStableCallback((event: React.PointerEvent) => {
   });
 
 const onPointerCancel = useStableCallback(() => {
+    mouseOrigin.current = null;
     pointerType.current = undefined;
   });
 

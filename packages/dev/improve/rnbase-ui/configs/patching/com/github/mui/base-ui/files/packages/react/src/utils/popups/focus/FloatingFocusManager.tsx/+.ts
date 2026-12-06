@@ -386,7 +386,7 @@ import {
   type NativeFocusTarget,
 } from "./NativeOverlayFocusContext.native";
 import { nativePopupClosePressType, nativePopupItemPressType } from "../interactions/nativePopupItemMetadata.native";
-import { nativePopupTriggerPressType } from "../interactions/useClick.native";
+import { nativeMouseTriggerFallback, nativePopupTriggerPressType } from "../interactions/useClick.native";
 
 export type NativeOverlayFocus =
   | boolean
@@ -1184,7 +1184,9 @@ React.useLayoutEffect(() => {
         const opener = consumeNativePopupMouseOpener(focusScope.current, anchor);
         if (opener || !wasOpen.current) previousFocus.current = opener;
       } else if (!wasOpen.current) {
-        previousFocus.current = null;
+        const opening = store.context.openEvent;
+        previousFocus.current = opening && restorePreviousTrigger
+          ? getNativeFocusTarget(nativeMouseTriggerFallback.get(opening)) : null;
       }
     }
     if (restorePreviousTrigger && !programmatic) {

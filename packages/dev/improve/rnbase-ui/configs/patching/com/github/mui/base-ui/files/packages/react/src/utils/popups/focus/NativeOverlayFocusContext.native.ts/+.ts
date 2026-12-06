@@ -3,7 +3,7 @@ import { createModule } from "#patch";
 export default createModule(
   "Track focus ownership across nested native overlay roots.",
   `import * as React from "react";
-import { StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
+import { Platform, StyleSheet, type StyleProp, type TextInput, type View, type ViewStyle } from "react-native";
 import type { InteractionType } from "@base-ui/utils/useEnhancedClickHandler";
 import type { PopupInteractionStore } from "../types";
 import { NativeFocusHiddenContext } from "../../../native-focus-visibility.native";
@@ -120,6 +120,7 @@ export function getNativeFocusTarget(value: unknown): NativeFocusTarget | null {
 // React Native focus events do not provide a relatedTarget. Associate the preceding
 // captured host with the incoming event without changing the current focus owner.
 const lastCapturedFocus = new WeakMap<NativeOverlayFocusScope, NativeFocusTarget>();
+const blurredBeforePress = new WeakMap<NativeOverlayFocusScope, { target: NativeFocusTarget; time: number }>();
 const previousFocusByEvent = new WeakMap<object, NativeFocusTarget>();
 
 export function captureNativeOverlayFocus(
@@ -140,12 +141,28 @@ export function captureNativeOverlayFocus(
   if (target) notifyFocus(scope, { kind: "focus", target, previous, nativeEvent: event.nativeEvent });
 }
 
-export function captureNativeOverlayBlur(scope: NativeOverlayFocusScope, event: { target: unknown }) {
+export function captureNativeOverlayBlur(scope: NativeOverlayFocusScope, event: { target: unknown; nativeEvent: object }) {
   const target = scope.focused;
   if (target && target === event.target) {
     scope.focused = null;
+    // Android can blur the focused View while entering touch mode, before JS receives the press.
+    const time = (event.nativeEvent as { timeStamp?: number }).timeStamp;
+    if (Platform.OS === "android" && typeof time === "number") {
+      const blur = { target, time };
+      blurredBeforePress.set(scope, blur);
+      requestAnimationFrame(() => {
+        if (blurredBeforePress.get(scope) === blur) blurredBeforePress.delete(scope);
+      });
+    }
     notifyFocus(scope, { kind: "blur", target });
   }
+}
+
+export function getNativeFocusBeforePress(scope: NativeOverlayFocusScope, downTime: number): NativeFocusTarget | null {
+  if (Platform.OS !== "android") return null;
+  const blur = blurredBeforePress.get(scope);
+  // Fabric timestamps the pointer down from the MotionEvent and the resulting blur during dispatch.
+  return getNativeFocusTarget(scope.focused ?? (blur && blur.time >= downTime ? blur.target : null));
 }
 
 export function getPreviousNativeOverlayFocus(event: { nativeEvent: object }) {
