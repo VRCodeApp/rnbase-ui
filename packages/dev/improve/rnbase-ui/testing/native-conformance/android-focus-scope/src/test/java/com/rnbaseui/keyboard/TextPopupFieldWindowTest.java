@@ -354,6 +354,13 @@ public class TextPopupFieldWindowTest {
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
         if (pressProbe != null) {
           ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);
+          if (request.optBoolean("probePrimaryClick")) {
+            var click = ContextMenuReleaseTest.mousePressProbe("isPrimaryResponderClick");
+            if (click != null) {
+              ContextMenuReleaseTest.recordOwnership(result, mouseObserver, click,
+                  "topTouchEnd", "primaryResponderClick", false);
+            }
+          }
           if (request.optBoolean("probeMenuDrag")) {
             var begin = ContextMenuReleaseTest.mousePressProbe("beginMenuMouseDrag");
             if (begin != null) {

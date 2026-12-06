@@ -1451,8 +1451,16 @@ const comboboxPopupInstantCases = [
   "controlled `open` prop › is removed when the prop reopens the popup during a dismissal",
 ].map((title) => `<Combobox.Popup /> › data-instant › ${title}`);
 
+const comboboxPopupFinalFocusTitle =
+  "<Combobox.Popup /> › returns focus to an explicitly provided element when the popup closes";
+const comboboxPopupItemModalityTitle =
+  "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 const comboboxPopupInstantWindow = "combobox-popup-instant-window.native.test.tsx";
 const comboboxPopupInstantWindowCases = {
+  122: comboboxPopupItemModalityTitle,
+  166: comboboxPopupFinalFocusTitle,
+  "item-finger": "a finger selection reports touch to the final focus callback",
+  "veto-return": "canceling Escape keeps the explicit final focus target unfocused",
   ...Object.fromEntries(
     [231, 245, 298, 311, 341, 444, 456, 469].map((line, index) => [
       line,
@@ -1516,8 +1524,6 @@ const readOnlyRemovalFocusTitle =
   "<Combobox.ChipRemove /> › prop: readOnly › should be focusable but not functional when readOnly";
 const controlledQueryRestoreTitle =
   "<Combobox.Root /> › selection behavior › single › waits for a controlled query clear to commit before restoring the selection (items prop)";
-const comboboxPopupFinalFocusTitle =
-  "<Combobox.Popup /> › returns focus to an explicitly provided element when the popup closes";
 const chipEditorTabTitle =
   "<Combobox.Input /> › interaction behavior › focuses the last chip with ArrowLeft after tabbing from a chip back to the input";
 const disabledChipNavigationTitle =
@@ -2000,8 +2006,6 @@ const comboboxSelectionOwnershipCases = {
 
 const comboboxChipRemovePropagationTitle =
   "<Combobox.ChipRemove /> › interaction behavior › allows click and keyboard events to propagate when requested";
-const comboboxPopupItemModalityTitle =
-  "<Combobox.Popup /> › passes the close type of an item press to a finalFocus function";
 const comboboxPasteInputTitle = "<Combobox.Root /> › opens on paste input events";
 const comboboxProgrammaticInputTitle =
   "<Combobox.Root /> › does not open on programmatic input events";
@@ -2515,8 +2519,17 @@ const dedicatedCases = {
   "combobox/popup/ComboboxPopup.test.tsx": {
     "combobox-popup-lifecycle.native.test.tsx": [
       ...comboboxPopupInstantCases,
-      comboboxPopupFinalFocusTitle,
-      comboboxPopupItemModalityTitle,
+      ...[122, 166].map((line) => ({
+        line,
+        title: comboboxPopupInstantWindowCases[line],
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: comboboxPopupInstantWindow,
+          receipt: "android-focus-scope/combobox-popup-instant.md",
+          scene: String(line),
+        },
+      })),
     ],
   },
   [selectPopupInstantPath]: {
@@ -4074,18 +4087,6 @@ behaviorResiduals.push(
     title: comboboxExternalEditorVisibilityTitle,
     remaining:
       "On the retained iPhone the same UIKit trigger left AX while open and returned after each close. The external editor held first responder through filtering and selection. The covered trigger center lost the native hit, its uncovered edge could close the list, and Outside remained exposed and actionable. The one-module control restored open trigger AX exposure with the same touch route. HTML inert remains browser-specific.",
-  },
-  {
-    file: "src/combobox/popup/ComboboxPopup.test.tsx",
-    title: comboboxPopupFinalFocusTitle,
-    remaining:
-      "The renderer checks the mounted external focus destination and its focus notification after the editor delivers Escape. Physical keyboard and focus delivery remain unverified.",
-  },
-  {
-    file: "src/combobox/popup/ComboboxPopup.test.tsx",
-    title: comboboxPopupItemModalityTitle,
-    remaining:
-      "Native item press, editor Enter and TextInput submitEditing verify exact source identity and mouse or keyboard passed to finalFocus. Physical pointer, keyboard and OS focus delivery remain unverified.",
   },
   ...Object.entries(comboboxSelectionOwnershipCases).map(([title, remaining]) => ({
     file: "src/combobox/root/ComboboxRoot.test.tsx",

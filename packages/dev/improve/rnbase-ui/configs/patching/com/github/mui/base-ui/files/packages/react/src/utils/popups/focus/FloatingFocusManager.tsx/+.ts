@@ -950,8 +950,12 @@ const restore = useStableCallback(
         }
         // A caller can focus a different editor while accepting the close.
         if (toolbarDialogReturn && currentInput && !returnPopup.current?.contains?.(currentInput)) return;
+        // A ref can point to an ordinary Android View outside the popup. The
+        // hosting scope can focus that View even when imperative View focus is off.
+        const keyboardReturnToRef = closeType.current === "keyboard" && option != null &&
+          typeof option === "object" && typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         const scopeFocused = !alreadyFocused &&
-          (closeType.current === "mouse" || programmaticKeyboardReturn || toolbarDialogReturn) &&
+          (closeType.current === "mouse" || keyboardReturnToRef || programmaticKeyboardReturn || toolbarDialogReturn) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,

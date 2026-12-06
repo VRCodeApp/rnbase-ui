@@ -20,7 +20,7 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
-      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();\n  const mouse = selectionMode === 'multiple' && store.state.inline && Platform.OS === 'android' ? getNativeMouseModifiers() : null;",
+      "\n  const setNativeOrder = useNativeComboboxItemOrder();\n  const pressedPointer = React.useRef<string>();\n  const mouse = Platform.OS === 'android' ? getNativeMouseModifiers() : null;",
     );
     replace(
       "[buttonRef, forwardedRef, listItem.ref, itemRef]",
@@ -41,7 +41,8 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
       "function commitSelection(nativeEvent: MouseEvent) { $$$BODY }",
       `function commitSelection(event: React.MouseEvent) {
     const native = event.nativeEvent;
-    const pointer = (native as PointerEvent).pointerType || pressedPointer.current;
+    const responderMouse = isNativePrimaryResponderClick(mouse, event);
+    const pointer = responderMouse ? 'mouse' : (native as PointerEvent).pointerType || pressedPointer.current;
     pressedPointer.current = undefined;
     if (isNativeKeyboardActivation(native)) {
       nativePopupItemPressType.set(native, 'keyboard');
@@ -50,8 +51,8 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxRe
       nativePopupItemPressType.set(native, pointer);
     }
     // Stock Android can deliver the primary mouse release through Pressability without a hover event.
-    if (mouse && itemProps.onPointerMove && hasRegistered && !highlighted &&
-        isNativePrimaryResponderClick(mouse, event)) {
+    if (responderMouse && selectionMode === 'multiple' && store.state.inline &&
+        itemProps.onPointerMove && hasRegistered && !highlighted) {
       store.context.setIndices({ activeIndex: index, type: 'pointer', event: native });
     }
     store.context.handleSelection(native, itemValue);

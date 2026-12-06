@@ -13,9 +13,31 @@ import {
 
 jest.setTimeout(240_000);
 
-const fabric = createPopupWindowHarness({ getBoundingClientRect: () => [24, 48, 144, 48] });
-const { Animated, View, Text, Pressable } =
+const pointerEvents = process.env.RNBASE_COMBOBOX_POPUP_INSTANT_POINTER_EVENTS !== "false";
+const imperativeFocus = process.env.RNBASE_COMBOBOX_POPUP_INSTANT_IMPERATIVE_FOCUS !== "false";
+const fabric = createPopupWindowHarness({
+  viewFocus: imperativeFocus,
+  imperativeEvents: imperativeFocus,
+  getBoundingClientRect: () => [24, 48, 144, 48],
+});
+const { Animated, NativeModules, View, Text, Pressable } =
   require("react-native") as typeof import("react-native");
+let mouseRelease: Frame["events"][number] | undefined;
+const legacyMouse = process.env.RNBASE_COMBOBOX_POPUP_INSTANT_LEGACY_MOUSE === "1";
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: legacyMouse
+    ? {}
+    : {
+        isPrimaryResponderClick: (...identity: number[]) => {
+          if (!mouseRelease?.primaryResponderClick) return false;
+          const { targetSurface, target, identifier, timestamp } = mouseRelease.payload;
+          return [targetSurface, target, identifier, timestamp].every(
+            (value, i) => value === identity[i],
+          );
+        },
+      },
+});
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbase-ui/react/host");
@@ -63,6 +85,7 @@ type Frame = {
     tag: number;
     type: string;
     projectedInitialText?: boolean;
+    primaryResponderClick?: boolean;
     payload: Record<string, unknown>;
   }[];
 };
@@ -83,6 +106,9 @@ async function read(name: string) {
 beforeAll(() =>
   write("scenarios", {
     ids: trials.map(({ id }) => id),
+    pointerEvents,
+    imperativeFocus,
+    observeMousePress: trials.some(({ scene }) => scene === "122" || scene === "item-finger"),
     genericKeys: Object.fromEntries(trials.map(({ id, profile }) => [id, profile === "generic"])),
   }),
 );
@@ -103,6 +129,10 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
   const values: { value: string | null; reason: string }[] = [];
   const highlighted: (string | undefined)[] = [];
   const endings: boolean[] = [];
+  const explicitReturn = scene === "166" || scene === "veto-return";
+  const itemModality = scene === "122" || scene === "item-finger";
+  const finalFocusCalls: string[] = [];
+  const finalRef = React.createRef<React.ComponentRef<typeof Pressable>>();
   const trace: unknown[] = [];
   const opacity = new Animated.Value(1);
   const actionsRef = React.createRef<ComboboxTypes.Root.Actions>();
@@ -124,6 +154,56 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
       return () => animation.stop();
     }, [ending]);
     return <Animated.View {...host} style={[host.style, { opacity }]} />;
+  }
+
+  function FinalFocusFixture() {
+    return (
+      <View testID="surface">
+        <PortalHost>
+          {explicitReturn && (
+            <Pressable ref={finalRef} testID="external" role="button">
+              <Text>final focus</Text>
+            </Pressable>
+          )}
+          <Combobox.Root<string>
+            defaultOpen={explicitReturn}
+            onOpenChange={(open, details) => {
+              if (scene === "veto-return" && !open && opens.length === 0) details.cancel();
+              opens.push({ open, reason: details.reason });
+            }}
+            onValueChange={(value, details) => values.push({ value, reason: details.reason })}
+          >
+            <Combobox.Input testID="input" />
+            <Combobox.Portal>
+              <Combobox.Positioner testID="positioner">
+                <Combobox.Popup
+                  testID="popup"
+                  finalFocus={
+                    explicitReturn
+                      ? finalRef
+                      : (type) => {
+                          finalFocusCalls.push(type);
+                          return false;
+                        }
+                  }
+                >
+                  <Combobox.List>
+                    <Combobox.Item value="a" testID="a">
+                      a
+                    </Combobox.Item>
+                    {itemModality && (
+                      <Combobox.Item value="b" testID="b">
+                        b
+                      </Combobox.Item>
+                    )}
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+        </PortalHost>
+      </View>
+    );
   }
 
   function App() {
@@ -219,7 +299,7 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
 
   async function packet(
     action: Phase = "",
-    options: { target?: string; key?: string; text?: string } = {},
+    options: { target?: string; key?: string; text?: string; finger?: boolean } = {},
   ) {
     const name = `${id}-${step++}`;
     const nodes = new Map<number, PopupWindowNode>();
@@ -249,9 +329,12 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
       observeHosts: Object.values(observed).filter((tag) => tag !== undefined),
       traceComposition: scene === "composing",
       traceInputKey: true,
+      probePrimaryClick: itemModality,
+      finger: options.finger,
       freshKeyClock: true,
     });
     const frame = await read(name + "-receive");
+    mouseRelease = frame.events.find(({ type }) => type === "topTouchEnd");
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload, projectedInitialText }) => {
         const node = nodes.get(tag);
@@ -278,9 +361,9 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
     expect((await packet("mouse-up", { target })).hit).toBe(tag);
   }
 
-  async function key(key: string, code: number, owner: string) {
+  async function key(key: string, code: number, owner?: string) {
     const down = await packet("key-down", { key });
-    expect(down.beforeInput).toBe(find(owner)?.tag);
+    if (owner) expect(down.beforeInput).toBe(find(owner)?.tag);
     expect(down.inputKey).toMatchObject({
       keyCode: code,
       action: 0,
@@ -295,6 +378,64 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
   }
 
   try {
+    if (itemModality || explicitReturn) {
+      await React.act(async () =>
+        fabric.renderer.render(<FinalFocusFixture />, surface, null, true),
+      );
+      const mounted = await packet();
+      if (explicitReturn) {
+        const destination = find("external")!.tag;
+        const popup = find("popup")!.tag;
+        expect(mounted.observedHosts[popup]?.shown).toBe(true);
+        expect(mounted.focus).not.toBe(destination);
+        if (scene === "veto-return") {
+          await key("Escape", 111);
+          const vetoed = await packet();
+          expect(vetoed.focus).toBe(mounted.focus);
+          expect(find("popup")?.tag).toBe(popup);
+          expect(opens).toEqual([{ open: false, reason: "escape-key" }]);
+        }
+        await key("Escape", 111);
+        const settled = await packet();
+        expect(opens).toHaveLength(scene === "veto-return" ? 2 : 1);
+        expect(opens.at(-1)).toEqual({ open: false, reason: "escape-key" });
+        expect(find("popup")).toBeFalsy();
+        expect(settled.focus).toBe(destination);
+      } else {
+        expect(find("popup")).toBeFalsy();
+        await mouse("input");
+        expect((await packet()).observedHosts[find("popup")!.tag]?.shown).toBe(true);
+        const finger = scene === "item-finger";
+        const tag = find("a")!.tag;
+        const down = await packet("mouse-down", { target: "a", finger });
+        const release = await packet("mouse-up", { target: "a", finger });
+        expect(down.hit).toBe(tag);
+        expect(release.hit).toBe(tag);
+        if (!pointerEvents) {
+          expect(
+            release.events.find(({ type }) => type === "topTouchEnd")?.primaryResponderClick,
+          ).toBe(!finger);
+        }
+        await packet();
+        expect(find("popup")).toBeFalsy();
+        const pressType = finger || (legacyMouse && !pointerEvents) ? "touch" : "mouse";
+        expect(finalFocusCalls).toEqual([pressType]);
+        expect(values).toEqual([{ value: "a", reason: "item-press" }]);
+        expect((await packet("focus", { target: "input" })).focus).toBe(find("input")!.tag);
+        await key("ArrowDown", 20, "input");
+        expect((await packet()).observedHosts[find("popup")!.tag]?.shown).toBe(true);
+        await key("ArrowDown", 20, "input");
+        await key("Enter", 66, "input");
+        await packet();
+        expect(find("popup")).toBeFalsy();
+        expect(finalFocusCalls).toEqual([pressType, "keyboard"]);
+        expect(values).toEqual([
+          { value: "a", reason: "item-press" },
+          { value: "b", reason: "item-press" },
+        ]);
+      }
+      return;
+    }
     await React.act(async () => fabric.renderer.render(<App />, surface, null, true));
     await packet();
     const opening = marks();
@@ -444,6 +585,15 @@ test.each(trials)("$profile › $title", async ({ id, scene, profile, title }: T
     expect(endings).toEqual([scene !== "469"]);
   } finally {
     write(`${id}-${step}-send`, { action: "done" });
-    write(`${id}-summary`, { title, states, opens, values, highlighted, endings, trace });
+    write(`${id}-summary`, {
+      title,
+      states,
+      opens,
+      values,
+      highlighted,
+      endings,
+      finalFocusCalls,
+      trace,
+    });
   }
 });
