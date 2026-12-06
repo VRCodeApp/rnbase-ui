@@ -313,6 +313,7 @@ test {
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('popoverTabExchange').isPresent()) {
+        systemProperty 'rnbase.popoverTabGenericKeys', providers.gradleProperty('popoverTabGenericKeys').getOrElse('false')
         systemProperty 'rnbase.popoverTabExchange', file(providers.gradleProperty('popoverTabExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }

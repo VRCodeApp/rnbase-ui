@@ -2837,7 +2837,19 @@ nativeContracts["popover-transform-origin.native.test.tsx"] = {
   "native Popover transform origin controls › keeps a render element's style precedence over the part style": 1,
 };
 dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"]["popover-interactions.native.test.tsx"] =
-  ["<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>"];
+  [
+    {
+      title:
+        "<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>",
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "popover-tab-window.native.test.tsx",
+        receipt: "android-focus-scope/popover-editor-tab.md",
+        scene: "488-contained",
+      },
+    },
+  ];
 dedicatedCases["popover/trigger/PopoverTrigger.test.tsx"][
   "popover-interactions.native.test.tsx"
 ].push(...cases("<Popover.Trigger /> › prop: disabled", "disables the popover", "custom element"));
@@ -2907,12 +2919,6 @@ behaviorResiduals.push(
       "<Popover.Popup /> › openOnHover: delay + click › returns focus to the trigger if opened by click before the hover delay completes",
     remaining:
       "The native focus request reaches the pressed trigger after the real hover timer and popup close. Verify actual focus and pointer delivery to the trigger on device.",
-  },
-  {
-    file: "src/popover/trigger/PopoverTrigger.test.tsx",
-    title: "<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>",
-    remaining:
-      "The non-button View uses the actual native Enter and Space handlers through all six steps. Backward Tab between steps depends on OS focus navigation, so the fixture requests focus and delivers the key at that same host.",
   },
 );
 

@@ -403,7 +403,7 @@ export type FloatingFocusManagerProps = Omit<
   defaultDialogPopup?: boolean | undefined;
   menuModalFocusFallback?: "implicit" | "resolved" | undefined;
   selectInitiallyOpenFocus?: boolean | undefined;
-  initialFocusViaScope?: boolean | "descendant" | undefined;
+  initialFocusViaScope?: boolean | "descendant" | "popover" | undefined;
   focusScriptedPopup?: ((popup: HTMLElement, trigger: HTMLElement) => boolean) | undefined;
   contextMenuPointerTime?: number | undefined;
   contextMenuPopupRef?: React.RefObject<HTMLElement | null> | undefined;
@@ -819,7 +819,9 @@ const runInitialFocus = useStableCallback((
     }
     if (target) {
       const owner = getNativeDismissalStore();
-      const targetTag = selectInitial && recoveryPopupTag != null
+      // The non-tabbable Popover container can hold native focus for one visit.
+      const focusPopoverContainer = initialFocusViaScope === "popover" && target === popup;
+      const targetTag = (selectInitial || focusPopoverContainer) && recoveryPopupTag != null
         ? nativeHardwareMenuTag(target as HTMLElement)
         : null;
       // A stock click from a Menu item can have no preceding pointer event.
@@ -840,7 +842,7 @@ const runInitialFocus = useStableCallback((
         defaultFocus && (type !== "touch" || (initialFocusCandidates != null &&
           !firstNativePopupInitialFocus(initialFocusCandidates, popup, true)));
       const scopeInitialFocus = (emptyModalView != null && target === element) || initialFocusViaScope === true ||
-        (initialFocusViaScope === "descendant" && target !== popup);
+        ((initialFocusViaScope === "descendant" || initialFocusViaScope === "popover") && target !== popup);
       const keyboardFocused = (!owner || owner === store) && (
         focusContextMenu ||
         (focusScriptedPopup && type === "keyboard" && target === popup && anchor &&

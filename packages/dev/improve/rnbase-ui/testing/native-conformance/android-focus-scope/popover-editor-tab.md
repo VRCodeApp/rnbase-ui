@@ -41,6 +41,16 @@ The packed Android API 35 exchange passed all six original arrangements plus the
 
 The same eight cases passed on the `ff3edee7` publication pack (React SHA-256 `807e4a2cd3f1497de6dc5b36d98e6e220022afe39b8d2d3570eaf06c6cee4891`). Use the exchange below with `RNBASE_POPOVER_TAB_FILTER='^(1458|1484|siblings|close-return)'`. The earlier installed capture used a build without this bridge. Installed Fabric transport, iOS traversal and browser focus guards remain open. [Earlier installed Android capture](../device/overlay-focus/android.md)
 
+## Custom trigger keyboard toggles
+
+PopoverTrigger line 488 renders a non-button View, a portaled popup containing text, and a following button. The Activity focuses the trigger once. In each cycle an opening key moves focus into the popup, Shift+Tab returns to the original trigger View while the popup stays visible, and a closing key dismisses it. The three opening and closing pairs are Enter/Enter, Enter/Space and Space/Space. Each press sends exactly one open or close request.
+
+On Android API 35 the parent package opened the popup with focus still on the trigger. Its first Shift+Tab moved to the following button and closed the popup with `focus-out`. The repair uses the existing scoped Popover command to focus the popup container for one visit and includes it in the return path to the trigger. A Toolbar retains its existing focus policy for a keyboard-opened popup. Android's View handles Space on release. With generic key events enabled, the trigger also receives Space key-up before the View click.
+
+The full sequence passed with generic key events enabled and disabled. A standard button passed the same three cycles. The caller's `initialFocus={false}` kept focus on the trigger, and canceling an opening request left the popup closed. Removing only the initial focus command left focus on the trigger. Removing only the empty popup from the Tab return path moved focus to the following button on Shift+Tab. Restoring JavaScript Space activation duplicated requests when generic key events were enabled.
+
+These observations come from a mounted Android Window in the JVM. They establish a native equivalent for the upstream keyboard sequence. Installed input transport and physical keyboard behavior require separate measurements.
+
 ## Repeat the exchange
 
 Stage fresh React and Utils tarballs as shown in the [archive staging example](../composite-form-space.md#reproduce-with-isolated-package-archives). Use a fresh exchange directory and the Android dependencies from the [test setup](README.md).
@@ -63,3 +73,5 @@ gradle --offline --no-daemon -p "$fixture/android-focus-scope" test \
 ```
 
 The renderer accepts `RNBASE_POPOVER_TAB_FILTER` to select declaration numbers, trigger arrangements, or a control. Each exchange writes the native packets and per-scenario focus and state summaries. The installed Fabric transport, iOS focus, TalkBack traversal and the browser's DOM guard implementation remain unmeasured. [Earlier installed Android captures](../device/overlay-focus/android.md)
+
+Set `RNBASE_POPOVER_TAB_FILTER='^488-'` to run the four keyboard-toggle scenes. To enable generic Android key events for those scenes, pass `-PpopoverTabGenericKeys=true` and select `PopupFinalFocusTest.dispatchPopoverTabWithGenericKeyFlags` in the Gradle command.

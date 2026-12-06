@@ -147,7 +147,13 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchPopoverTabWithStockKeyFlags() throws Exception {
+    Assume.assumeFalse(Boolean.getBoolean("rnbase.popoverTabGenericKeys"));
     runExchange("rnbase.popoverTabExchange", false, true);
+  }
+
+  @Test public void dispatchPopoverTabWithGenericKeyFlags() throws Exception {
+    Assume.assumeTrue(Boolean.getBoolean("rnbase.popoverTabGenericKeys"));
+    runExchange("rnbase.popoverTabExchange", false, false, true, false, false);
   }
 
   @Test public void dispatchDisclosureTriggerInputInTheActivity() throws Exception {

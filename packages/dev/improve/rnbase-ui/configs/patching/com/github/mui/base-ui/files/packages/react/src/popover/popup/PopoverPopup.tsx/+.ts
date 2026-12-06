@@ -176,7 +176,7 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
     addAfter(
       focusManager.field("name")!,
       ` restorePreviousTrigger restoreProgrammaticKeyboardClose={modal === false} hiddenFocusPopup={popupElement} selectInitiallyOpenFocus={initialFocus === undefined && nativeInitiallyOpenPopovers.has(store)} initialFocusCandidates={focusCandidates}
-      initialFocusViaScope={nativeToolbar ? 'descendant' : undefined}
+      initialFocusViaScope={keyboardPopupFocus ? 'popover' : nativeToolbar ? 'descendant' : undefined}
       retainedEscapeStore={modal === false && finalFocus === undefined ? store : undefined}`,
     );
     addAfter(
@@ -184,17 +184,20 @@ import { NativePortalDestinationContext, nativePortalContains } from '../../util
         "const resolvedInitialFocus = initialFocus === undefined ? createDefaultInitialFocus(store.context.popupRef) : initialFocus;",
       ),
       `
+  const defaultKeyboardFocus = initialFocus === undefined && openMethod === 'keyboard';
   // The portal can render outside the Toolbar context. Follow the active trigger's native host.
-  let nativeToolbar = initialFocus === undefined && openMethod === 'keyboard'
-    ? activeTriggerElement?.parentElement : null;
+  let nativeToolbar = defaultKeyboardFocus ? activeTriggerElement?.parentElement : null;
   while (nativeToolbar && nativeToolbar.tagName !== 'RN:RnbaseToolbarFocus') {
     nativeToolbar = nativeToolbar.parentElement;
   }
+  // An empty Toolbar popup keeps keyboard ownership on its composite trigger.
+  const keyboardPopupFocus = Platform.OS === 'android' && !nativeToolbar && defaultKeyboardFocus &&
+    modal === false && elementProps.tabIndex == null;
   const [focusCandidates] = React.useState(() => new Set<NativeFocusTarget>());
   const popupElement = store.useState('popupElement');
   const tabBoundary = React.useContext(NativePopupTabContext);
   const controlled = store.state.openProp !== undefined;
-  const focusEmptyPopup = modal === false && initialFocus === false && elementProps.tabIndex == null;
+  const focusEmptyPopup = keyboardPopupFocus || (modal === false && initialFocus === false && elementProps.tabIndex == null);
   const pendingTabReturn = React.useRef<(() => void) | null>(null);
   React.useLayoutEffect(() => {
     function finishIfClosed() {

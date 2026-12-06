@@ -13,7 +13,7 @@ const fabric = createPopupWindowHarness({
   getBoundingClientRect: () => [24, 48, 144, 48],
   viewFocus: false,
 });
-const { TextInput, View } = require("react-native") as typeof import("react-native");
+const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
@@ -27,6 +27,8 @@ const arrangements = ["contained", "detached", "multiple"] as const;
 const originals = [1162, 1187, 1238, 1287, 1351, 1378, 1458, 1484] as const;
 const roundTripTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › standard tabbing back and forth of a non-modal floating element";
+const customTriggerTitle =
+  "<Popover.Trigger /> › should toggle closed with Enter or Space when rendering a <div>";
 const dynamicTitle =
   "FloatingFocusManager › JSDOM-only coverage: combobox, focus return, hover and tabIndex scenarios › floating element with managed tabIndex is downgraded once content becomes tabbable";
 const cases = [
@@ -41,6 +43,9 @@ const cases = [
         control,
       }) as const,
   ),
+  ...["", "488-opt-out", "488-veto", "488-button"].map(
+    (control) => ({ line: 488, arrangement: "contained", control }) as const,
+  ),
   { line: 3138, arrangement: "contained", control: "" } as const,
   { line: 3018, arrangement: "contained", control: "" } as const,
 ].map((entry) => {
@@ -48,7 +53,14 @@ const cases = [
   return {
     ...entry,
     id,
-    title: entry.line === 3018 ? dynamicTitle : entry.line === 3138 ? roundTripTitle : id,
+    title:
+      entry.line === 488
+        ? entry.control || customTriggerTitle
+        : entry.line === 3018
+          ? dynamicTitle
+          : entry.line === 3138
+            ? roundTripTitle
+            : id,
   };
 });
 type Scenario = (typeof cases)[number];
@@ -68,6 +80,39 @@ function Fixture({
 }) {
   const handle = React.useMemo(() => Popover.createHandle(), []);
   const { arrangement, line, control } = scenario;
+  if (line === 488) {
+    return (
+      <View testID="surface" collapsable={false}>
+        <PortalHost>
+          <Popover.Root
+            onOpenChange={(open, details) => {
+              onChange(`popover:${open}:${details.reason}`);
+              if (open && control === "488-veto") details.cancel();
+            }}
+          >
+            <Popover.Trigger
+              testID="trigger"
+              render={control === "488-button" ? undefined : <View />}
+              nativeButton={control === "488-button"}
+            >
+              <Text>Toggle</Text>
+            </Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup
+                  testID="popup"
+                  initialFocus={control === "488-opt-out" ? false : undefined}
+                >
+                  <Text>Content</Text>
+                </Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+          <Button testID="following">Other button</Button>
+        </PortalHost>
+      </View>
+    );
+  }
   if (line === 3138 || line === 3018) {
     return (
       <View testID="surface" collapsable={false}>
@@ -168,6 +213,7 @@ function write(name: string, value: unknown) {
 type Result = {
   focus: number;
   focusClass: string | null;
+  focusIdentity?: number;
   targetFocusable?: boolean;
   visibleTags: number[];
   rejectedCommands: unknown[];
@@ -178,6 +224,7 @@ type Checkpoint = {
   label: string;
   focus: string | number;
   focusClass: string | null;
+  focusIdentity?: number;
   targetFocusable?: boolean;
   open: boolean;
   combo: boolean;
@@ -260,6 +307,7 @@ afterEach(async () => {
         label,
         focus: name(result.focus),
         focusClass: result.focusClass,
+        focusIdentity: result.focusIdentity,
         targetFocusable: result.targetFocusable,
         open: find("trigger")?.props?.accessibilityState?.expanded === true,
         combo: Boolean(find("list")),
@@ -293,7 +341,7 @@ afterEach(async () => {
       return { down, up, settled: await settle(label) };
     }
 
-    write(id + "-plan", { initialFocusReplay: true });
+    write(id + "-plan", { initialFocusReplay: true, tracePopupFocus: line === 488 });
     try {
       async function renderFixture(content?: PopupTabContent) {
         await React.act(async () =>
@@ -310,6 +358,58 @@ afterEach(async () => {
         );
       }
       await renderFixture(line === 3018 ? "empty" : undefined);
+      if (line === 488) {
+        const trigger = find("trigger")!.tag;
+        const start = await packet("focus custom trigger", "focus", "trigger");
+        expect(start.focus).toBe("trigger");
+        const requests: string[] = [];
+        const triggerFocus = { focus: "trigger", focusIdentity: start.focusIdentity };
+        expect(start.focusIdentity).toBeTruthy();
+        if (control === "488-veto" || control === "488-opt-out") {
+          const veto = control === "488-veto";
+          for (const key of ["Enter", " "]) {
+            requests.push("popover:true:trigger-press");
+            expect((await press(key)).settled).toMatchObject({
+              ...triggerFocus,
+              open: !veto,
+              changes: requests,
+            });
+            if (!veto) {
+              requests.push("popover:false:trigger-press");
+              expect((await press(key)).settled).toMatchObject({
+                ...triggerFocus,
+                open: false,
+                changes: requests,
+              });
+            }
+          }
+          return;
+        }
+        for (const [openKey, closeKey] of [
+          ["Enter", "Enter"],
+          ["Enter", " "],
+          [" ", " "],
+        ]) {
+          const opened = (await press(openKey, "open")).settled;
+          const returned = (await press("Shift+Tab", "return to trigger")).settled;
+          const closed = (await press(closeKey, "close")).settled;
+          requests.push("popover:true:trigger-press");
+          expect(opened).toMatchObject({ focus: "popup", open: true, changes: requests });
+          expect(opened.shown).toContain("popup");
+          expect(returned).toMatchObject({
+            ...triggerFocus,
+            open: true,
+            popupHost: opened.popupHost,
+            changes: requests,
+          });
+          requests.push("popover:false:trigger-press");
+          expect(closed).toMatchObject({ ...triggerFocus, open: false, changes: requests });
+          expect(closed.shown).not.toContain("popup");
+        }
+        expect(find("trigger")!.tag).toBe(trigger);
+        expect(trace.flatMap((step) => step.rejected)).toEqual([]);
+        return;
+      }
       if (line === 3018) {
         const initial = await settle("initial empty");
         await packet("focus reference", "focus", "trigger");

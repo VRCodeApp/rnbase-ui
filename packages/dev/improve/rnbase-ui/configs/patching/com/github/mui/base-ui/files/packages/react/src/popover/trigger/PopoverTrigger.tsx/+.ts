@@ -87,6 +87,10 @@ export const nativePopoverHoverPresses = new WeakMap<PopoverStore, WeakSet<Event
       "useClick(store, { stickIfOpen: getStickIfOpen })",
       "useClick(store, { stickIfOpen: getStickIfOpen, triggerElementRef, focusTriggerOnMouseDown: true })",
     );
+    replace(
+      "useButton({ disabled, native: nativeButton })",
+      "useButton({ disabled, native: nativeButton, androidStockSpaceClick: 'non-composite' })",
+    );
     const openMethod = one("useOpenMethodTriggerProps(() => store.select('open'), $SET_METHOD)");
     addAfter(openMethod.getMatch("SET_METHOD")!, ", true, true, true");
     removeImport("../../utils/popups/useTriggerFocusGuards");
