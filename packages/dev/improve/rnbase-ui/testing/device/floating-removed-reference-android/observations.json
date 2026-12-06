@@ -1,0 +1,378 @@
+{
+  "sourceCommit": "e3b88342b0910bfef58a2bbd49741232ef0efb9f",
+  "packages": {
+    "react": "b15c90c5ac4282ef45e9f01af4b8bf9caf3ef271632e48163ca5c0c5bd0ac793",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "cases": {
+    "modal": {
+      "opened": {
+        "reference": {
+          "tag": 6,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 12,
+          "connected": true
+        },
+        "remove": {
+          "tag": 34,
+          "connected": true
+        },
+        "popup": {
+          "tag": 36,
+          "connected": true
+        }
+      },
+      "closed": {
+        "reference": {
+          "tag": 6,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 12,
+          "connected": true
+        },
+        "remove": {
+          "tag": 34,
+          "connected": false
+        },
+        "popup": {
+          "tag": 36,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "d9f0ee4",
+        "tag": 12,
+        "button": "fallback"
+      }
+    },
+    "non-modal": {
+      "opened": {
+        "reference": {
+          "tag": 48,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 54,
+          "connected": true
+        },
+        "remove": {
+          "tag": 62,
+          "connected": true
+        },
+        "popup": {
+          "tag": 64,
+          "connected": true
+        }
+      },
+      "closed": {
+        "reference": {
+          "tag": 48,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 54,
+          "connected": true
+        },
+        "remove": {
+          "tag": 62,
+          "connected": false
+        },
+        "popup": {
+          "tag": 64,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "dc92fe5",
+        "tag": 54,
+        "button": "fallback"
+      }
+    },
+    "disabled-modal": {
+      "opened": {
+        "reference": {
+          "tag": 76,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 82,
+          "connected": true
+        },
+        "next": {
+          "tag": 88,
+          "connected": true
+        },
+        "remove": {
+          "tag": 96,
+          "connected": true
+        },
+        "popup": {
+          "tag": 98,
+          "connected": true
+        }
+      },
+      "closed": {
+        "reference": {
+          "tag": 76,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 82,
+          "connected": true
+        },
+        "next": {
+          "tag": 88,
+          "connected": true
+        },
+        "remove": {
+          "tag": 96,
+          "connected": false
+        },
+        "popup": {
+          "tag": 98,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "4b6a1e6",
+        "tag": 88,
+        "button": "next"
+      }
+    },
+    "disabled-non-modal": {
+      "opened": {
+        "reference": {
+          "tag": 110,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 116,
+          "connected": true
+        },
+        "next": {
+          "tag": 122,
+          "connected": true
+        },
+        "remove": {
+          "tag": 130,
+          "connected": true
+        },
+        "popup": {
+          "tag": 132,
+          "connected": true
+        }
+      },
+      "closed": {
+        "reference": {
+          "tag": 110,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 116,
+          "connected": true
+        },
+        "next": {
+          "tag": 122,
+          "connected": true
+        },
+        "remove": {
+          "tag": 130,
+          "connected": false
+        },
+        "popup": {
+          "tag": 132,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "ac133cc",
+        "tag": 122,
+        "button": "next"
+      }
+    },
+    "earlier-modal": {
+      "opened": {
+        "earlier": {
+          "tag": 144,
+          "connected": true
+        },
+        "reference": {
+          "tag": 150,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 156,
+          "connected": true
+        },
+        "remove": {
+          "tag": 164,
+          "connected": true
+        },
+        "popup": {
+          "tag": 166,
+          "connected": true
+        }
+      },
+      "closed": {
+        "earlier": {
+          "tag": 144,
+          "connected": true
+        },
+        "reference": {
+          "tag": 150,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 156,
+          "connected": true
+        },
+        "remove": {
+          "tag": 164,
+          "connected": false
+        },
+        "popup": {
+          "tag": 166,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "fa0688a",
+        "tag": 144,
+        "button": "earlier"
+      }
+    },
+    "earlier-non-modal": {
+      "opened": {
+        "earlier": {
+          "tag": 178,
+          "connected": true
+        },
+        "reference": {
+          "tag": 184,
+          "connected": true
+        },
+        "fallback": {
+          "tag": 190,
+          "connected": true
+        },
+        "remove": {
+          "tag": 198,
+          "connected": true
+        },
+        "popup": {
+          "tag": 200,
+          "connected": true
+        }
+      },
+      "closed": {
+        "earlier": {
+          "tag": 178,
+          "connected": true
+        },
+        "reference": {
+          "tag": 184,
+          "connected": false
+        },
+        "fallback": {
+          "tag": 190,
+          "connected": true
+        },
+        "remove": {
+          "tag": 198,
+          "connected": false
+        },
+        "popup": {
+          "tag": 200,
+          "connected": false
+        }
+      },
+      "actions": [
+        [true, "trigger-press"],
+        [false, "remove"]
+      ],
+      "focusOpen": null,
+      "focusClosed": null,
+      "afterTab": {
+        "view": "7aa74af",
+        "tag": 178,
+        "button": "earlier"
+      }
+    }
+  },
+  "androidApi": "36",
+  "systemImage": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.D1/13818094:user/release-keys",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "metro": {
+    "bundle": "http://10.0.2.2:8082/index.bundle?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=true&sourcePaths=url-server",
+    "sourceMap": "http://127.0.0.1:8082/index.map?platform=android&dev=true&lazy=true&minify=false&app=com.rnbaseui.hoveraudit&modulesOnly=false&runModule=true&excludeSource=false&sourcePaths=url-server",
+    "modules": {
+      "@exports/button/index.js": "f4fb1256b7b08a2bbf6c9fb5fc5c239a1d9d7b495da16e90bcd81a22d9d7a524",
+      "@exports/host/index.js": "0bc572ceee35cd1e2f34f42e1e655bf794f3ebc154c018f49f390c5912cd346a",
+      "button/Button.native.js": "dde26ca384b059f2889f2b8fc80c8518b41b8ba616e77b76f9d47eb5ae0c801e",
+      "utils/popups/interactions/useClick.native.js": "b228321d6376f9c0245808fa3bb95b7ec00ea09e1f9abb0b6faa080cb35ec519",
+      "utils/popups/floating-root/useFloatingRootStore.js": "1dcb12f596843b1a73130943ba78699c1e39717a0a29e918aa56c3480c089975",
+      "utils/popups/focus/FloatingFocusManager.native.js": "8bed107ba93742d6c461c5d5723591beecf2ba20bd269a64da72899f68cadb60",
+      "utils/popups/focus/NativeOverlayFocusContext.native.js": "9b9c34ad0c49320068b926d92c41aea074bc6585e895bf1f1778eec9c4d0d64f",
+      "utils/popups/portal/FloatingPortal.native.js": "764f819bbb59218e4faec834660eeea6e93a3033ef1de40c8cecad9c80372594",
+      "utils/useMergedRefs.js": "284cdf45076e2133629fd902a5579e9720de282867d6effbf0f023606d000b1c"
+    },
+    "fixtureSha256": "eca2a7fd86a2b95c0eab1e49107c31fcc70aef8b2356a0fda684dc47eed6c9a6"
+  },
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "upstreamFile": "src/utils/popups/focus/FloatingFocusManager.test.tsx",
+  "upstreamLines": {
+    "modal": 393,
+    "non-modal": 447
+  },
+  "jsdom": {
+    "generated": [
+      "preserves tabbable context next to reference element if removed (modal)",
+      "preserves tabbable context next to reference element if removed (non-modal)",
+      "preserves tabbable context next to reference element earlier if removed (modal)",
+      "preserves tabbable context next to reference element earlier if removed (non-modal)",
+      "preserves tabbable context next to reference element disabled if removed (modal)",
+      "preserves tabbable context next to reference element disabled if removed (non-modal)"
+    ],
+    "reference": [
+      "preserves tabbable context next to reference element if removed (modal)",
+      "preserves tabbable context next to reference element if removed (non-modal)",
+      "preserves tabbable context next to reference element earlier if removed (modal)",
+      "preserves tabbable context next to reference element earlier if removed (non-modal)",
+      "preserves tabbable context next to reference element disabled if removed (modal)",
+      "preserves tabbable context next to reference element disabled if removed (non-modal)"
+    ]
+  }
+}

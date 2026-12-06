@@ -1,0 +1,150 @@
+import * as React from "react";
+import { findNodeHandle, NativeModules, View } from "react-native";
+import { Button } from "@rnbase-ui/react/button";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { useFloatingRootStore } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/floating-root/useFloatingRootStore.js";
+import { useClick } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/interactions/useClick.native.js";
+import { FloatingPortal } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/portal/FloatingPortal.native.js";
+import { FloatingFocusManager } from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/FloatingFocusManager.native.js";
+import {
+  NativeInitialFocusContext,
+  useNativeOverlayFocusOwner,
+} from "./node_modules/@rnbase-ui/react/dist/native/utils/popups/focus/NativeOverlayFocusContext.native.js";
+
+const scenes = [
+  "modal",
+  "non-modal",
+  "disabled-modal",
+  "disabled-non-modal",
+  "earlier-modal",
+  "earlier-non-modal",
+];
+const style = {
+  width: 210,
+  height: 52,
+  margin: 12,
+  backgroundColor: "#c3d9ea",
+  justifyContent: "center",
+};
+
+function Trial({ scene, next }) {
+  const [open, setOpen] = React.useState(false);
+  const [removed, setRemoved] = React.useState(false);
+  const [candidates] = React.useState(() => new Set());
+  const modal = !scene.endsWith("non-modal");
+  const disabled = scene.startsWith("disabled-");
+  const earlier = scene.startsWith("earlier-");
+  const state = removed ? "removed" : open ? "open" : "ready";
+  const calls = React.useRef([]);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(value, details) {
+      calls.current.push([value, details.reason]);
+      setOpen(value);
+    },
+  });
+  useNativeOverlayFocusOwner(store, open);
+  const click = useClick(store);
+  const hosts = React.useRef({});
+  const refs = React.useMemo(
+    () =>
+      Object.fromEntries(
+        ["earlier", "reference", "popup", "remove", "fallback", "next"].map((id) => [
+          id,
+          (node) => {
+            if (node) hosts.current[id] = node;
+            if (id === "reference") store.update({ anchorElement: node });
+            if (id === "popup") store.update({ positionerElement: node });
+          },
+        ]),
+      ),
+    [store],
+  );
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const views = Object.fromEntries(
+        Object.entries(hosts.current).map(([id, host]) => [
+          id,
+          { tag: findNodeHandle(host), connected: host.isConnected },
+        ]),
+      );
+      console.log(
+        "REMOVED_REFERENCE " +
+          JSON.stringify({
+            scene,
+            state,
+            views,
+            calls: calls.current,
+            modal,
+            bundle: NativeModules.SourceCode.getConstants().scriptURL,
+            fabric: !!global.nativeFabricUIManager,
+            hermes: !!global.HermesInternal,
+          }),
+      );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [scene, state, modal]);
+  return (
+    <View style={{ flex: 1, paddingTop: 54 }} collapsable={false}>
+      {earlier && (
+        <Button testID="earlier" ref={refs.earlier} style={style}>
+          Earlier
+        </Button>
+      )}
+      {!removed && (
+        <Button testID="reference" ref={refs.reference} {...click.reference} style={style}>
+          Open
+        </Button>
+      )}
+      {open && (
+        <FloatingPortal store={store} modal={modal}>
+          <NativeInitialFocusContext.Provider value={candidates}>
+            <FloatingFocusManager store={store} modal={modal} initialFocusCandidates={candidates}>
+              <View testID="popup" ref={refs.popup} collapsable={false} style={{ paddingTop: 180 }}>
+                <Button
+                  testID="remove"
+                  ref={refs.remove}
+                  style={style}
+                  onClick={() => {
+                    calls.current.push([false, "remove"]);
+                    setRemoved(true);
+                    setOpen(false);
+                  }}
+                >
+                  Remove
+                </Button>
+              </View>
+            </FloatingFocusManager>
+          </NativeInitialFocusContext.Provider>
+        </FloatingPortal>
+      )}
+      <Button
+        testID="fallback"
+        ref={refs.fallback}
+        disabled={disabled && removed}
+        style={style}
+        onClick={removed ? next : undefined}
+      >
+        Fallback
+      </Button>
+      {disabled && (
+        <Button testID="next" ref={refs.next} style={style} onClick={removed ? next : undefined}>
+          Next
+        </Button>
+      )}
+    </View>
+  );
+}
+
+export default function App() {
+  const [index, setIndex] = React.useState(0);
+  return (
+    <PortalHost>
+      <Trial
+        key={index}
+        scene={scenes[index]}
+        next={() => setIndex((i) => (i + 1) % scenes.length)}
+      />
+    </PortalHost>
+  );
+}

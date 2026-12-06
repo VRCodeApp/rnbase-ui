@@ -39,7 +39,8 @@ interface FocusAppProps {
   autoFocus?: boolean;
   children?: React.ReactNode;
   removeEditor?: boolean;
-  removeTrigger?: boolean;
+  removeTriggerOnClose?: boolean;
+  referenceRef?: React.RefObject<Host | null>;
   restorePopup?: boolean;
   onOpenChange?: OnChange;
   onReferencePress?: (event: object) => void;
@@ -55,7 +56,8 @@ function FocusApp({
   autoFocus,
   children,
   removeEditor,
-  removeTrigger,
+  removeTriggerOnClose,
+  referenceRef,
   restorePopup,
   onOpenChange,
   onReferencePress,
@@ -76,8 +78,11 @@ function FocusApp({
   const click = useClick(store);
   const dismiss = useDismiss(store);
   const anchor = React.useCallback(
-    (node: Host | null) => store.update({ anchorElement: node }),
-    [store],
+    (node: Host | null) => {
+      if (referenceRef) referenceRef.current = node;
+      store.update({ anchorElement: node });
+    },
+    [store, referenceRef],
   );
   const popup = React.useCallback(
     (node: Host | null) => store.update({ positionerElement: node }),
@@ -85,7 +90,7 @@ function FocusApp({
   );
   return (
     <>
-      {!removeTrigger && (
+      {!(removeTriggerOnClose && removed) && (
         <Pressable
           testID="reference"
           ref={anchor}
@@ -95,8 +100,14 @@ function FocusApp({
           }}
         />
       )}
-      <Pressable testID="close" onPress={() => setOpen(false)} />
-      <TextInput testID="fallback" />
+      {removeTriggerOnClose ? (
+        <Button testID="fallback">Fallback</Button>
+      ) : (
+        <>
+          <Pressable testID="close" onPress={() => setOpen(false)} />
+          <TextInput testID="fallback" />
+        </>
+      )}
       <Text testID="open-state">{String(open)}</Text>
       <NativeInitialFocusContext.Provider value={candidates}>
         {(!unmountManagerWhenClosed || open) && (
@@ -121,8 +132,22 @@ function FocusApp({
                 </Button>
                 {autoFocus && <Input testID="input" autoFocus />}
                 {children}
-                <Button testID="one">close</Button>
-                <Button testID="two">confirm</Button>
+                {removeTriggerOnClose ? (
+                  <Button
+                    testID="one"
+                    onClick={() => {
+                      setRemoved(true);
+                      setOpen(false);
+                    }}
+                  >
+                    Remove
+                  </Button>
+                ) : (
+                  <>
+                    <Button testID="one">close</Button>
+                    <Button testID="two">confirm</Button>
+                  </>
+                )}
                 {removeEditor && !removed && (
                   <TextInput ref={editor} testID="editor" onPointerDown={() => setRemoved(true)} />
                 )}
@@ -250,31 +275,37 @@ describe("FloatingFocusManager", () => {
       async function checkRemovedReference(modal: boolean) {
         const requests = observeFocusRequests();
         const frames = holdFrames();
-        const { rerender } = await render(
+        const referenceRef = React.createRef<Host>();
+        await render(
           <PortalHost>
-            <FocusApp modal={modal} />
+            <FocusApp
+              modal={modal}
+              referenceRef={referenceRef}
+              removeTriggerOnClose
+              unmountManagerWhenClosed
+            />
           </PortalHost>,
         );
+        const fallback = nativePublicHost(node("fallback"));
+        const reference = nativePublicHost(node("reference"));
+        // The renderer mock lacks Fabric's isConnected getter. React clears its ref on detach.
+        Object.defineProperty(reference, "isConnected", {
+          configurable: true,
+          get: () => referenceRef.current === reference,
+        });
+        expect(referenceRef.current).toBe(reference);
         await toggle();
         await frames.next();
         expectRequests(requests, "one");
-        const reference = nativePublicHost(node("reference"));
         requests.mockClear();
-
-        await rerender(
-          <PortalHost>
-            <FocusApp modal={modal} removeTrigger />
-          </PortalHost>,
-        );
-        await fireEvent.press(node("close"));
+        await fireEvent(node("one"), "click", { nativeEvent: { type: "click" } });
+        expect(referenceRef.current).toBeNull();
         expect(screen.queryByTestId("reference")).toBeNull();
         expect(screen.queryByTestId("floating")).toBeNull();
         await frames.next();
         await frames.next();
         expect(requests.mock.calls.some(([target]) => target === reference)).toBe(false);
-        const blur = await focusEditor("fallback");
-        expect(TextInput.State.currentlyFocusedInput()).toBe(nativePublicHost(node("fallback")));
-        await blur();
+        expect(nativePublicHost(screen.getByRole("button", { name: "Fallback" }))).toBe(fallback);
       }
 
       it("preserves tabbable context next to reference element if removed (modal)", () =>

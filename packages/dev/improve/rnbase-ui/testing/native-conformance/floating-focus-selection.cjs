@@ -81,16 +81,22 @@ for (const [scene, title, remaining] of [
   });
 }
 
-record(lifecycle, jsdom + "prop: returnFocus › ", [
-  [
-    "preserves tabbable context next to reference element if removed (modal)",
-    "The disconnected anchor receives no request, and the next mounted editor remains focusable. Browser Tab after the fallback focus guard and physical traversal remain separate.",
-  ],
-  [
-    "preserves tabbable context next to reference element if removed (non-modal)",
-    "The disconnected anchor receives no request, and the next mounted editor remains focusable. Browser Tab after the fallback focus guard and physical traversal remain separate.",
-  ],
-]);
+for (const [line, scene] of [
+  [393, "modal"],
+  [447, "non-modal"],
+]) {
+  const title = `preserves tabbable context next to reference element if removed (${scene})`;
+  cases.set(prefix + jsdom + "prop: returnFocus › " + title, {
+    nativeFile: lifecycle,
+    line,
+    platformEvidence: {
+      platform: "android-fabric-api-36",
+      status: "passed",
+      receipt: "../device/floating-removed-reference-android/observations.json",
+      scene,
+    },
+  });
+}
 
 cases.set(
   prefix +
