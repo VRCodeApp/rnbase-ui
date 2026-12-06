@@ -69,6 +69,16 @@ const cases = [
   { id: "450", title: "focuses the next chip after removing a chip rendered from the value" },
   { id: "tab", title: "Tab reaches the ordinary outside control without stopping on a chip" },
   { id: "chips-306", title: "clears the highlighted chip when the popup opens" },
+  {
+    id: "input-667",
+    title: "removes the last chip after leaving a chip and tabbing back to the input",
+  },
+  { id: "input-1073", title: "removes the last chip after tabbing from a chip back to the input" },
+  { id: "input-1178", title: "closes the popup when tabbing out" },
+  { id: "backspace-text", title: "deletes query text before removing a chip with Backspace" },
+  { id: "backspace-veto", title: "allows the editor to veto Backspace chip removal" },
+  { id: "backspace-modifier", title: "keeps modified Backspace with the editor" },
+  { id: "backspace-readonly", title: "retains the last chip on Backspace in a read-only editor" },
   { id: "input-611", title: "clears the chip highlight when focus returns to the input" },
   {
     id: "input-1114",
@@ -130,7 +140,15 @@ type Frame = {
 
 const find = (id: string) => fabric.find(surface, id);
 const tag = (id: string) => find(id)?.tag;
-const inspected = ["editor", "chips", "chip-apple", "chip-banana", "chip-cherry", "after"];
+const inspected = [
+  "before",
+  "editor",
+  "chips",
+  "chip-apple",
+  "chip-banana",
+  "chip-cherry",
+  "after",
+];
 const chipNavigationKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Delete"];
 
 function ConditionalEditor({ report }: { report: (entry: Observation) => void }) {
@@ -232,6 +250,106 @@ function GatedChips({
   );
 }
 
+function TabbedEditor({ id, report }: { id: ID; report: (entry: Observation) => void }) {
+  const editor = (
+    <Combobox.Input
+      testID="editor"
+      showSoftInputOnFocus={false}
+      onKeyDown={
+        id === "backspace-veto"
+          ? (event) => {
+              if (event.nativeEvent.key === "Backspace") {
+                report({ name: "veto", key: event.nativeEvent.key });
+                event.preventBaseUIHandler();
+              }
+            }
+          : undefined
+      }
+    />
+  );
+  const chip = (value: string) => (
+    <Combobox.Chip key={value} testID={`chip-${value}`}>
+      <Text>{value}</Text>
+    </Combobox.Chip>
+  );
+  const values = ["apple", "banana", "cherry"];
+  if (id === "input-1178") {
+    return (
+      <View testID="surface">
+        <PortalHost>
+          <Combobox.Root
+            onOpenChange={(open, details) =>
+              report({
+                name: "open",
+                open,
+                reason: details.reason,
+                event: details.event,
+                canceled: details.isCanceled,
+              })
+            }
+          >
+            {editor}
+            <Combobox.Portal>
+              <Combobox.Positioner>
+                <Combobox.Popup testID="popup">
+                  <Combobox.List testID="list">
+                    <Combobox.Item value="apple">
+                      <Text>apple</Text>
+                    </Combobox.Item>
+                    <Combobox.Item value="banana">
+                      <Text>banana</Text>
+                    </Combobox.Item>
+                  </Combobox.List>
+                </Combobox.Popup>
+              </Combobox.Positioner>
+            </Combobox.Portal>
+          </Combobox.Root>
+          <Pressable testID="after" onPress={() => {}}>
+            <Text>After</Text>
+          </Pressable>
+        </PortalHost>
+      </View>
+    );
+  }
+  return (
+    <View testID="surface">
+      {id === "input-667" && (
+        <Pressable testID="before" onPress={() => {}}>
+          <Text>Outside</Text>
+        </Pressable>
+      )}
+      <Combobox.Root<string, true>
+        multiple
+        defaultValue={values}
+        open={id === "input-667" ? undefined : false}
+        defaultInputValue={id === "backspace-text" ? "x" : ""}
+        readOnly={id === "backspace-readonly"}
+        onValueChange={(next, { reason, event }) =>
+          report({ name: "value", values: next, reason, event })
+        }
+      >
+        <Combobox.Chips testID="chips">
+          {id === "input-667" ? (
+            <>
+              {values.map(chip)}
+              {editor}
+            </>
+          ) : (
+            <Combobox.Value>
+              {(current: string[]) => (
+                <>
+                  {current.map(chip)}
+                  {editor}
+                </>
+              )}
+            </Combobox.Value>
+          )}
+        </Combobox.Chips>
+      </Combobox.Root>
+    </View>
+  );
+}
+
 function Fixture({
   id,
   report,
@@ -241,6 +359,8 @@ function Fixture({
   report: (observation: Observation) => void;
   chips: Map<string, FocusHost>;
 }) {
+  if (id.startsWith("backspace-") || ["input-667", "input-1073", "input-1178"].includes(id))
+    return <TabbedEditor id={id} report={report} />;
   if (id.startsWith("365-")) return <ConditionalEditor report={report} />;
   const inChips = ![
     "243",
@@ -524,6 +644,21 @@ it.each(selectedCases)(
       return settle(`${host} click`);
     }
 
+    async function tabFromOutsideClick() {
+      const clicked = await click("before");
+      let entry = clicked;
+      if (clicked.focus !== tag("before")) {
+        // In Android touch mode a stock Pressable can activate with no View focused.
+        expect(clicked.focus).toBe(-1);
+        await packet("Tab from cleared mouse focus", "key-down", { key: "Tab" });
+        await packet("Tab release from cleared focus", "key-up");
+        entry = await settle("keyboard entry after outside click");
+      }
+      if (entry.focus === tag("before")) entry = await press("Tab", "before", false);
+      if (entry.focus === tag("chips")) entry = await press("Tab", "chips", false);
+      return entry;
+    }
+
     function expectFocus(result: Frame, host: string) {
       const target = tag(host);
       expect(target).toBeDefined();
@@ -550,7 +685,65 @@ it.each(selectedCases)(
       await renderFixture();
       const mounted = await settle("initial mount");
       expect(mounted.genericKeys).toBe(genericKeys);
-      if (id === "243" || id === "legacy-default") {
+      if (id === "input-1178") {
+        for (let i = 0; i < 2; i++) {
+          const opened = await click("editor");
+          expectFocus(opened, "editor");
+          expect(opened.listVisible).toBe(true);
+          const exit = await press("Tab", "editor", false);
+          expectFocus(exit, "after");
+          expect(exit.listVisible).toBe(false);
+        }
+        return;
+      }
+      if (id.startsWith("backspace-")) {
+        const clicked = await click("editor");
+        expectFocus(clicked, "editor");
+        if (id === "backspace-text") {
+          expect(clicked.text).toBe("x");
+          await positionCaret(1);
+          const deleted = await press("Backspace", "editor", false);
+          expect(deleted.text).toBe("");
+          expect(calls.filter(({ name }) => name === "value")).toEqual([]);
+          expect(find("chip-cherry")).toBeDefined();
+          expectFocus(await press("Backspace", "editor", false), "editor");
+          expect(calls.filter(({ name }) => name === "value")).toMatchObject([
+            { values: ["apple", "banana"] },
+          ]);
+          expect(find("chip-cherry")).toBeUndefined();
+        } else {
+          const keyModifiers = id === "backspace-modifier" ? 4096 : 0;
+          await packet("Backspace down", "key-down", { key: "Backspace", keyModifiers });
+          await packet("Backspace up", "key-up");
+          expectFocus(await settle("Backspace"), "editor");
+          expect(find("chip-cherry")).toBeDefined();
+          expect(calls.filter(({ name }) => name === "value")).toEqual([]);
+          if (id === "backspace-veto")
+            expect(calls.filter(({ name }) => name === "veto")).toEqual([
+              { name: "veto", key: "Backspace" },
+            ]);
+        }
+        return;
+      }
+      if (id === "input-667" || id === "input-1073") {
+        if (id === "input-667") {
+          expectFocus(await tabFromOutsideClick(), "editor");
+        } else {
+          expectFocus(await click("editor"), "editor");
+        }
+        expectFocus((await editorArrow()).final, "chip-cherry");
+        if (id === "input-667") {
+          expectFocus(await tabFromOutsideClick(), "editor");
+        } else {
+          expectFocus(await press("Tab", "chip-cherry", false), "editor");
+        }
+        expectFocus(await press("Backspace", "editor", false), "editor");
+        expect(calls.filter(({ name }) => name === "value")).toMatchObject([
+          { values: ["apple", "banana"] },
+        ]);
+        if (id === "input-1073") expect(find("chip-cherry")).toBeUndefined();
+        return;
+      } else if (id === "243" || id === "legacy-default") {
         expect(mounted.nodes).toEqual(
           expect.arrayContaining([
             expect.objectContaining({ tag: tag("chip-apple"), focusable: false, focused: false }),

@@ -265,6 +265,10 @@ import { nativeComboboxInputProps, nativeComboboxInputAccessibility } from './na
       hardwareKeys.push('ArrowUp', 'ArrowDown');
       if (!readOnly) hardwareKeys.push('ComboboxIme');
     }
+    if (!readOnly && !textInput?.disabled && comboboxChipsContext && inputValue === '' &&
+        Array.isArray(selectedValue) && selectedValue.length > 0) {
+      hardwareKeys.push('EmptyEditor+Backspace');
+    }
     if (grid && open && activeIndex != null) {
       hardwareKeys.push('ArrowLeft', 'ArrowRight');
     }

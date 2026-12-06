@@ -1527,22 +1527,22 @@ const chipFocusEvidence = (scene) => ({
   scene,
 });
 
+const comboboxInputTabCases = [
+  [667, "removes the last chip after leaving a chip and tabbing back to the input"],
+  [1073, "removes the last chip after tabbing from a chip back to the input"],
+  [1178, "closes the popup when tabbing out"],
+].map(([line, title]) => ({
+  line,
+  title: `<Combobox.Input /> › interaction behavior › ${title}`,
+  platformEvidence: chipFocusEvidence(`input-${line}`),
+}));
+
 const comboboxEditorBoundaryCases = {
   "combobox/input/ComboboxInput.test.tsx": {
     "<Combobox.Input /> › prop: readOnly › should open popup when readOnly":
       "The readonly native editor opens the list on press. The list's browser aria-readonly attribute has no native equivalent.",
     [chipEditorTabTitle]:
       "The packed API 35 window focuses the last chip from the empty editor, physically dispatches Tab back into the same editor, and then focuses the last chip again with ArrowLeft in both key profiles. The older editor bridge still requires generic key events. Installed Fabric, iOS, and DOM focus traversal remain separate.",
-    ...Object.fromEntries(
-      [
-        "closes the popup when tabbing out",
-        "removes the last chip after leaving a chip and tabbing back to the input",
-        "removes the last chip after tabbing from a chip back to the input",
-      ].map((title) => [
-        `<Combobox.Input /> › interaction behavior › ${title}`,
-        "The renderer delivers the key, models focus traversal, and observes native focus and selection or dismissal effects. Physical Tab delivery and traversal remain unverified.",
-      ]),
-    ),
   },
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › prop: readOnly › should not submit the form with Enter on a highlighted item when readOnly":
@@ -2387,9 +2387,10 @@ const dedicatedCases = {
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
     ),
-    "combobox-editor-boundaries.native.test.tsx": Object.keys(
-      comboboxEditorBoundaryCases["combobox/input/ComboboxInput.test.tsx"],
-    ),
+    "combobox-editor-boundaries.native.test.tsx": [
+      ...Object.keys(comboboxEditorBoundaryCases["combobox/input/ComboboxInput.test.tsx"]),
+      ...comboboxInputTabCases,
+    ],
   },
   "combobox/chip-remove/ComboboxChipRemove.test.tsx": {
     "combobox-chip-activation.native.test.tsx": [
@@ -2855,6 +2856,14 @@ const nativeContracts = {
         ["450", "focuses the next chip after removing a chip rendered from the value"],
         ["tab", "Tab reaches the ordinary outside control without stopping on a chip"],
         ["chips-306", "clears the highlighted chip when the popup opens"],
+        ...comboboxInputTabCases.map(({ line, title }) => [
+          `input-${line}`,
+          title.split(" › ").at(-1),
+        ]),
+        ["backspace-text", "deletes query text before removing a chip with Backspace"],
+        ["backspace-veto", "allows the editor to veto Backspace chip removal"],
+        ["backspace-modifier", "keeps modified Backspace with the editor"],
+        ["backspace-readonly", "retains the last chip on Backspace in a read-only editor"],
         ["input-611", "clears the chip highlight when focus returns to the input"],
         [
           "input-1114",
@@ -3779,6 +3788,12 @@ behaviorResiduals.push(
   })),
 );
 behaviorResiduals.push(
+  {
+    file: "src/combobox/input/ComboboxInput.test.tsx",
+    ...comboboxInputTabCases[0],
+    remaining:
+      "Clicking the stock Android outside Pressable clears Window focus. Tab visits the outside button and Chips group before reaching the editor. The editor then handles Backspace once and reports Apple and Banana. The original requires focus on the clicked outside button and a single Tab into the editor.",
+  },
   ...Object.entries(comboboxEditorBoundaryCases).flatMap(([file, cases]) =>
     Object.entries(cases).map(([title, remaining]) => ({
       file: `src/${file}`,

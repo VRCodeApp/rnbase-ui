@@ -837,7 +837,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private void updateKeyCapture() {
     boolean capture = focusNonTabStop || navigationMenuTrigger || ((buttonActivation || choiceActivation || sliderThumb
-        || comboboxChipStartKey != null) && ReactNativeFeatureFlags.enableKeyEvents());
+        || comboboxChipStartKey != null || bindings.contains("EmptyEditor+Backspace")) && ReactNativeFeatureFlags.enableKeyEvents());
     if (capture && viewKeyCapture == null) {
       viewKeyCapture = RnbaseViewKeyCapture.attach(input, reactContext.getCurrentActivity());
     } else if (!capture && viewKeyCapture != null) {
@@ -1022,6 +1022,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
       return owner.handleTargetNavigation(event, focused, key, true);
     }
     if (owner.handleComboboxChipStart(event, focused, key)) return true;
+    // A generic root would otherwise publish the same Backspace before the linked editor handler.
+    if (event.getAction() == KeyEvent.ACTION_DOWN && "Backspace".equals(key)
+        && owner.bindings.contains("EmptyEditor+Backspace")) return owner.handle(event, focused, false);
     if (owner.sliderThumb) {
       // Capture adjustment keys before RN emits an unidentified key or Android
       // moves focus. Let Enter, Tab and other unhandled keys reach the stock View.
@@ -1327,12 +1330,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
         return !preIme && handleMenuSpace(event, focused, id, tracked);
       }
     }
-    if (key.equals(" ") && focused == input && focused instanceof EditText && !buttonActivation
-        && !bindings.contains(key) && (tracked || bindings.contains("EmptyEditor+Space"))
-        && event.getAction() == KeyEvent.ACTION_DOWN) {
-      // React may close the list and remove the binding before the same physical press repeats.
+    boolean emptyEditorKey = (" ".equals(key) && (tracked || bindings.contains("EmptyEditor+Space")))
+        || ("Backspace".equals(key) && (tracked || bindings.contains("EmptyEditor+Backspace")));
+    if (emptyEditorKey && focused == input && focused instanceof EditText editor && !buttonActivation
+        && !bindings.contains(key) && event.getAction() == KeyEvent.ACTION_DOWN) {
+      // Removing the last chip or closing the list can clear the binding before key-up.
       if (tracked) return true;
-      EditText editor = (EditText) focused;
       if (!event.hasNoModifiers() || event.isCanceled()
           || !event.isFromSource(InputDevice.SOURCE_KEYBOARD)
           || (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0 || event.getRepeatCount() != 0
