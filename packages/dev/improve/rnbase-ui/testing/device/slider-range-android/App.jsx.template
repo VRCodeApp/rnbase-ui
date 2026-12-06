@@ -1,0 +1,65 @@
+import * as React from "react";
+import { NativeModules, Pressable, Text, View } from "react-native";
+import { DirectionProvider } from "@rnbase-ui/react/direction-provider";
+import { Slider } from "@rnbase-ui/react/slider";
+
+const scenes = ["ltr-horizontal", "ltr-vertical", "rtl-horizontal", "rtl-vertical", "off-step"];
+
+function log(event, data) {
+  console.info("SLIDER_RANGE " + JSON.stringify({ event, data }));
+}
+
+function Scene({ scene }) {
+  const offStep = scene === "off-step";
+  const [value, setValue] = React.useState(5.4698);
+  const [direction, orientation] = offStep ? ["ltr", "horizontal"] : scene.split("-");
+  const dimensions = orientation === "horizontal" ? { width: 240, height: 32 } : { width: 32, height: 240 };
+  React.useEffect(() => {
+    log("ready", {
+      scene,
+      bundle: NativeModules.SourceCode.getConstants().scriptURL,
+      fabric: !!global.nativeFabricUIManager,
+      hermes: !!global.HermesInternal,
+    });
+  }, [scene]);
+
+  return (
+    <DirectionProvider direction={direction}>
+      <Slider.Root
+        {...(offStep ? { value } : { defaultValue: 0.2 })}
+        min={0}
+        max={offStep ? 10 : 1}
+        step={offStep ? 1 : 0.1}
+        orientation={orientation}
+        onValueChange={(next, details) => {
+          log("change", { value: next, reason: details.reason });
+          if (offStep) setValue(next);
+        }}
+      >
+        <Slider.Control style={dimensions}>
+          <Slider.Track style={{ ...dimensions, backgroundColor: "silver" }}>
+            <Slider.Indicator />
+            <Slider.Thumb testID="thumb" style={{ width: 30, height: 30, backgroundColor: "navy" }} />
+          </Slider.Track>
+        </Slider.Control>
+      </Slider.Root>
+    </DirectionProvider>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  return (
+    <View style={{ flex: 1, padding: 40, paddingTop: 100 }}>
+      {scene ? (
+        <Scene scene={scene} />
+      ) : (
+        scenes.map((name) => (
+          <Pressable key={name} testID={"choose-" + name} style={{ padding: 12 }} onPress={() => setScene(name)}>
+            <Text>{name}</Text>
+          </Pressable>
+        ))
+      )}
+    </View>
+  );
+}

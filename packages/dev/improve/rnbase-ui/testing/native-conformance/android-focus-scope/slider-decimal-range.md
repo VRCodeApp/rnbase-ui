@@ -46,7 +46,7 @@ The caller's explicit `accessibilityValue` produced `(FLOAT, 0, 1, 0.6)` and the
 
 The candidate passed all 135 Slider renderer cases after mounted fallback-profile dispatch, the 13 focused cases after mounted generic-profile dispatch, and nine Android bridge unit checks. The candidate with the older bridge capability passed its compatibility case and exposed the stock integer current value of 0 while Fabric kept 0.3. The original archive and the repacked negative each completed the mounted exchange and failed all 13 focused renderer checks in both profiles on the stock range. The negative archive's member contents differed from the candidate only in the Slider accessibility delegate.
 
-Installed Fabric transport and a running accessibility service were outside this replay. Spoken output, TalkBack navigation and accessibility focus, service cache invalidation, and physical keyboard delivery remain unverified. Android accessibility events continue to carry the stock integer item count/index when React Native populates them. The test used no APK build or installation.
+A subsequent installed API 36 Fabric replay verified these nine key sequences against the running Android accessibility service, including refresh of its retained node after the value changed. [Installed Slider range observations](../../device/slider-range-android/README.md) Spoken output, TalkBack navigation and accessibility focus, and physical keyboard delivery remain unverified. Android accessibility events continue to carry the stock integer item count/index when React Native populates them. The test used no APK build or installation.
 
 ## Reproduction
 

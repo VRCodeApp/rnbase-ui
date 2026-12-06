@@ -1,0 +1,223 @@
+{
+  "sourceCommit": "165dc0d465c805c62e821a88d2b4350bd98b5e9e",
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "androidApi": 36,
+  "appId": "com.rnbaseui.hoveraudit",
+  "apkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "packages": {
+    "react": "5b9f3907416c8bd72eef61d23cb677757e827b335ff4941703baa75972dd3e79",
+    "utils": "dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3"
+  },
+  "stockRangeControlReactSha256": "1edcff5c98efb22128453e35c9f488942b727dbea9b1e3945b79710ae44f70b5",
+  "fixtureSha256": "efcb025dae49310c8f36dc02e6c428628e6482db3642b3376fcdd806f04f479c",
+  "verifiedMetroModules": {
+    "@exports/slider/index.js": "a4534ce018272357b5ad43b5cc6717279a4801c159dbdae90937004bca13d66f",
+    "slider/root/SliderRoot.native.js": "bd5edeff6361518f3b0ac0e5f30b5c0874315a5ffca6d4dc2596b48e02f11f1d",
+    "slider/thumb/SliderThumb.native.js": "ecf78bf1552193fe95d7c0ae4127ceb820736b0631a1c14cb7009c7e28842838",
+    "slider/control/SliderControl.native.js": "389470b08d34251db4c75d76f78af29d440dc22700f1c6086e0b627a5a1ec3ae",
+    "internals/NativeHardwareKeyScope.native.js": "7bebc852355a61d85ccc82e927d29680e1c0ce754be2ff7679540bb776d1429f"
+  },
+  "stockRangeControlModuleSha256": "2a19f460749564deabcbf9ec652cbe98fcbb29f9421963763027dfda38463975",
+  "nodeClass": "android.widget.SeekBar",
+  "rangeTuple": ["type", "min", "max", "current"],
+  "cases": {
+    "ltr-horizontal-right": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "ltr-horizontal-up": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "ltr-vertical-right": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "ltr-vertical-up": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "rtl-horizontal-left": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "rtl-horizontal-up": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "rtl-vertical-left": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "rtl-vertical-up": {
+      "changes": [
+        {
+          "value": 0.3,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 1, 0.20000000298023224],
+        "after": ["FLOAT", 0, 1, 0.30000001192092896],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 1, 0],
+        "after": ["INT", 0, 1, 0],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    },
+    "off-step-right": {
+      "changes": [
+        {
+          "value": 6,
+          "reason": "keyboard"
+        }
+      ],
+      "matched": {
+        "before": ["FLOAT", 0, 10, 5.469799995422363],
+        "after": ["INT", 0, 10, 6],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      },
+      "stockRangeControl": {
+        "before": ["INT", 0, 10, 5],
+        "after": ["INT", 0, 10, 6],
+        "focusedAfterTab": true,
+        "sameNodeAfterKey": true,
+        "refreshedMatchesFresh": true
+      }
+    }
+  }
+}

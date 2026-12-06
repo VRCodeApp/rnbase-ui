@@ -26,6 +26,7 @@ const path = (...parts) => parts.join(" › ");
 const inSuite = (suite, names) => names.map((name) => path(suite, name));
 
 const directionSuite = path(root, "keyboard interactions", "$direction, orientation: $orientation");
+const fractionalKeyCase = "rounds fractional values to the configured step";
 /** @type {Array<[string, "decrementKeys" | "incrementKeys" | null, string[]]>} */
 const keyboardGroups = [
   [
@@ -42,7 +43,7 @@ const keyboardGroups = [
     "incrementKeys",
     [
       "increments the value",
-      "rounds fractional values to the configured step",
+      fractionalKeyCase,
       "increments the value by largeStep when Shift is pressed",
       "stops at max when incrementing while Shift is pressed",
     ],
@@ -74,8 +75,17 @@ const keyboardGroups = [
   ],
   ["PageDown", null, ["decrements the value by largeStep", "does not go below min"]],
 ];
+const installedRangeEvidence = {
+  platform: "android-fabric-api-36",
+  status: "passed",
+  receipt: "../device/slider-range-android/observations.json",
+};
 const fixedKeyTitles = [
-  path(root, "keyboard interactions", "keypresses should correct invalid values"),
+  {
+    title: path(root, "keyboard interactions", "keypresses should correct invalid values"),
+    line: 3061,
+    platformEvidence: { ...installedRangeEvidence, scene: "off-step-right" },
+  },
   path(root, "prop: min", "should not go less than the min"),
   path(root, "prop: max", "should not go more than the max"),
   path(
@@ -95,6 +105,17 @@ const keyboardMappings = keyboardGroups.flatMap(([key, field, names]) =>
     if (!field) return title;
     return {
       title,
+      ...(name === fractionalKeyCase && {
+        line: 2639,
+        platformEvidence: {
+          ...installedRangeEvidence,
+          scenes: keyboardCases.flatMap(({ direction, orientation, incrementKeys }) =>
+            incrementKeys.map(
+              (arrow) => `${direction}-${orientation}-${arrow.slice(5).toLowerCase()}`,
+            ),
+          ),
+        },
+      }),
       parameterTitles(node) {
         assertParameterSources(node, ["keyboardCases", `${field}.map((key)=>({key}))`]);
         return keyboardCases.flatMap(({ direction, orientation, ...row }) =>
@@ -261,12 +282,6 @@ const unhandledKey = path(
 );
 const tabEnter =
   "Android Slider keyboard ownership › forwards Enter once after Tab focuses the thumb";
-const keyCorrection = fixedKeyTitles[0];
-const fractionalIncrement = path(
-  directionSuite,
-  "key: $key",
-  "rounds fractional values to the configured step",
-);
 const inputRef = path(thumb, "prop: inputRef", "can focus the input element");
 const children = inSuite(path(thumb, "prop: children"), [
   "renders the nested input as a sibling to children",
@@ -668,11 +683,6 @@ const behaviorResiduals = [
     thumbPath,
     [thumbStacking],
     "Checks relative native stacking during focus and the retained zIndex after blur. Browser-specific z-index values and Tab traversal remain platform checks.",
-  ),
-  ...residual(
-    rootPath,
-    [fractionalIncrement, keyCorrection],
-    "The packed Android API 35 replay verifies the original hardware keys, exact Fabric numbers, and fractional RangeInfo on the stock adjustable View with the linked Slider registration. See android-focus-scope/slider-decimal-range.md. Installed Fabric delivery and accessibility service behavior remain unverified.",
   ),
   ...residual(
     indicatorPath,
