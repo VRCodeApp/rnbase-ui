@@ -428,12 +428,7 @@ public class PopupFinalFocusTest {
                 SystemClock.uptimeMillis(), mouseInput, 0);
           }
         } else if (accessibilityClick) {
-          assertTrue(id + " accessible trigger is shown", target != null && target.isShown());
-          // Node initialization populates ReactAccessibilityDelegate's action map.
-          assertTrue(id + " ACTION_CLICK is exposed", target.createAccessibilityNodeInfo().getActionList()
-              .contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK));
-          assertTrue(id + " framework ACTION_CLICK succeeds",
-              target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null));
+          dispatchAccessibilityClick(id, target);
         } else if (action.equals("activate")) {
           assertTrue(id + " stock click target is shown", target != null && target.isShown());
           assertTrue(id + " stock click listener", target.performClick());
@@ -682,6 +677,15 @@ public class PopupFinalFocusTest {
     } finally {
       if (mouseObserver != null) mouseObserver.invalidate();
     }
+  }
+
+  static void dispatchAccessibilityClick(String id, View target) {
+    assertTrue(id + " accessible trigger is shown", target != null && target.isShown());
+    // Node initialization populates ReactAccessibilityDelegate's action map.
+    assertTrue(id + " ACTION_CLICK is exposed", target.createAccessibilityNodeInfo().getActionList()
+        .contains(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK));
+    assertTrue(id + " framework ACTION_CLICK succeeds",
+        target.performAccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, null));
   }
 
   static ReactRootView inputRoot(ThemedReactContext context) {

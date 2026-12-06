@@ -201,6 +201,7 @@ public class TextPopupFieldWindowTest {
         JSONObject tapInput = null;
         JSONObject hoverInput = null;
         switch (action) {
+          case "accessibility-click" -> PopupFinalFocusTest.dispatchAccessibilityClick(id, target);
           case "focus" -> {
             assertNotNull(packet + " focus target", target);
             target.requestFocus();

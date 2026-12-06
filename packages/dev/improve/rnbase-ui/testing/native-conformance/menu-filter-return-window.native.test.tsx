@@ -78,6 +78,48 @@ async function read(name: string): Promise<Frame> {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+function OpeningMenu({
+  touch,
+  hoverOpening,
+  onOpenChange,
+}: {
+  touch: boolean;
+  hoverOpening: boolean;
+  onOpenChange: NonNullable<MenuTypes.Root.Props["onOpenChange"]>;
+}) {
+  const outside = <TextInput testID="next" style={{ height: 36 }} showSoftInputOnFocus={false} />;
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Menu.FilterProvider>
+          <Menu.Root onOpenChange={onOpenChange}>
+            {touch && outside}
+            <Menu.Trigger testID="trigger" openOnHover={hoverOpening} style={{ height: 36 }}>
+              Actions
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner style={{ left: 12, top: 96, width: 216 }}>
+                <Menu.Popup>
+                  <Menu.Input
+                    testID="parent"
+                    aria-label="Filter actions"
+                    style={{ height: 36 }}
+                    showSoftInputOnFocus={false}
+                  />
+                  <Menu.List testID="list">
+                    <Menu.Item testID="rename">Rename</Menu.Item>
+                  </Menu.List>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </Menu.FilterProvider>
+        {!touch && outside}
+      </PortalHost>
+    </View>
+  );
+}
+
 beforeAll(() =>
   write("scenarios", {
     pointerEvents: pointers,
@@ -98,6 +140,7 @@ afterEach(async () => {
 test.each(returnCases)(
   "$id",
   async ({ id, kind, open, close }) => {
+    const opening = kind.startsWith("method-");
     const retainedExit = kind === "forward-mouse";
     const clickFilter = kind === "click-filter";
     const clickVeto = kind === "click-veto";
@@ -112,7 +155,7 @@ test.each(returnCases)(
     const forwardChild = kind === "forward-submenu" || pointer;
     const externalTab =
       scopedTraversal || forwardRoot || kind === "forward-submenu" || retainedExit;
-    const measured = externalTab || forwardChild;
+    const measured = opening || externalTab || forwardChild;
     const filtered = kind === "filtered" || forwardChild;
     const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
@@ -147,7 +190,13 @@ test.each(returnCases)(
 
     async function packet(
       action = "",
-      fields: { key?: string; keyModifiers?: number; text?: string; target?: number } = {},
+      fields: {
+        key?: string;
+        keyModifiers?: number;
+        text?: string;
+        target?: number;
+        finger?: boolean;
+      } = {},
     ) {
       const nodes = new Map<number, PopupWindowNode>();
       const tree = projectPopupWindow(
@@ -265,6 +314,65 @@ test.each(returnCases)(
       return settle();
     }
     try {
+      if (opening) {
+        const touch = kind === "method-touch";
+        const hoverOpening = kind.startsWith("method-hover");
+        await React.act(async () =>
+          fabric.renderer.render(
+            <OpeningMenu
+              touch={touch}
+              hoverOpening={hoverOpening}
+              onOpenChange={(next, details) => rootChanges.push([next, details.reason])}
+            />,
+            1,
+            null,
+            true,
+          ),
+        );
+        const before = await settle();
+        const target = tag("trigger")!;
+        const after = tag("next")!;
+        expect(before.visible).toContain(after);
+        expect(tag("parent")).toBeUndefined();
+        if (touch) {
+          const down = await packet("mouse-down", { target, finger: true });
+          expect(down.hit).toBe(target);
+          expect(down.events.find(({ type }) => type === "topTouchStart")?.primaryPressRoute).toBe(
+            0,
+          );
+          expect(rootChanges).toEqual([]);
+          const released = await packet("mouse-up", { target });
+          expect(released.events.some(({ type }) => type === "topTouchEnd")).toBe(true);
+        } else if (hoverOpening) {
+          const hover = await packet("mouse-hover", { target });
+          expect(hover.hit).toBe(target);
+          expect(hover.events.some(({ type }) => type === "topPointerEnter")).toBe(pointers);
+          await React.act(async () => jest.advanceTimersByTime(500));
+          if (!pointers) {
+            expect(rootChanges).toEqual([]);
+            expect(tag("parent")).toBeUndefined();
+            return;
+          }
+        } else {
+          const clicked = await packet("accessibility-click", { target });
+          expect(clicked.events.map(({ type }) => type)).toContain("topClick");
+          expect(
+            clicked.events.some(
+              ({ type }) => type.startsWith("topPointer") || type.startsWith("topTouch"),
+            ),
+          ).toBe(false);
+        }
+        const opened = await settle();
+        expect(rootChanges).toEqual([[true, hoverOpening ? "trigger-hover" : "trigger-press"]]);
+        expect(tag("parent")).toEqual(expect.any(Number));
+        expect(opened.visible).toContain(tag("parent"));
+        expect(opened.visible).toContain(tag("rename"));
+        if (hoverOpening || touch) expect(opened.focus).not.toBe(tag("parent"));
+        const field = opened.nodes?.find((node) => node.tag === after);
+        expect(field).toMatchObject({ ignoredAncestor: false, shown: true });
+        expect([2, 4]).not.toContain(field?.important);
+        return;
+      }
       await React.act(async () =>
         fabric.renderer.render(
           <View testID="surface">

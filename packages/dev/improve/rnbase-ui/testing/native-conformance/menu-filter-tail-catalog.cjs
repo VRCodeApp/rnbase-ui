@@ -17,6 +17,10 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "hover-without-pointer-events", kind: "method-hover-disabled", close: "" },
+  { id: "1063-open-hover", kind: "method-hover", close: "" },
+  { id: "1072-open-accessibility", kind: "method-accessibility", close: "" },
+  { id: "1173-open-touch", kind: "method-touch", close: "" },
   { id: "1085-scoped-modal", kind: "forward-modal", close: "Tab" },
   { id: "scoped-clear-render", kind: "forward-clear-render", close: "Tab" },
   { id: "scoped-clear-opt-in", kind: "forward-clear-opt-in", close: "Tab" },
@@ -37,7 +41,10 @@ const returnCaseFilter = new RegExp(process.env.RNBASE_MENU_FILTER_RETURN_FILTER
 const returnCases = allReturnCases.filter(
   ({ id, kind }) =>
     returnCaseFilter.test(id) &&
-    (!(kind.startsWith("forward-") || kind.startsWith("click-")) ||
+    (kind !== "method-hover" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
+    (kind !== "method-hover-disabled" ||
+      process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
+    (!(kind.startsWith("forward-") || kind.startsWith("click-") || kind.startsWith("method-")) ||
       process.env.RNBASE_MENU_FILTER_RETURN_YOGA),
 );
 
@@ -145,12 +152,16 @@ const cases = {
     [
       1063,
       focusNavigation("does not trap a hover-opened popup"),
-      "Native mouse events open with the hover reason, preserve outside accessibility and avoid focusing the input. Device hover delivery remains separate.",
+      "An API 35 mouse hover opens the Menu and leaves the external editor exposed to accessibility when RN pointer dispatch is enabled. With pointer dispatch disabled, the same MotionEvent emits no public hover and the Menu stays closed.",
+      undefined,
+      returnEvidence(1063),
     ],
     [
       1072,
       focusNavigation("does not trap a popup opened by an assistive technology click"),
-      "A native View click without pointer metadata leaves the outside host accessible. Actual assistive-technology delivery and the browser compatibility mouse sequence remain separate.",
+      undefined,
+      undefined,
+      returnEvidence(1072),
     ],
     [
       1085,
@@ -176,7 +187,9 @@ const cases = {
     [
       1173,
       focusNavigation("does not trap a menu opened by touch"),
-      "The renderer delivers a touch-tagged press and verifies that the underlay stays accessible and the filter editor stays unfocused. Physical touch delivery and browser compatibility mouse events remain separate.",
+      "The Android Window receives the finger contact, opens on release, leaves the editor unfocused, and exposes the external field in both pointer profiles. The browser original opens on the compatibility mousedown before release.",
+      undefined,
+      returnEvidence(1173),
     ],
   ],
 };

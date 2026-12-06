@@ -33,6 +33,18 @@ The filtered Menu portal now uses the same Tab traversal for the default modal s
 
 Restoring the modal restriction in the packed Menu hardware module reproduces the modal focus failures. Removing only Clear’s Tab exclusion reproduces the default Clear failure and preserves both caller overrides. React SHA-256 is `971d30ddeb876cf4de16d3fb0e5bde5a717fd066a87e22ead0ea7152a6bad34a` and Utils SHA-256 is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
 
+## Accessibility after hover, click and touch opening
+
+MenuFilterRoot.scoping lines 1063, 1072 and 1173 inspect the external Android field after the popup mounts. In each opening route, the field stays visible and its ancestor chain permits accessibility traversal. A control that makes the filtered portal modal hides the field from accessibility on every route that opens.
+
+| Original | Android input                                                                  | Result                                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1063     | An API 35 mouse hover reaches Actions with pointer dispatch enabled            | The Menu opens after its hover delay and the filter editor stays unfocused. With pointer dispatch disabled the same motion leaves the Menu closed. |
+| 1072     | The trigger’s accessibility node advertises and accepts Android `ACTION_CLICK` | A single native click opens the popup, focuses the filter editor and keeps the external field accessible. No pointer or touch event is delivered.  |
+| 1173     | Finger down and up on Actions, with pointer dispatch on and off                | The Menu stays closed on down, opens on release and keeps the filter editor unfocused. The browser original opens on compatibility mousedown.      |
+
+The mounted checks use the React and Utils archives recorded in the modal-scope section. Android accessibility services, screen-reader speech and installed Fabric delivery were outside this exchange.
+
 ## Running the exchange
 
 Use the [Android fixture dependencies](README.md) and [matched public packages](../README.md). Give the two processes one fresh directory per key profile. Set `mode` and `pointers` independently to `false` and `true` for the four combinations. Use the same Yoga fixture executable as the [popup layout exchange](filter-popup-focus.md).
