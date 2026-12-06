@@ -55,7 +55,8 @@ jest.mock("react-native", () => {
       readOnlyText: "String",
       ...(!process.env.RNBASE_NUMBER_FIELD_PASTE_LEGACY && { numberFieldPaste: "boolean" }),
     }),
-    ...((process.env.RNBASE_FILTER_POPUP_FOCUS_EXCHANGE ||
+    ...((process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE ||
+      process.env.RNBASE_FILTER_POPUP_FOCUS_EXCHANGE ||
       process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE ||
       process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE ||
       process.env.RNBASE_SELECTION_FILTER_EXCHANGE) && {
@@ -63,7 +64,8 @@ jest.mock("react-native", () => {
       textInputMode: "String",
       readOnlyText: "String",
     }),
-    ...(process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE && { comboboxActiveOption: "String" }),
+    ...((process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE ||
+      process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE) && { comboboxActiveOption: "String" }),
     ...(process.env.RNBASE_RETAINED_FILTER_EDITOR_EXCHANGE &&
       process.env.RNBASE_FILTER_ACTIVE_OPTION_LEGACY !== "1" && { comboboxActiveOption: "String" }),
     ...(process.env.RNBASE_POPUP_EDITOR_COMPOSITION_EXCHANGE && { textInputMode: "String" }),
@@ -131,7 +133,8 @@ jest.mock("react-native", () => {
     }),
     ...((process.env.RNBASE_POPOVER_TAB_EXCHANGE ||
       process.env.RNBASE_INVALID_SUBMIT_EXCHANGE ||
-      process.env.RNBASE_MENU_FILTER_RETURN_EXCHANGE) && {
+      process.env.RNBASE_MENU_FILTER_RETURN_EXCHANGE ||
+      process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE) && {
       skipKeyboardTab: "boolean",
     }),
   };

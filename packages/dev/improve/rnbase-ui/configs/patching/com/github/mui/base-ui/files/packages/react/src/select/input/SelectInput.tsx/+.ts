@@ -35,6 +35,7 @@ import { normalizeSelectKeyboardEvent } from '../utils/nativeSelect.native';`,
   const allowEditing = !disabled && !readOnly && !componentProps.disabled && !componentProps.readOnly &&
     componentProps.editable !== false;
   const hardwareKeys: NativeHardwareKey[] = [];
+  if (open && !disabled && !componentProps.disabled) hardwareKeys.push('Shift+Tab');
   if (open && allowEditing) {
     hardwareKeys.push('ArrowUp', 'ArrowDown');
     if (value === '') hardwareKeys.push('EmptyEditor+Space');

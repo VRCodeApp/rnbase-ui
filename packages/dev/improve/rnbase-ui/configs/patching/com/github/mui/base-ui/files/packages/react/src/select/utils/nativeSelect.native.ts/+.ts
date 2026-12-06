@@ -338,8 +338,14 @@ export function useNativeSelectPortalKeyboard(store: SelectStore): NativePortalM
   if (store.context.filterable) {
     const listTag = nativeHardwareMenuTag(list);
     if (!list || listTag == null || Platform.OS !== "android") return undefined;
+    const triggerTag = nativeHardwareMenuTag(anchor);
+    // Traverse independent popup controls, then continue after the trigger. The
+    // list and its virtual options never take the filter editor's Tab stop.
+    const filterExcludedTags = [popup, list, ...store.context.listRef.current]
+      .flatMap((element) => nativeHardwareMenuTag(element) ?? []);
     return {
       targets: [{ element: list, tag: listTag, keys: ["FilterListNavigation"] }],
+      tabAnchor: triggerTag == null ? undefined : { tag: triggerTag, backwardOnly: true, filterExcludedTags, dispatchFilterTab: true },
       onKeyDown: (event) => event,
     };
   }

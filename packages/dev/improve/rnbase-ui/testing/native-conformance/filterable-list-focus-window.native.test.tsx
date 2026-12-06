@@ -16,7 +16,8 @@ const fabric = createPopupWindowHarness({
   viewFocus: !defaultFlags,
   imperativeEvents: !defaultFlags,
 });
-const { NativeModules, Text, View } = require("react-native") as typeof import("react-native");
+const { NativeModules, Text, TextInput, View } =
+  require("react-native") as typeof import("react-native");
 const legacy = process.env.RNBASE_FILTER_LIST_FOCUS_LEGACY === "1";
 let mousePress: { identity: number[]; route: number } | undefined;
 const readMouseStart = jest.fn((...identity: number[]) =>
@@ -134,10 +135,22 @@ const countries = [
 ];
 
 function CountrySelect({
+  forwardTab,
+  insideControl,
+  clearTabStop,
+  onEditorKeyDown,
+  modal,
+  onOpenChange,
   onListKeyDown,
   onOptionKeyDown,
   onValueChange,
 }: {
+  forwardTab: boolean;
+  insideControl: boolean;
+  clearTabStop: boolean;
+  onEditorKeyDown: React.ComponentProps<typeof Select.Input>["onKeyDown"];
+  modal: boolean;
+  onOpenChange: NonNullable<React.ComponentProps<typeof Select.Root<string>>["onOpenChange"]>;
   onListKeyDown: React.ComponentProps<typeof Select.List>["onKeyDown"];
   onOptionKeyDown: React.ComponentProps<typeof Select.Item>["onKeyDown"];
   onValueChange: NonNullable<React.ComponentProps<typeof Select.Root<string>>["onValueChange"]>;
@@ -145,8 +158,14 @@ function CountrySelect({
   return (
     <View testID="surface">
       <PortalHost>
-        <Select.FilterProvider>
-          <Select.Root<string> defaultOpen items={countries} onValueChange={onValueChange}>
+        <Select.FilterProvider defaultValue={forwardTab ? "a" : undefined}>
+          <Select.Root<string>
+            defaultOpen={!forwardTab}
+            modal={modal}
+            onOpenChange={onOpenChange}
+            items={countries}
+            onValueChange={onValueChange}
+          >
             <Select.Label>Country</Select.Label>
             <Select.Trigger testID="trigger">
               <Select.Value testID="value" />
@@ -156,10 +175,16 @@ function CountrySelect({
                 <Select.Popup testID="popup">
                   <Select.Input
                     testID="editor"
+                    onKeyDown={onEditorKeyDown}
                     aria-label="Filter countries"
                     showSoftInputOnFocus={false}
                   />
-                  <Select.Clear aria-label="Clear filter" />
+                  <Select.Clear
+                    testID="clear"
+                    aria-label="Clear filter"
+                    {...(clearTabStop && { tabIndex: 0 })}
+                  />
+                  {insideControl && <TextInput testID="auxiliary" showSoftInputOnFocus={false} />}
                   <Select.Empty>No matches</Select.Empty>
                   <Select.List testID="list" onKeyDown={onListKeyDown}>
                     {countries.map(({ value, label }) => (
@@ -178,6 +203,7 @@ function CountrySelect({
             </Select.Portal>
           </Select.Root>
         </Select.FilterProvider>
+        {forwardTab && <TextInput testID="after" aria-label="After" showSoftInputOnFocus={false} />}
       </PortalHost>
     </View>
   );
@@ -204,6 +230,7 @@ type Frame = {
   focusIdentity?: number;
   keyInput?: { action: number; keyCode: number; downTime: number; source: number };
   editorStateDescription?: string | null;
+  visibleTags: number[];
   pointerEvents: boolean;
   before: number;
   hit: number;
@@ -242,8 +269,11 @@ afterEach(async () => {
   "$id › $title",
   async ({ id, family, line, title }) => {
     const opens: [boolean, string][] = [];
-    const listKeyboard = id.startsWith("select-list-key-");
+    const filterTab = id.startsWith("select-filter-tab-");
+    const forwardTab = id.startsWith("select-filter-tab-forward-");
+    const listKeyboard = id.startsWith("select-list-key-") || filterTab;
     const vetoedKeys: string[] = [];
+    const tabKeys: boolean[] = [];
     const values: { value: string | null; reason: string }[] = [];
     let inputFocuses = 0;
     let vetoOpen = id.endsWith("-veto");
@@ -257,6 +287,25 @@ afterEach(async () => {
       fabric.renderer.render(
         listKeyboard ? (
           <CountrySelect
+            forwardTab={forwardTab}
+            insideControl={id.endsWith("forward-control")}
+            clearTabStop={id.endsWith("forward-clear")}
+            onEditorKeyDown={
+              filterTab
+                ? (event) => {
+                    if (event.nativeEvent.key !== "Tab") return;
+                    tabKeys.push(event.nativeEvent.shiftKey);
+                    if (id.endsWith("forward-key-veto")) event.preventDefault();
+                    if (id.endsWith("back-key-veto")) event.preventBaseUIHandler();
+                  }
+                : undefined
+            }
+            modal={!id.endsWith("-nonmodal")}
+            onOpenChange={(open, details) => {
+              opens.push([open, details.reason]);
+              if (!open && details.reason === "focus-out" && id === "select-filter-tab-veto")
+                details.cancel();
+            }}
             onListKeyDown={
               id.endsWith("list-veto")
                 ? (event) => {
@@ -324,8 +373,22 @@ afterEach(async () => {
       const prefix = id + "-" + index++;
       const previous = nodes;
       nodes = new Map();
-      const tree = projectPopupWindow(find("surface")!, nodes, ["accessibilityLabel"]);
-      const commands = takePopupFocusCommands(fabric, listKeyboard ? ["setTextAndSelection"] : []);
+      const tree = projectPopupWindow(find("surface")!, nodes, [
+        "accessibilityLabel",
+        "filterTrigger",
+        "textInputMode",
+        "readOnlyText",
+        "comboboxActiveOption",
+        "skipKeyboardTab",
+      ]);
+      const commands = takePopupFocusCommands(
+        fabric,
+        filterTab
+          ? ["setTextAndSelection", "focusMenuTabTarget"]
+          : listKeyboard
+            ? ["setTextAndSelection"]
+            : [],
+      );
       const target = targetId ? find(targetId) : undefined;
       if (targetId) expect(target).toBeDefined();
       write(prefix + "-send", {
@@ -336,6 +399,7 @@ afterEach(async () => {
         key,
         target: target?.tag,
         editor: find("editor")?.tag,
+        observeTags: filterTab && find("popup") ? [find("popup")!.tag] : [],
       });
       const file = join(exchange!, prefix + "-receive.json");
       const deadline = Date.now() + 60_000;
@@ -397,9 +461,45 @@ afterEach(async () => {
           return packet();
         }
         await packet();
+        if (forwardTab) {
+          expect(find("popup")).toBeUndefined();
+          expect((await packet("focus-list", "trigger")).focus).toBe("trigger");
+          await press("Enter");
+        }
         const mounted = await packet();
         expect(mounted.editorName).toBe("Filter countries");
         expect(mounted.focus).toBe("editor");
+        if (filterTab) {
+          const popup = find("popup")!.tag;
+          expect(mounted.visibleTags).toContain(popup);
+          if (forwardTab) expect(mounted.editorText).toBe("a");
+          const first = await press(forwardTab ? "Tab" : "Shift+Tab");
+          expect(tabKeys).toEqual([!forwardTab]);
+          if (id.endsWith("key-veto")) {
+            expect(first.focusIdentity).toBe(mounted.focusIdentity);
+            expect(first.visibleTags).toContain(popup);
+            expect(opens.filter(([open]) => !open)).toEqual([]);
+            return;
+          }
+          if (id.endsWith("forward-control") || id.endsWith("forward-clear")) {
+            expect(first.focus).toBe(id.endsWith("forward-clear") ? "clear" : "auxiliary");
+            expect(first.visibleTags).toContain(popup);
+            expect(opens.filter(([open]) => !open)).toEqual([]);
+            await press("Tab");
+          }
+          const settled = await packet();
+          expect(opens.filter(([open]) => !open)).toEqual([[false, "focus-out"]]);
+          if (id === "select-filter-tab-veto") {
+            expect(settled.focusIdentity).toBe(mounted.focusIdentity);
+            expect(settled.focus).toBe("editor");
+            expect(settled.visibleTags).toContain(popup);
+          } else {
+            expect(settled.focus).toBe(forwardTab ? "after" : "trigger");
+            expect(settled.visibleTags).not.toContain(popup);
+            expect(find("trigger")?.props?.accessibilityState?.expanded).toBe(false);
+          }
+          return;
+        }
         const requested = await packet("focus-list", "list");
         expect(requested).toMatchObject({ focus: "list", focusAccepted: true });
         const settled = await packet();

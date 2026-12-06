@@ -25,7 +25,7 @@ final class RnbaseMenuKeyboard {
     boolean send(KeyEvent event, View source, int destinationTag);
   }
 
-  private final ViewGroup scope;
+  private final RnbaseHardwareKeyScope scope;
   private final Predicate<View> isMenuBoundary;
   private final Predicate<View> isDialogBoundary;
   private final Map<Integer, Long> pressed = new HashMap<>();
@@ -34,17 +34,19 @@ final class RnbaseMenuKeyboard {
   private boolean backwardOnly;
   private boolean contextMenu;
   private Set<Integer> filterExcludedTags;
+  private boolean dispatchFilterTab;
   private TabFocusHandoff tabFocus;
   private final Runnable clearTabFocus = this::stopWatchingTabFocus;
 
-  RnbaseMenuKeyboard(ViewGroup scope, Predicate<View> isMenuBoundary,
+  RnbaseMenuKeyboard(RnbaseHardwareKeyScope scope, Predicate<View> isMenuBoundary,
       Predicate<View> isDialogBoundary) {
     this.scope = scope;
     this.isMenuBoundary = isMenuBoundary;
     this.isDialogBoundary = isDialogBoundary;
   }
 
-  void setAnchor(int tag, boolean backwardOnly, boolean contextMenu, ReadableArray excluded) {
+  void setAnchor(int tag, boolean backwardOnly, boolean contextMenu, ReadableArray excluded, boolean dispatchFilterTab) {
+    this.dispatchFilterTab = dispatchFilterTab;
     boolean wasFilterBoundary = isFilterBoundary();
     if (excluded == null) {
       filterExcludedTags = null;
@@ -111,7 +113,10 @@ final class RnbaseMenuKeyboard {
     int device = event.getDeviceId();
     boolean held = Long.valueOf(event.getDownTime()).equals(pressed.get(device));
     if (event.getAction() == KeyEvent.ACTION_UP) {
-      if (held) pressed.remove(device);
+      if (held) {
+        pressed.remove(device);
+        if (dispatchFilterTab && !event.isCanceled()) scope.sendFilterTab(event, focused, 0);
+      }
       return held;
     }
     if (held && event.getAction() == KeyEvent.ACTION_DOWN) return true;
@@ -160,7 +165,9 @@ final class RnbaseMenuKeyboard {
     // once the currently focused popup has no further independent controls.
     View next = nextKeyboardControl(scope, focused, control);
     if (next == null) next = nextAfter(root, anchor, scope);
-    return next != null && next != focused && RnbaseDialogKeyboard.requestFocus(next, false);
+    if (next == null || next == focused) return false;
+    return dispatchFilterTab ? scope.sendFilterTab(event, focused, next.getId())
+        : RnbaseDialogKeyboard.requestFocus(next, false);
   }
 
   // FocusFinder omits non-touch-focusable anchors while Android is still in mouse touch mode.

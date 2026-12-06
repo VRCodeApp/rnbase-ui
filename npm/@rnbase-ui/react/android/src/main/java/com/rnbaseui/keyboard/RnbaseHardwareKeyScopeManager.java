@@ -76,7 +76,8 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).menuKeyboard.setAnchor(
         anchor == null ? 0 : anchor.getInt("tag"), anchor != null && anchor.getBoolean("backwardOnly"),
         anchor != null && anchor.hasKey("contextMenu") && anchor.getBoolean("contextMenu"),
-        anchor != null && anchor.hasKey("filterExcludedTags") ? anchor.getArray("filterExcludedTags") : null);
+        anchor != null && anchor.hasKey("filterExcludedTags") ? anchor.getArray("filterExcludedTags") : null,
+        anchor != null && anchor.hasKey("dispatchFilterTab") && anchor.getBoolean("dispatchFilterTab"));
   }
 
   @ReactProp(name = "retainedExitTabAnchor")

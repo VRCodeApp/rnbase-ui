@@ -209,7 +209,11 @@ const screenReader = [
 ].map((title) => `<Select.FilterProvider /> with a screen reader press › ${title}`);
 const screenReaderOpen =
   "<Select.FilterProvider /> with a screen reader press › opens the popup, focuses the input, and highlights the first option";
-const filteredFocus = require("#filterable-list-focus-cases").selectListKeyRegistrations.filter(
+const {
+  selectListKeyRegistrations,
+  selectFilterTabEvidence,
+} = require("#filterable-list-focus-cases");
+const filteredFocus = selectListKeyRegistrations.filter(
   ({ line }) => line === 1480 || line === 1492,
 );
 const filteredTab =
@@ -316,7 +320,10 @@ const dedicatedCases = {
     [viewportFixture]: [...filterViewport, filterListClass],
     [formFixture]: [filteredForm],
     [exitFixture]: [exits, interruptedExit, clearedQueryExit, inputDuringExit],
-    [focusRoutingFixture]: [...filteredFocus, filteredTab],
+    [focusRoutingFixture]: [
+      ...filteredFocus,
+      { line: 1169, title: filteredTab, platformEvidence: selectFilterTabEvidence[1169] },
+    ],
     [heldMouseFixture]: [heldFilter],
   },
   [itemPath]: {
@@ -551,11 +558,6 @@ const behaviorResiduals = [
     screenReaderPath,
     [screenReaderOpen],
     "Activation of the native accessibility host opens the popup, moves focus to the filter and exposes the first option's ID. Delivery from platform assistive technology remains unverified.",
-  ),
-  ...residual(
-    filterPath,
-    [filteredTab],
-    "Checks both original modal values, the filter input's requested focus, and dismissal after forwarding Tab and replaying the input's blur at the native popup. The following editor receives a fixture focus command and retains it. Physical Tab traversal and focus-event bubbling remain unverified.",
   ),
   ...residual(
     rootPath,

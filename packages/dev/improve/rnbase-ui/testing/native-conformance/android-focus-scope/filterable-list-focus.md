@@ -91,3 +91,20 @@ The stock profile passed 17 mounted cases and the generic profile passed 32, inc
 Use the replay commands above with `RNBASE_FILTER_LIST_FOCUS_FILTER=select-list-key`. Run once with the default flag pair above and once with generic keys and pointer events enabled. Matched SHA-256 digests are `027ad02d0cf6010c9dc241577f976ad08cfe31b6081b5a91073aabd158cea8e8` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. The parent React digest was `f4cb974c39a2748d3c0ea3e2ba6d8e0e13efa631323f8156d4d14ff71476de6e`.
 
 The active-descendant comparisons at 1428, 1455 and 1504 read React Native host props. Those rows retain their qualification for literal HTML attributes. The Window replay exercises keyboard input after an explicit focus request. TalkBack, VoiceOver and installed hardware delivery remain unmeasured.
+
+## Tab from a filtered Select editor
+
+The two line 1169 arrangements open Select with Enter on the focused trigger and a filter value of `a`. Tab closes the popup once with `focus-out` and places Android Window focus on the following independent editor. At line 1196, Shift+Tab closes the popup and returns focus to the trigger. At line 1213, canceling that close request keeps the same editor focused and the popup visible. The harness checks native focus identity and popup visibility after Android dispatches the key. [Pinned declarations](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/filter-root/SelectFilterRoot.test.tsx#L1169)
+
+| Android API 35 replay                                  | Stock | Generic keys and pointer events |
+| ------------------------------------------------------ | ----: | ------------------------------: |
+| Parent `201c688e`, four original arrangements          |   0/4 |                             1/4 |
+| Repaired pair, original arrangements and four controls |   8/8 |                             8/8 |
+| Whole filterable list focus suite                      | 25/25 |                           40/40 |
+| Menu filter Shift+Tab and canceled close               |   2/2 |                             2/2 |
+
+Both parent profiles moved forward focus to the default Clear button. The generic profile already handled an accepted reverse close. With the repair, the editor receives one public key-down. A caller can veto it in either direction. An additional editor or an explicitly tabbable Clear receives focus before the external editor, and the popup stays open until focus leaves.
+
+With the forward boundary removed, all five forward checks failed. With the boundary active but public key dispatch disabled, the native focus move bypassed the caller and the same five checks failed. Removing the editor's reverse registration failed only the three reverse checks. Pairing the updated JavaScript with the parent Java implementation also bypassed the forward caller handler. All three controls changed one React archive member each. All 95 adjacent renderer checks passed with exact inventory accounting.
+
+Use `RNBASE_FILTER_LIST_FOCUS_FILTER=select-filter-tab` with the Android and React commands above. Matched archive SHA-256 values are `96e932270cacacf82865b6b27cc2c460ad58f075a82a3a73a12c533de0e7e2b8` for React and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` for Utils. These results cover the mounted Android Window and the public handlers reached by the Fabric harness. Installed keyboard delivery and UIKit traversal require separate measurements.

@@ -531,7 +531,10 @@ const selectClosedTypeaheadCases = [
   "does not jump matches after a closed-state value reset",
 ].map((title) => `<Select.Root /> › typeahead › ${title}`);
 const selectFilterListPath = "select/filter-root/SelectFilterRoot.test.tsx";
-const { selectListKeyRegistrations } = require("#filterable-list-focus-cases");
+const {
+  selectListKeyRegistrations,
+  selectFilterTabEvidence,
+} = require("#filterable-list-focus-cases");
 const generatedListKeys = selectListKeyRegistrations.filter(
   ({ line }) => line !== 1480 && line !== 1492,
 );
@@ -4395,20 +4398,11 @@ behaviorResiduals.push(
         ];
   }),
 );
-behaviorResiduals.push(
-  ...[
-    "closes and returns focus to the trigger on Shift+Tab from the input",
-    "keeps focus on the input when the Shift+Tab close is canceled",
-  ].map((title) => ({
-    file: `src/${selectFilterListPath}`,
-    title: `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › focus › ${title}`,
-    remaining:
-      "The renderer dispatches a native Shift+Tab and checks cancellation and the resulting focus request. Physical key delivery and focus traversal still need device verification.",
-  })),
-);
 const selectFilterBehavior = behaviorCases[selectFilterListPath];
 selectFilterBehavior.platformEvidenceByLine = {
   ...selectFilterBehavior.platformEvidenceByLine,
+  1196: selectFilterTabEvidence[1196],
+  1213: selectFilterTabEvidence[1213],
   ...Object.fromEntries(
     generatedListKeys.map(({ line, platformEvidence }) => [line, platformEvidence]),
   ),

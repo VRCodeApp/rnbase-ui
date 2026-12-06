@@ -441,6 +441,7 @@ export interface NativeMenuTabAnchor {
   backwardOnly: boolean;
   contextMenu?: boolean;
   filterExcludedTags?: readonly number[];
+  dispatchFilterTab?: boolean;
 }
 
 export interface NativeHardwareMenuTarget {
@@ -1131,6 +1132,16 @@ export function NativeHardwarePopup({
       keyBindings={open ? escape : none}
       menuBindings={menuBindings}
       menuTabAnchor={open ? menuTabAnchor : undefined}
+      onKeyDown={open && menuTabAnchor?.dispatchFilterTab ? (event: KeyDownEvent) => {
+        const host = scopeRef.current;
+        const native = event.nativeEvent as typeof event.nativeEvent & {
+          focusedTag?: number; rnbaseFilterTabScope?: number; rnbaseFilterTabTarget?: number;
+        };
+        if (host && native.rnbaseFilterTabTarget && native.focusedTag &&
+            native.rnbaseFilterTabScope === findNodeHandle(host) && !isNativeEventPrevented(event)) {
+          menuTabCommands?.focusMenuTabTarget(host, native.focusedTag, native.rnbaseFilterTabTarget);
+        }
+      } : undefined}
       retainedExitTabAnchor={hasNativeRetainedEscapeTab && !open ? retainedExitTabAnchor : undefined}
       dialogKeyboardMode={activeDialogMode}
       popoverFocusTag={open ? popoverFocusTag : undefined}

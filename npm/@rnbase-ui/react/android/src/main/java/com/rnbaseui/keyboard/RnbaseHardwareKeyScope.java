@@ -1654,6 +1654,16 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     return emitOnView(this, KEY_EVENT, keyboardPayload(event, focused, key));
   }
 
+  boolean sendFilterTab(KeyEvent event, View focused, int destinationTag) {
+    // The editor or an ancestor can veto the focus move through its public key handler.
+    WritableMap data = viewKeyPayload(event, focused, "Tab");
+    if (event.getAction() == KeyEvent.ACTION_DOWN) {
+      data.putInt("rnbaseFilterTabScope", getId());
+      data.putInt("rnbaseFilterTabTarget", destinationTag);
+    }
+    return emitOnView(focused, event.getAction() == KeyEvent.ACTION_UP ? "topKeyUp" : "topKeyDown", data);
+  }
+
   private boolean emitMenuTab(KeyEvent event, View focused, int destinationTag) {
     WritableMap data = keyboardPayload(event, focused, "Tab");
     data.putInt("menuTabTarget", destinationTag);

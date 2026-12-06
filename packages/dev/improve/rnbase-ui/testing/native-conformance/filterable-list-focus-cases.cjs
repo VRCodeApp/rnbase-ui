@@ -27,6 +27,21 @@ const cases = [
   ...originalsByFamily,
   ...listKeys,
   ...[
+    [1169, "forward-modal", "moves focus past the modal popup on Tab"],
+    [1169, "forward-nonmodal", "moves focus past the non-modal popup on Tab"],
+    [null, "forward-control", "visits an independent editor inside the popup before leaving"],
+    [null, "forward-clear", "visits Clear when the caller makes it a Tab stop"],
+    [null, "forward-key-veto", "honors the filter editor canceling forward Tab"],
+    [null, "back-key-veto", "honors the filter editor canceling reverse Tab"],
+    [1196, "back", "returns focus to the trigger on Shift+Tab"],
+    [1213, "veto", "keeps input focus when a caller cancels Shift+Tab"],
+  ].map(([line, suffix, title]) => ({
+    id: "select-filter-tab-" + suffix,
+    family: "Select",
+    line,
+    title,
+  })),
+  ...[
     ["list-veto", "honors a caller canceling list navigation"],
     ["option-veto", "honors a caller canceling typing on an option"],
   ].map(([id, title]) => ({ id: "select-list-key-" + id, family: "Select", line: null, title })),
@@ -59,17 +74,24 @@ module.exports = cases.filter(
     filter.test(id) &&
     (process.env.RNBASE_FILTER_LIST_FOCUS_DEFAULT_FLAGS !== "1" ||
       line === 80 ||
-      id.startsWith("select-list-key-")),
+      id.startsWith("select-list-key-") ||
+      id.startsWith("select-filter-tab-")),
 );
 
+const windowEvidence = {
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "filterable-list-focus-window.native.test.tsx",
+  receipt: "android-focus-scope/filterable-list-focus.md",
+};
+module.exports.selectFilterTabEvidence = Object.fromEntries(
+  [1169, 1196, 1213].map((line) => [
+    line,
+    { ...windowEvidence, scenes: cases.filter((entry) => entry.line === line).map(({ id }) => id) },
+  ]),
+);
 module.exports.selectListKeyRegistrations = listKeys.map(({ line, id, title }) => ({
   line,
   title: `<Select.FilterProvider><Select.Root/></Select.FilterProvider> › screen reader focus on the list › ${title}`,
-  platformEvidence: {
-    platform: "android-jvm-api-35",
-    status: "passed",
-    nativeFile: "filterable-list-focus-window.native.test.tsx",
-    receipt: "android-focus-scope/filterable-list-focus.md",
-    scene: id,
-  },
+  platformEvidence: { ...windowEvidence, scene: id },
 }));
