@@ -1287,6 +1287,13 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     if (!focused.isFocused() || !focused.hasWindowFocus()) {
       return false;
     }
+    if (event.getKeyCode() == KeyEvent.KEYCODE_TAB && focused == input && focused instanceof EditText
+        && bindings.contains("Shift+Tab") && event.hasModifiers(KeyEvent.META_SHIFT_ON)
+        && event.isFromSource(InputDevice.SOURCE_KEYBOARD) && (event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) == 0) {
+      // The open filter editor owns backward Tab, including a canceled close. Let the
+      // root deliver generic events first, or send the stock phases to that same editor.
+      return !preIme && (ReactNativeFeatureFlags.enableKeyEvents() || handleStockKeyPhase(event, focused, true));
+    }
     if (filterTrigger && focused == input && menuTrigger) {
       String key = RnbaseFilterKeyboard.key(event);
       if (key != null) {

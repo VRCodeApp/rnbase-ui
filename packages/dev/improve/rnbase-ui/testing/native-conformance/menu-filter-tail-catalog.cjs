@@ -11,6 +11,32 @@ const tabTraversal =
 const keyboardDelivery =
   "The native renderer delivers keys to the public handlers. Physical keyboard delivery remains a device assertion.";
 
+const allReturnCases = [
+  ...["plain", "filtered"].flatMap((kind) =>
+    [
+      ["ArrowRight", "ArrowLeft"],
+      ["ArrowRight", "Shift+Tab"],
+      ["Enter", "Escape"],
+    ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
+  ),
+  { id: "parent-editor-forward", kind: "forward", close: "Tab" },
+  { id: "editor-key-veto", kind: "key-veto", close: "Shift+Tab" },
+  { id: "5790-root", kind: "root", close: "Shift+Tab" },
+  { id: "5816-root-veto", kind: "veto", close: "Shift+Tab" },
+];
+const returnCaseFilter = new RegExp(process.env.RNBASE_MENU_FILTER_RETURN_FILTER ?? ".");
+const returnCases = allReturnCases.filter(({ id }) => returnCaseFilter.test(id));
+
+function returnEvidence(line) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "menu-filter-return-window.native.test.tsx",
+    receipt: "android-focus-scope/menu-filter-return.md",
+    scenes: allReturnCases.filter(({ id }) => id.startsWith(line + "-")).map(({ id }) => id),
+  };
+}
+
 const cases = {
   [root]: [
     [
@@ -89,7 +115,9 @@ const cases = {
       withProvider(
         "leaving the menu › closes and returns focus to the trigger on Shift+Tab from the input",
       ),
-      keyboardDelivery,
+      undefined,
+      undefined,
+      returnEvidence(5790),
     ],
   ],
   [scoping]: [
@@ -123,8 +151,12 @@ const dedicatedCases = Object.fromEntries(
   Object.entries(cases).map(([file, rows]) => [
     file,
     {
-      [fixture]: rows.map(([, title, , nativeTitle]) =>
-        nativeTitle ? { title, nativeTitle } : title,
+      [fixture]: rows.map(([line, title, remaining, nativeTitle, platformEvidence]) =>
+        platformEvidence && !remaining
+          ? { line, title, platformEvidence }
+          : nativeTitle
+            ? { title, nativeTitle }
+            : title,
       ),
     },
   ]),
@@ -164,6 +196,11 @@ const compositionCases = [
 ];
 
 const nativeContracts = {
+  ...(process.env.RNBASE_MENU_FILTER_RETURN_EXCHANGE && {
+    "menu-filter-return-window.native.test.tsx": Object.fromEntries(
+      returnCases.map(({ id }) => [id, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_MENU_FILTER_COMPOSITION_EXCHANGE && {
     "menu-filter-composition-window.native.test.tsx": Object.fromEntries(
       compositionCases.map(({ id }) => [id, 1]),
@@ -172,4 +209,11 @@ const nativeContracts = {
   [fixture]: { "keeps the filtered tree open when focus-out closure is canceled": 1 },
 };
 
-module.exports = { dedicatedCases, behaviorResiduals, nativeContracts, compositionCases };
+module.exports = {
+  dedicatedCases,
+  behaviorResiduals,
+  nativeContracts,
+  compositionCases,
+  returnCases,
+  returnEvidence,
+};

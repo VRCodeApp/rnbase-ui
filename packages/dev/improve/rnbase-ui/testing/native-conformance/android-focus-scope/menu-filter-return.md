@@ -1,0 +1,40 @@
+# Returning to a Menu filter after keyboard dismissal
+
+A filterable Menu on Android keeps real focus on a ReactEditText while ArrowDown highlights More. The six MenuFilterRoot line 6123 cases open More using ArrowRight or Enter. A plain submenu focuses its Child action item. A filtered submenu focuses its own editor and acquires an InputConnection. In both arrangements ArrowLeft, Shift+Tab and Escape close the submenu according to the original key pairs. The child disappears from the mounted Window, the same parent editor regains focus, and three InputConnection commits enter `ren` with Rename visible. [Pinned upstream source](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx) · [Mounted fixture](../menu-filter-return-window.native.test.tsx)
+
+At `e16ce6a6`, Shift+Tab on an editable Menu filter could run Android focus search before the editor handled the chord. With generic key events disabled, the filtered submenu stayed open, the root Menu stayed open at line 5790, and the veto callback at line 5816 received zero close requests. With generic events enabled, the original end states passed, but a vetoed close temporarily blurred the editor during key down. The editor now registers backward Tab while open. Its public key handler receives one key down, and Android keeps focus in place while the handler decides. On an accepted root close, the Actions trigger regains focus. A veto at either the key handler or the close callback keeps the same editor focused through both phases and accepts the next character. Forward Tab still reaches the next editable control, which accepts text. [Key registration](../../../configs/patching/com/github/mui/base-ui/files/packages/react/src/menu/input/nativeMenuInput.native.ts/+.ts) · [Android key scope](../../../../../../../npm/@rnbase-ui/react/android/src/main/java/com/rnbaseui/keyboard/RnbaseHardwareKeyScope.java)
+
+| Public archive                                              | SHA-256                                                            |
+| ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| React before the change                                     | `0f4b400090d2447e2c144712bc9c4d712628d6033744a8f184b2bdd057888156` |
+| React with the editor registration and Android key handling | `1d50ba4fb56771135da20d831f346ff534c3659cdd1e38dae191dd751f028e3c` |
+| Utils in both runs                                          | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
+
+All ten scenes run with Android API 35 Window key events and RN imperative focus and events disabled. The exchange runs separately with generic keys off and on. Removing only the JavaScript registration reproduces the four stock failures for Shift+Tab on editable filters, including the two veto controls. Replacing the linked Java implementation with the parent's gives the same stock result. Disabling only the filter handler's close action leaves the key-handler veto working and breaks the three close-request scenes. The receipts record key codes, down and up modifiers, native View identity, mounted visibility, editor connections and callback counts. Installed keyboard and Fabric delivery, iOS and browser event behavior require separate runs.
+
+## Running the exchange
+
+Use the [Android fixture dependencies](README.md) and [matched public packages](../README.md). Give the two processes one fresh directory per key profile. Set `mode=false` and then `mode=true` for the second run.
+
+```sh
+fixture="$PWD/packages/dev/improve/rnbase-ui/testing/native-conformance"
+exchange="$(mktemp -d)"
+export RNBASE_MENU_FILTER_RETURN_EXCHANGE="$exchange"
+export RNBASE_MENU_FILTER_RETURN_GENERIC_KEYS="$mode"
+export SELECT_PACKAGE_STAGE="$packed"
+export SELECT_PEER_ROOT="$PWD/npm/@rnbase-ui"
+export SELECT_PACKAGE_RESOLUTION="$exchange/resolution.ndjson"
+(
+  cd "$fixture"
+  node node_modules/jest/bin/jest.js --config jest.config.cjs \
+    --resolver "$PWD/select-aligned-packed-resolver.cjs" --runInBand \
+    --runTestsByPath menu-filter-return-window.native.test.tsx
+) &
+renderer=$!
+gradle --offline --max-workers=1 -p "$fixture/android-focus-scope" test \
+  --tests '*TextPopupFieldWindowTest.dispatchFieldInputInTheActivity' \
+  -PrnbaseTarball="$react_tarball" -PandroidJar="$android_sdk/platforms/android-35/android.jar" \
+  -PdependencyJars="$dependency_jars" -ProbolectricSdk="$instrumented_sdk_dir" \
+  -PtextPopupFieldExchange="$exchange" -PtextPopupFieldGenericKeys="$mode"
+wait "$renderer"
+```

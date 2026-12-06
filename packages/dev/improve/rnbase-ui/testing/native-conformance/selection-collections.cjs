@@ -102,7 +102,6 @@ const {
   filterHoverOwnershipCases,
   filterPopupReturnsAfterTap,
   filterPopupReturnsFromPlain,
-  filterRestoreMatrix,
   filterSubmenuTriggerKeepsFocus,
   menuFilterSubmenuTriggerCases,
   menuScopingKeyboardCases,
@@ -2500,7 +2499,12 @@ const dedicatedCases = {
       "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › highlights the first item while keeping input focus when opened with the keyboard",
       "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › consumer props › lets a consumer key handler on the input opt out of list navigation and activation",
       "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › leaving the menu › closes on Escape even with a query typed",
-      "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › leaving the menu › keeps input focus when a Shift+Tab close is canceled",
+      {
+        line: 5816,
+        title:
+          "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › leaving the menu › keeps input focus when a Shift+Tab close is canceled",
+        platformEvidence: menuFilterTail.returnEvidence(5816),
+      },
     ],
     "collection-menu.native.test.tsx": [
       "<Menu.FilterProvider><Menu.Root/></Menu.FilterProvider> › filtering › opens a virtually focused submenu with the keyboard",
@@ -3408,20 +3412,12 @@ behaviorResiduals.push(
   })),
 );
 
-behaviorResiduals.push(
-  {
-    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
-    title: filterRestoreMatrix,
-    remaining:
-      "The renderer delivers the Shift+Tab rows to the focused public popup or editor handler. Physical Tab key delivery and sequential focus remain platform evidence gaps.",
-  },
-  {
-    file: "src/menu/filter-root/useMenuFilterSubmenuTrigger.test.tsx",
-    title: filterSubmenuTriggerKeepsFocus,
-    remaining:
-      "The renderer verifies the native trigger is not focusable and checks the input handoff. Browser tabindex and physical Tab traversal have separate platform behavior.",
-  },
-);
+behaviorResiduals.push({
+  file: "src/menu/filter-root/useMenuFilterSubmenuTrigger.test.tsx",
+  title: filterSubmenuTriggerKeepsFocus,
+  remaining:
+    "The renderer verifies the native trigger is not focusable and checks the input handoff. Browser tabindex and physical Tab traversal have separate platform behavior.",
+});
 behaviorResiduals.push(
   ...menuRootAccessibilityCases.map((title) => ({
     file: "src/menu/root/MenuRoot.test.tsx",
@@ -3637,6 +3633,7 @@ behaviorResiduals.push({
 const menuFilterBehavior = behaviorCases["menu/filter-root/MenuFilterRoot.test.tsx"];
 menuFilterBehavior.platformEvidenceByLine = {
   ...menuFilterBehavior.platformEvidenceByLine,
+  6123: menuFilterTail.returnEvidence(6123),
   ...Object.fromEntries(
     [2791, 2826].map((line) => [
       line,
