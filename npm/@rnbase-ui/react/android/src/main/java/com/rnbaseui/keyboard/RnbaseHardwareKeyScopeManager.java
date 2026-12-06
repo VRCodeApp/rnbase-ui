@@ -56,6 +56,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setCompositeCaptureAllArrows(enabled);
   }
 
+  @ReactProp(name = "compositeArrowExclusions")
+  public void setCompositeArrowExclusions(ReactViewGroup view, ReadableArray tags) {
+    ((RnbaseHardwareKeyScope) view).setCompositeArrowExclusions(tags);
+  }
+
   @ReactProp(name = "compositeEditorDirection")
   public void setCompositeEditorDirection(ReactViewGroup view, String direction) {
     ((RnbaseHardwareKeyScope) view).compositeEditorDirection = direction;

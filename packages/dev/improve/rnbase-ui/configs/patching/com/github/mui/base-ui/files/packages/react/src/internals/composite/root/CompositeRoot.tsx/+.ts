@@ -87,6 +87,13 @@ function registerEndpoints(map: Map<Node, CompositeMetadata<Metadata>>) {
 const nativeProps = registersItems ? {
   compositeEndpointTags: endpointTags,
   ...(editorArrows && { compositeEditorDirection: direction }),
+  ...(nativeTabOnly && disabledIndices?.length && nativeHardwareScopeProps?.compositeArrowExclusions != null && {
+    compositeArrowExclusions: disabledIndices.flatMap((index) => {
+      const element = elementsRef.current[index];
+      const tag = element && findNodeHandle(element as unknown as React.Component);
+      return tag == null ? [] : [tag];
+    }),
+  }),
   ...((nativeTabs || nativeTabOnly) && {
     compositeTabOrientation: nativeTabs ? orientation : undefined,
     compositeCaptureAllArrows:

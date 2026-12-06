@@ -11,7 +11,7 @@ The original declarations are in Base UI's [CompositeRoot.test.tsx](https://gith
 
 In the parent build, Android admitted every mounted composite item to the Tab order. ArrowDown after the keyed reorder reached A, and each mount path focused Second, but the Window could traverse to an earlier or later composite sibling during the requested Tab exits. The independent Before, Middle and After Views exercised ordinary forward and reverse Tab in the same harness.
 
-The native package export enables the existing native scope's forward and reverse candidate filtering. The scope uses the remembered highlighted item when focus is outside and the currently focused item when focus is inside. This mode leaves directional and endpoint dispatch with the stock route. Consumers with older bridges lack the capability and retain stock traversal. The installed Android app still needs verification for Fabric JNI transport, mount timing and true platform layout. iOS traversal remains open.
+The native package export enables the existing native scope's forward and reverse candidate filtering. The scope uses the remembered highlighted item when focus is outside and the currently focused item when focus is inside. Ordinary directional navigation uses Android focus search. The scope excludes explicitly ineligible items from that search and handles [horizontal editor boundaries](composite-editor-origin.md). Consumers with older bridges lack the capability and retain stock traversal. The installed Android app still needs verification for Fabric JNI transport, mount timing and true platform layout. iOS traversal remains open.
 
 ## Replay
 
@@ -20,3 +20,11 @@ Use the packed React and Utils stage and SDK dependencies from [the Android setu
 All five candidate trials passed. The parent failed all four pinned cases and passed the ordinary control. Removing the registered stop in an isolated copy of the packed `CompositeRoot.native.js` failed all four pinned cases. Suppressing native reorder detection in an isolated copy of `CompositeList.native.js` failed only line 260. The ordinary control passed in both mutated stages.
 
 The existing Composite and Tabs exchanges also passed 79 checks against a fresh mounted Android capture. The selected Composite, Tabs, ToggleGroup and Toolbar renderer suites passed 243 checks.
+
+## Nested items sharing a View
+
+At line 1451, the outer item registers each shared View as disabled and focusable. The inner item requests a different policy. Both the ordinary and Strict Mode mounts publish exactly three items with the outer metadata. Starting at Before, Tab focuses First and two ArrowRight presses focus Second and Third. Both key phases report the expected View, and all three identities persist throughout.
+
+A control changes only Second's outer metadata so the root excludes its index. On parent `41ee6997`, stock Android focused Second and stayed there. With generic keys enabled it focused Second on key down and Third on release. The repaired scope skips Second on key down in both profiles. Removing the exclusion makes the original Second View reachable again. Rolling back only the packed exclusion registration restores the incorrect stock focus. Giving the inner registration priority instead breaks both original arrangements and the control.
+
+The verified React archive has SHA-256 `71b2c83806d9e4a61e240f2768e0d8a06b26af3a46a6bc512e053b3664ea3610`. The Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. For the three stock cases, pass `-PcompositeMountStock=true` to Gradle and set `RNBASE_COMPOSITE_MOUNT_STOCK=1 RNBASE_COMPOSITE_MOUNT_FILTER=1451` for Jest. The default profile runs the complete eight-case exchange. This replay measures Android Window focus on API 35.

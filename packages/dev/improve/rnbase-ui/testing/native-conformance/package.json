@@ -40,6 +40,7 @@
     "#combobox-portable": "./combobox-portable.cjs",
     "#combobox-portable-source": "./combobox-portable-source.cjs",
     "#combobox-private-selection": "./combobox-private-selection.cjs",
+    "#composite-mount-cases": "./composite-mount-cases.cjs",
     "#controls-gaps": "./controls-gaps.cjs",
     "#controls-source": "./controls-source.cjs",
     "#utility-fabric-events": "./utility-fabric-events.jsx",

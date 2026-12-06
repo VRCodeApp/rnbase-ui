@@ -1355,6 +1355,15 @@ const behaviorCases = {
     sourceEdits: compositeListEdits,
   },
   [compositeRoot]: {
+    platformEvidenceByLine: {
+      1451: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "composite-mount-window.native.test.tsx",
+        receipt: "android-focus-scope/composite-mount-focus.md",
+        scenes: ["1451", "1451-strict"],
+      },
+    },
     only: [
       "Composite › list › does not add aria-orientation when orientation is set",
       "Composite › list › uses an active item explicit index as the initial highlighted index",
@@ -1997,6 +2006,11 @@ function utilityDisposition(file, title) {
 }
 
 const nativeContracts = {
+  ...(process.env.RNBASE_COMPOSITE_MOUNT_EXCHANGE && {
+    "composite-mount-window.native.test.tsx": Object.fromEntries(
+      require("#composite-mount-cases").selected.map(({ title }) => [title, 1]),
+    ),
+  }),
   ...(process.env.RNBASE_USE_BUTTON_EXCHANGE && {
     "use-button-window.native.test.tsx": nativeButtonWindowContracts(),
   }),
@@ -2189,13 +2203,6 @@ const behaviorResiduals = [
       receipt: "android-focus-scope/composite-mount-focus.md",
       scene: "260",
     },
-  },
-  {
-    file: `src/${compositeRoot}`,
-    title:
-      "nested Composite items (strict: %s) › keeps outer metadata and focus navigation when items share a DOM node",
-    remaining:
-      "Both Strict Mode variants observe the outer registration's eligibility and focus requests. Initial OS Tab traversal and native focus delivery require a device.",
   },
   {
     file: `src/${compositeRoot}`,

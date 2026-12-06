@@ -41,11 +41,13 @@ public class CompositeMountFocusTest {
     Path directory = Path.of(path);
     ReactNativeFeatureFlags.INSTANCE.setAccessorProvider$ReactAndroid(
         ReactNativeFeatureFlagsLocalAccessor::new);
-    ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
-      @Override public boolean enableKeyEvents() { return true; }
-      @Override public boolean enableImperativeFocus() { return true; }
-      @Override public boolean enableImperativeEvents() { return true; }
-    });
+    if (!Boolean.getBoolean("rnbase.compositeMountStock")) {
+      ReactNativeFeatureFlags.INSTANCE.override(new ReactNativeFeatureFlagsDefaults() {
+        @Override public boolean enableKeyEvents() { return true; }
+        @Override public boolean enableImperativeFocus() { return true; }
+        @Override public boolean enableImperativeEvents() { return true; }
+      });
+    }
     try (var startup = Robolectric.buildActivity(Activity.class).setup().visible()) {
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(startup.get());
     }
@@ -61,13 +63,13 @@ public class CompositeMountFocusTest {
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Composite mount focus", 1);
-      var root = PopupFinalFocusTest.inputRoot(context);
+      var root = PopupFinalFocusTest.inputRoot(context, ReactNativeFeatureFlags.enableKeyEvents());
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
       Object window = ReflectionHelpers.callInstanceMethod(decor, "getViewRootImpl");
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
-      var projection = new ToolbarFocusTest.Projection(context, root, true);
+      var projection = new ToolbarFocusTest.Projection(context, root, !id.startsWith("1451"));
       projection.reconcileChildOrder = true;
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
       KeyEvent down = null;
@@ -76,9 +78,13 @@ public class CompositeMountFocusTest {
         JSONObject step = ToolbarFocusTest.read(request, 120);
         if (step.optBoolean("done")) break;
         projection.apply(step);
+        if (step.has("start")) {
+          org.junit.Assert.assertTrue(root.findViewById(step.getInt("start")).requestFocus());
+        }
         if (step.has("down")) {
           String key = step.getString("down");
           int code = switch (key) {
+            case "ArrowRight" -> KeyEvent.KEYCODE_DPAD_RIGHT;
             case "ArrowDown" -> KeyEvent.KEYCODE_DPAD_DOWN;
             case "Tab", "Shift+Tab" -> KeyEvent.KEYCODE_TAB;
             default -> throw new AssertionError(key);

@@ -69,6 +69,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private String compositeTabOrientation;
   private boolean compositeCaptureAllArrows;
   private boolean compositeTabOnly;
+  private final Set<Integer> compositeArrowExclusions = new HashSet<>();
   String compositeEditorDirection;
   private int compositeTabStop;
   int retainedExitTabAnchor;
@@ -174,9 +175,17 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   void setCompositeEndpointTags(ReadableArray tags) {
-    compositeEndpointTags.clear();
+    setTags(compositeEndpointTags, tags);
+  }
+
+  void setCompositeArrowExclusions(ReadableArray tags) {
+    setTags(compositeArrowExclusions, tags);
+  }
+
+  private static void setTags(Set<Integer> target, ReadableArray tags) {
+    target.clear();
     if (tags != null) {
-      for (int i = 0; i < tags.size(); i++) compositeEndpointTags.add(tags.getInt(i));
+      for (int i = 0; i < tags.size(); i++) target.add(tags.getInt(i));
     }
   }
 
@@ -205,7 +214,14 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   public void addFocusables(ArrayList<View> views, int direction, int mode) {
     int start = views.size();
     super.addFocusables(views, direction, mode);
-    if (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD) return;
+    if (direction != View.FOCUS_FORWARD && direction != View.FOCUS_BACKWARD) {
+      if (!compositeArrowExclusions.isEmpty()) {
+        for (int i = views.size() - 1; i >= start; i--) {
+          if (compositeArrowExclusions.contains(views.get(i).getId())) views.remove(i);
+        }
+      }
+      return;
+    }
     if (popupViewFocus || excludedTabTarget != View.NO_ID) {
       for (RnbaseHardwareKeyScope scope : excludedFromTab) {
         if (scope.excludedTabTarget == View.NO_ID || scope.getRootView() != getRootView()) continue;

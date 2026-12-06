@@ -188,6 +188,7 @@ test {
         systemProperty 'rnbase.compositeFocusExchange', exchange.absolutePath
     }
     if (providers.gradleProperty('compositeMountExchange').isPresent()) {
+        systemProperty 'rnbase.compositeMountStock', providers.gradleProperty('compositeMountStock').getOrElse('false')
         systemProperty 'rnbase.compositeMountExchange', file(providers.gradleProperty('compositeMountExchange').get()).absolutePath
         outputs.upToDateWhen { false }
     }

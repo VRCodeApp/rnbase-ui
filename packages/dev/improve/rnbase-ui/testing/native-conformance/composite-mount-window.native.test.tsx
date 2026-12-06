@@ -21,6 +21,7 @@ jest.mock("react-native", () => {
   const name = "RnbaseHardwareKeyScope";
   const props = {
     compositeEndpointTags: "Array",
+    compositeArrowExclusions: "Array",
     compositeTabOrientation: "String",
     compositeTabOnly: "boolean",
     compositeTabStop: "number",
@@ -35,6 +36,7 @@ jest.mock("react-native", () => {
       validAttributes: {
         ...base.validAttributes,
         compositeEndpointTags: true,
+        compositeArrowExclusions: true,
         compositeTabOrientation: true,
         compositeTabOnly: true,
         compositeTabStop: true,
@@ -63,7 +65,8 @@ jest.mock("react-native", () => {
   });
 });
 
-const fabric = createFabricHarness({ viewFocus: true, imperativeEvents: true });
+const stock = process.env.RNBASE_COMPOSITE_MOUNT_STOCK === "1";
+const fabric = createFabricHarness({ viewFocus: !stock, imperativeEvents: !stock });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
@@ -73,14 +76,9 @@ const { CompositeItem, CompositeRoot } =
 
 const surface = 1;
 const directory = process.env.RNBASE_COMPOSITE_MOUNT_EXCHANGE;
-const cases = [
-  { id: "260", title: "updates the order of items when their containers are reordered" },
-  { id: "1079-effect", title: "keeps the tab stop on an item focused in a mount effect" },
-  { id: "1079-auto", title: "keeps the tab stop on an item focused with autoFocus" },
-  { id: "1105", title: "moves the tab stop to an item that mounts later with autoFocus" },
-  { id: "ordinary", title: "ordinary outside controls keep independent stock Tab stops" },
-] as const;
-type ID = (typeof cases)[number]["id"];
+const { selected } = require("#composite-mount-cases") as {
+  selected: { id: string; title: string }[];
+};
 type Host = NonNullable<ReturnType<typeof fabric.find>>;
 type Frame = {
   focus: number;
@@ -90,7 +88,7 @@ type Frame = {
   children: Record<string, number[]>;
   events: { tag: number; type: string; payload: Record<string, unknown> }[];
 };
-type Key = "Tab" | "Shift+Tab" | "ArrowDown";
+type Key = "Tab" | "Shift+Tab" | "ArrowDown" | "ArrowRight";
 
 function node(id: string) {
   const host = fabric.find(surface, id);
@@ -117,6 +115,7 @@ function project(host: Host): {
         "accessibilityState",
         "role",
         "compositeEndpointTags",
+        "compositeArrowExclusions",
         "compositeTabOrientation",
         "compositeTabOnly",
         "compositeTabStop",
@@ -132,7 +131,53 @@ function project(host: Host): {
   };
 }
 
-function Fixture({ id, second, groups }: { id: ID; second: boolean; groups: string[] }) {
+const outerMetadata = { disabled: true, focusableWhenDisabled: true };
+const innerMetadata = { disabled: true, focusableWhenDisabled: false };
+type ItemMap = Parameters<
+  NonNullable<Parameters<typeof CompositeRoot<typeof outerMetadata, {}>>[0]["onMapChange"]>
+>[0];
+type ItemHost = ItemMap extends Map<infer Host, unknown> ? Host : never;
+const NestedItem = React.forwardRef<ItemHost, React.ComponentPropsWithoutRef<typeof CompositeItem>>(
+  function NestedItem(props, ref) {
+    return <CompositeItem tag="button" metadata={innerMetadata} refs={[ref]} {...props} />;
+  },
+);
+
+function NestedItems({
+  excluded,
+  observe,
+}: {
+  excluded: boolean;
+  observe: (map: ItemMap) => void;
+}) {
+  const [map, setMap] = React.useState<ItemMap>(() => new Map());
+  const disabledIndices = Array.from(map.values())
+    .filter((item) => item.disabled && !item.focusableWhenDisabled)
+    .map((item) => item.index);
+  React.useLayoutEffect(() => observe(map), [map, observe]);
+  return (
+    <CompositeRoot<typeof outerMetadata, {}>
+      data-testid="composite"
+      orientation="horizontal"
+      disabledIndices={disabledIndices}
+      onMapChange={setMap}
+    >
+      <CompositeItem tag="button" data-testid="first" metadata={outerMetadata} />
+      <CompositeItem
+        tag="button"
+        metadata={excluded ? innerMetadata : outerMetadata}
+        render={<NestedItem data-testid="second" />}
+      />
+      <CompositeItem
+        tag="button"
+        metadata={outerMetadata}
+        render={<NestedItem data-testid="third" />}
+      />
+    </CompositeRoot>
+  );
+}
+
+function Fixture({ id, second, groups }: { id: string; second: boolean; groups: string[] }) {
   const focused = React.useRef<React.ComponentRef<typeof View>>(null);
   React.useEffect(() => {
     if (id === "1079-effect") focused.current?.focus();
@@ -182,7 +227,7 @@ async function read(name: string): Promise<Frame> {
 }
 
 beforeAll(() => {
-  if (directory) write("scenarios", { ids: cases.map(({ id }) => id) });
+  if (directory) write("scenarios", { ids: selected.map(({ id }) => id) });
 });
 
 afterEach(async () => {
@@ -190,8 +235,14 @@ afterEach(async () => {
   fabric.reset();
 });
 
-(directory ? test : test.skip).each(cases)("$title", async ({ id }) => {
+(directory ? test : test.skip).each(selected)("$title", async ({ id }) => {
   let step = 0;
+  const nested = id.startsWith("1451");
+  let excludeSecond = id === "1451-excluded";
+  let published: ItemMap = new Map();
+  const observe = (map: ItemMap) => {
+    published = map;
+  };
   const issues: string[] = [];
   const evidence: unknown[] = [];
   const tracked = id === "260" ? ["a", "b", "c"] : ["first", "second"];
@@ -205,7 +256,19 @@ afterEach(async () => {
   function render(second = true, groups = ["a", "b", "c"]) {
     return React.act(async () => {
       fabric.renderer.render(
-        <Fixture id={id} second={second} groups={groups} />,
+        nested ? (
+          <View testID="surface">
+            <View testID="before" focusable />
+            {React.createElement(
+              id === "1451-strict" ? React.StrictMode : React.Fragment,
+              null,
+              <NestedItems excluded={excludeSecond} observe={observe} />,
+            )}
+            <View testID="after" focusable />
+          </View>
+        ) : (
+          <Fixture id={id} second={second} groups={groups} />
+        ),
         surface,
         null,
         false,
@@ -264,11 +327,46 @@ afterEach(async () => {
     }
     const after = await exchange({ up: true });
     focused(after, destination, `${key} up`);
+    return after;
   }
 
   fabric.dispatchCommand.mockClear();
   try {
     await render(id !== "1105");
+    if (nested) {
+      const entry = await exchange({ start: node("before").tag });
+      const tags = ["first", "second", "third"].map((id) => node(id).tag);
+      const rows = Array.from(published.values(), ({ index, disabled, focusableWhenDisabled }) => [
+        index,
+        disabled,
+        focusableWhenDisabled,
+      ]);
+      expect(rows).toEqual([
+        [0, true, true],
+        [1, true, id !== "1451-excluded"],
+        [2, true, true],
+      ]);
+      expect(project(node("composite")).props.compositeEndpointTags).toEqual(tags);
+      expect(entry.children[node("composite").tag]).toEqual(tags);
+      expect(entry.forward.filter((tag) => tags.includes(tag))).toEqual([tags[0]]);
+      focused(entry, "before", "start outside");
+      await press("Tab", "first");
+      for (const target of id === "1451-excluded" ? ["third"] : ["second", "third"]) {
+        const release = await press("ArrowRight", target);
+        expect(tags.map((tag) => release.identities[tag])).toEqual(
+          tags.map((tag) => entry.identities[tag]),
+        );
+      }
+      if (excludeSecond) {
+        excludeSecond = false;
+        await render();
+        await exchange({ start: node("first").tag });
+        const restored = await press("ArrowRight", "second");
+        expect(restored.identities[tags[1]!]).toBe(entry.identities[tags[1]!]);
+      }
+      expect(issues).toEqual([]);
+      return;
+    }
     if (id === "260" || id === "1105" || id === "ordinary") focus("before");
     const first = await exchange();
     const settled = await exchange();
