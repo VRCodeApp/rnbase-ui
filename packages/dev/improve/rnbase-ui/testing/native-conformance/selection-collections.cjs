@@ -1767,6 +1767,26 @@ const comboboxPointerBoundaryCases = {
   },
 };
 
+const comboboxExternalSelectionCases = [
+  {
+    title:
+      "<Combobox.Root /> › selection behavior › multiple › resets selectedIndex when clearing all selections while open",
+    line: 3738,
+  },
+  {
+    title:
+      "<Combobox.Root /> › selection behavior › multiple › re-syncs selectedIndex after an external controlled update when closing",
+    line: 3784,
+  },
+  {
+    title:
+      "<Combobox.Root /> › selection behavior › multiple › clears selectedIndex when all values are removed externally while closed (no items prop)",
+    line: 3840,
+    remaining:
+      "Android Escape closes the list and the external clear removes the selected index. The reopened Banana option has no native highlight. The literal HTML data-highlighted attribute remains browser-specific.",
+  },
+];
+
 const comboboxRootRetainedStateCases = {
   "combobox/root/ComboboxRoot.test.tsx": {
     "<Combobox.Root /> › selection behavior › single › registers selectedIndex before opening with a keepMounted portal (no items prop)":
@@ -1775,12 +1795,6 @@ const comboboxRootRetainedStateCases = {
       null,
     "<Combobox.Root /> › selection behavior › multiple › moves the anchor to the next selected item when the anchor item leaves the list":
       null,
-    "<Combobox.Root /> › selection behavior › multiple › resets selectedIndex when clearing all selections while open":
-      "The renderer dispatches native focus and press events to the external clear control. Physical focus and pointer delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › re-syncs selectedIndex after an external controlled update when closing":
-      "The renderer dispatches native focus and press events to the external control before reopening. Physical outside-press and focus delivery remain unverified.",
-    "<Combobox.Root /> › selection behavior › multiple › clears selectedIndex when all values are removed externally while closed (no items prop)":
-      "The renderer dispatches Escape and a native press while closed, then checks the reopened option. Physical keyboard and pointer delivery remain unverified.",
     "<Combobox.Root /> › prop: defaultOpen › mounts the popup on the first render": null,
     "<Combobox.Root /> › prop: onOpenChange › ignores a request to open an open popup before anything is notified":
       "The renderer observes the native input and the exact live interaction emitter counts. Physical editing and press delivery remain unverified.",
@@ -2660,9 +2674,17 @@ const dedicatedCases = {
       },
     ],
     "combobox-dialog-retention.native.test.tsx": comboboxDialogRetentionTitles,
-    "combobox-root-retained-state.native.test.tsx": Object.keys(
-      comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"],
-    ),
+    "combobox-root-retained-state.native.test.tsx": [
+      ...Object.keys(comboboxRootRetainedStateCases["combobox/root/ComboboxRoot.test.tsx"]),
+      ...comboboxExternalSelectionCases.map(({ title, line }) => ({
+        title,
+        line,
+        platformEvidence: comboboxRestorationIndexEvidence(
+          line,
+          "android-focus-scope/combobox-restoration-index.md",
+        ),
+      })),
+    ],
     "combobox-pointer-boundaries.native.test.tsx": Object.keys(
       comboboxPointerBoundaryCases["combobox/root/ComboboxRoot.test.tsx"],
     ),
@@ -3917,6 +3939,9 @@ behaviorResiduals.push({
     "A hosted Android Dialog preserves the same stock editor across selection, Escape and two Done closures in all four original variants. The standalone React Native Modal recreates the editor host between opens. Native window transport for that presentation and the browser exit animation remain unverified.",
 });
 behaviorResiduals.push(
+  ...comboboxExternalSelectionCases.flatMap(({ title, line, remaining }) =>
+    remaining ? [{ file: "src/combobox/root/ComboboxRoot.test.tsx", title, line, remaining }] : [],
+  ),
   ...Object.entries(comboboxRootRetainedStateCases).flatMap(([file, cases]) =>
     Object.entries(cases).flatMap(([title, remaining]) =>
       remaining ? [{ file: `src/${file}`, title, remaining }] : [],

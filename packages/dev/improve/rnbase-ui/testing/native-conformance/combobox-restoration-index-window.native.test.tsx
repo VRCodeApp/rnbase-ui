@@ -10,7 +10,11 @@ import {
   type PopupWindowNode,
 } from "#popup-window-fabric";
 
+const pointerEvents = process.env.RNBASE_COMBOBOX_RESTORATION_POINTER_EVENTS !== "false";
+const imperativeFocus = process.env.RNBASE_COMBOBOX_RESTORATION_IMPERATIVE_FOCUS !== "false";
 const fabric = createPopupWindowHarness({
+  viewFocus: imperativeFocus,
+  imperativeEvents: imperativeFocus,
   getBoundingClientRect: (node) => [0, node.props?.testID === "input" ? 48 : 0, 240, 48],
 });
 const { View, Text, Pressable } = require("react-native") as typeof import("react-native");
@@ -25,6 +29,7 @@ const exchange = process.env.RNBASE_COMBOBOX_RESTORATION_EXCHANGE!;
 const genericKeys = process.env.RNBASE_COMBOBOX_RESTORATION_GENERIC_KEYS !== "false";
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
+const externalSelectionLines = [3738, 3784, 3840];
 const lower = ["apple", "banana", "cherry"];
 const queryItems = ["apple", "banana", "blueberry", "cherry"];
 const capital = ["Apple", "Banana"];
@@ -54,6 +59,7 @@ type Receipt = {
     tag: number;
     type: string;
     projectedInitialText?: boolean;
+    primaryPressRoute?: number;
     payload: Record<string, unknown>;
   }[];
 };
@@ -96,6 +102,36 @@ function Options({
   );
 }
 
+function ExternalSelection({
+  line,
+  report,
+  stateChange,
+}: {
+  line: number;
+  report: (store: Store) => void;
+  stateChange: (open: boolean, detail: Detail) => void;
+}) {
+  const [value, setValue] = React.useState(() => lower.slice(0, line === 3784 ? 1 : 2));
+  return (
+    <Combobox.Root
+      multiple
+      items={line === 3840 ? undefined : lower}
+      value={value}
+      onValueChange={setValue}
+      onOpenChange={stateChange}
+    >
+      <Combobox.Input testID="input" />
+      <ComboboxRestorationProbe report={report} />
+      <Button testID="external" onClick={() => setValue(line === 3784 ? ["cherry"] : [])}>
+        <Text>{line === 3784 ? "Set external" : "Clear"}</Text>
+      </Button>
+      <Options inside={false}>
+        {line === 3840 ? lower.map((item) => <Item key={item} value={item} />) : undefined}
+      </Options>
+    </Combobox.Root>
+  );
+}
+
 function Fixture({
   line,
   report,
@@ -126,6 +162,9 @@ function Fixture({
   const probe = <ComboboxRestorationProbe report={report} />;
   const [inlineValue, setInlineValue] = React.useState<string | null>("banana");
   const [renderCount, rerender] = React.useReducer((n: number) => n + 1, 0);
+  if (externalSelectionLines.includes(line)) {
+    return <ExternalSelection line={line} report={report} stateChange={stateChange} />;
+  }
   if (line === 1876) {
     return (
       <Combobox.Root inline open items={lower} value={inlineValue} onValueChange={setInlineValue}>
@@ -313,7 +352,14 @@ function renderOrder(node: PopupWindowNode | undefined): string[] {
 }
 
 jest.setTimeout(300_000);
-beforeAll(() => write("scenarios", { ids: selected.map((line) => `root-${line}`) }));
+beforeAll(() =>
+  write("scenarios", {
+    ids: selected.map((line) => `root-${line}`),
+    pointerEvents,
+    imperativeFocus,
+    observeMousePress: selected.some((line) => externalSelectionLines.includes(line)),
+  }),
+);
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
@@ -371,7 +417,7 @@ test.each(selected)(
         popup: find("popup")?.tag,
         observe: observedTag,
         coalesceTextChanges: true,
-        traceInputKey: [1221, 3319, 3338, 7668].includes(line),
+        traceInputKey: [1221, 3319, 3338, 3840, 7668].includes(line),
       });
       const receipt = await read(name + "-receive");
       await fabric.dispatchBatch(
@@ -434,11 +480,18 @@ test.each(selected)(
         expect.arrayContaining([
           expect.objectContaining({
             tag: target,
-            type: "topPointerDown",
-            payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+            type: pointerEvents ? "topPointerDown" : "topTouchStart",
+            ...(pointerEvents && {
+              payload: expect.objectContaining({ pointerType: "mouse", button: 0 }),
+            }),
           }),
         ]),
       );
+      if (externalSelectionLines.includes(line)) {
+        expect(down.events.find((event) => event.type === "topTouchStart")?.primaryPressRoute).toBe(
+          pointerEvents ? 2 : 1,
+        );
+      }
       return packet();
     }
 
@@ -493,6 +546,19 @@ test.each(selected)(
               : [],
           );
         }
+      } else if (line === 3840 && key === "Escape") {
+        expect(down.inputKey).toMatchObject({ source: 257, keyCode: 111, action: 0 });
+        expect(up.inputKey).toMatchObject({ source: 257, keyCode: 111, action: 1 });
+        expect(up.events.filter((event) => event.payload.key === "Escape")).toEqual([
+          expect.objectContaining({
+            tag: target,
+            type: "topKeyDown",
+            payload: expect.objectContaining({
+              rnbaseComboboxEditorEscape: true,
+              focusedTag: target,
+            }),
+          }),
+        ]);
       } else {
         const phase = key === "Escape" ? up : down;
         const observed = phase.events.filter((event) => event.type === "topHardwareKey");
@@ -554,6 +620,34 @@ test.each(selected)(
 
     try {
       await mount();
+      if (externalSelectionLines.includes(line)) {
+        const editor = find("input")!.tag;
+        expect(find("list")).toBeFalsy();
+        const opened = await click("input");
+        expect(opened.listVisible).toBe(true);
+        expect(opened.focus).toBe(editor);
+        expect(storeCommits.at(-1)?.selectedIndex).toBe(0);
+        expectSelection(lower, line === 3784 ? ["apple"] : ["apple", "banana"]);
+        if (line === 3840) expect((await key("Escape")).listVisible).toBe(false);
+        const updated = await click("external");
+        const index = line === 3784 ? 2 : null;
+        expect(storeCommits.at(-1)?.selectedIndex).toBe(index);
+        expect(storeCommits.at(-1)?.selectedValue).toEqual(line === 3784 ? ["cherry"] : []);
+        if (line !== 3738) {
+          expect(updated.listVisible).toBe(false);
+          expect((await click("input")).listVisible).toBe(true);
+          expect(find("input")?.tag).toBe(editor);
+          expect(storeCommits.at(-1)?.selectedIndex).toBe(index);
+          expectSelection(lower, line === 3784 ? ["cherry"] : []);
+          if (line === 3840) expect(find("banana")?.props?.borderTopWidth).toBe(0);
+        }
+        expect(stateChange.mock.calls.map(([open, details]) => [open, details.reason])).toEqual([
+          [true, "input-press"],
+          [false, line === 3840 ? "escape-key" : "outside-press"],
+          ...(line === 3738 ? [] : [[true, "input-press"]]),
+        ]);
+        return;
+      }
       if (line === 1876) {
         expectActive("banana", 1);
         const editor = find("input")!.tag;
