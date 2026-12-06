@@ -1,0 +1,203 @@
+import * as React from "react";
+import { Pressable, Text, TurboModuleRegistry, View } from "react-native";
+import { Autocomplete } from "@rnbase-ui/react/autocomplete";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Form } from "@rnbase-ui/react/form";
+import { Field } from "@rnbase-ui/react/field";
+import { PortalHost } from "@rnbase-ui/react/host";
+import { Select } from "@rnbase-ui/react/select";
+
+const letters = ["a", "b"].map((value) => ({ value, label: value }));
+const countries = [
+  { country: "United States", code: "US" },
+  { country: "Canada", code: "CA" },
+].map((value) => ({ value, label: value.country }));
+const control = { height: 48, width: 240, borderWidth: 1 };
+const row = { padding: 10 };
+const scenes = ["select", "country", "combobox", "autocomplete", "field", "veto"];
+
+function record(scene, event, fields = {}) {
+  console.info("AUTOFILL_SAMPLE " + JSON.stringify({ scene, event, ...fields }));
+}
+
+function SelectScene({ scene }) {
+  const withField = scene === "field" || scene === "veto";
+  const objectValues = scene === "country";
+  const options = objectValues
+    ? countries
+    : withField
+      ? countries.map(({ label, value }) => ({ label, value: value.code }))
+      : letters;
+  const select = (
+    <Select.Root
+      name={withField ? undefined : objectValues ? "country" : "select"}
+      autoComplete="addressCountry"
+      items={options}
+      itemToStringLabel={objectValues ? (value) => value.country : undefined}
+      itemToStringValue={objectValues ? (value) => value.code : undefined}
+      onOpenChange={(open, details) => record(scene, "open", { open, reason: details.reason })}
+      onValueChange={(value, details) => {
+        if (scene === "veto") details.cancel();
+        record(scene, "value", {
+          value,
+          reason: details.reason,
+          sameOption: value === options[1].value,
+        });
+      }}
+    >
+      <Select.Trigger testID="target" accessibilityLabel="Choice" style={control}>
+        <Select.Value placeholder="Choose" />
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner alignItemWithTrigger={false}>
+          <Select.Popup testID="list" style={{ backgroundColor: "white" }}>
+            {options.map(({ label, value }) => (
+              <Select.Item key={label} value={value} testID={"option-" + label} style={row}>
+                <Select.ItemText>{label}</Select.ItemText>
+                <Select.ItemIndicator>
+                  <Text>{"Selected " + label}</Text>
+                </Select.ItemIndicator>
+              </Select.Item>
+            ))}
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  );
+  if (!withField) return select;
+  const field = (
+    <Field.Root
+      name="country"
+      validationMode="onChange"
+      validate={(value) => {
+        record(scene, "validate", { value });
+        return value === "CA" ? null : "error";
+      }}
+      render={(props, state) => (
+        <View {...props}>
+          {props.children}
+          <Text testID="dirty-state">{state.dirty ? "Dirty" : "Clean"}</Text>
+        </View>
+      )}
+    >
+      {select}
+      <Field.Error testID="server-error" />
+    </Field.Root>
+  );
+  return scene === "veto" ? <Form errors={{ country: "server error" }}>{field}</Form> : field;
+}
+
+function ComboScene() {
+  return (
+    <Combobox.Root
+      name="test"
+      onValueChange={(value, details) =>
+        record("combobox", "value", { value, reason: details.reason })
+      }
+      onInputValueChange={(value, details) =>
+        record("combobox", "input", { value, reason: details.reason })
+      }
+      onOpenChange={(open, details) => record("combobox", "open", { open, reason: details.reason })}
+    >
+      <Combobox.Input
+        testID="target"
+        placeholder="Fixture Combobox"
+        enableNativeAutofill
+        autoComplete="country"
+        style={control}
+      />
+      <Combobox.Portal>
+        <Combobox.Positioner>
+          <Combobox.Popup>
+            <Combobox.List testID="list">
+              {letters.map(({ value }) => (
+                <Combobox.Item key={value} value={value} testID={"option-" + value} style={row}>
+                  <Text>{value}</Text>
+                  <Combobox.ItemIndicator>
+                    <Text>{"Selected " + value}</Text>
+                  </Combobox.ItemIndicator>
+                </Combobox.Item>
+              ))}
+            </Combobox.List>
+          </Combobox.Popup>
+        </Combobox.Positioner>
+      </Combobox.Portal>
+    </Combobox.Root>
+  );
+}
+
+function AutocompleteScene() {
+  return (
+    <Field.Root
+      name="auto"
+      validationMode="onChange"
+      validate={(value) => {
+        record("autocomplete", "validate", { value });
+        return null;
+      }}
+    >
+      <Autocomplete.Root
+        defaultValue=""
+        onValueChange={(value, details) =>
+          record("autocomplete", "value", { value, reason: details.reason })
+        }
+        onOpenChange={(open, details) =>
+          record("autocomplete", "open", { open, reason: details.reason })
+        }
+      >
+        <Autocomplete.Input
+          testID="target"
+          placeholder="Fixture Autocomplete"
+          enableNativeAutofill
+          autoComplete="name"
+          style={control}
+        />
+        <Autocomplete.Portal>
+          <Autocomplete.Positioner>
+            <Autocomplete.Popup>
+              <Autocomplete.List testID="list">
+                <Autocomplete.Item value="alpha">
+                  <Text>alpha</Text>
+                </Autocomplete.Item>
+                <Autocomplete.Item value="beta">
+                  <Text>beta</Text>
+                </Autocomplete.Item>
+              </Autocomplete.List>
+            </Autocomplete.Popup>
+          </Autocomplete.Positioner>
+        </Autocomplete.Portal>
+      </Autocomplete.Root>
+    </Field.Root>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState(null);
+  React.useEffect(() => {
+    record(scene, "ready", {
+      bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL,
+    });
+  }, [scene]);
+  return (
+    <View style={{ flex: 1, padding: 44 }}>
+      {scene === null ? (
+        scenes.map((name) => (
+          <Pressable key={name} testID={"scene-" + name} onPress={() => setScene(name)} style={row}>
+            <Text>{name}</Text>
+          </Pressable>
+        ))
+      ) : (
+        <View key={scene}>
+          {scene === "combobox" ? (
+            <ComboScene />
+          ) : scene === "autocomplete" ? (
+            <AutocompleteScene />
+          ) : (
+            <SelectScene scene={scene} />
+          )}
+        </View>
+      )}
+      <PortalHost />
+    </View>
+  );
+}

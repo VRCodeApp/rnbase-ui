@@ -66,6 +66,8 @@ const cases = [
   ],
 ];
 
+const installedProviderLines = new Set([1256, 1377, 1399, 1447, 1601, 1640]);
+
 const parameterTitles = {
   1399: [`${nativeSuite} › should handle browser autofill with object values`],
   1447: [
@@ -94,10 +96,12 @@ module.exports = {
       ...(parameterTitles[line] && { parameterTitles: () => parameterTitles[line] }),
     })),
   },
-  residuals: cases.map(([, name, remaining]) => ({
+  residuals: cases.map(([line, name, remaining]) => ({
     file: `src/${file}`,
     title: `${suite} › ${name}`,
-    remaining: `${remaining} Provider discovery, dataset selection, and installed Fabric delivery remain unverified.`,
+    remaining: installedProviderLines.has(line)
+      ? `${remaining} An installed API 36 Fabric app received an index from the Android system dataset picker.`
+      : `${remaining} Provider discovery, dataset selection, and installed Fabric delivery remain unverified.`,
   })),
   nativeContracts: {
     [fixture]: {

@@ -192,10 +192,13 @@ function dedicated(file) {
   };
 }
 
-const residuals = originals.map(([path, , suite, name, html]) => ({
+const residuals = originals.map(([path, line, suite, name, html]) => ({
   file: `src/${path}`,
   title: `${suite} › ${name}`,
-  remaining: `${html} ${provider}`,
+  remaining:
+    (path === combobox && line === 4565) || (path === autocomplete && line === 536)
+      ? `${html} The Android system picker delivered text through the installed Fabric editor on API 36.`
+      : `${html} ${provider}`,
 }));
 
 const nativeContracts = {

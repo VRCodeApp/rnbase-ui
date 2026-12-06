@@ -1,0 +1,194 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "packageSource": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "inventoryBase": "26f44c4bb64118d952271eb5d6be040fd10deee1",
+  "sourceCases": [
+    "autocomplete:536",
+    "combobox:4565",
+    "select:1256",
+    "select:1377",
+    "select:1399",
+    "select:1447",
+    "select:1601",
+    "select:1640"
+  ],
+  "host": {
+    "system": "Android 16 API 36 arm64 emulator",
+    "reactNative": "0.88.1 Fabric",
+    "installedAppSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+    "installedServiceSha256": "3f745fd6069f00500b1c096aff82e1612be762b659c5a0dd84722a5d4ff2b986"
+  },
+  "packages": {
+    "react": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0"
+  },
+  "servedModules": {
+    "select/utils/nativeSelect.native.js": "ce1c7b1e96afdad0c741d34b967d515840ec4a688876c50a9991f7151d1444e6",
+    "combobox/input/ComboboxInput.native.js": "171c279e649298d7a9f571b72f157cfbe0c822b51dd6a7563207f217e6f89ed5",
+    "autocomplete/root/AutocompleteRoot.native.js": "07b4a0ecd72a87a70e41e503ccccb87d94cbe7df93cb9abad2a0530a22b54288"
+  },
+  "servedFixtureSha256": "336483914aa1770837bd83e9c3d4f7021d0ada54ac54e8070e680df2f56f2cc7",
+  "matched": {
+    "select": {
+      "providerOffer": ["offer b type=3 hints=[addressCountry] options=[a, b]"],
+      "chosenSuggestion": "RN fixture fill b",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "b",
+          "reason": "none",
+          "sameOption": true
+        }
+      ],
+      "closedLabels": ["Choice", "b"],
+      "afterOpening": {
+        "option": "b",
+        "selected": true
+      }
+    },
+    "country": {
+      "providerOffer": [
+        "offer Canada type=3 hints=[addressCountry] options=[United States, Canada]"
+      ],
+      "chosenSuggestion": "RN fixture fill Canada",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": {
+            "country": "Canada",
+            "code": "CA"
+          },
+          "reason": "none",
+          "sameOption": true
+        }
+      ],
+      "closedLabels": ["Choice", "Canada"],
+      "afterOpening": {
+        "option": "Canada",
+        "selected": true
+      }
+    },
+    "field": {
+      "providerOffer": [
+        "offer Canada type=3 hints=[addressCountry] options=[United States, Canada]"
+      ],
+      "chosenSuggestion": "RN fixture fill Canada",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "CA",
+          "reason": "none",
+          "sameOption": true
+        },
+        {
+          "event": "validate",
+          "value": "CA"
+        }
+      ],
+      "closedLabels": ["Choice", "Canada", "Dirty"],
+      "afterOpening": {
+        "option": "Canada",
+        "selected": true
+      }
+    },
+    "veto": {
+      "providerOffer": [
+        "offer Canada type=3 hints=[addressCountry] options=[United States, Canada]"
+      ],
+      "chosenSuggestion": "RN fixture fill Canada",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "CA",
+          "reason": "none",
+          "sameOption": true
+        }
+      ],
+      "closedLabels": ["Choice", "Choose", "server error", "Clean"],
+      "afterOpening": {
+        "option": "Canada",
+        "selected": false
+      }
+    },
+    "combobox": {
+      "providerOffer": ["offer b type=1 hints=[addressCountry] options=null"],
+      "chosenSuggestion": "RN fixture fill b",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "b",
+          "reason": "none"
+        },
+        {
+          "event": "input",
+          "value": "b",
+          "reason": "none"
+        }
+      ],
+      "closedLabels": ["b"],
+      "afterOpening": {
+        "visibleIndicators": ["Selected b"]
+      }
+    },
+    "autocomplete": {
+      "providerOffer": ["offer beta type=1 hints=[personName] options=null"],
+      "chosenSuggestion": "RN fixture fill beta",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "beta",
+          "reason": "none"
+        },
+        {
+          "event": "validate",
+          "value": "beta"
+        }
+      ],
+      "closedLabels": ["beta"]
+    }
+  },
+  "singleMemberControl": {
+    "reactArchiveSha256": "1a1cbc3e5feb0d4344b5f4f4b87b5fee602313dc4e42a5392cb3769b0ad6612e",
+    "member": "dist/native/select/utils/nativeSelect.native.js",
+    "memberSha256": "98c7fe79d44c6c944d9b2582c777d91dc1cf5151b559119afd26d276d0834362",
+    "scriptChange": "Return undefined from the option lookup for a delivered index.",
+    "select": {
+      "providerOffer": ["offer b type=3 hints=[addressCountry] options=[a, b]"],
+      "chosenSuggestion": "RN fixture fill b",
+      "systemSelectionRecorded": true,
+      "callbacks": [],
+      "closedLabels": ["Choice", "Choose"],
+      "afterOpening": {
+        "option": "b",
+        "selected": false
+      }
+    },
+    "combobox": {
+      "providerOffer": ["offer b type=1 hints=[addressCountry] options=null"],
+      "chosenSuggestion": "RN fixture fill b",
+      "systemSelectionRecorded": true,
+      "callbacks": [
+        {
+          "event": "value",
+          "value": "b",
+          "reason": "none"
+        },
+        {
+          "event": "input",
+          "value": "b",
+          "reason": "none"
+        }
+      ],
+      "closedLabels": ["b"],
+      "afterOpening": {
+        "visibleIndicators": ["Selected b"]
+      }
+    }
+  }
+}
