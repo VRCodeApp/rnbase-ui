@@ -155,16 +155,25 @@ const focusCases = new Map(
       "resets close modality between keep-mounted open sessions",
       "The kept-mounted native manager returns focus with keyboard, touch after a programmatic close, and keyboard after a new Escape in successive sessions. DOM pointerdown and click detail classification, HTMLElement.focus options, and physical focus remain separate.",
     ],
-    [
-      "disabled",
-      "treats a returnFocus resolver returning true as explicit",
-      "The resolver returns true and the native renderer observes the resulting request to the reference after outside close. Physical focus delivery remains device-only.",
-    ],
   ].map(([suite, title, remaining]) => [
     "FloatingFocusManager › JSDOM-only coverage › prop: " + suite + " › " + title,
     { remaining },
   ]),
 );
+
+const resolverReturnTitle =
+  "FloatingFocusManager › JSDOM-only coverage › prop: disabled › treats a returnFocus resolver returning true as explicit";
+focusCases.set(resolverReturnTitle, {
+  title: resolverReturnTitle,
+  line: 1590,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-return-policy-window.native.test.tsx",
+    receipt: "android-focus-scope/popup-return-policy.md",
+    scene: "1590",
+  },
+});
 
 const keptMountedTitle =
   "FloatingFocusManager › JSDOM-only coverage › prop: disabled › supports keepMounted behavior";

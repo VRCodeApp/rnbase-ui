@@ -18,6 +18,16 @@ CONTROLS = {
         r"return registerModalTab\(tag\);",
         "return undefined;",
     ),
+    "require-public-owner-for-unmount": (
+        FOCUS,
+        r"unmounting && !privateModalUnmount && !hasNativeOverlayFocusOwner",
+        "unmounting && !hasNativeOverlayFocusOwner",
+    ),
+    "skip-private-resolver-view-command": (
+        FOCUS,
+        r"toolbarDialogReturn \|\| privateResolvedView\)",
+        "toolbarDialogReturn)",
+    ),
     "skip-standalone-view-click": (
         FOCUS,
         r"hasAndroidViewClickPayload\(opening\) \|\| opening.type",

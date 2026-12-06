@@ -984,8 +984,11 @@ const restore = useStableCallback(
         // hosting scope can focus that View even when imperative View focus is off.
         const keyboardReturnToRef = closeType.current === "keyboard" && option != null &&
           typeof option === "object" && typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
+        const privateResolvedView = Platform.OS === "android" && privateManager && wasModal.current &&
+          typeof option === "function" && !!getNativeFocusTarget(target) &&
+          typeof (target as React.ComponentRef<typeof TextInput>).clear !== "function";
         const scopeFocused = !alreadyFocused &&
-          (closeType.current === "mouse" || privateReferenceReturn || keyboardReturnToRef || programmaticKeyboardReturn || toolbarDialogReturn) &&
+          (closeType.current === "mouse" || privateReferenceReturn || keyboardReturnToRef || programmaticKeyboardReturn || toolbarDialogReturn || privateResolvedView) &&
           focusPopupView?.(target as HTMLElement);
         focusNativeOverlayTarget(
           target,
@@ -1001,10 +1004,12 @@ const restore = useStableCallback(
 
 const restoreAfterClose = useStableCallback(
     (unmounting = false, hardwareReturnFocus?: { value: NativeOverlayFocus | undefined }) => {
+      // A standalone private modal has no persistent public Root to schedule its return.
+      const privateModalUnmount = Platform.OS === "android" && unmounting && wasModal.current && privateManager;
       if (
         !wasOpen.current ||
         store.select("open") ||
-        (unmounting && !hasNativeOverlayFocusOwner(store))
+        (unmounting && !privateModalUnmount && !hasNativeOverlayFocusOwner(store))
       ) {
         return;
       }
@@ -1066,12 +1071,12 @@ const restoreAfterClose = useStableCallback(
         mouseClosePress.current && !preferPreviousFocus.current && getNativeFocusTarget(returnTarget.current);
       // Native removal can choose an unrelated default View before the modal's deferred
       // return. Submit a private manager's ref or default reference in the closing commit.
-      const privateModalUnmount = Platform.OS === "android" && unmounting && wasModal.current &&
-        store instanceof FloatingRootStore && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
-      const privateReturnRef = privateModalUnmount && returnFocus != null && typeof returnFocus === "object" &&
+      const canReturnOnUnmount = privateModalUnmount && (!inputAtClose || returnPopup.current?.contains?.(inputAtClose));
+      const privateReturnRef = canReturnOnUnmount && returnFocus != null && typeof returnFocus === "object" &&
         returnFocus.current != null;
-      const privateDefaultReturn = privateModalUnmount && (returnFocus === undefined || returnFocus === true);
-      const immediateReturn = mouseCloseToTrigger || privateReturnRef || privateDefaultReturn;
+      const privateDefaultReturn = canReturnOnUnmount && (returnFocus === undefined || returnFocus === true);
+      const privateResolver = canReturnOnUnmount && typeof returnFocus === "function";
+      const immediateReturn = mouseCloseToTrigger || privateReturnRef || privateDefaultReturn || privateResolver;
       if (!immediateReturn && (wasModal.current || restoreOnUnmount) && deferNativeOverlayFocus(store, run)) {
         return;
       }

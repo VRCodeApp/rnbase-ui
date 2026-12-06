@@ -18,6 +18,17 @@ const { PortalHost } = require("@rnbase-ui/react/host") as typeof import("@rnbas
 const { FloatingFocusManager, useFloatingRootStore, holdFrames } =
   require("#floating-focus-replay-fixture") as typeof import("#floating-focus-replay-fixture");
 
+const resolverCases = [
+  { id: "1590", title: "treats a returnFocus resolver returning true as explicit" },
+  { id: "resolver-false", title: "honors a resolver declining focus after the outside Close" },
+  { id: "resolver-target", title: "returns to the connected button selected by the resolver" },
+  { id: "resolver-reopen", title: "abandons the old focus return when a new open session commits" },
+  {
+    id: "resolver-teardown",
+    title: "leaves no focus return when the owner and reference unmount together",
+  },
+] as const;
+type ResolverCase = (typeof resolverCases)[number];
 const scenarios = [
   {
     id: "1628",
@@ -253,6 +264,9 @@ const exchange = process.env.RNBASE_POPUP_RETURN_POLICY_EXCHANGE;
 const selected = scenarios.filter(({ id }) =>
   new RegExp(process.env.RNBASE_POPUP_RETURN_POLICY_FILTER ?? ".").test(id),
 );
+const selectedResolvers = resolverCases.filter(({ id }) =>
+  new RegExp(process.env.RNBASE_POPUP_RETURN_POLICY_FILTER ?? ".").test(id),
+);
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 
@@ -272,13 +286,29 @@ async function read(name: string): Promise<Sample> {
 }
 
 beforeAll(() => {
-  if (exchange) write("scenarios", { ids: selected.map(({ id }) => id) });
+  if (exchange)
+    write("scenarios", { ids: [...selected, ...selectedResolvers].map(({ id }) => id) });
 });
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
 });
 
+async function exchangePacket(id: string, action?: string, target?: number) {
+  const nodes = new Map<number, PopupWindowNode>();
+  const tree = projectPopupWindow(find("surface")!, nodes);
+  const commands = takePopupFocusCommands(fabric);
+  write(id + "-send", { tree, commands, action, target });
+  const result = await read(id + "-receive");
+  await fabric.dispatchBatch(
+    result.events.flatMap(({ tag, type, payload }) => {
+      const node = nodes.get(tag);
+      return node ? [{ node, type, payload }] : [];
+    }),
+  );
+  expect(result.rejectedCommands).toEqual([]);
+  return { ...result, commands };
+}
 describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () => {
   (exchange ? test : test.skip).each(selected)(
     "$title",
@@ -309,27 +339,14 @@ describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () =
       }
 
       async function packet(label: string, action?: string, target?: number) {
-        const nodes = new Map<number, PopupWindowNode>();
-        const tree = projectPopupWindow(find("surface")!, nodes);
-        const commands = takePopupFocusCommands(fabric);
-        const name = id + "-" + index++;
-        write(name + "-send", { tree, commands, action, target });
-        const result = await read(name + "-receive");
-        await fabric.dispatchBatch(
-          result.events.flatMap(({ tag, type, payload }) => {
-            const node = nodes.get(tag);
-            return node ? [{ node, type, payload }] : [];
-          }),
-        );
+        const result = await exchangePacket(id + "-" + index++, action, target);
         const state = {
           label,
           ...result,
-          commands,
           open: find("state")?.props?.nativeID,
           closeCalls: close.mock.calls.slice(),
         };
         trace.push(state);
-        expect(state.rejectedCommands).toEqual([]);
         return state;
       }
 
@@ -424,6 +441,162 @@ describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () =
         } else {
           expect(find("floating")).toBeUndefined();
           expect(find("child")).toBeUndefined();
+        }
+      } finally {
+        write(id + "-trace", trace);
+        write(id + "-" + index + "-send", { action: "done" });
+      }
+    },
+    120_000,
+  );
+});
+
+function ResolverPopup({ id, resolved }: { id: ResolverCase["id"]; resolved: () => void }) {
+  const [open, setOpen] = React.useState(false);
+  const store = useFloatingRootStore({ open, onOpenChange: setOpen });
+  const other = React.useRef<Host>(null);
+  const reopening = React.useRef(false);
+  React.useLayoutEffect(() => {
+    if (!open && reopening.current) {
+      reopening.current = false;
+      setOpen(true);
+    }
+  }, [open]);
+  const anchor = React.useCallback(
+    (node: Host | null) => store.update({ anchorElement: node }),
+    [store],
+  );
+  const popup = React.useCallback(
+    (node: Host | null) => store.update({ positionerElement: node }),
+    [store],
+  );
+  return (
+    <>
+      <Button testID="reference" ref={anchor} onClick={() => setOpen(true)}>
+        Open
+      </Button>
+      <Button
+        testID="close"
+        onClick={() => {
+          reopening.current = id === "resolver-reopen";
+          setOpen(false);
+        }}
+      >
+        Close
+      </Button>
+      {id === "resolver-target" && (
+        <Button testID="other" ref={other}>
+          Other
+        </Button>
+      )}
+      {open && (
+        <FloatingFocusManager
+          store={store}
+          returnFocus={() => {
+            resolved();
+            if (id === "resolver-target") return other.current;
+            return id !== "resolver-false";
+          }}
+        >
+          <View ref={popup} testID="floating" collapsable={false}>
+            <Button testID="child">Child</Button>
+          </View>
+        </FloatingFocusManager>
+      )}
+    </>
+  );
+}
+
+describe("FloatingFocusManager › JSDOM-only coverage › prop: disabled", () => {
+  (exchange ? test : test.skip).each(selectedResolvers)(
+    "$title",
+    async ({ id }) => {
+      const frames = holdFrames();
+      const resolved = jest.fn();
+      const trace: object[] = [];
+      let index = 0;
+      async function packet(action?: string, target?: number) {
+        const result = await exchangePacket(id + "-" + index++, action, target);
+        trace.push({
+          action: action ?? "commit",
+          target,
+          result,
+          resolved: resolved.mock.calls.length,
+        });
+        expect(result.windowFocused).toBe(true);
+        return result;
+      }
+      async function mouseClick(tag: number) {
+        const down = await packet("mouse-down", tag);
+        const up = await packet("mouse-up", tag);
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ tag, type: "topPointerDown" }),
+        );
+        expect(up.events).toContainEqual(expect.objectContaining({ tag, type: "topClick" }));
+      }
+      write(id + "-plan", { initialFocusReplay: true, tracePopupFocus: true });
+      try {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <View testID="surface" collapsable={false}>
+              <PortalHost>
+                <ResolverPopup id={id} resolved={resolved} />
+              </PortalHost>
+            </View>,
+            surface,
+            null,
+            true,
+          ),
+        );
+        const reference = find("reference")!.tag;
+        const close = find("close")!.tag;
+        await mouseClick(reference);
+        await packet();
+        await frames.next();
+        expect((await packet()).focus).toBe(find("child")!.tag);
+        expect(resolved).toHaveBeenCalledTimes(0);
+        if (id === "resolver-teardown") {
+          await React.act(async () =>
+            fabric.renderer.render(
+              <View testID="surface" collapsable={false}>
+                <PortalHost>
+                  <Button testID="other">Other</Button>
+                </PortalHost>
+              </View>,
+              surface,
+              null,
+              true,
+            ),
+          );
+          expect(find("reference")).toBeUndefined();
+          await frames.next();
+          expect((await packet()).commands).toEqual([]);
+          expect(resolved).toHaveBeenCalledTimes(0);
+          return;
+        }
+        const firstChild = find("child")!.tag;
+        await mouseClick(close);
+        if (id === "resolver-reopen") {
+          const nextChild = find("child")!.tag;
+          expect(nextChild).not.toBe(firstChild);
+          await packet();
+          await frames.next();
+          expect((await packet()).focus).toBe(nextChild);
+          expect(resolved).toHaveBeenCalledTimes(0);
+          return;
+        }
+        expect(find("floating")).toBeUndefined();
+        const committed = await packet();
+        await frames.next();
+        await frames.next();
+        const settled = await packet();
+        expect(resolved).toHaveBeenCalledTimes(1);
+        if (id === "resolver-false") {
+          expect(committed.commands).toEqual([]);
+          expect(settled.commands).toEqual([]);
+          expect(settled.focus).not.toBe(reference);
+        } else {
+          expect(settled.focus).toBe(id === "1590" ? reference : find("other")!.tag);
         }
       } finally {
         write(id + "-trace", trace);
