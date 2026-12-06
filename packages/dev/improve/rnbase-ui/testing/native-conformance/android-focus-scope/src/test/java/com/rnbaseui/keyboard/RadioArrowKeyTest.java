@@ -162,7 +162,7 @@ public class RadioArrowKeyTest {
     return checked;
   }
 
-  private static JSONArray sequentialRadios(ReactViewGroup group, int direction) {
+  static JSONArray sequentialRadios(View group, int direction) {
     var views = new ArrayList<View>();
     group.addFocusables(views, direction, View.FOCUSABLES_ALL);
     var tags = new JSONArray();

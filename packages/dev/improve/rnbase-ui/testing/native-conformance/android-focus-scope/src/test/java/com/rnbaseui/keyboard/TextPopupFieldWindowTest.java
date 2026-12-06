@@ -331,6 +331,12 @@ public class TextPopupFieldWindowTest {
         var result = ToolbarFocusTest.result(decor)
             .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+        if (request.has("radioTabGroup")) {
+          View group = root.findViewById(request.getInt("radioTabGroup"));
+          assertNotNull(packet + " radio group", group);
+          result.put("forwardCandidates", RadioArrowKeyTest.sequentialRadios(group, View.FOCUS_FORWARD))
+              .put("backwardCandidates", RadioArrowKeyTest.sequentialRadios(group, View.FOCUS_BACKWARD));
+        }
         if (layoutWithYoga) result.put("layoutEvents", mountEvents);
         if (hoverInput != null) result.put("hoverInput", hoverInput);
         if (request.has("probePoint")) {
@@ -484,7 +490,7 @@ public class TextPopupFieldWindowTest {
           .put("visible", info.isVisibleToUser()).put("shown", view.isShown())
           .put("important", view.getImportantForAccessibility())
           .put("ignoredAncestor", ignoredAncestor).put("actions", actions);
-      if (traceIdentity) node.put("identity", System.identityHashCode(view)).put("enabled", info.isEnabled());
+      if (traceIdentity) node.put("identity", System.identityHashCode(view)).put("enabled", info.isEnabled()).put("checked", info.isChecked());
       result.put(node);
     }
     return result;

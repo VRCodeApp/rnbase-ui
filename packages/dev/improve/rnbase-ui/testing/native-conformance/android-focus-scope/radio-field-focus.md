@@ -14,6 +14,18 @@ The parent package at `a206fb72` passed sibling removal. It failed the four case
 
 These results cover React Native's public Field state and Android Window focus in the JVM. Installed Fabric input delivery, physical keyboard input and UIKit require separate measurements.
 
+## Disabled Radio Tab stops
+
+Three additional scenes send Tab and Shift+Tab through the RadioGroup between two focusable Views. Each scene also reads the group's forward and backward focus candidates and the checked and enabled states from Android accessibility nodes.
+
+| Upstream declaration | Forward and reverse traversal on Android API 35                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| RadioGroup 233       | A disabled group contributes no Tab stops. Tab goes directly from Before to After, and Shift+Tab returns to Before.                                                      |
+| RadioGroup 255       | An explicit `tabIndex={0}` makes the disabled radio the group's sole Tab stop in both directions. Space and Enter preserve the value.                                    |
+| RadioRoot 277        | The checked, disabled radio is the sole Tab stop in a group with an enabled sibling. Shift+Tab returns to the same Android View. Space and Enter preserve its selection. |
+
+All three passed with generic keys and imperative View focus independently enabled and disabled. Three isolated changes to the packed Radio.Root each failed one case. allowing a default Tab stop in a disabled group failed 233, discarding the explicit override failed 255, and skipping the disabled checked radio failed 277. The original declarations retain partial coverage for their literal HTML `tabindex` assertions.
+
 ## Reproduce
 
 Install the matching archives in the packed stage and use the SDK and dependency paths from the [Android harness instructions](README.md). From the workspace root, set `packed`, `react_tarball`, `android_sdk`, `dependency_jars` and `instrumented_sdk_dir`. Use a fresh exchange for each combination of `generic_keys` (`false` or `true`) and `imperative_focus` (`0` or `1`).

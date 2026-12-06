@@ -71,8 +71,13 @@ const radioLabelDelivery =
   "On iPhone, tapping the two Field.Item labels changes the RadioGroup selection to apple and banana in that order, once each. The original plain wrapping or sibling HTML label routes through the browser.";
 const radioName =
   "Native Form submits the selected option under the registered name and separates it from the visible host. The per-radio HTML input name and value attributes are browser-specific.";
-const radioFocus =
-  "The renderer checks the native eligibility or logical highlight and the requested focus command. Hardware key delivery and OS Tab traversal depend on the platform.";
+const disabledRadioTabReceipt = (scene) => ({
+  platform: "android-jvm-api-35",
+  status: "passed",
+  nativeFile: "radio-group-field-window.native.test.tsx",
+  receipt: "android-focus-scope/radio-field-focus.md",
+  scene,
+});
 const radioAction =
   "The public native accessibility activation exercises the visible control and its inputRef alias. React Native does not have a separately clickable hidden input.";
 const labelFocus =
@@ -139,17 +144,17 @@ const originalCases = [
       [
         "should manage arrow key navigation › does not select on refocus after an ignored arrow (%s)",
         "A mounted Android API 35 window receives ArrowDown with Meta, Control or Alt, or plain Down with the second radio disabled. Focus stays on the original a, leaves for Outside on Tab and returns to the same a on Shift+Tab. Both native checked states and Fabric value callbacks stay unchanged. On iPhone, UIKit focus stayed on a through the Tab sequence. Installed Android transport and physical keyboards remain open.",
-        "ignored-metaKey, ignored-ctrlKey, ignored-altKey, ignored-single",
+        radioTabReceipt("ignored-metaKey, ignored-ctrlKey, ignored-altKey, ignored-single"),
       ],
       [
         "should manage arrow key navigation › direction: $direction › moves focus with arrow keys and Tab",
         "The mounted Android API 35 Activity verifies all nine arrow moves and four Tab transitions on the original stock View tags in LTR and RTL. Both tracks return to the remembered radio from either side. A read-only control traverses the same route with every radio unchecked. UIKit kept focus on the preceding button in the earlier iPhone replay. Installed Android transport and the iOS cycle remain open.",
-        "tab-ltr, tab-rtl",
+        radioTabReceipt("tab-ltr, tab-rtl"),
       ],
       [
         "should manage arrow key navigation › direction: $direction › modifier keys › when Shift is pressed arrow keys move focus normally",
         "The Android Activity delivers Tab, then Shift plus the direction-specific horizontal arrow and Shift+Down, focusing the original a, b and c in LTR and RTL. The recorded arrow payloads preserve Shift. With Full Keyboard Access enabled, the earlier iPhone replay left focus on a and all radios unchecked in both directions. Installed Android keyboard delivery remains open.",
-        "ltr, rtl",
+        radioTabReceipt("ltr, rtl"),
       ],
     ],
   ],
@@ -245,7 +250,7 @@ const originalCases = [
       [
         "item removal › moves the tab stop to the checked radio when the highlighted radio is removed",
         "With controlled value b, Android initially Tabs to b, moves focus and the sole sequential candidate to c on ArrowDown, then restores b as the sole candidate and actual Tab destination from either side after c detaches. The original a and b survive, and b stays checked. Installed Android transport, iOS traversal and literal HTML tabindex remain open.",
-        "removal",
+        radioTabReceipt("removal"),
       ],
       [
         "sets tabIndex=0 to the correct element initially",
@@ -263,8 +268,16 @@ const originalCases = [
         radioAction,
       ],
       ["prop: disabled › should have the `aria-disabled` attribute", disabled],
-      ["prop: disabled › is not a tab stop when the whole group is disabled", radioFocus],
-      ["prop: disabled › lets a tabIndex prop override the disabled group tab index", radioFocus],
+      [
+        "prop: disabled › is not a tab stop when the whole group is disabled",
+        "Both directions of Android Tab skip the disabled group. Neither radio appears in the native forward or backward candidate list. The literal HTML tabindex attributes remain browser-specific.",
+        disabledRadioTabReceipt("group-233"),
+      ],
+      [
+        "prop: disabled › lets a tabIndex prop override the disabled group tab index",
+        "The explicit tabIndex of zero makes the disabled radio the only forward and backward Android Tab candidate. It receives focus and remains disabled on Enter and Space. The original asserts the literal HTML tabindex attribute.",
+        disabledRadioTabReceipt("group-255"),
+      ],
       ["prop: readOnly › should have the `aria-readonly` attribute", readOnly],
       ["prop: readOnly › should not have the aria attribute when `readOnly` is not set", readOnly],
       ["should update its state if the underlying input is toggled", radioAction],
@@ -299,7 +312,13 @@ const originalCases = [
     radio,
     "<Radio.Root />",
     "radio-navigation.native.test.tsx",
-    [["prop: disabled › keeps the tab stop on a checked radio that is disabled", radioFocus]],
+    [
+      [
+        "prop: disabled › keeps the tab stop on a checked radio that is disabled",
+        "The disabled checked radio is the sole forward and backward Android Tab candidate. The enabled sibling stays outside sequential traversal, and Space and Enter preserve the selection. The two literal HTML tabindex attributes remain browser-specific.",
+        disabledRadioTabReceipt("radio-277"),
+      ],
+    ],
   ],
   [
     checkbox,
@@ -619,7 +638,7 @@ for (const [file, suite, testFile, rows] of originalCases) {
       titles.push({ ...row, title: suite + " › " + row.title });
       continue;
     }
-    const [suffix, remaining, radioTabScene] = typeof row === "string" ? [row] : row;
+    const [suffix, remaining, platformEvidence] = typeof row === "string" ? [row] : row;
     const title = suite + " › " + suffix;
     titles.push(title);
     if (remaining) {
@@ -627,7 +646,7 @@ for (const [file, suite, testFile, rows] of originalCases) {
         file: "src/" + file,
         title,
         remaining,
-        ...(radioTabScene && { platformEvidence: radioTabReceipt(radioTabScene) }),
+        ...(platformEvidence && { platformEvidence }),
       });
     }
   }
