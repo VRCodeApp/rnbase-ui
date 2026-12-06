@@ -63,17 +63,25 @@ jest.mock("react-native", () => {
 });
 
 let anchor: [number, number, number, number] = [0, 48, 240, 48];
+const defaultFlags = process.env.RNBASE_NAVIGATION_DEFAULT_FLAGS === "1";
 const fabric = createFabricHarness({
-  viewFocus: true,
-  imperativeEvents: true,
+  viewFocus: !defaultFlags,
+  imperativeEvents: !defaultFlags,
   getBoundingClientRect: ({ props }) =>
     props?.testID?.startsWith("trigger") ? anchor : [0, 144, 240, 96],
 });
 require("react-native/Libraries/NativeComponent/NativeComponentRegistry").setRuntimeConfigProvider(
   () => ({ native: false, verify: false }),
 );
-const { View, Pressable, findNodeHandle } =
+const { View, Pressable, findNodeHandle, NativeModules } =
   require("react-native") as typeof import("react-native");
+const primaryReleases = new Set<string>();
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: {
+    isPrimaryResponderClick: (...identity: number[]) => primaryReleases.has(identity.join(":")),
+  },
+});
 const { NavigationMenu } =
   require("@rnbase-ui/react/navigation-menu") as typeof import("@rnbase-ui/react/navigation-menu");
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
@@ -109,6 +117,7 @@ const cases = [
   "control-ltr",
   "control-geometric",
   "control-no-outside-dismiss",
+  "control-finger-open",
   "control-keyboard-escape",
   "control-keyboard-switch",
   "control-opening-veto",
@@ -339,7 +348,7 @@ function Fixture({ id, calls, showFirst }: { id: Id; calls: Observations; showFi
 
 const exchange = process.env.RNBASE_NAVIGATION_FOCUS_EXCHANGE!;
 const mutation = process.env.RNBASE_NAVIGATION_FOCUS_MUTATION;
-const stockKeys = process.env.RNBASE_NAVIGATION_STOCK_KEYS === "1";
+const stockKeys = defaultFlags || process.env.RNBASE_NAVIGATION_STOCK_KEYS === "1";
 const selected = cases.filter((id) =>
   new RegExp(process.env.RNBASE_NAVIGATION_FOCUS_FILTER ?? ".").test(id),
 );
@@ -352,7 +361,19 @@ type ProjectedNode = {
   props: Record<string, unknown>;
   children: ProjectedNode[];
 };
-type NativeEvent = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
+type NativeEvent = {
+  tag: number;
+  type: string;
+  primaryResponderClick?: boolean;
+  payload: {
+    key?: string;
+    pointerType?: string;
+    targetSurface?: number;
+    target?: number;
+    identifier?: number;
+    timestamp?: number;
+  };
+};
 type AccessibilityReading = {
   identity: number;
   bounds: [number, number, number, number];
@@ -367,6 +388,9 @@ type Frame = {
   focus: number;
   focusIdentity?: number;
   genericKeys?: boolean;
+  imperativeFocus?: boolean;
+  imperativeEvents?: boolean;
+  pointerEvents?: boolean;
   before: number;
   beforeCommands: number;
   targetEnabled?: boolean;
@@ -471,7 +495,8 @@ test.each(selected)("%s", async (id) => {
   const mouseSwitch = isMouseSwitch(id);
   const activationKey =
     id === "trigger-200-Enter" ? "Enter" : id === "trigger-200-Space" ? " " : null;
-  const traceActivation = activationKey !== null || id === "control-opening-veto";
+  const traceActivation =
+    id.startsWith("trigger-") || id === "control-opening-veto" || id === "root-2031";
   const triggers = ["trigger-1", "trigger-2"] as const;
   const panelTriggers: [content: string, trigger: string][] =
     mouseSwitch || topLevelTabs.has(id) || inlineTabs.has(id)
@@ -563,6 +588,12 @@ test.each(selected)("%s", async (id) => {
     });
     const frame = await read(prefix + "-receive", timeout, mouseSwitch);
     anchor = frame.triggerBounds ?? anchor;
+    primaryReleases.clear();
+    for (const event of frame.events) {
+      if (!event.primaryResponderClick) continue;
+      const { targetSurface, target, identifier, timestamp } = event.payload;
+      primaryReleases.add([targetSurface, target, identifier, timestamp].join(":"));
+    }
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag) ?? previous.get(tag);
@@ -577,6 +608,12 @@ test.each(selected)("%s", async (id) => {
       action,
       testID,
       key,
+      flags: {
+        keys: frame.genericKeys,
+        focus: frame.imperativeFocus,
+        events: frame.imperativeEvents,
+        pointer: frame.pointerEvents,
+      },
       focus: name(frame.focus),
       focusTag: frame.focus,
       before: name(frame.before),
@@ -607,7 +644,12 @@ test.each(selected)("%s", async (id) => {
         ),
         jsTime: Date.now(),
       }),
-      events: frame.events.map(({ tag, type, payload }) => ({ target: name(tag), type, payload })),
+      events: frame.events.map(({ tag, type, payload, primaryResponderClick }) => ({
+        target: name(tag),
+        type,
+        payload,
+        primaryResponderClick,
+      })),
       commands: commands.map(({ tag, name: command, args }) => ({
         target: name(tag),
         command,
@@ -713,6 +755,19 @@ test.each(selected)("%s", async (id) => {
       expect(hover).toMatchObject({ action: "ACTION_HOVER_MOVE", buttons: 0 });
       expect(press).toMatchObject({ ...hover, action: "ACTION_DOWN", buttons: 1 });
       expect(release).toEqual({ ...hover, action: "ACTION_UP" });
+      if (defaultFlags) {
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ target: testID, type: "topTouchStart" }),
+        );
+        expect(up.events).toContainEqual(
+          expect.objectContaining({
+            target: testID,
+            type: "topTouchEnd",
+            primaryResponderClick: true,
+          }),
+        );
+        return;
+      }
       for (const [frame, type, input] of [
         [down, "topPointerDown", press],
         [up, "topPointerUp", release],
@@ -802,6 +857,9 @@ test.each(selected)("%s", async (id) => {
 
   write(id + "-plan", {
     navigationReplay: true,
+    tracePopupClick: true,
+    tracePopupPressRoute: id === "control-finger-open",
+    reportFeatureFlags: true,
     tracePopupFocus: mouseSwitch || traceActivation,
     reverseNavigationList: id === "control-geometric",
     omitMouseHover: mutation === "omit-hover",
@@ -813,6 +871,14 @@ test.each(selected)("%s", async (id) => {
       jest.useFakeTimers({ now: 0, doNotFake: ["nextTick", "setImmediate", "queueMicrotask"] });
     await render();
     initial = await packet();
+    check("android-feature-flags", () =>
+      expect(initial.flags).toEqual({
+        keys: !stockKeys,
+        focus: !defaultFlags,
+        events: !defaultFlags,
+        pointer: !defaultFlags,
+      }),
+    );
 
     if (topLevelTabs.has(id)) {
       const panel = ["content-1"];
@@ -942,6 +1008,7 @@ test.each(selected)("%s", async (id) => {
         expect(before.popup?.shown).not.toBe(true);
       });
       const opened = await stockActivation(activationKey, before);
+      await new Promise<void>((done) => requestAnimationFrame(() => done()));
       const settled = await packet();
       check("same-popup-and-visible-link", () => {
         expect(opened.contentShown).toBe(true);
@@ -975,6 +1042,19 @@ test.each(selected)("%s", async (id) => {
       const entered = await key(openingKey);
       open("opens-panel", true);
       check("native-panel-shown", () => expect(entered.after.contentShown).toBe(true));
+      if (id.startsWith("trigger-")) {
+        await new Promise<void>((done) => requestAnimationFrame(() => done()));
+        const settled = await packet();
+        check("original-link-is-visible", () => {
+          expect(settled.link).toMatchObject({
+            tag: find("link-1-1")?.tag,
+            attached: true,
+            shown: true,
+          });
+          expect(settled.link).toEqual(entered.after.link);
+        });
+        expectFocus("next-frame-preserves-trigger-focus", settled, "trigger-1");
+      }
       check("opening-reaches-stock-window", () =>
         expect([...entered.down.events, ...entered.up.events]).toContainEqual(
           expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
@@ -988,12 +1068,17 @@ test.each(selected)("%s", async (id) => {
       const disabled = await focus("trigger-1");
       expectFocus("disabled-ref-is-focusable", disabled, "trigger-1");
       const attempted = await key("ArrowDown");
-      check("arrow-delivered-to-disabled-trigger", () =>
-        expect(attempted.down.events).toContainEqual(
-          expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
-        ),
-      );
+      check("disabled-trigger-receives-window-arrow", () => {
+        expect(attempted.down.keyInput).toMatchObject({ action: 0, keyCode: 20, source: 257 });
+        expect(attempted.up.keyInput).toMatchObject({ action: 1, keyCode: 20, source: 257 });
+        expect(attempted.down.before).toBe("trigger-1");
+        if (!stockKeys)
+          expect(attempted.down.events).toContainEqual(
+            expect.objectContaining({ target: "trigger-1", type: "topKeyDown" }),
+          );
+      });
       open("disabled-arrow-does-not-open", false);
+      expectFocus("disabled-ref-before-enter", await focus("trigger-1"), "trigger-1");
       await key("Enter");
       open("disabled-enter-does-not-open", false);
       check("disabled-emits-no-value", () => expect(calls.values).not.toHaveBeenCalled());
@@ -1039,6 +1124,22 @@ test.each(selected)("%s", async (id) => {
       check("manual-unmount-completes-once", () => {
         expect(find("popup")).toBeUndefined();
         expect(calls.complete.mock.calls.filter(([value]) => !value)).toEqual([[false]]);
+      });
+    } else if (id === "control-finger-open") {
+      await packet("touch-down", "trigger-1");
+      const release = await packet("touch-up", "trigger-1");
+      const opened = await packet();
+      open("finger-opens-panel", true);
+      check("finger-keeps-input-focus-empty", () => {
+        expect(release.events).toContainEqual(
+          expect.objectContaining({
+            type: "topTouchEnd",
+            target: "trigger-1",
+            primaryResponderClick: false,
+          }),
+        );
+        expect(opened.focus).toBe(-1);
+        expect(opened.values).toEqual([["1", "trigger-press"]]);
       });
     } else if (id === "control-no-outside-dismiss") {
       const outside = await click("outside");
@@ -1166,27 +1267,38 @@ test.each(selected)("%s", async (id) => {
       }
     } else {
       const keyboardOpening = [
-        "root-2436",
-        "root-3295",
-        "root-3329",
         "control-keyboard-escape",
         "control-keyboard-switch",
         "control-tab-veto",
       ].includes(id);
-      if (keyboardOpening || id === "root-1567") {
+      if (keyboardOpening || id === "root-1567" || id === "root-2436") {
         expectFocus("initial-trigger-focus", await focus("trigger-1"), "trigger-1");
       }
+      const firstTrigger = calls.refs.get("trigger-1");
       const clicked = keyboardOpening ? await key("Enter") : await click("trigger-1");
       open("click-opens", true);
       check("stock-click-on-trigger", () =>
         expect(clicked.up.events).toContainEqual(
-          expect.objectContaining({ target: "trigger-1", type: "topClick" }),
+          expect.objectContaining({
+            target: "trigger-1",
+            type: defaultFlags && !keyboardOpening ? "topTouchEnd" : "topClick",
+          }),
         ),
       );
       if (id === "root-1492" || id === "control-keyboard-escape") {
+        check("popup-has-original-link", () => expect(find("link-1-1")).toBeDefined());
         if (find("link-1-1")) {
           expectFocus("link-holds-focus", await focus("link-1-1"), "link-1-1");
-          expectFocus("escape-restores-trigger", (await key("Escape")).after, "trigger-1");
+          const closed = (await key("Escape")).after;
+          expectFocus("escape-restores-trigger", closed, "trigger-1");
+          check("escape-unmounts-original-content", () => {
+            expect(find("content-1")).toBeUndefined();
+            expect(calls.refs.get("trigger-1")).toBe(firstTrigger);
+            expect(closed.values).toEqual([
+              ["1", "trigger-press"],
+              [null, "escape-key"],
+            ]);
+          });
           open("escape-closes", false);
         }
       } else if (id === "root-1520") {
@@ -1227,6 +1339,10 @@ test.each(selected)("%s", async (id) => {
           if (index < order.length - 1) open("inside-tab-keeps-open-" + (index + 1), true);
         }
         open("tab-out-closes", false);
+        check("tab-out-unmounts-panel", () => {
+          expect(find(id === "root-2436" ? "popup" : "content-1")).toBeUndefined();
+          expect(calls.refs.get("trigger-1")).toBe(firstTrigger);
+        });
         check("focus-out-closes-once", () =>
           expect(
             calls.values.mock.calls.map(([value, details]) => [value, details.reason]),

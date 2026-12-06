@@ -1173,6 +1173,8 @@ extendBehaviorCases(
 
 const navigationBarePopupTab =
   "<NavigationMenu.Root /> › tabbing › returns focus to the trigger when no viewport focus guard is rendered";
+const navigationLastNestedTab =
+  "<NavigationMenu.Root /> › nested menus › inline nested viewport › tabs from the last link of the last nested panel to the next top-level trigger";
 const navigationTabCases = [
   ...cases(
     "<NavigationMenu.Root /> › tabbing",
@@ -1181,9 +1183,9 @@ const navigationTabCases = [
     "returns to the last submenu item when shift+tabbing after tabbing out of it",
     "closes the menu when tabbing back out",
   ),
+  navigationLastNestedTab,
   ...cases(
     "<NavigationMenu.Root /> › nested menus › inline nested viewport",
-    "tabs from the last link of the last nested panel to the next top-level trigger",
     "tabs between nested triggers and links without opening inactive panels",
     "returns to the last inline submenu item when shift+tabbing after leaving it",
   ),
@@ -1649,12 +1651,51 @@ behaviorResiduals.push(
   })),
 );
 
-for (const { file, line, title, remaining } of navigationFocusObservations.declarations) {
+// Each of these original focus, visibility and keyboard assertions now runs with stock RN flags.
+const completedNavigationFocus = new Set([
+  "list-77",
+  "root-1492",
+  "root-1567",
+  "root-3295",
+  "root-3329",
+  "trigger-167",
+  "trigger-200-ArrowDown",
+  "trigger-200-Enter",
+  "trigger-200-Space",
+]);
+const navigationFocusResiduals = {
+  "list-29":
+    "The vertical arrows stay within the list. With generic key delivery enabled, PageDown bubbles once. The stock Android parent View receives no PageDown callback with generic keys disabled.",
+  "root-1520":
+    "The primary mouse release focuses the original trigger. Clicking Outside activates it once and closes the content with outside-press. The stock outside Button leaves Android input focus empty after that click.",
+  "root-1545":
+    "With Android pointer dispatch enabled, button-free mouse motion opens and closes the panel and preserves outside focus. Stock RN with pointer dispatch disabled does not expose the same hover stream. The original also checks the literal aria-expanded attribute.",
+  "root-2031":
+    "The original disabled trigger receives focus. ArrowDown leaves the content unmounted and emits no open request. The original HTML aria-expanded assertion remains browser-specific.",
+  "root-2184":
+    "The outside click blurs the trigger during the retained exit. Manual unmount removes the popup and delivers one close completion. The literal aria-expanded attribute is browser-specific.",
+  "root-2436":
+    "Tab reaches the arbitrary Pressable, then the outside Button. Outside holds input focus, the popup unmounts and the native trigger collapses. The literal aria-expanded attribute is browser-specific.",
+};
+for (const { file, line, title, remaining, variants } of navigationFocusObservations.declarations) {
+  if (variants.every((variant) => completedNavigationFocus.has(variant.case))) continue;
+  const scene = variants[0].case;
+  const residual = navigationFocusResiduals[scene];
   behaviorResiduals.push({
     file,
     line,
     title,
-    remaining,
+    remaining: residual ?? remaining,
+    ...(residual &&
+      scene !== "list-29" && {
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "navigation-menu-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/navigation-default-focus.md",
+          scene,
+        },
+      }),
     ...(line === 1725 &&
       title === navigationKeyboardSwitch && {
         remaining:
@@ -1684,9 +1725,9 @@ for (const { file, titles, remaining } of [
   },
   {
     file: "root/NavigationMenuRoot.test.tsx",
-    titles: navigationTabCases,
+    titles: [navigationLastNestedTab],
     remaining:
-      "A packed API 35 Android window verifies each Tab and Shift+Tab destination and panel visibility against stock Android hosts. Browser focus guards, installed Fabric input delivery, and iOS traversal remain unverified.",
+      "The last link in the nested panel takes scripted focus. Native Tab reaches the next top-level trigger while the original nested panel stays expanded. The literal aria-expanded attribute is browser-specific.",
   },
   {
     file: "root/NavigationMenuRoot.test.tsx",

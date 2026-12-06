@@ -42,7 +42,10 @@ import { pressableTriggerOpenStateMapping } from "../../utils/popups/popupStateM
         "import from ../root/NavigationMenuRootContext",
         `import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
 
-import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext } from "../../internals/NativeHardwareKeyScope.native";
+import { NativeHardwareNavigationMenuTrigger, NativePopupViewFocusContext, useNavigationMenuFocusRef } from "../../internals/NativeHardwareKeyScope.native";
+
+import { Platform } from "react-native";
+import { getNativeMouseModifiers, isNativePrimaryResponderClick } from "../../internals/nativeMouseModifiers.native";
 
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";`,
       );
@@ -116,6 +119,9 @@ const direction = useDirection();
 const openKey = orientation === "horizontal" ? "ArrowDown" : direction === "rtl" ? "ArrowLeft" : "ArrowRight";
 
 const focusPopupView = React.useContext(NativePopupViewFocusContext);
+
+const popupFocusRef = useNavigationMenuFocusRef(!render);
+const mouseModifiers = Platform.OS === "android" ? getNativeMouseModifiers() : null;
 
 const hovered = React.useRef(false);
 
@@ -213,7 +219,7 @@ const openContent = open
           "return",
           `const trigger = useRenderElement("button", componentProps, {
     state: { open, disabled },
-    ref: [forwardedRef, buttonRef, compositeRef, register],
+    ref: [popupFocusRef, forwardedRef, buttonRef, compositeRef, register],
     props: [
       compositeProps,
       {
@@ -249,7 +255,8 @@ const openContent = open
           // Stock Pressable activates from the responder release and ignores pointer-backed clicks.
           const mouse = source.pointerType === "mouse" && source.button === 0 ||
             (pressed?.pointerType === "mouse" && pressed.button === 0 && pressed.isPrimary &&
-              source.identifier === pressed.pointerId);
+              source.identifier === pressed.pointerId) ||
+            isNativePrimaryResponderClick(mouseModifiers, event);
           if (mouse && buttonRef.current && !isNativeEventPrevented(event)) {
             focusPopupView?.(buttonRef.current);
           }

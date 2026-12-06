@@ -158,6 +158,26 @@ export const NativePopupReturnExclusionContext = React.createContext<
   ((popupTag: number, referenceTag: number) => () => void) | null
 >(null);
 export const NativePopupViewFocusContext = React.createContext<((target: HTMLElement, emptyModal?: boolean) => boolean) | null>(null);
+// Stock Android View refs expose focus() even when RN disables its imperative focus command.
+// NavigationMenu forwards the same host and can focus it through its enclosing PortalHost.
+export function useNavigationMenuFocusRef(stockHost: boolean) {
+  const request = React.useContext(NativePopupViewFocusContext);
+  const detach = React.useRef<(() => void) | null>(null);
+  return React.useCallback((host: HTMLElement | null) => {
+    detach.current?.();
+    detach.current = null;
+    if (!stockHost || !request || !host || typeof host.focus !== "function" ||
+        Object.prototype.hasOwnProperty.call(host, "focus") || !Object.isExtensible(host)) return;
+    const previous = host.focus;
+    const focus = (...args: Parameters<typeof previous>) => {
+      if (!request(host)) previous.apply(host, args);
+    };
+    Object.defineProperty(host, "focus", { configurable: true, writable: true, value: focus });
+    detach.current = () => {
+      if (host.focus === focus) Reflect.deleteProperty(host, "focus");
+    };
+  }, [request, stockHost]);
+}
 export const NativeContextMenuFocusContext = React.createContext<{
   focus: (popupTag: number, targetTag: number, eventTime: number) => void;
   restore: (popupTag: number, targetTag: number) => void;

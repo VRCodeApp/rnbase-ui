@@ -13,6 +13,8 @@ export default definePatch({
         "export const NavigationMenuLink",
         `import { useCompositeRootContext } from "../../internals/composite/root/CompositeRootContext";
 
+import { useNavigationMenuFocusRef } from "../../internals/NativeHardwareKeyScope.native";
+
 import { useRenderElement } from "../../internals/useRenderElement";
 
 import { useNavigationMenuRootContext } from "../root/NavigationMenuRootContext";
@@ -39,6 +41,8 @@ export type { NavigationMenuLinkProps, NavigationMenuLinkState } from "./Navigat
           "const nodeId",
           `const inComposite = Boolean(useCompositeRootContext(true));
 
+const popupFocusRef = useNavigationMenuFocusRef(!render);
+
 const props = [
     {
       "aria-current": active ? "page" : undefined,
@@ -55,7 +59,7 @@ const props = [
 const element = useRenderElement("a", componentProps, {
     enabled: !inComposite,
     state: { active },
-    ref: forwardedRef,
+    ref: [popupFocusRef, forwardedRef],
     props,
   });`,
         );
@@ -68,7 +72,7 @@ const element = useRenderElement("a", componentProps, {
       render={render}
       className={className}
       style={style}
-      refs={[forwardedRef]}
+      refs={[popupFocusRef, forwardedRef]}
       state={{ active }}
       props={props}
     />

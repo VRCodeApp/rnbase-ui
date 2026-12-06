@@ -184,8 +184,9 @@ public class PopupFinalFocusTest {
   }
 
   @Test public void dispatchNavigationFocusCasesInTheActivity() throws Exception {
-    runExchange("rnbase.navigationFocusExchange", true, false,
-        !Boolean.getBoolean("rnbase.navigationStockKeyEvents"));
+    boolean defaults = Boolean.getBoolean("rnbase.navigationDefaultFlags");
+    runExchange("rnbase.navigationFocusExchange", true, defaults,
+        !defaults && !Boolean.getBoolean("rnbase.navigationStockKeyEvents"));
   }
 
   @Test public void dispatchNestedMenuTabInTheActivity() throws Exception {
@@ -258,7 +259,8 @@ public class PopupFinalFocusTest {
       assertFalse(ReactFeatureFlags.dispatchPointerEvents);
       ReactFeatureFlags.dispatchPointerEvents = Boolean.getBoolean("rnbase.disclosureTriggerPointerEvents");
     } else {
-      ReactFeatureFlags.dispatchPointerEvents = !(property.equals("rnbase.filterListFocusExchange") && defaultFlags);
+      ReactFeatureFlags.dispatchPointerEvents = !(defaultFlags &&
+          (property.equals("rnbase.filterListFocusExchange") || property.equals("rnbase.navigationFocusExchange")));
     }
     try {
       for (int i = 0; i < scenarios.length(); i++) {
