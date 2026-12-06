@@ -102,6 +102,7 @@ public class TextPopupFieldWindowTest {
     boolean imperativeFocus = manifest.optBoolean("imperativeFocus", true);
     boolean pointerEvents = manifest.optBoolean("pointerEvents", true);
     boolean waitForWindow = manifest.optBoolean("waitForWindow");
+    boolean observeMouse = manifest.optBoolean("observeMousePress");
     ReactFeatureFlags.dispatchPointerEvents = pointerEvents;
     try {
       for (int index = 0; index < scenarios.length(); index++) {
@@ -113,7 +114,7 @@ public class TextPopupFieldWindowTest {
           @Override public boolean enableImperativeFocus() { return imperativeFocus; }
           @Override public boolean enableImperativeEvents() { return imperativeFocus; }
         });
-        replay(exchange, id, genericKeys, pointerEvents, waitForWindow);
+        replay(exchange, id, genericKeys, pointerEvents, waitForWindow, observeMouse);
       }
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = false;
@@ -121,19 +122,25 @@ public class TextPopupFieldWindowTest {
   }
 
   private static void replay(Path exchange, String id, boolean genericKeys, boolean pointerEvents,
-      boolean waitForWindow) throws Exception {
+      boolean waitForWindow, boolean observeMouse) throws Exception {
+    RnbaseMouseModifiers mouseObserver = null;
     try (var controller = Robolectric.buildActivity(Activity.class)) {
       var activity = controller.get();
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = new BridgeReactContext(activity) {
+      var react = observeMouse ? new ContextMenuReleaseTest.ReleaseContext(activity) : new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         // Stock ScrollView can query Fabric during editor focus search. There is no JNI tree here.
         @Override public UIManager getFabricUIManager() { return null; }
       };
       var context = new ThemedReactContext(react, activity, "TextPopupField", 1);
+      var pressProbe = observeMouse ? ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute") : null;
+      if (observeMouse) {
+        mouseObserver = new RnbaseMouseModifiers(react);
+        mouseObserver.initialize();
+      }
       var root = PopupFinalFocusTest.inputRoot(context, genericKeys, pointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
@@ -146,6 +153,7 @@ public class TextPopupFieldWindowTest {
       var typeaheadKeys = new TypeaheadKeys();
       View mouseTarget = null;
       long mouseDown = 0;
+      int heldTool = MotionEvent.TOOL_TYPE_MOUSE;
       long tapDown = 0;
       ReactEditText composingEditor = null;
       InputConnection composition = null;
@@ -224,9 +232,10 @@ public class TextPopupFieldWindowTest {
             assertTrue(packet + " pointer target visible", target.isShown());
             assertTrue(packet + " no pending mouse press", mouseTarget == null);
             mouseTarget = target;
+            heldTool = request.optBoolean("finger") ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
             mouseDown = SystemClock.uptimeMillis();
             hit = hit(root, mouseTarget);
-            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_DOWN, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            PopupFinalFocusTest.pointer(window, target, MotionEvent.ACTION_DOWN, mouseDown, heldTool);
           }
           case "mouse-move", "mouse-up", "mouse-cancel" -> {
             assertNotNull(packet + " preceding mouse press", mouseTarget);
@@ -236,7 +245,7 @@ public class TextPopupFieldWindowTest {
               default -> MotionEvent.ACTION_CANCEL;
             };
             hit = hit(root, mouseTarget);
-            PopupFinalFocusTest.pointer(window, mouseTarget, phase, mouseDown, MotionEvent.TOOL_TYPE_MOUSE);
+            PopupFinalFocusTest.pointer(window, mouseTarget, phase, mouseDown, heldTool);
             if (phase != MotionEvent.ACTION_MOVE) mouseTarget = null;
           }
           case "tap-down", "tap-up" -> {
@@ -331,6 +340,9 @@ public class TextPopupFieldWindowTest {
         var result = ToolbarFocusTest.result(decor)
             .put("beforeCommands", beforeCommands).put("beforeInput", beforeInput).put("events", events)
             .put("genericKeys", ReactNativeFeatureFlags.enableKeyEvents());
+        if (pressProbe != null) {
+          ContextMenuReleaseTest.recordPressOwnership(result, mouseObserver, pressProbe, "primaryPressRoute", 0.0);
+        }
         if (request.has("radioTabGroup")) {
           View group = root.findViewById(request.getInt("radioTabGroup"));
           assertNotNull(packet + " radio group", group);
@@ -454,6 +466,8 @@ public class TextPopupFieldWindowTest {
         }
         ToolbarFocusTest.write(exchange.resolve(packet + "-receive.json"), result);
       }
+    } finally {
+      if (mouseObserver != null) mouseObserver.invalidate();
     }
   }
 

@@ -3587,6 +3587,7 @@ chipBehavior.platformEvidenceByLine = {
   171: chipFocusEvidence("171"),
   198: chipFocusEvidence("198"),
   405: chipFocusEvidence("405"),
+  588: chipContainerEvidence("chip-588"),
 };
 
 const menuRootBehavior = behaviorCases["menu/root/MenuRoot.test.tsx"];
@@ -4030,14 +4031,6 @@ behaviorResiduals.push(
     title,
     remaining,
   })),
-  {
-    file: "src/combobox/chips/ComboboxChips.test.tsx",
-    line: 42,
-    title: chipAreaFocusTitle,
-    platformEvidence: chipContainerEvidence("chips-42"),
-    remaining:
-      "Android hits the Chips padding, then the nested chip after a separate editor blur. With pointer dispatch enabled both presses focus the same input during the hold. With pointer dispatch disabled the responder transfers focus on release. The original tests focus immediately after mouse down.",
-  },
   {
     file: "src/combobox/input/ComboboxInput.test.tsx",
     title: multilineEditorAccessibilityTitle,

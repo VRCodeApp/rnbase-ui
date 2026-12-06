@@ -30,7 +30,7 @@ Installed Fabric transport, physical mouse delivery, iOS pointer delivery and th
 
 ## Chip focus after a primary mouse click
 
-The four pinned Chip cases ran on Android API 35 with React Native pointer dispatch enabled and disabled. The Activity delivered a primary mouse down, a held move and a release at the measured center of the chip. Each case checked the same mounted host identities before and after the click. [Mounted fixture](../combobox-chips-mouse-window.native.test.tsx) · [Case titles](../combobox-chips-mouse-cases.cjs)
+The four pinned Chip cases at `854581e8` ran on Android API 35 with React Native pointer dispatch enabled and disabled. The Activity delivered a primary mouse down, a held move and a release at the measured center of the chip. Each case checked the same mounted host identities before and after the click. [Mounted fixture](../combobox-chips-mouse-window.native.test.tsx) · [Case titles](../combobox-chips-mouse-cases.cjs)
 
 | ComboboxChip original                         | Window result                                                                                                                                                                                                                           |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -55,7 +55,11 @@ Two pinned tests render a portal from inside a Combobox container and press its 
 
 Forcing the packed nonmodal Dialog portal to render at its declaration moved both portalled targets back under their Combobox containers. Both portal originals then failed while both in-place controls passed. The React archive SHA-256 was `be522fb6412b3c12aedbcbd0cd20d4424d80d2bbe8dc228a07df9d803310428a` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.
 
-Chips line 42 first hits the padding, moves focus back to an outside editor and records the Combobox editor's blur, then hits the selected chip. Both presses restore focus to the same mounted Combobox input. With pointer dispatch enabled, focus arrives during the hold. With it disabled, the responder transfers focus on release. The latter timing keeps this row partial. Use `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER='^(chips-(42|68|contained)|input-group-)'` and run the Window exchange with `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS` set to each boolean. [Chips line 42](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L42)
+Chips line 42 hits the padding, moves focus back to an outside editor and records the Combobox editor's blur, then hits the selected chip. On both Android mouse routes, the same editor now has focus while each press is held. Chip line 588 also gains focus during the hold when the editor is mounted before Chips. The stock responder identifies each native down by surface, target, contact and timestamp. A finger press focuses on release, as does a mouse press with the older bridge. Callers that handle the responder click on either Chips or Chip can veto focus on release.
+
+On the exact parent `ae4d62ba`, the two mouse-down checks failed with pointer dispatch disabled. Disabling the early focus in the repaired archive reproduces both failures. Treating finger presses as mouse presses changes the measured finger timing. Ignoring the release handler on Chips or Chip breaks only the corresponding veto. The matched React archive has SHA-256 `fcdf78353490750a383925928595a836d380f58e8bc23f2d8de1095f49342f96`. The Utils archive SHA-256 is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. These are mounted Android results. Installed input delivery remains unmeasured.
+
+Use `RNBASE_COMBOBOX_CHIPS_MOUSE_FILTER='^(chips-(42|68|contained)|input-group-)'` and run the Window exchange with `RNBASE_COMBOBOX_CHIPS_MOUSE_POINTER_EVENTS` set to each boolean. [Chips line 42](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/combobox/chips/ComboboxChips.test.tsx#L42)
 
 ## Reproduce
 

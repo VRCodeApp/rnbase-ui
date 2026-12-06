@@ -8,7 +8,7 @@ export default definePatch({
     if (/ComboboxChipsContext(?:\.native)?\.ts$/.test(file)) {
       after(
         property("chipsRef"),
-        ";\n  queueRemovalFocus: (request: { index: number | undefined; previousCount: number }) => void",
+        ";\n  plainChipPresses: WeakSet<Event>;\n  queueRemovalFocus: (request: { index: number | undefined; previousCount: number }) => void",
       );
       return root.commitEdits(edits);
     }
@@ -29,12 +29,13 @@ export default definePatch({
     if (isChips) {
       after(
         from("react"),
-        "\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isInteractiveElement } from '../../utils/popups/element';\nimport { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';",
+        "\nimport { getNativeMouseModifiers, getNativePrimaryPressRoute } from '../../internals/nativeMouseModifiers.native';\nimport { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';\nimport { isInteractiveElement } from '../../utils/popups/element';\nimport { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';",
       );
       after(
         find("const hasSelectionChips = store.useState('hasSelectionChips');"),
         `
   const { onClick: trackOpenMethod, ...openMethodProps } = store.useState('triggerProps', true);
+  const plainChipPresses = React.useMemo(() => new WeakSet<Event>(), []);
   const mousePointer = React.useRef<number | undefined>(undefined);`,
       );
       after(
@@ -62,9 +63,22 @@ export default definePatch({
       );
       replace(
         "React.useMemo(() => ({ chipsRef }), [])",
-        "React.useMemo(() => ({ chipsRef, queueRemovalFocus }), [])",
+        "React.useMemo(() => ({ chipsRef, plainChipPresses, queueRemovalFocus }), [plainChipPresses])",
       );
-      after(target.parent()!, ",\n      openMethodProps");
+      after(
+        target.parent()!,
+        `, {
+        onTouchStart(event) {
+          // A caller can veto the release click. Keep that activation deferred.
+          if (render || elementProps.onClick || elementProps.onClickCapture ||
+              store.state.disabled || isNativeEventPrevented(event) ||
+              (event.target !== event.currentTarget && (!plainChipPresses.has(event.nativeEvent) ||
+                !nativeComboboxContains(event.currentTarget, event.target as Element))) ||
+              getNativePrimaryPressRoute(getNativeMouseModifiers(), event) !== 'responder') return;
+          store.context.inputRef.current?.focus();
+        },
+      }, openMethodProps`,
+      );
     }
     edits.push(
       target.replace(`...nativeComboboxBoundaryProps(store),

@@ -21,7 +21,7 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "const { chipsRef } = useComboboxChipsContext()!;",
-      "const { chipsRef, queueRemovalFocus } = useComboboxChipsContext()!;",
+      "const { chipsRef, queueRemovalFocus, plainChipPresses } = useComboboxChipsContext()!;",
     );
     replace(
       "ReactDOM.flushSync(() => { store.context.setIndices($INDICES); store.context.setSelectedValue($VALUE, $DETAILS); });",
@@ -94,7 +94,12 @@ import { nativeComboboxKeyEvent } from '../utils/nativeCombobox.native';`,
     edits.push({
       startPos: keyDown.range().start.index,
       endPos: keyDown.range().start.index,
-      insertedText: `onPointerDown(event) {
+      insertedText: `onTouchStart(event) {
+          if (!render && !elementProps.onClick && !elementProps.onClickCapture && event.target === event.currentTarget) {
+            plainChipPresses.add(event.nativeEvent);
+          }
+        },
+        onPointerDown(event) {
           markNativePortalEvent(event, store.interactions);
         },
         onFocus(event) {

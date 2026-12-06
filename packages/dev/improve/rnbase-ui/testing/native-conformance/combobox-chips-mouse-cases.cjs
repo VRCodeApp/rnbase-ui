@@ -47,6 +47,24 @@ const containerCases = [
 ];
 const cases = [
   { id: "chips-42", title: "chips-42", mode: "chips-area", target: "chips", outside: true },
+  {
+    id: "chips-finger",
+    title: "focuses on finger release",
+    mode: "chips-area",
+    target: "chips",
+    outside: true,
+    finger: true,
+  },
+  ...(!pointerEvents
+    ? ["chips", "chip"].map((target) => ({
+        id: target + "-click-veto",
+        title: "honors a responder click veto on " + target,
+        mode: "chips-area",
+        target,
+        outside: true,
+        vetoClick: true,
+      }))
+    : []),
   ...containerCases.map((entry) => ({
     ...entry,
     outside: true,

@@ -15,7 +15,26 @@ let bounds: Bounds = {};
 const fabric = createPopupWindowHarness({
   getBoundingClientRect: ({ tag }) => bounds[tag] ?? [0, 0, 0, 0],
 });
-const { Text, TextInput, View } = require("react-native") as typeof import("react-native");
+const { NativeModules, Text, TextInput, View } =
+  require("react-native") as typeof import("react-native");
+const legacyMouse = process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_LEGACY === "1";
+let mouseStart: NativeEvent | undefined;
+Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+  configurable: true,
+  value: legacyMouse
+    ? {}
+    : {
+        getPrimaryPressRoute: (...identity: number[]) => {
+          if (!mouseStart) return 0;
+          const { targetSurface, target, identifier, timestamp } = mouseStart.payload;
+          return [targetSurface, target, identifier, timestamp].every(
+            (value, i) => value === identity[i],
+          )
+            ? mouseStart.primaryPressRoute
+            : 0;
+        },
+      },
+});
 const { Combobox } =
   require("@rnbase-ui/react/combobox") as typeof import("@rnbase-ui/react/combobox");
 const { Dialog } = require("@rnbase-ui/react/dialog") as typeof import("@rnbase-ui/react/dialog");
@@ -35,13 +54,24 @@ type Scenario = {
   cancel?: boolean;
   mode?: ChipMode;
   outside?: boolean;
+  finger?: boolean;
+  vetoClick?: boolean;
 };
 const { pointerEvents, cases } = require("#combobox-chips-mouse-cases") as {
   pointerEvents: boolean;
   cases: Scenario[];
 };
 
-function ChipPress({ mode }: { mode: ChipMode }) {
+type ChipClick = NonNullable<React.ComponentProps<typeof Combobox.Chip>["onClick"]>;
+function ChipPress({
+  mode,
+  chipsClick,
+  chipClick,
+}: {
+  mode: ChipMode;
+  chipsClick?: ChipClick;
+  chipClick?: ChipClick;
+}) {
   const input = <Combobox.Input testID="input" showSoftInputOnFocus={false} />;
   return (
     <Combobox.Root
@@ -53,9 +83,12 @@ function ChipPress({ mode }: { mode: ChipMode }) {
       {(mode === "enabled" || mode === "disabled") && input}
       <Combobox.Chips
         testID="chips"
+        onClick={chipsClick}
         style={mode === "chips-area" ? { paddingBottom: 160 } : undefined}
       >
-        <Combobox.Chip testID="chip">apple</Combobox.Chip>
+        <Combobox.Chip testID="chip" onClick={chipClick}>
+          apple
+        </Combobox.Chip>
         {(mode === "read-only" || mode === "chips-area") && input}
       </Combobox.Chips>
     </Combobox.Root>
@@ -116,6 +149,7 @@ type NativeEvent = {
   tag: number;
   type: string;
   projectedInitialText?: boolean;
+  primaryPressRoute?: number;
   payload: Record<string, unknown>;
 };
 type Frame = {
@@ -150,7 +184,9 @@ async function read(name: string, timeout: number): Promise<Frame> {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
-beforeAll(() => write("scenarios", { ids: cases.map(({ id }) => id), pointerEvents }));
+beforeAll(() =>
+  write("scenarios", { ids: cases.map(({ id }) => id), pointerEvents, observeMousePress: true }),
+);
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
   fabric.reset();
@@ -164,6 +200,10 @@ test.each(cases)("$title", async (scenario) => {
   const clicks = jest.fn();
   const opens = jest.fn();
   const changes = jest.fn();
+  const vetoClick: ChipClick = (event) => {
+    event.preventBaseUIHandler();
+    clicks(event.nativeEvent);
+  };
   const contacts = jest.fn<void, [string]>();
   function down(host: string, event: PointerEvent) {
     const before = event.baseUIHandlerPrevented === true;
@@ -183,7 +223,11 @@ test.each(cases)("$title", async (scenario) => {
               contacts={contacts}
             />
           ) : mode ? (
-            <ChipPress mode={mode} />
+            <ChipPress
+              mode={mode}
+              chipsClick={scenario.vetoClick && target === "chips" ? vetoClick : undefined}
+              chipClick={scenario.vetoClick && target === "chip" ? vetoClick : undefined}
+            />
           ) : (
             <>
               <TextInput testID="outside" showSoftInputOnFocus={false} />
@@ -258,6 +302,7 @@ test.each(cases)("$title", async (scenario) => {
       input,
       list: find("list")?.tag,
       traceMouse: true,
+      finger: scenario.finger,
       ...(scenario.container && {
         inspectContainment: { container: find("container")!.tag, child: targetTag },
       }),
@@ -269,6 +314,7 @@ test.each(cases)("$title", async (scenario) => {
     });
     const frame = await read(name + "-receive", index === 1 ? 300_000 : 45_000);
     bounds = frame.bounds;
+    mouseStart = frame.events.find(({ type }) => type === "topTouchStart");
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload, projectedInitialText }) => {
         const node = nodes.get(tag);
@@ -311,7 +357,7 @@ test.each(cases)("$title", async (scenario) => {
   }
   const { start, held, released, settled } = await press(targetTag);
   const second =
-    mode === "chips-area"
+    mode === "chips-area" && !scenario.vetoClick
       ? {
           blurred: await packet("focus", outside),
           press: await press(find("chip")!.tag),
@@ -353,6 +399,12 @@ test.each(cases)("$title", async (scenario) => {
     }
     return;
   }
+  if (scenario.vetoClick) {
+    expect(settled.clicks).toHaveLength(1);
+    for (const phase of [initial, start, held, released, settled])
+      expect(phase.frame.focus).toBe(outside);
+    return;
+  }
   if (second) {
     if (input === undefined) throw new Error("Missing Chips editor");
     expect(initial.frame.focus).toBe(outside);
@@ -366,7 +418,12 @@ test.each(cases)("$title", async (scenario) => {
     ] as const) {
       for (const sample of [phases.start, phases.held, phases.released])
         expect(sample.frame.hit).toBe(target);
-      expect(phases.held.frame.focus).toBe(pointerEvents ? input : outside);
+      expect(
+        phases.start.frame.events.find(({ type }) => type === "topTouchStart")?.primaryPressRoute,
+      ).toBe(scenario.finger ? 0 : pointerEvents ? 2 : 1);
+      expect(phases.held.frame.focus).toBe(
+        !scenario.finger && (pointerEvents || !legacyMouse) ? input : outside,
+      );
       expect(phases.settled.frame.focus).toBe(input);
       expect(phases.settled.frame.observedHosts?.[input]).toEqual(
         initial.frame.observedHosts?.[input],
@@ -402,7 +459,9 @@ test.each(cases)("$title", async (scenario) => {
         expect(settled.frame.focus).toBe(input);
         expect(settled.frame.editorEditable).toBe(mode === "enabled");
         if (mode === "enabled")
-          expect(held.frame.focus).toBe(pointerEvents ? input : initial.frame.focus);
+          expect(held.frame.focus).toBe(
+            pointerEvents || !legacyMouse ? input : initial.frame.focus,
+          );
       }
     }
     return;
