@@ -17,7 +17,8 @@ import type { TextInputKeyPressEvent, TextInputSelectionChangeEvent, TextInputSu
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import { dispatchNativeHardwareEscape as dispatchNativePopupKey } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { useNativeFilterItemName } from '../../filter-dropdown/item/nativeFilterItemName.native';
-import { getNativeHardwareTextInput, NativeHardwareInput, type NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
+import type { NativeFilterComposition } from '../../filter-dropdown/input/FilterDropdownInput';
+import { getNativeHardwareTextInput, NativeHardwareInput } from '../../internals/NativeHardwareKeyScope.native';
 import { useDirection } from '../../internals/direction-context/DirectionContext';
 import { nativeMenuItems } from '../item/useNativeMenuItemProps.native';
 import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections, nativeMenuKeyEvent } from './nativeMenuInput.native';`,
@@ -68,7 +69,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
   const activeItemName = useNativeFilterItemName(open ? activeItem : undefined);
   const direction = useDirection();
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const nativeCompositionRef = React.useRef<((event: NativeOtpCompositionEvent) => void) | null>(null);
+  const nativeCompositionRef = React.useRef<NativeFilterComposition | null>(null);
   const [selection, setSelection] = React.useState<{ start: number; end: number }>();
   const caret = selection?.start === selection?.end ? selection?.start ?? value.length : null;
   const allowEditing = !disabled && !componentProps.disabled && !componentProps.readOnly &&
@@ -100,7 +101,7 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
       targetRef={inputRef}
       onKeyDown={handleNativeKeyDown}
       onOtpComposition={open && allowEditing
-        ? (event) => nativeCompositionRef.current?.(event) : undefined}
+        ? (event) => nativeCompositionRef.current?.handle(event) : undefined}
     >
       <FilterDropdownInput {...inputProps} activeItemId={activeItemId} navigationProps={navigationProps}
         nativeCompositionRef={nativeCompositionRef} ref={mergedRefs} />
@@ -117,6 +118,14 @@ import { nativeMenuHoverParents, nativeMenuInputKeys, nativeMenuInputSelections,
       dispatchNativePopupKey(store, event);
     }
   }`,
+    );
+    edits.push(
+      prop("onKeyDown", "handleKeyDown").field("value").replace(`(event) => {
+        const key = event.key ?? event.nativeEvent.key;
+        if (nativeCompositionRef.current?.isActive() &&
+            (key === 'Enter' || key === ' ' || key?.startsWith('Arrow'))) return;
+        handleKeyDown(event);
+      }`),
     );
     after(
       prop("onKeyDown", "handleKeyDown"),

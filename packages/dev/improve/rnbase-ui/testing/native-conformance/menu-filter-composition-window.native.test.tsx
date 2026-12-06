@@ -21,18 +21,9 @@ const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
 const labels = ["japanese", "rename", "empty"];
 const both = ["japanese", "rename"];
-const cases = [
-  { id: "4912-default", generic: false, kind: "original" },
-  { id: "4912-generic", generic: true, kind: "original" },
-  { id: "ordinary", generic: false, kind: "ordinary" },
-  ...(legacy
-    ? []
-    : [
-        { id: "blur-cancel", generic: false, kind: "blur" },
-        { id: "draft-veto", generic: false, kind: "draft-veto" },
-        { id: "query-veto", generic: true, kind: "query-veto" },
-      ]),
-];
+const { compositionCases: cases } = require("#menu-filter-tail-catalog") as {
+  compositionCases: Array<{ id: string; generic: boolean; kind: string }>;
+};
 
 type NativeEvent = {
   tag: number;
@@ -81,6 +72,10 @@ afterEach(async () => {
 });
 
 test.each(cases)("$id", async ({ id, generic, kind }) => {
+  const candidate = kind.startsWith("candidate-");
+  const submenu = kind === "candidate-submenu";
+  const activate = jest.fn();
+  const inputKeyDown = jest.fn();
   const inputChange = jest.fn();
   const onValueChange = jest.fn();
   await React.act(async () =>
@@ -94,13 +89,15 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
               if (kind === "query-veto") details.cancel();
             }}
           >
-            <Menu.Root open>
+            <Menu.Root open={candidate ? undefined : true} defaultOpen={candidate}>
+              {candidate && <Menu.Trigger>Actions</Menu.Trigger>}
               <Menu.Portal>
                 <Menu.Positioner>
                   <Menu.Popup>
                     <Menu.Input
                       testID="input"
                       aria-label="Filter actions"
+                      onKeyDown={(event) => inputKeyDown(event.nativeEvent.key)}
                       showSoftInputOnFocus={false}
                       onChange={(event) => {
                         inputChange(event.nativeEvent);
@@ -109,10 +106,36 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
                         }
                       }}
                     />
-                    <Menu.Empty testID="empty">No actions found.</Menu.Empty>
+                    {!candidate && <Menu.Empty testID="empty">No actions found.</Menu.Empty>}
                     <Menu.List testID="list">
-                      <Menu.Item testID="japanese">日本語</Menu.Item>
-                      <Menu.Item testID="rename">Rename</Menu.Item>
+                      {!candidate && <Menu.Item testID="japanese">日本語</Menu.Item>}
+                      {submenu ? (
+                        <Menu.FilterProvider>
+                          <Menu.SubmenuRoot>
+                            <Menu.SubmenuTrigger testID="move" openOnHover={false}>
+                              Move to folder
+                            </Menu.SubmenuTrigger>
+                            <Menu.Portal>
+                              <Menu.Positioner>
+                                <Menu.Popup>
+                                  <Menu.Input
+                                    testID="folders"
+                                    aria-label="Filter folders"
+                                    showSoftInputOnFocus={false}
+                                  />
+                                  <Menu.List>
+                                    <Menu.Item>Documents</Menu.Item>
+                                  </Menu.List>
+                                </Menu.Popup>
+                              </Menu.Positioner>
+                            </Menu.Portal>
+                          </Menu.SubmenuRoot>
+                        </Menu.FilterProvider>
+                      ) : (
+                        <Menu.Item testID="rename" onClick={activate}>
+                          Rename
+                        </Menu.Item>
+                      )}
                     </Menu.List>
                   </Menu.Popup>
                 </Menu.Positioner>
@@ -135,7 +158,10 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
   const trace: unknown[] = [];
   let index = 0;
 
-  async function packet(action = "", options: { target?: number; text?: string } = {}) {
+  async function packet(
+    action = "",
+    options: { target?: number; text?: string; key?: string } = {},
+  ) {
     const nodes = new Map<number, PopupWindowNode>();
     const tree = projectPopupWindow(find("surface")!, nodes, [
       "textInputMode",
@@ -160,12 +186,15 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
       commands: takePopupFocusCommands(fabric, ["setTextAndSelection"]),
       coalesceTextChanges: true,
       traceComposition: true,
+      freshKeyClock: candidate,
+      traceInputKey: candidate,
       input: editor,
       list,
       observeVisible: [...tags.keys()],
     });
     const native = await read(prefix + "-receive", index === 1 ? 300_000 : 45_000);
     const events = native.events.filter((event) => !event.projectedInitialText);
+    inputKeyDown.mockClear();
     await fabric.dispatchBatch(
       events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag);
@@ -173,9 +202,19 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
       }),
     );
     await settle();
+    const inputProps = (
+      find("input")?.handle as
+        | { stateNode: { canonical: { currentProps: React.AriaAttributes } } }
+        | undefined
+    )?.stateNode.canonical.currentProps;
     const result = {
       action,
       ...options,
+      active: inputProps?.["aria-activedescendant"],
+      option: find(submenu ? "move" : "rename")?.props?.nativeID,
+      submenuEditor: find("folders")?.tag,
+      activations: activate.mock.calls.length,
+      callerKeys: inputKeyDown.mock.calls.flat(),
       native,
       registration,
       editor: find("input")?.tag,
@@ -195,6 +234,65 @@ test.each(cases)("$id", async ({ id, generic, kind }) => {
     return result;
   }
 
+  if (candidate) {
+    try {
+      await packet();
+      expect((await packet()).native.focus).toBe(editor);
+      await packet("key-down", { key: "ArrowDown" });
+      await packet("key-up", { key: "ArrowDown" });
+      const highlighted = await packet();
+      expect(highlighted.active).toEqual(expect.any(String));
+      expect(highlighted.active).toBe(highlighted.option);
+
+      const draft = kind === "candidate-space" ? " " : "r";
+      const marked = await packet("compose-text", { text: draft });
+      expect(marked.native.composingSpan).toEqual([0, 1]);
+      expect(marked.value).toBe(draft);
+      expect(marked.notifications).toEqual([]);
+      expect(marked.activations).toBe(0);
+      expect(marked.active).toBe(highlighted.active);
+
+      if (kind === "candidate-space") {
+        expect(marked.events).toContainEqual(
+          expect.objectContaining({
+            type: "topKeyPress",
+            payload: expect.objectContaining({ key: " " }),
+          }),
+        );
+        expect(marked.callerKeys).toEqual([" "]);
+      }
+      const key = submenu ? "ArrowRight" : kind === "candidate-space" ? " " : "Enter";
+      const held = await packet("key-down", { key });
+      expect(held.events).toMatchObject([
+        { type: "topHardwareKey", payload: { key, isComposing: true, focusedTag: editor } },
+      ]);
+      expect(held.callerKeys).toEqual([key]);
+      expect(held.native.focus).toBe(editor);
+      expect(held.activations).toBe(0);
+      expect(held.submenuEditor).toBeUndefined();
+      expect(held.active).toBe(highlighted.active);
+      await packet("compose-text", { text: "" });
+      const finish = await packet("finish-composition");
+      const released = await packet("key-up", { key });
+      expect(finish.native.composingSpan).toEqual([-1, -1]);
+      expect(released.activations).toBe(0);
+      expect(released.submenuEditor).toBeUndefined();
+      if (!released.active) {
+        await packet("key-down", { key: "ArrowDown" });
+        await packet("key-up", { key: "ArrowDown" });
+      }
+      expect((await packet()).active).toBe(highlighted.active);
+      await packet("key-down", { key });
+      await packet("key-up", { key });
+      const ordinary = await packet();
+      if (submenu) expect(ordinary.submenuEditor).toEqual(expect.any(Number));
+      else expect(ordinary.activations).toBe(1);
+    } finally {
+      write(`${id}-${index}-send`, { action: "done" });
+      write(`${id}-trace`, trace);
+    }
+    return;
+  }
   const initial = await packet("focus", { target: editor });
   const first = await packet(kind === "ordinary" ? "replace-text" : "compose-text", {
     text: kind === "ordinary" ? "Ren" : "にほ",

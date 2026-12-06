@@ -144,8 +144,32 @@ const behaviorResiduals = Object.entries(cases).flatMap(([file, rows]) =>
       : [],
   ),
 );
+const compositionCases = [
+  { id: "4912-default", generic: false, kind: "original" },
+  { id: "4912-generic", generic: true, kind: "original" },
+  { id: "ordinary", generic: false, kind: "ordinary" },
+  ...(process.env.RNBASE_MENU_FILTER_LEGACY_BRIDGE
+    ? []
+    : [
+        { id: "2791-default", generic: false, kind: "candidate-enter" },
+        { id: "2791-generic", generic: true, kind: "candidate-enter" },
+        { id: "2826-default", generic: false, kind: "candidate-submenu" },
+        { id: "2826-generic", generic: true, kind: "candidate-submenu" },
+        { id: "marked-space-default", generic: false, kind: "candidate-space" },
+        { id: "marked-space-generic", generic: true, kind: "candidate-space" },
+        { id: "blur-cancel", generic: false, kind: "blur" },
+        { id: "draft-veto", generic: false, kind: "draft-veto" },
+        { id: "query-veto", generic: true, kind: "query-veto" },
+      ]),
+];
+
 const nativeContracts = {
+  ...(process.env.RNBASE_MENU_FILTER_COMPOSITION_EXCHANGE && {
+    "menu-filter-composition-window.native.test.tsx": Object.fromEntries(
+      compositionCases.map(({ id }) => [id, 1]),
+    ),
+  }),
   [fixture]: { "keeps the filtered tree open when focus-out closure is canceled": 1 },
 };
 
-module.exports = { dedicatedCases, behaviorResiduals, nativeContracts };
+module.exports = { dedicatedCases, behaviorResiduals, nativeContracts, compositionCases };

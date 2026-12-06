@@ -2390,7 +2390,6 @@ module.exports = {
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
-  menuFilterCompositionKeys,
   filterNativePointerCases,
   filterHoverOwnershipCases,
   filterPopupReturnsAfterTap,

@@ -98,7 +98,6 @@ const {
   menuPopupBoundaryCases,
   filterPopupCloseKeyMatrix,
   menuFilterKeyboardCases,
-  menuFilterCompositionKeys,
   filterNativePointerCases,
   filterHoverOwnershipCases,
   filterPopupReturnsAfterTap,
@@ -3533,14 +3532,22 @@ behaviorResiduals.push({
   remaining:
     "The native renderer holds the ending submenu through preventUnmountOnClose, checks externally filtered rows and the query, and releases through the public unmount action. Browser CSS keyframes and animation completion remain separate.",
 });
-behaviorResiduals.push(
-  ...menuFilterCompositionKeys.map((title) => ({
-    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
-    title,
-    remaining:
-      "The renderer verifies that the composition-marked keys are ignored and that ordinary Enter or ArrowRight still works. Native IME key delivery and browser composition events remain separate checks.",
-  })),
-);
+const menuFilterBehavior = behaviorCases["menu/filter-root/MenuFilterRoot.test.tsx"];
+menuFilterBehavior.platformEvidenceByLine = {
+  ...menuFilterBehavior.platformEvidenceByLine,
+  ...Object.fromEntries(
+    [2791, 2826].map((line) => [
+      line,
+      {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "menu-filter-composition-window.native.test.tsx",
+        receipt: "android-focus-scope/menu-filter-composition.md",
+        scenes: [`${line}-default`, `${line}-generic`],
+      },
+    ]),
+  ),
+};
 behaviorResiduals.push({
   file: "src/menu/popup/MenuPopup.test.tsx",
   title: menuPopupToolbarCase,

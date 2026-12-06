@@ -141,7 +141,9 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
     bindings.clear();
     if (keys != null) {
       for (int i = 0; i < keys.size(); i++) {
-        bindings.add(keys.getString(i));
+        String binding = keys.getString(i);
+        // Combobox registers its original spelling so it also works with older linked scopes.
+        bindings.add("ComboboxIme".equals(binding) ? "ImeCandidate" : binding);
       }
     }
     updateComposingKeyCapture();
@@ -846,7 +848,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private void updateComposingKeyCapture() {
     boolean capture = isAttachedToWindow() && ReactNativeFeatureFlags.enableKeyEvents()
-        && (bindings.contains("Escape") || bindings.contains("ComboboxIme"));
+        && (bindings.contains("Escape") || bindings.contains("ImeCandidate"));
     if (capture && composingKeyCapture == null) {
       composingKeyCapture = RnbaseViewKeyCapture.attach(this, reactContext.getCurrentActivity());
     } else if (!capture && composingKeyCapture != null) {
@@ -1567,11 +1569,11 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean isComposingCandidatePress(KeyEvent event, View focused, String key) {
     if (focused != input || !(focused instanceof EditText editor) || key == null
-        || !bindings.contains("ComboboxIme")) return false;
+        || !bindings.contains("ImeCandidate")) return false;
     long id = ((long) event.getDeviceId() << 32) | event.getKeyCode();
     if (Long.valueOf(event.getDownTime()).equals(composingCandidateKeys.get(id))) return true;
     if (event.getAction() != KeyEvent.ACTION_DOWN || event.isCanceled() || !event.hasNoModifiers()
-        || !("Enter".equals(key) || (key.startsWith("Arrow") && bindings.contains(key)))
+        || !("Enter".equals(key) || (bindings.contains(key) && (key.startsWith("Arrow") || " ".equals(key))))
         || !RnbaseOtpComposition.hasMark(editor.getText())) return false;
     composingCandidateKeys.put(id, event.getDownTime());
     return true;

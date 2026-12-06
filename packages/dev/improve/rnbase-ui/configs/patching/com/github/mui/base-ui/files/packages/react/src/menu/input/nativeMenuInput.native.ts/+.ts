@@ -22,6 +22,7 @@ export function nativeMenuInputKeys(context: FilterKeyContext): NativeHardwareKe
     ...navigationKeys.filter(
       (key) => getFilterKeyAction({ key } as React.KeyboardEvent, context) !== "edit",
     ),
+    "ImeCandidate",
     "Escape",
     ...(!context.hasValue ? ([" "] as const) : []),
   ];

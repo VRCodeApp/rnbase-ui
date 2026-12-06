@@ -12,7 +12,11 @@ import { useStableCallback } from '@base-ui/utils/useStableCallback';
 import { makeEventPreventable } from '../../merge-props';
 import { isNativeEventPrevented } from '../../internals/nativeEventPrevented.native';
 import type { BaseUIEvent } from '../../internals/types';
-import type { NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';`,
+import type { NativeOtpCompositionEvent } from '../../internals/NativeHardwareKeyScope.native';
+export interface NativeFilterComposition {
+  isActive(): boolean;
+  handle(event: NativeOtpCompositionEvent): void;
+}`,
     );
     replace(
       "const { render, className, style, id: idProp, disabled, activeItemId, navigationProps, ...elementProps } = componentProps;",
@@ -44,7 +48,7 @@ import type { NativeOtpCompositionEvent } from '../../internals/NativeHardwareKe
   });
   useIsoLayoutEffect(() => {
     if (!nativeCompositionRef) return undefined;
-    nativeCompositionRef.current = handleNativeComposition;
+    nativeCompositionRef.current = { isActive: () => composition.current !== null, handle: handleNativeComposition };
     return () => { nativeCompositionRef.current = null; };
   }, [nativeCompositionRef, handleNativeComposition]);
   useIsoLayoutEffect(() => {
@@ -61,7 +65,7 @@ import type { NativeOtpCompositionEvent } from '../../internals/NativeHardwareKe
       startPos: hostTypeStart,
       endPos: hostTypeStart,
       insertedText:
-        "\n  nativeCompositionRef?: React.RefObject<((event: NativeOtpCompositionEvent) => void) | null> | undefined;",
+        "\n  nativeCompositionRef?: React.RefObject<NativeFilterComposition | null> | undefined;",
     });
     edits.push(prop("autoCorrect", "'off'").replace("autoCorrect: false"));
     edits.push(prop("spellCheck", "'false'").replace("spellCheck: false"));
