@@ -90,6 +90,7 @@ type Android = {
   events: NativeEvent[];
   key?: { action: number; code: number; source: number; target: number };
   contentSource?: number;
+  clipboardText?: string;
   accepted?: boolean;
   connection?: boolean;
 };
@@ -803,6 +804,41 @@ async function paste(f: OtpWindow, text: string, from = 0) {
 }
 
 const pasteCases: WindowCase[] = [
+  [
+    "paste-input-618-enabled",
+    "An editable OTP slot accepts the same clipboard text at the second slot",
+    { initial: "1234" },
+    async (f) => {
+      const focused = await f.focus(1, true);
+      f.expectFocus(focused, 1, [0, 1]);
+      const settled = await paste(f, "99", 1);
+      f.expectValues(settled, "1994");
+      expect(f.changes).toEqual([["1994", pasteReason]]);
+    },
+  ],
+  [
+    "paste-input-618",
+    `${input} › blocks paste from changing the value in readonly mode`,
+    { initial: "1234", readOnly: true },
+    async (f) => {
+      const focused = await f.focus(1, true);
+      f.expectFocus(focused, 1, [0, 1]);
+      expect((await f.packet("clipboard", { text: "99" })).clipboardText).toBe("99");
+      const reply = await f.packet("paste-menu");
+      const settled = await f.settle();
+      for (const frame of [reply, settled]) {
+        f.expectFocus(frame, 1);
+        f.expectValues(frame, "1234");
+        expect(frame.editors[f.tag(1)]!.identity).toBe(focused.editors[f.tag(1)]!.identity);
+        expect(
+          frame.events.some(({ type }) => type === "topChange" || type === "topOtpPaste"),
+        ).toBe(false);
+      }
+      expect(f.changes).toEqual([]);
+      expect(f.completes).toEqual([]);
+      expect(f.invalids).toEqual([]);
+    },
+  ],
   [
     "paste-231",
     `${rootValue} › prop: normalizeValue › composes built-in validation and custom normalization for pasted values`,

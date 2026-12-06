@@ -170,6 +170,7 @@ public class OtpEditorWindowTest {
           }
           case "clipboard" -> {
             clipboard.setPrimaryClip(ClipData.newPlainText("OTP window fixture", request.getString("text")));
+            result.put("clipboardText", clipboard.getPrimaryClip().getItemAt(0).getText());
           }
           case "paste-menu", "paste-shortcut", "receive-app", "accessibility-text", "native-text" -> {
             assertTrue(packet + " has a focused stock editor", decor.findFocus() instanceof ReactEditText);

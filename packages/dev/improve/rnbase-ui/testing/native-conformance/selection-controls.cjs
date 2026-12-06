@@ -1317,6 +1317,34 @@ function radioGroupFieldCase(line, name) {
   };
 }
 
+const otpReadOnlyInputCases = [
+  {
+    line: 548,
+    name: "keeps arrow and home/end navigation working in readonly mode",
+    scene: "input-548",
+  },
+  {
+    line: 600,
+    name: "blocks Delete and Backspace from changing the value in readonly mode",
+    scene: "input-600",
+  },
+  {
+    line: 618,
+    name: "blocks paste from changing the value in readonly mode",
+    scene: "paste-input-618",
+  },
+].map(({ line, name, scene }) => ({
+  line,
+  title: `<OTPField.Input /> › ${name}`,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "otp-editor-window.native.test.tsx",
+    receipt: "android-focus-scope/otp-readonly-focus.md",
+    scene,
+  },
+}));
+
 const dedicatedCases = {
   "fieldset/root/FieldsetRoot.test.tsx": {
     "fieldset-server.native.test.tsx": ["<Fieldset.Root /> › sets the native disabled attribute"],
@@ -1620,9 +1648,7 @@ const dedicatedCases = {
       "<OTPField.Input /> › allows a composed mousedown handler to prevent focus",
       "<OTPField.Input /> › allows a composed focus handler to prevent internal focus state",
       "<OTPField.Input /> › allows a composed blur handler to preserve internal focus state",
-      "<OTPField.Input /> › keeps arrow and home/end navigation working in readonly mode",
-      "<OTPField.Input /> › blocks Delete and Backspace from changing the value in readonly mode",
-      "<OTPField.Input /> › blocks paste from changing the value in readonly mode",
+      ...otpReadOnlyInputCases,
       "<OTPField.Input /> › allows tabbing out of the field from the active slot",
       "<OTPField.Input /> › applies the Field label to every slot",
       "<OTPField.Input /> › moves focus with arrow keys",
@@ -1899,6 +1925,14 @@ const nativeContracts = {
   ...(process.env.RNBASE_OTP_EDITOR_EXCHANGE && {
     "otp-editor-window.native.test.tsx": Object.fromEntries(
       [
+        ...otpReadOnlyInputCases.map(({ platformEvidence, title }) => [
+          platformEvidence.scene,
+          title,
+        ]),
+        [
+          "paste-input-618-enabled",
+          "An editable OTP slot accepts the same clipboard text at the second slot",
+        ],
         [
           "root-769",
           "<OTPField.Root /> › prop: readOnly › tracks focus state when a readonly slot receives focus",
@@ -2399,18 +2433,6 @@ const behaviorResiduals = [
     [
       "redirects focus to the first empty slot when a later empty slot is focused",
       "With 12 in the field, the public fifth-slot ref briefly focuses its stock ReactEditText. The delivered native focus event redirects to the third slot with caret 0–0, unchanged digits and no value callback. Installed Fabric transport and iOS focus remain open.",
-    ],
-    [
-      "keeps arrow and home/end navigation working in readonly mode",
-      "The packed read-only stock editors receive Android keyboard down and up for Right, Home, End, Up and Down. The window confirms every destination and selection with the code unchanged. Installed Fabric transport and iOS key delivery remain open.",
-    ],
-    [
-      "blocks Delete and Backspace from changing the value in readonly mode",
-      "Android Delete and Backspace down and up preserve all six stock editor values, the selected 2 and the focused slot, with zero change events. Installed Fabric transport and iOS key delivery remain open.",
-    ],
-    [
-      "blocks paste from changing the value in readonly mode",
-      "Checks rejection of the same text payload and retained focus. Native clipboard delivery and paste provenance remain unverified.",
     ],
     [
       "allows tabbing out of the field from the active slot",
