@@ -1647,6 +1647,15 @@ const menuHoverRequests = [
 ].map((title) => `<Menu.Root /> › open change requests › ${title}`);
 const menuHoverGap =
   "<Menu.Root /> › hover opening › stays open while the pointer crosses the gap from the trigger to the popup";
+function menuHoverWindowEvidence(scene) {
+  return {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "popup-final-focus-window.native.test.tsx",
+    receipt: "android-focus-scope/popup-final-focus.md",
+    scene,
+  };
+}
 const menuHoverHighlightDisabled =
   "<Menu.Root /> › prop: highlightItemOnHover › does not highlight submenu triggers from mouse enter when disabled";
 const menuAlertFocus =
@@ -2315,7 +2324,13 @@ const dedicatedCases = {
     "menu-nested-dialog-focus.native.test.tsx": menuNestedDialogFocus,
     "menu-hover-lifecycle.native.test.tsx": [...menuTimedHover, ...menuHoverRequests],
     "menu-hover-gap.native.test.tsx": [menuHoverGap],
-    "menu-hover-highlight.native.test.tsx": [menuHoverHighlightDisabled],
+    "menu-hover-highlight.native.test.tsx": [
+      {
+        title: menuHoverHighlightDisabled,
+        line: 3607,
+        platformEvidence: menuHoverWindowEvidence("menu-hover-submenu-disabled"),
+      },
+    ],
   },
   [menuDetachedHoverCloseFile]: {
     "menu-detached-hover-close.native.test.tsx": menuDetachedHoverCloseCases,
@@ -3393,11 +3408,18 @@ behaviorResiduals.push({
   remaining:
     "The renderer measures the positioned native gap, delivers each outside movement and the popup entry, and verifies the menu survives the close timer. Physical pointer travel speed and browser safe-polygon behavior remain separate checks.",
 });
+const menuRootBehavior = behaviorCases["menu/root/MenuRoot.test.tsx"];
+menuRootBehavior.platformEvidenceByLine = {
+  ...menuRootBehavior.platformEvidenceByLine,
+  3584: menuHoverWindowEvidence("menu-hover-disabled"),
+};
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",
-  title: menuHoverHighlightDisabled,
+  line: 3555,
+  title: "<Menu.Root /> › prop: highlightItemOnHover › highlights an item on mouse move by default",
   remaining:
-    "An ordinary native host without the optional Menu hardware focus manager obeys the hover flag for the delivered pointer entry. The hardware focus manager initially highlights the sole item in this triggerless open fixture. Browser mouse enter and physical focus remain separate.",
+    "The mounted Android Window focuses the hovered item and the public callback identifies it with a pointer reason and label. React Native's default pointer dispatcher delivers no mouse-move event to Fabric.",
+  platformEvidence: menuHoverWindowEvidence("menu-hover-default"),
 });
 behaviorResiduals.push({
   file: "src/menu/root/MenuRoot.test.tsx",

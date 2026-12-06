@@ -38,6 +38,9 @@ type Option =
   | "close-veto"
   | "keep-open"
   | "hover"
+  | "hover-default"
+  | "hover-disabled"
+  | "hover-submenu-disabled"
   | "nested-false"
   | "undefined"
   | "callback-false";
@@ -106,6 +109,18 @@ const cases: Scenario[] = [
       ["close-veto", "keeps an item focused when the Menu root vetoes closure"],
       ["keep-open", "keeps an item focused when closeOnClick is false"],
       ["hover", "focuses an item hovered with no mouse button down"],
+      [
+        "hover-default",
+        "<Menu.Root /> › prop: highlightItemOnHover › highlights an item on mouse move by default",
+      ],
+      [
+        "hover-disabled",
+        "<Menu.Root /> › prop: highlightItemOnHover › does not highlight items from mouse movement when disabled",
+      ],
+      [
+        "hover-submenu-disabled",
+        "<Menu.Root /> › prop: highlightItemOnHover › does not highlight submenu triggers from mouse enter when disabled",
+      ],
       ["nested-false", "closes both Menus without assigning focus to an outside editor"],
     ] as const
   ).map(([option, title]) => ({ id: "menu-" + option, family: "menu" as const, option, title })),
@@ -113,6 +128,71 @@ const cases: Scenario[] = [
 
 function staysOpen(option: Option) {
   return ["click-veto", "close-veto", "keep-open", "hover"].includes(option);
+}
+
+function HoverMenu({
+  option,
+  onHighlight,
+}: {
+  option: Option;
+  onHighlight: (
+    targetMatched: boolean,
+    reason: string,
+    label: string | undefined,
+    event: unknown,
+  ) => void;
+}) {
+  const target = React.useRef<React.ComponentRef<typeof Menu.Item>>(null);
+  const highlightStyle = ({ highlighted }: { highlighted: boolean }) => ({
+    opacity: highlighted ? 0.75 : 1,
+  });
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Menu.Root
+          open
+          {...(option !== "hover-default" && { highlightItemOnHover: false })}
+          onItemHighlighted={(item, details) =>
+            onHighlight(
+              item != null && item === target.current,
+              details.reason,
+              details.label,
+              details.event,
+            )
+          }
+        >
+          <Menu.Portal>
+            <Menu.Positioner>
+              <Menu.Popup testID="popup">
+                {option === "hover-submenu-disabled" ? (
+                  <Menu.SubmenuRoot>
+                    <Menu.SubmenuTrigger ref={target} testID="hover-target" style={highlightStyle}>
+                      Submenu
+                    </Menu.SubmenuTrigger>
+                    <Menu.Portal>
+                      <Menu.Positioner>
+                        <Menu.Popup>
+                          <Menu.Item>Nested item</Menu.Item>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.SubmenuRoot>
+                ) : (
+                  <>
+                    <Menu.Item testID="start">Item 1</Menu.Item>
+                    <Menu.Item testID="hover-target" ref={target} style={highlightStyle}>
+                      Item 2
+                    </Menu.Item>
+                    <Menu.Item testID="last">Item 3</Menu.Item>
+                  </>
+                )}
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+      </PortalHost>
+    </View>
+  );
 }
 
 type FinalFocus = React.ComponentProps<typeof Dialog.Popup>["finalFocus"];
@@ -264,6 +344,7 @@ const find = (id: string) => fabric.find(surface, id);
 type Node = NonNullable<ReturnType<typeof find>>;
 type Record = { tag: number; type: string; payload: { key?: string; pointerType?: string } };
 type Frame = {
+  hit: number;
   focus: number;
   before: number;
   beforeCommands: number;
@@ -310,11 +391,20 @@ afterEach(async () => {
   const callback = jest.fn<void, [Interaction]>();
   const rounds = option === "type" ? 2 : 1;
   const nested = option === "nested-false";
-  write(id + "-plan", { packets: 1 + rounds * 7 + (nested ? 3 : 0), tracePopupFocus: true });
+  const hoverMenu = option.startsWith("hover-");
+  const highlights = jest.fn();
+  write(id + "-plan", {
+    packets: hoverMenu ? 5 : 1 + rounds * 7 + (nested ? 3 : 0),
+    tracePopupFocus: true,
+  });
   fabric.dispatchCommand.mockClear();
   await React.act(async () =>
     fabric.renderer.render(
-      <Fixture scenario={scenario} callback={callback} />,
+      hoverMenu ? (
+        <HoverMenu option={option} onHighlight={highlights} />
+      ) : (
+        <Fixture scenario={scenario} callback={callback} />
+      ),
       surface,
       null,
       true,
@@ -343,6 +433,7 @@ afterEach(async () => {
     const name = (tag: number) =>
       nodes.get(tag)?.props?.testID ?? previous.get(tag)?.props?.testID ?? tag;
     const result = {
+      hit: name(frame.hit),
       beforeCommands: name(frame.beforeCommands),
       before: name(frame.before),
       focus: name(frame.focus),
@@ -370,6 +461,77 @@ afterEach(async () => {
     };
     trace.push({ action, targetId, ...result });
     return result;
+  }
+
+  if (hoverMenu) {
+    await packet();
+    const opened = await packet();
+    highlights.mockClear();
+    const move = await packet("hover", "hover-target");
+    await packet();
+    const settled = await packet();
+    const opacity = (find("hover-target")?.props as { opacity?: number } | null)?.opacity;
+    expect([0.75, 1]).toContain(opacity);
+    expect(move.hit).toBe("hover-target");
+    const active = opacity === 0.75;
+    write(id + "-summary", {
+      trace,
+      opened,
+      settled,
+      active,
+      highlights: highlights.mock.calls.map(([matched, reason, label, event]) => ({
+        matched,
+        reason,
+        label,
+        event: event?.pointerType,
+      })),
+    });
+    if (process.env.RNBASE_POPUP_FINAL_FOCUS_POINTER_EVENTS === "false") {
+      expect(
+        move.events.some(
+          (event) => event.type === "topPointerEnter" || event.type === "topPointerMove",
+        ),
+      ).toBe(false);
+      expect(settled.focus).toBe(opened.focus);
+      expect(settled.focus).not.toBe("hover-target");
+      expect(active).toBe(false);
+      expect(highlights).not.toHaveBeenCalled();
+      return;
+    }
+    expect(move.events).toContainEqual(
+      expect.objectContaining({
+        target: "hover-target",
+        type: "topPointerEnter",
+        pointerType: "mouse",
+      }),
+    );
+    if (option === "hover-default") {
+      expect(move.events).toContainEqual(
+        expect.objectContaining({
+          target: "hover-target",
+          type: "topPointerMove",
+          pointerType: "mouse",
+        }),
+      );
+      expect(settled.focus).toBe("hover-target");
+      expect(active).toBe(true);
+      expect(highlights).toHaveBeenLastCalledWith(
+        true,
+        "pointer",
+        "Item 2",
+        expect.objectContaining({ pointerType: "mouse" }),
+      );
+    } else {
+      expect(settled.focus).not.toBe("hover-target");
+      if (option === "hover-submenu-disabled") expect(active).toBe(false);
+      expect(highlights).not.toHaveBeenCalledWith(
+        true,
+        "pointer",
+        expect.anything(),
+        expect.anything(),
+      );
+    }
+    return;
   }
 
   const outcomes = [];
@@ -446,7 +608,7 @@ afterEach(async () => {
       expect(result.settled.closeAttached).toBe(true);
       expect(result.settled.focusClass).toBe("ReactViewGroup");
       if (option === "hover") {
-        expect(result.opened.focus).toBe("start");
+        expect(result.opened.focus).toBe("popup");
         expect(result.down.events).toContainEqual(
           expect.objectContaining({
             target: "close",
@@ -455,9 +617,9 @@ afterEach(async () => {
           }),
         );
         expect(result.up.commands).toEqual([
-          expect.objectContaining({ name: "focus", destination: "close" }),
+          expect.objectContaining({ name: "focusMenuTarget", destination: "close" }),
         ]);
-        expect(result.settled.focus).toBe(result.settled.genericKeys ? "close" : "start");
+        expect(result.settled.focus).toBe("close");
       } else {
         expect(result.settled.focus).toBe("close");
         expect(result.up.events).toContainEqual(
@@ -501,7 +663,7 @@ afterEach(async () => {
         expect(result.settled.focusClass).toBeNull();
       }
       if (family === "menu" && (option === "false" || nested)) {
-        const openedFocus = nested ? "submenu-trigger" : "close";
+        const openedFocus = nested ? "submenu-trigger" : "popup";
         expect(result.opened.focus).toBe(openedFocus);
         expect(result.down.focus).toBe(-1);
         expect(result.down.focusTimeline).toEqual([["action", openedFocus, -1]]);

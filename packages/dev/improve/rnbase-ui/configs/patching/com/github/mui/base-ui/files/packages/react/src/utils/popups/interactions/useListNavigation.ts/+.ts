@@ -127,6 +127,7 @@ const lastOpenKey = React.useRef<React.KeyboardEvent | null>(null);
 const initialized = React.useRef(false);
 
 const pointerModality = React.useRef(false);
+const hoveredMenuItem = React.useRef<HTMLElement | null>(null);
 const lastMousePosition = React.useRef<{ id: number; x: number; y: number } | null>(null);
 const mouseLeaveFrame = useAnimationFrame();
 const pendingMouseLeave = React.useRef<number | null>(null);
@@ -171,7 +172,11 @@ const cancelInitialFocus = useStableCallback(() => {
   });
 
 const focusListItem = useStableCallback((item: HTMLElement | null | undefined) => {
+    const hovered = hoveredMenuItem.current;
+    hoveredMenuItem.current = null;
     if (!item) return;
+    // A pointer highlight can commit after Android put focus on the popup during opening.
+    if (item === hovered && !Object.hasOwn(item, "focus") && focusNativeHardwareMenuTarget(item)) return;
     // Preserve the menu scheduler and host-specific focus methods, including
     // the disabled-focus registration. Stock Android View.focus() is optional.
     if (nativeInitialItem || Object.hasOwn(item, "focus") ||
@@ -199,7 +204,8 @@ React.useLayoutEffect(() => {
     store.context.orientation = orientation;
   }, [orientation, store]);
 
-const navigate = useStableCallback((index: number | null, event?: React.SyntheticEvent) => {
+const navigate = useStableCallback((index: number | null, event?: React.SyntheticEvent, hoveredItem?: HTMLElement | null) => {
+    hoveredMenuItem.current = hoveredItem ?? null;
     onNavigate?.(index === -1 ? null : index, event);
   });
 
@@ -259,6 +265,7 @@ React.useLayoutEffect(() => {
       cancelMouseLeave();
       cancelInitialFocus();
       lastMousePosition.current = null;
+      hoveredMenuItem.current = null;
       pointerModality.current = false;
       if (initialized.current || activeIndex != null) {
         initialized.current = false;
@@ -486,7 +493,9 @@ const onPointerMove = useStableCallback((event: React.PointerEvent) => {
     pointerModality.current = true;
     const index = listRef.current.indexOf(event.currentTarget);
     if (index >= 0 && index !== activeIndex) {
-      navigate(index, event);
+      const native = event.nativeEvent;
+      const hover = nativeInitialItem && !virtual && native.pointerType === "mouse" && native.buttons === 0;
+      navigate(index, event, hover ? listRef.current[index] : null);
     }
   });
 

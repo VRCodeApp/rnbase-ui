@@ -267,6 +267,7 @@ test {
     systemProperty 'rnbase.popupFocusDefaultFlags', providers.gradleProperty('popupFocusDefaultFlags').getOrElse('false')
     if (providers.gradleProperty('popupFinalFocusExchange').isPresent()) {
         systemProperty 'rnbase.popupFinalFocusExchange', file(providers.gradleProperty('popupFinalFocusExchange').get()).absolutePath
+        systemProperty 'rnbase.popupFinalFocusPointerEvents', providers.gradleProperty('popupFinalFocusPointerEvents').getOrElse('true')
         outputs.upToDateWhen { false }
     }
     if (providers.gradleProperty('hoverPopupEscapeExchange').isPresent()) {
