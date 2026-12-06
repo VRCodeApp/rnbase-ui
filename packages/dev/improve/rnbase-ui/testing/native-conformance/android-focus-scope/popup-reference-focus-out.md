@@ -34,6 +34,14 @@ The matched archive SHA-256 values are `b3229402c783b46a107db197ee14fcb9179fb611
 
 The four corresponding archive controls are `skip-standalone-view-click`, `skip-popup-descendant-escape`, `omit-private-reference-command` and `require-explicit-nonmodal-focus-out`. They each replace one JavaScript member and run against the same compiled Android classes. [Control archive script](popup-initial-focus-control.py)
 
+## Tab through a nonmodal portal
+
+Lines 1993 and 2217 open a private FloatingPortal by changing React state in the trigger's click handler. On the parent package, the click mounted the popup but neither Android key profile focused its tabbable child. The repaired focus manager discovers that child without requiring an opening event on the store. It registers the popup and trigger with the keyboard scope so traversal uses the trigger's position among the outside controls. [Pinned forward Tab](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L1993) · [Pinned reverse Tab](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/focus/FloatingFocusManager.test.tsx#L2217)
+
+A mouse click focuses the inside View. Forward Tab moves to the last outside View and closes once with `focus-out`. The first Shift+Tab returns to the trigger and keeps the popup open. The second moves to the first outside View and closes once. A canceled close leaves the popup mounted with focus on the outside View. With only the trigger and popup present, forward Tab returns to the trigger. Setting `closeOnFocusOut={false}` preserves the open popup on that route.
+
+All 12 Window cases passed in each key profile. The `require-portal-opening-event` control lost initial child focus in the five portal scenes. The `omit-private-portal-tab-boundary` control preserved initial focus but failed both pinned traversal sequences, the no-neighbor close, and the canceled close. The matched React SHA-256 was `7493d849419aa4aef8626dd0445dcefa47e17c9d29ebe3bf760c23440bb990f6` and the Utils SHA-256 was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. These checks used stock Android Views in an API 35 Window under Robolectric. Installed-device delivery for these two sequences remains unmeasured. [Window fixture](../popup-reference-focus-out-window.native.test.tsx) · [Control archive script](popup-initial-focus-control.py)
+
 ## Reproduce
 
 Build and stage the public React and Utils archives using the isolated package recipe. Run the two commands together using a fresh exchange directory. Set `stock=true` for React Native defaults and `stock=false` for opt-in generic key and imperative View events. [Isolated package recipe](../composite-form-space.md#reproduce-with-isolated-package-archives) · [API 35 setup](README.md)

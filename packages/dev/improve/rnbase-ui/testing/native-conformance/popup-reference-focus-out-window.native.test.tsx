@@ -27,6 +27,17 @@ const { useClick } = privateNative<Pick<typeof import("#popup-focus-dismiss-fixt
 const { useDismiss } = privateNative<
   Pick<typeof import("#popup-focus-dismiss-fixture"), "useDismiss">
 >("utils/popups/interactions/useDismiss.native.js");
+const { FloatingPortal } = require("#private-floating-portal");
+const portalCases = [
+  { id: "1993", title: "focuses inside element, tabbing out focuses last document element" },
+  { id: "2217", title: "shift+tab" },
+  { id: "no-neighbor", title: "closes once when forward Tab exhausts the outside order" },
+  {
+    id: "no-neighbor-keep",
+    title: "returns to the only trigger when focus-out closing is disabled",
+  },
+  { id: "veto-portal-exit", title: "delivers outside focus once when the caller cancels closure" },
+] as const;
 const nonmodalCases = [
   {
     id: "1048",
@@ -145,7 +156,7 @@ async function exchangePacket(
 ) {
   const nodes = new Map<number, PopupWindowNode>();
   const tree = projectPopupWindow(find("surface"), nodes);
-  const commands = takePopupFocusCommands(fabric);
+  const commands = takePopupFocusCommands(fabric, ["focusMenuTabTarget"]);
   write(name + "-send", {
     tree,
     action,
@@ -166,7 +177,10 @@ async function exchangePacket(
 }
 
 beforeAll(() => {
-  if (exchange) write("scenarios", { ids: [...scenarios, ...nonmodalCases].map(({ id }) => id) });
+  if (exchange)
+    write("scenarios", {
+      ids: [...scenarios, ...nonmodalCases, ...portalCases].map(({ id }) => id),
+    });
 });
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(surface));
@@ -503,6 +517,138 @@ describe("FloatingFocusManager › JSDOM-only coverage", () => {
   (exchange ? test : test.skip)(
     nonmodalCases[2].title,
     () => verifyNonmodal(nonmodalCases[2]),
+    120_000,
+  );
+});
+
+function PrivatePortalPopup({
+  id,
+  change,
+}: {
+  id: (typeof portalCases)[number]["id"];
+  change: OnChange;
+}) {
+  const hasNeighbors = !id.startsWith("no-neighbor");
+  const [open, setOpen] = React.useState(false);
+  const store = useFloatingRootStore({
+    open,
+    onOpenChange(next, details) {
+      if (id === "veto-portal-exit") details.cancel();
+      change(next, details);
+      if (!details.isCanceled) setOpen(next);
+    },
+  });
+  const reference = React.useCallback(
+    (host: Host | null) => store.update({ anchorElement: host }),
+    [store],
+  );
+  const popup = React.useCallback(
+    (host: Host | null) => store.update({ positionerElement: host }),
+    [store],
+  );
+  return (
+    <>
+      {hasNeighbors && <View testID="first" tabIndex={0} />}
+      <Button testID="reference" ref={reference} onClick={() => setOpen(true)}>
+        Open
+      </Button>
+      <FloatingPortal>
+        {open && (
+          <FloatingFocusManager
+            store={store}
+            modal={false}
+            closeOnFocusOut={id === "no-neighbor-keep" ? false : undefined}
+          >
+            <View testID="floating" ref={popup} collapsable={false}>
+              <View testID="inside" tabIndex={0} />
+            </View>
+          </FloatingFocusManager>
+        )}
+      </FloatingPortal>
+      {hasNeighbors && <View testID="last" tabIndex={0} />}
+    </>
+  );
+}
+
+describe("FloatingFocusManager › JSDOM-only coverage › non-modal + FloatingPortal", () => {
+  (exchange ? test : test.skip).each(portalCases)(
+    "$title",
+    async ({ id }) => {
+      let index = 0;
+      const trace: object[] = [];
+      const changes: [boolean, string][] = [];
+      const frames = holdFrames();
+      async function packet(action?: string, target?: string, key?: string) {
+        const { result, commands } = await exchangePacket(id + "-" + index++, action, target, key);
+        trace.push({
+          action: action ?? "commit",
+          target,
+          key,
+          commands,
+          result,
+          changes: [...changes],
+        });
+        expect(result.windowFocused).toBe(true);
+        return result;
+      }
+      async function tab(backward: boolean) {
+        const key = backward ? "Shift+Tab" : "Tab";
+        await packet("key-down", undefined, key);
+        await packet("key-up", undefined, key);
+        await frames.next();
+        return packet();
+      }
+      write(id + "-plan", { initialFocusReplay: true, tracePopupFocus: true });
+      try {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <View testID="surface" collapsable={false}>
+              <PortalHost>
+                <PrivatePortalPopup
+                  id={id}
+                  change={(next, details) => changes.push([next, details.reason])}
+                />
+              </PortalHost>
+            </View>,
+            surface,
+            null,
+            true,
+          ),
+        );
+        const trigger = find("reference").tag;
+        const down = await packet("mouse-down", "reference");
+        const release = await packet("mouse-up", "reference");
+        expect(down.events).toContainEqual(
+          expect.objectContaining({ tag: trigger, type: "topPointerDown" }),
+        );
+        expect(release.events).toContainEqual(
+          expect.objectContaining({ tag: trigger, type: "topClick" }),
+        );
+        await packet();
+        await frames.next();
+        expect((await packet()).focus).toBe(find("inside").tag);
+        if (id === "2217") {
+          expect((await tab(true)).focus).toBe(trigger);
+          expect(find("floating")).toBeDefined();
+          expect(changes).toEqual([]);
+        }
+        const outside = id.startsWith("no-neighbor")
+          ? trigger
+          : find(id === "2217" ? "first" : "last").tag;
+        await tab(id === "2217");
+        await frames.next();
+        expect((await packet()).focus).toBe(outside);
+        if (id === "no-neighbor-keep" || id === "veto-portal-exit") {
+          expect(find("floating")).toBeDefined();
+        } else {
+          expect(find("floating")).toBeUndefined();
+        }
+        expect(changes).toEqual(id === "no-neighbor-keep" ? [] : [[false, "focus-out"]]);
+      } finally {
+        write(id + "-trace", trace);
+        write(id + "-" + index + "-send", { action: "done" });
+      }
+    },
     120_000,
   );
 });

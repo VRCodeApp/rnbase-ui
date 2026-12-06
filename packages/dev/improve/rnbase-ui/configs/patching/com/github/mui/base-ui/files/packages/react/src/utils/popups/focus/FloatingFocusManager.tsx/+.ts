@@ -346,6 +346,7 @@ export default definePatch({
   NativeContextMenuFocusContext,
   NativeModalTabContext,
   NativePopupEscapeRootsContext,
+  NativePopupTabContext,
   NativePopupReturnExclusionContext,
   NativePopupViewFocusContext,
   nativeHardwareMenuTag,
@@ -672,6 +673,33 @@ React.useLayoutEffect(() => {
 const closeWhenFocusLeaves = !modal && (closeOnFocusOut ?? privateManager);
 const focusScope = React.useContext(NativeOverlayFocusContext);
 const accessibilityScope = React.useContext(NativePortalAccessibilityContext);
+const privatePortal = privateManager && accessibilityScope != null &&
+  (accessibilityScope.store == null || accessibilityScope.store === store);
+const tabBoundary = React.useContext(NativePopupTabContext);
+React.useLayoutEffect(() => {
+  if (!privatePortal || modal || !open || disabled || !tabBoundary) return;
+  const popupTag = nativeHardwareMenuTag(element);
+  const triggerTag = nativeHardwareMenuTag(anchor);
+  if (popupTag == null || triggerTag == null) return;
+  return tabBoundary.register({
+    popupTag, triggerTag, backwardOnly: false,
+    onTab(event, moveFocus) {
+      if (!store.select("open")) return;
+      const owner = getNativeDismissalStore();
+      if (owner && owner !== store) return;
+      // With no outside tab stop, the keyboard scope can still return to the trigger.
+      if (!closeWhenFocusLeaves) {
+        moveFocus();
+        return;
+      }
+      const details = createChangeEventDetails(REASONS.focusOut, event as KeyboardEvent);
+      store.setOpen(false, details);
+      if (!details.isCanceled) requestAnimationFrame(() => {
+        if (!store.select("open")) moveFocus();
+      });
+    },
+  });
+}, [anchor, closeWhenFocusLeaves, disabled, element, modal, open, privatePortal, store, tabBoundary]);
 const resolveInsideElements = useStableCallback(() => getInsideElements?.() ?? []);
 const registerInside = open && modal && !disabled && getInsideElements &&
   accessibilityScope?.store === store ? accessibilityScope.registerInside : undefined;
@@ -818,7 +846,7 @@ const runInitialFocus = useStableCallback((
           "button" in opening && opening.button === 0));
     // Standalone private managers receive the popup ref without a public component's candidate set.
     const discoverPrivate = Platform.OS === "android" && privateManager && initialFocusCandidates === undefined &&
-      (modal || (initialFocus === undefined && clicked));
+      (modal || (initialFocus === undefined && (clicked || (privatePortal && !opening))));
     const candidates = initialFocusCandidates ?? (discoverPrivate && popup && focusScope
       ? new Set(getNativeTabbableChildren(focusScope.current, popup))
       : discoverPrivate ? noRegisteredCandidates : undefined);

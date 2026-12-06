@@ -14,7 +14,6 @@ const focusOut = prefix + "prop: closeOnFocusOut › focus leaving the reference
 
 const hostFocus =
   "The renderer observes native host focus requests. Physical focus delivery remains device-only.";
-const traversal = "Physical forward/reverse focus traversal remains device-only.";
 const restoresPopup =
   "The native pointer-removal hook defers a popup request until the next frame. DOM's immediate popup focus, document.body focus, and physical focus delivery remain separate.";
 
@@ -202,18 +201,16 @@ record(boundaries, jsdom + "prop: disabled › ", [
   ],
 ]);
 
-record(boundaries, jsdom + "non-modal + FloatingPortal › ", [
-  [
-    "focuses inside element, tabbing out focuses last document element",
-    "Native initial focus is requested inside; the Android focus-out handler sees the last outside target and closes without stealing focus. " +
-      traversal,
-  ],
-  [
-    "shift+tab",
-    "The Android route stays open when delivered focus returns to the trigger and closes on the next outside target. " +
-      traversal,
-  ],
-]);
+for (const [line, title] of [
+  [1993, "focuses inside element, tabbing out focuses last document element"],
+  [2217, "shift+tab"],
+]) {
+  cases.set(prefix + jsdom + "non-modal + FloatingPortal › " + title, {
+    nativeFile: boundaries,
+    line,
+    platformEvidence: nonmodalFocusWindowEvidence(line),
+  });
+}
 
 cases.set(
   prefix + comboboxAndHover + "standard tabbing back and forth of a non-modal floating element",

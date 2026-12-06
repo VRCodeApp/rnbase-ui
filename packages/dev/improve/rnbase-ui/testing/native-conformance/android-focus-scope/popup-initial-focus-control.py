@@ -13,6 +13,16 @@ FOCUS = POPUPS + "focus/FloatingFocusManager.native.js"
 DRAWER = "drawer/popup/DrawerPopup.native.js"
 ACTIVATION = 'openingEvent && "actionName" in openingEvent && openingEvent.actionName === "activate"'
 CONTROLS = {
+    "require-portal-opening-event": (
+        FOCUS,
+        r"clicked \|\| \(privatePortal && !opening\)",
+        "clicked",
+    ),
+    "omit-private-portal-tab-boundary": (
+        FOCUS,
+        r"if \(!privatePortal \|\| modal \|\| !open \|\| disabled \|\| !tabBoundary\)",
+        "if (privatePortal || modal || !open || disabled || !tabBoundary)",
+    ),
     "skip-private-modal-tab-root": (
         FOCUS,
         r"return registerModalTab\(tag\);",
