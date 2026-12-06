@@ -15,7 +15,11 @@ CONTROLS = {
         "settlePointerLeave(item, event, true);",
         "void item;",
     ),
-    "drop-menu-focus": (MENU, "store.context.popupRef.current?.focus();", "void item;"),
+    "drop-menu-focus": (
+        MENU,
+        "if (focusedItemRef.current === item) {",
+        "if (false && focusedItemRef.current === item) {",
+    ),
     "accept-disconnected": (
         NAVIGATION,
         "const related = getNativeFocusTarget(event.relatedTarget ?? native?.relatedTarget);",

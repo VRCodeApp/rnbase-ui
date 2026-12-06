@@ -419,7 +419,8 @@ async function replay({ id, family, transition }: (typeof cases)[number]) {
           .filter(
             ({ tag, name, args }) =>
               (name === "focus" && tag === find("popup").tag) ||
-              (name === "focusPopupView" && args[0] === find("scroller").tag),
+              ((name === "focusPopupView" || name === "focusMenuTarget") &&
+                [find("popup").tag, find("scroller").tag].includes(args[0] as number)),
           ),
       ).toEqual([]);
     } else {

@@ -46,7 +46,7 @@ import { stopEvent } from '../../utils/popups/event';`,
       `
 import { refreshNativeListViewport } from '../../utils/popups/viewport/nativeListViewport.native';
 import { setNativeListPointerHighlight, useNativeListHighlightScroll } from '../../utils/popups/viewport/useNativeListHighlightScroll.native';
-import { hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
+import { focusNativeHardwareMenuTarget, hasNativeHardwareMenu } from '../../internals/NativeHardwareKeyScope.native';
 import { nativePortalContains, useAcceptedNativePortalFocusOut } from '../../utils/popups/portal/NativePortalHost.native';
 import { nativeOverlayOwnsStore } from '../../utils/popups/portal/NativeOverlayLayer.native';
 import { isDisabledNativeMenuItem, isUnavailableNativeMenuItem, nativeMenuHardwareState, requestNativeMenuItemFocus } from '../utils/nativeMenuHardware.native';
@@ -95,7 +95,15 @@ import { allowsNativeContextMenuOutsidePress } from '../../context-menu/trigger/
     if (!highlightItemOnHover || item !== pointerHighlightedItem.current) return;
     store.setActiveIndex(null, REASONS.pointer, event.nativeEvent);
     if (focusedItemRef.current === item) {
-      store.context.popupRef.current?.focus();
+      const list = hasNativeHardwareMenu ? store.select('listElement') : null;
+      const target = list ?? store.context.popupRef.current;
+      // A plain List is a negative Tab stop with its own explicit focus command.
+      // A ScrollView or Popup takes focus through the portal's registered tag.
+      if (list && !('getNativeScrollRef' in list)) {
+        list.focus();
+      } else if (!focusNativeHardwareMenuTarget(target)) {
+        target?.focus();
+      }
     }
   });
   const hardwareMenu = hasNativeHardwareMenu && !disabled && !virtualFocus && (parent.type === undefined || parent.type === 'menu' || parent.type === 'menubar');
