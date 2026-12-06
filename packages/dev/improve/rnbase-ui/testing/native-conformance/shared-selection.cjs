@@ -848,8 +848,8 @@ if (process.env.RNBASE_FILTER_LIST_FOCUS_EXCHANGE) {
 
 if (process.env.RNBASE_FILTER_RESTING_MOUSE_EXCHANGE) {
   nativeContracts["filter-resting-mouse-window.native.test.tsx"] = Object.fromEntries(
-    ["Menu", "Select"].map((part) => [
-      `${part} keeps the automatic highlight when typing moves it out from under the pointer`,
+    require("#filter-editor-window-cases").selected.map(({ family, title }) => [
+      `${family} ${title}`,
       1,
     ]),
   );
@@ -937,20 +937,24 @@ for (const part of ["Menu", "Select"]) {
       [title],
     );
   }
-  addCases(
-    {
-      ...registration,
-      nativeFile: "filterable-editor.native.test.tsx",
-      remaining:
-        "The Android editor binding handles delivered navigation and an empty-editor Space. With text present the stock editor supplies the edit. Installed hardware delivery, soft-keyboard Space and iOS remain open.",
-    },
-    "filterable popup conformance › Space in the input",
-    [
-      "activates the highlighted item while the input is empty",
-      "does nothing while the input is empty and no item is highlighted",
-      "types into a non-empty input with a highlighted item",
-    ],
-  );
+  for (const scene of require("#filter-editor-window-cases").cases) {
+    if (scene.family !== part || !scene.variant.startsWith("space-")) continue;
+    addCases(
+      {
+        ...registration,
+        nativeFile: "filterable-editor.native.test.tsx",
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          nativeFile: "filter-resting-mouse-window.native.test.tsx",
+          receipt: "android-focus-scope/filter-resting-mouse.md",
+          scene: scene.id,
+        },
+      },
+      "filterable popup conformance › Space in the input",
+      [scene.title],
+    );
+  }
   addCases(
     {
       ...registration,

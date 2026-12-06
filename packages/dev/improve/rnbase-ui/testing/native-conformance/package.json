@@ -49,6 +49,7 @@
     "#dismiss-talkback-evidence": "./use-dismiss-talkback-evidence.json",
     "#drawer-coverage": "./drawer-coverage.cjs",
     "#drawer-platform-gaps": "./drawer-platform-gaps.cjs",
+    "#filter-editor-window-cases": "./filter-editor-window-cases.cjs",
     "#filterable-list-focus-cases": "./filterable-list-focus-cases.cjs",
     "#detached-active-window-cases": "./detached-active-window-cases.cjs",
     "#drawer-velocity-cases": "./drawer-velocity-cases.json",

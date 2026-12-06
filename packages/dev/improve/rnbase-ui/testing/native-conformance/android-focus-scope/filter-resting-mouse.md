@@ -51,3 +51,17 @@ python3 "$fixture/android-focus-scope/mutate-private-list-mouse.py" filter-resti
 ```
 
 Stage the mutated React tarball with the unchanged Utils tarball for the control. Each exchange contains Window requests and responses, named Menu and Select traces, Jest results and packed resolution paths. The trace separates events collected during layout from the events emitted when the Window receives the same-point sample.
+
+## Space in the focused filter editor
+
+The shared tests at lines 235, 249 and 263 run on Menu and Select. Each script opens its popup with a primary mouse click and checks that Android focused the search editor. ArrowDown highlights Alpha when requested. The editor's active descendant matches Alpha's public host ID, and the Android accessibility node names Alpha. [Original Space tests](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/test/filterablePopupConformanceTests.tsx#L235)
+
+| Editor before Space              | Result in both components                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Empty, Alpha highlighted         | One click on Alpha, one close, and no inserted text.                                                    |
+| Empty, no highlight              | The same editor keeps focus and stays empty. The popup remains visible and no item receives a click.    |
+| Contains `al`, Alpha highlighted | The same editor emits a native text change to `al `. The popup stays open and no item receives a click. |
+
+The Window dispatched both phases of Android `KEYCODE_SPACE` through the keyboard input source. The two empty cases received the scoped hardware key. In the nonempty case, the stock editor inserted the space. Each case passed with generic key events on and off. These tests measure mounted Android JVM delivery. Installed-device and soft-keyboard delivery are separate measurements.
+
+Set `RNBASE_FILTER_RESTING_MOUSE_FILTER=space-` for these six cases or `RNBASE_FILTER_RESTING_MOUSE_FILTER=199` for the original hover pair. The four single-member controls change the key registrations in `menu/input/nativeMenuInput.native.js` or `select/input/SelectInput.native.js`. Removing each component's empty-editor Space binding fails both empty cases for that component. Registering an unconditional Space binding also for a nonempty editor fails its typing case. React SHA-256 is `70d1c4f77f826cfa713cd44f63ecb18679a1961d46171bef9697169d4ce06b7f`. Utils SHA-256 is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`.

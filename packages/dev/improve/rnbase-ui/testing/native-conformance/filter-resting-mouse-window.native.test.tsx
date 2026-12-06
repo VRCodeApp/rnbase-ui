@@ -62,10 +62,12 @@ const surface = 1;
 const windowSize = [400, 720] as const;
 const options = ["Alpha", "Beta", "Gamma"] as const;
 const rows = options.map((name) => ({ name, value: name.toLowerCase() }));
-const scenarios = [
-  { family: "Menu", id: "menu-199" },
-  { family: "Select", id: "select-199" },
-] as const;
+const scenarios: {
+  family: "Menu" | "Select";
+  id: string;
+  title: string;
+  variant: string;
+}[] = require("#filter-editor-window-cases").selected;
 const styles = {
   trigger: { width: 120, height: 44 },
   positioner: { width: 224 },
@@ -93,6 +95,13 @@ function center([left, top, width, height]: Box): Point {
 }
 
 const find = (name: string) => fabric.find(surface, name);
+function editorActiveDescendant() {
+  const handle = find("editor")?.handle as
+    | { stateNode: { canonical: { currentProps: Record<string, unknown> } } }
+    | undefined;
+  return handle?.stateNode.canonical.currentProps["aria-activedescendant"];
+}
+
 function activeOption(frame: Frame) {
   const editor = find("editor")?.tag;
   return frame.nodes.find(({ tag }) => tag === editor)?.stateDescription;
@@ -117,8 +126,9 @@ afterEach(async () => {
 });
 
 it.each(scenarios)(
-  "$family keeps the automatic highlight when typing moves it out from under the pointer",
-  async ({ family, id }) => {
+  // Keep each public component and upstream behavior visible in the inventory.
+  "$family $title",
+  async ({ family, id, variant }) => {
     await expect(read<{ windowFocused: boolean }>(id + "-ready", 420_000)).resolves.toEqual({
       windowFocused: true,
     });
@@ -140,7 +150,7 @@ it.each(scenarios)(
         <View testID="surface">
           <PortalHost>
             {family === "Menu" ? (
-              <Menu.FilterProvider autoHighlight onValueChange={onValueChange}>
+              <Menu.FilterProvider autoHighlight={variant === "199"} onValueChange={onValueChange}>
                 <Menu.Root onOpenChange={onOpenChange}>
                   <Menu.Trigger testID="trigger" style={styles.trigger}>
                     Letters
@@ -173,7 +183,10 @@ it.each(scenarios)(
                 </Menu.Root>
               </Menu.FilterProvider>
             ) : (
-              <Select.FilterProvider autoHighlight onValueChange={onValueChange}>
+              <Select.FilterProvider
+                autoHighlight={variant === "199"}
+                onValueChange={onValueChange}
+              >
                 <Select.Root onOpenChange={onOpenChange}>
                   <Select.Label>Letter</Select.Label>
                   <Select.Trigger testID="trigger" style={styles.trigger}>
@@ -292,7 +305,7 @@ it.each(scenarios)(
       return packet(label + " settled", { probePoint });
     }
 
-    async function typeLetter(key: string) {
+    async function pressKey(key: string) {
       const down = await packet(key + " down", { action: "key-down", key });
       const up = await packet(key + " up", { action: "key-up", key });
       return { down, up };
@@ -325,7 +338,61 @@ it.each(scenarios)(
       expect(opened.genericKeys).toBe(genericKeys);
       expect(activeOption(opened)).toBeUndefined();
 
-      const a = await typeLetter("a");
+      if (variant !== "199") {
+        expect(editorActiveDescendant()).toBeFalsy();
+        const withText = variant === "space-type";
+        const activates = variant === "space-activate";
+        if (withText) {
+          await pressKey("a");
+          await pressKey("l");
+          expect((await settle("typed al")).text).toBe("al");
+        }
+        if (withText || activates) {
+          await pressKey("ArrowDown");
+          const highlighted = await settle("Alpha highlighted");
+          expect(activeOption(highlighted)).toBe("Alpha");
+          const alphaId = find("Alpha")?.props?.nativeID;
+          expect(alphaId).toEqual(expect.any(String));
+          expect(editorActiveDescendant()).toBe(alphaId);
+          expect(highlighted.focus).toBe(editor);
+        }
+        const space = await pressKey(" ");
+        expect(space.down.inputKey).toMatchObject({ action: 0, keyCode: 62, source: 257 });
+        expect(space.up.inputKey).toMatchObject({ action: 1, keyCode: 62, source: 257 });
+        if (withText) {
+          expect(space.down.events).toContainEqual(
+            expect.objectContaining({
+              tag: editor,
+              type: "topChange",
+              payload: expect.objectContaining({ text: "al " }),
+            }),
+          );
+        } else {
+          expect(space.down.events).toContainEqual(
+            expect.objectContaining({
+              type: "topHardwareKey",
+              payload: expect.objectContaining({ key: " " }),
+            }),
+          );
+        }
+        const result = await settle("after Space");
+        expect(clicks).toEqual(activates ? ["Alpha"] : []);
+        expect(opens).toEqual(activates ? [true, false] : [true]);
+        expect(result.popupVisible).toBe(!activates);
+        expect(changes).toEqual(withText ? ["a", "al", "al "] : []);
+        if (activates) {
+          expect(space.down.text).toBe("");
+        } else {
+          expect(result.focus).toBe(editor);
+          expect(result.text).toBe(withText ? "al " : "");
+          expect(result.nodes.find(({ tag }) => tag === editor)?.identity).toBe(
+            openedEditor.identity,
+          );
+        }
+        return;
+      }
+
+      const a = await pressKey("a");
       const first = await settle("filtered a");
       const [alpha, beta, gamma] = options.map((name) => find(name)!);
       const gammaId = gamma.props?.nativeID;
@@ -351,7 +418,7 @@ it.each(scenarios)(
       expect(activeOption(await settle("Gamma highlighted"))).toBe("Gamma");
       expect(gammaLeaves).toEqual([]);
 
-      const m = await typeLetter("m");
+      const m = await pressKey("m");
       const layout = await packet("layout only after am frame", { probePoint: restingPoint });
       const reflow = await packet("layout only after am settled", { probePoint: restingPoint });
       expect(m.down.inputKey).toMatchObject({ keyCode: 41, action: 0, source: 257 });
