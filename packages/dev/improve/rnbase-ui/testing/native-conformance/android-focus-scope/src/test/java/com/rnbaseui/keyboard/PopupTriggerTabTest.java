@@ -10,6 +10,8 @@ import android.app.Activity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.JavaOnlyArray;
 import com.facebook.react.bridge.JavaOnlyMap;
@@ -149,9 +151,10 @@ public class PopupTriggerTabTest {
     layoutHosts();
     setBindings(binding(11, popup, trigger, false));
     focus(inside);
-    assertFalse(scope.dispatchKeyEvent(tab(200, KeyEvent.ACTION_DOWN, false, 0)));
-    assertSame(last, inside.focusSearch(View.FOCUS_FORWARD));
-    focus(last);
+    assertTrue(scope.dispatchKeyEvent(tab(200, KeyEvent.ACTION_DOWN, false, 0)));
+    assertSame(last, scope.findFocus());
+    assertTrue(scope.dispatchKeyEvent(tab(200, KeyEvent.ACTION_UP, false, 0)));
+    assertTrue(events.isEmpty());
     assertTrue(scope.dispatchKeyEvent(tab(210, KeyEvent.ACTION_DOWN, false, 0)));
     assertPayload(last, 11, false);
     assertTrue(scope.dispatchKeyEvent(tab(210, KeyEvent.ACTION_UP, false, 0)));
@@ -161,8 +164,9 @@ public class PopupTriggerTabTest {
     ReactViewGroup after = hostAt(scope, 340, true);
     layoutHosts();
     focus(last);
-    assertFalse(scope.dispatchKeyEvent(tab(220, KeyEvent.ACTION_DOWN, false, 0)));
-    assertSame(after, last.focusSearch(View.FOCUS_FORWARD));
+    assertTrue(scope.dispatchKeyEvent(tab(220, KeyEvent.ACTION_DOWN, false, 0)));
+    assertSame(after, scope.findFocus());
+    assertTrue(scope.dispatchKeyEvent(tab(220, KeyEvent.ACTION_UP, false, 0)));
     focus(trigger);
     assertFalse(scope.dispatchKeyEvent(tab(230, KeyEvent.ACTION_DOWN, true, 0)));
     assertSame(before, trigger.focusSearch(View.FOCUS_BACKWARD));
@@ -229,6 +233,105 @@ public class PopupTriggerTabTest {
       assertFalse(event.hasKey("menuTabTarget"));
       assertTrue(scope.dispatchKeyEvent(tab(410, KeyEvent.ACTION_UP, backward, 0)));
     }
+  }
+
+  private void commitTabExit(View anchor, boolean backward) {
+    manager.receiveCommand(scope, "focusControlledPopupTabTarget",
+        JavaOnlyArray.of(inside.getId(), anchor.getId(), popup.getId(), backward));
+  }
+
+  private ReactViewGroup prependOutside() {
+    ReactViewGroup before = hostAt(scope, 0, true);
+    scope.removeView(before);
+    scope.addView(before, 0);
+    return before;
+  }
+
+  @Test
+  public void resolvesBothDirectionsAfterTheControlledTriggerIsDisabled() {
+    ReactViewGroup before = prependOutside();
+    ReactViewGroup after = hostAt(scope, 340, true);
+    layoutHosts();
+    focus(inside);
+    trigger.setEnabled(false);
+    commitTabExit(trigger, false);
+    assertSame("Tab from a disabled anchor", after, scope.findFocus());
+    focus(inside);
+    commitTabExit(trigger, true);
+    assertSame("Shift+Tab from a disabled anchor", before, scope.findFocus());
+    commitTabExit(trigger, false);
+    assertSame("A new focus owner takes precedence", before, scope.findFocus());
+  }
+
+  @Test
+  public void menuResolvesForwardAfterTheControlledTriggerIsDisabled() {
+    ReactViewGroup before = prependOutside();
+    ReactViewGroup after = hostAt(scope, 340, true);
+    scope.removeView(popup);
+    scope.addView(popup);
+    layoutHosts();
+    manager.setInputTag(scope, trigger.getId());
+    manager.setMenuTrigger(scope, true);
+    focus(inside);
+    trigger.setEnabled(false);
+    manager.receiveCommand(scope, "focusMenuTabTarget", JavaOnlyArray.of(inside.getId(), before.getId()));
+    assertSame("Re-resolve against the committed trigger", after, scope.findFocus());
+  }
+
+  @Test
+  public void disabledAnchorWithNoOutsideStopLeavesFocusAlone() {
+    focus(inside);
+    trigger.setEnabled(false);
+    commitTabExit(trigger, true);
+    assertSame(inside, scope.findFocus());
+    commitTabExit(trigger, false);
+    assertSame(inside, scope.findFocus());
+  }
+
+  @Test
+  public void detachedAnchorSuppliesNoDestinationInEitherDirection() {
+    hostAt(scope, 340, true);
+    layoutHosts();
+    focus(inside);
+    scope.removeView(trigger);
+    commitTabExit(trigger, true);
+    assertSame(inside, scope.findFocus());
+    commitTabExit(trigger, false);
+    assertSame(inside, scope.findFocus());
+  }
+
+  @Test public void disabledUncheckedRadioForward() { verifyDisabledRadio(false, false); }
+  @Test public void disabledUncheckedRadioBackward() { verifyDisabledRadio(false, true); }
+  @Test public void disabledCheckedRadioForward() { verifyDisabledRadio(true, false); }
+  @Test public void disabledCheckedRadioBackward() { verifyDisabledRadio(true, true); }
+
+  private void verifyDisabledRadio(boolean checked, boolean reverse) {
+    scope.removeView(trigger);
+    ReactViewGroup other = hostAt(scope, reverse ? 40 : 340, true);
+    layoutHosts();
+    RadioGroup group = new RadioGroup(context);
+    RadioButton anchor = new RadioButton(context);
+    RadioButton peer = new RadioButton(context);
+    anchor.setId(View.generateViewId());
+    peer.setId(View.generateViewId());
+    anchor.setEnabled(false);
+    group.setFocusable(false);
+    scope.addView(group, reverse ? scope.getChildCount() : 0, new ReactViewGroup.LayoutParams(180, 120));
+    group.addView(reverse ? peer : anchor);
+    group.addView(reverse ? anchor : peer);
+    if (checked) group.check(anchor.getId());
+    group.measure(View.MeasureSpec.makeMeasureSpec(180, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.EXACTLY));
+    int top = reverse ? 380 : 0;
+    group.layout(0, top, 180, top + 120);
+    assertEquals(checked, anchor.isChecked());
+    assertFalse(peer.isChecked());
+    focus(inside);
+    commitTabExit(anchor, reverse);
+    assertSame("Eligible radio peer", peer, scope.findFocus());
+    focus(inside);
+    commitTabExit(anchor, !reverse);
+    assertSame("Wrap to the unrelated control", other, scope.findFocus());
   }
 
   private void setBindings(JavaOnlyMap... entries) throws ReflectiveOperationException {

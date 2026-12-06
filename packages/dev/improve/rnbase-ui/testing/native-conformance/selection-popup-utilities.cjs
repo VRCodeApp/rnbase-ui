@@ -598,6 +598,14 @@ const nativeContracts = {
   },
   ...focusDismiss.nativeContracts,
   ...tabbable.nativeContracts,
+  "controlled-trigger-order.native.test.tsx": Object.fromEntries(
+    ["Menu", "Popover"].flatMap((family) =>
+      ["forward", "backward"].map((direction) => [
+        `useTriggerFocusGuards › ${family} › tabbing ${direction} › resolves the neighbor after closing disables the trigger`,
+        1,
+      ]),
+    ),
+  ),
   "menu-tab-no-neighbor.native.test.tsx": {
     "useTriggerFocusGuards › Menu › tabbing backward › leaves focus and the boundary in place when the consumer vetoes Tab": 1,
     "useTriggerFocusGuards › Popover › tabbing forward › leaves focus and the boundary in place when the consumer vetoes Tab": 1,

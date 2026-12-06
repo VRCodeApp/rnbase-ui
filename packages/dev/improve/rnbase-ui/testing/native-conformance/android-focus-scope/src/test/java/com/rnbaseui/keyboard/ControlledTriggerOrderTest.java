@@ -123,7 +123,7 @@ public class ControlledTriggerOrderTest {
   private static List<Path> cases(Path exchange) throws Exception {
     try (var paths = Files.list(exchange.resolve("open"))) {
       List<Path> files = paths.sorted(Comparator.naturalOrder()).toList();
-      assertEquals(24, files.size());
+      assertEquals(28, files.size());
       return files;
     }
   }

@@ -290,8 +290,9 @@ final class RnbasePopoverKeyboard {
   }
 
   private static View outside(ViewGroup root, View trigger, View popup, boolean backward) {
-    return nextTabStop(root, trigger, backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD,
-        candidate -> isTabStop(candidate) && !contains(trigger, candidate) && !contains(popup, candidate));
+    Predicate<View> include = candidate -> isTabStop(candidate) && !contains(trigger, candidate) && !contains(popup, candidate);
+    if (!isEligible(trigger)) return RnbaseTriggerTabOrder.adjacent(root, trigger, backward, include);
+    return nextTabStop(root, trigger, backward ? View.FOCUS_BACKWARD : View.FOCUS_FORWARD, include);
   }
 
   static void moveFocus(View scope, int sourceTag, int triggerTag, int popupTag, boolean backward) {
@@ -302,9 +303,10 @@ final class RnbasePopoverKeyboard {
     if (focused != null && focused.getId() != sourceTag
         && (focused.getId() != triggerTag || root.findViewById(sourceTag) != null)) return;
     View trigger = root.findViewById(triggerTag);
-    if (!isEligible(trigger)) return;
+    if (trigger == null || !trigger.isShown()) return;
     View target = outside(root, trigger, root.findViewById(popupTag), backward);
-    RnbaseDialogKeyboard.requestFocus(target == null ? trigger : target, false);
+    if (target == null && isEligible(trigger)) target = trigger;
+    if (target != null) RnbaseDialogKeyboard.requestFocus(target, false);
   }
 
   private static View parentView(View view) {

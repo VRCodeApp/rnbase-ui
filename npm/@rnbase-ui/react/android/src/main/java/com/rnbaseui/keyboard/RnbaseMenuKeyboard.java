@@ -208,8 +208,11 @@ final class RnbaseMenuKeyboard {
         && !RnbaseHardwareKeyScope.skipsKeyboardTab(next) && nearestBoundary(next, isMenuBoundary) == anchorMenu
         && nearestBoundary(next, isDialogBoundary) == dialog && next != excludedScope
         && (excludedScope == null || nearestBoundary(next, view -> view == excludedScope) == null);
+    if (!anchor.isEnabled() || !anchor.isFocusable()) {
+      return RnbaseTriggerTabOrder.adjacent((ViewGroup) group, anchor, false, include);
+    }
     if (isFilterBoundary()) return nextKeyboardControl((ViewGroup) group, anchor, include);
-    View successor = nextInTriggerOrder((ViewGroup) group, anchor, include);
+    View successor = RnbaseTriggerTabOrder.adjacent((ViewGroup) group, anchor, false, include);
     if (successor != null) return successor;
     Set<View> visited = new HashSet<>();
     visited.add(anchor);
@@ -219,30 +222,6 @@ final class RnbaseMenuKeyboard {
         next = finder.findNextFocus((ViewGroup) group, next, View.FOCUS_FORWARD)) {
       if (include.test(next)) {
         return next;
-      }
-    }
-    return null;
-  }
-
-  private static View nextInTriggerOrder(ViewGroup root, View anchor, Predicate<View> include) {
-    ArrayList<View> controls = new ArrayList<>();
-    root.addFocusables(controls, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
-    // FocusFinder owns explicit nextFocusForward chains, including links into the trigger.
-    if (anchor.getNextFocusForwardId() != View.NO_ID) return null;
-    for (View control : controls) {
-      if (control.getNextFocusForwardId() != View.NO_ID && include.test(control)) return null;
-    }
-    Set<View> stops = new HashSet<>(controls);
-    // A full-size portal overlaps every row. Android's spatial sort can then put a narrow
-    // trigger before an earlier editor. Resume in sibling order outside the trigger.
-    for (View child = anchor; child != root && child.getParent() instanceof ViewGroup parent;
-        child = parent) {
-      for (int i = parent.indexOfChild(child) + 1; i < parent.getChildCount(); i++) {
-        controls.clear();
-        parent.getChildAt(i).addFocusables(controls, View.FOCUS_FORWARD, View.FOCUSABLES_ALL);
-        for (View control : controls) {
-          if (stops.contains(control) && include.test(control)) return control;
-        }
       }
     }
     return null;
@@ -274,7 +253,7 @@ final class RnbaseMenuKeyboard {
     if (triggerTag > 0 && destinationTag != triggerTag) {
       // A controlled Menu can change its trigger's neighbors while accepting Tab.
       View trigger = root.findViewById(triggerTag);
-      if (!eligible(trigger)) return;
+      if (trigger == null || !trigger.isShown()) return;
       target = nextAfter(root, trigger, null);
       if (target == null) target = trigger;
     } else {

@@ -5,12 +5,6 @@ const disabledRadio =
 const native = {
   "keeps zero-size elements in the tab order":
     "The installed Android and iPhone registries include the zero-size Button. Android Tab and Shift+Tab skip it, while a one-point clipped Button receives focus in both directions. UIKit reports canBecomeFocused for the zero-size Button and omits it from the accessibility snapshot. See ../device/tabbable-visibility-android/observations.json.",
-  "finds adjacent controls around a disabled anchor":
-    "Native focus recovery requests the following host when the focused anchor becomes disabled and the preceding host when the following one is disabled. Explicit bidirectional browser tab-order queries remain separate.",
-  "does not choose a destination when the anchor is absent from the composed tree":
-    "The mounted sibling remains eligible and the packed reference lookup returns null for the detached native anchor. The browser's two directional queries and composed-tree traversal remain separate.",
-  [disabledRadio]:
-    "Both check states and both original layouts retain the radio peer and unrelated button in native registry order. Focus recovery requests the adjacent peer when the anchor becomes disabled. Browser queries in the opposite direction wrap to the unrelated button, which has no matching recovery action here.",
 };
 
 const installedCases = [
@@ -74,6 +68,34 @@ const installedCases = [
   },
 }));
 
+const adjacentCases = [
+  { line: 405, title: "finds adjacent controls around a disabled anchor" },
+  {
+    line: 416,
+    title: "does not choose a destination when the anchor is absent from the composed tree",
+  },
+  {
+    line: 424,
+    title: disabledRadio,
+    parameterTitles: () =>
+      [false, true].flatMap((checked) =>
+        [1, -1].map((direction) =>
+          disabledRadio.replace("%s", String(checked)).replace("%s", String(direction)),
+        ),
+      ),
+  },
+].map((entry) => ({
+  ...entry,
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    scene: String(entry.line),
+    receipt: "android-focus-scope/disabled-tab-anchor.md",
+  },
+}));
+
+const verifiedCases = [...installedCases, ...adjacentCases];
+
 const browser = {
   "includes embedded focusable elements in the tab order":
     "The iframe creates an HTML browsing context and its own keyboard focus boundary.",
@@ -113,7 +135,7 @@ const browser = {
 
 function disposition(file, title) {
   if (file !== `src/${source}`) return undefined;
-  if (Object.hasOwn(native, title) || installedCases.some((entry) => entry.title === title))
+  if (Object.hasOwn(native, title) || verifiedCases.some((entry) => entry.title === title))
     return { coverageScope: "native-internal" };
   if (!Object.hasOwn(browser, title)) throw new Error(`Review the pinned tabbable case: ${title}`);
   return { status: "browser-only", reason: browser[title] };
@@ -122,22 +144,7 @@ function disposition(file, title) {
 module.exports = {
   dedicatedCases: {
     [source]: {
-      "tabbable-registry.native.test.tsx": [
-        ...installedCases,
-        ...Object.keys(native).map((title) =>
-          title === disabledRadio
-            ? {
-                title,
-                parameterTitles: () =>
-                  [false, true].flatMap((checked) =>
-                    [1, -1].map((direction) =>
-                      title.replace("%s", String(checked)).replace("%s", String(direction)),
-                    ),
-                  ),
-              }
-            : title,
-        ),
-      ],
+      "tabbable-registry.native.test.tsx": [...verifiedCases, ...Object.keys(native)],
     },
   },
   behaviorResiduals: Object.entries(native).map(([title, remaining]) => ({
