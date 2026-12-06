@@ -566,6 +566,7 @@ public class TextPopupFieldWindowTest {
       case "Backspace" -> KeyEvent.KEYCODE_DEL;
       case " " -> KeyEvent.KEYCODE_SPACE;
       case "a" -> KeyEvent.KEYCODE_A;
+      case "b" -> KeyEvent.KEYCODE_B;
       case "m" -> KeyEvent.KEYCODE_M;
       case "l" -> KeyEvent.KEYCODE_L;
       case "o" -> KeyEvent.KEYCODE_O;

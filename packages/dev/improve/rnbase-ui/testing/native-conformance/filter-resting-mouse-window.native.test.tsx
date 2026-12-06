@@ -41,7 +41,7 @@ type Frame = {
   nodes: Host[];
   events: NativeEvent[];
   layoutEvents: NativeEvent[];
-  inputKey?: { action: number; keyCode: number; source: number };
+  inputKey?: { action: number; keyCode: number; source: number; downTime?: number };
   hoverInput?: { point: Point; action: number; source: number; tool: number; buttons: number };
 };
 
@@ -144,6 +144,7 @@ it.each(scenarios)(
     };
     const onOpenChange = (open: boolean) => opens.push(open);
     const onValueChange = (value: string) => changes.push(value);
+    const relay = variant.startsWith("relay-");
     const scopeProps = ["filterTrigger", "textInputMode", "readOnlyText", "comboboxActiveOption"];
     await React.act(async () =>
       fabric.renderer.render(
@@ -151,7 +152,7 @@ it.each(scenarios)(
           <PortalHost>
             {family === "Menu" ? (
               <Menu.FilterProvider autoHighlight={variant === "199"} onValueChange={onValueChange}>
-                <Menu.Root onOpenChange={onOpenChange}>
+                <Menu.Root modal={relay ? false : undefined} onOpenChange={onOpenChange}>
                   <Menu.Trigger testID="trigger" style={styles.trigger}>
                     Letters
                   </Menu.Trigger>
@@ -187,7 +188,7 @@ it.each(scenarios)(
                 autoHighlight={variant === "199"}
                 onValueChange={onValueChange}
               >
-                <Select.Root onOpenChange={onOpenChange}>
+                <Select.Root modal={relay ? false : undefined} onOpenChange={onOpenChange}>
                   <Select.Label>Letter</Select.Label>
                   <Select.Trigger testID="trigger" style={styles.trigger}>
                     <Select.Value />
@@ -256,11 +257,12 @@ it.each(scenarios)(
         tree,
         window: windowSize,
         frames: derivePopupYogaLayout(yoga, tree, windowSize),
-        commands: takePopupFocusCommands(fabric, ["setTextAndSelection"]),
+        commands: takePopupFocusCommands(fabric, ["setTextAndSelection", "commitFilterKey"]),
         inspect,
         input: editor,
         popup: find("popup")?.tag,
         coalesceTextChanges: true,
+        freshKeyClock: relay,
         traceInputKey: request.action === "key-down" || request.action === "key-up",
         traceMouse: true,
         ...request,
@@ -338,6 +340,61 @@ it.each(scenarios)(
       expect(opened.genericKeys).toBe(genericKeys);
       expect(activeOption(opened)).toBeUndefined();
 
+      if (relay) {
+        const refocused = await packet("focus the open trigger", {
+          action: "focus-from-touch",
+          target: trigger,
+        });
+        expect(refocused.focus).toBe(trigger);
+        expect(refocused.popupVisible).toBe(true);
+        expect(editorActiveDescendant()).toBeFalsy();
+        const arrow = variant === "relay-arrow";
+        const input = await pressKey(arrow ? "ArrowDown" : "b");
+        expect(input.down.inputKey).toMatchObject({
+          action: 0,
+          keyCode: arrow ? 20 : 30,
+          source: 257,
+        });
+        expect(input.up.inputKey).toMatchObject({
+          action: 1,
+          keyCode: arrow ? 20 : 30,
+          source: 257,
+        });
+        expect(input.down.inputKey?.downTime).toEqual(expect.any(Number));
+        expect(input.up.inputKey?.downTime).toBe(input.down.inputKey?.downTime);
+        expect(input.down.events).toContainEqual(
+          expect.objectContaining({
+            type: genericKeys ? "topKeyDown" : "topHardwareKey",
+            payload: expect.objectContaining({ key: arrow ? "ArrowDown" : "b" }),
+          }),
+        );
+        const result = await settle("editor after trigger key");
+        expect(result.focus).toBe(editor);
+        expect(result.nodes.find(({ tag }) => tag === editor)?.identity).toBe(
+          openedEditor.identity,
+        );
+        expect(result.popupVisible).toBe(true);
+        if (arrow) {
+          expect(activeOption(result)).toBe("Alpha");
+          expect(editorActiveDescendant()).toBe(find("Alpha")!.props?.nativeID);
+          expect(result.text).toBe("");
+        } else {
+          expect(result.text).toBe("b");
+          expect(input.up.events).toContainEqual(
+            expect.objectContaining({
+              tag: editor,
+              type: "topChange",
+              payload: expect.objectContaining({ text: "b" }),
+            }),
+          );
+          expect(options.filter((name) => find(name))).toEqual(["Beta"]);
+          expect(result.nodes.find(({ tag }) => tag === find("Beta")!.tag)?.shown).toBe(true);
+        }
+        expect(changes).toEqual(arrow ? [] : ["b"]);
+        expect(opens).toEqual([true]);
+        expect(clicks).toEqual([]);
+        return;
+      }
       if (variant !== "199") {
         expect(editorActiveDescendant()).toBeFalsy();
         const withText = variant === "space-type";

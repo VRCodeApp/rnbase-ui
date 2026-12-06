@@ -937,24 +937,27 @@ for (const part of ["Menu", "Select"]) {
       [title],
     );
   }
-  for (const scene of require("#filter-editor-window-cases").cases) {
-    if (scene.family !== part || !scene.variant.startsWith("space-")) continue;
-    addCases(
-      {
-        ...registration,
-        nativeFile: "filterable-editor.native.test.tsx",
-        platformEvidence: {
-          platform: "android-jvm-api-35",
-          status: "passed",
-          nativeFile: "filter-resting-mouse-window.native.test.tsx",
-          receipt: "android-focus-scope/filter-resting-mouse.md",
-          scene: scene.id,
+  function addEditorWindowCases(prefix, group, nativeFile) {
+    for (const scene of require("#filter-editor-window-cases").cases) {
+      if (scene.family !== part || !scene.variant.startsWith(prefix)) continue;
+      addCases(
+        {
+          ...registration,
+          nativeFile,
+          platformEvidence: {
+            platform: "android-jvm-api-35",
+            status: "passed",
+            nativeFile: "filter-resting-mouse-window.native.test.tsx",
+            receipt: "android-focus-scope/filter-resting-mouse.md",
+            scene: scene.id,
+          },
         },
-      },
-      "filterable popup conformance › Space in the input",
-      [scene.title],
-    );
+        "filterable popup conformance › " + group,
+        [scene.title],
+      );
+    }
   }
+  addEditorWindowCases("space-", "Space in the input", "filterable-editor.native.test.tsx");
   addCases(
     {
       ...registration,
@@ -975,19 +978,8 @@ for (const part of ["Menu", "Select"]) {
   addCases(registration, "filterable popup conformance › labels", [
     "uses an explicit label from the $name",
   ]);
-  addCases(
-    {
-      ...registration,
-      nativeFile: "filterable-trigger-keys.native.test.tsx",
-      remaining:
-        "The packed trigger handles the Android key and the stock Android editor commits the requested letter in a mounted JVM replay. Installed hardware delivery, iOS trigger typing and browser default text insertion remain open.",
-    },
-    "filterable popup conformance › trigger relay",
-    [
-      "moves focus to the input and highlights once for an arrow key on the trigger",
-      "moves typing on the trigger into the input",
-    ],
-  );
+
+  addEditorWindowCases("relay-", "trigger relay", "filterable-trigger-keys.native.test.tsx");
   const listFocusCases = [
     [
       "returns focus to the input when a press focuses the list",
