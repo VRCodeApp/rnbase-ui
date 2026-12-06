@@ -2978,7 +2978,7 @@ const nestedPopoverFocusTitles = [
   "<Popover.Root /> › when using $name › nested popup interactions › returns focus through nested programmatic popovers in close order",
   "<Popover.Root /> › after a close from a trigger › returns focus to that trigger when a later open started from the body",
 ];
-function programmaticPopoverFocus(line, title) {
+function programmaticPopoverFocus(line, title, scene = `programmatic-${line}`) {
   return {
     line,
     title,
@@ -2987,7 +2987,7 @@ function programmaticPopoverFocus(line, title) {
       status: "passed",
       nativeFile: "detached-active-window.native.test.tsx",
       receipt: "android-focus-scope/detached-active-trigger.md",
-      scene: `programmatic-${line}`,
+      scene,
     },
   };
 }
@@ -3009,23 +3009,18 @@ dedicatedCases[popoverDetachedRootFile] = {
   ),
 };
 dedicatedCases["popover/root/PopoverRoot.test.tsx"]["popover-focus-ownership.native.test.tsx"] = [
-  nestedPopoverFocusTitles[0],
+  programmaticPopoverFocus(2624, nestedPopoverFocusTitles[0], "nested-opener-mouse"),
   programmaticPopoverFocus(3418, nestedPopoverFocusTitles[1]),
 ];
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-interactions.native.test.tsx"].push(
   "<Dialog.Root /> › when using $name › nested popups › should not close the parent menu when Escape is pressed in a nested dialog",
 );
-for (const [file, title] of [
-  [popoverDetachedRootFile, detachedFocusTitles[1]],
-  ["popover/root/PopoverRoot.test.tsx", nestedPopoverFocusTitles[0]],
-]) {
-  behaviorResiduals.push({
-    file: `src/${file}`,
-    title,
-    remaining:
-      "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
-  });
-}
+behaviorResiduals.push({
+  file: `src/${popoverDetachedRootFile}`,
+  title: detachedFocusTitles[1],
+  remaining:
+    "The native fixture delivers focus and blur through the mounted PortalHost and observes the exact requested return host. Verify actual hardware focus on the corresponding device controls.",
+});
 
 const nativeDialogExitTitle =
   "<Dialog.Root /> › when using $name › waits for the exit transition to finish before unmounting";

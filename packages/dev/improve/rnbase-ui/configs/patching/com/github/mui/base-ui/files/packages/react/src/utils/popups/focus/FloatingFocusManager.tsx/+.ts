@@ -369,6 +369,7 @@ import type { FloatingFocusManagerProps as SharedFocusManagerProps } from "./Flo
 
 import {
   consumeNativeItemClose,
+  consumeNativePopupMouseOpener,
   deferNativeOverlayFocus,
   firstNativePopupInitialFocus,
   getClosedNativeOverlayTrigger,
@@ -1179,6 +1180,9 @@ React.useLayoutEffect(() => {
       );
       if (active && active !== element && !element?.contains?.(active)) {
         previousFocus.current = active;
+      } else if (programmatic && restorePreviousTrigger && focusScope) {
+        const opener = consumeNativePopupMouseOpener(focusScope.current, anchor);
+        if (opener || !wasOpen.current) previousFocus.current = opener;
       } else if (!wasOpen.current) {
         previousFocus.current = null;
       }

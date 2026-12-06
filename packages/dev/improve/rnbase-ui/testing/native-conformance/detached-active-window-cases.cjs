@@ -38,5 +38,11 @@ for (const id of [
 ]) {
   cases.push({ id, family: "Popover", input: "mouse" });
 }
+for (const input of ["mouse", "keyboard"]) {
+  cases.push({ id: `nested-opener-${input}`, family: "Popover", input });
+}
+for (const variant of ["nonfocusable", "deferred", "finger"]) {
+  cases.push({ id: `nested-opener-${variant}`, family: "Popover", input: "mouse" });
+}
 const filter = new RegExp(process.env.RNBASE_DETACHED_ACTIVE_FILTER ?? ".");
 module.exports = cases.filter(({ id }) => filter.test(id));

@@ -9,6 +9,7 @@ import {
 } from "#popup-window-fabric";
 
 const exchange = process.env.RNBASE_DETACHED_ACTIVE_EXCHANGE;
+const pointerEvents = process.env.RNBASE_DETACHED_ACTIVE_POINTER_EVENTS !== "0";
 const genericKeys = process.env.RNBASE_DETACHED_ACTIVE_GENERIC_KEYS === "1";
 type Rect = [number, number, number, number];
 const anchorBounds = new Map<string, Rect>();
@@ -22,8 +23,29 @@ const fabric = createPopupWindowHarness({
     );
   },
 });
-const { findNodeHandle, Pressable, Text, View } =
+const { findNodeHandle, NativeModules, Pressable, Text, View } =
   require("react-native") as typeof import("react-native");
+let mousePress: Frame["events"][number] | undefined;
+let mouseRelease: Frame["events"][number] | undefined;
+function sameContact(event: Frame["events"][number] | undefined, identity: number[]) {
+  if (!event) return false;
+  const { targetSurface, target, identifier, timestamp } = event.payload;
+  return [targetSurface, target, identifier, timestamp].every(
+    (value, index) => value === identity[index],
+  );
+}
+if (!pointerEvents) {
+  Object.defineProperty(NativeModules, "RnbaseMouseModifiers", {
+    configurable: true,
+    value: {
+      consumeReleaseModifiers: () => -1,
+      getPrimaryPressRoute: (...identity: number[]) =>
+        sameContact(mousePress, identity) ? (mousePress?.primaryPressRoute ?? 0) : 0,
+      isPrimaryResponderClick: (...identity: number[]) =>
+        sameContact(mouseRelease, identity) && mouseRelease?.primaryResponderClick === true,
+    },
+  });
+}
 const { Button } = require("@rnbase-ui/react/button") as typeof import("@rnbase-ui/react/button");
 const { DirectionProvider } =
   require("@rnbase-ui/react/direction-provider") as typeof import("@rnbase-ui/react/direction-provider");
@@ -58,6 +80,7 @@ const labels = [
   "popup",
   "positioner",
   "parent-popup",
+  "parent-close",
   "other-trigger",
   "other-popup",
   "external",
@@ -90,6 +113,7 @@ type Frame = {
   focusIdentity: number;
   focusTimeline: [stage: string, from: number, to: number][];
   windowFocused: boolean;
+  pointerEvents: boolean;
   genericKeys: boolean;
   imperativeFocus: boolean;
   imperativeEvents: boolean;
@@ -98,7 +122,13 @@ type Frame = {
   touchMode: boolean;
   observedHosts: Record<number, { identity: number; nativeClass: string; attached: boolean }>;
   accessibility: Record<number, { expandedTag: boolean | null; bounds: Rect }>;
-  events: { tag: number; type: string; payload: Record<string, unknown> }[];
+  events: {
+    tag: number;
+    type: string;
+    payload: Record<string, unknown>;
+    primaryPressRoute?: number;
+    primaryResponderClick?: boolean;
+  }[];
   rejectedCommands: unknown[];
 };
 
@@ -227,6 +257,56 @@ function ProgrammaticPopover({ id }: { id: string }) {
             </Popover.Portal>
           </Popover.Root>
         )}
+      </PortalHost>
+    </View>
+  );
+}
+
+function NestedProgrammaticPopover({ id }: { id: string }) {
+  const [childOpen, setChildOpen] = React.useState(false);
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Popover.Root>
+          <Popover.Trigger testID="trigger-1">Parent trigger</Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner>
+              <Popover.Popup testID="parent-popup">
+                <Pressable
+                  testID="external"
+                  accessibilityRole="button"
+                  focusable={id !== "nested-opener-nonfocusable"}
+                  onPress={() => {
+                    if (id === "nested-opener-deferred") {
+                      requestAnimationFrame(() => requestAnimationFrame(() => setChildOpen(true)));
+                    } else {
+                      setChildOpen(true);
+                    }
+                  }}
+                >
+                  <Text>Open child programmatically</Text>
+                </Pressable>
+                <Popover.Root
+                  open={childOpen}
+                  triggerId="child-reference"
+                  onOpenChange={setChildOpen}
+                >
+                  <Popover.Trigger testID="trigger-2" id="child-reference">
+                    Child reference
+                  </Popover.Trigger>
+                  <Popover.Portal>
+                    <Popover.Positioner>
+                      <Popover.Popup testID="popup">
+                        <Popover.Close testID="close">Close child</Popover.Close>
+                      </Popover.Popup>
+                    </Popover.Positioner>
+                  </Popover.Portal>
+                </Popover.Root>
+                <Popover.Close testID="parent-close">Close parent</Popover.Close>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
       </PortalHost>
     </View>
   );
@@ -408,7 +488,12 @@ beforeAll(() => {
     commands: ReturnType<typeof takePopupFocusCommands>;
     tags: Record<string, number | null>;
   })[] = [];
-  write(scene.id + "-plan", { initialFocusReplay: true, tracePopupFocus: true });
+  write(scene.id + "-plan", {
+    initialFocusReplay: true,
+    tracePopupFocus: true,
+    tracePopupClick: !pointerEvents,
+    tracePopupPressRoute: !pointerEvents,
+  });
 
   async function packet(label: string, action?: string, target?: string, key?: string) {
     const prefix = scene.id + "-" + index++;
@@ -433,6 +518,8 @@ beforeAll(() => {
       const bounds = tag == null ? undefined : frame.accessibility[tag]?.bounds;
       if (bounds) anchorBounds.set(id, bounds);
     }
+    mousePress = frame.events.find((event) => event.type === "topTouchStart");
+    mouseRelease = frame.events.find((event) => event.type === "topTouchEnd");
     await fabric.dispatchBatch(
       frame.events.flatMap(({ tag, type, payload }) => {
         const node = nodes.get(tag) ?? previous.get(tag);
@@ -465,6 +552,7 @@ beforeAll(() => {
     trace.push(entry);
     expect(frame.windowFocused).toBe(true);
     expect(frame.genericKeys).toBe(genericKeys);
+    expect(frame.pointerEvents).toBe(pointerEvents);
     expect(frame.rejectedCommands).toEqual([]);
     return entry;
   }
@@ -478,8 +566,8 @@ beforeAll(() => {
     return frame;
   }
 
-  async function press(target: string) {
-    if (scene.input === "keyboard") {
+  async function press(target: string, input = scene.input) {
+    if (input === "keyboard") {
       let focused = trace.at(-1)!;
       for (let step = 0; step < 7 && focused.focus !== find(target)!.tag; step++) {
         await packet("Tab down for " + target, "key-down", undefined, "Tab");
@@ -490,13 +578,25 @@ beforeAll(() => {
       await packet("Enter up on " + target, "key-up");
       return;
     }
-    if (scene.input === "mouse") {
+    if (input === "mouse") {
       await packet("hover " + target, "mouse-hover", target);
     }
-    const down = await packet("down on " + target, scene.input + "-down", target);
-    const up = await packet("up on " + target, scene.input + "-up", target);
-    if (scene.input === "mouse") {
+    const down = await packet("down on " + target, input + "-down", target);
+    const up = await packet("up on " + target, input + "-up", target);
+    if (input === "mouse") {
       expect([down.hit, up.hit]).toEqual([down.tags[target], down.tags[target]]);
+    }
+    if (!pointerEvents) {
+      expect(down.events.find((event) => event.type === "topTouchStart")).toMatchObject({
+        tag: down.tags[target],
+        primaryPressRoute: input === "mouse" ? 1 : 0,
+      });
+      expect(up.events.find((event) => event.type === "topTouchEnd")).toMatchObject({
+        tag: up.tags[target],
+        primaryResponderClick: input === "mouse",
+      });
+      expect(up.events.some((event) => event.type === "topPointerUp")).toBe(false);
+      return;
     }
     for (const [frame, type] of [
       [down, "topPointerDown"],
@@ -507,7 +607,7 @@ beforeAll(() => {
         expect.objectContaining({
           tag: frame.tags[target],
           type,
-          payload: expect.objectContaining({ pointerType: scene.input, button: 0 }),
+          payload: expect.objectContaining({ pointerType: input, button: 0 }),
         }),
       );
     }
@@ -518,6 +618,39 @@ beforeAll(() => {
   }
 
   try {
+    if (scene.id.startsWith("nested-opener-")) {
+      await React.act(async () =>
+        fabric.renderer.render(<NestedProgrammaticPopover id={scene.id} />, surface, null, true),
+      );
+      const initial = await settle("initial");
+      await press("trigger-1");
+      const parent = await settle("parent open");
+      const parentTag = parent.tags["parent-popup"]!;
+      expect(parentTag).toEqual(expect.any(Number));
+      const opener = parent.tags.external!;
+      if (scene.input === "keyboard") {
+        const focused = await packet("focus the child opener", "focus-from-touch", "external");
+        expect(focused.focus).toBe(opener);
+      }
+      await press("external", scene.id === "nested-opener-finger" ? "touch" : scene.input);
+      const child = await settle("child open");
+      expect(child.popup).toEqual(expect.any(Number));
+      expect(child.expanded).toEqual([true, true]);
+      await press("close");
+      const childClosed = await settle("child closed");
+      expect(childClosed.popup).toBeNull();
+      expect(childClosed.tags["parent-popup"]).toBe(parentTag);
+      await press("parent-close");
+      const parentClosed = await settle("parent closed");
+      expect(parentClosed.tags["parent-popup"]).toBeNull();
+      expect(parentClosed.focus).toBe(initial.tags["trigger-1"]);
+      expect(parentClosed.focusIdentity).toBe(initial.observedHosts[parentClosed.focus].identity);
+      const remembersOpener = scene.id === "nested-opener-mouse" || scene.input === "keyboard";
+      const expected = remembersOpener ? opener : parent.tags["trigger-2"]!;
+      expect(childClosed.focus).toBe(expected);
+      expect(childClosed.focusIdentity).toBe(parent.observedHosts[expected].identity);
+      return;
+    }
     if (scene.id.startsWith("programmatic-")) {
       const explicitTrigger = scene.id === "programmatic-510";
       const remembered = scene.id === "programmatic-second" ? "trigger-2" : "trigger-1";
@@ -532,17 +665,23 @@ beforeAll(() => {
       await press(explicitTrigger ? "close" : remembered);
       const closed = await settle("first close");
       expect(closed.popup).toBeNull();
-      if (scene.id !== "programmatic-no-return")
-        expect(closed.focus).toBe(initial.tags[remembered]);
+      if (scene.id !== "programmatic-no-return") {
+        expect(closed.focus).toBe(explicitTrigger || pointerEvents ? initial.tags[remembered] : -1);
+      }
+      let beforeExternal = closed;
       if (!explicitTrigger) {
         await press("other-trigger");
         expect((await settle("independent open")).tags["other-popup"]).toEqual(expect.any(Number));
         await press("other-trigger");
         const otherClosed = await settle("independent close");
         expect(otherClosed.tags["other-popup"]).toBeNull();
-        expect(otherClosed.focus).toBe(initial.tags["other-trigger"]);
+        expect(otherClosed.focus).toBe(pointerEvents ? initial.tags["other-trigger"] : -1);
+        beforeExternal = otherClosed;
       }
-      const blurred = await packet("clear current focus", "clear-window-focus");
+      const blurred =
+        beforeExternal.focus === -1
+          ? beforeExternal
+          : await packet("clear current focus", "clear-window-focus");
       expect(blurred.focus).toBe(-1);
       if (explicitTrigger) {
         await press("external");
@@ -572,8 +711,8 @@ beforeAll(() => {
       const target = initial.tags[explicitTrigger ? "trigger-2" : remembered]!;
       expect(returned.popup).toBeNull();
       if (scene.id === "programmatic-no-return") {
-        // With no requested return, Android picks the first focusable View when the popup detaches.
-        expect(returned.focus).toBe(initial.tags.external);
+        // After removal, the pointer profile selects the first View and the responder profile stays neutral.
+        expect(returned.focus).toBe(pointerEvents ? initial.tags.external : -1);
         expect(
           trace
             .filter((row) => row.label.startsWith("return to triggering View"))

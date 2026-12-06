@@ -19,7 +19,7 @@ import {
   type ViewProps,
 } from "react-native";
 import { isNativeEventPrevented } from "../../../internals/nativeEventPrevented.native";
-import { getNativeMouseModifiers, getNativePrimaryPressRoute, isNativeNonPrimaryMousePress, isNativeNonPrimaryMouseRelease } from "../../../internals/nativeMouseModifiers.native";
+import { getNativeMouseModifiers, getNativePrimaryPressRoute, isNativePrimaryResponderClick, isNativeNonPrimaryMousePress, isNativeNonPrimaryMouseRelease } from "../../../internals/nativeMouseModifiers.native";
 import { createChangeEventDetails } from "../../../internals/createBaseUIEventDetails";
 import { measureNativeRect } from "../../../internals/useNativeAnchoredLayout.native";
 import { NativeAccessibilityBoundary } from "../../../internals/NativeAccessibilityBoundary.native";
@@ -29,6 +29,7 @@ import {
   captureNativeOverlayFocus,
   getNativeFocusTarget,
   getPreviousNativeOverlayFocus,
+  recordNativePopupMouseOpener,
   NativeOverlayFocusContext,
   type NativeFocusTarget,
   type NativeOverlayFocusScope,
@@ -753,6 +754,11 @@ export const PortalHost = React.forwardRef(function PortalHost(
     const stoppedDown = down && press?.release === "completed" && down.target === event.target &&
       sample.button === 0 && sample.pointerType === press.sample.pointerType && !isNativeEventPrevented(down)
       ? down.nativeEvent : undefined;
+    if (Platform.OS === "android" && matchesPress && press.layer && press.release === "completed" &&
+        (press.accepted || stoppedDown) && sample.button === 0 && sample.pointerType === "mouse" &&
+        press.sample.target === sample.target) {
+      recordNativePopupMouseOpener(focusScope.current, press.layer.store.select("positionerElement"), event.target);
+    }
     const activation = clickLayers.current.get(event.nativeEvent);
     const inScope = !activation?.throughChild || clickDestinations.get(event.nativeEvent) === destination;
     const layer = mousePointer && matchesPress
@@ -858,6 +864,12 @@ export const PortalHost = React.forwardRef(function PortalHost(
 
   function handleTouchEnd(event: GestureResponderEvent) {
     onTouchEnd?.(event);
+    // With pointer dispatch off, the Window matches the primary mouse down and release.
+    const mouseLayer = Platform.OS === "android" && !pointer.current && !isNativeEventPrevented(event)
+      ? hostedOrInlineLayer() : undefined;
+    if (mouseLayer && isNativePrimaryResponderClick(getNativeMouseModifiers(), event)) {
+      recordNativePopupMouseOpener(focusScope.current, mouseLayer.store.select("positionerElement"), event.target);
+    }
     const start = touch.current;
     touch.current = null;
     const { nativeEvent } = event;

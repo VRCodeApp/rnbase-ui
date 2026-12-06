@@ -290,6 +290,37 @@ export function getClosedNativeOverlayTrigger(
     : null;
 }
 
+// Android mouse activation can open a child popup without focusing the Pressable.
+type PopupMouseOpener = { popup: NativeFocusTarget; opener: NativeFocusTarget; interaction: number };
+const mouseOpenerByScope = new WeakMap<NativeOverlayFocusScope, PopupMouseOpener>();
+
+export function recordNativePopupMouseOpener(scope: NativeOverlayFocusScope, container: unknown, clicked: unknown) {
+  const popup = getNativeFocusTarget(container);
+  let node = getNativeFocusTarget(clicked) as NativeFocusNode | null;
+  if (!node || !popup?.contains?.(node)) return;
+  while (node && node !== popup) {
+    const props = node.__internalInstanceHandle?.stateNode?.canonical?.currentProps;
+    if (props && (isDisabledForInitialFocus(props) || isHiddenForInitialFocus(props))) return;
+    if (props?.focusable === true) {
+      const origin = { popup, opener: node, interaction: scope.interactions };
+      mouseOpenerByScope.set(scope, origin);
+      requestAnimationFrame(() => {
+        if (mouseOpenerByScope.get(scope) === origin) mouseOpenerByScope.delete(scope);
+      });
+      return;
+    }
+    node = node.parentElement as NativeFocusNode | null;
+  }
+}
+
+export function consumeNativePopupMouseOpener(scope: NativeOverlayFocusScope, anchor: unknown): NativeFocusTarget | null {
+  const origin = mouseOpenerByScope.get(scope);
+  const reference = getNativeFocusTarget(anchor);
+  if (!origin || scope.interactions !== origin.interaction || !reference || !origin.popup.contains?.(reference)) return null;
+  mouseOpenerByScope.delete(scope);
+  return getNativeFocusTarget(origin.opener);
+}
+
 export function recordNativeItemClose(
   scope: NativeOverlayFocusScope,
   store: PopupInteractionStore,
