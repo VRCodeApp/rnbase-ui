@@ -27,6 +27,12 @@ The repaired pack passes all six pinned sequences and both editor controls with 
 
 The repaired archive also passes all 29 private ListNavigation declarations and 32 expanded mounted cases. The private renderer and mounted verification together pass 98 checks. The neighboring public packed Combobox renderer suites pass 298 checks, including editor caret, multiline, composition and autofill. Android Space and Tab checks and popup Escape checks with IME composition pass against the same archived Java sources.
 
+### Opening mouse click and key ownership
+
+The six navigation declarations and both caret declarations start with an unfocused editor and their original open grid. Android hit testing resolves both phases of the primary mouse click to the stock editor. The native event stream delivers touch start and end to that editor, and it has focus by mouse release. The six navigation scripts then satisfy every upstream grid-role and public highlight-callback assertion, including silence on Shift. The two key profiles use the archive pair identified below.
+
+Changing only the row lookup in the React archive breaks the navigation on lines 6946, 7189 and 7257. Forcing LTR breaks only line 7144. Removing the two horizontal keys from the editor's native scope breaks the key-ownership check for all six navigation scripts. With generic key events off, a horizontal arrow can leave the previous cell highlighted. With generic events on, the public handler can still move the highlight through its fallback. The two unhighlighted caret scripts pass under all three controls.
+
 ## Editing with no highlighted cell and typing Space
 
 The packed grid fixture also replays three editor declarations from the same upstream revision. Both Android API 35 runs enable imperative focus and imperative events. One enables generic key events and the other disables them. Each key travels through the Activity window, and the stock ReactEditText supplies the resulting text, selection endpoints, focus and accessibility state description.
@@ -70,4 +76,4 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 
 Use `RNBASE_COMBOBOX_GRID_FILTER` to select a line or editor control. Set `RNBASE_COMBOBOX_GRID_GENERIC_KEYS=false` and `-PcomboboxGridGenericKeys=false` together for the default-key setting. Each scenario writes the tagged native events, focus, coordinates and Android selection beside the Fabric highlights, callback details and committed relations.
 
-The exchange mounts stock React Native 0.88.1 views and the archived key scope in a Robolectric API 35 Activity. It uses the stock editor's focus request for setup and Android window dispatch for each keyboard phase. Fabric and Android run in separate processes and exchange tag, prop, command and event packets. This fixes the evidence boundary at the native window and committed Fabric host state. Installed Fabric transport, physical HID delivery, iOS, HTML behavior and accessibility-service announcements remain open.
+The exchange mounts stock React Native 0.88.1 views and the archived key scope in a Robolectric API 35 Activity. The eight open-grid declarations begin with a primary Android mouse click on the editor. The two supplementary editor controls and line 9794 use a stock editor focus request. All keyboard phases go through the Android window. Fabric and Android run in separate processes and exchange tag, prop, command and event packets. This fixes the evidence boundary at the native window and committed Fabric host state. Installed Fabric transport, physical HID delivery, iOS, HTML behavior and accessibility-service announcements remain open.

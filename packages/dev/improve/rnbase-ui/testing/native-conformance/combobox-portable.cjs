@@ -245,21 +245,6 @@ const comboboxEditorResiduals = [
     "The native editor exposes editable=false. The separate DOM aria-readonly attribute has no stock TextInput equivalent.",
 }));
 comboboxEditorResiduals.push(
-  ...comboboxPortableCases["combobox/root/ComboboxRoot.test.tsx"]
-    .filter(
-      (title) =>
-        title.includes(" › prop: grid › ") &&
-        !title.includes("sets grid roles") &&
-        !title.includes("input caret"),
-    )
-    .map((title) => ({
-      file: "src/combobox/root/ComboboxRoot.test.tsx",
-      title,
-      remaining:
-        "The packed API 35 window replay verifies the exact key sequence, callback sequence, focused editor and active descendant IDs on the registered grid. See android-focus-scope/combobox-grid-window.md. Installed Fabric event transport, physical HID, iOS and browser DOM behavior remain separate.",
-    })),
-);
-comboboxEditorResiduals.push(
   ...[
     "should browse the items with the arrow keys when readOnly",
     "should report arrow-key highlights as keyboard-driven when readOnly",

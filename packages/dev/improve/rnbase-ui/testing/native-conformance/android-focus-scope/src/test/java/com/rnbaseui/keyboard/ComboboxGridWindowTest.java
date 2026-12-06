@@ -11,11 +11,10 @@ import android.view.InputDevice;
 import android.view.InputEvent;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import com.facebook.react.ReactRootView;
-import com.facebook.react.bridge.BridgeReactContext;
-import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsDefaults;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -39,7 +38,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, manifest = Config.NONE, qualifiers = "w400dp-h720dp-mdpi", shadows = {
-    ToolbarFocusTest.EventBoundary.class, AndroidMenuTabBridgeTest.MapFactory.class,
+    ToolbarFocusTest.EventBoundary.class, PopupFinalFocusTest.MapFactory.class, PopupFinalFocusTest.MouseCursor.class,
 })
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class ComboboxGridWindowTest {
@@ -63,17 +62,14 @@ public class ComboboxGridWindowTest {
   }
 
   private static void replay(Path directory, String id, boolean genericKeys) throws Exception {
-    try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+    try (var controller = Robolectric.buildActivity(Activity.class)) {
       Activity activity = controller.get();
+      activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
+      controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = new BridgeReactContext(activity) {
-        @Override public boolean hasActiveReactInstance() { return true; }
-        @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
-      };
+      var react = ContextMenuReleaseTest.hitTestContext(activity);
       var context = new ThemedReactContext(react, activity, "ComboboxGrid", 1);
-      var root = genericKeys ? PopupFinalFocusTest.inputRoot(context) : new ReactRootView(context);
-      root.setIsFabric(true);
-      root.setRootViewTag(1);
+      var root = PopupFinalFocusTest.inputRoot(context, genericKeys, ReactFeatureFlags.dispatchPointerEvents);
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       var decor = activity.getWindow().getDecorView();
@@ -81,6 +77,7 @@ public class ComboboxGridWindowTest {
       ReflectionHelpers.callInstanceMethod(window, "ensureTouchMode", ClassParameter.from(boolean.class, false));
       var projection = new ToolbarFocusTest.Projection(context, root, true);
       AndroidMenuTabBridgeTest.EventBridge.events.clear();
+      long mouseDown = 0;
       KeyEvent held = null;
       KeyEvent heldModifier = null;
       for (int step = 0; ; step++) {
@@ -96,9 +93,17 @@ public class ComboboxGridWindowTest {
         JSONArray rows = request.getJSONArray("rows");
         layoutRows(root, rows, request.getBoolean("rtl"));
         int before = focusTag(decor);
+        var mouseInput = new JSONArray();
+        int hit = View.NO_ID;
         JSONObject dispatched = null;
         switch (action) {
           case "focus" -> assertTrue(editor.hasFocus() || editor.requestFocus());
+          case "mouse-down", "mouse-up" -> {
+            boolean down = action.equals("mouse-down");
+            if (down) mouseDown = SystemClock.uptimeMillis();
+            hit = PopupFinalFocusTest.mouse(window, root, PopupFinalFocusTest.centerInWindow(editor),
+                down ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP, mouseDown, mouseInput, 0);
+          }
           case "position-caret" -> editor.setSelection(request.getInt("caret"));
           case "down", "up" -> {
             if (action.equals("down")) {
@@ -127,6 +132,7 @@ public class ComboboxGridWindowTest {
         shadowOf(Looper.getMainLooper()).idle();
         var result = new JSONObject().put("before", before).put("focus", focusTag(decor))
             .put("events", PopupFinalFocusTest.collectEvents(true)).put("dispatched", dispatched)
+            .put("hit", hit).put("mouseInput", mouseInput)
             .put("editorWindowFocus", editor.hasWindowFocus())
             .put("stateDescription", editor.getStateDescription())
             .put("text", editor.getText().toString())

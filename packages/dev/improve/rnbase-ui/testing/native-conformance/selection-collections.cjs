@@ -3757,8 +3757,9 @@ comboboxRootBehavior.platformEvidenceByLine = {
   ...comboboxRootBehavior.platformEvidenceByLine,
   314: compositionKeyEvidence(314),
   2109: inlineSelectionEvidence("late-multiple"),
-  7039: gridKeyEvidence(7039),
-  7076: gridKeyEvidence(7076),
+  ...Object.fromEntries(
+    [6946, 6995, 7039, 7076, 7113, 7144, 7189, 7257].map((line) => [line, gridKeyEvidence(line)]),
+  ),
   ...Object.fromEntries(
     [3319, 3338, 7668].map((line) => [
       line,

@@ -279,6 +279,8 @@ type Android = {
   before: number;
   focus: number;
   editorWindowFocus: boolean;
+  hit: number;
+  mouseInput: { action: string; buttons: number; source: number; downTime: number }[];
   stateDescription?: string;
   text: string;
   selection: [number, number];
@@ -395,7 +397,10 @@ afterEach(async () => {
     };
   }
 
-  const initial = await packet("focus");
+  const opensWithClick = id !== "9794" && !id.startsWith("editor-");
+  const mouseDown = opensWithClick ? await packet("mouse-down") : undefined;
+  const mouseUp = opensWithClick ? await packet("mouse-up") : undefined;
+  const initial = await packet(opensWithClick ? "settle" : "focus");
   const checkpoints = [];
   for (const [key, active, selection, text, startingCaret] of steps) {
     const positioned =
@@ -427,11 +432,36 @@ afterEach(async () => {
     rows: rowTags,
     groups: groupTags,
     cells,
+    mouseDown,
+    mouseUp,
     initial,
     checkpoints,
     selectedValues: onValueChange.mock.calls,
   });
 
+  if (mouseDown && mouseUp) {
+    expect(mouseDown.native.before).not.toBe(editor);
+    expect(mouseDown.native.hit).toBe(editor);
+    expect(mouseDown.native.events).toContainEqual(
+      expect.objectContaining({ tag: editor, type: "topTouchStart" }),
+    );
+    expect(mouseUp.native.hit).toBe(editor);
+    expect(mouseUp.native.events).toContainEqual(
+      expect.objectContaining({ tag: editor, type: "topTouchEnd" }),
+    );
+    expect(mouseUp.native.focus).toBe(editor);
+    expect(mouseDown.native.mouseInput).toEqual([
+      expect.objectContaining({ action: "ACTION_DOWN", buttons: 1, source: 8194 }),
+    ]);
+    expect(mouseUp.native.mouseInput).toEqual([
+      expect.objectContaining({
+        action: "ACTION_UP",
+        buttons: 0,
+        source: 8194,
+        downTime: mouseDown.native.mouseInput[0]!.downTime,
+      }),
+    ]);
+  }
   const opened = id === "9794" ? checkpoints[0]!.settled : initial;
   const identities = opened.native.identities;
   expect(grid).toEqual(expect.any(Number));
