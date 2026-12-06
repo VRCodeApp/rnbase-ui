@@ -140,7 +140,7 @@ const nativeContracts = {
     "keeps focus on a custom editor after a previously focused Menu item loses hover": 1,
   },
   "filterable-editor.native.test.tsx": {
-    "binds hardware keys only to the editable open Select filter and preserves the public ref": 1,
+    "binds traversal and editing keys for the open Select filter and preserves the public ref": 1,
   },
   "shared-focus.native.test.tsx": {
     "native popup close press › preserves the activation event for a pen release after an unrelated cancel": 1,

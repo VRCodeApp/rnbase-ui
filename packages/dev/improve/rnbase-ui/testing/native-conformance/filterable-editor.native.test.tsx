@@ -78,7 +78,7 @@ for (const [name, component] of Object.entries({ Menu, Select })) {
   );
 }
 
-it("binds hardware keys only to the editable open Select filter and preserves the public ref", async () => {
+it("binds traversal and editing keys for the open Select filter and preserves the public ref", async () => {
   const ref = React.createRef<React.ComponentRef<typeof Select.Input>>();
   function filter({ open = true, disabled = false, readOnly = false, editable = true } = {}) {
     return (
@@ -94,6 +94,7 @@ it("binds hardware keys only to the editable open Select filter and preserves th
   expect(ref.current).toBe(nativePublicHost(editor));
   expect(editorScopes(editor)).toHaveLength(1);
   expect(editorScopes(editor)[0]).toHaveProp("keyBindings", [
+    "Shift+Tab",
     "ArrowUp",
     "ArrowDown",
     "EmptyEditor+Space",
@@ -107,10 +108,9 @@ it("binds hardware keys only to the editable open Select filter and preserves th
     await tree.rerender(filter(props));
     expect(ref.current).toBe(nativePublicHost(editor));
     await waitFor(() =>
-      expect({ props, registrations: editorScopes(editor).length }).toEqual({
-        props,
-        registrations: 0,
-      }),
+      expect(editorScopes(editor).map((owner) => owner.props.keyBindings)).toEqual(
+        props.readOnly || props.editable === false ? [["Shift+Tab"]] : [],
+      ),
     );
   }
   await tree.rerender(filter());
