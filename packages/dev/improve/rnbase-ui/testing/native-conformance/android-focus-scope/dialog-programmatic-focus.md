@@ -14,6 +14,14 @@ The trigger named Tip receives neither an input-focus command nor an accessibili
 
 An Android modal from a Menu item with no eligible descendant uses the separate default-host fallback from `c5785161`. That path still focuses the default popup host while eligible descendants use the programmatic initial-focus route. See [the empty Menu/Dialog controls](menu-dialog-window.md).
 
+## A Dialog trigger detached with its Menu
+
+DialogRoot line 2066 opens a Menu with a mouse, then presses a Menu item rendered as a detached Dialog trigger. The Menu popup held Window focus before the second click. The Menu and its item both detached, and the default Dialog popup contained only text. On `dbbd8405`, focus landed on the surviving Menu trigger while the Dialog was open. Stock Escape left the Dialog open. The generic key profile dismissed it while focus stayed outside. [Pinned declaration](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/root/DialogRoot.test.tsx#L2066)
+
+The Android manager now recognizes the surviving Menu trigger recorded by the item close when the Dialog's own trigger has gone. The empty modal takes focus, receives Escape on key release, and unmounts. The original Menu trigger regains focus. With an unrelated button first in the Window, Android initially selects that button on Dialog removal, then the Menu focus command moves focus to the same trigger View. Reverting the manager alone reproduced the misplaced opening focus in both arrangements and the missed stock Escape. Withholding only the registered Menu focus command left the unrelated button focused in both key profiles.
+
+Use `RNBASE_DIALOG_PROGRAMMATIC_FOCUS_FILTER=2066` for these two scenes. The matched React archive SHA-256 was `0c061d1ec3fed44a452128d737ef17b9d11b9231e444de4f87efd1a2e5998067` and Utils was `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The replay measures input focus in an Android API 35 Activity. Installed hardware input and iOS delivery are outside this capture.
+
 ## Reproduce
 
 Stage a matching React and Utils package pair, then run the packed renderer and Android test together against an empty exchange directory. Use the [API 35 JVM setup](README.md). Run each flag setting in its own process and exchange directory.

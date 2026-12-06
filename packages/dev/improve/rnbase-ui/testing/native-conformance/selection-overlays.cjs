@@ -3603,32 +3603,34 @@ dedicatedCases["dialog/popup/DialogPopup.test.tsx"]["dialog-item-focus-return.na
   dialogPopupItemFocus,
 ];
 dedicatedCases["dialog/root/DialogRoot.test.tsx"]["dialog-item-focus-return.native.test.tsx"] = [
-  dialogDetachedItemFocus,
-];
-nativeContracts["dialog-item-focus-return.native.test.tsx"] = {
-  "<Dialog.Popup /> › return focus when opened from a popup item › preserves %s trigger cancellation independently of focus": 2,
-};
-behaviorResiduals.push(
   {
-    file: "src/dialog/popup/DialogPopup.test.tsx",
-    title: dialogPopupItemFocus,
-    remaining:
-      "All four source and retention variants replay stock mouse activation, default Dialog Close focus and Escape through the packed Android API 35 Window. The unfocused Menu variant observes no trigger focus during either press phase. Native Menu and Select controls with an unrelated default stop distinguish the scoped return request from automatic Window focus. Browser mouse-down default prevention and installed delivery remain separate.",
+    title: dialogDetachedItemFocus,
+    line: 2066,
     platformEvidence: {
       platform: "android-jvm-api-35",
       status: "passed",
       nativeFile: "dialog-programmatic-focus-window.native.test.tsx",
       receipt: "android-focus-scope/dialog-programmatic-focus.md",
-      scene: "four 367 variants and two competing Window focus controls",
+      scene: "2066",
     },
   },
-  {
-    file: "src/dialog/root/DialogRoot.test.tsx",
-    title: dialogDetachedItemFocus,
-    remaining:
-      "Native observes initial focus on Menu.List, opens the detached trigger rendered as a Menu.Item, and checks the request to restore menu trigger focus after Escape. The fixture derives host connectivity from the real renderer unmount. Verify Fabric isConnected and physical focus on device.",
+];
+nativeContracts["dialog-item-focus-return.native.test.tsx"] = {
+  "<Dialog.Popup /> › return focus when opened from a popup item › preserves %s trigger cancellation independently of focus": 2,
+};
+behaviorResiduals.push({
+  file: "src/dialog/popup/DialogPopup.test.tsx",
+  title: dialogPopupItemFocus,
+  remaining:
+    "All four source and retention variants replay stock mouse activation, default Dialog Close focus and Escape through the packed Android API 35 Window. The unfocused Menu variant observes no trigger focus during either press phase. Native Menu and Select controls with an unrelated default stop distinguish the scoped return request from automatic Window focus. Browser mouse-down default prevention and installed delivery remain separate.",
+  platformEvidence: {
+    platform: "android-jvm-api-35",
+    status: "passed",
+    nativeFile: "dialog-programmatic-focus-window.native.test.tsx",
+    receipt: "android-focus-scope/dialog-programmatic-focus.md",
+    scene: "four 367 variants and two competing Window focus controls",
   },
-);
+});
 
 const dialogTouchDragTitle =
   "<Dialog.Root /> › touch outside press › closes as soon as a single touch moves past the drag dismissal threshold";

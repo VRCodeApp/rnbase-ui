@@ -46,7 +46,7 @@ const sourceCases = [
 type Case = {
   id: string;
   title: string;
-  source: "select" | "menu" | "popover" | "opener";
+  source: "select" | "menu" | "popover" | "opener" | "detached";
   retainDialog?: boolean;
   unfocused?: boolean;
   neutral?: boolean;
@@ -58,6 +58,18 @@ const cases: Case[] = [
     ...scene,
     title: `<Dialog.Popup /> › return focus when opened from a popup item › returns focus to the ${scene.name} trigger`,
   })),
+  {
+    id: "2066",
+    title:
+      "<Dialog.Root /> › returns focus to the menu trigger when a detached dialog trigger unmounts",
+    source: "detached",
+  },
+  {
+    id: "2066-neutral",
+    title: "returns from a detached dialog trigger when an unrelated button is first",
+    source: "detached",
+    neutral: true,
+  },
   {
     id: "399",
     title:
@@ -99,6 +111,35 @@ const cases: Case[] = [
 ];
 
 type Change = (owner: "source" | "dialog", open: boolean, reason: string) => void;
+
+function DetachedMenuDialog({ change, neutral }: { change: Change; neutral?: boolean }) {
+  const [handle] = React.useState(() => Dialog.createHandle());
+  return (
+    <>
+      {neutral && <Button testID="neutral">Unrelated</Button>}
+      <Menu.Root onOpenChange={(open, details) => change("source", open, details.reason)}>
+        <Menu.Trigger testID="source-trigger">Open menu</Menu.Trigger>
+        <Menu.Portal>
+          <Menu.Positioner>
+            <Menu.Popup testID="source-popup">
+              <Menu.Item testID="custom" render={<Dialog.Trigger handle={handle} />} nativeButton>
+                Open dialog
+              </Menu.Item>
+            </Menu.Popup>
+          </Menu.Positioner>
+        </Menu.Portal>
+      </Menu.Root>
+      <Dialog.Root
+        handle={handle}
+        onOpenChange={(open, details) => change("dialog", open, details.reason)}
+      >
+        <Dialog.Portal>
+          <Dialog.Popup testID="dialog">Dialog content</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+}
 
 function App({
   scene,
@@ -193,6 +234,7 @@ type NativeFrame = {
   events: { tag: number; type: string; payload: { key?: string; focusedTag?: number } }[];
   rejectedCommands: unknown[];
   keyInput?: { action: number; keyCode: number; source: number; downTime: number };
+  observedHosts?: Record<number, { identity: number; attached: boolean; shown: boolean }>;
   windowFocused: boolean;
   genericKeys: boolean;
   imperativeFocus: boolean;
@@ -254,6 +296,8 @@ afterEach(async () => {
     let openDialog: (() => void) | undefined;
     let index = 0;
     let observedTransition = 0;
+    const detached = scene.source === "detached";
+    const trackedHosts = new Set<number>();
     let nodes = new Map<number, PopupWindowNode>();
 
     async function packet(
@@ -268,7 +312,9 @@ afterEach(async () => {
       const commands = takePopupFocusCommands(fabric);
       const tags = Object.fromEntries(observed.map((part) => [part, find(part)?.tag ?? null]));
       const name = `${scene.id}-${index++}`;
+      if (detached) Object.values(tags).forEach((tag) => tag != null && trackedHosts.add(tag));
       write(`${name}-send`, {
+        observeHosts: detached ? [...trackedHosts] : undefined,
         tree,
         commands,
         action,
@@ -335,13 +381,20 @@ afterEach(async () => {
         fabric.renderer.render(
           <View testID="surface" collapsable={false}>
             <PortalHost>
-              <App
-                scene={scene}
-                change={(...args) => callbacks.push(args)}
-                setProgrammaticOpen={(open) => {
-                  openDialog = open;
-                }}
-              />
+              {detached ? (
+                <DetachedMenuDialog
+                  change={(...args) => callbacks.push(args)}
+                  neutral={scene.neutral}
+                />
+              ) : (
+                <App
+                  scene={scene}
+                  change={(...args) => callbacks.push(args)}
+                  setProgrammaticOpen={(open) => {
+                    openDialog = open;
+                  }}
+                />
+              )}
             </PortalHost>
           </View>,
           surface,
@@ -351,6 +404,60 @@ afterEach(async () => {
       );
       const initial = await settle("initial");
       const trigger = initial.tags["source-trigger"]!;
+      if (detached) {
+        await click("source-trigger");
+        const menu = await settle("Menu open");
+        const popup = menu.tags["source-popup"]!;
+        const item = menu.tags.custom!;
+        await click("custom");
+        const opened = await settle("detached Dialog open");
+        const dialog = opened.tags.dialog!;
+        const down = await packet("Escape down", "key-down", undefined, "Escape");
+        const up = await packet("Escape up", "key-up");
+        const closed = await settle("Dialog closed");
+        expect(menu.focus).toBe(popup);
+        expect(menu.visibleTags).toEqual(expect.arrayContaining([popup, item]));
+        expect(opened.visibleTags).toContain(dialog);
+        expect(opened.tags.custom).toBeNull();
+        expect(opened.tags["source-popup"]).toBeNull();
+        expect(opened.observedHosts?.[item]).toMatchObject({ attached: false, shown: false });
+        expect(opened.observedHosts?.[popup]).toMatchObject({ attached: false, shown: false });
+        expect(down.keyInput).toMatchObject({ action: 0, keyCode: 111, source: 257 });
+        expect(up.keyInput).toMatchObject({
+          action: 1,
+          keyCode: 111,
+          downTime: down.keyInput?.downTime,
+        });
+        expect(opened.focus).toBe(dialog);
+        expect(up.events).toContainEqual(
+          expect.objectContaining({
+            type: "topHardwareKey",
+            payload: expect.objectContaining({ key: "Escape", focusedTag: dialog }),
+          }),
+        );
+        expect(closed.tags.dialog).toBeNull();
+        expect(closed.observedHosts?.[dialog]).toMatchObject({ attached: false, shown: false });
+        expect(closed.focus).toBe(trigger);
+        expect(closed.observedHosts?.[trigger]).toMatchObject({
+          identity: initial.observedHosts?.[trigger]?.identity,
+          attached: true,
+          shown: true,
+        });
+        if (scene.neutral) {
+          const moves = trace
+            .slice(trace.indexOf(up))
+            .flatMap(({ focusTimeline }) => focusTimeline);
+          expect(moves).toContainEqual(["mount", -1, initial.tags.neutral]);
+          expect(moves).toContainEqual(["commands", initial.tags.neutral, trigger]);
+        }
+        expect(callbacks).toEqual([
+          ["source", true, "trigger-press"],
+          ["source", false, "item-press"],
+          ["dialog", true, "trigger-press"],
+          ["dialog", false, "escape-key"],
+        ]);
+        return;
+      }
       if (scene.source === "popover") {
         expect(initial.visibleTags).toContain(initial.tags["got-it"]);
         await packet("focus Popover Close", "focus-from-touch", "got-it");
@@ -426,13 +533,16 @@ afterEach(async () => {
       const afterEscape = trace.slice(closing);
       if (scene.source === "popover") {
         const fromOpen = trace.slice(observedTransition);
-        expect(
-          fromOpen.flatMap(({ commands }) => commands.map(({ tag, args }) => args[0] ?? tag)),
-        ).not.toContain(trigger);
-        expect(fromOpen.flatMap(({ accessibilityFocus }) => accessibilityFocus)).not.toContain(
-          trigger,
-        );
-        const fallback = scene.neutral ? closed.tags.neutral : trigger;
+        // The Popover trigger can remount when the portal tree changes.
+        const triggers = new Set(trace.map(({ tags }) => tags["source-trigger"]));
+        const requested = fromOpen.flatMap(({ commands, accessibilityFocus }) => [
+          ...commands.map(({ tag, args }) => args[0] ?? tag),
+          ...accessibilityFocus,
+        ]);
+        for (const tag of triggers) {
+          if (tag != null) expect(requested).not.toContain(tag);
+        }
+        const fallback = scene.neutral ? closed.tags.neutral : closed.tags["source-trigger"];
         expect(closed.focus).toBe(fallback);
         expect(afterEscape.flatMap(({ focusTimeline }) => focusTimeline)).toContainEqual([
           "mount",

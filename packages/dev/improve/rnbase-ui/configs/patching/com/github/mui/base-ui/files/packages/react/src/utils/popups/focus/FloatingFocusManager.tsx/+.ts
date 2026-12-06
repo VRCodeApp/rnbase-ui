@@ -838,8 +838,10 @@ const runInitialFocus = useStableCallback((
     const popup = getNativeFocusTarget(hiddenFocusPopup) ?? getNativeFocusTarget(element);
     let target = resolved === null ? popup : resolved;
     const selectInitial = selectInitiallyOpenFocus && openInteractionType === null;
+    // A detached Dialog trigger can unmount with its Menu before initial focus runs.
     const modalFromMenu = Platform.OS === "android" && modal && restoreItemTrigger &&
-      hasNativeHardwareMenuTarget(anchor);
+      (hasNativeHardwareMenuTarget(anchor) || (!getNativeFocusTarget(anchor) &&
+        hasNativeHardwareMenuTarget(previousItemClose.current?.anchor)));
     const opening = store.context.openEvent;
     const clicked = opening &&
       (hasAndroidViewClickPayload(opening) || opening.type === "click" || "changedTouches" in opening ||
