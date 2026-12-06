@@ -104,6 +104,7 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   private boolean menuTrigger;
   private boolean navigationMenuTrigger;
   boolean popupTrigger;
+  boolean dialogTriggerEscape;
   private int excludedTabTarget = View.NO_ID;
   boolean filterTrigger;
   private RnbasePopupReturnFocus popupReturnFocus;
@@ -870,8 +871,8 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
 
   private boolean tracksInput() {
     if (popupTrigger) {
-      // ReactRootView dispatches its generic events before calling the focused child.
-      return !ReactNativeFeatureFlags.enableKeyEvents();
+      // A containing popup can capture Escape before RN reaches the focused Dialog trigger.
+      return dialogTriggerEscape || !ReactNativeFeatureFlags.enableKeyEvents();
     }
     return sliderThumb || menuTrigger || navigationMenuTrigger || textInputMode != null
         || comboboxActiveOption != null || comboboxChipStartKey != null || !bindings.isEmpty();

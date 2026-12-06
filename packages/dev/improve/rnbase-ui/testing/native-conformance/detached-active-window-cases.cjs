@@ -26,5 +26,8 @@ for (const input of ["mouse", "touch", "keyboard"]) {
   cases.push({ id: `stock-button-${input}`, input });
   cases.push({ id: `public-button-${input}`, input, publicButton: true });
 }
+for (const id of ["inactive-detached", "inactive-in-popover", "inactive-veto", "inactive-parent"]) {
+  cases.push({ id, family: "Dialog", input: "mouse" });
+}
 const filter = new RegExp(process.env.RNBASE_DETACHED_ACTIVE_FILTER ?? ".");
 module.exports = cases.filter(({ id }) => filter.test(id));

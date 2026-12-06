@@ -105,6 +105,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setExcludedTabTarget(tag);
   }
 
+  @ReactProp(name = "dialogTriggerEscape")
+  public void setDialogTriggerEscape(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).dialogTriggerEscape = enabled;
+  }
+
   @ReactProp(name = "popupTrigger")
   public void setPopupTrigger(ReactViewGroup view, boolean trigger) {
     ((RnbaseHardwareKeyScope) view).popupTrigger = trigger;

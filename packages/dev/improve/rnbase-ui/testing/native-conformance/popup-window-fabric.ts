@@ -104,6 +104,7 @@ jest.mock("react-native", () => {
     menuBindings: "Array",
     menuTrigger: "boolean",
     popupTrigger: "boolean",
+    dialogTriggerEscape: "boolean",
     ...(process.env.RNBASE_POPOVER_TAB_LEGACY !== "1" && { excludedTabTarget: "number" }),
     unfocusedEscapeId: "number",
     ...((process.env.RNBASE_HOVER_POPUP_ESCAPE_EXCHANGE ||
@@ -311,6 +312,7 @@ const projectedProps = [
   "menuBindings",
   "menuTrigger",
   "popupTrigger",
+  "dialogTriggerEscape",
   "excludedTabTarget",
   "hoverEscapeId",
   "unfocusedEscapeId",

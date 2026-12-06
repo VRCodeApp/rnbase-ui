@@ -2711,12 +2711,29 @@ dedicatedCases["dialog/popup/DialogPopup.test.tsx"] = {
 dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"] = {
   ...dedicatedCases["dialog/root/DialogRoot.detached-triggers.test.tsx"],
   "dialog-interactions.native.test.tsx": [
-    ...cases(
-      "<Dialog.Root />",
-      "opens a handle-backed dialog as topmost over a dialog that opened while it was closed",
-      "closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
-    ),
-    "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
+    "<Dialog.Root /> › opens a handle-backed dialog as topmost over a dialog that opened while it was closed",
+    ...[
+      [
+        114,
+        "<Dialog.Root /> › closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
+        "inactive-in-popover",
+      ],
+      [
+        1497,
+        "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
+        "inactive-detached",
+      ],
+    ].map(([line, title, scene]) => ({
+      line,
+      title,
+      platformEvidence: {
+        platform: "android-jvm-api-35",
+        status: "passed",
+        nativeFile: "detached-active-window.native.test.tsx",
+        receipt: "android-focus-scope/detached-active-trigger.md",
+        scene,
+      },
+    })),
   ],
 };
 
@@ -2920,15 +2937,6 @@ behaviorResiduals.push(
       },
     }));
   }),
-  ...[
-    "<Dialog.Root /> › closes a nonmodal dialog on Escape from an inactive trigger inside a popover on every open",
-    "<Dialog.Root /> › multiple detached triggers › closes a non-modal dialog with Escape from an inactive detached trigger",
-  ].map((title) => ({
-    file: "src/dialog/root/DialogRoot.detached-triggers.test.tsx",
-    title,
-    remaining:
-      "Escape is dispatched at the same inactive native trigger host on each open. Verify physical hardware focus and Escape routing through the native portal host.",
-  })),
   ...[
     [
       "<Popover.Root /> › when using $name › nested menu interactions › keeps the popover open when a nested menu opens via Enter using a shared container",

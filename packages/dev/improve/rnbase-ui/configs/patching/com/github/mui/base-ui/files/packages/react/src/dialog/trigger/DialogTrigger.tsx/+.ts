@@ -6,7 +6,9 @@ export default definePatch({
     const { edits, one, replace, addAfter, importFrom } = createOverlaysEdits(root, file);
     addAfter(
       importFrom("../../internals/useRenderElement"),
-      "\nimport { NativeHardwarePopupTrigger } from '../../internals/NativeHardwareKeyScope.native';",
+      `
+import { NativeHardwarePopupTrigger } from '../../internals/NativeHardwareKeyScope.native';
+import { NativeOverlayContext } from '../../utils/popups/portal/NativeOverlayLayer.native';`,
     );
     replace(
       "useClick(store)",
@@ -22,9 +24,24 @@ export default definePatch({
     const render = one("return $RENDER;");
     edits.push(
       render.replace(`const element = ${render.getMatch("RENDER")!.text()};
-  return <NativeHardwarePopupTrigger active={isOpenedByThisTrigger && !disabled} targetRef={triggerElementRef}>
+  return <DialogTriggerScope store={store} disabled={disabled} targetRef={triggerElementRef}>
     {element}
-  </NativeHardwarePopupTrigger>;`),
+  </DialogTriggerScope>;`),
+    );
+    // Keep the open subscription out of the caller's trigger render function.
+    addAfter(
+      one("export interface DialogTrigger { $$$BODY }"),
+      `
+function DialogTriggerScope({ store, disabled, children, targetRef }: {
+  store: { useState(key: 'open'): boolean };
+  disabled: boolean;
+} & Pick<React.ComponentProps<typeof NativeHardwarePopupTrigger>, 'children' | 'targetRef'>) {
+  const active = store.useState('open') && !disabled;
+  const parent = React.useContext(NativeOverlayContext).store;
+  return <NativeHardwarePopupTrigger active={active} dialogTriggerEscape={active && !!parent} targetRef={targetRef}>
+    {children}
+  </NativeHardwarePopupTrigger>;
+}`,
     );
     return root.commitEdits(edits);
   },

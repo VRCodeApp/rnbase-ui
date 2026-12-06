@@ -49,7 +49,16 @@ type Scenario = {
 const selected = require("#detached-active-window-cases") as Scenario[];
 const surface = 1;
 const find = (id: string) => fabric.find(surface, id);
-const labels = ["trigger-1", "trigger-2", "opener-1", "opener-2", "close", "popup", "positioner"];
+const labels = [
+  "trigger-1",
+  "trigger-2",
+  "opener-1",
+  "opener-2",
+  "close",
+  "popup",
+  "positioner",
+  "parent-popup",
+];
 type Change = [open: boolean, reason: string, trigger: number | null];
 type RenderState = [open: boolean, triggerId: string | null];
 type Changed = (open: boolean, detail: { reason: string; trigger?: unknown }) => void;
@@ -142,6 +151,59 @@ function renderPopupFamily<Handle>(
         }}
       </Root>
     </>
+  );
+}
+
+function InactiveTriggerDialog({
+  nested,
+  onDialog,
+  onInactiveKey,
+  onPopover,
+}: {
+  nested: boolean;
+  onInactiveKey: NonNullable<React.ComponentProps<typeof Dialog.Trigger>["onKeyDown"]>;
+  onDialog: NonNullable<React.ComponentProps<typeof Dialog.Root>["onOpenChange"]>;
+  onPopover: NonNullable<React.ComponentProps<typeof Popover.Root>["onOpenChange"]>;
+}) {
+  const [handle] = React.useState(() => Dialog.createHandle());
+  const triggers = (
+    <>
+      <Dialog.Trigger testID="trigger-1" handle={handle}>
+        Trigger 1
+      </Dialog.Trigger>
+      <Dialog.Trigger testID="trigger-2" handle={handle} onKeyDown={onInactiveKey}>
+        Trigger 2
+      </Dialog.Trigger>
+    </>
+  );
+  const dialog = (
+    <>
+      {!nested && triggers}
+      <Dialog.Root handle={handle} modal={false} onOpenChange={onDialog}>
+        {nested && triggers}
+        <Dialog.Portal>
+          <Dialog.Popup testID="popup">Dialog Content</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
+  );
+  return (
+    <View testID="surface">
+      <PortalHost>
+        {nested ? (
+          <Popover.Root defaultOpen onOpenChange={onPopover}>
+            <Popover.Trigger>Popover trigger</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Positioner>
+                <Popover.Popup testID="parent-popup">{dialog}</Popover.Popup>
+              </Popover.Positioner>
+            </Popover.Portal>
+          </Popover.Root>
+        ) : (
+          dialog
+        )}
+      </PortalHost>
+    </View>
   );
 }
 
@@ -370,13 +432,117 @@ beforeAll(() => {
         }),
       );
     }
-    if (target !== "close") {
+    if (target === "opener-1" || target === "opener-2") {
       expect(down.focus).not.toBe(down.tags[target]);
       expect(up.focus).not.toBe(up.tags[target]);
     }
   }
 
   try {
+    if (scene.id.startsWith("inactive-")) {
+      const nested = scene.id !== "inactive-detached";
+      const requests: [boolean, string][] = [];
+      const onPopover = jest.fn();
+      let veto = scene.id === "inactive-veto";
+      let preventKey = veto;
+      await React.act(async () =>
+        fabric.renderer.render(
+          <InactiveTriggerDialog
+            nested={nested}
+            onInactiveKey={(event) => {
+              if (preventKey) event.preventDefault();
+            }}
+            onPopover={onPopover}
+            onDialog={(open, details) => {
+              requests.push([open, details.reason]);
+              if (!open && veto) details.cancel();
+            }}
+          />,
+          surface,
+          null,
+          true,
+        ),
+      );
+      const initial = await settle("before opening");
+      const inactive = initial.tags["trigger-2"]!;
+      expect(initial.expanded).toEqual([false, false]);
+      if (scene.id === "inactive-parent") {
+        const focus = await packet(
+          "focus trigger with its Dialog closed",
+          "focus-from-touch",
+          "trigger-2",
+        );
+        expect(focus.focus).toBe(inactive);
+        await packet("Escape down in parent", "key-down", undefined, "Escape");
+        await packet("Escape up", "key-up");
+        const closed = await settle("parent closed");
+        expect(closed.tags["parent-popup"]).toBeNull();
+        expect(onPopover).toHaveBeenCalledTimes(1);
+        expect(onPopover).toHaveBeenCalledWith(
+          false,
+          expect.objectContaining({ reason: "escape-key" }),
+        );
+        expect(requests).toEqual([]);
+        return;
+      }
+      for (let cycle = 0; cycle < (scene.id === "inactive-in-popover" ? 3 : 1); cycle++) {
+        requests.length = 0;
+        await press("trigger-1");
+        const opened = await settle("dialog open");
+        expect(opened.popup).toEqual(expect.any(Number));
+        expect(opened.expanded).toEqual([true, false]);
+        expect(requests).toEqual([[true, "trigger-press"]]);
+        const focus = await packet("focus inactive trigger", "focus-from-touch", "trigger-2");
+        expect(focus.focus).toBe(inactive);
+        expect(focus.focusIdentity).toBe(initial.observedHosts[inactive].identity);
+        const beforeEscape = await settle("inactive trigger focused");
+        expect(beforeEscape.popup).toBe(opened.popup);
+        expect(beforeEscape.focus).toBe(inactive);
+        async function escape() {
+          const down = await packet(
+            "Escape down at inactive trigger",
+            "key-down",
+            undefined,
+            "Escape",
+          );
+          const up = await packet("Escape up", "key-up");
+          const deliveries = [...down.events, ...up.events].filter(
+            ({ type }) => type === "topKeyDown",
+          );
+          expect(deliveries).toMatchObject([{ tag: inactive, payload: { key: "Escape" } }]);
+          return settle("after Escape");
+        }
+        if (preventKey) {
+          expect((await escape()).popup).toBe(opened.popup);
+          expect(requests).toEqual([[true, "trigger-press"]]);
+          preventKey = false;
+        }
+        if (veto) {
+          const held = await escape();
+          expect(held.popup).toBe(opened.popup);
+          expect(held.focus).toBe(inactive);
+          expect(requests).toEqual([
+            [true, "trigger-press"],
+            [false, "escape-key"],
+          ]);
+          veto = false;
+        }
+        const before = requests.length;
+        const closed = await escape();
+        expect(closed.popup).toBeNull();
+        expect(requests.slice(before)).toEqual([[false, "escape-key"]]);
+        expect(closed.tags["trigger-2"]).toBe(inactive);
+        if (nested) {
+          const parent = initial.tags["parent-popup"]!;
+          expect(closed.tags["parent-popup"]).toBe(parent);
+          expect(closed.observedHosts[parent].identity).toBe(
+            initial.observedHosts[parent].identity,
+          );
+          expect(onPopover).not.toHaveBeenCalled();
+        }
+      }
+      return;
+    }
     await React.act(async () =>
       fabric.renderer.render(
         <App scene={scene} presses={presses} change={change} renderState={renderState} />,

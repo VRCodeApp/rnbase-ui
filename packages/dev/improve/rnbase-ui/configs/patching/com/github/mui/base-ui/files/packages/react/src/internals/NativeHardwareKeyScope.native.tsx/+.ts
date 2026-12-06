@@ -220,6 +220,7 @@ interface ScopeProps extends ViewProps {
   sliderAccessibilityRange?: boolean | undefined;
   menuTrigger?: boolean | undefined;
   popupTrigger?: boolean | undefined;
+  dialogTriggerEscape?: boolean | undefined;
   hoverEscapeId?: number | undefined;
   unfocusedEscapeId?: number | undefined;
   filterTrigger?: boolean | undefined;
@@ -727,10 +728,11 @@ export function NativeInlineEscapeScope({
 
 export function NativeHardwarePopupTrigger({
   active,
+  dialogTriggerEscape,
   children,
   excludeFromTab,
   targetRef,
-}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean; excludeFromTab?: boolean }) {
+}: Pick<NativeHardwareInputProps<HTMLElement>, "children" | "targetRef"> & { active: boolean; dialogTriggerEscape?: boolean; excludeFromTab?: boolean }) {
   const [tag, setTag] = React.useState<number | null>(null);
   const hosted = React.useContext(NativePopupTabContext) !== null;
   const tabScope = excludeFromTab !== undefined && scopeProps?.excludedTabTarget != null;
@@ -760,6 +762,7 @@ export function NativeHardwarePopupTrigger({
         <HardwareScope
           inputTag={tag}
           popupTrigger={popupTrigger || undefined}
+          {...(dialogTriggerEscape && scopeProps?.dialogTriggerEscape != null && { dialogTriggerEscape: true })}
           {...(tabScope && excludeFromTab && { excludedTabTarget: tag })}
           keyBindings={none}
           style={styles.registration}

@@ -34,3 +34,13 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 ```
 
 Set `RNBASE_DETACHED_ACTIVE_GENERIC_KEYS=1` and `-PpopupFocusDefaultFlags=false` for the generic-key and imperative-focus profile. `RNBASE_DETACHED_ACTIVE_FILTER` selects case IDs. Each replay emits exact native tags, Java View identities, measured anchor inputs, projected placement, callbacks, the controlled state and focus commands.
+
+## Escape from an inactive Dialog trigger
+
+At line 1497, a primary mouse click opens a nonmodal Dialog from the first detached trigger. The Window then focuses the second, inactive trigger. On parent `b733df8e`, stock Android delivered no Escape to that View and left the Dialog open. At line 114 the same triggers live inside a Popover. In both key profiles, the Popover captured Escape, unmounted the Dialog and closed without the Dialog receiving a close request. [Standalone arrangement](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/root/DialogRoot.detached-triggers.test.tsx#L1497) · [Nested arrangement](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/dialog/root/DialogRoot.detached-triggers.test.tsx#L114)
+
+While a Dialog is open, its enabled triggers register for Android Escape. A trigger rendered inside another popup can receive the key before the ancestor's scope. The repaired Window delivers a single Escape key-down event to the focused second View. The Dialog requests one `escape-key` close. Three consecutive nested cycles retain the same parent View without a Popover callback. The trigger can prevent the key, the Dialog can cancel the close, and the Popover can close when Escape starts on a trigger whose Dialog is already closed.
+
+Set `RNBASE_DETACHED_ACTIVE_FILTER=inactive` to run these four cases in each key profile. Reverting only the packed Dialog trigger reproduced the detached stock failure and the nested failures. Turning off only the nested trigger registration reproduced the two generic-profile nested failures. The packed renderer also checked the inactive trigger's render count during repeated opens, closes and retargeting.
+
+The React archive has SHA-256 `0bb4656a546d89abe387c965c25b5e0926747d34b7234a2e567043fd6e52cab8`. The Utils archive has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. The replay uses Android's real focus request on the inactive View and sends hardware KeyEvents through the API 35 JVM Window. Installed Fabric keyboard delivery and UIKit remain unmeasured.
