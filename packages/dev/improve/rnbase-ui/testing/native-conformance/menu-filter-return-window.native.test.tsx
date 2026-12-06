@@ -12,7 +12,12 @@ import {
 
 import { derivePopupYogaLayout, popupYogaStyles } from "#popup-yoga-fixture";
 
-const fabric = createPopupWindowHarness({ viewFocus: false, imperativeEvents: false });
+const hoverBounds = new Map<number, [number, number, number, number]>();
+const fabric = createPopupWindowHarness({
+  viewFocus: false,
+  imperativeEvents: false,
+  getBoundingClientRect: (node) => hoverBounds.get(node.tag) ?? [0, 0, 0, 0],
+});
 const { NativeModules, TextInput, View } = require("react-native") as typeof import("react-native");
 let mouseStart: Frame["events"][number] | undefined;
 let mouseEnd: Frame["events"][number] | undefined;
@@ -60,6 +65,7 @@ type Frame = {
   focusIdentity?: number;
   genericKeys: boolean;
   hit: number;
+  hoverInput?: { source: number; tool: number; action: number; buttons: number };
   tapInput?: {
     action: number;
     source: number;
@@ -153,6 +159,74 @@ function MenuWithFilteredSubmenu() {
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
+      </PortalHost>
+    </View>
+  );
+}
+
+function HoverOwnershipMenu({
+  onChildChange,
+}: {
+  onChildChange: NonNullable<MenuTypes.SubmenuRoot.Props["onOpenChange"]>;
+}) {
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Menu.FilterProvider>
+          <Menu.Root>
+            <Menu.Trigger testID="trigger" style={{ width: 180, height: 36 }}>
+              Actions
+            </Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner sideOffset={8} style={{ left: 12, top: 44, width: 160 }}>
+                <Menu.Popup testID="outer-popup">
+                  <Menu.Input
+                    testID="parent"
+                    aria-label="Filter actions"
+                    style={{ height: 36 }}
+                    showSoftInputOnFocus={false}
+                  />
+                  <Menu.List>
+                    <Menu.Item testID="rename" style={{ height: 32 }}>
+                      Rename
+                    </Menu.Item>
+                    <Menu.Item testID="duplicate" style={{ height: 32 }}>
+                      Duplicate
+                    </Menu.Item>
+                    <Menu.FilterProvider>
+                      <Menu.SubmenuRoot onOpenChange={onChildChange}>
+                        <Menu.SubmenuTrigger testID="more" delay={0} style={{ height: 32 }}>
+                          Share
+                        </Menu.SubmenuTrigger>
+                        <Menu.Portal>
+                          <Menu.Positioner
+                            side="right"
+                            sideOffset={4}
+                            style={{ left: 176, top: 144, width: 152 }}
+                          >
+                            <Menu.Popup testID="child-popup">
+                              <Menu.Input
+                                testID="child"
+                                aria-label="Filter sharing options"
+                                style={{ height: 36 }}
+                                showSoftInputOnFocus={false}
+                              />
+                              <Menu.List>
+                                <Menu.Item testID="action" style={{ height: 32 }}>
+                                  Email
+                                </Menu.Item>
+                              </Menu.List>
+                            </Menu.Popup>
+                          </Menu.Positioner>
+                        </Menu.Portal>
+                      </Menu.SubmenuRoot>
+                    </Menu.FilterProvider>
+                  </Menu.List>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </Menu.FilterProvider>
       </PortalHost>
     </View>
   );
@@ -260,6 +334,7 @@ beforeEach(() =>
 );
 afterEach(async () => {
   await React.act(async () => fabric.renderer.stopSurface(1));
+  hoverBounds.clear();
   fabric.reset();
   jest.useRealTimers();
 });
@@ -293,7 +368,9 @@ test.each(returnCases)(
     const itemClick = jest.fn();
     const inputBlur = jest.fn();
     const submenuInput = kind.startsWith("submenu-");
+    const hoverOwnership = kind.startsWith("hover-ownership-");
     const measured =
+      hoverOwnership ||
       submenuInput ||
       drag ||
       linkActivation ||
@@ -375,7 +452,7 @@ test.each(returnCases)(
             tree,
             [400, 720],
           ),
-          inspect: [...observed.values()],
+          inspect: hoverOwnership ? [...nodes.keys()] : [...observed.values()],
         }),
         commands,
         action,
@@ -393,6 +470,10 @@ test.each(returnCases)(
         observeVisible: [...observed.values()],
       });
       const frame = await read(prefix + "-receive");
+      if (hoverOwnership) {
+        hoverBounds.clear();
+        for (const node of frame.nodes ?? []) hoverBounds.set(node.tag, node.bounds);
+      }
       mouseStart = frame.events.find(({ type }) => type === "topTouchStart");
       mouseEnd = frame.events.find(({ type }) => type === "topTouchEnd");
       await fabric.dispatchBatch(
@@ -475,6 +556,81 @@ test.each(returnCases)(
       return settle();
     }
     try {
+      if (hoverOwnership) {
+        await React.act(async () =>
+          fabric.renderer.render(
+            <HoverOwnershipMenu
+              onChildChange={(next, details) => childChanges.push([next, details.reason])}
+            />,
+            1,
+            null,
+            true,
+          ),
+        );
+        await settle();
+        await click("trigger");
+        const parent = tag("parent");
+        expect(parent).toEqual(expect.any(Number));
+        expect(tag("child")).toBeUndefined();
+        async function hover(id: string) {
+          const target = tag(id);
+          expect(target).toEqual(expect.any(Number));
+          const frame = await packet("mouse-hover", { target });
+          expect(frame.hit).toBe(target);
+          expect(frame.events.some(({ type }) => type.startsWith("topPointer"))).toBe(pointers);
+          return settle();
+        }
+        const entered = await hover("more");
+        if (!pointers) {
+          expect(tag("child")).toBeUndefined();
+          expect(childChanges).toEqual([]);
+          expect(entered.visible).toContain(parent);
+          return;
+        }
+        const child = tag("child");
+        expect(child).toEqual(expect.any(Number));
+        expect(entered.visible).toContain(child);
+        const shareBounds = hoverBounds.get(tag("more")!);
+        const inputBounds = hoverBounds.get(child!);
+        if (!shareBounds || !inputBounds) throw new Error("Missing Share or submenu input bounds");
+        const shareRight = shareBounds[0] + shareBounds[2];
+        expect(inputBounds[0] - shareRight).toBe(4);
+        const between = await packet("mouse-hover-point", {
+          point: [(shareRight + inputBounds[0]) / 2, shareBounds[1] + shareBounds[3] / 2],
+        });
+        expect(between.hoverInput).toMatchObject({ source: 8194, tool: 3, action: 7, buttons: 0 });
+        expect([tag("more"), child]).not.toContain(between.hit);
+        expect(tag("child")).toBe(child);
+        const edited = await hover("child");
+        expect(edited).toMatchObject({ focus: child, editorConnection: { accepted: true } });
+        expect(edited.focusIdentity).toEqual(expect.any(Number));
+        if (kind === "hover-ownership-query") {
+          await packet("text", { text: "em" });
+          expect(await settle()).toMatchObject({
+            focus: child,
+            text: "em",
+            focusIdentity: edited.focusIdentity,
+          });
+        }
+        if (kind === "hover-ownership-popup") {
+          expect((await hover("action")).visible).toContain(child);
+        }
+        await hover(kind === "hover-ownership-popup" ? "duplicate" : "rename");
+        await React.act(async () => jest.advanceTimersByTime(600));
+        const closed = await settle();
+        expect(closed.visible).toContain(parent);
+        expect(closed.visible).not.toContain(child);
+        expect(tag("child")).toBeUndefined();
+        expect(childChanges.map(([open]) => open)).toEqual([true, false]);
+        if (kind === "hover-ownership-query") {
+          const reopened = await hover("more");
+          expect(tag("child")).toEqual(expect.any(Number));
+          expect(reopened.visible).toContain(tag("child"));
+          expect((await hover("child")).text).toBe("");
+          expect(childChanges.map(([open]) => open)).toEqual([true, false, true]);
+        }
+        return;
+      }
       if (submenuInput) {
         await React.act(async () =>
           fabric.renderer.render(<MenuWithFilteredSubmenu />, 1, null, true),

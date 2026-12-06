@@ -15,6 +15,10 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "4384-hover-leave-trigger", kind: "hover-ownership-trigger", close: "" },
+  { id: "4395-hover-leave-popup", kind: "hover-ownership-popup", close: "" },
+  { id: "4407-hover-query-reset", kind: "hover-ownership-query", close: "" },
+  { id: "ownership-stock-hover", kind: "hover-ownership-stock", close: "" },
   { id: "1962-keyboard-and-hover", kind: "submenu-pointer", close: "" },
   { id: "52-checkbox-drag-release", kind: "drag-checkbox", close: "" },
   { id: "checkbox-drag-early", kind: "drag-early", close: "" },
@@ -60,6 +64,9 @@ const returnCases = allReturnCases.filter(
       (kind === "drag-legacy") ===
         (process.env.RNBASE_MENU_FILTER_RETURN_LEGACY_MOUSE === "true" &&
           process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false")) &&
+    (!kind.startsWith("hover-ownership-") ||
+      (kind === "hover-ownership-stock") ===
+        (process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false")) &&
     (kind !== "submenu-pointer" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
     (kind !== "submenu-stock" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
     (kind !== "method-hover" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
@@ -70,6 +77,7 @@ const returnCases = allReturnCases.filter(
       kind.startsWith("click-") ||
       kind.startsWith("method-") ||
       kind.startsWith("independent-") ||
+      kind.startsWith("hover-ownership-") ||
       kind.startsWith("submenu-") ||
       kind.startsWith("drag-") ||
       kind.startsWith("link-") ||

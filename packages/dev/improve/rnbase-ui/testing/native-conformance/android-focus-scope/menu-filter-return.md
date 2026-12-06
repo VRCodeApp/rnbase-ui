@@ -105,3 +105,17 @@ The mounted API 35 Activity dispatches a primary mouse down on Actions, moves on
 Releasing at 199 ms, canceling the press, or releasing over the editor leaves Two unchecked. Canceling the first opening request leaves Actions closed, and a fresh press can open it and select Two. With the older mouse bridge and RN pointer dispatch disabled, releasing on Actions opens the Menu and focuses the editor. The emulator-free JVM replay measures Android Window dispatch and mounted focus. Installed input transport remains unmeasured.
 
 The matched React archive SHA-256 is `6dfc37c660e95352d8fb7b395f56dd2719750e082922997c2c0acd2219ca6079` and Utils is `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Moving the threshold to 199 ms checks Two too early in both pointer configurations. Omitting the responder’s row activation leaves Two unchecked in the stock configuration.
+
+## Moving the mouse through a filtered submenu
+
+MenuFilterRoot lines 4384, 4395 and 4407 start with a mouse click on Actions. Hovering Share opens the child popup. The Android Window measures a four-point gap between Share and the child editor. A mouse move through the middle of the gap keeps the submenu open. Moving into the editor gives it focus and an input connection. [Pinned submenu tests](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/menu/filter-root/MenuFilterRoot.test.tsx#L4384)
+
+| Action after entering the submenu                                                        | Mounted API 35 result with RN pointer events enabled                                          |
+| ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Move onto Rename in the parent                                                           | The child editor unmounts and the parent editor stays visible.                                |
+| Move onto Email, then onto Duplicate in the parent                                       | The child stays open over Email and closes over Duplicate.                                    |
+| Commit `em` through the Android input connection, move onto Rename, then return to Share | The same focused child editor accepts the edit. The reopened editor contains an empty string. |
+
+With RN pointer dispatch disabled, the Android hit test reaches Share, and the submenu stays closed. The package checks cover the API 35 Window. Installed mouse delivery remains unmeasured. [Mounted fixture](../menu-filter-return-window.native.test.tsx)
+
+Two single-module controls distinguish closing the submenu from resetting its query. Suppressing the sibling-row close leaves the child open in all three cases. Keeping the query on close breaks only the reopen case, where the editor still contains `em`. The independent keyboard-opened submenu check passes with either control.

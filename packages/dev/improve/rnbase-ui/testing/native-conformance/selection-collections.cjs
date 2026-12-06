@@ -3529,12 +3529,21 @@ behaviorResiduals.push(
   })),
 );
 behaviorResiduals.push(
-  ...filterHoverOwnershipCases.map((title) => ({
-    file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
-    title,
-    remaining:
-      "The renderer verifies trigger leave, popup entry and exit, and query reset with native pointer events on the measured submenu. Physical travel across the gap and OS pointer delivery remain device checks.",
-  })),
+  ...filterHoverOwnershipCases.map((title, index) => {
+    const line = [4384, 4395, 4407][index];
+    return {
+      file: "src/menu/filter-root/MenuFilterRoot.test.tsx",
+      line,
+      title,
+      remaining:
+        "The API 35 Window crosses the four-point gap into the filtered submenu. Moving onto a parent row closes it, and reopening after an edit starts with an empty query. Stock Android with RN pointer dispatch disabled receives the mouse movement without opening the submenu. Installed pointer delivery remains unmeasured.",
+      platformEvidence: {
+        ...menuFilterTail.returnEvidence(line),
+        pointerDispatch: "enabled",
+        controlScene: "ownership-stock-hover",
+      },
+    };
+  }),
 );
 behaviorResiduals.push(
   ...menuPointerHighlightCases.map((title) => ({
