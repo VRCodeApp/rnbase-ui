@@ -17,6 +17,9 @@ const allReturnCases = [
       ["Enter", "Escape"],
     ].map(([open, close]) => ({ id: `6123-${kind}-${open}-${close}`, kind, open, close })),
   ),
+  { id: "942-independent-return", kind: "independent-return", close: "Shift+Tab" },
+  { id: "independent-focus-redirect", kind: "independent-redirect", close: "Shift+Tab" },
+  { id: "independent-close-veto", kind: "independent-veto", close: "Shift+Tab" },
   { id: "hover-without-pointer-events", kind: "method-hover-disabled", close: "" },
   { id: "1063-open-hover", kind: "method-hover", close: "" },
   { id: "1072-open-accessibility", kind: "method-accessibility", close: "" },
@@ -44,7 +47,12 @@ const returnCases = allReturnCases.filter(
     (kind !== "method-hover" || process.env.RNBASE_MENU_FILTER_RETURN_POINTER !== "false") &&
     (kind !== "method-hover-disabled" ||
       process.env.RNBASE_MENU_FILTER_RETURN_POINTER === "false") &&
-    (!(kind.startsWith("forward-") || kind.startsWith("click-") || kind.startsWith("method-")) ||
+    (!(
+      kind.startsWith("forward-") ||
+      kind.startsWith("click-") ||
+      kind.startsWith("method-") ||
+      kind.startsWith("independent-")
+    ) ||
       process.env.RNBASE_MENU_FILTER_RETURN_YOGA),
 );
 
@@ -148,7 +156,13 @@ const cases = {
     ],
   ],
   [scoping]: [
-    [942, `${independent} › returns to its own trigger on Shift+Tab`, keyboardDelivery],
+    [
+      942,
+      `${independent} › returns to its own trigger on Shift+Tab`,
+      undefined,
+      undefined,
+      returnEvidence(942),
+    ],
     [
       1063,
       focusNavigation("does not trap a hover-opened popup"),

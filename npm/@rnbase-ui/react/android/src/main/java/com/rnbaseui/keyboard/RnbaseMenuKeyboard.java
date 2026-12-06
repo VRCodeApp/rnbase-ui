@@ -132,13 +132,11 @@ final class RnbaseMenuKeyboard {
     View target = event.isShiftPressed() ? anchor : nextAfter(root, anchor, null);
     // Zero asks the trigger registration to search again when the controlled close commits.
     // Shift+Tab always sends the actual anchor tag, including when a new neighbor appears.
-    RnbaseMenuKeyboard triggerKeyboard = null;
-    if (!event.isShiftPressed()) {
-      triggerKeyboard = RnbaseHardwareKeyScope.menuKeyboardForTrigger(anchor);
-    } else if (backwardOnly) {
-      // The child can detach before its Shift+Tab return command reaches the parent popup.
-      triggerKeyboard = RnbaseHardwareKeyScope.menuKeyboardForItem(anchor);
-    }
+    // The focused row can detach before the trigger receives the focus command.
+    // Submenus register their trigger as an item in the parent popup.
+    RnbaseMenuKeyboard triggerKeyboard = backwardOnly
+        ? RnbaseHardwareKeyScope.menuKeyboardForItem(anchor)
+        : RnbaseHardwareKeyScope.menuKeyboardForTrigger(anchor);
     if (triggerKeyboard != null) triggerKeyboard.watchTabFocus(root, anchor, focused);
     if (!dispatch.send(event, focused, target == null ? 0 : target.getId())) {
       if (triggerKeyboard != null) triggerKeyboard.stopWatchingTabFocus();

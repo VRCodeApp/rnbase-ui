@@ -73,3 +73,9 @@ gradle --offline --max-workers=1 -p "$fixture/android-focus-scope" test \
   -PtextPopupFieldExchange="$exchange" -PtextPopupFieldGenericKeys="$mode"
 wait "$renderer"
 ```
+
+## Shift+Tab inside an independent Menu
+
+MenuFilterRoot.scoping line 942 nests an independent open Menu inside a controlled filterable Menu. On Android API 35 at `d933b621`, Shift+Tab from Independent action requested the Independent trigger, but removing the focused item moved Window focus to the outer Parent trigger before the command arrived. The trigger now observes focus through removal, using the same check that protects caller-initiated focus changes during forward Tab. The inner Menu closes once with `focus-out`, its own trigger receives focus, and the parent editor and item stay mounted. Canceling the close keeps the original item focused. Moving focus to the parent editor in the close callback preserves the caller’s choice. [Pinned scoping test](../../../../../../../repos/com/github/mui/base-ui/packages/react/src/menu/filter-root/MenuFilterRoot.scoping.test.tsx#L942) · [Android focus handoff](../../../../../../../npm/@rnbase-ui/react/android/src/main/java/com/rnbaseui/keyboard/RnbaseMenuKeyboard.java)
+
+Both API 35 key configurations exercised the mounted Window. The React archive SHA-256 is `2786957ed7d45904ce01f03462ad7fb411b218cecf05a9399c8754147c559a28`. The parent archive differs only in the Java Menu keyboard source. Utils has SHA-256 `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Installed keyboard transport remains unmeasured.

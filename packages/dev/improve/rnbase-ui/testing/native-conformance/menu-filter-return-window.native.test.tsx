@@ -78,6 +78,53 @@ async function read(name: string): Promise<Frame> {
   return JSON.parse(readFileSync(path, "utf8"));
 }
 
+function IndependentMenu({
+  parentInput,
+  onParentChange,
+  onChildChange,
+}: {
+  parentInput: React.RefObject<React.ComponentRef<typeof Menu.Input> | null>;
+  onParentChange: NonNullable<MenuTypes.Root.Props["onOpenChange"]>;
+  onChildChange: NonNullable<MenuTypes.Root.Props["onOpenChange"]>;
+}) {
+  return (
+    <View testID="surface">
+      <PortalHost>
+        <Menu.FilterProvider>
+          <Menu.Root open onOpenChange={onParentChange}>
+            <Menu.Trigger testID="trigger">Parent</Menu.Trigger>
+            <Menu.Portal>
+              <Menu.Positioner>
+                <Menu.Popup>
+                  <Menu.Input
+                    ref={parentInput}
+                    testID="parent"
+                    aria-label="Filter parent"
+                    showSoftInputOnFocus={false}
+                  />
+                  <Menu.List>
+                    <Menu.Item testID="rename">Parent action</Menu.Item>
+                  </Menu.List>
+                  <Menu.Root defaultOpen onOpenChange={onChildChange}>
+                    <Menu.Trigger testID="independent">Independent</Menu.Trigger>
+                    <Menu.Portal>
+                      <Menu.Positioner>
+                        <Menu.Popup>
+                          <Menu.Item testID="action">Independent action</Menu.Item>
+                        </Menu.Popup>
+                      </Menu.Positioner>
+                    </Menu.Portal>
+                  </Menu.Root>
+                </Menu.Popup>
+              </Menu.Positioner>
+            </Menu.Portal>
+          </Menu.Root>
+        </Menu.FilterProvider>
+      </PortalHost>
+    </View>
+  );
+}
+
 function OpeningMenu({
   touch,
   hoverOpening,
@@ -155,7 +202,8 @@ test.each(returnCases)(
     const forwardChild = kind === "forward-submenu" || pointer;
     const externalTab =
       scopedTraversal || forwardRoot || kind === "forward-submenu" || retainedExit;
-    const measured = opening || externalTab || forwardChild;
+    const independent = kind.startsWith("independent-");
+    const measured = independent || opening || externalTab || forwardChild;
     const filtered = kind === "filtered" || forwardChild;
     const Wrapper = filtered ? Menu.FilterProvider : React.Fragment;
     const rootChanges: [boolean, string][] = [];
@@ -171,6 +219,7 @@ test.each(returnCases)(
     }
     const parts = [
       "trigger",
+      "independent",
       "parent",
       "child",
       "more",
@@ -208,7 +257,10 @@ test.each(returnCases)(
         const target = tag(part);
         if (target != null) observed.set(part, target);
       }
-      const commands = takePopupFocusCommands(fabric, ["setTextAndSelection"]);
+      const commands = takePopupFocusCommands(fabric, [
+        "setTextAndSelection",
+        "focusMenuTabTarget",
+      ]);
       const prefix = id + "-" + index++;
       write(prefix + "-send", {
         tree,
@@ -314,6 +366,49 @@ test.each(returnCases)(
       return settle();
     }
     try {
+      if (independent) {
+        const veto = kind === "independent-veto";
+        const redirect = kind === "independent-redirect";
+        const parentInput = React.createRef<React.ComponentRef<typeof Menu.Input>>();
+        await React.act(async () =>
+          fabric.renderer.render(
+            <IndependentMenu
+              parentInput={parentInput}
+              onParentChange={(next, details) => rootChanges.push([next, details.reason])}
+              onChildChange={(next, details) => {
+                childChanges.push([next, details.reason]);
+                if (!next && veto) details.cancel();
+                if (!next && redirect) parentInput.current?.focus();
+              }}
+            />,
+            1,
+            null,
+            true,
+          ),
+        );
+        await settle();
+        const trigger = tag("independent");
+        const action = tag("action");
+        expect(trigger).toEqual(expect.any(Number));
+        expect(action).toEqual(expect.any(Number));
+        const focused = await packet("focus-from-touch", { target: action });
+        expect(focused.focus).toBe(action);
+        const result = await press(close);
+        expect(childChanges).toEqual([[false, "focus-out"]]);
+        expect(rootChanges).toEqual([]);
+        expect(result.visible).toContain(tag("parent"));
+        expect(result.visible).toContain(tag("rename"));
+        expect(tag("independent")).toBe(trigger);
+        if (veto) {
+          expect(result.visible).toContain(action);
+          expect(result).toMatchObject({ focus: action, focusIdentity: focused.focusIdentity });
+        } else {
+          expect(result.visible).not.toContain(action);
+          expect(tag("action")).toBeUndefined();
+          expect(result.focus).toBe(redirect ? tag("parent") : trigger);
+        }
+        return;
+      }
       if (opening) {
         const touch = kind === "method-touch";
         const hoverOpening = kind.startsWith("method-hover");
