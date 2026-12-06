@@ -74,6 +74,14 @@ The portal checks Android's mouse classification at the start of a dismissible d
 
 React SHA-256 `081c77397ac6ac72d18ef445e8556c30f46be9b651f4fa6d5d101166ec8ccd05` and the preceding Utils archive passed all 47 cases per pointer profile. Removing the release check broke only the secondary click. Removing the drag check broke only the secondary drag. The older bridge exposing only release classification also distinguishes a secondary click from a completed primary click. Identifying a secondary drag before release requires start classification.
 
+## Outside activation without a pointer press
+
+The stock Android Window dispatches Enter to a focused, clickable View outside the popup. Key down keeps the popup open. Key up emits one `topClick` with a timestamp and closes it once with reason `outside-press`. No pointer contact precedes the activation. [Pinned line 1412](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L1412)
+
+A primary mouse press on the popup's stock editor focuses it and leaves the same popup visible. Android then executes `View.performClick()` on the outside View. Its click reaches the target and the dismissal callback with the same native event object. If the target prevents the click, the popup stays open until a fresh, accepted activation. [Pinned line 1612](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/utils/popups/interactions/useDismiss.test.tsx#L1612)
+
+Both pointer profiles passed all 50 cases on the React archive from `4c908030` (SHA-256 `1e887b4dbf88d47e9a445c566d63762547940eafb0a72bac43f215f4bc72dac6`) and the same Utils archive. Removing the portal's independent click lookup prevented both forms of dismissal. Skipping default prevention broke only the caller cancellation control. Run `RNBASE_PRIVATE_REFERENCE_DISMISS_FILTER='^(1412|1612|outside-click-prevented)$'` to select these three cases. Physical keyboard and installed Fabric delivery remain unmeasured.
+
 ## Repeat
 
 Use the [packed package resolver](../composite-form-space.md#reproduce-with-isolated-package-archives) and [Robolectric prerequisites](README.md). Start Gradle after the renderer writes `scenarios.json`. Run with `pointer=0` and `enabled=false`, then with `pointer=1` and `enabled=true`, each in a fresh exchange.

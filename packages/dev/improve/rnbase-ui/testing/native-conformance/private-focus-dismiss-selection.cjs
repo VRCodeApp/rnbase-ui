@@ -27,12 +27,14 @@ const intentionalMouseCases = [
     1376,
     "compatibility events whose pointerdown opened the floating element do not count as a new press",
   ],
+  [1412, "keyboard-generated outside click without a prior press closes"],
   [1472, "press seen before a same-batch close and reopen does not leak into the new session"],
   [1519, "press survives a redundant open dispatch while already open"],
   [1557, "press survives listener re-attachment while open"],
   [1571, "pointerdown-only press while open allows the outside click to close"],
   [1581, "non-primary-button press does not count as an outside press"],
   [1596, "cancelled press does not count as an outside press"],
+  [1612, "inside click then programmatic outside click closes"],
 ];
 const referenceWindowScenes = new Map([
   ...intentionalMouseCases.map(([line, title]) => [
@@ -390,11 +392,9 @@ const dismissInteractionCases = new Map([
   ],
   [
     "useDismiss › outsidePressEvent: intentional › inside click then programmatic outside click closes",
-    "A complete mouse press on a mounted TextInput leaves its popup open, then the payload produced by Android View.performClick() on a stock outside View closes it once. The Android JVM and JS renderer exercise their respective parts independently. Browser document.body dispatch and the combined OS sequence remain open.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › keyboard-generated outside click without a prior press closes",
-    "The native host accepts the empty click payload used by Android ViewGroup activation and records one outside close without a preceding contact. Hardware keyboard delivery remains unobserved for this row.",
   ],
   [
     "useDismiss › outsidePressEvent: intentional › press-less outside click reporting a pointer type closes",
@@ -536,6 +536,7 @@ const nativeContracts = {
         ...referenceWindowCases,
         ...outsideBubbleCases,
         ...intentionalMouseCases,
+        ["outside-click-prevented", "preserves a prevented independent outside activation"],
         ["finger-drag", "dismisses a drag-enabled popup on a moving finger"],
         ["secondary-drag", "keeps a secondary mouse drag from dismissing a drag-enabled popup"],
         ["outside-other-tree", "keeps dismissal inside an independent nested popup tree"],

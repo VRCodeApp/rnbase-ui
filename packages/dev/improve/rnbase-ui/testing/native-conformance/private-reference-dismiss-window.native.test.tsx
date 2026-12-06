@@ -16,8 +16,8 @@ type Point = [number, number];
 type Box = [number, number, number, number];
 type Device = "primary" | "secondary" | "touch";
 type Action =
-  | { name: "settle" }
-  | { name: "view-click" | "accessibility-click"; tag: number }
+  | { name: "settle" | "key-down" | "key-up" }
+  | { name: "view-click" | "accessibility-click" | "focus"; tag: number }
   | { name: "down" | "move" | "up" | "cancel"; point: Point; elapsed: number; device: Device };
 type Input = {
   source?: number;
@@ -38,6 +38,7 @@ type NativeEvent = {
   primaryPressRoute?: number;
 };
 type Frame = {
+  focus: number;
   pointerEvents: boolean;
   bounds: Record<number, Box>;
   hit: number;
@@ -104,6 +105,9 @@ const scenarios = [
     "1376",
     "compatibility events whose pointerdown opened the floating element do not count as a new press",
   ],
+  ["1412", "keyboard-generated outside click without a prior press closes"],
+  ["1612", "inside click then programmatic outside click closes"],
+  ["outside-click-prevented", "preserves a prevented independent outside activation"],
   ["1472", "press seen before a same-batch close and reopen does not leak into the new session"],
   ["1519", "press survives a redundant open dispatch while already open"],
   ["1557", "press survives listener re-attachment while open"],
@@ -293,6 +297,8 @@ describe("useDismiss reference and portal in an Android Window", () => {
       const startsClosed = id === "1361" || id === "1376";
       const invalidPress =
         id === "1581" || id === "1596" || id === "secondary-drag" || id === "finger-drag";
+      const independentClick = id === "1412" || id === "1612" || id === "outside-click-prevented";
+      let preventOutside = id === "outside-click-prevented";
       const changesOpenSession = id === "1472";
       const repeatsOpen = id === "1519";
       const intentionalMouse =
@@ -321,7 +327,8 @@ describe("useDismiss reference and portal in an Android Window", () => {
         const store = useFloatingRootStore({
           open,
           onOpenChange(next, details) {
-            if (intentionalMouse && currentNativeEvent) closeEvents.push(currentNativeEvent);
+            if ((intentionalMouse || independentClick) && currentNativeEvent)
+              closeEvents.push(currentNativeEvent);
             if (veto) details.cancel();
             changes.push({
               reason: details.reason,
@@ -335,7 +342,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
         });
         requestOpen = (next) => store.setOpen(next, createChangeEventDetails("none"));
         let options: DismissOptions;
-        if (intentionalMouse || invalidPress) {
+        if (intentionalMouse || invalidPress || independentClick) {
           options = {
             outsidePressEvent: "intentional",
             escapeKey,
@@ -458,7 +465,20 @@ describe("useDismiss reference and portal in an Android Window", () => {
                   onTouchStart={pointerEvents ? undefined : openFromOwner}
                 />
               )}
-              {id === "sibling-portal" ? (
+              {independentClick ? (
+                <View
+                  testID="outside"
+                  style={outsideStyle}
+                  focusable
+                  accessible
+                  accessibilityRole="button"
+                  onClick={(event) => {
+                    if (preventOutside) event.preventDefault();
+                    handler = "outside click";
+                    handledEvent = event.nativeEvent;
+                  }}
+                />
+              ) : id === "sibling-portal" ? (
                 <FloatingPortal>
                   <View testID="outside" style={outsideStyle} />
                 </FloatingPortal>
@@ -527,7 +547,7 @@ describe("useDismiss reference and portal in an Android Window", () => {
           changes: [...changes],
           referenceChecks,
           childClicks,
-          ...(intentionalMouse && { closeEvents: [...closeEvents] }),
+          ...((intentionalMouse || independentClick) && { closeEvents: [...closeEvents] }),
           popup: Boolean(find("popup")),
         });
         return frame;
@@ -760,6 +780,59 @@ describe("useDismiss reference and portal in an Android Window", () => {
           return;
         }
         await React.act(async () => fabric.renderer.render(<Fixture />, surface, null, true));
+        if (independentClick) {
+          popupTag = tag("popup");
+          const initial = await request({ name: "settle" });
+          expect(initial.observed).toMatchObject({ tag: popupTag, shown: true });
+          const outside = tag("outside")!;
+          let activation: Frame;
+          if (id === "1412") {
+            const focused = await request({ name: "focus", tag: outside });
+            expect(focused.focus).toBe(outside);
+            const down = await request({ name: "key-down" });
+            expect(down.input).toMatchObject({ source: 257, action: 0 });
+            expect(down.events.some(({ type }) => type === "topClick")).toBe(false);
+            expect(changes).toEqual([]);
+            activation = await request({ name: "key-up" });
+            expect(activation.input).toMatchObject({
+              source: 257,
+              action: 1,
+              downTime: down.input!.downTime,
+            });
+          } else {
+            const inside = await contact("editor", "primary");
+            expect(inside.down.hitPath).toContain(popupTag);
+            expect(inside.up.hitPath).toContain(popupTag);
+            expect(inside.up.focus).toBe(tag("editor"));
+            expect(inside.up.events.some(({ type }) => type === "topClick")).toBe(pointerEvents);
+            expect(changes).toEqual([]);
+            expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+            if (preventOutside) {
+              await request({ name: "view-click", tag: outside });
+              expect(handler).toBe("outside click");
+              expect(changes).toEqual([]);
+              expect((await request({ name: "settle" })).observed).toEqual(initial.observed);
+              preventOutside = false;
+            }
+            activation = await request({ name: "view-click", tag: outside });
+            expect(activation.input).toMatchObject({ route: "view-click", tag: outside });
+          }
+          expect(activation.events.filter(({ type }) => type === "topClick")).toEqual([
+            { tag: outside, type: "topClick", payload: { timeStamp: expect.any(Number) } },
+          ]);
+          expect(closeEvents).toEqual(["topClick"]);
+          expect(changes).toEqual([
+            {
+              next: false,
+              reason: "outside-press",
+              canceled: false,
+              handler: "outside click",
+              sameEvent: true,
+            },
+          ]);
+          await expectClosed();
+          return;
+        }
         if (invalidPress) {
           popupTag = tag("popup");
           const initial = await request({ name: "settle" });
