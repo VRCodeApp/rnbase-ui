@@ -1,0 +1,40 @@
+import React from "react";
+import { StyleSheet, Text, TurboModuleRegistry, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const items = Array.from({ length: 12 }, (_, index) => "Item " + index);
+function log(event, fields = {}) {
+  console.info("ACTIVE_OPTION " + JSON.stringify({ event, ...fields }));
+}
+
+export default function App() {
+  React.useEffect(() => {
+    log("ready", { bundle: TurboModuleRegistry.get("SourceCode")?.getConstants().scriptURL });
+  }, []);
+  return (
+    <View style={{ flex: 1, padding: 36 }}>
+      <Combobox.Root items={items}
+        onOpenChange={(open, details) => log("open", { open, reason: details.reason })}
+        onItemHighlighted={(value, details) => log("highlight", { value, reason: details.reason })}
+        onValueChange={(value) => log("commit", { value })}>
+        <Combobox.Input testID="combo-editor" accessibilityLabel="Choices"
+          showSoftInputOnFocus={false} style={{ height: 48, width: 220, borderWidth: 1 }} />
+        <Combobox.Portal>
+          <Combobox.Positioner>
+            <Combobox.Popup style={{ backgroundColor: "white" }}>
+              <Combobox.List testID="choice-list" style={{ maxHeight: 240 }}>
+                {(item) => (
+                  <Combobox.Item key={item} value={item} style={{ height: 32 }}>
+                    <Text>{item}</Text>
+                  </Combobox.Item>
+                )}
+              </Combobox.List>
+            </Combobox.Popup>
+          </Combobox.Positioner>
+        </Combobox.Portal>
+      </Combobox.Root>
+      <PortalHost />
+    </View>
+  );
+}

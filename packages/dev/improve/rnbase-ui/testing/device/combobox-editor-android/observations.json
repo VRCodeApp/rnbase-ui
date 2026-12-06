@@ -1,0 +1,167 @@
+{
+  "upstreamCommit": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "registration": "ComboboxRoot.test.tsx:275",
+  "helperLines": [489, 502, 617],
+  "androidApi": 36,
+  "abi": "arm64-v8a",
+  "package": "com.rnbaseui.hoveraudit",
+  "installedApkSha256": "6cff369f78aeb1572d53501cb117415b04aa78cfb90f160d2c1733eaf163252a",
+  "packedSourceCommit": "4e4e0204dfb6a7a25d9d9b0c33a6c7c07120cc9c",
+  "utilsArchiveSha256": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+  "fixtureSha256": "02aad2e7e79cdbda037508e3bc48a3fcb64a2264c8dbca86c8bf5eb4af07127c",
+  "matched": {
+    "archiveSha256": "b135c9cd9fad03b8629feb9b98a41f8a1473798a1c9472011985f252d50045e5",
+    "inputModuleSha256": "171c279e649298d7a9f571b72f157cfbe0c822b51dd6a7563207f217e6f89ed5",
+    "nodes": [
+      {
+        "step": "closed",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": null
+      },
+      {
+        "step": "open-down",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": "Item 0"
+      },
+      {
+        "step": "move-down",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": "Item 1"
+      },
+      {
+        "step": "move-up",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": "Item 0"
+      },
+      {
+        "step": "closed-after-down",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": null
+      },
+      {
+        "step": "open-up",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": "Item 11"
+      },
+      {
+        "step": "closed-after-up",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": null
+      }
+    ],
+    "callbacks": [
+      {
+        "event": "open",
+        "open": true,
+        "reason": "list-navigation"
+      },
+      {
+        "event": "highlight",
+        "value": "Item 0",
+        "reason": "keyboard"
+      },
+      {
+        "event": "highlight",
+        "value": "Item 1",
+        "reason": "keyboard"
+      },
+      {
+        "event": "highlight",
+        "value": "Item 0",
+        "reason": "keyboard"
+      },
+      {
+        "event": "open",
+        "open": false,
+        "reason": "escape-key"
+      },
+      {
+        "event": "highlight",
+        "reason": "none"
+      },
+      {
+        "event": "open",
+        "open": true,
+        "reason": "list-navigation"
+      },
+      {
+        "event": "highlight",
+        "value": "Item 11",
+        "reason": "keyboard"
+      },
+      {
+        "event": "open",
+        "open": false,
+        "reason": "escape-key"
+      },
+      {
+        "event": "highlight",
+        "reason": "none"
+      }
+    ]
+  },
+  "control": {
+    "archiveSha256": "41cdc9d2d90fbf8ef90447e963e31ca3a14ba3803c294c3ebbfcb35bf198c884",
+    "inputModuleSha256": "82a9d84d80e0c268d840085d1e12efa25f9bbf02f02475052613f10500898a7a",
+    "nodes": [
+      {
+        "step": "closed",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": null
+      },
+      {
+        "step": "open-down",
+        "id": "combo-editor",
+        "label": "Choices",
+        "class": "android.view.View",
+        "editable": true,
+        "focused": true,
+        "stateDescription": null
+      }
+    ],
+    "callbacks": [
+      {
+        "event": "open",
+        "open": true,
+        "reason": "list-navigation"
+      },
+      {
+        "event": "highlight",
+        "value": "Item 0",
+        "reason": "keyboard"
+      }
+    ]
+  }
+}

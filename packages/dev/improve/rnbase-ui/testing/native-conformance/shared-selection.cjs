@@ -670,7 +670,15 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "activates the hovered item with Enter",
     "lets the pointer take the highlight back after keyboard navigation",
   ]);
-  addCases(measuredItemFocus, "Popup list conformance › opening", [
+  const keyboardItemFocus =
+    part === "Combobox"
+      ? {
+          ...registration,
+          remaining:
+            "An accessibility client on the installed Android 16 app reads the highlighted label from the same focused editor on ArrowDown and ArrowUp, and reads a null state description after Escape. The browser active-descendant ID, accessibility-focus following and speech remain open. See testing/device/combobox-editor-android.",
+        }
+      : registration;
+  addCases(keyboardItemFocus, "Popup list conformance › opening", [
     "opens on the first item with ArrowDown",
     "opens on the last item with ArrowUp",
   ]);
@@ -679,7 +687,7 @@ for (const part of ["Combobox", "Menu", "Select"]) {
     "starts fresh when reopened after Escape",
   ]);
   addCases(registration, "Popup list conformance › opening", ["opens past a disabled first item"]);
-  addCases(measuredItemFocus, "Popup list conformance › keyboard", [
+  addCases(keyboardItemFocus, "Popup list conformance › keyboard", [
     "moves focus along with the highlight",
   ]);
   addCases(registration, "Popup list conformance › keyboard", [
