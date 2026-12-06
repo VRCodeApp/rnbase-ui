@@ -3,8 +3,9 @@ import { createModule } from "#patch";
 export default createModule(
   "Translate native Combobox editor events and resolve accessibility semantics for multiline inputs.",
   `import * as React from "react";
-import type { TextInputProps } from "react-native";
+import { Platform, type TextInputProps } from "react-native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
+import { getNativeMouseModifiers, isNativeNonPrimaryMousePress } from "../../internals/nativeMouseModifiers.native";
 import { nativeComboboxKeyEvent } from "../utils/nativeCombobox.native";
 
 type InputProps = TextInputProps &
@@ -36,6 +37,7 @@ export function nativeComboboxInputProps(
   readOnly: boolean,
 ): InputProps {
   const { onClick, onKeyDown, ...rest } = props;
+  const mouse = !disabled && Platform.OS === "android" ? getNativeMouseModifiers() : null;
   return {
     ...rest,
     onKeyDown(event) {
@@ -48,7 +50,7 @@ export function nativeComboboxInputProps(
     submitBehavior: rest.submitBehavior ?? "submit",
     onPressIn(event) {
       rest.onPressIn?.(event);
-      if (!disabled && !isNativeEventPrevented(event)) {
+      if (!disabled && !isNativeEventPrevented(event) && !isNativeNonPrimaryMousePress(mouse, event)) {
         onClick?.(event as unknown as React.MouseEvent<HTMLInputElement>);
       }
     },

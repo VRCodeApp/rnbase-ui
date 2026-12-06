@@ -8,7 +8,7 @@ export default definePatch({
         `import { Platform, type PressableProps } from "react-native";
 
 import { isNativeEventPrevented } from "../nativeEventPrevented.native";
-import { applyNativeMouseModifiers, getNativeMouseModifiers } from "../nativeMouseModifiers.native";`,
+import { applyNativeMouseModifiers, getNativeMouseModifiers, isNativeNonPrimaryMouseRelease } from "../nativeMouseModifiers.native";`,
       );
       module.remove(
         "import from @base-ui/utils/useStableCallback",
@@ -95,7 +95,7 @@ React.useLayoutEffect(() => {
       const androidChoice = Platform.OS === "android" &&
         (role === "checkbox" || role === "radio" || role === "switch");
       // Start listening before the native host can receive its first press, including with Metro inline requires.
-      const mouseModifiers = androidChoice ? getNativeMouseModifiers() : null;
+      const mouseModifiers = Platform.OS === "android" && canActivate ? getNativeMouseModifiers() : null;
       const keyboardRole = androidChoiceKeys ?? role;
       const spaceOnly = keyboardRole === "checkbox" || keyboardRole === "radio";
       // Android sends its stock click on Space release after the generic key-up.
@@ -305,7 +305,11 @@ React.useLayoutEffect(() => {
             if (disabled) {
               event.preventDefault();
             } else if (!isNativeEventPrevented(event)) {
-              if (mouseModifiers) applyNativeMouseModifiers(mouseModifiers, event);
+              // Pressability synthesizes a click from an Android touch release even for button 2.
+              // ContextMenu separately activates a row from a tracked pointer-up after dragging.
+              if (mouseModifiers && "changedTouches" in event.nativeEvent &&
+                  isNativeNonPrimaryMouseRelease(mouseModifiers, event)) return;
+              if (androidChoice && mouseModifiers) applyNativeMouseModifiers(mouseModifiers, event);
               onClick?.(event);
               if (androidChoice && event.isPropagationStopped?.()) {
                 // Android sends the responder release before the compatibility click for the same MotionEvent.

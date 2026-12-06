@@ -1,0 +1,157 @@
+{
+  "upstream": "ecd391a1e65ed44f4dc837ae8d5ddba03fb08601",
+  "parent": "68830b56f66e23f76fba1e003abbdd54140b23b1",
+  "helper": "packages/react/test/popupListConformanceTests.tsx:401",
+  "environment": {
+    "androidApi": 36,
+    "reactNative": "0.88.1",
+    "architecture": "Fabric",
+    "input": "emulator mouse down and up at visible node coordinates"
+  },
+  "sha256": {
+    "parentReact": "8f1b942e1f784cd334145b1f1ef897a4d6e80cfe5aee34e6daeacbd90a8509a8",
+    "react": "4b8be38ca6e30885b17bd9d9c1218d9d933ff2f620afabb1fddca757251bbaf8",
+    "utils": "0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0",
+    "stockApk": "445884e5e4cb409702a36b6099a276999e8835554dbca3595e6fe1bff5b945ac",
+    "pointerApk": "ab0e7ca02881d38c163a3900446a9e32c35b4d88f5737cd8501e04c77c570607"
+  },
+  "scenes": {
+    "Menu": {
+      "helperInvocationLine": 427,
+      "profiles": {
+        "stock": {
+          "triggerBounds": "[55,299][550,420]",
+          "itemBounds": "[55,585][550,668]",
+          "mousePointerEvents": 0,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        },
+        "pointer": {
+          "triggerBounds": "[55,299][550,420]",
+          "itemBounds": "[55,585][550,668]",
+          "mousePointerEvents": 8,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        }
+      },
+      "callbacks": [
+        {
+          "event": "open",
+          "detail": {
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "activate",
+          "detail": "Item 2"
+        },
+        {
+          "event": "open",
+          "detail": {
+            "open": false,
+            "reason": "item-press"
+          }
+        }
+      ]
+    },
+    "Select": {
+      "helperInvocationLine": 464,
+      "profiles": {
+        "stock": {
+          "triggerBounds": "[55,299][550,420]",
+          "itemBounds": "[55,585][550,668]",
+          "mousePointerEvents": 0,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        },
+        "pointer": {
+          "triggerBounds": "[55,299][550,420]",
+          "itemBounds": "[55,585][550,668]",
+          "mousePointerEvents": 8,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        }
+      },
+      "callbacks": [
+        {
+          "event": "open",
+          "detail": {
+            "open": true,
+            "reason": "trigger-press"
+          }
+        },
+        {
+          "event": "activate",
+          "detail": "Item 2"
+        },
+        {
+          "event": "select",
+          "detail": "Item 2"
+        },
+        {
+          "event": "open",
+          "detail": {
+            "open": false,
+            "reason": "item-press"
+          }
+        }
+      ]
+    },
+    "Combobox": {
+      "helperInvocationLine": 275,
+      "profiles": {
+        "stock": {
+          "triggerBounds": "[55,298][550,419]",
+          "itemBounds": "[55,584][550,667]",
+          "mousePointerEvents": 0,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        },
+        "pointer": {
+          "triggerBounds": "[55,298][550,419]",
+          "itemBounds": "[55,584][550,667]",
+          "mousePointerEvents": 8,
+          "callbacksBeforePrimaryTrigger": [],
+          "callbacksBeforePrimaryItem": ["open"]
+        }
+      },
+      "callbacks": [
+        {
+          "event": "open",
+          "detail": {
+            "open": true,
+            "reason": "input-press"
+          }
+        },
+        {
+          "event": "activate",
+          "detail": "Item 2"
+        },
+        {
+          "event": "select",
+          "detail": "Item 2"
+        },
+        {
+          "event": "open",
+          "detail": {
+            "open": false,
+            "reason": "item-press"
+          }
+        }
+      ]
+    }
+  },
+  "stockRollbackAssertions": {
+    "buttonRollback": {
+      "Menu": "secondary trigger must stay closed",
+      "Select": "secondary trigger must stay closed",
+      "Combobox": "secondary item keeps popup open"
+    },
+    "editorRollback": {
+      "Menu": "passed",
+      "Select": "passed",
+      "Combobox": "secondary trigger must stay closed"
+    }
+  }
+}

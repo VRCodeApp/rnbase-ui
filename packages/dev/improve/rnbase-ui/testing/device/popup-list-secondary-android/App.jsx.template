@@ -1,0 +1,74 @@
+import * as React from "react";
+import { Pressable, Text, View } from "react-native";
+import { Combobox } from "@rnbase-ui/react/combobox";
+import { Menu } from "@rnbase-ui/react/menu";
+import { Select } from "@rnbase-ui/react/select";
+import { PortalHost } from "@rnbase-ui/react/host";
+
+const parts = { Menu, Select, Combobox };
+const items = Array.from({ length: 12 }, (_, index) => "Item " + index);
+
+function Scenario({ name, run }) {
+  const Component = parts[name];
+  const triggerID = name + "-trigger";
+  const triggerStyle = { width: 180, height: 44, backgroundColor: "white" };
+  function record(event, detail) {
+    console.info("POPUP_SECONDARY " + JSON.stringify({ name, run, event, detail }));
+  }
+  function pointerProps(target) {
+    function phase(event, e) {
+      const { button, buttons, pointerType } = e.nativeEvent;
+      record(event, { target, button, buttons, pointerType });
+    }
+    return {
+      onPointerDown: e => phase("down", e),
+      onPointerUp: e => phase("up", e),
+    };
+  }
+  React.useEffect(() => { record("ready", null); }, []);
+  function renderItem(value) {
+    return (
+      <Component.Item key={value} testID={name + "-item-" + items.indexOf(value)}
+        {...(name === "Menu" ? {} : { value })} style={{ height: 30 }}
+        {...pointerProps(value)} onClick={() => record("activate", value)}>
+        {name === "Select" ? <Select.ItemText>{value}</Select.ItemText> : <Text>{value}</Text>}
+      </Component.Item>
+    );
+  }
+  return (
+    <Component.Root {...(name === "Combobox" ? { items } : {})}
+      {...(name === "Menu" ? {} : { onValueChange: value => record("select", value) })}
+      onOpenChange={(open, details) => record("open", { open, reason: details.reason })}>
+      {name === "Combobox"
+        ? <Combobox.Input testID={triggerID} accessibilityLabel="Find an item"
+            showSoftInputOnFocus={false} style={triggerStyle} {...pointerProps("trigger")} />
+        : <Component.Trigger testID={triggerID} style={triggerStyle} {...pointerProps("trigger")}>
+            {name === "Select" ? <Select.Value placeholder="Choose" /> : <Text>Open menu</Text>}
+          </Component.Trigger>}
+      <Component.Portal>
+        <Component.Positioner {...(name === "Select" ? { alignItemWithTrigger: false } : {})}>
+          <Component.Popup testID={name + "-popup"} style={{ width: 180, backgroundColor: "white" }}>
+            <Component.List style={{ height: 100, padding: 0 }}>
+              {name === "Combobox" ? renderItem : items.map(renderItem)}
+            </Component.List>
+          </Component.Popup>
+        </Component.Positioner>
+      </Component.Portal>
+    </Component.Root>
+  );
+}
+
+export default function App() {
+  const [scene, setScene] = React.useState({ name: null, run: 0 });
+  return <PortalHost><View style={{ flex: 1, padding: 20, paddingTop: 50 }}>
+    <View style={{ flexDirection: "row" }}>
+      {Object.keys(parts).map(name => <Pressable key={name} testID={"choose-" + name}
+        onPress={() => setScene(old => ({ name, run: old.run + 1 }))} style={{ padding: 10 }}>
+        <Text>{name}</Text>
+      </Pressable>)}
+    </View>
+    <Pressable accessibilityRole="button"><Text>Before</Text></Pressable>
+    {scene.name && <Scenario key={scene.run} {...scene} />}
+    <Pressable accessibilityRole="button"><Text>After</Text></Pressable>
+  </View></PortalHost>;
+}
