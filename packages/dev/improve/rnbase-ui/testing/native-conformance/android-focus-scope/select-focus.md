@@ -166,3 +166,9 @@ gradle --offline -p "$fixture/android-focus-scope" test \
 ```
 
 Set `RNBASE_SELECT_FOCUS_FILTER` to a case ID pattern for a smaller run. The pristine archive fails Popup 1734 in either mode.
+
+## Disabled Select.Trigger traversal
+
+SelectTrigger line 217 places `disabled` on the trigger of an enabled Select with default value `b` and two portalled options. The ordinary fixture checks its public `data-disabled` hook. The `disabled-trigger-217` Window replay moves focus to the preceding button and dispatches both phases of Android Tab. Focus reaches the following button, then reaches the trigger after enabling it, then skips it again after disabling it. All three transitions retain the same mounted trigger View. Each focused host matches the identity reported by the Activity, and the popup receives zero opening requests. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/select/trigger/SelectTrigger.test.tsx#L217-L239)
+
+Both Android key profiles use packed React `70d1c4f77f826cfa713cd44f63ecb18679a1961d46171bef9697169d4ce06b7f` and Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. With only the trigger-local disabled prop ignored in the packed SelectTrigger, Tab lands on the trigger in both disabled phases. The disabled-root, changing-disabled-root and read-only-root cases still pass. To replay these four cases use the Select Window commands above with `RNBASE_SELECT_FOCUS_FILTER='^(disabled-trigger-217|root-3120|root-3150|root-3202)$'`. This measures stock Android Window dispatch in the JVM. Installed input delivery and UIKit traversal remain unmeasured.

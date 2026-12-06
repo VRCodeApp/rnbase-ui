@@ -233,6 +233,7 @@ const cases = [
     "root-2906",
     "<Select.Root /> › select inside popover › does not bubble Escape from a non-modal select to the popover",
   ],
+  ["disabled-trigger-217", "<Select.Trigger /> › disabled state › cannot be focused when disabled"],
   ["root-3120", "<Select.Root /> › prop: disabled › sets the disabled state"],
   [
     "root-3150",
@@ -578,7 +579,9 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
   const nested = id === "root-2906";
   const multipleAnchor = multipleAnchorCase(id);
   const multiple = id === "root-6198" || id === "control-refresh-hover" || multipleAnchor;
-  const [disabled, setDisabled] = React.useState(id === "root-3120" || id === "root-3150");
+  const [disabled, setDisabled] = React.useState(
+    ["root-3120", "root-3150", "disabled-trigger-217"].includes(id),
+  );
   const [controlled, setControlled] = React.useState<string | null>("b");
   const values =
     id === "root-6488"
@@ -657,12 +660,15 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
       defaultValue={
         inToolbar || boundary || id === "trigger-29"
           ? "a"
-          : id === "root-3120" || id === "root-3150" || id === "root-3202"
+          : id === "root-3120" ||
+              id === "root-3150" ||
+              id === "root-3202" ||
+              id === "disabled-trigger-217"
             ? "b"
             : undefined
       }
       defaultOpen={id.startsWith("trigger-") || hoverDisabled}
-      disabled={disabled}
+      disabled={id !== "disabled-trigger-217" && disabled}
       readOnly={id === "root-3202"}
       required={id === "root-4399"}
       modal={nested ? false : undefined}
@@ -708,6 +714,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
         <Select.Trigger
           testID="trigger"
           ref={calls.triggerRef}
+          disabled={id === "disabled-trigger-217" ? disabled : undefined}
           className={(state) => {
             calls.triggerState = state;
             return undefined;
@@ -812,7 +819,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
             <Text>Before</Text>
           </Pressable>
         )}
-        {id === "root-3150" && (
+        {(id === "root-3150" || id === "disabled-trigger-217") && (
           <Button testID="toggle" onPress={() => setDisabled(!disabled)}>
             toggle
           </Button>
@@ -827,6 +834,7 @@ function Fixture({ id, calls }: { id: string; calls: ReturnType<typeof callbacks
           [
             "root-3120",
             "root-3150",
+            "disabled-trigger-217",
             "root-3202",
             "root-7019",
             "root-7195",
@@ -1015,7 +1023,9 @@ afterEach(async () => {
     "item-281",
     "control-trigger-public-focus",
   ].includes(id);
+  const disabledTrigger = id === "disabled-trigger-217";
   const traceIdentities =
+    disabledTrigger ||
     dynamic ||
     itemKeyboard ||
     multipleAnchor ||
@@ -1024,17 +1034,19 @@ afterEach(async () => {
     toolbarControl ||
     tracedField;
   const traceMouse = multipleAnchor || popupInstant || id.includes("item-956") || tracedField;
-  const observedIds = dynamic
-    ? ["trigger", "popup", ...dynamicItems]
-    : controlledRemoval
-      ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
-      : toolbarControl
-        ? ["toolbar", "trigger", "popup", "a", "b", "next"]
-        : tracedField
-          ? ["trigger", "popup", "1", "2", "outside"]
-          : itemKeyboard
-            ? ["before", "trigger", "popup", "one", "two", "three"]
-            : ["trigger", "popup", "a", "b", "c", "d"];
+  const observedIds = disabledTrigger
+    ? ["toggle", "trigger", "outside"]
+    : dynamic
+      ? ["trigger", "popup", ...dynamicItems]
+      : controlledRemoval
+        ? ["trigger", "popup", "list", "alice", "bob", "carol", "dave", "a", "b", "c"]
+        : toolbarControl
+          ? ["toolbar", "trigger", "popup", "a", "b", "next"]
+          : tracedField
+            ? ["trigger", "popup", "1", "2", "outside"]
+            : itemKeyboard
+              ? ["before", "trigger", "popup", "one", "two", "three"]
+              : ["trigger", "popup", "a", "b", "c", "d"];
   let step = 0;
   let nodes = new Map<number, Node>();
   const observedTags = new Set<number>();
@@ -1287,7 +1299,13 @@ afterEach(async () => {
   write(id + "-plan", {
     horizontal: toolbarControl,
     selectReplay: true,
-    tracePopupFocus: dynamic || itemKeyboard || traceMouse || controlledRemoval || toolbarControl,
+    tracePopupFocus:
+      disabledTrigger ||
+      dynamic ||
+      itemKeyboard ||
+      traceMouse ||
+      controlledRemoval ||
+      toolbarControl,
     traceSelectSelection: traceIdentities,
     traceSelectFieldFocus: tracedField,
   });
@@ -1825,6 +1843,37 @@ afterEach(async () => {
       check(() => expect(find("parent-popup")).toBeDefined());
       await key("Escape");
       check(() => expect(find("parent-popup")).toBeUndefined());
+    } else if (disabledTrigger) {
+      const start = await packet("focus-from-touch", "toggle");
+      const original = start.observedHosts?.trigger;
+      check(() => {
+        expect(original).toMatchObject({
+          nativeClass: "ReactViewGroup",
+          attached: true,
+          shown: true,
+        });
+        expect(calls.triggerState.disabled).toBe(true);
+        expect(find("trigger")?.props?.accessibilityState?.disabled).toBe(true);
+      });
+      for (const [index, destination] of ["outside", "trigger", "outside"].entries()) {
+        expectFocus(await packet("focus-from-touch", "toggle"), "toggle");
+        const tab = await key("Tab");
+        check(() => {
+          expect(tab.down.keyInput).toMatchObject({ action: 0, keyCode: 61, source: 257 });
+          expect(tab.up.keyInput).toMatchObject({
+            action: 1,
+            keyCode: 61,
+            source: 257,
+            downTime: tab.down.keyInput?.downTime,
+          });
+          expect(tab.after.focus).toBe(destination);
+          expect(tab.after.focusIdentity).toBe(tab.after.observedHosts?.[destination]?.identity);
+          expect(tab.after.observedHosts?.trigger).toEqual(original);
+          expect(calls.triggerState.disabled).toBe(destination === "outside");
+          expect(opened()).toEqual([]);
+        });
+        if (index < 2) await click("toggle");
+      }
     } else if (id === "root-3120" || id === "root-3150") {
       check(() => expect(calls.triggerState.disabled).toBe(true));
       const preceding = id === "root-3150" ? "toggle" : "before";

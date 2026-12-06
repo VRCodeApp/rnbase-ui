@@ -309,7 +309,19 @@ const dedicatedCases = {
   [positionerPath]: { [alignmentFixture]: [closedCoordinates] },
   [triggerPath]: {
     [alignmentFixture]: [...triggerSides, ...triggerFocus],
-    [selectionsFixture]: [disabledTrigger],
+    [selectionsFixture]: [
+      {
+        line: 217,
+        title: disabledTrigger,
+        platformEvidence: {
+          platform: "android-jvm-api-35",
+          status: "passed",
+          scene: "disabled-trigger-217",
+          nativeFile: "select-focus-window.native.test.tsx",
+          receipt: "android-focus-scope/select-focus.md",
+        },
+      },
+    ],
     [triggerReleaseFixture]: heldTrigger,
   },
   [filterPath]: {
@@ -496,11 +508,6 @@ const behaviorResiduals = [
     triggerPath,
     [triggerSides[1]],
     "Checks the fallback side and overlapping alignment against delivered native measurements. Native layout and physical mouse delivery remain unverified.",
-  ),
-  ...residual(
-    triggerPath,
-    [disabledTrigger],
-    "Checks the original disabled hook and focus eligibility on the actual native host. Hardware Tab and platform focus remain unverified.",
   ),
   ...residual(
     filterPath,
