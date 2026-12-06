@@ -270,7 +270,7 @@ On the iPhone simulator the default Accordion header previously exposed its trig
 
 An upstream declaration is a test defined by the pinned Base UI source. One declaration can run several times with different inputs. At this pin the original browser suite registers 11,475 cases. [Browser case counts](../web/ordinary-case-populations.json)
 
-The combined audit at `fbe7b7fd` covered all 9,650 applicable upstream declarations. The renderer covered 9,648 and the mounted Android text-selection tests covered two Drawer declarations. The inventory recorded complete native equivalents for 7,231 declarations, partial coverage for 2,419, and 234 additional product declarations specific to browsers. [Combined audit and reproduction](android-drawer-text-selection/README.md)
+The combined audit at `b43fffe6` covered all 9,650 applicable upstream declarations. The renderer covered 9,648 and the mounted Android text-selection tests covered two Drawer declarations. The inventory recorded complete native equivalents for 7,233 declarations, partial coverage for 2,417, and 234 additional product declarations specific to browsers. [Combined audit and reproduction](android-drawer-text-selection/README.md)
 
 All 12,193 tests in the ordinary renderer run passed across 812 suites. Of those, 11,174 executions mapped to upstream declarations, 1,011 checked supplemental native behavior and 8 checked test infrastructure. The audit found zero missing or duplicate mappings. The separate Fabric run passed 684 class-selector tests and 466 custom-render ref tests across the same 218 component API registrations. [Fabric ref census](shared-render-refs.md) · [Class selectors on iOS](../device/shared-class-selectors-ios/README.md)
 
