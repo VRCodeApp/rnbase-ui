@@ -210,22 +210,31 @@ export function describeNativeConformance(element, options) {
           const resolve = jest.fn(() => componentToken);
           const componentRef = React.createRef();
           const renderRef = React.createRef();
-          function propsFor(renderToken) {
+          function propsFor(renderToken, includeRefs = true) {
             return {
               ...override,
               className: fromState ? resolve : componentToken,
-              ref: componentRef,
-              render: <Target ref={renderRef} className={renderToken} />,
-              testID: "test-component",
+              ref: includeRefs ? componentRef : undefined,
+              render: <Target ref={includeRefs ? renderRef : undefined} className={renderToken} />,
+              "data-testid": "test-component",
               style: probeStyle,
             };
           }
-          const { update, unmount } = await mountClassFixture(propsFor(initialRenderToken));
+          const { update, unmount } = await mountClassFixture(
+            propsFor(initialRenderToken, !fabric),
+          );
           const root = () =>
             Target === Host
               ? screen.getByTestId("test-component", { includeHiddenElements: true })
               : checkRenderedRoot();
-          const mountedRef = componentRef.current;
+          // The upstream queries the committed root by test ID without supplying either ref.
+          const mountedRef = fabric
+            ? findRenderHost("test-component", false)
+            : componentRef.current;
+          if (fabric) {
+            expectFabricClassTokens(mountedRef, [initialComponentToken, initialRenderToken], []);
+            await update(propsFor(initialRenderToken));
+          }
           function checkTokens(present, absent = []) {
             if (fabric) {
               expect(componentRef.current).toBe(mountedRef);
@@ -352,10 +361,16 @@ export function describeNativeConformance(element, options) {
       describe("prop: className", () => {
         it("should apply the className to the root element when passed as a string", async () => {
           const ref = React.createRef();
-          const props = { className: "test-class", testID: "root", ref };
-          const { update, unmount } = await mountClassFixture(props);
+          const props = { className: "test-class", "data-testid": "root", ref };
+          const { update, unmount } = await mountClassFixture(
+            fabric ? { ...props, ref: undefined } : props,
+          );
           const root = () => screen.getByTestId("root", { includeHiddenElements: true });
-          const mountedRef = ref.current;
+          const mountedRef = fabric ? findRenderHost("root", false) : ref.current;
+          if (fabric) {
+            expectFabricClassTokens(mountedRef, ["test-class"], []);
+            await update(props);
+          }
           function checkTokens(present, absent = []) {
             if (fabric) {
               expect(ref.current).toBe(mountedRef);

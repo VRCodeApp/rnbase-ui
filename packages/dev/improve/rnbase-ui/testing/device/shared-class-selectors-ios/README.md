@@ -43,6 +43,12 @@ node "$fixture/__audit-shared-class-membership.cjs" \
   "$run/jest.json" "$browser/results.json" "$browser/vitest-outcome.json"
 ```
 
+## Finding the root without a consumer ref
+
+On `e3b88342`, the three native helpers mounted the component with the original `data-testid` and located its committed Fabric host before attaching a consumer ref. Each of the 684 rows checked token membership on that host. Attaching the component and render refs on the same mount preserved its identity. The 466 ref cases and 2,999 ordinary API tests also passed. The Avatar.Image fixture now accepts the caller's test ID when it delivers the image-load event. [Native assertions](../../native-conformance/api.jsx) · [Avatar.Image setup](../../native-conformance/api-fixture.jsx)
+
+A control removed only the `data-testid` fallback from the packed host's `testID` prop. All 684 previous class tests passed with that control. All 684 revised tests failed to locate their requested host. The React and Utils archive SHA-256 values were `b15c90c5ac4282ef45e9f01af4b8bf9caf3ef271632e48163ca5c0c5bd0ac793` and `dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3`. The React control SHA-256 was `a132dc24e24cf60cffd7ebb30a3dde49998ecd871fd0d72757394e079aa44294`. These results cover the packed Fabric test renderer. The installed iPhone and browser runs above used the archives identified in their own receipts.
+
 ## Nonbreaking spaces in native class names
 
 A stock Fabric Separator with `className={"Left\u00a0Right end"}` carries two class tokens. On `4d1486f6`, the exact class attribute retained the nonbreaking space, but native `closest` matched `.Left` and `.Right` independently and missed the full token. A standards-mode browser matched the full token. The native selector now uses ASCII whitespace for class membership and preserves non-ASCII characters in literal and escaped selectors. The regression runs through each of the 218 default roots. [Native selector](../../../configs/patching/com/github/mui/base-ui/files/packages/utils/src/native/closest.native.ts/+.ts) · [Fabric assertions](../../native-conformance/api.jsx)
