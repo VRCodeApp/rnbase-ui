@@ -210,7 +210,7 @@ public class ToastWindowTimerTest {
             assertTrue(packet, target.requestFocus());
             assertSame(packet, target, decor.findFocus());
           }
-          case "hover", "press", "drag", "return", "cancel", "release" -> {
+          case "hover", "hover-exit", "finger-hover", "pen-hover", "press", "drag", "return", "cancel", "release" -> {
             assertNotNull(packet, target);
             int[] origin = new int[2];
             int[] location = new int[2];
@@ -228,6 +228,7 @@ public class ToastWindowTimerTest {
             result.put("hit", hit).put("hitPath", hitPath)
                 .put("point", new JSONArray().put(x).put(y));
             int phase = switch (action) {
+              case "hover-exit" -> MotionEvent.ACTION_HOVER_EXIT;
               case "press" -> MotionEvent.ACTION_DOWN;
               case "release" -> MotionEvent.ACTION_UP;
               case "cancel" -> MotionEvent.ACTION_CANCEL;
@@ -236,8 +237,9 @@ public class ToastWindowTimerTest {
             };
             long now = SystemClock.uptimeMillis();
             if (phase == MotionEvent.ACTION_DOWN) contactTime = now;
-            boolean finger = id.equals("1889-finger") && phase != MotionEvent.ACTION_HOVER_MOVE;
-            int tool = finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
+            boolean finger = action.equals("finger-hover") || (id.equals("1889-finger") && phase != MotionEvent.ACTION_HOVER_MOVE);
+            int tool = action.equals("pen-hover") ? MotionEvent.TOOL_TYPE_STYLUS
+                : finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_MOUSE;
             int button = id.equals("1889-secondary") ? MotionEvent.BUTTON_SECONDARY : MotionEvent.BUTTON_PRIMARY;
             if (id.equals("1889-chord")) button |= MotionEvent.BUTTON_SECONDARY;
             var point = new PointF(x + origin[0], y + origin[1]);

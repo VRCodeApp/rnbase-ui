@@ -304,6 +304,11 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
     ((RnbaseHardwareKeyScope) view).setNumberFieldPaste(enabled);
   }
 
+  @ReactProp(name = "toastHoverEnabled")
+  public void setToastHoverEnabled(ReactViewGroup view, boolean enabled) {
+    ((RnbaseHardwareKeyScope) view).toastKeyboard.setHoverEnabled(enabled);
+  }
+
   @ReactProp(name = "toastViewports")
   public void setToastViewports(ReactViewGroup view, ReadableArray viewports) {
     ((RnbaseHardwareKeyScope) view).toastKeyboard.setViewports(viewports);
@@ -380,6 +385,7 @@ public final class RnbaseHardwareKeyScopeManager extends ReactViewManager {
         .put(RnbaseOtpBatchBackspace.EVENT, MapBuilder.of("registrationName", "onOtpBatchBackspace"))
         .put(RnbaseClipboardPaste.OTP_EVENT, MapBuilder.of("registrationName", "onOtpPaste"))
         .put(RnbaseClipboardPaste.NUMBER_FIELD_EVENT, MapBuilder.of("registrationName", "onNumberFieldPaste"))
+        .put(RnbaseToastKeyboard.HOVER_EVENT, MapBuilder.of("registrationName", "onToastScopeHover"))
         .put(RnbaseToastKeyboard.FOCUS_EVENT, MapBuilder.of("registrationName", "onToastScopeFocus"))
         .build();
   }

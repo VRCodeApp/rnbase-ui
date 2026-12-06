@@ -6,6 +6,9 @@ const scenes = [
   "905-no-redirect",
   "934",
   "934-no-close",
+  "973-hovering",
+  "973-focused",
+  "hover-boundaries",
   "1023",
   "1053",
   "1262",
@@ -40,5 +43,7 @@ const selected = process.env.RNBASE_TOAST_TIMER_CASES?.split(",");
 module.exports = scenes.filter(
   (scene) =>
     (!selected || selected.includes(scene)) &&
-    (process.env.RNBASE_TOAST_TIMER_POINTER_EVENTS !== "0" || !["1456", "1923"].includes(scene)),
+    (process.env.RNBASE_TOAST_TIMER_POINTER_EVENTS !== "0" ||
+      process.env.RNBASE_TOAST_TIMER_LEGACY_HOVER !== "1" ||
+      !["1456", "1923"].includes(scene)),
 );

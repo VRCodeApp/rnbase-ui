@@ -572,6 +572,12 @@ final class RnbaseHardwareKeyScope extends ReactViewGroup {
   }
 
   @Override
+  protected boolean dispatchHoverEvent(MotionEvent event) {
+    boolean insideToast = toastKeyboard.onHover(event);
+    return super.dispatchHoverEvent(event) || insideToast;
+  }
+
+  @Override
   public boolean dispatchTouchEvent(MotionEvent event) {
     if (contextMenuFocus != null) contextMenuFocus.onTouch(event);
     toastKeyboard.onTouch(event);

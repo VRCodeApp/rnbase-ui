@@ -50,6 +50,7 @@ jest.mock("react-native", () => {
       }),
     inputTag: "number",
     toastViewports: "Array",
+    ...(process.env.RNBASE_TOAST_TIMER_LEGACY_HOVER !== "1" && { toastHoverEnabled: "boolean" }),
     ...(process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE && {
       textInputMode: "String",
       readOnlyText: "String",
@@ -158,6 +159,7 @@ jest.mock("react-native", () => {
       topOtpBatchBackspace: { registrationName: "onOtpBatchBackspace" },
       topOtpPaste: { registrationName: "onOtpPaste" },
       topNumberFieldPaste: { registrationName: "onNumberFieldPaste" },
+      topToastScopeHover: { registrationName: "onToastScopeHover" },
       topToastScopeFocus: { registrationName: "onToastScopeFocus" },
     },
     validAttributes: Object.fromEntries(Object.keys(props).map((key) => [key, true])),
@@ -331,6 +333,7 @@ const projectedProps = [
   "scriptedPopupFocus",
   "contextMenuTab",
   "toastViewports",
+  "toastHoverEnabled",
   "popoverTabBindings",
   "retainedExitTabAnchor",
   "popupReturnExclusions",

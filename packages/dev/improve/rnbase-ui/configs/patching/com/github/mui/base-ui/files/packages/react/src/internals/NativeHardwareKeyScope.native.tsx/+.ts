@@ -109,6 +109,7 @@ interface ToastViewportBinding {
 interface ToastViewportRegistration extends ToastViewportBinding {
   endingTags: readonly number[];
   onFocusChange: (focusedTag: number) => void;
+  onHoverChange: (hovering: boolean) => void;
 }
 
 interface PopoverTabBinding {
@@ -263,6 +264,8 @@ interface ScopeProps extends ViewProps {
   numberFieldPaste?: boolean | undefined;
   onOtpPaste?: ((event: NativeOtpPasteEvent) => void) | undefined;
   toastViewports?: readonly ToastViewportBinding[] | undefined;
+  toastHoverEnabled?: boolean | undefined;
+  onToastScopeHover?: ((event: NativeSyntheticEvent<{ previousViewport: number; viewport: number }>) => void) | undefined;
   onToastScopeFocus?: ((event: ToastScopeFocusEvent) => void) | undefined;
   keyBindings: readonly NativeHardwareKey[];
   onHardwareKey?: ((event: HardwareKeyEvent) => void) | undefined;
@@ -1349,7 +1352,7 @@ export function NativeToastKeyboardHost({
         const old = current.get(entry.tag);
         if (old?.active === entry.active && old.firstTag === entry.firstTag &&
             old.mouseOrigin === entry.mouseOrigin &&
-            old.onFocusChange === entry.onFocusChange && old.endingTags.length === entry.endingTags.length &&
+            old.onFocusChange === entry.onFocusChange && old.onHoverChange === entry.onHoverChange && old.endingTags.length === entry.endingTags.length &&
             old.endingTags.every((tag, index) => tag === entry.endingTags[index])) {
           return current;
         }
@@ -1440,6 +1443,13 @@ export function NativeToastKeyboardHost({
             comboboxTabBindings={hasNativeComboboxTab && toastShortcutsEnabled ? comboboxTabBindings : undefined}
             navigationMenuTabBindings={hasNativeNavigationMenuTab ? navigationMenuTabBindings : undefined}
             onHardwareKey={popupTabRegistry ? handlePopupTab : undefined}
+            {...(scopeProps?.toastHoverEnabled != null && entries.size > 0 && {
+              toastHoverEnabled: toastViewports.length > 0,
+              onToastScopeHover: ({ nativeEvent: { previousViewport, viewport } }) => {
+                entries.get(previousViewport)?.onHoverChange(false);
+                entries.get(viewport)?.onHoverChange(true);
+              },
+            })}
             onToastScopeFocus={({ nativeEvent: { previousViewport, viewport, focusedTag } }) => {
               if (previousViewport !== viewport) entries.get(previousViewport)?.onFocusChange(0);
               entries.get(viewport)?.onFocusChange(focusedTag);

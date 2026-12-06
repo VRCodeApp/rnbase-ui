@@ -90,6 +90,16 @@ const leaveHover = useStableCallback(() => {
     updateHovering();
   });
 
+const onHoverChange = useStableCallback((hovering: boolean) => {
+    if (hovering) {
+      pendingLeave.current = false;
+      hover.current = true;
+      updateHovering();
+    } else {
+      leaveHover();
+    }
+  });
+
 React.useInsertionEffect(
     () => () => {
       queueMicrotask(() => {
@@ -147,6 +157,7 @@ React.useLayoutEffect(() => {
         endingTags: endingToastKeyboardTags(store),
         mouseOrigin: toastMouseOrigin(store),
         onFocusChange: onKeyboardFocus,
+        onHoverChange,
       });
     }
   });
@@ -218,9 +229,7 @@ React.useEffect(() => {
             event.nativeEvent.pointerType === "mouse" ||
             event.nativeEvent.pointerType === "pen"
           ) {
-            pendingLeave.current = false;
-            hover.current = true;
-            updateHovering();
+            onHoverChange(true);
           }
         },
         onPointerOver(event: React.PointerEvent) {

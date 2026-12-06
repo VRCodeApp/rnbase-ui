@@ -2551,8 +2551,16 @@ behaviorResiduals.push(
     file: "src/toast/viewport/ToastViewport.test.tsx",
     title:
       "<Toast.Viewport /> › timers › keeps timers paused while still %s after the other interaction ends",
+    line: 973,
     remaining:
-      "Both native overlap combinations are exercised through public host focus and pointer events. Physical keyboard F6, focus transfer and platform delivery remain unverified.",
+      "Both overlap orders hold the same Toast for 5001 ms and then consume its 4000 ms remainder in the mounted Android Window. The public Action and Button refs transfer focus with imperative View focus enabled. With the stock View setting the replay transfers focus through Android requestFocus. Installed input delivery remains unmeasured.",
+    platformEvidence: {
+      platform: "android-jvm-api-35",
+      status: "passed",
+      nativeFile: "toast-window-timer.native.test.tsx",
+      receipt: "android-focus-scope/toast-window-timer.md#overlapping-hover-and-focus",
+      scenes: ["973-hovering", "973-focused"],
+    },
   },
 );
 
@@ -3188,7 +3196,7 @@ for (const [line, title, remaining] of [
   [
     934,
     "runs new toast timers after onFocus closes the last toast",
-    "Native F6 enters the viewport, the caller closes the last Toast and focus returns to the same mounted Button. The next Toast mounts collapsed. Real hover and leave with pointer dispatch enabled pause and resume its timer. Default Android has no idle hover delivery and the new Toast expires without a pause. DOM hover and installed delivery remain separate.",
+    "Native F6 enters the viewport, the caller closes the last Toast and focus returns to the same mounted Button. The next Toast mounts collapsed. Mouse hover and leave pause and resume its timer with pointer dispatch enabled or disabled on the current Android bridge. DOM hover and installed delivery remain separate.",
   ],
 ]) {
   behaviorResiduals.push({

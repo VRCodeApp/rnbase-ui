@@ -12,6 +12,7 @@ import com.facebook.react.bridge.Arguments;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.WritableMap;
+import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.uimanager.ThemedReactContext;
 import com.facebook.react.uimanager.TouchTargetHelper;
 import com.facebook.react.views.textinput.ReactEditText;
@@ -23,6 +24,7 @@ import java.util.Set;
 /** Keyboard visits to Toast viewports registered within a single mounted host. */
 final class RnbaseToastKeyboard {
   static final String FOCUS_EVENT = "topToastScopeFocus";
+  static final String HOVER_EVENT = "topToastScopeHover";
   private static final long CLOSE_HANDOFF_TIMEOUT_MS = 1000;
 
   private final RnbaseHardwareKeyScope host;
@@ -35,6 +37,9 @@ final class RnbaseToastKeyboard {
   };
   private final Runnable expireCloseHandoff = this::clearCloseHandoff;
   private final Map<Integer, Viewport> viewports = new LinkedHashMap<>();
+  private final int[] hoverTarget = new int[1];
+  private boolean hoverEnabled;
+  private int hoveredViewport;
   private ViewTreeObserver observer;
   private RnbaseViewKeyCapture touchCapture;
   private final Runnable onWindowTouch = this::clearMouseContact;
@@ -75,6 +80,7 @@ final class RnbaseToastKeyboard {
         }
       }
     }
+    if (!viewports.containsKey(hoveredViewport)) setHoveredViewport(0);
     if (entryView != null) {
       Viewport current = viewports.get(entryView.getId());
       if (current == null || !current.active) {
@@ -105,6 +111,7 @@ final class RnbaseToastKeyboard {
   }
 
   private void stopObserving() {
+    setHoveredViewport(0);
     clearCloseHandoff();
     clearMouseContact();
     if (touchCapture != null) {
@@ -124,6 +131,46 @@ final class RnbaseToastKeyboard {
   private void clearMouseContact() {
     mousePress = null;
     mouseRelease = null;
+  }
+
+  void setHoverEnabled(boolean enabled) {
+    hoverEnabled = enabled;
+    if (!enabled) setHoveredViewport(0);
+  }
+
+  // Older RN configurations omit public pointer events. Observe only physical hover
+  // inside a registered viewport and keep normal Android child dispatch intact.
+  boolean onHover(MotionEvent event) {
+    if (!hoverEnabled || viewports.isEmpty() || ReactFeatureFlags.dispatchPointerEvents) return false;
+    int tool = event.getToolType(0);
+    boolean mouse = tool == MotionEvent.TOOL_TYPE_MOUSE && event.isFromSource(InputDevice.SOURCE_MOUSE);
+    boolean pen = (tool == MotionEvent.TOOL_TYPE_STYLUS || tool == MotionEvent.TOOL_TYPE_ERASER)
+        && event.isFromSource(InputDevice.SOURCE_STYLUS);
+    if (!mouse && !pen) return false;
+    switch (event.getActionMasked()) {
+      case MotionEvent.ACTION_HOVER_EXIT -> {
+        boolean hadHover = hoveredViewport != 0;
+        setHoveredViewport(0);
+        return hadHover;
+      }
+      case MotionEvent.ACTION_HOVER_ENTER, MotionEvent.ACTION_HOVER_MOVE -> {
+        hoverTarget[0] = View.NO_ID;
+        TouchTargetHelper.findTargetTagForTouch(event.getX(), event.getY(), host, hoverTarget);
+        View viewport = viewportOf(host.findViewById(hoverTarget[0]));
+        setHoveredViewport(viewport == null ? 0 : viewport.getId());
+        return viewport != null;
+      }
+      default -> { return false; }
+    }
+  }
+
+  private void setHoveredViewport(int tag) {
+    if (tag == hoveredViewport) return;
+    WritableMap state = Arguments.createMap();
+    state.putInt("previousViewport", hoveredViewport);
+    state.putInt("viewport", tag);
+    hoveredViewport = tag;
+    host.emitOnView(host, HOVER_EVENT, state);
   }
 
   void onTouch(MotionEvent event) {

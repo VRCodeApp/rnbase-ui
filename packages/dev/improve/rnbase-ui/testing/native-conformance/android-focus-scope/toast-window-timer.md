@@ -28,6 +28,8 @@ Removing only the timer resume on keyboard focus loss prevents expiry in both di
 
 ## Clicking a hovered Toast title
 
+The table records the original responder-click repair. The later viewport hover repair below also pauses the timer during idle hover on the default Android bridge.
+
 Line 1889 starts with no focused View. The public manager adds a Toast with a 300 ms timeout. A stock Android mouse moves over the committed title, then presses and releases at its center. Android hit testing returns the title's ReactTextView tag for both phases. RN dispatches a primary mouse release and click to that tag. The input focus command then reaches the containing Toast, and its root owns focus in the Activity, Window and React tree. Advancing the same timer by 600 ms leaves the Toast mounted with zero close callbacks. [Pinned original](https://github.com/mui/base-ui/blob/ecd391a1e65ed44f4dc837ae8d5ddba03fb08601/packages/react/src/toast/viewport/ToastViewport.test.tsx#L1889)
 
 On the parent package the title received the same input and the timer remained paused, but the focused tag stayed at Android's NO_ID. The mouse control with swiping disabled also measures title activation. A 20-point drag that returns to the starting point, cancellation, a secondary button, a finger, a child button and a consumer-vetoed release each exercise the boundary of the focus request. The fixture uses RN's pointer-dispatch option for mouse hover and keeps generic keyboard and imperative focus at their stock settings. Android receives the committed title text through the stock text manager in a supplied Window layout.
@@ -57,11 +59,13 @@ A title click with swiping disabled follows the same focus route. The 20-point o
 | Shared Utils                           | `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` |
 | React with responder focus rolled back | `a9c93692b4381aa2fc8ce628da0a7710ca220c5aed1456ec5d966a14142d8b7e` |
 
-The rollback alters only the emitted `toast/root/ToastRoot.native.js` focus branch and keeps the positive native release receipt. It fails the default title click, its swipe-disabled variant and the timed contact. Their neighboring default controls pass. Set `RNBASE_TOAST_TIMER_POINTER_EVENTS=0` for the default replay. The stock fixture omits the two older scenarios whose sequences require hover events and includes the explicit hover-only control above. Set `RNBASE_TOAST_TIMER_MOUSE_BRIDGE=press-only` to expose the earlier press-only bridge to JavaScript or `missing` to omit it. The mounted responder focus is a native equivalent of the click and resulting timer pause. Idle mouse hover and leave still rely on RN's pointer dispatch setting. Installed Fabric transport, physical input, and the original browser `document.activeElement` remain separate.
+The rollback alters only the emitted `toast/root/ToastRoot.native.js` focus branch and keeps the positive native release receipt. It fails the default title click, its swipe-disabled variant and the timed contact. Their neighboring default controls pass. Set `RNBASE_TOAST_TIMER_POINTER_EVENTS=0` for the default replay. The stock fixture at that revision omitted the two older scenarios whose sequences require hover events and includes the explicit hover-only control above. Set `RNBASE_TOAST_TIMER_MOUSE_BRIDGE=press-only` to expose the earlier press-only bridge to JavaScript or `missing` to omit it. The mounted responder focus is a native equivalent of the click and resulting timer pause. Idle mouse hover and leave in that package required RN pointer dispatch. Installed Fabric transport, physical input, and the original browser `document.activeElement` remain separate.
 
 The repaired pair passes 18 default and 20 pointer-enabled contracts. The 84 packed Toast renderer neighbors, six mounted Toast focus neighbors, eleven mounted NumberField mouse-route neighbors and both strict fixture type checks pass. The exact 1889 renderer and mounted bindings match the parent, and the 10,726 ordinary catalog rows are identical. Raw requests, Android responses, focus and timer traces, package resolution and archive verification are retained in `~/Library/Caches/rnbase-ui/toast-responder-c718524a`.
 
 ## F6 entry, redirect and close
+
+The line 934 default-pointer result below describes the earlier archive. The current bridge also pauses the second Toast on hover and closes it at 10101 ms after the full replay.
 
 The API 35 exchange runs the three pinned timer scripts against public packed Toast from `9d0cd4c3867c5fbb57b62958009d7e1bd91c2701`. Native F6 down and up enter the stock Window. The shipped scope delivers one Toast shortcut on release and Android reports the focused View after each command. The fixture keeps the browser timer deltas on its own deterministic JavaScript clock.
 
@@ -88,6 +92,16 @@ The fixtures for ToastViewport lines 1023, 1053 and 1295 render the Add button a
 | 1295     | With imperative View focus enabled, the public Add ref takes focus from the viewport. With the stock flag it leaves focus there. An Android `requestFocus()` on that same button then produces the blur. | Each successful transfer resumes the timer for exactly 5,000 ms. The ineffective stock ref call leaves the timer paused throughout a second 5,001 ms hold. |
 
 Rows 1023 and 1053 have complete native equivalents. Row 1295 retains the stock Button ref limitation. The matched React archive has SHA-256 `77614c2c98190625767e7680be35364d997d7cf99dce8d299e9d6fb071129a32` and Utils has `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Removing the focus pause failed all three cases. Removing the focus resume failed 1023 and 1295. Dropping Shift from the forwarded shortcut failed only 1023. The exchange observes Android API 35 Window events and the package timer under a controlled clock.
+
+## Overlapping hover and focus
+
+ToastViewport line 973 has two cases. After a stock Android Button click adds a Toast, the clock consumes 1000 ms of its 5000 ms timeout. F6 enters the viewport, focus moves to Action, and the mouse enters. In one case focus moves back to Add while the mouse stays over the viewport. In the other the mouse leaves while Action keeps focus. Both keep the same Toast for another 5001 ms. After the remaining interaction ends, the Toast survives 3999 ms and closes once on the next millisecond.
+
+The mounted API 35 exchange passes with public pointer events enabled and disabled. With imperative View focus enabled the public Action and Add refs move focus. Under the stock View setting the replay uses Android `requestFocus()` on those same Views and verifies their identities. Installed input delivery and the stock public ref route are outside this measurement.
+
+On the parent `bd15f3a8`, the stock Window loses expansion when focus returns to Add while the mouse is still over the viewport. With the current bridge, a registered viewport receives a scoped enter or exit from Android when RN pointer dispatch is off. Moving within the viewport generates no extra transition. Mouse exit from the window releases hover, pen hover starts a new visit, and finger hover leaves the timer running. With RN pointer dispatch on, the existing public pointer events handle hover. An older linked scope without the capability retains its former stock timer behavior.
+
+The matched React archive has SHA-256 `0870541d5c898c181b766a417d00eb518ae0c043ff5c034f89335c0948414738` and Utils has SHA-256 `dd13d67ab5a567d51174c87cdd9f6a238084fa0dc0976153c13276befa6467c3`. Disabling just the registered hover callback in the packed viewport restores the stock failure when focus leaves first. Leaving the mouse first still pauses through focus, and both orders pass through the public pointer route.
 
 ## Matched package controls
 
