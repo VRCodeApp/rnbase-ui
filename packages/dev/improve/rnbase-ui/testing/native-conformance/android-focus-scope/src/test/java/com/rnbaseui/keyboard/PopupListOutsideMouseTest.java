@@ -70,18 +70,20 @@ public class PopupListOutsideMouseTest {
     assertFalse(ReactNativeFeatureFlags.enableImperativeFocus());
     Path directory = Path.of(path);
     ToolbarFocusTest.write(directory.resolve("android-ready.json"), new JSONObject());
-    JSONArray ids = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 180).getJSONArray("ids");
+    var manifest = ToolbarFocusTest.read(directory.resolve("scenarios.json"), 180);
+    JSONArray ids = manifest.getJSONArray("ids");
+    boolean pointerEvents = manifest.optBoolean("pointerEvents", true);
     boolean previous = ReactFeatureFlags.dispatchPointerEvents;
     // W3C pointer delivery is the same explicit setting used by the event exchange.
-    ReactFeatureFlags.dispatchPointerEvents = true;
+    ReactFeatureFlags.dispatchPointerEvents = pointerEvents;
     try {
-      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i));
+      for (int i = 0; i < ids.length(); i++) replay(directory, ids.getString(i), pointerEvents);
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = previous;
     }
   }
 
-  private static void replay(Path directory, String id) throws Exception {
+  private static void replay(Path directory, String id, boolean pointerEvents) throws Exception {
     boolean selectAlignment = id.startsWith("select-popup-alignment-");
     boolean pageScroll = id.startsWith("menu-page-scroll-");
     boolean comboboxRelease = id.startsWith("combobox-7793-") || id.startsWith("combobox-trigger-");
@@ -91,12 +93,14 @@ public class PopupListOutsideMouseTest {
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetrics(activity);
-      var react = new BridgeReactContext(activity) {
+      var react = !pointerEvents ? ContextMenuReleaseTest.hitTestContext(activity) : new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
       };
       var context = new ThemedReactContext(react, activity, "Popup List Outside Mouse", 1);
-      var root = PopupFinalFocusTest.inputRoot(context);
+      var root = pointerEvents ? PopupFinalFocusTest.inputRoot(context) : PopupFinalFocusTest.inputRoot(context, false, false);
+      var observer = pointerEvents ? null : new RnbaseMouseModifiers(react);
+      if (observer != null) observer.initialize();
       activity.setContentView(root);
       controller.windowFocusChanged(true);
       View decor = activity.getWindow().getDecorView();
@@ -191,7 +195,10 @@ public class PopupListOutsideMouseTest {
         JSONObject request = ToolbarFocusTest.read(directory.resolve(packet + "-send.json"), 120);
         JSONObject action = request.getJSONObject("action");
         String name = action.getString("name");
-        if (name.equals("done")) return;
+        if (name.equals("done")) {
+          if (observer != null) observer.invalidate();
+          return;
+        }
         projection.layoutEvents = new JSONArray();
         projection.rejectedCommands = new JSONArray();
         projection.apply(request);
@@ -242,6 +249,7 @@ public class PopupListOutsideMouseTest {
             case "down" -> MotionEvent.ACTION_DOWN;
             case "move" -> MotionEvent.ACTION_MOVE;
             case "up" -> MotionEvent.ACTION_UP;
+            case "cancel" -> MotionEvent.ACTION_CANCEL;
             case "pan" -> MotionEvent.ACTION_DOWN;
             case "wheel" -> MotionEvent.ACTION_SCROLL;
             default -> throw new AssertionError(name);
@@ -285,7 +293,7 @@ public class PopupListOutsideMouseTest {
                 0, downTime, SystemClock.uptimeMillis(), true);
             ReflectionHelpers.callInstanceMethod(window, "dispatchInputEvent", ClassParameter.from(InputEvent.class, up));
           }
-          if (phase == MotionEvent.ACTION_UP || name.equals("pan")) downTime = 0;
+          if (phase == MotionEvent.ACTION_UP || phase == MotionEvent.ACTION_CANCEL || name.equals("pan")) downTime = 0;
         }
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(17));
         assertTrue(id, decor.hasWindowFocus());
@@ -296,6 +304,29 @@ public class PopupListOutsideMouseTest {
           assertSame("focus resolves to the projected editor", projection.mounted.get(editor.getId()), editor);
           result.put("editorText", editor.getText().toString())
               .put("editorIdentity", System.identityHashCode(editor));
+        }
+        if (observer != null) {
+          var probe = ContextMenuReleaseTest.mousePressProbe("getPrimaryPressRoute");
+          ContextMenuReleaseTest.recordPressOwnership(result, observer, probe, "primaryPressRoute", 0.0);
+          var beginDrag = ContextMenuReleaseTest.mousePressProbe("beginPrimaryMouseDrag");
+          if (beginDrag != null) {
+            ContextMenuReleaseTest.recordPressOwnership(result, observer, beginDrag, "beganDrag", false);
+            var events = result.getJSONArray("events");
+            for (int i = 0; i < events.length(); i++) {
+              var event = events.getJSONObject(i);
+              String type = event.getString("type");
+              if (!type.equals("topTouchMove") && !type.equals("topTouchEnd")) continue;
+              var payload = event.getJSONObject("payload");
+              // Reading keyboard modifiers and resolving the release target are independent.
+              if (id.equals("combobox-trigger-547") && type.equals("topTouchEnd")) {
+                assertEquals(0.0, observer.consumeReleaseModifiers(payload.getDouble("targetSurface"),
+                    payload.getDouble("target"), payload.getDouble("identifier"), payload.getDouble("timestamp")), 0.0);
+              }
+              var path = observer.getPrimaryMouseDragPath(payload.getDouble("targetSurface"), payload.getDouble("target"),
+                  payload.getDouble("identifier"), payload.getDouble("timestamp"), type.equals("topTouchEnd"));
+              event.put("dragPath", new JSONArray(path.toArrayList()));
+            }
+          }
         }
         if (selectAlignment) {
           var textMetrics = new JSONObject();

@@ -21,7 +21,7 @@ import { dismissNativeKeyboardEscape, getNativeDismissalStore } from '../../util
 import { NativePortalDestinationContext } from '../../utils/popups/portal/NativePortalHost.native';
 import { focusNativeOverlayTarget } from '../../utils/popups/focus/FloatingFocusManager.native';
 import { getNativeFocusTarget, NativeOverlayFocusContext } from '../../utils/popups/focus/NativeOverlayFocusContext.native';
-import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';`,
+import { beginNativeComboboxResponderDrag, updateNativeComboboxResponderDrag, cancelNativeComboboxResponderDrag, beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeComboboxBoundaryProps, nativeComboboxContains, nativeComboboxKeyEvent, releaseNativeComboboxDragTrigger, suppressNativeComboboxDragPress, useNativeComboboxTouchScrollLock } from '../utils/nativeCombobox.native';`,
     );
     replace(
       "const listElement = store.useState('listElement');",
@@ -37,15 +37,38 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
   const triggerLabel = store.useState('nativeLabel');
   const inputElement = store.useState('inputElement');
   const inline = store.useState('inline');
+  const boundaryProps = nativeComboboxBoundaryProps(store);
   const touchScrollLockProps = useNativeComboboxTouchScrollLock(store, 'trigger');
+  function openFromMouseDown(event: React.PointerEvent<HTMLElement> | React.TouchEvent<HTMLElement>) {
+    store.context.forceMount();
+    if (!inputInsidePopup) store.context.inputRef.current?.focus();
+    const details = createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, event.currentTarget);
+    store.setOpen(true, details);
+    if (details.isCanceled) clearNativeComboboxOpeningDrag(store);
+  }
   const focusTrigger = useStableCallback(() => focusNativeOverlayTarget(triggerRef.current));
   const fieldLabel = useNativeLabelAction(id, inputInsidePopup && !disabled, focusTrigger);`,
     );
     after(
       pair("aria-labelledby", "ariaLabelledBy"),
       `,
-        ...nativeComboboxBoundaryProps(store),
+        ...boundaryProps,
         ...touchScrollLockProps,
+        onTouchStart(event) {
+          boundaryProps.onTouchStart(event);
+          if (!beginNativeComboboxResponderDrag(store, event, disabled)) return;
+          openFromMouseDown(event);
+        },
+        onTouchMove(event) {
+          updateNativeComboboxResponderDrag(store, event, false);
+        },
+        onTouchEnd(event) {
+          boundaryProps.onTouchEnd(event);
+          updateNativeComboboxResponderDrag(store, event, true);
+        },
+        onTouchCancel(event) {
+          cancelNativeComboboxResponderDrag(store, event);
+        },
         'aria-label': inputInsidePopup ? fieldLabel ?? triggerLabel : undefined,
         'aria-hidden': open && inputElement != null && !inputInsidePopup ? true : undefined`,
     );
@@ -79,11 +102,7 @@ import { beginNativeComboboxOpeningDrag, clearNativeComboboxOpeningDrag, nativeC
     edits.push(
       method("onMouseDown").replace(`onPointerDown(event) {
           if (disabled || !beginNativeComboboxOpeningDrag(store, event, inputInsidePopup ? nativeDestination : null)) return;
-          store.context.forceMount();
-          if (!inputInsidePopup) store.context.inputRef.current?.focus();
-          const details = createChangeEventDetails(REASONS.triggerPress, event.nativeEvent, event.currentTarget);
-          store.setOpen(true, details);
-          if (details.isCanceled) clearNativeComboboxOpeningDrag(store);
+          openFromMouseDown(event);
         },
         onPointerUp(event) {
           releaseNativeComboboxDragTrigger(store, event);

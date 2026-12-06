@@ -129,17 +129,7 @@ public class TextPopupFieldWindowTest {
       activity.setTheme(android.R.style.Theme_Material_Light_NoActionBar);
       controller.setup().visible();
       DisplayMetricsHolder.initDisplayMetricsIfNotInitialized(activity);
-      var react = observeMouse ? new ContextMenuReleaseTest.ReleaseContext(activity) {
-        // The projection owns tag lookup. Android and RN perform the actual release hit test.
-        @Override public UIManager getFabricUIManager() {
-          return (UIManager) java.lang.reflect.Proxy.newProxyInstance(UIManager.class.getClassLoader(),
-              new Class<?>[]{UIManager.class}, (proxy, method, args) -> {
-                if (method.getName().equals("resolveView")) return activity.findViewById((int) args[0]);
-                if (method.getReturnType() == boolean.class) return false;
-                return null;
-              });
-        }
-      } : new BridgeReactContext(activity) {
+      var react = observeMouse ? ContextMenuReleaseTest.hitTestContext(activity) : new BridgeReactContext(activity) {
         @Override public boolean hasActiveReactInstance() { return true; }
         @Override public <T extends NativeModule> T getNativeModule(Class<T> type) { return null; }
         // Stock ScrollView can query Fabric during editor focus search. There is no JNI tree here.

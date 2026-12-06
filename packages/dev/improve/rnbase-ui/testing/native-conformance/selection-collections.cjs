@@ -1983,7 +1983,7 @@ const comboboxSelectionOwnershipCases = {
   "<Combobox.Root /> › prop: multiple › keeps the active item when the post-selection input clear is canceled":
     "The renderer observes each committed active-descendant prop and verifies the option stays selected and highlighted with its original native press event. Browser attribute mutation records and physical delivery remain unverified.",
   "<Combobox.Root /> › prop: multiple › keeps the filter text when a drag-select release commits the selection":
-    "The renderer delivers a held trigger gesture. A mounted Android API 35 Window also hits the trigger and releases on the highlighted Apple host, commits one item-press, and leaves app in the same focused editor when its item-owned input clear is canceled. The default-open DOM mouseup, literal DOM attributes, and installed mouse delivery remain outside this replay.",
+    "The renderer delivers a held trigger gesture. In both Android API 35 pointer profiles, one held gesture from trigger to highlighted Apple commits one item-press. Canceling the item-owned input clear leaves app in the same focused editor. The default-open DOM mouseup, literal DOM attributes, and installed mouse delivery remain outside this replay.",
   "<Combobox.Root /> › prop: autoHighlight › keeps gridcell typeahead active across Space in row mode without selecting":
     "The renderer delivers the key and native text change, verifying the highlighted cell and trailing space without a selection. Physical keyboard editing remains unverified.",
   "<Combobox.Root /> › prop: autoHighlight › clears active highlight when removing the highlighted chip item":
@@ -4135,13 +4135,15 @@ behaviorResiduals.push(
     remaining:
       "A mounted PortalHost routes the paired mouse release from another native host. The renderer supplies window measurements and pointer phases. Physical delivery and the browser's document mouseup listener remain open.",
   })),
-  ...comboboxHeldRelease.dragCases.map(({ line, title }) => ({
-    file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
-    line,
-    title,
-    remaining:
-      "With RN pointer dispatch enabled, the mounted API 35 Window delivers the trigger down and option release. Only a held move over Beta commits it. With pointer dispatch disabled, the stock responder opens on release, so the option is unavailable during the hold.",
-  })),
+  ...comboboxHeldRelease.dragCases
+    .filter(({ hover }) => hover)
+    .map(({ line, title }) => ({
+      file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
+      line,
+      title,
+      remaining:
+        "The mounted API 35 Window verifies the highlighted Beta option, focus and one selection on release in both pointer profiles. The original also reads the literal DOM data-highlighted attribute.",
+    })),
   ...Object.entries(comboboxTriggerDragCases).map(([title, remaining]) => ({
     file: "src/combobox/trigger/ComboboxTrigger.test.tsx",
     title,
@@ -4639,7 +4641,11 @@ behaviorResiduals.push({
 });
 if (process.env.RNBASE_COMBOBOX_HELD_RELEASE_EXCHANGE) {
   nativeContracts["combobox-held-release-window.native.test.tsx"] = Object.fromEntries(
-    [...comboboxHeldRelease.cases, ...comboboxHeldRelease.dragCases].map(({ title }) => [title, 1]),
+    [
+      ...comboboxHeldRelease.cases,
+      ...comboboxHeldRelease.windowDragCases,
+      ...comboboxHeldRelease.responderControls,
+    ].map(({ title }) => [title, 1]),
   );
 }
 if (process.env.RNBASE_COMBOBOX_CHIPS_MOUSE_EXCHANGE) {

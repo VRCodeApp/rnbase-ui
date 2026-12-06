@@ -16,7 +16,7 @@ import { isNativeKeyboardActivation } from '../../internals/nativeKeyboardEvent.
 import { getNativeLabelText } from '../../internals/labelable-provider/NativeLabelContext.native';
 import { makeEventPreventable } from '../../merge-props/mergeProps';
 import { host, prepareHostRenderProps } from '../../rn-host';
-import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItemActivation, recordNativeComboboxItemPointer, releaseNativeComboboxDragItem, suppressNativeComboboxDragPress, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
+import { activateNativeComboboxItem, hoverNativeComboboxDrag, registerComboboxResponderItem, nativeComboboxItemActivation, recordNativeComboboxItemPointer, releaseNativeComboboxDragItem, suppressNativeComboboxDragPress, useNativeComboboxItemOrder } from '../utils/nativeCombobox.native';`,
     );
     after(
       find("const itemRef = React.useRef<HTMLDivElement | null>(null);"),
@@ -143,13 +143,20 @@ import { activateNativeComboboxItem, hoverNativeComboboxDrag, nativeComboboxItem
     if (!node) {
       return undefined;
     }
+    const removeResponderItem = registerComboboxResponderItem(store, node);
     nativePopupItemMetadata.set(node, { id, disabled, row: isRow ?? undefined });
-    nativeComboboxItemActivation.set(node, { onClick, onPress: activationPress });
+    nativeComboboxItemActivation.set(node, { onClick, onPress: activationPress,
+      dragSelectable: !navigable && !readOnly && !disabled,
+      hover: itemProps.onPointerMove && hasRegistered ? (event) => {
+        store.context.setIndices({ activeIndex: index, type: 'pointer', event: event.nativeEvent });
+      } : undefined,
+    });
     return () => {
+      removeResponderItem?.();
       nativePopupItemMetadata.delete(node);
       nativeComboboxItemActivation.delete(node);
     };
-  }, [disabled, id, isRow, onClick, activationPress]);
+  }, [disabled, id, isRow, onClick, activationPress, itemProps.onPointerMove, hasRegistered, index, store, navigable, readOnly]);
   const activeItemLabel = highlighted
     ? (renderedItem.props['aria-label'] ?? renderedItem.props.accessibilityLabel ??
         getNativeLabelText(renderedItem.props.children))

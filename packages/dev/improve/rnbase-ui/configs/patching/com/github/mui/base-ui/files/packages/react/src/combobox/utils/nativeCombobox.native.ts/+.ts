@@ -7,12 +7,14 @@ import { TextInput } from "react-native";
 import type { GestureResponderEvent } from "react-native";
 import { nativeCompositeOrder } from "../../internals/composite/list/compareNativeOrder.native";
 import { createChangeEventDetails } from "../../internals/createBaseUIEventDetails";
+import { getNativeMouseModifiers, responderIdentity } from "../../internals/nativeMouseModifiers.native";
+import { nativeHardwareMenuTag } from "../../internals/NativeHardwareKeyScope.native";
 import { isNativeEventPrevented } from "../../internals/nativeEventPrevented.native";
 import { measureNativeRect } from "../../internals/useNativeAnchoredLayout.native";
 import { REASONS } from "../../internals/reasons";
 import { getHighlightReason } from "../../utils/getHighlightReason";
 import { nativePopupItemMetadata, nativePopupItemPressType } from "../../utils/popups/interactions/nativePopupItemMetadata.native";
-import { nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
+import { getNativeDismissalStore, nativeOverlayOwnsStore } from "../../utils/popups/portal/NativeOverlayLayer.native";
 import { markNativePortalTouch, useNativePortalTouchScrollLock, type PortalHostHandle } from "../../utils/popups/portal/NativePortalHost.native";
 import type { DialogStore } from "../../dialog/store/DialogStore";
 import type { ComboboxStore } from "../store";
@@ -28,26 +30,112 @@ const openingDrags = new WeakMap<ComboboxStore, OpeningDrag>();
 // Pressability can deliver a press after the pointer handler has already committed or vetoed it.
 const consumedReleases = new WeakMap<ComboboxStore, { target: HTMLElement; event: PointerEvent }>();
 
+type ResponderIdentity = NonNullable<ReturnType<typeof responderIdentity>>;
+type ResponderDrag = { trigger: HTMLElement; start: ResponderIdentity; released: boolean; hovered?: HTMLElement };
+const responderDrags = new WeakMap<ComboboxStore, ResponderDrag>();
+// Pressability can deliver the trigger press after selection has already closed the popup.
+const responderPresses = new WeakMap<ComboboxStore, ResponderDrag>();
+
+const responderItems = new WeakMap<ComboboxStore, Map<number, HTMLElement>>();
+
+export function registerComboboxResponderItem(store: ComboboxStore, item: HTMLElement) {
+  if (!getNativeMouseModifiers()?.beginPrimaryMouseDrag) return;
+  const tag = nativeHardwareMenuTag(item);
+  if (tag == null) return;
+  let rows = responderItems.get(store);
+  if (!rows) {
+    rows = new Map();
+    responderItems.set(store, rows);
+  }
+  rows.set(tag, item);
+  return () => { if (rows.get(tag) === item) rows.delete(tag); };
+}
+
+function matchesResponder(drag: ResponderDrag, identity: ResponderIdentity) {
+  return drag.start[0] === identity[0] && drag.start[1] === identity[1] &&
+    drag.start[2] === identity[2] && identity[3] >= drag.start[3];
+}
+
+export function beginNativeComboboxResponderDrag(store: ComboboxStore, event: React.TouchEvent<HTMLElement>, disabled: boolean) {
+  responderPresses.delete(store);
+  responderDrags.delete(store);
+  const mouse = getNativeMouseModifiers();
+  const identity = responderIdentity(event.nativeEvent);
+  if (disabled || store.select("open") || store.state.inline || isNativeEventPrevented(event) ||
+      !identity || !mouse?.getPrimaryMouseDragPath || !mouse.beginPrimaryMouseDrag?.(...identity)) return false;
+  clearNativeComboboxOpeningDrag(store);
+  const drag = { trigger: event.currentTarget, start: identity, released: false };
+  responderDrags.set(store, drag);
+  responderPresses.set(store, drag);
+  return true;
+}
+
+export function updateNativeComboboxResponderDrag(store: ComboboxStore, event: React.TouchEvent<HTMLElement>, release: boolean) {
+  const drag = responderDrags.get(store);
+  const identity = responderIdentity(event.nativeEvent);
+  if (!drag || drag.released || !identity || !matchesResponder(drag, identity) || drag.trigger !== event.currentTarget) return;
+  if (!store.select("open") || store.state.triggerElement !== drag.trigger || isNativeEventPrevented(event)) return;
+  const path = getNativeMouseModifiers()?.getPrimaryMouseDragPath?.(...identity, release);
+  if (!path?.length) return;
+  const rows = responderItems.get(store);
+  const item = path.map(tag => rows?.get(tag)).find(row => row != null);
+  if (!release) {
+    drag.hovered = item;
+    if (item && !nativePopupItemMetadata.get(item)?.disabled) {
+      nativeComboboxItemActivation.get(item)?.hover?.(event);
+    }
+    return;
+  }
+  drag.released = true;
+  if (item) {
+    if (drag.hovered === item && store.context.listRef.current[store.state.activeIndex ?? -1] === item &&
+        nativeComboboxItemActivation.get(item)?.dragSelectable) {
+      nativePopupItemPressType.set(event.nativeEvent, "mouse");
+      activateNativeComboboxItem(item, event);
+    }
+    return;
+  }
+  if (getNativeDismissalStore() === store.interactions &&
+      ![drag.trigger, store.state.positionerElement, store.state.listElement].some(
+        host => host && path.includes(nativeHardwareMenuTag(host) ?? -1))) {
+    cancelWhenOutside(store, drag, drag.trigger, event.nativeEvent);
+  }
+}
+
+export function cancelNativeComboboxResponderDrag(store: ComboboxStore, event: React.TouchEvent<HTMLElement>) {
+  const drag = responderPresses.get(store);
+  const identity = responderIdentity(event.nativeEvent);
+  if (!drag || drag.trigger !== event.currentTarget || !identity || !matchesResponder(drag, identity)) return;
+  responderPresses.delete(store);
+  if (responderDrags.get(store) !== drag) return;
+  responderDrags.delete(store);
+  if (!drag.released && store.select("open") && store.state.triggerElement === drag.trigger && !isNativeEventPrevented(event)) {
+    store.setOpen(false, createChangeEventDetails(REASONS.cancelOpen, event.nativeEvent));
+  }
+}
+
 function mouseDrag(store: ComboboxStore, event: PointerEvent) {
   const drag = openingDrags.get(store);
   return event.pointerType === "mouse" && event.isPrimary !== false && drag?.pointerId === event.pointerId ? drag : undefined;
 }
 
 export function hasNativeComboboxOpeningDrag(store: ComboboxStore) {
-  return openingDrags.has(store);
+  return openingDrags.has(store) || responderDrags.has(store);
 }
 
 export function clearNativeComboboxOpeningDrag(store: ComboboxStore) {
   openingDrags.get(store)?.forgetRelease?.();
   openingDrags.delete(store);
+  responderDrags.delete(store);
 }
 
-function cancelWhenOutside(store: ComboboxStore, drag: OpeningDrag, trigger: HTMLElement, sample: PointerEvent) {
-  const x = sample.clientX ?? sample.pageX ?? sample.screenX;
-  const y = sample.clientY ?? sample.pageY ?? sample.screenY;
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+function cancelWhenOutside(store: ComboboxStore, drag: OpeningDrag | ResponderDrag, trigger: HTMLElement, sample: PointerEvent | TouchEvent) {
+  const point = sample as Partial<PointerEvent>;
+  const x = point.clientX ?? point.pageX ?? point.screenX;
+  const y = point.clientY ?? point.pageY ?? point.screenY;
+  if (x == null || y == null || !Number.isFinite(x) || !Number.isFinite(y)) return;
   measureNativeRect(trigger, (bounds) => {
-    if (!bounds || openingDrags.get(store) !== drag || store.state.triggerElement !== trigger || !store.select("open")) return;
+    if (!bounds || (openingDrags.get(store) !== drag && responderDrags.get(store) !== drag) || store.state.triggerElement !== trigger || !store.select("open")) return;
     const tolerance = 5;
     if (x < bounds.x - tolerance || x > bounds.x + bounds.width + tolerance ||
         y < bounds.y - tolerance || y > bounds.y + bounds.height + tolerance) {
@@ -133,6 +221,9 @@ export function releaseNativeComboboxDragTrigger(store: ComboboxStore, event: Na
 }
 
 export function suppressNativeComboboxDragPress(store: ComboboxStore, event: React.MouseEvent) {
+  const responder = responderPresses.get(store);
+  const identity = responderIdentity(event.nativeEvent);
+  if (responder && responder.trigger === event.currentTarget && identity && matchesResponder(responder, identity)) return true;
   const release = consumedReleases.get(store);
   const native = event.nativeEvent as PointerEvent & { actionName?: string; key?: string };
   if (!release || release.target !== event.currentTarget || release.event === native || native.actionName || native.key) {
@@ -172,12 +263,14 @@ export function useNativeComboboxItemOrder() {
 export const nativeComboboxItemActivation = new WeakMap<
   Element,
   {
+    dragSelectable: boolean;
+    hover?: ((event: React.TouchEvent<HTMLElement>) => void) | undefined;
     onClick?: React.MouseEventHandler | undefined;
     onPress?: ((event: GestureResponderEvent) => void) | undefined;
   }
 >();
 
-export function activateNativeComboboxItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent) {
+export function activateNativeComboboxItem(item: HTMLElement, source: React.KeyboardEvent | React.PointerEvent | React.TouchEvent<HTMLElement>) {
   if (nativePopupItemMetadata.get(item)?.disabled) {
     return;
   }

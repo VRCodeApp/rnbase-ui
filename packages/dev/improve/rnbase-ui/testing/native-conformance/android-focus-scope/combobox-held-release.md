@@ -21,11 +21,19 @@ ComboboxTrigger lines 547, 585 and 728 start a primary mouse press on the trigge
 
 The matched public React and Utils archives at `8fc4ec54` had SHA-256 digests `acee958d83adc0da17b39fcd223c0079a837d91c6c410491f3daaf1edffd131b` and `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0`. Suppressing item drag release lost both Beta selections and the multiple-selection Apple release. Letting any primary item release activate the item selected Beta without a hover and broke the independent ordinary-click control. Removing only the highlighted-item guard left the other release guards effective in this sequence.
 
-On the same packages with RN pointer dispatch disabled, the measured trigger press left the popup closed during down and opened it after up in the popup-editor fixture. This prevents the same held gesture from reaching an option. The three registrations retain this limitation. These measurements used the mounted API 35 JVM Window. [Stock trigger mouse phases](combobox-chip-remove.md)
+## Stock Android responder
+
+On the parent `c2d03dcd`, the stock Android responder opened the popup after the primary mouse release. All three trigger cases needed the popup while the button was still down. With the repair, the same down event opens the popup. Android delivers subsequent responder events to the trigger, so the native module records the View hierarchy under the mouse when the Window receives each held move and release. A selection requires a move onto the active option and a release on that same option. [Stock trigger mouse phases](combobox-chip-remove.md)
+
+Both RN pointer profiles select Beta once with either editor arrangement, and both leave the selection empty when the mouse skips the move. In the multiple-selection fixture the same native editor retains focus and the text `app`. The value change and canceled input clear both carry the original release event. The stock responder delivers that event to the trigger. The pointer dispatcher delivers it to Apple. ComboboxTrigger 547 and 585 retain the browser’s literal `data-highlighted` assertion. Line 728’s zero-value assertion has a dedicated RN counterpart.
+
+An Android `ACTION_CANCEL` after hovering Beta closes the popup once with reason `cancel-open`. Moving over Beta and releasing on Alpha, releasing on a disabled option, or dragging in a read-only Combobox produces no value change. An opening veto receives one request. A finger tap still opens on release, and a bridge without the new mouse methods still opens and focuses the editor on click. A separate check consumes the release’s keyboard modifiers before looking up its hit path.
+
+The fresh public archives were React `e32f0f86f1bd96f2da9de8dad209b2510c9ab9fb9b474304378cdd97833fd83e` and Utils `0d2dcfe513722ede54d998128718601fa2b31ad4f61a43187484d5b76b524da0` (SHA-256). Disabling responder drag tracking in the packed React module reproduces the missed opening. Skipping the hover and active-option checks selects an option on a direct release or after moving over a different row. These checks use an API 35 JVM Window. Installed Fabric input delivery remains unmeasured.
 
 ## Replay
 
-Extract a fresh matched React and Utils archive pair into `packed_app`. Use JDK 17 and the [Android dependency paths](README.md). The shared coordinate exchange uses `-PpopupOutsideMouseExchange`. Run these commands with the same fresh exchange directory.
+Extract a fresh matched React and Utils archive pair into `packed_app`. Use JDK 17 and the [Android dependency paths](README.md). The shared coordinate exchange uses `-PpopupOutsideMouseExchange`. Use the same fresh exchange directory for the paired commands. Set `RNBASE_COMBOBOX_HELD_RELEASE_POINTER_EVENTS=false` for the stock responder and `true` for the pointer dispatcher before starting Jest. With the older Android mouse module, also set `RNBASE_COMBOBOX_HELD_RELEASE_LEGACY=1` in the stock run.
 
 ```sh
 repo="$PWD"

@@ -33,6 +33,8 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
   private static final int MAX_PENDING_CONTACTS = 32;
   private final ArrayDeque<Press> nonPrimaryPresses = new ArrayDeque<>();
   private final ArrayDeque<Press> primaryPresses = new ArrayDeque<>();
+  private record DragHit(int surface, int target, int pointer, long time, boolean release, int[] path) {}
+  private final ArrayDeque<DragHit> dragHits = new ArrayDeque<>();
   private final ArrayDeque<Release> releases = new ArrayDeque<>();
   private final Map<MouseDevice, Long> nonPrimaryDowns = new HashMap<>();
   private final Map<MouseDevice, MouseDown> responderDowns = new HashMap<>();
@@ -45,7 +47,8 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     final long downTime, timestamp;
     final float x, y;
     boolean withinClickSlop = true;
-    boolean trackMenu;
+    boolean trackRelease;
+    boolean trackMoves;
 
     MouseDown(TouchEvent touch, MotionEvent motion) {
       target = touch.getViewTag();
@@ -67,7 +70,7 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     final int surface, target, pointer, modifiers;
     final long time;
     final boolean nonPrimary, primaryResponderClick;
-    int[] menuHitPath;
+    int[] dragHitPath;
 
     Release(TouchEvent event, MotionEvent motion, boolean nonPrimary, boolean primaryResponderClick) {
       surface = event.getSurfaceId();
@@ -105,6 +108,7 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     nonPrimaryPresses.clear();
     primaryPresses.clear();
     releases.clear();
+    dragHits.clear();
     nonPrimaryDowns.clear();
     responderDowns.clear();
     super.invalidate();
@@ -156,6 +160,9 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
             responderDowns.remove(device);
           } else {
             down.withinClickSlop &= withinClickSlop(down, motion);
+            if (down.trackMoves) {
+              rememberDragHit(touch, down, false, dragHitPath(down.target, motion));
+            }
           }
         }
         return;
@@ -174,14 +181,24 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
       // The JS responder can run several releases behind the Android dispatcher.
       if (releases.size() == MAX_PENDING_CONTACTS) releases.removeLast();
       var release = new Release(touch, motion, nonPrimary, primaryResponderClick);
-      if (matchingRelease && down.trackMenu) release.menuHitPath = menuHitPath(touch.getViewTag(), motion);
+      if (matchingRelease && down.trackRelease) {
+        release.dragHitPath = dragHitPath(down.target, motion);
+        if (down.trackMoves) rememberDragHit(touch, down, true, release.dragHitPath);
+      }
       releases.addFirst(release);
     }
   }
 
+  // Selection and keyboard modifier handlers can read the same release in either order.
+  private void rememberDragHit(TouchEvent touch, MouseDown down, boolean release, int[] path) {
+    if (dragHits.size() == MAX_PENDING_CONTACTS) dragHits.removeLast();
+    dragHits.addFirst(new DragHit(touch.getSurfaceId(), down.target, down.pointer,
+        touch.getTimestampMs(), release, path));
+  }
+
   // RN's responder END targets the original trigger, even after moving over the new popup.
   // Take the hit at dispatch time so a later mount cannot change the selected row.
-  private int[] menuHitPath(int origin, MotionEvent motion) {
+  private int[] dragHitPath(int origin, MotionEvent motion) {
     if (!UiThreadUtil.isOnUiThread()) return null;
     var manager = getReactApplicationContext().getFabricUIManager();
     if (manager == null) return null;
@@ -202,11 +219,21 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
 
   @ReactMethod(isBlockingSynchronousMethod = true)
   public synchronized boolean beginMenuMouseDrag(double surface, double target, double pointer, double time) {
+    return beginDrag(surface, target, pointer, time, false);
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized boolean beginPrimaryMouseDrag(double surface, double target, double pointer, double time) {
+    return beginDrag(surface, target, pointer, time, true);
+  }
+
+  private boolean beginDrag(double surface, double target, double pointer, double time, boolean trackMoves) {
     for (var entry : responderDowns.entrySet()) {
       var down = entry.getValue();
       if (entry.getKey().surface() == surface && down.target == target
           && down.pointer == pointer && down.timestamp == time) {
-        down.trackMenu = true;
+        down.trackRelease = true;
+        down.trackMoves |= trackMoves;
         return true;
       }
     }
@@ -218,7 +245,20 @@ public final class RnbaseMouseModifiers extends ReactContextBaseJavaModule
     var tags = Arguments.createArray();
     for (Release release : releases) {
       if (release.surface == surface && release.target == target && release.pointer == pointer && release.time == time) {
-        if (release.menuHitPath != null) for (int tag : release.menuHitPath) tags.pushInt(tag);
+        if (release.dragHitPath != null) for (int tag : release.dragHitPath) tags.pushInt(tag);
+        break;
+      }
+    }
+    return tags;
+  }
+
+  @ReactMethod(isBlockingSynchronousMethod = true)
+  public synchronized WritableArray getPrimaryMouseDragPath(double surface, double target, double pointer, double time, boolean release) {
+    var tags = Arguments.createArray();
+    for (var hit : dragHits) {
+      if (hit.surface() == surface && hit.target() == target && hit.pointer() == pointer
+          && hit.time() == time && hit.release() == release) {
+        if (hit.path() != null) for (int tag : hit.path()) tags.pushInt(tag);
         break;
       }
     }

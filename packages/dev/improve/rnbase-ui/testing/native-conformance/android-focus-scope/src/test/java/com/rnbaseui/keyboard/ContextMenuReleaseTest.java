@@ -16,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import com.facebook.react.bridge.BridgeReactContext;
 import com.facebook.react.bridge.NativeModule;
+import com.facebook.react.bridge.UIManager;
 import com.facebook.react.config.ReactFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlags;
 import com.facebook.react.internal.featureflags.ReactNativeFeatureFlagsLocalAccessor;
@@ -91,6 +92,20 @@ public class ContextMenuReleaseTest {
     } finally {
       ReactFeatureFlags.dispatchPointerEvents = previous;
     }
+  }
+
+  static ReleaseContext hitTestContext(Activity activity) {
+    return new ReleaseContext(activity) {
+      // The projection owns tag lookup. Android and RN perform the actual release hit test.
+      @Override public UIManager getFabricUIManager() {
+        return (UIManager) java.lang.reflect.Proxy.newProxyInstance(UIManager.class.getClassLoader(),
+            new Class<?>[]{UIManager.class}, (proxy, method, args) -> {
+              if (method.getName().equals("resolveView")) return activity.findViewById((int) args[0]);
+              if (method.getReturnType() == boolean.class) return false;
+              return null;
+            });
+      }
+    };
   }
 
   static class ReleaseContext extends BridgeReactContext implements EventDispatcherProvider {

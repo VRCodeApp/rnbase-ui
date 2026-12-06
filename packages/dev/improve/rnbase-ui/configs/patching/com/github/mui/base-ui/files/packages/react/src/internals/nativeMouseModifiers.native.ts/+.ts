@@ -9,6 +9,8 @@ interface MouseModifiers extends TurboModule {
   consumeReleaseModifiers(surface: number, target: number, pointer: number, time: number): number;
   isNonPrimaryPress?(surface: number, target: number, pointer: number, time: number): boolean;
   getPrimaryPressRoute?(surface: number, target: number, pointer: number, time: number): number;
+  beginPrimaryMouseDrag?(surface: number, target: number, pointer: number, time: number): boolean;
+  getPrimaryMouseDragPath?(surface: number, target: number, pointer: number, time: number, release: boolean): number[];
   beginMenuMouseDrag?(surface: number, target: number, pointer: number, time: number): boolean;
   getMenuMouseReleasePath?(surface: number, target: number, pointer: number, time: number): number[];
   isPrimaryResponderClick?(surface: number, target: number, pointer: number, time: number): boolean;
